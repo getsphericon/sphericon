@@ -110,7 +110,7 @@ func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
 	require.NoError(t, results["duplicate"])
 	stop := scope.Event().Query().Where(event.Action("stop.handled")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.AcmeID, stop.WorkspaceID)
-	row, err := unsubscribes.New().SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
+	row, err := unsubscribes.New(env.Bus).SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
 	require.NoError(t, err)
 	require.NotNil(t, row, "consent is already stopped without asynchronous work")
 }

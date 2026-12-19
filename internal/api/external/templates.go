@@ -48,7 +48,7 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	if err != nil {
 		return nil, err
 	}
-	tpl, err := h.Templates.Update(ctx, scoped, id, in)
+	tpl, err := h.TemplateEditing.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}

@@ -33,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
@@ -723,11 +722,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
-		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		unscoped := do.MustInvoke[*ent.Unscoped](injector)
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*orderimport.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
 
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))

@@ -162,3 +162,21 @@ func TestAnUndeliveredReportOfADeadNumberSuppressesIt(t *testing.T) {
 		})
 	}
 }
+
+// Twilio's error code is read into the refusal the report records, as it is at send time: a number
+// that reaches no handset is a dead number, a text the carrier filtered is refused for its content,
+// and any other code is no refusal the app knows.
+func TestAnUndeliveredReportRecordsTheRefusalItsErrorCodeMeans(t *testing.T) {
+	for code, reason := range map[string]string{"30005": "dead_number", "30007": "content", "30003": "unknown"} {
+		t.Run(code, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			account, text, msg := sentText(t, env)
+
+			report(t, env, account, text, "undelivered", code)
+
+			env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{
+				"outboundMessageId": msg.ID, "errorCode": code, "reason": reason,
+			})
+		})
+	}
+}

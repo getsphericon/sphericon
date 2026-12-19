@@ -76,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -85,6 +86,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -107,7 +110,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -418,7 +420,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	OrderFeedToResource(source orderorigin.Feed) siteapi.OrderFeed
 	// The Workspace's Control group (ADR 0163) with the revision it was read at.
-	ControlGroupToResource(source workspaces.ControlGroup) siteapi.SiteControlGroupResource
+	ControlGroupToResource(source eligibility.ControlGroup) siteapi.SiteControlGroupResource
 	// The periods of the Control group report, the running one first (ADR 0163).
 	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []siteapi.ControlGroupPeriodReport
 	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
@@ -431,11 +433,11 @@ type Converter interface {
 	InboundAdapterNameToResource(source inboundadapter.Adapter) siteapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
-	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
-	FrequencyCapToResource(source workspaces.FrequencyCap) siteapi.FrequencyCap
+	SendingRulesToResource(source sendingrules.Rules) siteapi.SiteSendingRulesResource
+	FrequencyCapToResource(source frequencycap.Setting) siteapi.FrequencyCap
 	// A window reads as its week, each day open or not (ADR 0206).
 	// goverter:map Days Days
-	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SiteSendingWindow
+	SendingWindowToResource(source sendingwindow.Setting) siteapi.SiteSendingWindow
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
 	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
@@ -445,7 +447,7 @@ type Converter interface {
 	// A Confirmation request's status as the contract words it.
 	// goverter:enum:transform value
 	ConfirmationRequestStatusToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestStatus
-	// Only SMS has a Sending window (workspaces.HasSendingWindow).
+	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -934,7 +936,7 @@ type Converter interface {
 	CustomerImportModeToResource(source connection.CustomerImportMode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) siteapi.CustomerImportPage
-	OrderImportProgressToResource(source orderimport.Progress) siteapi.OrderImportProgress
+	OrderImportProgressToResource(source connections.OrderImportProgress) siteapi.OrderImportProgress
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt

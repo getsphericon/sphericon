@@ -693,9 +693,9 @@ func TestSendTestOutcomes(t *testing.T) {
 
 func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	ctx := t.Context()
-	from, fromName := addr("hello@codebasics.dev"), "CodeBasics"
-	broadcast := func(subject, body string) *ent.Broadcast {
-		return &ent.Broadcast{WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Subject: &subject, Body: &body, FromEmail: &from, FromName: &fromName}
+	from := addr("hello@codebasics.dev")
+	broadcast := func(subject, body string) outboundmessages.BroadcastTest {
+		return outboundmessages.BroadcastTest{Content: outboundmessages.EmailContent{Subject: subject, Body: body, FromEmail: from, FromName: "CodeBasics"}}
 	}
 
 	t.Run("sent", func(t *testing.T) {

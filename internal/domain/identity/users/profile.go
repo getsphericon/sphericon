@@ -77,6 +77,12 @@ func (p IdentityProof) StandsInFor(u *ent.User, now time.Time) bool {
 	return u.PasswordHash == "" && p.FreshAt(now)
 }
 
+// StandingOf is whether u has a password and whether the proof, at now, stands in for one
+// (StandsInFor): what a security screen reads to ask for the password or not.
+func (p IdentityProof) StandingOf(u *ent.User, now time.Time) (passwordSet, proofFresh bool) {
+	return u.PasswordHash != "", p.StandsInFor(u, now)
+}
+
 // ProveIdentity is the proof the steps that ask for the password need (ADR 0020, ADR 0048). A
 // User with a password proves it the way a login does (provePassword, ADR 0025): while the account's
 // Login throttle delay runs it fails even for the right password, a wrong password counts as a

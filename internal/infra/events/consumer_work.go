@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -100,11 +99,11 @@ func ReachesWebhooks(p Published) bool {
 	if !p.Projected {
 		return false
 	}
-	if collected, customer := p.Event.(*CollectedEvent); customer {
+	if _, customer := p.Event.(*CollectedEvent); customer {
 		if systemevent.IsInstanceActivity(p.Projection.Action) {
-			return strings.HasPrefix(collected.DedupID, DedupKey(SourceInstance, p.Envelope.WorkspaceID, ""))
+			return p.FromInstance()
 		}
-		return !ReservedAction(p.Projection.Action)
+		return !systemevent.ReservedAction(p.Projection.Action)
 	}
 	v, system := systemevent.ForAction(p.Projection.Action)
 	if !system {

@@ -58,7 +58,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -126,10 +125,9 @@ type Deps struct {
 	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
 	Idempotency *idempotencykeys.Module
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
-	Passkeys    *passkeys.Module
-	Orders      *orderrecording.UseCase
-	OrderHooks  *callbackinterpretation.OrderHooks
-	OrderImport *orderimport.UseCase
+	Passkeys   *passkeys.Module
+	Orders     *orderrecording.UseCase
+	OrderHooks *callbackinterpretation.OrderHooks
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
 	Connections *connections.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
@@ -238,9 +236,9 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
-	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Bus, deps.Orders))
+	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
-	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.OrderImport))
+	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.Connections))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()

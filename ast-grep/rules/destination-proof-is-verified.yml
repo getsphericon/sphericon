@@ -19,5 +19,5 @@ rule:
 files:
   - '**/*.go'
 ignores:
-  - internal/usecase/unsubscriberecording/preference_verification.go
+  - internal/domain/sending/outboundmessages/preference_proof.go
   - internal/domain/sending/messagetoken/confirmation_verification.go

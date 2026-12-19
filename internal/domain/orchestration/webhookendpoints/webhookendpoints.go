@@ -139,14 +139,27 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 	return m.open(ctx, s, e)
 }
 
+// TestSendInput is the sample event of a TestSend: the event type to deliver and the caller's
+// authority to receive it.
+type TestSendInput struct {
+	EventType string
+	// AuthorizeSuppressions allows a Suppression event type, as for Create and Update.
+	AuthorizeSuppressions func() error
+}
+
 // TestSend delivers a sample event of the given type to the endpoint, shaped and signed as a real
 // delivery of that type (events.SampleWebhook), and returns what the receiver answered. It is synchronous, works on a
 // disabled endpoint and never touches the failure state. Its delivery is also
-// recorded as an explicit Audit entry (webhook_endpoint.test).
-func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string) (TestResult, error) {
+// recorded as an explicit Audit entry (webhook_endpoint.test). A Suppression event type is sent only
+// when in.AuthorizeSuppressions, the caller's authority, allows it, as for Create and Update.
+func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestSendInput) (TestResult, error) {
+	eventType := in.EventType
 	selection := SelectionOf(eventType)
 	if !selection.valid() || len(selection.Channels) > 1 {
 		return TestResult{}, ErrInvalidEventType
+	}
+	if err := authorizeSuppressionSubscription([]string{eventType}, in.AuthorizeSuppressions); err != nil {
+		return TestResult{}, err
 	}
 	if selection.Action == events.NameAuditEntry && (m.lic == nil || !m.lic.Licensed()) {
 		return TestResult{}, validation.RefuseField(fieldname.EventType, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)
@@ -342,7 +355,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		in.URL = patch.Set(u)
 	}
-	types, retypes := in.EventTypes.Get()
+	types, _ := in.EventTypes.Get()
 	if err := m.checkTypes(types); err != nil {
 		return Endpoint{}, err
 	}
@@ -362,13 +375,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err != nil {
 				return err
 			}
-			if err := authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions); err != nil {
-				return err
-			}
-			if toggles || retypes {
-				return m.forgetUnsubscribed(ctx, l)
-			}
-			return nil
+			return authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions)
 		})
 	})
 	if err != nil {
@@ -394,7 +401,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err := l.WebhookEndpoint().DeleteOneID(id).Exec(ctx); err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
 		}
-		return m.forgetUnsubscribed(ctx, l)
+		return nil
 	})
 }
 

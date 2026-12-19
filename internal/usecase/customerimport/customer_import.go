@@ -27,14 +27,10 @@ import (
 var (
 	errUnavailable = validation.Unavailable("customer import: provider unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	errAccess      = validation.Unprocessable("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
-	errSettings    = validation.Unprocessable("customer import: invalid import settings", i18n.ErrorsProviderSettingsInvalid)
-	errDisabled    = validation.Conflict("customer import: import disabled", i18n.ErrorsCustomerImportDisabled)
-	storeProperty  = regexp.MustCompile(`^custom\.[a-zA-Z0-9_-]{1,40}$`)
 	customerID     = regexp.MustCompile(`^gid://shopify/Customer/(\d+)$`)
 )
 
-const propertyPrefix = "shopify."
-const maxSelectedFields = 500
+const propertyPrefix = connections.CustomerImportPropertyPrefix
 
 type UseCase struct {
 	connections *connections.Module
@@ -71,9 +67,9 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 	if err != nil {
 		return Preview{}, err
 	}
-	examples := make(map[string]string, len(customerFields))
-	for _, field := range customerFields {
-		examples[field.key] = ""
+	examples := make(map[string]string, len(connections.CustomerImportFields))
+	for _, field := range connections.CustomerImportFields {
+		examples[field.Key] = ""
 	}
 	for _, customer := range page.GetCustomers() {
 		for key, value := range fields(customer) {
@@ -91,32 +87,13 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 }
 
 func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, settings connections.CustomerImportSettings) error {
-	if connection.CustomerImportModeValidator(settings.Mode) != nil || len(settings.Fields) > maxSelectedFields {
-		return errSettings
-	}
-	if settings.Mode != connection.CustomerImportModeManual {
-		settings.Fields = []string{}
-	}
-	for _, key := range settings.Fields {
-		if !slices.ContainsFunc(customerFields, func(f customerField) bool { return f.key == key }) {
-			raw, ok := strings.CutPrefix(key, propertyPrefix)
-			if !ok || !storeProperty.MatchString(raw) {
-				return errSettings
-			}
-		}
-	}
-	slices.Sort(settings.Fields)
-	settings.Fields = slices.Compact(settings.Fields)
 	return u.connections.SaveCustomerImportSettings(ctx, s, id, settings)
 }
 
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor string) (Page, error) {
-	settings, err := u.connections.CustomerImportSettings(ctx, s, id)
+	settings, err := u.connections.ActiveCustomerImportSettings(ctx, s, id)
 	if err != nil {
 		return Page{}, err
-	}
-	if settings.Mode == connection.CustomerImportModeDisabled {
-		return Page{}, errDisabled
 	}
 	page, shop, err := u.read(ctx, s, id, cursor)
 	if err != nil {
@@ -159,8 +136,8 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 }
 
 func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, string, error) {
-	if len(cursor) > 8192 {
-		return nil, "", errSettings
+	if err := connections.CheckCustomerCursor(cursor); err != nil {
+		return nil, "", err
 	}
 	reader, ok := u.executor.(providerexec.CustomerReader)
 	if !ok {
@@ -187,28 +164,15 @@ func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor stri
 	}
 }
 
-type customerField struct {
-	key  string
-	read func(*v1.Customer) string
-}
-
-var customerFields = []customerField{
-	{"email", (*v1.Customer).GetEmail},
-	{"phone", (*v1.Customer).GetPhone},
-	{"firstName", (*v1.Customer).GetFirstName},
-	{"lastName", (*v1.Customer).GetLastName},
-	{"locale", (*v1.Customer).GetLocale},
-}
-
 func fields(customer *v1.Customer) map[string]any {
-	values := make(map[string]any, len(customer.GetProperties())+len(customerFields))
-	for _, field := range customerFields {
-		if value := field.read(customer); value != "" {
-			values[field.key] = value
+	values := make(map[string]any, len(customer.GetProperties())+len(connections.CustomerImportFields))
+	for _, field := range connections.CustomerImportFields {
+		if value := field.Value(customer); value != "" {
+			values[field.Key] = value
 		}
 	}
 	for key, value := range customer.GetProperties() {
-		if !storeProperty.MatchString(key) {
+		if !connections.IsStoreProperty(key) {
 			continue
 		}
 		switch v := value.GetKind().(type) {

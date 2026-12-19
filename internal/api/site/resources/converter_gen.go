@@ -59,6 +59,7 @@ import (
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -68,6 +69,8 @@ import (
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -85,7 +88,6 @@ import (
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	orderimport "github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -2833,7 +2835,7 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return siteapiControlGroupPeriodReportList
 }
-func (c *ConverterImpl) ControlGroupToResource(source workspaces.ControlGroup) site.SiteControlGroupResource {
+func (c *ConverterImpl) ControlGroupToResource(source eligibility.ControlGroup) site.SiteControlGroupResource {
 	var siteapiSiteControlGroupResource site.SiteControlGroupResource
 	siteapiSiteControlGroupResource.Enabled = source.Enabled
 	siteapiSiteControlGroupResource.Share = controlGroupShare(source.Share)
@@ -3819,7 +3821,7 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) s
 	}
 	return siteapiFrequencyCapChannel
 }
-func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) site.FrequencyCap {
+func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) site.FrequencyCap {
 	var siteapiFrequencyCap site.FrequencyCap
 	siteapiFrequencyCap.Channel = c.FrequencyCapChannelToResource(source.Channel)
 	siteapiFrequencyCap.Country = nilCountryCode(source.Country)
@@ -4914,7 +4916,7 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 	}
 	return siteapiOrderFeed
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progress) site.OrderImportProgress {
+func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
 	var siteapiOrderImportProgress site.OrderImportProgress
 	siteapiOrderImportProgress.Started = source.Started
 	siteapiOrderImportProgress.Complete = source.Complete
@@ -6646,7 +6648,7 @@ func (c *ConverterImpl) SendingDomainsListPage(source pagination.Page[site.Sendi
 	siteapiSiteSendingDomainsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteSendingDomainsListOK
 }
-func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) site.SiteSendingRulesResource {
+func (c *ConverterImpl) SendingRulesToResource(source sendingrules.Rules) site.SiteSendingRulesResource {
 	var siteapiSiteSendingRulesResource site.SiteSendingRulesResource
 	siteapiSiteSendingRulesResource.FrequencyCaps = make([]site.FrequencyCap, len(source.FrequencyCaps))
 	for i := 0; i < len(source.FrequencyCaps); i++ {
@@ -6698,11 +6700,11 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 	}
 	return siteapiSendingWindowChannel
 }
-func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SiteSendingWindow {
+func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) site.SiteSendingWindow {
 	var siteapiSiteSendingWindow site.SiteSendingWindow
 	siteapiSiteSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
 	siteapiSiteSendingWindow.Country = nilCountryCode(source.Country)
-	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
+	siteapiSiteSendingWindow.Days = c.sendingwindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
 }
 func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) site.SiteSesCompatibleConfig {
@@ -8921,6 +8923,24 @@ func (c *ConverterImpl) rulesPlannedActionToSiteapiRuleDryRunAction(source rules
 	siteapiRuleDryRunAction.Summary = source.Summary
 	return siteapiRuleDryRunAction
 }
+func (c *ConverterImpl) sendingwindowDayToSiteapiSendingWindowDay(source sendingwindow.Day) site.SendingWindowDay {
+	var siteapiSendingWindowDay site.SendingWindowDay
+	siteapiSendingWindowDay.Open = source.Open
+	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
+	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
+	return siteapiSendingWindowDay
+}
+func (c *ConverterImpl) sendingwindowWeekToSiteapiSendingWindowWeek(source sendingwindow.Week) site.SendingWindowWeek {
+	var siteapiSendingWindowWeek site.SendingWindowWeek
+	siteapiSendingWindowWeek.Monday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Monday)
+	siteapiSendingWindowWeek.Tuesday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Tuesday)
+	siteapiSendingWindowWeek.Wednesday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Wednesday)
+	siteapiSendingWindowWeek.Thursday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Thursday)
+	siteapiSendingWindowWeek.Friday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Friday)
+	siteapiSendingWindowWeek.Saturday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Saturday)
+	siteapiSendingWindowWeek.Sunday = c.sendingwindowDayToSiteapiSendingWindowDay(source.Sunday)
+	return siteapiSendingWindowWeek
+}
 func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source signinprovider.Info) site.SiteSigninProvider {
 	var siteapiSiteSigninProvider site.SiteSigninProvider
 	siteapiSiteSigninProvider.Name = source.Name
@@ -8933,22 +8953,4 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 	siteapiSiteConfirmationEmailDefaults.Subject = source.Subject
 	siteapiSiteConfirmationEmailDefaults.Intro = source.Intro
 	return siteapiSiteConfirmationEmailDefaults
-}
-func (c *ConverterImpl) workspacesWindowDayToSiteapiSendingWindowDay(source workspaces.WindowDay) site.SendingWindowDay {
-	var siteapiSendingWindowDay site.SendingWindowDay
-	siteapiSendingWindowDay.Open = source.Open
-	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
-	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
-	return siteapiSendingWindowDay
-}
-func (c *ConverterImpl) workspacesWindowWeekToSiteapiSendingWindowWeek(source workspaces.WindowWeek) site.SendingWindowWeek {
-	var siteapiSendingWindowWeek site.SendingWindowWeek
-	siteapiSendingWindowWeek.Monday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Monday)
-	siteapiSendingWindowWeek.Tuesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Tuesday)
-	siteapiSendingWindowWeek.Wednesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Wednesday)
-	siteapiSendingWindowWeek.Thursday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Thursday)
-	siteapiSendingWindowWeek.Friday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Friday)
-	siteapiSendingWindowWeek.Saturday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Saturday)
-	siteapiSendingWindowWeek.Sunday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Sunday)
-	return siteapiSendingWindowWeek
 }

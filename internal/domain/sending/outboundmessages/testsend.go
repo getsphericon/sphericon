@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
@@ -75,6 +76,14 @@ type EmailTestAddress struct {
 	OnlyTo string
 }
 
+// BroadcastTest is what a Test send of a Broadcast is made of: the Broadcast's Message content, which
+// the Test send renders and sends, and the Integration a real send of it would go through (nil: the
+// Channel's default).
+type BroadcastTest struct {
+	Content       Content
+	IntegrationID *int64
+}
+
 // SendEmailBroadcastTest sends the email Broadcast b to one address with sample merge data for an
 // author to preview it, through its Integration: ErrTestEmailRequired without an address, and
 // ErrTestOtherEmail for an address other than to.OnlyTo when that is set (ADR 0132). Asked by a User
@@ -83,12 +92,8 @@ type EmailTestAddress struct {
 // Refused Test send is ErrHeld or ErrTestRefused made With the reason worded by Detail, and content
 // that does not render is emailrender.ErrInvalidContent with its reason, so every surface answers a
 // refused preview the same way; a Broadcast of another Channel is ErrNoTestSend.
-func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to EmailTestAddress) (Result, error) {
-	stored, err := BroadcastContent(b)
-	if err != nil {
-		return Result{}, err
-	}
-	content, ok := stored.(EmailContent)
+func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b BroadcastTest, to EmailTestAddress) (Result, error) {
+	content, ok := b.Content.(EmailContent)
 	if !ok {
 		return Result{}, ErrNoTestSend
 	}
@@ -122,12 +127,8 @@ type SMSTestAddress struct {
 // author to preview it, through its Integration: ErrTestPhoneInvalid unless to.Phone is a number
 // with its country code, and ErrTestOtherPhone when to.EmailOnly is set (ADR 0132). It is held and
 // refused as SendEmailBroadcastTest is; a Broadcast of another Channel is ErrNoTestSend.
-func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to SMSTestAddress) error {
-	stored, err := BroadcastContent(b)
-	if err != nil {
-		return err
-	}
-	content, ok := stored.(SMSContent)
+func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b BroadcastTest, to SMSTestAddress) error {
+	content, ok := b.Content.(SMSContent)
 	if !ok {
 		return ErrNoTestSend
 	}
@@ -394,4 +395,20 @@ func testSendAdapter(integ *ent.Integration) inboundadapter.Adapter {
 		return ""
 	}
 	return *integ.InboundAdapter
+}
+
+// PreviewEmail renders an unsaved email for its editor's Preview: the content a save would store, in
+// the Brand kit's style when it names none, shown as a marketing send renders it (ADR 0256): the
+// footer and its fallback lines, the wrapped links and the pixel, every token inert. A document or
+// style the Email blocks refuse is the save's refusal. It writes nothing.
+func (m *Module) PreviewEmail(ctx context.Context, s *ent.Scoped, in brandkits.PreviewInput) (string, error) {
+	body, err := brandkits.New().Preview(ctx, s, in)
+	if err != nil {
+		return "", err
+	}
+	shown, err := m.RenderForShow(ctx, s, EmailContent{Body: body})
+	if err != nil {
+		return "", err
+	}
+	return shown.HTML, nil
 }

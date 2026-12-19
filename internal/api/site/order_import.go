@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params siteapi.SiteConnectionsGetOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.OrderImport.Progress(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	progress, err := h.Connections.ReadOrderImportProgress(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -16,7 +16,7 @@ func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.OrderImport.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	progress, err := h.Connections.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

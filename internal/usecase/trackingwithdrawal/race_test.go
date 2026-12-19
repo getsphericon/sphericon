@@ -48,7 +48,7 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 	token, err := env.Tracker.Token(env.Tracked(t, message))
 	require.NoError(t, err)
 	hit := engagement.Hit{UserAgent: personUA, Address: personAddr, MayRecord: func() bool { return true }}
-	placed := events.OrderEvent{
+	placed := orders.OrderEvent{
 		Action:     orders.ActionCompleted,
 		Properties: map[string]any{"order_id": "RACE-1", "total": 20.0, "currency": "USD"},
 		ContactID:  clicker, OccurredAt: time.Now(), EventID: "completed-race-1",

@@ -211,6 +211,15 @@ type Result struct {
 	InboundMessages     []InboundMessage
 	ReachabilityChanges []ReachabilityChange
 	Action              *Action
+	// Answer is what the provider gets back for the request, when it expects more than a status
+	// (a challenge, an acknowledgement).
+	Answer *Answer
+}
+
+// Answer is the body the hook answers a provider's callback with.
+type Answer struct {
+	Body        []byte
+	ContentType string
 }
 
 // Empty reports whether the request carried no fact.

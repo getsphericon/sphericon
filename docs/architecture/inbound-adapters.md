@@ -22,7 +22,10 @@ are the words to use.
   value retires the stored one. Settings of another adapter, or of another SES form, carry no secret
   over.
 - **Sphericon resolves the Workspace and Sending integration** from the secret hook key before
-  selecting the executor. For SMS, `callbackinterpretation/executor.go` forwards the original URL,
+  selecting the executor. Twilio is a built-in adapter like the others (`inbound/twilio`): it
+  takes its Auth Tokens from its settings and the Account SID and sender from the Integration's
+  configuration (`Input.Account`), and its facts carry the answer Twilio gets back (`Result.Answer`).
+  An SMS Integration on a Connection has no adapter: `callbackinterpretation/executor.go` forwards the original URL,
   method, body and selected headers for verification. Browser cookies and unrelated credentials
   stay local. The executor verifies the signature and returns facts. Sphericon validates the facts
   and decides how they affect messages, recipients and Automations.

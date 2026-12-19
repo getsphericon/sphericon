@@ -15,8 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -72,8 +74,8 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	// Contact is already gone, and those of a Workspace in its deletion window are left out; anonymous tracker Contacts have no email and are left out.
 	f.Contacts = q.count(client.Contact.Query().
 		Where(contact.EmailNotNil(), contact.EmailNEQ(""), contact.HasWorkspaceWith(workspaces.Live())).Count(ctx))
-	f.EmailsSent = q.count(m.countEmail(ctx, outboundmessage.DeliveryStateSent, since, now))
-	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.DeliveryStateUnconfirmed, since, now))
+	f.EmailsSent = q.count(m.countEmail(ctx, handedover.Counted(), since, now))
+	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateUnconfirmed), outboundmessage.Captured(false)), since, now))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
 		Where(broadcast.SendStateEQ(sendstate.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))
@@ -97,13 +99,12 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	return f, nil
 }
 
-// countEmail counts the email messages in state, not Captured, whose sent_at is in the window
-// from since to until. sent_at is stamped when a message ends, Unconfirmed included, so one window
-// column serves both counts (the rule of the Usage's emails_sent, ADR 0248).
-func (m *Module) countEmail(ctx context.Context, state outboundmessage.DeliveryState, since, until time.Time) (int, error) {
+// countEmail counts the email messages matching rule whose sent_at is in the window from since to
+// until. sent_at is stamped when a message ends, Unconfirmed included, so one window column serves
+// both counts (the rule of the Usage's emails_sent, ADR 0248).
+func (m *Module) countEmail(ctx context.Context, rule predicate.OutboundMessage, since, until time.Time) (int, error) {
 	return m.ent.OutboundMessage.Query().Where(
-		outboundmessage.ChannelEQ(channels.Email), outboundmessage.Captured(false),
-		outboundmessage.DeliveryStateEQ(state), outboundmessage.SentAtGTE(since), outboundmessage.SentAtLTE(until),
+		outboundmessage.ChannelEQ(channels.Email), rule, outboundmessage.SentAtGTE(since), outboundmessage.SentAtLTE(until),
 	).Count(ctx)
 }
 

@@ -4872,7 +4872,7 @@
   workspace_id: 5800
   created_at: '{{monthAgo 21 5 10 0}}'
   updated_at: '{{monthAgo 21 5 10 0}}'
-- id: 5824
+- id: 5824 # fixture: OutboundMessageMeterUnconfirmed
   kind: broadcast
   sending_source: broadcasts
   idempotency_key: 'meter:month21-unconfirmed'

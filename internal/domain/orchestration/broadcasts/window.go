@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -67,7 +66,7 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 		}
 	}
 	out := OutsideWindow{Schedule: schedule}
-	if !workspaces.HasSendingWindow(in.Channel) {
+	if !in.Channel.HasSendingWindow() {
 		return out, nil
 	}
 	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, in.Condition) // only an SMS has a window, which no Topic changes

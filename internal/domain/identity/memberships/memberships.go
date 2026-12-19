@@ -176,6 +176,12 @@ func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership
 		All(ctx)
 }
 
+// Known is the ids among ids of the Memberships the Workspace s has: who of those a caller names
+// (a Notify's recipients) is still a Member.
+func (ms *Module) Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+	return s.Membership().Query().Where(membership.IDIn(ids...)).IDs(ctx)
+}
+
 // ErrResetOwnSecondFactor refuses a caller resetting their own Second factor as a member's: they
 // disable it in their account, which takes a password and a code.
 // FieldMember and FieldWorkspace are what a refusal of the addressed member, or of the Workspace

@@ -59,7 +59,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -68,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -325,7 +325,7 @@ type Module struct {
 	// windows reads the Sending window of a marketing text (stateless, built by New).
 	windows *sendingwindow.Module
 	// templates latches the Template a Transactional message references (ADR 0132, built by New).
-	templates *emailtemplates.TransactionalUses
+	templates *templateuse.Module
 }
 
 // Modules are the modules every send reads or writes through, each the one the wiring built for
@@ -404,7 +404,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,
 		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,
-		windows: sendingwindow.New(), templates: emailtemplates.NewTransactionalUses(),
+		windows: sendingwindow.New(), templates: templateuse.New(),
 	}
 	m.channels = map[channels.Channel]channel{channels.Email: emailChannel{m: m}, channels.Telegram: telegramChannel{m: m}, channels.SMS: smsChannel{m: m}}
 	return m
@@ -1117,11 +1117,17 @@ func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.Outboun
 // 0150): nil while it still takes them.
 type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
 
-// Failure is a Broadcast recipient's send that can never go out: the recipient, the Channel of its
-// Broadcast, which the message is on, why, and the source's stop (Request.Stopped), asked as a
-// claim asks it.
+// Failure is a Broadcast recipient's send that can never go out: the recipient (the Request key its
+// send is made under, and its Broadcast, recipient and Contact ids, which the caller maps from its
+// own rows), how it has waited so far, the Channel of its Broadcast, which the message is on, why,
+// and the source's stop (Request.Stopped), asked as a claim asks it.
 type Failure struct {
-	Recipient *ent.BroadcastRecipient
+	Key         string
+	BroadcastID int64
+	RecipientID int64
+	// ContactID is the recipient's Contact, 0 for none.
+	ContactID int64
+	Waited    Waited
 	Channel   channels.Channel
 	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none: the Failed message is
 	// stamped as a send of it is (eligibility.BroadcastTopic).
@@ -1142,13 +1148,12 @@ type Failure struct {
 // asked as a claim asks it (Failure.Stopped): a failure recorded where no message was, and a claim
 // left behind after the stop, are withdrawn, and the recipient keeps no row.
 func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (Result, error) {
-	rec, cause := f.Recipient, f.Cause
-	key := broadcastRecipientKey(rec.ID)
+	cause, key := f.Cause, f.Key
 	msg, err := m.find(ctx, s, key)
 	if err != nil {
 		return Result{}, err
 	}
-	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
+	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: f.BroadcastID, RecipientID: f.RecipientID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
 	if msg == nil {
 		var holder *ent.OutboundMessage
 		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
@@ -1158,9 +1163,9 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 				SetDeliveryState(outboundmessage.DeliveryStateFailed).
 				SetFailure(cause.Error())
 			stampRef(create, req.Ref)
-			recipientWaited(rec).stamp(create)
-			if rec.ContactID != 0 {
-				create.SetContactID(rec.ContactID)
+			f.Waited.stamp(create)
+			if f.ContactID != 0 {
+				create.SetContactID(f.ContactID)
 			}
 			id, found, err := m.insert(ctx, ts, req, create)
 			holder = found
@@ -1353,14 +1358,15 @@ type Kept struct {
 }
 
 // EnrollmentVariables are the merge tags an Automation's steps bind besides the Contact's: `event`,
-// the copy of the Event the Enrollment began on (#752), empty for a nil run or one no Event began;
+// the copy of the Event the Enrollment began on (#752: its action and properties), empty when no
+// Event began it;
 // `awaited`, the copies of the Events its Wait for event Steps arrived on, by each Step's name (ADR
 // 0136), as `event` is: `awaited.<name>.action` and `awaited.<name>.properties.<key>`; and `http`,
 // the responses its HTTP steps kept, by each Step's name (ADR 0161): `http.<name>.status` and
 // `http.<name>.body.<key>`, the body empty when it was dropped. A name with nothing kept is absent,
 // and `awaited` and `http` are bound even when they hold none, so every such tag then renders empty
 // and a Contact's custom field named `awaited` or `http` never stands in for it.
-func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
+func EnrollmentVariables(eventAction string, eventProperties map[string]any, kept Kept) map[string]any {
 	awaited := make(map[string]any, len(kept.Awaited))
 	for name, a := range kept.Awaited {
 		awaited[name] = EventVariables(a.Action, a.Properties)["event"]
@@ -1373,18 +1379,14 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 		}
 		responses[name] = map[string]any{"status": r.Status, "body": body}
 	}
-	vars := EventVariables("", nil)
-	if run != nil {
-		vars = EventVariables(lo.FromPtr(run.EventAction), run.EventProperties)
-	}
+	vars := EventVariables(eventAction, eventProperties)
 	vars["awaited"] = awaited
 	vars["http"] = responses
 	return vars
 }
 
 // recordSent marks the claim Sent and publishes the Channel's sent Event in one transaction, so
-// the send fact reaches the Event log iff the message is recorded as sent. The first real send
-// also completes the Workspace's Setup checklist in this transaction. The provider call
+// the send fact reaches the Event log iff the message is recorded as sent. The provider call
 // precedes this transaction, so delivery to the provider is at-least-once; the idempotency key and
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
@@ -1442,31 +1444,15 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
 		}
-		if err := publishConfirmedDelivery(ctx, pub, sentFact{
+		return publishConfirmedDelivery(ctx, pub, sentFact{
 			observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
 			contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
-		}); err != nil {
-			return err
-		}
-		if !g.captured() && completesSetup(req.Kind()) {
-			return m.workspaces.MarkSetupCompleteIn(ctx, ts, now)
-		}
-		return nil
+		})
 	})
 	if err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
-}
-
-func completesSetup(kind outboundmessage.Kind) bool {
-	switch kind {
-	case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
-		return true
-	case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
-		return false
-	}
-	return false
 }
 
 // TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,

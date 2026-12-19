@@ -8,6 +8,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
+// OrderEvent is the accepted financial input for the recording. EventID and any refund_id are
+// opaque financial keys. The worker resolves ContactID only for an originally identified completion.
+type OrderEvent struct {
+	Action     string
+	Properties map[string]any
+	ContactID  int64
+	OccurredAt time.Time
+	EventID    string
+	OriginKey  string
+	// Anonymous is a completion sent with no Contact, whose Order takes no credit.
+	Anonymous bool
+}
+
 // FinancialInput is the part of an accepted shop Event needed to project its Order.
 // Its client-supplied Event and refund identities are opaque within the Workspace.
 type FinancialInput struct {
@@ -67,13 +80,13 @@ func FinancialInputOf(p events.Published) (FinancialInput, error) {
 // CanAttribute reports whether the Order of the Event may take credit from its Contact's clicks:
 // only a completion whose Contact the shop's Event named when it was sent. A guest's Order
 // that an Identify gives to a Contact takes none, recorded before the Identify or after it.
-func CanAttribute(in events.OrderEvent) bool {
+func CanAttribute(in OrderEvent) bool {
 	return in.Action == ActionCompleted && in.ContactID != 0 && !in.Anonymous
 }
 
 // OrderEvent supplies the recorder with the same financial properties whether the original
 // analytical Event exists or has been erased.
-func (in FinancialInput) OrderEvent() events.OrderEvent {
+func (in FinancialInput) OrderEvent() OrderEvent {
 	props := map[string]any{OrderIDProperty: in.OrderID}
 	if in.Total != "" {
 		props[propTotal] = json.Number(in.Total)
@@ -87,5 +100,5 @@ func (in FinancialInput) OrderEvent() events.OrderEvent {
 	if in.Lines != nil {
 		props[propProducts] = productsOf(in.Lines)
 	}
-	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey, OriginKey: in.OriginKey, Anonymous: in.Anonymous}
+	return OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey, OriginKey: in.OriginKey, Anonymous: in.Anonymous}
 }

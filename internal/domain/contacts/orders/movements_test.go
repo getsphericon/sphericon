@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -27,7 +26,7 @@ type soukShop struct {
 	t    *testing.T
 	env  *testhelper.TestEnv
 	noon time.Time
-	sent []events.OrderEvent
+	sent []orders.OrderEvent
 	// ws is the Workspace the shop records in and reads, and buyer its Contact: Souk's, unless
 	// newSoukShopIn names others.
 	ws, buyer int64
@@ -58,7 +57,7 @@ func (s *soukShop) day(n int) string { return s.at(n).Format("2006-01-02") }
 // send records an order Event of Souk's buyer dated n Report days back, under an id of its own.
 func (s *soukShop) send(n int, action string, props map[string]any) {
 	s.t.Helper()
-	in := events.OrderEvent{
+	in := orders.OrderEvent{
 		Action: action, Properties: props, ContactID: s.buyer,
 		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
 	}
@@ -75,13 +74,13 @@ func (s *soukShop) redeliver() {
 }
 
 // record hands an order Event over as the orders consumer does, with the credit found for it.
-func (s *soukShop) record(in events.OrderEvent, credit *orders.Credit) {
+func (s *soukShop) record(in orders.OrderEvent, credit *orders.Credit) {
 	s.t.Helper()
 	s.recordWith(s.t.Context(), in, credit)
 }
 
 // recordWith is record under ctx.
-func (s *soukShop) recordWith(ctx context.Context, in events.OrderEvent, credit *orders.Credit) {
+func (s *soukShop) recordWith(ctx context.Context, in orders.OrderEvent, credit *orders.Credit) {
 	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
 	scoped := s.env.DB.Scoped(s.ws)
@@ -272,7 +271,7 @@ func TestAnEventWithoutACurrencyThatItsOrdersCannotCarryMovesNothing(t *testing.
 // kept, unlinked, and takes no credit.
 func TestAnOrderOfAContactGoneIsKeptWithoutItsCredit(t *testing.T) {
 	s := newSoukShop(t)
-	in := events.OrderEvent{
+	in := orders.OrderEvent{
 		Action: orders.ActionCompleted, Properties: usd("A-1", 100), ContactID: 999999,
 		OccurredAt: s.at(1), EventID: "souk-gone",
 	}

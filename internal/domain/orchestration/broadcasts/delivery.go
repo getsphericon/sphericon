@@ -6,19 +6,17 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // HeldError reports that Outbound send put the source on hold, for Reason.
@@ -50,12 +48,13 @@ type Delivery struct {
 	out       *outboundmessages.Module
 	sched     Scheduler
 	audiences audiences
+	segments  *segments.Module
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
 // send module, and the scheduler it hands a planned Broadcast's sends to.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now)}
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segments.New(bus, now)}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -85,7 +84,7 @@ func (d *Delivery) SendRecipient(ctx context.Context, s *ent.Scoped, recipientID
 			return err
 		}
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
+	return finalize(ctx, s, d.bus, d.segments, rec.BroadcastID, d.now())
 }
 
 func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.BroadcastRecipient) error {
@@ -105,7 +104,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	}
 	// A Contact that lost its address (or its last Binding) since the plan is Outbound send's
 	// to decide: it is Skipped no_destination, on every Channel alike.
-	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
+	req, err := recipientRequest(b, rec, c)
 	if err != nil {
 		return err
 	}
@@ -194,7 +193,8 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 // message, on b's Channel (a send that already went out stays sent). outboundmessages.ErrInProgress
 // is a live claim: the caller waits and asks again.
 func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) error {
-	failure := outboundmessages.Failure{Recipient: rec, Channel: b.Channel, TopicID: lo.FromPtr(b.TopicID), Cause: cause, Stopped: cancelledAt(rec.BroadcastID)}
+	failure := recipientFailure(b, rec, cause)
+	failure.Stopped = cancelledAt(rec.BroadcastID)
 	failure.BeforePendingOutcome = reviewHoldBeforeDecision(b)
 	res, err := d.out.FailRecipient(ctx, s, failure)
 	if err != nil {
@@ -303,7 +303,7 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 	if err := d.fail(ctx, s, b, rec, cause); err != nil {
 		return err
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
+	return finalize(ctx, s, d.bus, d.segments, rec.BroadcastID, d.now())
 }
 
 // setHold records why a Broadcast is held: the reason Outbound send held it for, a

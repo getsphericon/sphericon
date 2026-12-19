@@ -75,3 +75,10 @@ type Preference struct {
 	Destination   string
 	IntegrationID int64
 }
+
+// OnHost reports whether a link or a message of workspaceID may act on host, the Workspace whose
+// Tracking host the request came in on: always on the Instance's own host (0), and on a Tracking host
+// only for that host's Workspace (ADR 0038).
+func OnHost(host, workspaceID int64) bool {
+	return host == 0 || host == workspaceID
+}

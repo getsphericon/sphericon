@@ -536,7 +536,7 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties}
 		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, write)
-		if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+		if reason, skipped := rules.FieldWriteSkip(err); skipped {
 			return leaving{skipped: reason}, nil
 		}
 		if err != nil {
@@ -568,7 +568,7 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 		}
 		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
-			Variables:     outboundmessages.EnrollmentVariables(run, kept),
+			Variables:     enrollmentVariables(run, kept),
 			MembershipIDs: p.MembershipIDs, Text: p.Text,
 		})
 		if err != nil {
@@ -646,7 +646,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		req := outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
+		req := stepRequest(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
 		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
 		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
 		res, sendErr = m.out.Send(ctx, s, req)

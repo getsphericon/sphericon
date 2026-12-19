@@ -527,11 +527,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	preds := []predicate.Event{event.Action(l.action)}
 	if l.instanceActivity {
 		// The Instance's natural ids are always in its own namespace.
-		prefix := events.Envelope{
-			Name:     events.NameCollected,
-			DedupKey: events.DedupKey(events.SourceInstance, c.s.WorkspaceID(), ""),
-		}
-		preds = append(preds, event.SourceIDHasPrefix(prefix.SourceID()))
+		preds = append(preds, event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(c.s.WorkspaceID())))
 	}
 	capability, _ := systemevent.ForAction(l.action)
 	if len(capability.ChannelUses) > 1 {

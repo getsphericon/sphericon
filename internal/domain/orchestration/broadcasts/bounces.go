@@ -157,7 +157,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 		return fmt.Errorf("read the pending recipients of broadcast %d: %w", id, err)
 	}
 	if len(ids) == 0 {
-		return finalize(ctx, s, d.bus, id, d.now())
+		return finalize(ctx, s, d.bus, d.segments, id, d.now())
 	}
 	return d.schedule(ctx, s, id, ids, true)
 }

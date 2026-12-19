@@ -32,7 +32,7 @@ func TestStoredAdapterSettingsDecode(t *testing.T) {
 			require.NoError(t, err, name)
 			assert.Equal(t, adapter, settings.Adapter())
 			_, err = registry.Reporting(settings)
-			assert.NoError(t, err)
+			assert.NoError(t, err, name)
 		}
 	}
 }

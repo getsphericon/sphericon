@@ -15,8 +15,9 @@ import { useTranslation } from 'react-i18next'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { siteConnectionsCheckMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
-import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
+import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
 import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
@@ -43,6 +44,7 @@ export function ConnectionActions({
   const [action, setAction] = useState<ConnectionUseAction>()
   const [editing, edit] = useDisclosure()
   const [checking, checkDialog] = useDisclosure()
+  const entry = useProviderEntry(workspaceId, connection.providerId)
   const check = useMutation(siteConnectionsCheckMutation())
   const runCheck = () => check.mutate({ path: { workspaceId, id: connection.id } })
   function closeCheck() {
@@ -83,13 +85,11 @@ export function ConnectionActions({
             : t(($) => $.settings.connections.pause)}
         </Menu.Item>
       )}
-      {canManage &&
-        connection.providerId === SHOPIFY_PROVIDER_ID &&
-        connection.canChangeAuthorization && (
-          <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
-            {t(($) => $.settings.connectionOAuth.revoke)}
-          </Menu.Item>
-        )}
+      {canManage && entry?.setup === ProviderSetup.OAUTH && connection.canChangeAuthorization && (
+        <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
+          {t(($) => $.settings.connectionOAuth.revoke)}
+        </Menu.Item>
+      )}
     </>
   )
   return (
@@ -116,6 +116,7 @@ export function ConnectionActions({
       )}
       {checking && canManage && (
         <ConnectionCheckModal
+          workspaceId={workspaceId}
           record={connection}
           pending={check.isPending}
           failed={check.isError}

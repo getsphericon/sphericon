@@ -787,53 +787,17 @@ func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automati
 	return nil
 }
 
-// validateSelection checks the structural choice independently of its property filter.
-func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, problem string) {
-	if m.Action == "" {
-		return fieldname.Action, "the event is empty"
+// selectionField is the name of the request field of a Selection that a Refusal names.
+func selectionField(f eventmatcher.Field) string {
+	switch f {
+	case eventmatcher.FieldAction:
+		return fieldname.Action
+	case eventmatcher.FieldChannels:
+		return fieldname.Channels
+	case eventmatcher.FieldKind:
+		return fieldname.Kind
 	}
-	capability, system := systemevent.ForAction(m.Action)
-	switch m.Kind {
-	case "", eventmatcher.SelectionSystem:
-		if system {
-			if use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0 {
-				return fieldname.Channels, "select SMS for a delivery Trigger"
-			}
-			if !capability.Allows(use, m.Channels) {
-				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel channels.Channel) bool {
-					return capability.Allows(use, []channels.Channel{channel})
-				}) {
-					return fieldname.Channels, "the selected Channels do not all allow this action"
-				}
-				return fieldname.Action, "this System action does not permit this Automation use"
-			}
-			return "", ""
-		}
-		if m.Kind == eventmatcher.SelectionSystem {
-			return fieldname.Action, "the System action is unknown"
-		}
-	case eventmatcher.SelectionInstanceActivity:
-		if !systemevent.IsInstanceActivity(m.Action) {
-			return fieldname.Action, "the Instance activity action is unknown"
-		}
-		if len(m.Channels) > 0 {
-			return fieldname.Channels, "an Instance activity action takes no Channels"
-		}
-		return "", ""
-	case eventmatcher.SelectionCustomer:
-	default:
-		return fieldname.Kind, "choose a System or customer action"
-	}
-	if m.Kind == "" && systemevent.IsInstanceActivity(m.Action) {
-		return "", ""
-	}
-	if events.ReservedAction(m.Action) {
-		return fieldname.Action, "the event name belongs to the system"
-	}
-	if len(m.Channels) > 0 {
-		return fieldname.Channels, "a customer action takes no Channels"
-	}
-	return "", ""
+	return fieldname.Selection
 }
 
 func validateStartMatcher(m eventmatcher.Matcher) error {
@@ -841,8 +805,8 @@ func validateStartMatcher(m eventmatcher.Matcher) error {
 }
 
 func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
-	if field, problem := validateSelection(m, use); problem != "" {
-		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), field), problem, "")
+	if wrong := m.Selection().Check(use); wrong != nil {
+		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), selectionField(wrong.Field)), wrong.Reason, "")
 	}
 	if m.Filter == nil {
 		return nil
@@ -1748,10 +1712,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 		if err := checkIntegration(ctx, ts, st.Step.Integration()); err != nil {
 			return err
 		}
-		if err := v.m.out.Armable(ctx, ts, st.Channel(), st.Step.Integration()); err != nil {
-			return err
-		}
-		if err := v.requireVerifiedFrom(ctx, ts, st); err != nil {
+		if err := v.armable(ctx, ts, st); err != nil {
 			return err
 		}
 	}
@@ -1790,17 +1751,16 @@ func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps
 	return &refusals
 }
 
-// requireVerifiedFrom refuses a send step whose From, its Integration's since a step has none of
-// its own, is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). The send's own gate
-// answers it, so the start and the send cannot drift; a step through a Test inbox is never
-// refused, and an active Automation whose From later leaves the verified domains is still held at
-// send time.
-func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
+// armable refuses a send step that could not go out (outboundmessages.Module.Armable). A From on
+// no verified Sending domain, its Integration's since a step has none of its own, is
+// ErrUnverifiedFrom (ADR 0233): a step through a Test inbox is never refused, and an active
+// Automation whose From later leaves the verified domains is still held at send time.
+func (v versioned) armable(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return err
 	}
-	err = v.m.out.RequireVerifiedFrom(ctx, ts, content, st.Step.Integration())
+	err = v.m.out.Armable(ctx, ts, content, st.Step.Integration())
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
 		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
 	}

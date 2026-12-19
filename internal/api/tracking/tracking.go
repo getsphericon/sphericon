@@ -35,7 +35,6 @@ import (
 	"net/url"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -56,11 +55,9 @@ var pixelGIF = []byte{
 // Deps is what the links are served with.
 type Deps struct {
 	Engagement *engagement.Recorder
-	// Tracker decodes the unsubscribe and confirmation tokens and builds their links.
-	Tracker     *messagetoken.Tracker
+	// Unsubscribe reads the preference, unsubscribe and confirmation links, and performs the one-click
+	// opt-out.
 	Unsubscribe *unsubscriberecording.UseCase
-	// Workspaces builds the scope a sealed unsubscribe link names.
-	Workspaces *workspaces.Module
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter
 	// AppURL is the Instance's own address, where the SPA's confirmation pages are.
@@ -117,69 +114,53 @@ func New(d Deps) http.Handler {
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
-		link, err := d.Tracker.ReadPreference(tokenStr)
-		if errors.Is(err, messagetoken.ErrLinkExpired) {
-			if !onHost(r, link.WorkspaceID) {
-				http.NotFound(w, r)
-				return
-			}
-			http.Error(w, "link expired", http.StatusGone)
-			return
-		}
-		if err != nil {
-			http.Redirect(w, r, pagelinks.Preferences().On(d.AppURL), http.StatusSeeOther)
-			return
-		}
-		if !onHost(r, link.WorkspaceID) {
+		err := d.Unsubscribe.OpenPreference(tokenStr, auth.HostWorkspace(r.Context()))
+		switch {
+		case errors.Is(err, unsubscriberecording.ErrLinkNotFound):
 			http.NotFound(w, r)
-			return
+		case errors.Is(err, messagetoken.ErrLinkExpired):
+			http.Error(w, "link expired", http.StatusGone)
+		case err != nil:
+			http.Redirect(w, r, pagelinks.Preferences().On(d.AppURL), http.StatusSeeOther)
+		default:
+			query := url.Values{"token": {tokenStr}}
+			http.Redirect(w, r, pagelinks.Preferences().With(query).On(d.AppURL), http.StatusSeeOther)
 		}
-		query := url.Values{"token": {tokenStr}}
-		http.Redirect(w, r, pagelinks.Preferences().With(query).On(d.AppURL), http.StatusSeeOther)
 	})
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
-		link, err := d.Tracker.ReadUnsub(r.PathValue("token"))
-		if err != nil {
+		// The target of the mailbox provider's one-click POST (List-Unsubscribe=One-Click body); the
+		// confirm page's button performs the opt-out through the site API instead. No page is returned.
+		err := d.Unsubscribe.UnsubscribeOneClick(r.Context(), r.PathValue("token"), auth.HostWorkspace(r.Context()))
+		switch {
+		case errors.Is(err, unsubscriberecording.ErrLinkInvalid):
 			http.Error(w, "invalid token", http.StatusBadRequest)
-			return
-		}
-		if !onHost(r, link.WorkspaceID) {
+		case errors.Is(err, unsubscriberecording.ErrLinkNotFound):
 			http.NotFound(w, r)
-			return
-		}
-		// Performs the opt-out — the target of the mailbox provider's one-click POST
-		// (List-Unsubscribe=One-Click body), recorded `one_click`; a test link, a Test send's or a
-		// Preview's (ADR 0256), is answered as a live one and records nothing. The confirm page's button
-		// performs it through the site API instead, recorded `link`. No page is returned.
-		if err := d.Unsubscribe.RecordUnsubOneClick(r.Context(), d.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
-			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", link.WorkspaceID, "contact_id", link.Target().ContactID, "source", link.Target().Source.String(), "err", err)
+		case err != nil:
+			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "err", err)
 			// Not a 204: a mailbox provider must see the failure and retry, and a
 			// person must not be told they are unsubscribed when nothing was recorded.
 			http.Error(w, "unsubscribe failed", http.StatusInternalServerError)
-			return
+		default:
+			w.WriteHeader(http.StatusNoContent)
 		}
-		w.WriteHeader(http.StatusNoContent)
 	})
 
 	mux.HandleFunc(paths.ConfirmEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
-		// An expired link still names its Workspace and Contact: its page reads that it expired and
-		// offers a new one (ADR 0013).
-		target, _, err := d.Tracker.DecodeConfirmLink(tokenStr)
-		if err == nil && !onHost(r, target.WorkspaceID) {
+		// Safe method: record nothing, render the SPA confirmation page. The page's button performs
+		// the confirmation through the site API, or, for an expired link, asks for a new one.
+		err := d.Unsubscribe.OpenConfirmation(tokenStr, auth.HostWorkspace(r.Context()))
+		switch {
+		case errors.Is(err, unsubscriberecording.ErrLinkNotFound):
 			http.NotFound(w, r)
-			return
-		}
-		if err != nil {
+		case err != nil:
 			// Not a link of ours: the page, with no token, says the link leads nowhere.
 			http.Redirect(w, r, pagelinks.Confirm().On(d.AppURL), http.StatusSeeOther)
-			return
+		default:
+			http.Redirect(w, r, pagelinks.Confirm().With(url.Values{"token": {tokenStr}}).On(d.AppURL), http.StatusSeeOther)
 		}
-		// Safe method: record nothing, render the SPA confirmation page. The page's
-		// button performs the confirmation through the site API, or, for an expired link,
-		// asks for a new one.
-		http.Redirect(w, r, pagelinks.Confirm().With(url.Values{"token": {tokenStr}}).On(d.AppURL), http.StatusSeeOther)
 	})
 
 	return mux
@@ -196,11 +177,4 @@ func hit(r *http.Request, limiter *ratelimit.Limiter) engagement.Hit {
 		Host:      auth.HostWorkspace(ctx),
 		MayRecord: func() bool { return limiter.RecordsTracking(r) },
 	}
-}
-
-// onHost reports whether a request may act on workspaceID: always on the Instance's own host, and
-// on a Tracking host only for that host's Workspace (ADR 0038).
-func onHost(r *http.Request, workspaceID int64) bool {
-	host := auth.HostWorkspace(r.Context())
-	return host == 0 || host == workspaceID
 }

@@ -70,6 +70,19 @@ var FormObservations = Table{
 	),
 }
 
+// OnsiteFormRules keeps the enums of an On-site form's rules, which the stored document reads, on
+// the contract's.
+var OnsiteFormRules = Table{
+	Spec: siteSpec, Out: "internal/vocabulary/onsiteformdef/rules_gen.go", Package: "onsiteformdef",
+	Decls: Enums(
+		Enum{Schema: "SiteOnsiteFormDevice", Type: "Device", Prefix: "Device", List: "Devices", Doc: []string{"Device is the kind of device a form is shown on, when its rules narrow it.", "The Rules of a form leave it empty for every device."}, ListDoc: []string{"Devices is every Device, in the contract's order."}},
+		Enum{Schema: "FormVisitKind", Type: "Visit", Prefix: "Visit", List: "Visits", Doc: []string{"Visit is whether a form is shown to a new visitor or to a returning one.", "The Rules of a form leave it empty for every visitor."}, ListDoc: []string{"Visits is every Visit, in the contract's order."}},
+		Enum{Schema: "SiteOnsiteFormPriority", Type: "Priority", Prefix: "Priority", List: "Priorities", Doc: []string{"Priority is which of the forms that match a page is shown first."}, ListDoc: []string{"Priorities is every Priority, in the contract's order."}},
+		Enum{Schema: "SiteOnsiteFormCloseFrequency", Type: "CloseFrequency", Prefix: "Close", List: "CloseFrequencies", Doc: []string{"CloseFrequency is when a form a visitor closed is shown again."}, ListDoc: []string{"CloseFrequencies is every CloseFrequency, in the contract's order."}},
+		Enum{Schema: "SiteOnsiteFormURLMatch", Type: "URLMatch", Prefix: "Match", List: "URLMatches", Doc: []string{"URLMatch is how a URLRule compares the page URL with its value."}, ListDoc: []string{"URLMatches is every URLMatch, in the contract's order."}},
+	),
+}
+
 // AutomationWarnings keeps the diagnostics and their editor settings on the contract.
 var AutomationWarnings = Table{
 	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",

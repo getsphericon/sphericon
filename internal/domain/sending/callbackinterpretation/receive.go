@@ -81,6 +81,10 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if err != nil {
 		return Answer{}, err
 	}
+	var answer Answer
+	if res.Answer != nil {
+		answer = Answer(*res.Answer)
+	}
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.
 	if res.Action != nil && res.Action.Kind == inbound.ActionConfirm {
@@ -97,7 +101,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}
-	return Answer{}, nil
+	return answer, nil
 }
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with

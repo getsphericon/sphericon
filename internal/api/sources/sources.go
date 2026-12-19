@@ -4,7 +4,7 @@
 // source's Key as `Authorization: Bearer`. Each adapter defines its platform's body format.
 //
 // A request is authenticated first (a failed-auth block, the Key, the Workspace's budget of the
-// Event sources: auth.EventSourceSecurity), then the adapter normalizes the body. The use case
+// Event sources: auth.EventSourceSecurity), then the adapter normalizes the body. The intake
 // applies operations in input order. A request with at least one accepted or ignored operation
 // answers 200 once every operation has a final outcome. A wholly invalid request answers 400.
 // A temporary failure interrupts processing and returns 5xx for a retry. The handler records
@@ -15,36 +15,23 @@
 package sources
 
 import (
-	"fmt"
-	"io"
-	"iter"
-	"log/slog"
 	"net/http"
-	"time"
 
-	providerexec "github.com/getsphericon/integrations"
-	"github.com/oklog/ulid/v2"
-
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
-	"github.com/getsphericon/sphericon/internal/infra/eventintake"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // New is the handler of the Event sources' paths.
-func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, normalizer providerexec.EventSourceNormalizer, now func() time.Time) http.Handler {
-	h := &handler{keys: keys, intake: intake, normalizer: normalizer, now: now}
+func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.Module) http.Handler {
+	h := &handler{keys: keys, intake: intake}
 	mux := http.NewServeMux()
-	for mode, endpoint := range map[deliveryMode]applink.Endpoint{
-		liveDelivery: paths.EventSourceDelivery, testAuthentication: paths.EventSourceTestAuth, testDelivery: paths.EventSourceTestDelivery,
+	for mode, endpoint := range map[eventsourceintake.Mode]applink.Endpoint{
+		eventsourceintake.Live: paths.EventSourceDelivery, eventsourceintake.TestAuthentication: paths.EventSourceTestAuth, eventsourceintake.Sample: paths.EventSourceTestDelivery,
 	} {
 		mux.HandleFunc(endpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 			platform := r.PathValue("platform")
@@ -58,124 +45,29 @@ func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, norm
 	return mux
 }
 
-type deliveryMode uint8
-
-const (
-	liveDelivery deliveryMode = iota
-	testAuthentication
-	testDelivery
-)
-
 type handler struct {
-	keys       *auth.EventSourceSecurity
-	intake     *eventsourceintake.UseCase
-	normalizer providerexec.EventSourceNormalizer
-	now        func() time.Time
+	keys   *auth.EventSourceSecurity
+	intake *eventsourceintake.Module
 }
 
-func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w http.ResponseWriter, r *http.Request) {
+func (h *handler) serve(platform eventsources.Platform, mode eventsourceintake.Mode, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	authorization := r.Header.Get("Authorization")
-	authed, err := h.keys.Authenticate(ctx, platform, authorization, mode == liveDelivery)
+	authed, err := h.keys.Authenticate(ctx, platform, authorization, mode == eventsourceintake.Live)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
-	if err := eventsources.CheckDelivery(authed.Input); err != nil {
-		problem.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	if mode == testAuthentication {
-		// An empty probe exercises the same adapter connection without forwarding sender data.
-		if _, err := h.normalize(ctx, platform, nil); err != nil {
-			problem.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		return
-	}
-	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: h.now(),
-		EventSourceID: &authed.Source.ID, EventSourceInputID: &authed.Input.ID,
-		// A body that is no message names no call: it is recorded as an Event until it is read.
-		Call: trackingattempt.CallEvent}
-	attempt.OmitCredentials(auth.Bearer(authorization))
-	recordRejection := func(payload map[string]any, reason string) {
-		outcome := events.TrackingRejected
-		if mode == testDelivery {
-			outcome = events.TrackingTestRejected
-		}
-		if err := recordAttempt(r, s, &attempt, payload, events.AttemptResult{Outcome: outcome, Reason: reason}); err != nil {
-			slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
-		}
-	}
-	countUnreadable := func() {
-		if mode == liveDelivery {
-			h.intake.CountUnreadable(ctx, platform)
-		}
-	}
-
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
-		recordRejection(nil, "Could not read the request body")
-		countUnreadable()
-		problem.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	results, err := h.normalize(ctx, platform, body)
-	if err != nil {
-		recordRejection(item(eventsourceintake.Message{}, body), validation.Message(errNormalization))
-		problem.ErrorHandler(ctx, w, r, errNormalization)
-		return
-	}
-	if len(results) > providerexec.MaxEventSourceOperations {
-		reason := fmt.Sprintf("batch exceeds the limit of %d messages", providerexec.MaxEventSourceOperations)
-		recordRejection(nil, reason)
-		countUnreadable()
-		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
-		return
-	}
-	// A batch is adapter-defined. Use each normalized result for diagnostics rather
-	// than copy the envelope, and with it other items' data, into every attempt.
-	if len(results) > 1 {
-		body = nil
-	}
-	if mode == liveDelivery && len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
-		reason := results[0].GetRefusal().GetReason()
-		attempt.Call = callOf(results[0])
-		recordRejection(item(eventsourceintake.Message{}, body), reason)
-		countUnreadable()
-		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
-		return
-	}
-	items := iter.Seq2[eventsourceintake.Item, error](func(yield func(eventsourceintake.Item, error) bool) {
-		for _, normalized := range results {
-			message, err := toMessage(normalized)
-			if err != nil {
-				err = errNormalization
-			}
-			in := eventsourceintake.Item{Message: message, Call: callOf(normalized), Payload: item(message, body)}
-			if !yield(in, err) {
-				return
-			}
-		}
+	answer, err := h.intake.Receive(ctx, authed.Scoped, eventsourceintake.Request{
+		Source: authed.Source, Input: authed.Input, KeyID: authed.KeyID(),
+		Credential: auth.Bearer(authorization), Mode: mode, Body: r.Body,
 	})
-	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, KeyID: authed.KeyID(), Attempt: attempt, Items: items}
-	if mode == testDelivery {
-		if err := h.intake.SampleDelivery(ctx, s, input); err != nil {
-			problem.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		return
-	}
-	result, err := h.intake.ReceiveDelivery(ctx, s, input)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
-	if result.Refusal != nil {
-		status, detail := problem.Of(ctx, result.Refusal)
+	if answer.Refusal != nil {
+		status, detail := problem.Of(ctx, answer.Refusal)
 		if status != http.StatusBadRequest {
 			detail = problem.Body(http.StatusBadRequest, detail.Detail.Value)
 		}
@@ -183,9 +75,4 @@ func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w htt
 		return
 	}
 	w.WriteHeader(http.StatusOK)
-}
-
-func recordAttempt(r *http.Request, s *ent.Scoped, attempt *events.TrackingRequest, payload map[string]any, result events.AttemptResult) error {
-	_, err := attempt.BeginAttempts(r.Context(), s, []map[string]any{payload}, result)
-	return err
 }

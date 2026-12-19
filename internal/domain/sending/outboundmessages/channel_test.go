@@ -22,7 +22,7 @@ func TestARecipientGivenUpBeforeAClaimRecordsTheBroadcastsChannel(t *testing.T) 
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacerSmsHelloID)
 	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, env.RecipientOf(ctx, b.ID, fixtures.ContactPacerAdaID))
 
-	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.PacerID), outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: errors.New("content did not render")})
+	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.PacerID), recipientFailure(b, rec, errors.New("content did not render")))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)

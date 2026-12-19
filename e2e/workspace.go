@@ -16,8 +16,8 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -115,7 +115,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	collect, err := collectapi.NewClient(e.BaseURL+"/collect", collectKey(ws.CollectKey))
 	require.NoError(tb, err)
 
-	cookie, err := e.sessions.Issue(user, auth.Session{Method: auth.MethodPassword})
+	cookie, err := e.sessions.Issue(user, sessions.Password())
 	require.NoError(tb, err)
 
 	domain := id + "." + ownersDomain

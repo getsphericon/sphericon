@@ -5,7 +5,6 @@ import (
 	"net/url"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
@@ -44,8 +43,7 @@ func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi
 	if err != nil {
 		return nil, err
 	}
-	held := done.PendingSignup
-	cookie, err := h.Sessions.Issue(done.User, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: held.CreatedAt})
+	cookie, err := h.Sessions.Issue(done.User, done.Session)
 	if err != nil {
 		return nil, err
 	}

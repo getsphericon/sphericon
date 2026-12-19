@@ -26,16 +26,15 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
-	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -58,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The fixed caps on a Rule (ADR 0054). There is none on the number of Rules.
@@ -156,6 +156,8 @@ type Module struct {
 	// tags changes a Contact's Tags for a tag Action.
 	tags         *contacts.Module
 	tagCatalogue *tags.Module
+	// topics is the owner of the Topics a Record opt-out names as its Sending source.
+	topics *topics.Module
 	// senders answers for the Broadcasts and Automations an event test's filter names.
 	senders *messagesenders.Module
 	// client makes the call of an http Action.
@@ -176,7 +178,7 @@ type Module struct {
 // 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
 // Instance clock; notify is the Notify module a notify Action is checked and run by.
 func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, client webhook.Doer, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
+	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(), topics: topics.New(now),
 		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -312,7 +314,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		if err != nil {
 			return definition{}, err
 		}
-		if err := requireAutomations(ctx, l, *in.Actions); err != nil {
+		if err := requireAutomations(ctx, m.senders, l, *in.Actions); err != nil {
 			return definition{}, err
 		}
 		if err := m.checkNotifies(ctx, s, actions, false); err != nil {
@@ -414,7 +416,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *e
 	if len(ver.Actions) == 0 {
 		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
 	}
-	if err := requireAutomations(ctx, l, ver.Actions); err != nil {
+	if err := requireAutomations(ctx, v.m.senders, l, ver.Actions); err != nil {
 		return err
 	}
 	if _, err := v.m.cleanTriggers(ctx, l.Scope(), TriggerMatchers(ver)); err != nil {
@@ -630,25 +632,20 @@ func (u UnknownSource) Reason() string {
 // the Workspace, a Rule's Action and an Automation's Step alike.
 func (m *Module) UnknownOptOutSource(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
 	automationIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.AutomationID() })
-	topicIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.TopicID() })
-	var foundAutomations, foundTopics []int64
-	var err error
-	if len(automationIDs) > 0 {
-		if foundAutomations, err = s.Automation().QueryWithArchived().Where(automation.IDIn(lo.Uniq(automationIDs)...)).IDs(ctx); err != nil {
-			return nil, err
-		}
-	}
-	if len(topicIDs) > 0 {
-		if foundTopics, err = s.Topic().QueryWithArchived().Where(topic.IDIn(lo.Uniq(topicIDs)...)).IDs(ctx); err != nil {
-			return nil, err
-		}
+	foundAutomations, err := m.senders.KnownAutomations(ctx, s, automationIDs)
+	if err != nil {
+		return nil, err
 	}
 	for i, src := range sources {
 		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(foundAutomations, id) {
 			return &UnknownSource{Index: i, AutomationID: id}, nil
 		}
-		if id, isTopic := src.TopicID(); isTopic && !slices.Contains(foundTopics, id) {
-			return &UnknownSource{Index: i, TopicID: id}, nil
+		if id, isTopic := src.TopicID(); isTopic {
+			if _, err := m.topics.Get(ctx, s, id); errors.Is(err, topics.ErrNotFound) {
+				return &UnknownSource{Index: i, TopicID: id}, nil
+			} else if err != nil {
+				return nil, err
+			}
 		}
 	}
 	return nil, nil
@@ -773,7 +770,8 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurren
 	if err != nil {
 		return err
 	}
-	if !PermitsOccurrence(row.Action, row.Properties) {
+	if !PermitsOccurrence(row.Action, row.Properties) ||
+		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(occurrence.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
 		return nil
 	}
 	_, err = m.Evaluate(ctx, s, Event{
@@ -1121,13 +1119,13 @@ func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []rul
 
 // requireAutomations rechecks each Enroll target under the Workspace lock. A Rule requires
 // a kept Automation both when saving and when publishing.
-func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []ruleaction.Action) error {
+func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *ent.WorkspaceLocked, actions []ruleaction.Action) error {
 	s := l.Scope()
 	named := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (int64, bool) { return a.AutomationID, a.Type == ruleaction.Enroll })
 	if len(named) == 0 {
 		return nil
 	}
-	found, err := s.Automation().QueryWithArchived().Where(automation.IDIn(lo.Uniq(named)...)).WithLiveAndDraftVersions().All(ctx)
+	found, err := senders.Targets(ctx, s, named)
 	if err != nil {
 		return err
 	}
@@ -1227,17 +1225,32 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 // setField does a set_field Action as the `system` actor, as a tag Action does, in its own
 // transaction under the Contact's lock (contacts.Module.WriteField, which an Automation's Set field
 // step writes through too): a literal is written as saved and a property is read from the Event the
-// Rule fired on. It is Skipped, naming why with the Step's reasons (contacts.FieldWriteSkip), when
+// Rule fired on. It is Skipped, naming why with the Step's reasons (FieldWriteSkip), when
 // the Event lacks the property, the field's type does not read the value or the field is gone from
 // the catalogue: no data arrived, nothing broke. What it records carries the Firing's cause (Run),
 // so it fires no Rule.
 func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
 	m := r.m
 	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
-	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+	if reason, skipped := FieldWriteSkip(err); skipped {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(reason)}, nil
 	}
 	return actionResult(err)
+}
+
+// FieldWriteSkip is the reason a field write that failed with err is skipped for, as a Step record and
+// a Firing's result keep it, and false for any other error, which is a failure. A Rule's Set field and
+// an Automation's Set field step both name the reasons of the contacts module's refusals here.
+func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
+	switch {
+	case errors.Is(err, contacts.ErrNoSuchProperty):
+		return automationstep.SkipNoProperty, true
+	case errors.Is(err, contacts.ErrCustomFieldType):
+		return automationstep.SkipTypeMismatch, true
+	case errors.Is(err, contacts.ErrCustomFieldNotFound):
+		return automationstep.SkipNoField, true
+	}
+	return "", false
 }
 
 // recordOptOut does a record_opt_out Action: the OptOuter records the opt-out of the Contact's own

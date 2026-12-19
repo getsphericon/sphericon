@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -32,12 +33,19 @@ type DeliverInput struct {
 	Attempt               jobrun.Attempt
 }
 
-// Deliver makes one attempt at a queued delivery to e, the endpoint loaded by the job, through
-// the module's HTTP client: it sends the signed body, records the outcome on the endpoint's health
+// Deliver makes one attempt at a queued delivery to the endpoint of the id, read in s (one deleted
+// since the delivery was queued drops it), through the module's HTTP client: it sends the signed body, records the outcome on the endpoint's health
 // (RecordDelivery, which may disable it and tell its owners) and decides what the job does next by
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (jobrun.Outcome, error) {
+func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) (jobrun.Outcome, error) {
+	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return jobrun.Outcome{}, nil
+	}
+	if err != nil {
+		return jobrun.Outcome{}, err
+	}
 	// An endpoint can change its filter after fan-out, so recheck the explicit
 	// subscription before sending a queued Suppression change to its current URL.
 	if IsSuppressionAction(in.EventName) && !receives(e.EventTypes, events.WebhookDelivery{Name: in.EventName, Explicit: true}) {
@@ -119,10 +127,7 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 			return err
 		}
 		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
-			if err := record(l.Scope(), pub, true); err != nil {
-				return err
-			}
-			return m.forgetUnsubscribed(ctx, l)
+			return record(l.Scope(), pub, true)
 		})
 	})
 }

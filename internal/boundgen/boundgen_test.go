@@ -63,6 +63,21 @@ func TestGenerateNamesAPackageAfterTheLastElementOfAnOwnersPath(t *testing.T) {
 	require.Contains(t, string(pkgs["workspacesbounds"]), "RetentionDaysMax")
 }
 
+func TestGenerateNamesNoSchemaOfTheApplicationInALibrarysFile(t *testing.T) {
+	bounds := []boundgen.Bound{{
+		Name: "RetentionDays", Doc: "is how long an Audit log is kept.", Spec: "openapi/site.openapi.json",
+		Schema: "RetentionDays", Owners: []string{"libs/calendar/localcalendar"},
+	}}
+
+	pkgs, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": holdDoc}, bounds, nil)
+	require.NoError(t, err)
+
+	out := string(pkgs["localcalendarbounds"])
+	require.Contains(t, out, "RetentionDaysMax")
+	require.NotContains(t, out, "From ")
+	require.NotContains(t, out, "RetentionDays.")
+}
+
 func TestGenerateWritesNothingForAGroupOnlyATypeScriptPackageOwns(t *testing.T) {
 	pkgs, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": holdDoc}, []boundgen.Bound{{
 		Name: "RetentionDays", Doc: "is how long an Audit log is kept.", Spec: "openapi/site.openapi.json",

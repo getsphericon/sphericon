@@ -279,7 +279,12 @@ func Generate(specs map[string][]byte, bounds []Bound, transport []TransportBoun
 			pkgs[pkg] = w
 		}
 		stem := withoutOwner(b.Name, owner)
-		fmt.Fprintf(&w.consts, "\n// %s %s\n// From %s.\nconst (\n", stem, b.Doc, strings.Join(placesOf(bounds, b.Name), ", "))
+		// A library's bounds file names no schema of the application: the library builds without it.
+		from := ""
+		if !strings.HasPrefix(owner, "libs/") {
+			from = fmt.Sprintf("// From %s.\n", strings.Join(placesOf(bounds, b.Name), ", "))
+		}
+		fmt.Fprintf(&w.consts, "\n// %s %s\n%sconst (\n", stem, b.Doc, from)
 		for _, k := range kinds {
 			v, ok := values[b.Name][k.keyword]
 			if !ok {

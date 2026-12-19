@@ -2,7 +2,6 @@ package broadcasts
 
 import (
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 )
 
@@ -10,7 +9,7 @@ import (
 // whose host is decided per recipient (ADR 0132): what its content reaches (Content.Hosts), as an
 // Automation's send step's is read.
 func hostsOf(b *ent.Broadcast) ([]contenthosts.Host, error) {
-	content, err := outboundmessages.BroadcastContent(b)
+	content, err := contentOf(b)
 	if err != nil {
 		return nil, err
 	}

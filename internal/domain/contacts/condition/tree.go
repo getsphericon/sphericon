@@ -15,7 +15,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -599,20 +598,21 @@ func (s eventCountSelection) validate() error {
 	if strings.TrimSpace(s.Action) == "" {
 		return errors.New("event action is required")
 	}
-	switch s.Kind {
-	case eventmatcher.SelectionCustomer:
-		if s.Channels != nil || events.ReservedAction(s.Action) {
+	// Channels is nil unless the selection is a System one: an empty set is no absent one.
+	if s.Channels != nil && s.Kind != eventmatcher.SelectionSystem || !eventmatcher.Selection(s).Valid(systemevent.UseCount) {
+		switch s.Kind {
+		case eventmatcher.SelectionCustomer:
 			return errors.New("a customer action must use a customer namespace and has no Channels")
-		}
-	case eventmatcher.SelectionInstanceActivity:
-		if s.Channels != nil || !systemevent.IsInstanceActivity(s.Action) {
+		case eventmatcher.SelectionInstanceActivity:
 			return errors.New("an Instance activity count requires a declared action and no Channels")
-		}
-	case eventmatcher.SelectionSystem:
-		capability, known := systemevent.ForAction(s.Action)
-		if !known || !capability.Allows(systemevent.UseCount, s.Channels) {
+		case eventmatcher.SelectionSystem:
 			return fmt.Errorf("action %q does not permit Count on the selected Channels", s.Action)
+		default:
+			return fmt.Errorf("unknown event selection kind %q", s.Kind)
 		}
+	}
+	if s.Kind == eventmatcher.SelectionSystem {
+		capability, _ := systemevent.ForAction(s.Action)
 		if s.Channels == nil || (len(s.Channels) == 0 && len(capability.ChannelUses) != 0) {
 			return errors.New("a System count requires an explicit Channel set")
 		}
@@ -621,8 +621,6 @@ func (s eventCountSelection) validate() error {
 				return fmt.Errorf("duplicate Channel %q", channel)
 			}
 		}
-	default:
-		return fmt.Errorf("unknown event selection kind %q", s.Kind)
 	}
 	return nil
 }

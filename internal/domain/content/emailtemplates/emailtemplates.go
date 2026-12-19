@@ -8,12 +8,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -275,12 +277,8 @@ func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepur
 // was made on (ADR 0119): ErrRevisionChanged when the Template has moved past it. A new name is
 // held to the name rule (validation.Name). A change of the content renders the body again from the
 // stored content with the change (emailrender.Build) and writes all of it, so a body always is the
-// render of the content stored beside it. Through an Agent connection without mcp:send, a Template a
-// Transactional send has referenced is ErrSendLocked (ADR 0132).
+// render of the content stored beside it.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
-	if err := refuseSendLocked(ctx, s, id); err != nil {
-		return nil, err
-	}
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
@@ -333,6 +331,26 @@ var _ = db.Declare(
 	db.Fault(authortable.UnapprovedIndex("EmailTemplate"),
 		authortable.UnapprovedFault),
 )
+
+var _ = db.Declare(
+	db.Fault("email_template_transactional_uses_template_id_key",
+		"the Latch is inserted ON CONFLICT (template_id) DO NOTHING (Module.LatchTransactionalUse)"),
+)
+
+// LatchTransactionalUse sets the Latch of the Template id, the row that records that a Transactional
+// send has referenced it (ADR 0132); sending decides when (internal/domain/sending/templateuse).
+// A Template already latched keeps it as it is; the Latch is never cleared.
+func (m *Module) LatchTransactionalUse(ctx context.Context, s *ent.Scoped, id int64) error {
+	_, err := s.EmailTemplateTransactionalUse().Create().
+		SetTemplateID(id).
+		OnConflictColumns(emailtemplatetransactionaluse.FieldTemplateID).
+		DoNothing().
+		ID(ctx)
+	if _, err := db.Inserted(err); err != nil {
+		return fmt.Errorf("templates: latch the transactional use of %d: %w", id, err)
+	}
+	return nil
+}
 
 // Delete removes a Template.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {

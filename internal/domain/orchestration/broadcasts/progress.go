@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // Progress is how far a sending Broadcast has got (ADR 0023). A Broadcast stays
@@ -30,15 +29,16 @@ type Progress struct {
 }
 
 // Limit is what sets a sending Broadcast's estimate: the two Deferral causes that pace a whole
-// Broadcast, which keep the value of their cause so the two cannot drift, and the Recipients'
-// local time, which no Deferral waits for.
+// Broadcast (the Send cap and the Provider limit), and the Recipients' local time, which no
+// Deferral waits for. Its value never leaves the process as a string: the contract's
+// SiteBroadcastLimit is mapped from it by member.
 type Limit string
 
 const (
 	// LimitSendCap is the Workspace's Send cap (ADR 0067).
-	LimitSendCap Limit = Limit(deferralcause.SendCap)
+	LimitSendCap Limit = "send_cap"
 	// LimitProviderLimit is the Integration's Provider limit (ADR 0023).
-	LimitProviderLimit Limit = Limit(deferralcause.ProviderLimit)
+	LimitProviderLimit Limit = "provider_limit"
 	// LimitLocalTime is the last due moment of a Local-time schedule (ADR 0157): the Recipients'
 	// own time sets when the send ends.
 	LimitLocalTime Limit = "local_time"

@@ -26,14 +26,11 @@ func NewLateNoticeWorker(unscoped *ent.Unscoped, ingest *callbackinterpretation.
 }
 
 func (w *LateNoticeWorker) Work(ctx context.Context, job *river.Job[callbackinterpretation.LateNoticeArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the loaded Integration's Workspace, as
-	// the Ingest hook builds it. An Integration deleted since ends the job quietly.
-	row, err := w.ent.Integration.Get(ctx, job.Args.IntegrationID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	// Job entry point (ADR 0017): the scope is built from the Integration's Workspace, as the
+	// Ingest hook builds it. An Integration deleted since ends the job quietly.
+	s, err := integrationScope(ctx, w.ent, job.Args.IntegrationID)
+	if err != nil || s == nil {
 		return err
 	}
-	return w.ingest.InterpretLate(ctx, events.Ingest(w.ent.Scoped(row.WorkspaceID)), row, job.Args)
+	return w.ingest.InterpretLate(ctx, events.Ingest(s), job.Args)
 }

@@ -13,12 +13,16 @@ import {
   siteConnectionsSetOrderSubscriptionMutation,
   siteConnectionsStartOAuthMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConnectionDetails, ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionDetails,
+  ConnectionResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
@@ -67,28 +71,31 @@ function StoreSource() {
           ) : (
             <>
               <Text>{provider.displayName}</Text>
-              <StoreAuthentication store={store} oauth={provider.setup === 'oauth'} />
+              <StoreAuthentication
+                store={store}
+                provider={provider}
+                oauth={provider.setup === ProviderSetup.OAUTH}
+              />
               {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
-              {provider.providerId === SHOPIFY_PROVIDER_ID &&
-                can(workspace, 'integrations:manage') && (
-                  <>
-                    {provider.capabilities.includes('commerceSync') && (
-                      <StoreSync
-                        workspaceId={workspaceId}
-                        store={store}
-                        canImportCustomers={can(workspace, 'contacts:import')}
-                      />
-                    )}
-                    {provider.capabilities.includes('businessEvents') && (
-                      <StoreEvents workspaceId={workspaceId} store={store} />
-                    )}
-                  </>
-                )}
+              {can(workspace, 'integrations:manage') && (
+                <>
+                  {provider.capabilities.includes(ProviderCapability.COMMERCE_SYNC) && (
+                    <StoreSync
+                      workspaceId={workspaceId}
+                      store={store}
+                      canImportCustomers={can(workspace, 'contacts:import')}
+                    />
+                  )}
+                  {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+                    <StoreEvents workspaceId={workspaceId} store={store} />
+                  )}
+                </>
+              )}
               <StoreSettings
                 workspaceId={workspaceId}
                 store={store}
                 canManage={can(workspace, 'integrations:manage')}
-                oauth={provider.setup === 'oauth'}
+                oauth={provider.setup === ProviderSetup.OAUTH}
               />
             </>
           )}
@@ -98,7 +105,15 @@ function StoreSource() {
   )
 }
 
-function StoreAuthentication({ store, oauth }: { store: ConnectionDetails; oauth: boolean }) {
+function StoreAuthentication({
+  store,
+  provider,
+  oauth,
+}: {
+  store: ConnectionDetails
+  provider: SiteProviderCatalogEntry
+  oauth: boolean
+}) {
   const { t } = useTranslation()
   const metadata = store.oauthMetadata
   return (
@@ -135,8 +150,10 @@ function StoreAuthentication({ store, oauth }: { store: ConnectionDetails; oauth
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {store.providerId === SHOPIFY_PROVIDER_ID && (
-        <Text>{t(($) => $.settings.store.shopifyCallbackVerification)}</Text>
+      {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+        <Text>
+          {t(($) => $.settings.store.orderCallbackVerification, { provider: provider.displayName })}
+        </Text>
       )}
     </Stack>
   )

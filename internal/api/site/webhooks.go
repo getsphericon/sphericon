@@ -35,7 +35,7 @@ func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWe
 
 	in := inputs.WebhookCreate(req)
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	e, err := h.Webhooks.Create(ctx, scoped, in)
+	e, err := h.WebhookEditing.Create(ctx, scoped, in)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 
 	in := inputs.WebhookUpdate(req)
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	e, err := h.Webhooks.Update(ctx, scoped, id, in)
+	e, err := h.WebhookEditing.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}

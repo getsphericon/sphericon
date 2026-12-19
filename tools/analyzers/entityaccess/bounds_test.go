@@ -76,8 +76,6 @@ var foreignImports = []string{
 	// the writes should go through those modules' own checks.
 	"internal/domain/contacts/contactimports imports confirmationbounds",
 	"internal/domain/contacts/contactimports imports contactbounds",
-	// The retention of the frequency cap's counters reads the longest period the Workspace sets.
-	"internal/domain/sending/frequencycap imports frequencycapbounds",
 	// The catalogue of the date offsets of a relative date reads the vocabulary's own bounds.
 	"internal/kernel/validation imports localcalendarbounds",
 }

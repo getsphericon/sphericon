@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -102,20 +101,6 @@ func (w FieldWrite) Value() (*any, error) {
 		return &value, nil
 	}
 	return nil, fmt.Errorf("contacts: a field write of the unknown kind %q", w.Set.Value.Kind)
-}
-
-// FieldWriteSkip is the reason a write that failed with err is skipped for, as a Step record and a
-// Firing's result keep it, and false for any other error, which is a failure.
-func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
-	switch {
-	case errors.Is(err, ErrNoSuchProperty):
-		return automationstep.SkipNoProperty, true
-	case errors.Is(err, ErrCustomFieldType):
-		return automationstep.SkipTypeMismatch, true
-	case errors.Is(err, ErrCustomFieldNotFound):
-		return automationstep.SkipNoField, true
-	}
-	return "", false
 }
 
 // SetFieldIn gives the Contact's Custom field the value, inside the transaction s is

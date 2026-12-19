@@ -8139,6 +8139,12 @@ const (
 	DomInboxLimitID = 950068
 	// DomInboxLimitName is from fixtures/workspaces.
 	DomInboxLimitName = "DomInboxLimit"
+	// DomInstanceEventsCollectKey is from fixtures/workspaces.
+	DomInstanceEventsCollectKey = "omck_test_dominstanceevents_collect_key"
+	// DomInstanceEventsID is from fixtures/workspaces.
+	DomInstanceEventsID = 950095
+	// DomInstanceEventsName is from fixtures/workspaces.
+	DomInstanceEventsName = "DomInstanceEvents"
 	// DomKeyBreakCollectKey is from fixtures/workspaces.
 	DomKeyBreakCollectKey = "omck_test_keybreak_collect_key"
 	// DomKeyBreakID is from fixtures/workspaces.
@@ -8157,6 +8163,12 @@ const (
 	DomNoCapID = 950066
 	// DomNoCapName is from fixtures/workspaces.
 	DomNoCapName = "DomNoCap"
+	// DomNoSendingRulesCollectKey is from fixtures/workspaces.
+	DomNoSendingRulesCollectKey = "omck_test_domnosendingrules_collect_key"
+	// DomNoSendingRulesID is from fixtures/workspaces.
+	DomNoSendingRulesID = 950094
+	// DomNoSendingRulesName is from fixtures/workspaces.
+	DomNoSendingRulesName = "DomNoSendingRules"
 	// DomOptInCollectKey is from fixtures/workspaces.
 	DomOptInCollectKey = "omck_test_domoptin_collect_key"
 	// DomOptInID is from fixtures/workspaces.
@@ -8565,6 +8577,14 @@ const (
 	EventComplainedKeptSubjectEmail = "liam.python@codebasics.dev"
 	// EventComplainedKeptSubjectID is from fixtures/events.
 	EventComplainedKeptSubjectID = 20437
+	// EventDomInstanceCustomersAction is from fixtures/events.
+	EventDomInstanceCustomersAction = "instance_activity.workspace_created"
+	// EventDomInstanceCustomersID is from fixtures/events.
+	EventDomInstanceCustomersID = 950096
+	// EventDomInstanceOwnAction is from fixtures/events.
+	EventDomInstanceOwnAction = "instance_activity.workspace_created"
+	// EventDomInstanceOwnID is from fixtures/events.
+	EventDomInstanceOwnID = 950095
 	// EventEnrolledArchivedAutomationAction is from fixtures/events.
 	EventEnrolledArchivedAutomationAction = "automation.enrolled"
 	// EventEnrolledArchivedAutomationEmail is from fixtures/events.
@@ -14081,6 +14101,10 @@ const (
 	OutboundMessageMailroomWelcomeDestination = "txn970016@mailroom.test"
 	// OutboundMessageMailroomWelcomeID is from fixtures/outbound_messages.
 	OutboundMessageMailroomWelcomeID = 970016
+	// OutboundMessageMeterUnconfirmedDestination is from fixtures/outbound_messages.
+	OutboundMessageMeterUnconfirmedDestination = "meter-month21-unconfirmed@example.com"
+	// OutboundMessageMeterUnconfirmedID is from fixtures/outbound_messages.
+	OutboundMessageMeterUnconfirmedID = 5824
 	// OutboundMessageMovedOriginDestination is from fixtures/outbound_messages.
 	OutboundMessageMovedOriginDestination = "moved@initech.test"
 	// OutboundMessageMovedOriginID is from fixtures/outbound_messages.

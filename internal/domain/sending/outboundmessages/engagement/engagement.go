@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -107,7 +108,7 @@ func (r *Recorder) Click(ctx context.Context, token string, hit Hit) (string, er
 // inertHost is ErrNotFound for an inert token's hit on a Tracking host of another Workspace (ADR
 // 0038), as a live token's is.
 func (r *Recorder) inertHost(workspaceID int64, hit Hit) error {
-	if hit.Host != 0 && hit.Host != workspaceID {
+	if !linktarget.OnHost(hit.Host, workspaceID) {
 		return ErrNotFound
 	}
 	return nil
@@ -124,7 +125,7 @@ func (r *Recorder) ShortLink(ctx context.Context, token string, hit Hit) (string
 		return "", ErrNotFound
 	case err != nil:
 		return "", err
-	case hit.Host != 0 && hit.Host != link.WorkspaceID:
+	case !linktarget.OnHost(hit.Host, link.WorkspaceID):
 		return "", ErrNotFound
 	case link.OutboundMessageID == nil:
 		return link.URL, nil
@@ -183,7 +184,7 @@ func (r *Recorder) withLinkIdentity(ctx context.Context, e engaged, dest string)
 // withdrawal of the message's tracking, which takes the row for its update, either waits for the
 // Event to commit (and then removes it) or commits first, and the check sees it.
 func (r *Recorder) record(ctx context.Context, m messagetoken.Message, hit Hit, kind privaterelayranges.Kind, eventOf func(e engaged, machine bool, at time.Time) events.DomainEvent) (e engaged, recorded bool, err error) {
-	if hit.Host != 0 && hit.Host != m.WorkspaceID {
+	if !linktarget.OnHost(hit.Host, m.WorkspaceID) {
 		return engaged{}, false, ErrNotFound
 	}
 	if !hit.MayRecord() {

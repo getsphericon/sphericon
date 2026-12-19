@@ -32,10 +32,11 @@ import (
 	"github.com/getsphericon/sphericon/tools/analyzers/tier"
 )
 
-// Analyzer reports a driver function that calls more than one operation of the core.
+// Analyzer reports a driver function that calls more than one operation of the core, and a driver
+// that reads a table beyond the scope lookup.
 var Analyzer = &analysis.Analyzer{
 	Name:     "driverops",
-	Doc:      "refuses a driver function that calls more than one operation of the core (ADR 0111)",
+	Doc:      "refuses a driver function that calls more than one operation of the core or reads a table beyond the scope lookup (ADR 0111)",
 	Run:      run,
 	Requires: []*analysis.Analyzer{ctrlflow.Analyzer},
 }
@@ -119,6 +120,7 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 		}
 	}
+	c.reads(files)
 	return nil, c.err
 }
 

@@ -19,8 +19,9 @@ var _ = db.Declare(
 )
 
 // CreateIn writes a new Workspace named name in tx, with a fresh collect key and the Send cap it
-// starts with (ADR 0067; nil for none), its standing beside it (ADR 0168) and the sending rules it
-// starts with (ADR 0134, ADR 0137: the SMS Frequency cap and Sending window). Only the creation of a
+// starts with (ADR 0067; nil for none), and its standing beside it (ADR 0168). It writes no sending rule:
+// the Frequency caps and Sending windows of a Workspace with no row are the defaults of their owners
+// (ADR 0134, ADR 0137: frequencycap.Default, sendingwindow.Default). Only the creation of a
 // Workspace with its Owner calls it (memberships.CreateWorkspaceIn): a Workspace is reached through
 // its Memberships, so one without its Owner is unreachable.
 func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, sendCap *int) (*ent.Workspace, error) {
@@ -47,9 +48,6 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 	err = tx.WorkspaceStanding.Create().SetWorkspaceID(id).
 		OnConflictColumns(workspacestanding.FieldWorkspaceID).DoNothing().Exec(ctx)
 	if _, err := db.Inserted(err); err != nil {
-		return nil, err
-	}
-	if err := writeStartingRulesIn(ctx, tx.Scoped(id)); err != nil {
 		return nil, err
 	}
 	return tx.Workspace.Get(ctx, id)

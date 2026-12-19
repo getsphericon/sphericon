@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
@@ -68,10 +69,14 @@ type Module struct {
 	// Contact an opt-out names.
 	stamps *consentstamps.Module
 	locks  *contactlock.Module
+	// bus publishes the return's Event and Audit entry in the transaction of the scope it is given.
+	bus *events.Bus
 }
 
-// New builds the opt-outs module.
-func New() *Module { return &Module{stamps: consentstamps.New(), locks: contactlock.New()} }
+// New builds the opt-outs module over the bus whose transactions its operations join.
+func New(bus *events.Bus) *Module {
+	return &Module{stamps: consentstamps.New(), locks: contactlock.New(), bus: bus}
+}
 
 // Destination is raw as the opt-outs of channel store it, or its refusal: an address in its Email
 // case that is one bare address (validation.Email), a phone number in E.164 (SMSNumber), or a

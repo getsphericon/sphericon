@@ -9,12 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -33,22 +33,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
-	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -56,7 +58,6 @@ import (
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
 	CustomerImport  *customerimport.UseCase
-	OrderImport     *orderimport.UseCase
 	OrderHooks      *callbackinterpretation.OrderHooks
 	Connections     *connections.Module
 	ProviderCatalog *providercatalog.Module
@@ -77,7 +78,11 @@ type Shared struct {
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
 	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues       *orders.Revenues
+	Revenues *orders.Revenues
+	// SendingRules are the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137).
+	SendingRules *sendingrules.Module
+	// ControlGroups is the Workspace's Control group as a setting (ADR 0163).
+	ControlGroups  *eligibility.ControlGroups
 	Contacts       *contacts.Module
 	Erasure        *contacterasure.UseCase
 	Segments       *segments.Module
@@ -89,8 +94,6 @@ type Shared struct {
 	TopicArchiving *topicarchiving.UseCase
 	// TopicReading reads a Topic with the Automations that belong to it (a use case, ADR 0276).
 	TopicReading *topicreading.UseCase
-	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
-	EmailPreview *emailpreview.UseCase
 	Tags         *tags.Module
 	TagDeletion  *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
@@ -110,7 +113,12 @@ type Shared struct {
 	Templates *emailtemplates.Module
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase
-	Webhooks       *webhookendpoints.Module
+	// TemplateEditing edits a Template, refused to an Agent connection without mcp:send once a
+	// Transactional send used it (a use case, ADR 0132).
+	TemplateEditing *templateediting.UseCase
+	Webhooks        *webhookendpoints.Module
+	// WebhookEditing creates and edits a Webhook endpoint (a use case, ADR 0187).
+	WebhookEditing *webhookendpointediting.UseCase
 	Outbound       *outboundmessages.Module
 
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
