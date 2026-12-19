@@ -59,7 +59,9 @@ test('a Member can read store authorization and callback verification rules', as
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('Account example-store.myshopify.com')).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText(/HMAC signature/)).toBeVisible()
+  await expect
+    .element(screen.getByText(/For Shopify order callbacks, Sphericon verifies the signature/))
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Start live orders' }))
@@ -242,4 +244,61 @@ test('offers to reauthorize the same store when the connection check reports a m
   await expect
     .poll(() => requests)
     .toEqual([{ providerId: 'shopify', connectionId: store.id, name: '', account: '' }])
+})
+
+test('a store the catalog declares by capabilities and setup gets the same screens under any provider id', async () => {
+  const example = { ...store, providerId: 'example-shop' }
+  worker.use(
+    handleSiteConnectionsCatalog({
+      body: [
+        { ...SHOPIFY_SETUP_PROVIDER, providerId: 'example-shop', displayName: 'Example Shop' },
+      ],
+    }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsGet({ body: example }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <StoreSourcePage />,
+    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
+  )
+  await expect
+    .element(screen.getByText(/For Example Shop order callbacks, Sphericon verifies/))
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Start live orders' })).toBeVisible()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Revoke authorization' })).toBeVisible()
+})
+
+test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
+  worker.use(
+    handleSiteConnectionsCatalog({
+      body: [{ ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'sms' }],
+    }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsGet({ body: store }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <StoreSourcePage />,
+    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
+  )
+  await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
+  await expect
+    .element(screen.getByText(/order callbacks, Sphericon verifies/))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Start live orders' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Revoke authorization' }))
+    .not.toBeInTheDocument()
 })
