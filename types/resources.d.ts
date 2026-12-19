@@ -3886,7 +3886,10 @@ export default interface Resources {
       "dataSources": {
         "activityUnavailable": "Activity is unavailable",
         "add": "Add source",
-        "apiEventAuthentication": "Use a Workspace API token with <code>events:write</code>. A Workspace manager can issue one in API access. Map the fields to the Events payload in your application or a workflow in Make, Zapier or n8n. Send it as a bearer token in the <code>Authorization</code> header when posting to <code>/api/events</code>.",
+        "apiEventAuthentication": "Use a Workspace API token with <code>events:write</code>. A Workspace manager can issue one in API access. Keep the token in private server or workflow credentials.",
+        "apiSampleInstructions": "Replace WORKSPACE_API_TOKEN with your token and run this command from your server.",
+        "apiSampleRequest": "Sample request",
+        "apiSampleVerification": "Use a test contact to try the sample. Check each result for accepted, then look for setup.test in Workspace Activity.",
         "authentication": "Authentication",
         "backend": "Backend",
         "columns": {
@@ -3902,8 +3905,7 @@ export default interface Resources {
         "customerDataPlatform": "Customer data platform",
         "customerDataPlatforms": "Customer data platforms",
         "ecommerce": "Ecommerce",
-        "httpApi": "HTTP API",
-        "httpApiDescription": "Send events from your application with the HTTP API. Read the response for each event’s result. Accepted events appear in Workspace Activity.",
+        "httpApiDescription": "Send customer events from your server with the HTTP API.",
         "httpApiGuide": "Read the API guide",
         "httpApiHint": "Send events from your server or any other application",
         "installation": "Installation",
@@ -3929,6 +3931,7 @@ export default interface Resources {
         "websiteQuiet": "No recent events",
         "websiteReceiving": "Receiving events",
         "websiteType": "Browser tracker",
+        "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
         "workflows": "Workflow tools"
       },
       "editName": "Edit workspace name",

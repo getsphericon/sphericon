@@ -11,12 +11,15 @@ import {
   handleSiteConnectionsList,
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteLiveEventsList,
+  handleSitePersonalTokensList,
+  handleSiteTokensList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
+import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
@@ -34,6 +37,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
+import { ApiKeysPage } from './api-keys.tsx'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -71,7 +75,7 @@ const workflow: SiteProviderCatalogEntry = {
   description: '',
   documentationUrl: '',
   setup: 'guideOnly',
-  setupInstructions: 'Send the next event from your workflow.',
+  setupSections: [{ title: 'Forward an event', body: 'Send the JSON body from your workflow.' }],
 }
 
 beforeEach(() => {
@@ -145,7 +149,7 @@ test('groups the available ways to add a data source', async () => {
   await expectAccessible()
 
   await catalog.getByRole('link', { name: /^Backend/ }).click()
-  await expect.element(screen.getByRole('heading', { name: 'HTTP API' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Backend' })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Read the API guide' }))
     .toHaveAttribute('href', docsLink('guide-api'))
@@ -247,18 +251,23 @@ test('a connected service with several Capabilities has one catalog link and one
   expect(writes).toEqual([])
 })
 
-test('a guide-only service opens the catalog instructions and API access', async () => {
+test('a Member can follow instructions for an unfamiliar workflow and open API access', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteWorkspacesList({ body: [workspace({ role: 'member', permissions: [] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
+    handleSitePersonalTokensList({ body: [] }),
+    handleSiteTokensList({ body: [] }),
     handleSiteConnectionsCatalog({
       body: [workflow],
     }),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
-    destinations: [{ route: guideRoute, ui: <WorkflowGuidePage /> }],
+    destinations: [
+      { route: guideRoute, ui: <WorkflowGuidePage /> },
+      { route: apiKeysRoute, ui: <ApiKeysPage /> },
+    ],
   })
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
@@ -268,15 +277,22 @@ test('a guide-only service opens the catalog instructions and API access', async
   await guide.click()
 
   await expect.element(screen.getByRole('heading', { name: 'Workflow guide' })).toBeVisible()
-  await expect.element(screen.getByText('Send the next event from your workflow.')).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'API access' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+  await expect.element(screen.getByText('Send the JSON body from your workflow.')).toBeVisible()
+  const sample = screen.getByRole('region', { name: 'Sample request' })
+  await expect.element(sample).toBeVisible()
+  expect(sample.element().textContent).toContain(`POST ${window.location.origin}/api/events`)
+  expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
+  expect(sample.element().textContent).toContain('"action": "setup.test"')
   await expect
     .element(screen.getByRole('button', { name: 'Add connection' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
   await expectAccessible()
+  await screen.getByRole('link', { name: 'API access' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'API access' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Add API token' }))
+    .not.toBeInTheDocument()
 })
 
 test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
