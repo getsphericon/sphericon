@@ -171,8 +171,7 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return fmt.Errorf("lock the returning contact: %w", err)
 	}
-	return m.bus.PublishIn(ctx, s, &contactevents.EmailResubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
-		Source: sendingsource.KindEverything, Via: via, ObservedAt: at,
+	return m.unsubs.PublishEmailReturn(ctx, s, unsubscribes.EmailReturn{
+		ContactID: holder, Email: address, Source: sendingsource.Everything(), Via: via, ObservedAt: at,
 	})
 }

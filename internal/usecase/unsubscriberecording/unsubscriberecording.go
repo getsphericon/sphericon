@@ -7,6 +7,7 @@ package unsubscriberecording
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -126,11 +127,15 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.U
 		return nil
 	}
 	dest, err := unsubscribes.Destination(target.Channel, target.Destination)
-	if err != nil {
+	switch {
+	case errors.Is(err, unsubscribes.ErrDestinationInvalid) && target.Channel == channels.Email:
+		// The link was signed with it: an email string that is no address is a fault, not a refusal.
+		return emailaddress.ErrInvalid
+	case err != nil:
 		return err
 	}
 	target.Destination = dest
-	if  target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
+	if target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
 	// The Workspace comes from the sealed unsubscribe token (no membership or api

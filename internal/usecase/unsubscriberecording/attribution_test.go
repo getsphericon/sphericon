@@ -108,7 +108,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	err := u.RecordLink(t.Context(), scope, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
-	row, err := unsubscribes.New().SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
+	row, err := unsubscribes.New(env.Bus).SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
 	require.NoError(t, err)
 	assert.Nil(t, row)
 	recorded := env.QueuedEvents(t, contactevents.NameSmsOptOutRecorded)
@@ -190,4 +190,14 @@ func TestLinkRefusesInvalidDestination(t *testing.T) {
 			require.ErrorIs(t, err, unsubscribes.ErrDestinationInvalid)
 		})
 	}
+}
+
+func TestLinkAnswersInvalidEmailDestinationAsAFault(t *testing.T) {
+	env := testhelper.Setup(t)
+	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	err := u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: "not an address",
+	})
+	require.ErrorIs(t, err, emailaddress.ErrInvalid)
+	require.NotErrorIs(t, err, unsubscribes.ErrDestinationInvalid)
 }

@@ -4,16 +4,13 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -149,7 +146,7 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 		return false, err
 	}
 	var lifted bool
-	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		at := u.now()
 		result, err := u.unsubs.LiftRecorded(ctx, ts, unsubscribes.LiftInput{
 			Channel: in.Channel, Destination: in.Destination, Source: source, At: consentstamps.At(at),
@@ -168,28 +165,9 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 		case !ent.IsNotFound(err):
 			return fmt.Errorf("find the address's contact: %w", err)
 		}
-		automationID, _ := source.AutomationID()
-		topicID, _ := source.TopicID()
-		diff := map[string]any{"channel": string(in.Channel), "sendingSource": string(source.Kind())}
-		if automationID != 0 {
-			diff["automationId"] = automationID
-		}
-		events.SetNonZero(diff, events.TopicIDProperty, topicID)
-		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(),
-			Actor:       s.Actor(),
-			Action:      events.ActionUnsubscribeLift,
-			TargetType:  unsubscribe.Label,
-			TargetID:    strconv.FormatInt(result.ID, 10),
-			// Names what was lifted, never the address: the opt-out is keyed by it, and the Audit log keeps no
-			// personal data (the Contact import's and export's entries hold counts and names only).
-			Diff: diff,
-		}); err != nil {
-			return err
-		}
-		return pub.Publish(ctx, &contactevents.EmailResubscribed{
-			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Email: result.Destination, Source: source.Kind(),
-			AutomationID: automationID, TopicID: topicID, Via: events.ResubscribedViaAPI, ObservedAt: at,
+		return u.unsubs.PublishEmailReturn(ctx, ts, unsubscribes.EmailReturn{
+			ContactID: contactID, Email: result.Destination, Source: source, Via: events.ResubscribedViaAPI,
+			ObservedAt: at, LiftedID: result.ID, Actor: s.Actor(),
 		})
 	})
 	return lifted, err

@@ -163,7 +163,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	}
 	page.Destination = &MaskedDestination{Label: label}
 	page.HasContact = held
-	if held && supportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
+	if held && unsubscribes.SupportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
 		page.Grant = GrantDirect
 	}
 	if consent.Suppression != nil {

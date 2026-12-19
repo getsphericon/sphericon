@@ -502,7 +502,7 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		unsubs := unsubscribes.New()
+		unsubs := unsubscribes.New(bus)
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
