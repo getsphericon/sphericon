@@ -2765,8 +2765,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	switch source {
 	case providers.Generic:
 		externalapiIntegrationProvider = external.IntegrationProviderGeneric
-	case providers.Inbox:
-		externalapiIntegrationProvider = external.IntegrationProviderInbox
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
 	case providers.SMS:

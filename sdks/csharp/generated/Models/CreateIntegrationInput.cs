@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+    /// Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationInput : IBackedModel, IParsable
@@ -54,7 +54,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("inbound", value); }
         }
 #endif
-        /// <summary>Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox</summary>
+        /// <summary>Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox</summary>
         public bool? IsDefault
         {
             get { return BackingStore?.Get<bool?>("isDefault"); }

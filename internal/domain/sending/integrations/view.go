@@ -53,9 +53,10 @@ func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error
 	return m.viewOf(ctx, s, row)
 }
 
-// externalIntegrations selects kept senders for real messages, excluding the Test inbox.
+// externalIntegrations selects kept senders for real messages, excluding those of a Built-in
+// provider (a generic sender with no Connection).
 func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
-	return s.Integration().Query().Where(integration.ProviderNEQ(providers.Inbox)).
+	return s.Integration().Query().Where(integration.Not(integration.And(integration.ProviderEQ(providers.Generic), integration.ConnectionIDIsNil()))).
 		Order(ent.Asc(integration.FieldID))
 }
 

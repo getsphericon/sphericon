@@ -10472,7 +10472,7 @@ const (
 	// IntegrationAcmeInboxArchivedName is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedName = "Test inbox (archived)"
 	// IntegrationAcmeInboxArchivedProvider is from fixtures/integrations.
-	IntegrationAcmeInboxArchivedProvider = "inbox"
+	IntegrationAcmeInboxArchivedProvider = "generic"
 	// IntegrationAcmeLimitD2ID is from fixtures/integrations.
 	IntegrationAcmeLimitD2ID = 950072
 	// IntegrationAcmeLimitD2IngestKey is from fixtures/integrations.
@@ -11152,7 +11152,7 @@ const (
 	// IntegrationDomInboxCapName is from fixtures/integrations.
 	IntegrationDomInboxCapName = "Relay"
 	// IntegrationDomInboxCapProvider is from fixtures/integrations.
-	IntegrationDomInboxCapProvider = "inbox"
+	IntegrationDomInboxCapProvider = "generic"
 	// IntegrationDomInboxLimitID is from fixtures/integrations.
 	IntegrationDomInboxLimitID = 950068
 	// IntegrationDomInboxLimitIngestKey is from fixtures/integrations.
@@ -11160,7 +11160,7 @@ const (
 	// IntegrationDomInboxLimitName is from fixtures/integrations.
 	IntegrationDomInboxLimitName = "Relay"
 	// IntegrationDomInboxLimitProvider is from fixtures/integrations.
-	IntegrationDomInboxLimitProvider = "inbox"
+	IntegrationDomInboxLimitProvider = "generic"
 	// IntegrationDomNoCapID is from fixtures/integrations.
 	IntegrationDomNoCapID = 950066
 	// IntegrationDomNoCapIngestKey is from fixtures/integrations.
@@ -11290,7 +11290,7 @@ const (
 	// IntegrationGlobexInboxName is from fixtures/integrations.
 	IntegrationGlobexInboxName = "Test inbox"
 	// IntegrationGlobexInboxProvider is from fixtures/integrations.
-	IntegrationGlobexInboxProvider = "inbox"
+	IntegrationGlobexInboxProvider = "generic"
 	// IntegrationGlobexIngestKey is from fixtures/integrations.
 	IntegrationGlobexIngestKey = "omik_test_integrationglobex"
 	// IntegrationGlobexName is from fixtures/integrations.
@@ -11416,7 +11416,7 @@ const (
 	// IntegrationHollowInboxName is from fixtures/integrations.
 	IntegrationHollowInboxName = "Test inbox"
 	// IntegrationHollowInboxProvider is from fixtures/integrations.
-	IntegrationHollowInboxProvider = "inbox"
+	IntegrationHollowInboxProvider = "generic"
 	// IntegrationInboxFirstInboxID is from fixtures/integrations.
 	IntegrationInboxFirstInboxID = 1110023
 	// IntegrationInboxFirstInboxIngestKey is from fixtures/integrations.
@@ -11424,7 +11424,7 @@ const (
 	// IntegrationInboxFirstInboxName is from fixtures/integrations.
 	IntegrationInboxFirstInboxName = "Test inbox"
 	// IntegrationInboxFirstInboxProvider is from fixtures/integrations.
-	IntegrationInboxFirstInboxProvider = "inbox"
+	IntegrationInboxFirstInboxProvider = "generic"
 	// IntegrationInboxFirstSmtpID is from fixtures/integrations.
 	IntegrationInboxFirstSmtpID = 1110024
 	// IntegrationInboxFirstSmtpIngestKey is from fixtures/integrations.
@@ -11440,7 +11440,7 @@ const (
 	// IntegrationInboxesInboxName is from fixtures/integrations.
 	IntegrationInboxesInboxName = "Test inbox"
 	// IntegrationInboxesInboxProvider is from fixtures/integrations.
-	IntegrationInboxesInboxProvider = "inbox"
+	IntegrationInboxesInboxProvider = "generic"
 	// IntegrationInflightDefaultID is from fixtures/integrations.
 	IntegrationInflightDefaultID = 903300
 	// IntegrationInflightDefaultIngestKey is from fixtures/integrations.
@@ -11584,7 +11584,7 @@ const (
 	// IntegrationJeInboxDefaultName is from fixtures/integrations.
 	IntegrationJeInboxDefaultName = "Test inbox"
 	// IntegrationJeInboxDefaultProvider is from fixtures/integrations.
-	IntegrationJeInboxDefaultProvider = "inbox"
+	IntegrationJeInboxDefaultProvider = "generic"
 	// IntegrationJeNewYorkDefaultID is from fixtures/integrations.
 	IntegrationJeNewYorkDefaultID = 913030
 	// IntegrationJeNewYorkDefaultIngestKey is from fixtures/integrations.
@@ -11712,7 +11712,7 @@ const (
 	// IntegrationKantoInboxName is from fixtures/integrations.
 	IntegrationKantoInboxName = "Test inbox"
 	// IntegrationKantoInboxProvider is from fixtures/integrations.
-	IntegrationKantoInboxProvider = "inbox"
+	IntegrationKantoInboxProvider = "generic"
 	// IntegrationKrustySmsID is from fixtures/integrations.
 	IntegrationKrustySmsID = 7720
 	// IntegrationKrustySmsIngestKey is from fixtures/integrations.
@@ -12088,7 +12088,7 @@ const (
 	// IntegrationPinewoodInboxName is from fixtures/integrations.
 	IntegrationPinewoodInboxName = "Test inbox"
 	// IntegrationPinewoodInboxProvider is from fixtures/integrations.
-	IntegrationPinewoodInboxProvider = "inbox"
+	IntegrationPinewoodInboxProvider = "generic"
 	// IntegrationPostlessDefaultID is from fixtures/integrations.
 	IntegrationPostlessDefaultID = 900100
 	// IntegrationPostlessDefaultIngestKey is from fixtures/integrations.
@@ -12184,7 +12184,7 @@ const (
 	// IntegrationRazedInboxName is from fixtures/integrations.
 	IntegrationRazedInboxName = "Test inbox"
 	// IntegrationRazedInboxProvider is from fixtures/integrations.
-	IntegrationRazedInboxProvider = "inbox"
+	IntegrationRazedInboxProvider = "generic"
 	// IntegrationReachDefaultID is from fixtures/integrations.
 	IntegrationReachDefaultID = 904000
 	// IntegrationReachDefaultIngestKey is from fixtures/integrations.
@@ -12320,7 +12320,7 @@ const (
 	// IntegrationTestInboxDraftInboxName is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxName = "Test inbox"
 	// IntegrationTestInboxDraftInboxProvider is from fixtures/integrations.
-	IntegrationTestInboxDraftInboxProvider = "inbox"
+	IntegrationTestInboxDraftInboxProvider = "generic"
 	// IntegrationTextScheduledSmsID is from fixtures/integrations.
 	IntegrationTextScheduledSmsID = 1020003
 	// IntegrationTextScheduledSmsIngestKey is from fixtures/integrations.
@@ -12416,7 +12416,7 @@ const (
 	// IntegrationUmbrellaInboxName is from fixtures/integrations.
 	IntegrationUmbrellaInboxName = "Test inbox"
 	// IntegrationUmbrellaInboxProvider is from fixtures/integrations.
-	IntegrationUmbrellaInboxProvider = "inbox"
+	IntegrationUmbrellaInboxProvider = "generic"
 	// IntegrationUnpluggedTelegramID is from fixtures/integrations.
 	IntegrationUnpluggedTelegramID = 950047
 	// IntegrationUnpluggedTelegramIngestKey is from fixtures/integrations.
@@ -17526,7 +17526,7 @@ const (
 	// SxCursorInboxName is from fixtures/integrations.
 	SxCursorInboxName = "SxCursor test inbox"
 	// SxCursorInboxProvider is from fixtures/integrations.
-	SxCursorInboxProvider = "inbox"
+	SxCursorInboxProvider = "generic"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
 	// SxCursorRuleAID is from fixtures/rules.

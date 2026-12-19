@@ -18061,70 +18061,6 @@ func (s InboundAdapterName) Validate() error {
 	}
 }
 
-func (s *InboxConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *InboxConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s InboxConfigInputKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s InboxConfigKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s InstanceActivityAction) Validate() error {
 	switch s {
 	case "instance_activity.signup_started":
@@ -18338,8 +18274,6 @@ func (s IntegrationProvider) Validate() error {
 	case "smtp":
 		return nil
 	case "ses":
-		return nil
-	case "inbox":
 		return nil
 	case "telegram":
 		return nil
@@ -32877,11 +32811,6 @@ func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.InboxConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		if err := s.ConnectedTelegramConfigInput.Validate(); err != nil {
 			return err
@@ -35867,11 +35796,6 @@ func (s SiteIntegrationConfigSum) Validate() error {
 		return nil
 	case SiteSesCompatibleConfigSiteIntegrationConfigSum:
 		if err := s.SiteSesCompatibleConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case InboxConfigSiteIntegrationConfigSum:
-		if err := s.InboxConfig.Validate(); err != nil {
 			return err
 		}
 		return nil

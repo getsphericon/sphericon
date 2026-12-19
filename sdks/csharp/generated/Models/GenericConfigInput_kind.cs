@@ -5,12 +5,12 @@ namespace Sphericon.Generated.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public enum InboxConfigInput_kind
+    public enum GenericConfigInput_kind
     #pragma warning restore CS1591
     {
-        [EnumMember(Value = "inbox")]
+        [EnumMember(Value = "generic")]
         #pragma warning disable CS1591
-        Inbox,
+        Generic,
         #pragma warning restore CS1591
     }
 }

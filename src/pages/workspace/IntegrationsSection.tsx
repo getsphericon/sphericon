@@ -19,7 +19,11 @@ import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLin
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { senderDomain } from '../../components/sending-setup/senderDomain.ts'
-import { deliveryFeedback, senderSetupOptions } from '../../components/sending-setup/senderSetup.ts'
+import {
+  deliveryFeedback,
+  isBuiltIn,
+  senderSetupOptions,
+} from '../../components/sending-setup/senderSetup.ts'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteIntegrationsListOptions,
@@ -82,7 +86,7 @@ function IntegrationsList({
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
   const senderLink = (record: SiteIntegrationResource) => {
-    if (record.config.kind === 'inbox') {
+    if (isBuiltIn(record)) {
       return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
     }
     return linkOptions({
@@ -202,12 +206,10 @@ function IntegrationsList({
                       case 'connectedSms':
                         return config.settings.from
                       case 'generic':
-                        return config.address
+                        return config.address || provider
                       case 'telegram':
                       case 'connectedTelegram':
                         return `@${config.username}`
-                      case 'inbox':
-                        break
                     }
                     return provider
                   },

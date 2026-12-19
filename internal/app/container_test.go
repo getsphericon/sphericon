@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -116,10 +117,10 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 
 	capture := new(capturedInbox)
-	inbox, err := catalog.BuildEmail(providers.Inbox, []byte("{}"), messaging.Deps{Capturer: capture})
+	testInbox, err := catalog.BuildEmail(providers.Provider(inbox.ID), []byte("{}"), messaging.Deps{Capturer: capture})
 	require.NoError(t, err)
 	msg.From = "workspace@example.com"
-	receipt, err := inbox.Send(t.Context(), msg)
+	receipt, err := testInbox.Send(t.Context(), msg)
 	require.NoError(t, err)
 	assert.True(t, receipt.DeliveryConfirmed)
 	assert.Equal(t, receipt.MessageID, capture.message.MessageID)

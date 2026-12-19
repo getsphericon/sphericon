@@ -2,8 +2,10 @@ import {
   siteIntegrationsListOptions,
   siteSetupChecklistGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { IntegrationProvider } from '../../generated/site/types.gen.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  SiteIntegrationConfig,
+  SiteIntegrationResource,
+} from '../../generated/site/types.gen.ts'
 
 export function senderSetupOptions(
   workspaceId: string,
@@ -39,7 +41,7 @@ export function deliveryFeedback(
   }
   switch (sender.channel) {
     case 'email': {
-      if (sender.provider === IntegrationProvider.INBOX || sender.inbound !== null) {
+      if (isBuiltIn(sender) || sender.inbound !== null) {
         return undefined
       }
       const hasAdapter = sender.inboundAdapters.length > 0
@@ -55,6 +57,16 @@ export function deliveryFeedback(
   return undefined
 }
 
+// A Built-in provider's sender (the Test inbox) is a generic sender with no Connection: it sends
+// nothing outside and has no account (ADR 0319).
+export function isBuiltInConfig(config: SiteIntegrationConfig) {
+  return config.kind === 'generic' && config.connectionId === undefined
+}
+
+export function isBuiltIn(sender: SiteIntegrationResource) {
+  return isBuiltInConfig(sender.config)
+}
+
 export function isConnectedSms(sender: SiteIntegrationResource) {
   return sender.config.kind === 'connectedSms'
 }
@@ -62,7 +74,7 @@ export function isConnectedSms(sender: SiteIntegrationResource) {
 // Whether the sender has delivery notifications to set up: an email sender whose Provider lets a
 // caller choose an Inbound adapter, and a Connection's SMS sender, whose Callback setup is shown.
 export function takesDeliveryNotices(sender: SiteIntegrationResource) {
-  const email = sender.channel === 'email' && sender.provider !== IntegrationProvider.INBOX
+  const email = sender.channel === 'email' && !isBuiltIn(sender)
   return isConnectedSms(sender) || (email && sender.inboundAdapters.length > 0)
 }
 

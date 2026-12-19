@@ -61156,270 +61156,6 @@ func (s *InboundEventProperties) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s *InboxConfig) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *InboxConfig) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfInboxConfig = [1]string{
-	0: "kind",
-}
-
-// Decode decodes InboxConfig from json.
-func (s *InboxConfig) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode InboxConfig to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode InboxConfig")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfInboxConfig) {
-					name = jsonFieldsNameOfInboxConfig[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *InboxConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *InboxConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *InboxConfigInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *InboxConfigInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfInboxConfigInput = [1]string{
-	0: "kind",
-}
-
-// Decode decodes InboxConfigInput from json.
-func (s *InboxConfigInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode InboxConfigInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode InboxConfigInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfInboxConfigInput) {
-					name = jsonFieldsNameOfInboxConfigInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *InboxConfigInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *InboxConfigInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes InboxConfigInputKind as json.
-func (s InboxConfigInputKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes InboxConfigInputKind from json.
-func (s *InboxConfigInputKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode InboxConfigInputKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch InboxConfigInputKind(v) {
-	case InboxConfigInputKindInbox:
-		*s = InboxConfigInputKindInbox
-	default:
-		*s = InboxConfigInputKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s InboxConfigInputKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *InboxConfigInputKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes InboxConfigKind as json.
-func (s InboxConfigKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes InboxConfigKind from json.
-func (s *InboxConfigKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode InboxConfigKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch InboxConfigKind(v) {
-	case InboxConfigKindInbox:
-		*s = InboxConfigKindInbox
-	default:
-		*s = InboxConfigKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s InboxConfigKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *InboxConfigKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes InstanceActivityAction as json.
 func (s InstanceActivityAction) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -62178,8 +61914,6 @@ func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
 		*s = IntegrationProviderSMTP
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
-	case IntegrationProviderInbox:
-		*s = IntegrationProviderInbox
 	case IntegrationProviderTelegram:
 		*s = IntegrationProviderTelegram
 	case IntegrationProviderSMS:
@@ -122848,9 +122582,6 @@ func (s SiteCreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.FromName)
 			}
 		}
-	case InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		e.FieldStart("kind")
-		e.Str("inbox")
 	case ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		e.FieldStart("kind")
 		e.Str("connectedTelegram")
@@ -122950,9 +122681,6 @@ func (s *SiteCreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "connectedSmtp":
 					s.Type = SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum
 					found = true
-				case "inbox":
-					s.Type = InboxConfigInputSiteCreateIntegrationConfigInputSum
-					found = true
 				case "connectedTelegram":
 					s.Type = ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum
 					found = true
@@ -122981,10 +122709,6 @@ func (s *SiteCreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum:
 		if err := s.SiteConnectedSmtpConfigInput.Decode(d); err != nil {
-			return err
-		}
-	case InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.InboxConfigInput.Decode(d); err != nil {
 			return err
 		}
 	case ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
@@ -133362,9 +133086,6 @@ func (s SiteIntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				s.ConfigurationSet.Encode(e)
 			}
 		}
-	case InboxConfigSiteIntegrationConfigSum:
-		e.FieldStart("kind")
-		e.Str("inbox")
 	case SiteTelegramConfigSiteIntegrationConfigSum:
 		e.FieldStart("kind")
 		e.Str("telegram")
@@ -133511,9 +133232,6 @@ func (s *SiteIntegrationConfigSum) Decode(d *jx.Decoder) error {
 				case "sesCompatible":
 					s.Type = SiteSesCompatibleConfigSiteIntegrationConfigSum
 					found = true
-				case "inbox":
-					s.Type = InboxConfigSiteIntegrationConfigSum
-					found = true
 				case "telegram":
 					s.Type = SiteTelegramConfigSiteIntegrationConfigSum
 					found = true
@@ -133557,10 +133275,6 @@ func (s *SiteIntegrationConfigSum) Decode(d *jx.Decoder) error {
 		}
 	case SiteSesCompatibleConfigSiteIntegrationConfigSum:
 		if err := s.SiteSesCompatibleConfig.Decode(d); err != nil {
-			return err
-		}
-	case InboxConfigSiteIntegrationConfigSum:
-		if err := s.InboxConfig.Decode(d); err != nil {
 			return err
 		}
 	case SiteTelegramConfigSiteIntegrationConfigSum:

@@ -4,19 +4,19 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public enum InboxConfigKind implements ValuedEnum {
-    Inbox("inbox");
+public enum GenericConfigKind implements ValuedEnum {
+    Generic("generic");
     public final String value;
-    InboxConfigKind(final String value) {
+    GenericConfigKind(final String value) {
         this.value = value;
     }
     @jakarta.annotation.Nonnull
     public String getValue() { return this.value; }
     @jakarta.annotation.Nullable
-    public static InboxConfigKind forValue(@jakarta.annotation.Nonnull final String searchValue) {
+    public static GenericConfigKind forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
-            case "inbox": return Inbox;
+            case "generic": return Generic;
             default: return null;
         }
     }

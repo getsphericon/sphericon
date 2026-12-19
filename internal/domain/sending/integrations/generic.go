@@ -32,6 +32,8 @@ type RedactedGeneric struct {
 	Channel      channels.Channel
 	Values       map[string]string
 	Address      string
+	// DisplayName is the Provider's name, which names a sender with no address.
+	DisplayName string
 }
 
 // genericStored is the sealed config of a generic sender. The address is kept beside the values
@@ -42,6 +44,8 @@ type genericStored struct {
 	Channel    channels.Channel  `json:"channel"`
 	Values     map[string]string `json:"values"`
 	Address    string            `json:"address"`
+	// DisplayName is the Provider's name when the sender was saved, for the same reason as Address.
+	DisplayName string `json:"displayName,omitempty"`
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {
@@ -50,7 +54,7 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	return RedactedConfig{Generic: &RedactedGeneric{
-		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address,
+		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
 	}}, nil
 }
 
@@ -85,7 +89,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 		return "", "", nil, err
 	}
 	plaintext, err := json.Marshal(genericStored{
-		ProviderID: in.ProviderID, Channel: in.Channel, Values: values, Address: use.Schema.Address(values),
+		ProviderID: in.ProviderID, Channel: in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
 	})
 	return providers.Generic, in.Channel, plaintext, err
 }

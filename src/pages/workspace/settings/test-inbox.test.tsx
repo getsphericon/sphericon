@@ -20,9 +20,9 @@ import { TestInboxPage } from './test-inbox.tsx'
 const smtp = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 const inbox = (isDefault: boolean): SiteIntegrationResource =>
   emailIntegration(testId(2), 'Test inbox', {
-    provider: 'inbox',
+    provider: 'generic',
     isDefault,
-    config: { kind: 'inbox' },
+    config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
   })
 
 async function render(permissions: Permission[], rows: SiteIntegrationResource[]) {
@@ -80,7 +80,9 @@ test('explains the Test inbox and turns it on without making it the default', as
 
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ config: { kind: 'inbox' } }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {} } }])
   const link = screen.getByRole('link', { name: 'Captured messages' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element()).path).toBe(`/workspaces/${workspace.id}/captured-messages`)

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
+ * Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, GenericConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
 */
 class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,8 +45,8 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setConnectedSmtpConfig(new ConnectedSmtpConfig());
             } else if ('connectedTelegram' === $mappingValue) {
                 $result->setConnectedTelegramConfig(new ConnectedTelegramConfig());
-            } else if ('inbox' === $mappingValue) {
-                $result->setInboxConfig(new InboxConfig());
+            } else if ('generic' === $mappingValue) {
+                $result->setGenericConfig(new GenericConfig());
             } else if ('sesCompatible' === $mappingValue) {
                 $result->setSesCompatibleConfig(new SesCompatibleConfig());
             } else if ('ses' === $mappingValue) {
@@ -129,8 +129,8 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getConnectedSmtpConfig()->getFieldDeserializers();
         } else if ($this->getConnectedTelegramConfig() !== null) {
             return $this->getConnectedTelegramConfig()->getFieldDeserializers();
-        } else if ($this->getInboxConfig() !== null) {
-            return $this->getInboxConfig()->getFieldDeserializers();
+        } else if ($this->getGenericConfig() !== null) {
+            return $this->getGenericConfig()->getFieldDeserializers();
         } else if ($this->getSesCompatibleConfig() !== null) {
             return $this->getSesCompatibleConfig()->getFieldDeserializers();
         } else if ($this->getSesConfig() !== null) {
@@ -144,15 +144,15 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Gets the InboxConfig property value. Composed type representation for type InboxConfig
-     * @return InboxConfig|null
+     * Gets the GenericConfig property value. Composed type representation for type GenericConfig
+     * @return GenericConfig|null
     */
-    public function getInboxConfig(): ?InboxConfig {
-        $val = $this->getBackingStore()->get('inboxConfig');
-        if (is_null($val) || $val instanceof InboxConfig) {
+    public function getGenericConfig(): ?GenericConfig {
+        $val = $this->getBackingStore()->get('genericConfig');
+        if (is_null($val) || $val instanceof GenericConfig) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'inboxConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'genericConfig'");
     }
 
     /**
@@ -216,8 +216,8 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getConnectedSmtpConfig());
         } else if ($this->getConnectedTelegramConfig() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedTelegramConfig());
-        } else if ($this->getInboxConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getInboxConfig());
+        } else if ($this->getGenericConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getGenericConfig());
         } else if ($this->getSesCompatibleConfig() !== null) {
             $writer->writeObjectValue(null, $this->getSesCompatibleConfig());
         } else if ($this->getSesConfig() !== null) {
@@ -270,11 +270,11 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Sets the InboxConfig property value. Composed type representation for type InboxConfig
-     * @param InboxConfig|null $value Value to set for the InboxConfig property.
+     * Sets the GenericConfig property value. Composed type representation for type GenericConfig
+     * @param GenericConfig|null $value Value to set for the GenericConfig property.
     */
-    public function setInboxConfig(?InboxConfig $value): void {
-        $this->getBackingStore()->set('inboxConfig', $value);
+    public function setGenericConfig(?GenericConfig $value): void {
+        $this->getBackingStore()->set('genericConfig', $value);
     }
 
     /**
