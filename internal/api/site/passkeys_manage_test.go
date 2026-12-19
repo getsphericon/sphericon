@@ -2,12 +2,13 @@ package site_test
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"

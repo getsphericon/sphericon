@@ -22,20 +22,27 @@ func New(bus *events.Bus, o *orders.Module, m *outboundmessages.Module) *UseCase
 	return &UseCase{bus: bus, orders: o, messages: m}
 }
 
+// RecordInput is what RecordFromEvent records: the order Event, the row of the original Event a
+// completion may recover its Contact from (SourceRowID, 0 for none) and After.
+type RecordInput struct {
+	SourceRowID int64
+	Event       orders.OrderEvent
+	// After runs in the same transaction, once the outcome is recorded; see RecordFromEvent.
+	After func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error
+}
+
 // RecordFromEvent reads one order Event into the Orders of the Workspace (ADR 0064) in one
 // transaction the bus opens on the scope of the Workspace the orders worker builds from the raw
 // client it alone holds (so this use case holds none), and applies the
 // financial input independently of the analytical Event's lifetime. A completion may use the
-// original Event row (sourceRowID) to recover the Contact for attribution. Erasure removes the
+// original Event row (in.SourceRowID) to recover the Contact for attribution. Erasure removes the
 // personal row, in which case the Order still contributes anonymous revenue.
 //
-// after runs in the same transaction, once the outcome is recorded, whatever it was (recorded,
+// in.After runs in the same transaction, once the outcome is recorded, whatever it was (recorded,
 // held, an identical repeat, a refused input): it queues the jobs that wait for the Order
 // (Consumer.QueuedBy, ADR 0235), which exist iff the transaction commits.
-func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, sourceRowID int64, in orders.OrderEvent,
-	after func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error,
-) error {
-	if err := u.Prepare(ctx, scope, in); err != nil {
+func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in RecordInput) error {
+	if err := u.Prepare(ctx, scope, in.Event); err != nil {
 		return err
 	}
 	return u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
@@ -45,24 +52,24 @@ func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, source
 		if err := u.bus.LockIn(ctx, s, orders.LockKey(scope.WorkspaceID())); err != nil {
 			return fmt.Errorf("lock the orders of the Workspace: %w", err)
 		}
-		if sourceRowID != 0 {
+		if in.SourceRowID != 0 {
 			// FOR SHARE orders the read with an Identify that stitches the Event: one that holds
 			// the row commits first and the Contact is read, or it waits for this Order to commit
 			// and finds it to attach (orders.AttachVisitorIn).
-			source, err := s.Event().Query().Where(event.ID(sourceRowID)).Select(event.FieldContactID).ForShare().Only(ctx)
+			source, err := s.Event().Query().Where(event.ID(in.SourceRowID)).Select(event.FieldContactID).ForShare().Only(ctx)
 			switch {
 			case ent.IsNotFound(err):
 				// The Event was erased or pruned while the job waited.
 			case err != nil:
 				return fmt.Errorf("read the Contact of the order Event: %w", err)
 			case source.ContactID != nil:
-				in.ContactID = *source.ContactID
+				in.Event.ContactID = *source.ContactID
 			}
 		}
-		if err := u.Record(ctx, s, in); err != nil {
+		if err := u.Record(ctx, s, in.Event); err != nil {
 			return err
 		}
-		return after(ctx, s, q)
+		return in.After(ctx, s, q)
 	})
 }
 

@@ -22,6 +22,6 @@ func (u *UseCase) verifyPreference(ctx context.Context, scope *ent.Scoped, link 
 		return linktarget.Unsubscribe{}, destinationproof.Proof{}, err
 	}
 	target.Destination = destination
-	proof, err := u.out.PreferenceProof(ctx, scope, link, destination, u.now())
+	proof, err := u.out.PreferenceProof(ctx, scope, link, destination)
 	return target, proof, err
 }

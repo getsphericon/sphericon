@@ -272,10 +272,13 @@ func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase) *
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
 	args := job.Args
-	return w.recorder.RecordFromEvent(ctx, w.ent.Scoped(args.WorkspaceID), args.SourceRowID, args.OrderEvent(),
-		func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error {
+	return w.recorder.RecordFromEvent(ctx, w.ent.Scoped(args.WorkspaceID), orderrecording.RecordInput{
+		SourceRowID: args.SourceRowID,
+		Event:       args.OrderEvent(),
+		After: func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error {
 			return queueReactions(ctx, s, q, args)
-		})
+		},
+	})
 }
 
 // BroadcastUnsubscribeEventArgs carries anonymous attribution to a received message on any

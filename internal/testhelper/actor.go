@@ -3,12 +3,13 @@ package testhelper
 import (
 	"context"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 
 	"github.com/golang-jwt/jwt/v5"
 	ht "github.com/ogen-go/ogen/http"

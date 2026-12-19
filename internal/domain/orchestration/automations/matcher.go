@@ -28,7 +28,7 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 	if m.Action != action {
 		return false, nil
 	}
-	if m.Selection().Check(systemevent.UseStart) != nil {
+	if !m.Selection().Valid(systemevent.UseStart) {
 		return false, nil
 	}
 	extra := []predicate.Event{event.ContactID(contactID), liveOccurrence(), event.SendLocked(false)}

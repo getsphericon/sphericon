@@ -137,17 +137,26 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 	return m.open(ctx, s, e)
 }
 
+// TestSendInput is the sample event of a TestSend: the event type to deliver and the caller's
+// authority to receive it.
+type TestSendInput struct {
+	EventType string
+	// AuthorizeSuppressions allows a Suppression event type, as for Create and Update.
+	AuthorizeSuppressions func() error
+}
+
 // TestSend delivers a sample event of the given type to the endpoint, shaped and signed as a real
 // delivery of that type (events.SampleWebhook), and returns what the receiver answered. It is synchronous, works on a
 // disabled endpoint and never touches the failure state. Its delivery is also
 // recorded as an explicit Audit entry (webhook_endpoint.test). A Suppression event type is sent only
-// when authorizeSuppressions, the caller's authority, allows it, as for Create and Update.
-func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string, authorizeSuppressions func() error) (TestResult, error) {
+// when in.AuthorizeSuppressions, the caller's authority, allows it, as for Create and Update.
+func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestSendInput) (TestResult, error) {
+	eventType := in.EventType
 	selection := SelectionOf(eventType)
 	if !selection.valid() || len(selection.Channels) > 1 {
 		return TestResult{}, ErrInvalidEventType
 	}
-	if err := authorizeSuppressionSubscription([]string{eventType}, authorizeSuppressions); err != nil {
+	if err := authorizeSuppressionSubscription([]string{eventType}, in.AuthorizeSuppressions); err != nil {
 		return TestResult{}, err
 	}
 	if selection.Action == events.NameAuditEntry && (m.lic == nil || !m.lic.Licensed()) {
@@ -364,10 +373,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err != nil {
 				return err
 			}
-			if err := authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions); err != nil {
-				return err
-			}
-			return nil
+			return authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions)
 		})
 	})
 	if err != nil {

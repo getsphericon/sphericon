@@ -92,7 +92,7 @@ func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.Sit
 		return nil, err
 	}
 	checkedAt := h.Clock()
-	checked := siteAuth.Session.WithPasskeyCheck(checkedAt)
+	checked := siteAuth.WithPasskeyCheck(checkedAt)
 	cookie, err := h.Sessions.Issue(u, checked)
 	if err != nil {
 		return nil, err

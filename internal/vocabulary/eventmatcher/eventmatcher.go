@@ -70,31 +70,31 @@ const (
 	FieldChannels
 )
 
-// Refusal is why a Selection is no legal choice: the field of the Selection that is wrong and the
+// RefusalError is why a Selection is no legal choice: the field of the Selection that is wrong and the
 // reason, in words a caller may show against that field.
-type Refusal struct {
+type RefusalError struct {
 	Field  Field
 	Reason string
 }
 
-func (r *Refusal) Error() string { return r.Reason }
+func (r *RefusalError) Error() string { return r.Reason }
 
 // Check is nil when the selection is a legal choice for use: a System action that allows use on
 // its Channels, a declared Instance activity action or an operational Webhook action (no
 // Channels), or a customer action outside the system's namespaces (no Channels). Otherwise it is
-// the Refusal that names the field.
-func (s Selection) Check(use systemevent.Use) *Refusal {
+// the RefusalError that names the field.
+func (s Selection) Check(use systemevent.Use) *RefusalError {
 	if strings.TrimSpace(s.Action) == "" {
-		return &Refusal{Field: FieldAction, Reason: "the event is empty"}
+		return &RefusalError{Field: FieldAction, Reason: "the event is empty"}
 	}
 	switch s.Kind {
 	case SelectionSystem:
 		capability, known := systemevent.ForAction(s.Action)
 		if !known {
-			return &Refusal{Field: FieldAction, Reason: "the System action is unknown"}
+			return &RefusalError{Field: FieldAction, Reason: "the System action is unknown"}
 		}
 		if use == systemevent.UseStart && s.Action == systemevent.MessageUndelivered && len(s.Channels) == 0 {
-			return &Refusal{Field: FieldChannels, Reason: "select SMS for a delivery Trigger"}
+			return &RefusalError{Field: FieldChannels, Reason: "select SMS for a delivery Trigger"}
 		}
 		if capability.Allows(use, s.Channels) {
 			return nil
@@ -102,40 +102,40 @@ func (s Selection) Check(use systemevent.Use) *Refusal {
 		if len(s.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel channels.Channel) bool {
 			return capability.Allows(use, []channels.Channel{channel})
 		}) {
-			return &Refusal{Field: FieldChannels, Reason: "the selected Channels do not all allow this action"}
+			return &RefusalError{Field: FieldChannels, Reason: "the selected Channels do not all allow this action"}
 		}
-		return &Refusal{Field: FieldAction, Reason: "this System action does not permit this Automation use"}
+		return &RefusalError{Field: FieldAction, Reason: "this System action does not permit this Automation use"}
 	case SelectionInstanceActivity:
 		if !systemevent.IsInstanceActivity(s.Action) {
-			return &Refusal{Field: FieldAction, Reason: "the Instance activity action is unknown"}
+			return &RefusalError{Field: FieldAction, Reason: "the Instance activity action is unknown"}
 		}
 		if len(s.Channels) > 0 {
-			return &Refusal{Field: FieldChannels, Reason: "an Instance activity action takes no Channels"}
+			return &RefusalError{Field: FieldChannels, Reason: "an Instance activity action takes no Channels"}
 		}
 		return nil
 	case SelectionOperational:
 		if use != systemevent.UseWebhook {
-			return &Refusal{Field: FieldKind, Reason: "choose a System or customer action"}
+			return &RefusalError{Field: FieldKind, Reason: "choose a System or customer action"}
 		}
 		if !slices.Contains(systemevent.OperationalWebhookActions, s.Action) {
-			return &Refusal{Field: FieldAction, Reason: "the operational action is unknown"}
+			return &RefusalError{Field: FieldAction, Reason: "the operational action is unknown"}
 		}
 		if len(s.Channels) > 0 {
-			return &Refusal{Field: FieldChannels, Reason: "an operational action takes no Channels"}
+			return &RefusalError{Field: FieldChannels, Reason: "an operational action takes no Channels"}
 		}
 		return nil
 	case SelectionCustomer:
 		if systemevent.ReservedAction(s.Action) {
-			return &Refusal{Field: FieldAction, Reason: "the event name belongs to the system"}
+			return &RefusalError{Field: FieldAction, Reason: "the event name belongs to the system"}
 		}
 		if len(s.Channels) > 0 {
-			return &Refusal{Field: FieldChannels, Reason: "a customer action takes no Channels"}
+			return &RefusalError{Field: FieldChannels, Reason: "a customer action takes no Channels"}
 		}
 		return nil
 	default:
-		return &Refusal{Field: FieldKind, Reason: "choose a System or customer action"}
+		return &RefusalError{Field: FieldKind, Reason: "choose a System or customer action"}
 	}
 }
 
-// Valid reports whether the selection is a legal choice for use: Check finds no Refusal.
+// Valid reports whether the selection is a legal choice for use: Check finds no RefusalError.
 func (s Selection) Valid(use systemevent.Use) bool { return s.Check(use) == nil }

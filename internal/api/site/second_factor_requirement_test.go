@@ -2,11 +2,12 @@ package site_test
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

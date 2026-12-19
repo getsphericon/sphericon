@@ -54,6 +54,7 @@ func (o *observing) subscribed() *ent.WebhookEndpoint {
 func (o *observing) subscribeToAttention() {
 	o.t.Helper()
 	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
+	// test writes: subscribing after the observation is the change the next observation must not report
 	_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
 	})
@@ -87,6 +88,7 @@ func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
 	}{
 		{"filter replaced", func(o *observing) error {
 			e := o.subscribed()
+			// test writes: replacing the filter loses the last subscriber, the change between two observations that the test is about
 			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 				Revision: new(e.Revision), EventTypes: patch.Set([]string{"contact.created"}),
 			})
@@ -94,15 +96,18 @@ func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
 		}},
 		{"disabled by owner", func(o *observing) error {
 			e := o.subscribed()
+			// test writes: disabling the endpoint loses the last subscriber, the change between two observations that the test is about
 			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 				Revision: new(e.Revision), Enabled: patch.Set(false),
 			})
 			return err
 		}},
 		{"disabled after HTTP 410", func(o *observing) error {
+			// test writes: the provider's 410 disables the endpoint and loses the last subscriber, the change between two observations that the test is about
 			return o.endpoints.RecordDelivery(o.t.Context(), o.scope(), o.subscribed(), &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusGone})
 		}},
 		{"last endpoint deleted", func(o *observing) error {
+			// test writes: deleting the last endpoint loses the last subscriber, the change between two observations that the test is about
 			return o.endpoints.Delete(o.t.Context(), o.scope(), o.subscribed().ID)
 		}},
 	} {
@@ -127,6 +132,7 @@ func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
 
 func TestTheFirstObservationOfANewSubscriptionOnlyRecords(t *testing.T) {
 	o := newObserving(t)
+	// test writes: deleting the subscribed endpoint is the loss of a subscriber the observation then runs after
 	require.NoError(t, o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID))
 	o.subscribeToAttention()
 
@@ -144,6 +150,7 @@ func TestTheFirstObservationOfANewSubscriptionOnlyRecords(t *testing.T) {
 func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
 	o := newObserving(t)
 	o.subscribeToAttention()
+	// test writes: deleting the subscribed endpoint is the loss of a subscriber the observation then runs after
 	require.NoError(t, o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID))
 	o.observe()
 	changes := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)

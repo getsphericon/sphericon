@@ -14,11 +14,12 @@ import (
 const RecentPreferenceWindow = 7 * 24 * time.Hour
 
 // PreferenceProof is the proof of possession of destination, the Destination of link in its stored
-// form, that a Preference page link gives at now. A fresh link proves it. A link of the external API
+// form, that a Preference page link gives now (the module's clock). A fresh link proves it. A link of the external API
 // proves nothing, whatever message history the address has (ADR 0278): every widening takes the
 // Proof this returns, so none of them can be reached from it. Any other link proves it when its
 // message was sent to destination within RecentPreferenceWindow. No proof is the zero Proof.
-func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, destination string, now time.Time) (destinationproof.Proof, error) {
+func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, destination string) (destinationproof.Proof, error) {
+	now := m.now()
 	target := link.Target()
 	if link.Narrowing() {
 		return destinationproof.Proof{}, nil

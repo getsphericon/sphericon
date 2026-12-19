@@ -437,7 +437,7 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 	for i, id := range recipientIDs {
 		contactIDs[i] = contactOf[id]
 	}
-	return d.out.CallsPerContact(ctx, s, b.Channel, route, contactIDs)
+	return d.out.CallsPerContact(ctx, s, outboundmessages.CallsPerContactInput{Channel: b.Channel, Route: route, ContactIDs: contactIDs})
 }
 
 // Pace spreads the sends to the recipients over time at the Provider limit of the Broadcast's Send

@@ -55,17 +55,17 @@ var errNormalization = validation.Unavailable("event source normalization unavai
 // leaving an attempt row for each. A request with at least one accepted or ignored message
 // answers without refusal; a wholly invalid one refuses (Answer.Refusal or the error); a temporary
 // failure interrupts processing and is returned for a retry.
-func (m *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answer, error) {
+func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answer, error) {
 	if err := eventsources.CheckDelivery(req.Input); err != nil {
 		return Answer{}, err
 	}
 	platform := req.Source.Platform
 	if req.Mode == TestAuthentication {
 		// An empty probe exercises the same adapter connection without forwarding sender data.
-		_, err := m.normalized(ctx, platform, nil)
+		_, err := u.normalized(ctx, platform, nil)
 		return Answer{}, err
 	}
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: m.now(),
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: u.now(),
 		EventSourceID: &req.Source.ID, EventSourceInputID: &req.Input.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
 		Call: trackingattempt.CallEvent}
@@ -81,7 +81,7 @@ func (m *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	}
 	countUnreadable := func() {
 		if req.Mode == Live {
-			m.CountUnreadable(ctx, platform)
+			u.CountUnreadable(ctx, platform)
 		}
 	}
 
@@ -91,7 +91,7 @@ func (m *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		countUnreadable()
 		return Answer{}, err
 	}
-	results, err := m.normalized(ctx, platform, body)
+	results, err := u.normalized(ctx, platform, body)
 	if err != nil {
 		recordRejection(payloadOf(Message{}, body), validation.Message(errNormalization))
 		return Answer{}, errNormalization
@@ -128,7 +128,7 @@ func (m *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	})
 	d := delivery{Source: req.Source, Input: req.Input, KeyID: req.KeyID, Attempt: attempt, Items: items}
 	if req.Mode == Sample {
-		return Answer{}, m.sampleDelivery(ctx, s, d)
+		return Answer{}, u.sampleDelivery(ctx, s, d)
 	}
-	return m.receiveDelivery(ctx, s, d)
+	return u.receiveDelivery(ctx, s, d)
 }

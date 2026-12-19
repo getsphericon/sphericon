@@ -116,7 +116,7 @@ func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, destinati
 // carry (Carry) and the import (contactimports) keep their own rules: Carry moves a Confirmation
 // that already exists and an import records consent its file names with evidence; neither asks a
 // person to confirm.
-func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) (askConfirmation bool, err error) {
+func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) (bool, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return false, err

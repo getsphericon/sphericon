@@ -1444,13 +1444,10 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
 		}
-		if err := publishConfirmedDelivery(ctx, pub, sentFact{
+		return publishConfirmedDelivery(ctx, pub, sentFact{
 			observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
 			contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
-		}); err != nil {
-			return err
-		}
-		return nil
+		})
 	})
 	if err != nil {
 		return Result{}, err

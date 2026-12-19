@@ -309,12 +309,21 @@ func (m *Module) PreviewTelegram(text string) (TelegramPreview, error) {
 // parameters.
 const callsChunk = 1000
 
-// CallsPerContact is how many calls to the provider a send to each of contactIDs makes through
-// route on ch, in their order: the Provider limit counts calls, not messages. On email and SMS it
+// CallsPerContactInput is the send CallsPerContact counts the calls of: the Channel, the Route and
+// the Contacts it goes to.
+type CallsPerContactInput struct {
+	Channel    channels.Channel
+	Route      Route
+	ContactIDs []int64
+}
+
+// CallsPerContact is how many calls to the provider a send to each of in.ContactIDs makes through
+// in.Route on in.Channel, in their order: the Provider limit counts calls, not messages. On email and SMS it
 // is one; on Telegram one per Binding the Contact has on the routed Integration (targets). A
 // Binding that turns out ineligible at send time still counts, so the estimate errs on the slow
 // side. It is at least one: a Contact with no Binding left makes none, but is still paced.
-func (m *Module) CallsPerContact(ctx context.Context, s *ent.Scoped, ch channels.Channel, route Route, contactIDs []int64) ([]int, error) {
+func (m *Module) CallsPerContact(ctx context.Context, s *ent.Scoped, in CallsPerContactInput) ([]int, error) {
+	ch, route, contactIDs := in.Channel, in.Route, in.ContactIDs
 	calls := make([]int, len(contactIDs))
 	for i := range calls {
 		calls[i] = 1

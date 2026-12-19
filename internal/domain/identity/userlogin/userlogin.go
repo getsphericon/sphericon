@@ -72,6 +72,7 @@ type Module struct {
 // Authenticated outcome starts.
 type PasswordResult struct {
 	login.Result[*ent.User]
+
 	Session sessions.Session
 }
 
@@ -79,12 +80,14 @@ type PasswordResult struct {
 // session, which keeps the time of the provider login the challenge followed.
 type SecondResult struct {
 	login.SecondResult[*ent.User]
+
 	Session sessions.Session
 }
 
 // PasskeyResult is the answer of the Passkey step and the Session it starts.
 type PasskeyResult struct {
 	login.PasskeyResult[*ent.User]
+
 	Session sessions.Session
 }
 

@@ -12,12 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
-func (m *Module) normalized(ctx context.Context, platform eventsources.Platform, body []byte) ([]*v1.EventSourceResult, error) {
-	if m.normalize == nil {
+func (u *Module) normalized(ctx context.Context, platform eventsources.Platform, body []byte) ([]*v1.EventSourceResult, error) {
+	if u.normalize == nil {
 		return nil, errNormalization
 	}
 	req := &v1.NormalizeEventSourceRequest{ProviderId: platform, SettingsVersion: providerexecutor.EventSourceSettingsVersion, Body: body}
-	res, err := m.normalize.NormalizeEventSource(ctx, req)
+	res, err := u.normalize.NormalizeEventSource(ctx, req)
 	if err != nil {
 		return nil, errNormalization
 	}

@@ -389,9 +389,9 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 		// Content that cannot be read is refused where its From and its written length are checked,
 		// after the Workspace's and the route's rules, not before them.
 		unreadable := func() error { return err }
-		return append(fromRefusals(m.out.ChannelArmingChecks(ctx, ts, b.Channel, b.IntegrationID, topic)), unreadable, unreadable, unsubscribe)
+		return append(fromRefusals(m.out.ChannelArmingChecks(ctx, ts, outboundmessages.ChannelArmingChecksInput{Channel: b.Channel, IntegrationID: b.IntegrationID, Between: []func() error{topic}})), unreadable, unreadable, unsubscribe)
 	}
-	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, content, b.IntegrationID, topic))
+	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, outboundmessages.ArmingChecksInput{Content: content, IntegrationID: b.IntegrationID, Between: []func() error{topic}}))
 	return append(rules, func() error { return checkWritten(b) }, unsubscribe)
 }
 

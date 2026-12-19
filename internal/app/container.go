@@ -504,7 +504,7 @@ var infraPackage = do.Package(
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
-		bus.UseSubscribers(setupchecklist.Subscribers()...)
+		bus.UseSubscribers(setupchecklist.Subscribers(workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock))...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
@@ -1567,7 +1567,7 @@ var surfacesPackage = do.Package(
 		if err != nil {
 			return Handler{}, err
 		}
-		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
+		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),

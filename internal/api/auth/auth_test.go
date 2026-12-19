@@ -2,9 +2,10 @@ package auth_test
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"

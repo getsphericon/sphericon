@@ -19,6 +19,18 @@ import (
 // that the module's rules do not take.
 var ErrCustomerImportSettings = validation.Refuse("connections: invalid customer import settings", i18n.ErrorsProviderSettingsInvalid)
 
+// maxCustomerCursor is the longest cursor of a read of the store's customers a page may carry.
+const maxCustomerCursor = 8192
+
+// CheckCustomerCursor refuses a cursor of a read of the store's customers that is too long to be
+// one the store gave.
+func CheckCustomerCursor(cursor string) error {
+	if len(cursor) > maxCustomerCursor {
+		return ErrCustomerImportSettings
+	}
+	return nil
+}
+
 var (
 	errCustomerImportDisabled = validation.Conflict("connections: customer import disabled", i18n.ErrorsCustomerImportDisabled)
 	storeProperty             = regexp.MustCompile(`^custom\.[a-zA-Z0-9_-]{1,40}$`)

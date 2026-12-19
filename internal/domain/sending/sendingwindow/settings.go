@@ -144,7 +144,7 @@ func Check(windows []SettingInput) ([]Setting, error) {
 			return nil, ErrChannel.On(validation.Nested(at, fieldname.Channel))
 		}
 		if seen[key] {
-			return nil, sendingrulekey.ErrRepeated.On(key.Field(at))
+			return nil, sendingrulekey.RefuseRepeated(at, key)
 		}
 		seen[key] = true
 		hours, err := checkWeek(validation.Nested(at, fieldname.Days), w.Days)
@@ -186,7 +186,7 @@ func checkWeek(at string, week Week) ([]window.OpenHours, error) {
 }
 
 // Key is the Channel and the country the setting is for.
-func (s Setting) Key() sendingrulekey.Key { return sendingrulekey.Of(s.Channel, s.Country) }
+func (w Setting) Key() sendingrulekey.Key { return sendingrulekey.Of(w.Channel, w.Country) }
 
 // Same reports whether two settings are one window.
 func Same(a, b Setting) bool {

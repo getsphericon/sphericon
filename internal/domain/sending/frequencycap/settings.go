@@ -149,7 +149,7 @@ func Check(caps []Setting) ([]Setting, error) {
 			return nil, err
 		}
 		if seen[key] {
-			return nil, sendingrulekey.ErrRepeated.On(key.Field(at))
+			return nil, sendingrulekey.RefuseRepeated(at, key)
 		}
 		seen[key] = true
 		if (c.MaxMessages == nil) != (c.PeriodMinutes == nil) {

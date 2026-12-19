@@ -136,8 +136,8 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 }
 
 func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, string, error) {
-	if len(cursor) > 8192 {
-		return nil, "", connections.ErrCustomerImportSettings
+	if err := connections.CheckCustomerCursor(cursor); err != nil {
+		return nil, "", err
 	}
 	reader, ok := u.executor.(providerexec.CustomerReader)
 	if !ok {

@@ -2515,6 +2515,14 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 	}
 	return webhookendpointsCreateInput
 }
+func (c *InputsImpl) WebhookTest(source *site.TestWebhookInput) webhookendpoints.TestSendInput {
+	var webhookendpointsTestSendInput webhookendpoints.TestSendInput
+	if source != nil {
+		webhookendpointsTestSendInput.EventType = WebhookEventType((*source).EventType)
+		// webhookendpointsTestSendInput.AuthorizeSuppressions: ignore
+	}
+	return webhookendpointsTestSendInput
+}
 func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhookendpoints.UpdateInput {
 	var webhookendpointsUpdateInput webhookendpoints.UpdateInput
 	if source != nil {

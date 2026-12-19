@@ -32,6 +32,7 @@ func reload(t *testing.T, s *ent.Scoped, id int64) *ent.Integration {
 // test on an error.
 func refreshQuota(t *testing.T, m *integrations.Module, s *ent.Scoped, id int64) {
 	t.Helper()
+	// test writes: RefreshQuota is the operation under test: every caller asserts the stored quota it wrote
 	err := m.RefreshQuota(t.Context(), s, id)
 	require.NoError(t, err)
 }

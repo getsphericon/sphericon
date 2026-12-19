@@ -279,6 +279,11 @@ type Inputs interface {
 	// goverter:map EventTypes | webhookEventTypesIn
 	// goverter:ignore AuthorizeSuppressions
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
+	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
+	// which the handler assigns.
+	// goverter:map EventType | WebhookEventType
+	// goverter:ignore AuthorizeSuppressions
+	WebhookTest(source *externalapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	// goverter:map EventTypes | webhookEventTypesPatch

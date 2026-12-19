@@ -64,6 +64,12 @@ func Check(at string, ch channels.Channel, country *string, countryPattern strin
 	return Key{Channel: ch, Country: *country}, nil
 }
 
+// RefuseRepeated refuses a second cap, or a second window, for key at the position at: the owner's
+// refusal, reported against the field that names the key.
+func RefuseRepeated(at string, key Key) error {
+	return ErrRepeated.On(key.Field(at))
+}
+
 // Of is the Key of a Channel and an optional country, nil for the Channel's own.
 func Of(ch channels.Channel, country *string) Key {
 	return Key{Channel: ch, Country: lo.FromPtr(country)}

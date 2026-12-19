@@ -68,8 +68,8 @@ type Submissions struct {
 	confirmations *confirmationrequests.Module
 }
 
-func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, consent *confirmations.Module, confirmations *confirmationrequests.Module, proofSecret string, now func() time.Time) *Submissions {
-	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, consent: consent, confirmations: confirmations, now: now, proofSecret: proofSecret}
+func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, consent *confirmations.Module, requests *confirmationrequests.Module, proofSecret string, now func() time.Time) *Submissions {
+	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, consent: consent, confirmations: requests, now: now, proofSecret: proofSecret}
 }
 
 func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) error {

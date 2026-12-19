@@ -35,7 +35,7 @@ func TestTheFirstRealSendOfASurfaceThatCountsCompletesTheSetup(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			env.Bus.UseSubscribers(setupchecklist.Subscribers()...)
+			env.Bus.UseSubscribers(setupchecklist.Subscribers(testhelper.Module[*workspaces.Module](env))...)
 
 			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.MessageOutcome{
 				Action: tt.action, Channel: channels.Email, WorkspaceID: fixtures.AcmeID,

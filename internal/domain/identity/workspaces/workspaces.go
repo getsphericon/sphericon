@@ -320,7 +320,7 @@ func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Tim
 
 // MarkSetupCompleteIn latches the Workspace's completion, in the transaction of the fact that
 // completes it (ADR 0298). Which fact that is belongs to the Setup checklist.
-func MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
+func (*Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.UpdateWorkspaceStanding().
 			Where(workspacestanding.SetupCompletedAtIsNil()).

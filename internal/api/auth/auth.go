@@ -408,11 +408,11 @@ type SiteSecurityHandler struct {
 // NewSiteSecurityHandler builds the cookie handler. now is the Instance clock the token's
 // expiry is checked against, which is required. A token verifies against jwtSecret and then
 // against each of verifyWith, the secondary key of a JWT secret rotation.
-func NewSiteSecurityHandler(jwtSecret string, users *users.Module, now func() time.Time, verifyWith ...string) *SiteSecurityHandler {
+func NewSiteSecurityHandler(jwtSecret string, userModule *users.Module, now func() time.Time, verifyWith ...string) *SiteSecurityHandler {
 	if now == nil {
 		panic("auth: the site security handler needs the Instance clock")
 	}
-	return &SiteSecurityHandler{parser: newSessionParser(jwtSecret, verifyWith, now), users: users}
+	return &SiteSecurityHandler{parser: newSessionParser(jwtSecret, verifyWith, now), users: userModule}
 }
 
 var _ siteapi.SecurityHandler = (*SiteSecurityHandler)(nil)
