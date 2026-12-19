@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/field"
 
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Workspace is the tenant root the WorkspaceMixin's edge names.
@@ -28,9 +29,9 @@ func (Thing) Fields() []ent.Field {
 	return []ent.Field{
 		field.Bool("enabled"),
 		field.Time("seen_at"),
-		field.Enum("status").Values("on", "off"),
-		field.Enum("send_state").Values("draft", "sent"),
-		field.Enum("delivery_status").Values("queued", "sent"),
+		field.Enum("status").GoType(sendstate.SendState("")),
+		field.Enum("send_state").GoType(sendstate.SendState("")),
+		field.Enum("delivery_status").GoType(sendstate.SendState("")),
 		field.String("note"),
 	}
 }
