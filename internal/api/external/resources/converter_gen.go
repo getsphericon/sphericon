@@ -826,8 +826,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 }
 func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) external.AutomationStructuralWarning {
 	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
-	externalapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
-	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	externalapiAutomationStructuralWarning.Code = c.AutomationWarningCode(source.Code)
+	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(c, source.Setting)
 	externalapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
 	return externalapiAutomationStructuralWarning
 }
@@ -924,6 +924,32 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 		externalapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return externalapiAutomationVersion, nil
+}
+func (c *ConverterImpl) AutomationWarningCode(source automations.WarningCode) external.AutomationStructuralWarningCode {
+	var externalapiAutomationStructuralWarningCode external.AutomationStructuralWarningCode
+	switch source {
+	case automations.WarningPurchaseEndingMissing:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodePurchaseEndingMissing
+	case automations.WarningRepeatOrderSkipped:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeRepeatOrderSkipped
+	case automations.WarningSendBeforeWait:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeSendBeforeWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationStructuralWarningCode
+}
+func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetting) external.AutomationWarningSetting {
+	var externalapiAutomationWarningSetting external.AutomationWarningSetting
+	switch source {
+	case automations.SettingEntryPolicy:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingEntryPolicy
+	case automations.SettingExitEvents:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingExitEvents
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationWarningSetting
 }
 func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]external.AutomationResource, error) {
 	var externalapiAutomationResourceList []external.AutomationResource

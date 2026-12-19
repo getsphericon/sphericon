@@ -1,6 +1,8 @@
 package resources
 
 import (
+	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"io"
 	"strconv"
 
@@ -28,7 +30,7 @@ func contactImportMapping(c Converter, v contactimports.View) siteapi.ContactImp
 	}
 	return siteapi.ContactImportMapping{
 		Columns:          columns,
-		DecimalSeparator: siteapi.ContactImportDecimalSeparator(string(v.Mapping.DecimalSeparator)),
+		DecimalSeparator: c.ContactImportDecimalSeparator(v.Mapping.DecimalSeparator),
 		DefaultCountry:   convert.NilNonZero[siteapi.NilCountryCode](siteapi.CountryCode(v.Mapping.DefaultCountry)),
 		Tag:              v.Mapping.Tag,
 		OnlyAddNew:       v.Import.OnlyAddNew,
@@ -43,24 +45,32 @@ func contactImportColumn(c Converter, col csvimport.Column) siteapi.ContactImpor
 	if col.DateFormat != "" {
 		format = siteapi.NewNilContactImportDateFormat(c.ContactImportDateFormat(col.DateFormat))
 	}
+	// A stored mapping is checked when it is saved, so a key, an attribute or a field type outside its
+	// contract enum leaves the column undecided.
 	switch col.Kind {
 	case csvimport.KindKey:
-		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportKeyColumnContactImportColumnSum(siteapi.ContactImportKeyColumn{
-			Kind: siteapi.ContactImportKeyColumnKindKey, Key: siteapi.ContactImportKey(col.Key),
-		})}
+		if key, ok := convert.ParseEnum[siteapi.ContactImportKey](col.Key); ok {
+			return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportKeyColumnContactImportColumnSum(siteapi.ContactImportKeyColumn{
+				Kind: siteapi.ContactImportKeyColumnKindKey, Key: key,
+			})}
+		}
 	case csvimport.KindAttribute:
-		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportAttributeColumnContactImportColumnSum(siteapi.ContactImportAttributeColumn{
-			Kind: siteapi.ContactImportAttributeColumnKindAttribute, Attribute: siteapi.ContactImportAttribute(col.Attribute), DateFormat: format,
-		})}
+		if attribute, ok := convert.ParseEnum[siteapi.ContactImportAttribute](col.Attribute); ok {
+			return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportAttributeColumnContactImportColumnSum(siteapi.ContactImportAttributeColumn{
+				Kind: siteapi.ContactImportAttributeColumnKindAttribute, Attribute: attribute, DateFormat: format,
+			})}
+		}
 	case csvimport.KindCustomField:
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportCustomFieldColumnContactImportColumnSum(siteapi.ContactImportCustomFieldColumn{
 			Kind: siteapi.ContactImportCustomFieldColumnKindCustomField, Key: col.Key, DateFormat: format,
 		})}
 	case csvimport.KindNewCustomField:
-		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportNewCustomFieldColumnContactImportColumnSum(siteapi.ContactImportNewCustomFieldColumn{
-			Kind: siteapi.ContactImportNewCustomFieldColumnKindNewCustomField, Key: col.Key, Label: siteapi.Name(col.Label),
-			Type: siteapi.CustomFieldType(col.FieldType), DateFormat: format,
-		})}
+		if fieldType, ok := closedset.ParseValid(col.FieldType, customfield.TypeValidator); ok {
+			return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportNewCustomFieldColumnContactImportColumnSum(siteapi.ContactImportNewCustomFieldColumn{
+				Kind: siteapi.ContactImportNewCustomFieldColumnKindNewCustomField, Key: col.Key, Label: siteapi.Name(col.Label),
+				Type: c.CustomFieldTypeToResource(fieldType), DateFormat: format,
+			})}
+		}
 	case csvimport.KindTags:
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportTagsColumnContactImportColumnSum(siteapi.ContactImportTagsColumn{
 			Kind: siteapi.ContactImportTagsColumnKindTags,
@@ -99,7 +109,7 @@ func contactImportMappingIn(c Inputs, source *siteapi.ContactImportMappingInput)
 	}
 	return csvimport.Mapping{
 		Columns:          columns,
-		DecimalSeparator: csvimport.DecimalSeparator(string(source.DecimalSeparator)),
+		DecimalSeparator: c.ContactImportDecimalSeparatorIn(source.DecimalSeparator),
 		DefaultCountry:   lo.FromPtr((*string)(source.DefaultCountry.Ptr())),
 		Tag:              source.Tag,
 	}

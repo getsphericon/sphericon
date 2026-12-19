@@ -50,28 +50,15 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 	selections := make([]externalapi.WebhookEventSelection, len(names))
 	for i, name := range names {
 		s := webhookendpoints.SelectionOf(name)
-		switch s.Kind {
-		case eventmatcher.SelectionSystem:
-			var selected []externalapi.ChannelStateChannel
-			for _, channel := range s.Channels {
-				selected = append(selected, channelStateChannelOut(channel))
-			}
-			selections[i].OneOf = externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
-				Kind: externalapi.SystemEventSelectionKindSystem, Action: externalapi.SystemEventAction(s.Action), Channels: selected,
-			})
-		case eventmatcher.SelectionOperational:
-			selections[i].OneOf = externalapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(externalapi.OperationalWebhookSelection{
-				Kind: externalapi.OperationalWebhookSelectionKindOperational, Action: externalapi.WebhookOperationalAction(s.Action),
-			})
-		case eventmatcher.SelectionInstanceActivity:
-			selections[i].OneOf = externalapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(externalapi.InstanceActivityWebhookSelection{
-				Kind: externalapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: externalapi.InstanceActivityAction(s.Action),
-			})
-		default:
-			selections[i].OneOf = externalapi.NewCustomerEventSelectionWebhookEventSelectionSum(externalapi.CustomerEventSelection{
-				Kind: externalapi.CustomerEventSelectionKindCustomer, Action: s.Action,
-			})
+		// A stored action that is no member of its contract enum is read as the customer's own: the
+		// selection kind came from the same text, so this is the only way it can fail.
+		if sel, ok := webhookSelection(s); ok {
+			selections[i].OneOf = sel
+			continue
 		}
+		selections[i].OneOf = externalapi.NewCustomerEventSelectionWebhookEventSelectionSum(externalapi.CustomerEventSelection{
+			Kind: externalapi.CustomerEventSelectionKindCustomer, Action: s.Action,
+		})
 	}
 	return selections
 }
@@ -103,4 +90,42 @@ func channelIn(channel externalapi.ChannelStateChannel) channels.Channel {
 		return channels.Telegram
 	}
 	return ""
+}
+
+// webhookSelection is a stored selection by its kind, or false for one that is a customer's own or
+// names an action outside its contract enum.
+func webhookSelection(s webhookendpoints.Selection) (externalapi.WebhookEventSelectionSum, bool) {
+	switch s.Kind {
+	case eventmatcher.SelectionSystem:
+		action, ok := convert.ParseEnum[externalapi.SystemEventAction](s.Action)
+		if !ok {
+			return externalapi.WebhookEventSelectionSum{}, false
+		}
+		var selected []externalapi.ChannelStateChannel
+		for _, channel := range s.Channels {
+			selected = append(selected, channelStateChannelOut(channel))
+		}
+		return externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
+			Kind: externalapi.SystemEventSelectionKindSystem, Action: action, Channels: selected,
+		}), true
+	case eventmatcher.SelectionOperational:
+		action, ok := convert.ParseEnum[externalapi.WebhookOperationalAction](s.Action)
+		if !ok {
+			return externalapi.WebhookEventSelectionSum{}, false
+		}
+		return externalapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(externalapi.OperationalWebhookSelection{
+			Kind: externalapi.OperationalWebhookSelectionKindOperational, Action: action,
+		}), true
+	case eventmatcher.SelectionInstanceActivity:
+		action, ok := convert.ParseEnum[externalapi.InstanceActivityAction](s.Action)
+		if !ok {
+			return externalapi.WebhookEventSelectionSum{}, false
+		}
+		return externalapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(externalapi.InstanceActivityWebhookSelection{
+			Kind: externalapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: action,
+		}), true
+	case eventmatcher.SelectionCustomer:
+		return externalapi.WebhookEventSelectionSum{}, false
+	}
+	return externalapi.WebhookEventSelectionSum{}, false
 }

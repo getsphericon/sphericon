@@ -74,8 +74,8 @@ var FormObservations = Table{
 var AutomationWarnings = Table{
 	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",
 	Decls: Enums(
-		Enum{Schema: "AutomationStructuralWarningCode", Prefix: "warning"},
-		Enum{Schema: "AutomationWarningSetting", Prefix: "setting"},
+		Enum{Schema: "AutomationStructuralWarningCode", Type: "WarningCode", Prefix: "Warning"},
+		Enum{Schema: "AutomationWarningSetting", Type: "WarningSetting", Prefix: "Setting"},
 	),
 }
 

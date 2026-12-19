@@ -2,6 +2,7 @@ package resources
 
 import (
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -22,15 +23,15 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		Content:            jx.Raw(onsiteformdef.ContentJSON(version.Content)),
 		Audience:           c.OnsiteFormAudience(version.Audience),
 		Placement:          convert.OptNonZero[siteapi.OptString](rules.Placement),
-		Priority:           convert.OptNonZero[siteapi.OptSiteOnsiteFormPriority](siteapi.SiteOnsiteFormPriority(rules.Priority)),
-		CloseFrequency:     convert.OptNonZero[siteapi.OptSiteOnsiteFormCloseFrequency](siteapi.SiteOnsiteFormCloseFrequency(rules.CloseFrequency)),
+		Priority:           convert.OptVia[siteapi.OptSiteOnsiteFormPriority](lo.EmptyableToPtr(rules.Priority), c.OnsiteFormPriority),
+		CloseFrequency:     convert.OptVia[siteapi.OptSiteOnsiteFormCloseFrequency](lo.EmptyableToPtr(rules.CloseFrequency), c.OnsiteFormCloseFrequency),
 		CloseFrequencyDays: convert.OptNonZero[siteapi.OptInt32](rules.CloseFrequencyDays),
 		DelaySeconds:       convert.OptNonZero[siteapi.OptInt32](rules.DelaySeconds),
-		UrlInclude:         editableFormURLRule(rules.URLInclude),
-		UrlExclude:         editableFormURLRule(rules.URLExclude),
-		Device:             convert.OptNonZero[siteapi.OptSiteOnsiteFormDevice](siteapi.SiteOnsiteFormDevice(rules.Device)),
-		Visitor:            convert.OptNonZero[siteapi.OptFormVisitKind](siteapi.FormVisitKind(rules.Visitor)),
-		EntryReferrer:      editableFormURLRule(rules.EntryReferrer),
+		UrlInclude:         editableFormURLRule(c, rules.URLInclude),
+		UrlExclude:         editableFormURLRule(c, rules.URLExclude),
+		Device:             convert.OptVia[siteapi.OptSiteOnsiteFormDevice](lo.EmptyableToPtr(rules.Device), c.OnsiteFormDevice),
+		Visitor:            convert.OptVia[siteapi.OptFormVisitKind](lo.EmptyableToPtr(rules.Visitor), c.OnsiteFormVisit),
+		EntryReferrer:      editableFormURLRule(c, rules.EntryReferrer),
 		Manual:             convert.OptNonZero[siteapi.OptBool](rules.Manual),
 		ShowPopupDirectly:  convert.OptNonZero[siteapi.OptBool](rules.ShowPopupDirectly),
 		ScrollPercent:      convert.OptNonZero[siteapi.OptInt32](rules.ScrollPercent),
@@ -57,9 +58,13 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 	return siteapi.NewOptSiteOnsiteFormEditableDefinition(def)
 }
 
-func editableFormURLRule(rule onsiteformdef.URLRule) siteapi.OptSiteOnsiteFormReadURLRule {
+func editableFormURLRule(c Converter, rule onsiteformdef.URLRule) siteapi.OptSiteOnsiteFormReadURLRule {
+	var operator siteapi.SiteOnsiteFormURLMatch
+	if rule.Operator != "" {
+		operator = c.OnsiteFormURLMatch(rule.Operator)
+	}
 	return convert.OptNonZero[siteapi.OptSiteOnsiteFormReadURLRule](siteapi.SiteOnsiteFormReadURLRule{
-		Operator: siteapi.SiteOnsiteFormURLMatch(rule.Operator),
+		Operator: operator,
 		Value:    rule.Value,
 	})
 }

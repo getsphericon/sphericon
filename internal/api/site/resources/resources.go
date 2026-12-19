@@ -306,6 +306,16 @@ type Converter interface {
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source onsiteformdef.Audience) siteapi.SiteOnsiteFormAudience
+	// goverter:enum:transform value
+	OnsiteFormDevice(source onsiteformdef.Device) siteapi.SiteOnsiteFormDevice
+	// goverter:enum:transform value
+	OnsiteFormVisit(source onsiteformdef.Visit) siteapi.FormVisitKind
+	// goverter:enum:transform value
+	OnsiteFormPriority(source onsiteformdef.Priority) siteapi.SiteOnsiteFormPriority
+	// goverter:enum:transform value
+	OnsiteFormCloseFrequency(source onsiteformdef.CloseFrequency) siteapi.SiteOnsiteFormCloseFrequency
+	// goverter:enum:transform value
+	OnsiteFormURLMatch(source onsiteformdef.URLMatch) siteapi.SiteOnsiteFormURLMatch
 
 	// goverter:useEmptyOnNil:slice
 	OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *siteapi.SiteOnsiteFormsListOK
@@ -826,7 +836,10 @@ type Converter interface {
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (siteapi.AutomationExitMatcher, error)
-	// goverter:map Code | structuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningCode(source automations.WarningCode) siteapi.AutomationStructuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningSetting(source automations.WarningSetting) siteapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepId | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) siteapi.AutomationStructuralWarning
@@ -1093,6 +1106,8 @@ type Converter interface {
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
+	// goverter:enum:transform value
+	ContactImportDecimalSeparator(source csvimport.DecimalSeparator) siteapi.ContactImportDecimalSeparator
 	ImageToResource(source *ent.Image) siteapi.SiteImage
 	// goverter:enum:transform value
 	ImageType(source image.Type) siteapi.ImageType
@@ -2284,12 +2299,8 @@ func automationStructuralWarnings(c Converter, v *ent.AutomationVersion) []sitea
 	return c.AutomationStructuralWarningsToResources(automations.StructuralWarnings(v))
 }
 
-func structuralWarningCode(code string) siteapi.AutomationStructuralWarningCode {
-	return siteapi.AutomationStructuralWarningCode(code)
-}
-
-func structuralWarningSetting(setting string) siteapi.OptAutomationWarningSetting {
-	return convert.OptNonZero[siteapi.OptAutomationWarningSetting](siteapi.AutomationWarningSetting(setting))
+func structuralWarningSetting(c Converter, setting automations.WarningSetting) siteapi.OptAutomationWarningSetting {
+	return convert.OptVia[siteapi.OptAutomationWarningSetting](lo.EmptyableToPtr(setting), c.AutomationWarningSetting)
 }
 
 // automationPath maps a version's steps into the typed path DTO, through the automations module's

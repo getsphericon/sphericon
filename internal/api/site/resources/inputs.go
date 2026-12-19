@@ -173,6 +173,16 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source siteapi.SiteOnsiteFormAudience) onsiteformdef.Audience
+	// goverter:enum:transform value
+	OnsiteFormDevice(source siteapi.SiteOnsiteFormDevice) onsiteformdef.Device
+	// goverter:enum:transform value
+	OnsiteFormVisit(source siteapi.FormVisitKind) onsiteformdef.Visit
+	// goverter:enum:transform value
+	OnsiteFormPriority(source siteapi.SiteOnsiteFormPriority) onsiteformdef.Priority
+	// goverter:enum:transform value
+	OnsiteFormCloseFrequency(source siteapi.SiteOnsiteFormCloseFrequency) onsiteformdef.CloseFrequency
+	// goverter:enum:transform value
+	OnsiteFormURLMatch(source siteapi.SiteOnsiteFormURLMatch) onsiteformdef.URLMatch
 
 	// goverter:map . Definition | onsiteFormCreateDefinition
 	// goverter:map Format | onsiteFormFormatIn
@@ -684,6 +694,8 @@ type Inputs interface {
 	ContactImportReport(source siteapi.SiteContactImportsReportParams) contactimports.ReportInput
 	// goverter:enum:transform value
 	ContactImportDateFormatIn(source siteapi.ContactImportDateFormat) csvimport.DateFormat
+	// goverter:enum:transform value
+	ContactImportDecimalSeparatorIn(source siteapi.ContactImportDecimalSeparator) csvimport.DecimalSeparator
 	// goverter:enum:transform value
 	ContactImportRefusalIn(source siteapi.ContactImportRefusal) csvimport.Refusal
 	// goverter:enum:transform value
@@ -1790,19 +1802,19 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 		Content: onsiteformdef.ContentFromJSON(json.RawMessage(input.Content)),
 		DisplayRules: onsiteformdef.Rules{
 			Placement:          input.Placement.Or(""),
-			Priority:           string(input.Priority.Or("")),
-			CloseFrequency:     string(input.CloseFrequency.Or("")),
+			Priority:           lo.FromPtr(convert.PtrVia(input.Priority, c.OnsiteFormPriority)),
+			CloseFrequency:     lo.FromPtr(convert.PtrVia(input.CloseFrequency, c.OnsiteFormCloseFrequency)),
 			CloseFrequencyDays: input.CloseFrequencyDays.Or(0),
 			DelaySeconds:       input.DelaySeconds.Or(0),
-			URLInclude:         onsiteFormURLRule(input.UrlInclude),
-			URLExclude:         onsiteFormURLRule(input.UrlExclude),
-			Device:             string(input.Device.Or("")),
-			Visitor:            string(input.Visitor.Or("")),
+			URLInclude:         onsiteFormURLRule(c, input.UrlInclude),
+			URLExclude:         onsiteFormURLRule(c, input.UrlExclude),
+			Device:             lo.FromPtr(convert.PtrVia(input.Device, c.OnsiteFormDevice)),
+			Visitor:            lo.FromPtr(convert.PtrVia(input.Visitor, c.OnsiteFormVisit)),
 			EntryCampaign: onsiteformdef.EntryCampaign{
 				Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""), Campaign: campaign.Campaign.Or(""),
 				Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
 			},
-			EntryReferrer:     onsiteFormURLRule(input.EntryReferrer),
+			EntryReferrer:     onsiteFormURLRule(c, input.EntryReferrer),
 			Manual:            input.Manual.Or(false),
 			ShowPopupDirectly: input.ShowPopupDirectly.Or(false),
 			Schedule:          onsiteformdef.Schedule{StartsAt: schedule.StartsAt, EndsAt: schedule.EndsAt},
@@ -1817,9 +1829,12 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 	}
 }
 
-func onsiteFormURLRule(input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URLRule {
-	rule, _ := input.Get()
-	return onsiteformdef.URLRule{Operator: string(rule.Operator), Value: rule.Value}
+func onsiteFormURLRule(c Inputs, input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URLRule {
+	rule, ok := input.Get()
+	if !ok {
+		return onsiteformdef.URLRule{}
+	}
+	return onsiteformdef.URLRule{Operator: c.OnsiteFormURLMatch(rule.Operator), Value: rule.Value}
 }
 
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the

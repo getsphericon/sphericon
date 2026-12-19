@@ -13,8 +13,8 @@ import (
 
 // StructuralWarning identifies advice about an Automation setting or Step.
 type StructuralWarning struct {
-	Code    string
-	Setting string
+	Code    WarningCode
+	Setting WarningSetting
 	StepID  *automationstep.ID
 }
 
@@ -30,14 +30,14 @@ func StructuralWarnings(v *ent.AutomationVersion) []StructuralWarning {
 	switch trigger.Matcher.Action {
 	case "Product Viewed", "Product Added", "Cart Viewed", "Cart Updated", "Checkout Started":
 		if !slices.ContainsFunc(def.exits, coversCompletedOrder) && (def.goal == nil || !coversCompletedOrder(*def.goal)) {
-			warnings = append(warnings, StructuralWarning{Code: warningPurchaseEndingMissing, Setting: settingExitEvents})
+			warnings = append(warnings, StructuralWarning{Code: WarningPurchaseEndingMissing, Setting: SettingExitEvents})
 		}
 		for _, id := range sendsBeforeWait(def.steps) {
-			warnings = append(warnings, StructuralWarning{Code: warningSendBeforeWait, StepID: &id})
+			warnings = append(warnings, StructuralWarning{Code: WarningSendBeforeWait, StepID: &id})
 		}
 	case orders.ActionCompleted:
 		if entryCanSkipLaterOrder(def.entry) && len(sendsBeforeWait(def.steps)) > 0 {
-			warnings = append(warnings, StructuralWarning{Code: warningRepeatOrderSkipped, Setting: settingEntryPolicy})
+			warnings = append(warnings, StructuralWarning{Code: WarningRepeatOrderSkipped, Setting: SettingEntryPolicy})
 		}
 	}
 	return warnings

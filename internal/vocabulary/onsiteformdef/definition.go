@@ -7,8 +7,8 @@ type Rules struct {
 	DelaySeconds       int32         `json:"delaySeconds,omitempty"`
 	URLInclude         URLRule       `json:"urlInclude,omitzero"`
 	URLExclude         URLRule       `json:"urlExclude,omitzero"`
-	Device             string        `json:"device,omitempty"`
-	Visitor            string        `json:"visitor,omitempty"`
+	Device             Device        `json:"device,omitempty"`
+	Visitor            Visit        `json:"visitor,omitempty"`
 	EntryCampaign      EntryCampaign `json:"entryCampaign,omitzero"`
 	EntryReferrer      URLRule       `json:"entryReferrer,omitzero"`
 	Manual             bool          `json:"manual,omitempty"`
@@ -19,8 +19,8 @@ type Rules struct {
 	ClickSelector      string        `json:"clickSelector,omitempty"`
 	MinPages           int32         `json:"minPages,omitempty"`
 	Event              string        `json:"event,omitempty"`
-	Priority           string        `json:"priority,omitempty"`
-	CloseFrequency     string        `json:"closeFrequency,omitempty"`
+	Priority           Priority        `json:"priority,omitempty"`
+	CloseFrequency     CloseFrequency        `json:"closeFrequency,omitempty"`
 	CloseFrequencyDays int32         `json:"closeFrequencyDays,omitempty"`
 }
 
@@ -41,7 +41,7 @@ type Schedule struct {
 
 // URLRule compares the current page URL using an operator in the site contract.
 type URLRule struct {
-	Operator string `json:"operator"`
+	Operator URLMatch `json:"operator"`
 	Value    string `json:"value"`
 }
 

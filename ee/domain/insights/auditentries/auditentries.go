@@ -10,6 +10,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"slices"
 	"time"
 
@@ -51,10 +52,14 @@ func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, d events.Webhook
 }
 
 func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *events.AuditEntry) error {
+	kind, ok := closedset.ParseValid(e.Actor.Kind, auditentry.ActorKindValidator)
+	if !ok {
+		return fmt.Errorf("audit entry %s: %q is no actor kind", env.ID, e.Actor.Kind)
+	}
 	create := client.Scoped(env.WorkspaceID).AuditEntry().Create().
 		SetEntryKey(env.ID).
 		SetOccurredAt(env.OccurredAt).
-		SetActorKind(auditentry.ActorKind(e.Actor.Kind)).
+		SetActorKind(kind).
 		SetAction(e.Action).
 		SetTargetType(e.TargetType)
 	if e.Actor.ID != "" {
@@ -247,7 +252,9 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 	if f.ActorKind == events.ActorStaff {
 		ps = append(ps, auditentry.ActorKindIn(auditentry.ActorKindStaff, auditentry.ActorKindService))
 	} else if f.ActorKind != "" {
-		ps = append(ps, auditentry.ActorKindEQ(auditentry.ActorKind(f.ActorKind)))
+		// A kind outside the enum names no entry.
+		kind, _ := closedset.ParseValid(f.ActorKind, auditentry.ActorKindValidator)
+		ps = append(ps, auditentry.ActorKindIn(lo.Ternary(kind == "", nil, []auditentry.ActorKind{kind})...))
 	}
 	// A staff id is never exposed, so it must not be probeable either: with the
 	// staff member kind the id filter is ignored, and without a kind an id filter never

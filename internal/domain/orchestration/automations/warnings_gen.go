@@ -2,15 +2,19 @@
 
 package automations
 
+type WarningCode string
+
 // The values of the contract's AutomationStructuralWarningCode enum, in its order.
 const (
-	warningPurchaseEndingMissing = "purchase_ending_missing"
-	warningSendBeforeWait        = "send_before_wait"
-	warningRepeatOrderSkipped    = "repeat_order_skipped"
+	WarningPurchaseEndingMissing WarningCode = "purchase_ending_missing"
+	WarningSendBeforeWait        WarningCode = "send_before_wait"
+	WarningRepeatOrderSkipped    WarningCode = "repeat_order_skipped"
 )
+
+type WarningSetting string
 
 // The values of the contract's AutomationWarningSetting enum, in its order.
 const (
-	settingExitEvents  = "exitEvents"
-	settingEntryPolicy = "entryPolicy"
+	SettingExitEvents  WarningSetting = "exitEvents"
+	SettingEntryPolicy WarningSetting = "entryPolicy"
 )

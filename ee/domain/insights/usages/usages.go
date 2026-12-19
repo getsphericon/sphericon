@@ -79,6 +79,17 @@ var metrics = []struct {
 	{Contacts, measureContacts},
 }
 
+// metricOf reads a stored metric name as a Metric the registry measures; a row of a metric no longer
+// measured is no figure.
+func metricOf(name string) (Metric, bool) {
+	for _, m := range metrics {
+		if string(m.metric) == name {
+			return m.metric, true
+		}
+	}
+	return "", false
+}
+
 // measureEmailsSent counts the email Outbound messages a provider outside accepted in the period,
 // by the time they were accepted: a send accepted after the period ended belongs to the
 // next one, so the figure of a closed period is the same whenever it is computed. Sends
@@ -173,7 +184,9 @@ func refreshWorkspace(ctx context.Context, s *ent.Scoped, first, current, now ti
 	}
 	stored := make(map[key]*ent.Usage, len(rows))
 	for _, r := range rows {
-		stored[key{r.PeriodStart.UTC(), Metric(r.Metric)}] = r
+		if metric, ok := metricOf(r.Metric); ok {
+			stored[key{r.PeriodStart.UTC(), metric}] = r
+		}
 	}
 	for start := first; !start.After(current); start = start.AddDate(0, 1, 0) {
 		open := start.Equal(current)
@@ -263,8 +276,9 @@ type Figure struct {
 }
 
 // figureOf is the figure a stored row holds: it is final once the period closed (finalized_at set).
-func figureOf(r *ent.Usage) Figure {
-	return Figure{Metric: Metric(r.Metric), Value: r.Value, Final: r.FinalizedAt != nil, ComputedAt: r.ComputedAt}
+func figureOf(r *ent.Usage) (Figure, bool) {
+	metric, ok := metricOf(r.Metric)
+	return Figure{Metric: metric, Value: r.Value, Final: r.FinalizedAt != nil, ComputedAt: r.ComputedAt}, ok
 }
 
 // WorkspaceUsage is the figures of one Workspace for one period.
@@ -289,7 +303,9 @@ func (m *Module) List(ctx context.Context, period time.Time, p pagination.Params
 	return page.Map(func(w *ent.Workspace) WorkspaceUsage {
 		out := WorkspaceUsage{WorkspaceID: w.ID, Period: period}
 		for _, r := range w.Edges.Usages {
-			out.Figures = append(out.Figures, figureOf(r))
+			if f, ok := figureOf(r); ok {
+				out.Figures = append(out.Figures, f)
+			}
 		}
 		return out
 	}), nil
@@ -308,7 +324,9 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, period time.Time) (Work
 	}
 	out := WorkspaceUsage{WorkspaceID: s.WorkspaceID(), Period: period}
 	for _, r := range rows {
-		out.Figures = append(out.Figures, figureOf(r))
+		if f, ok := figureOf(r); ok {
+			out.Figures = append(out.Figures, f)
+		}
 	}
 	return out, nil
 }
