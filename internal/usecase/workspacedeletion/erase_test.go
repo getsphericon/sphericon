@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // erasedAgo is the moment ago after the deletion of Razed (the fixtures hold it deleted past its window,
@@ -177,7 +178,7 @@ func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
 	removed := env.DB.TrackingHostChange.Query().
-		Where(trackinghostchange.WorkspaceID(fixtures.RazedID), trackinghostchange.StateEQ(trackinghostchange.StateRemoved)).
+		Where(trackinghostchange.WorkspaceID(fixtures.RazedID), trackinghostchange.StateEQ(trackinghost.Removed)).
 		AllX(t.Context())
 	hosts := lo.Map(removed, func(c *ent.TrackingHostChange, _ int) string { return c.Host })
 	assert.ElementsMatch(t, []string{fixtures.TrackingDomainRazedServingHost, fixtures.TrackingDomainRazedRetiredHost}, hosts)

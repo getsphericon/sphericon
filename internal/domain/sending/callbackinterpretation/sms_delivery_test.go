@@ -9,13 +9,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -75,7 +75,7 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 			assert.NotNil(t, got.UndeliveredAt)
 			assert.Equal(t, "30003", lo.FromPtr(got.UndeliveredCode))
 			assert.Nil(t, got.DeliveredAt)
-			assert.Equal(t, outboundmessage.DeliveryStateSent, got.DeliveryState, "Twilio accepted it: it stays Sent")
+			assert.Equal(t, deliverystate.Sent, got.DeliveryState, "Twilio accepted it: it stays Sent")
 			env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{
 				"contactId": fixtures.ContactTexterID, "outboundMessageId": msg.ID, "errorCode": "30003",
 			})

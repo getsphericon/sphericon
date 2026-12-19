@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -42,13 +44,13 @@ func (Connection) Fields() []ent.Field {
 			Annotations(Attribute("operator grants removal to Workspace managers")),
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("order_subscription_url").Optional().Nillable().Sensitive().Annotations(Sensitive{}),
-		field.Enum("order_subscription_state").Values("inactive", "registering", "active", "releasing").Annotations(Machine()),
+		field.Enum("order_subscription_state").GoType(ordersubscription.State("")).Annotations(Machine()),
 		field.Time("order_subscription_since").Optional().Nillable().
 			Annotations(Attribute("start of the paid order subscription's current delivery window")),
 		field.Time("last_order_conflict_at").Optional().Nillable().
 			Annotations(Attribute("most recent refusal of a verified order that disagreed with an accepted fact")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
-		field.Enum("customer_import_mode").Values("disabled", "all", "manual"),
+		field.Enum("customer_import_mode").GoType(customerimportmode.Mode("")),
 		field.Strings("customer_import_fields").Optional(),
 		field.Time("order_import_before").Optional().Nillable(),
 		field.String("order_import_cursor").Optional().Sensitive().Annotations(Sensitive{}),

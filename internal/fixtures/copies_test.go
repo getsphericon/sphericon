@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -111,12 +112,12 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	// The send stamps a message's Sending source from its kind: every Broadcast shares one, an
 	// Automation is its own, and a transactional or confirmation message carries none.
 	t.Run("a message's Sending source is its kind's", func(t *testing.T) {
-		want := map[outboundmessage.Kind]sendingsource.Kind{
-			outboundmessage.KindBroadcast:     sendingsource.KindBroadcasts,
-			outboundmessage.KindAutomation:    sendingsource.KindAutomation,
-			outboundmessage.KindTransactional: "",
-			outboundmessage.KindConfirmation:  "",
-			outboundmessage.KindPreference:    "",
+		want := map[messagekind.Kind]sendingsource.Kind{
+			messagekind.Broadcast:     sendingsource.KindBroadcasts,
+			messagekind.Automation:    sendingsource.KindAutomation,
+			messagekind.Transactional: "",
+			messagekind.Confirmation:  "",
+			messagekind.Preference:    "",
 		}
 		messages, err := env.Unscoped.OutboundMessage.Query().All(ctx)
 		require.NoError(t, err)
@@ -182,7 +183,7 @@ func assertCopiesAgree[T any](t *testing.T, kind string, rows []T, sides func(T)
 // sourceDisagreements is how the message m's Sending source disagrees with want, its kind's: another
 // source, a kind want does not name, or a source that cannot be read as the app reads it (an
 // `automation` source names the message's own Automation, a `topic` source its Topic). None when they agree.
-func sourceDisagreements(m *ent.OutboundMessage, want map[outboundmessage.Kind]sendingsource.Kind) []string {
+func sourceDisagreements(m *ent.OutboundMessage, want map[messagekind.Kind]sendingsource.Kind) []string {
 	var disagree []string
 	got := lo.FromPtr(m.SendingSource)
 	if source, known := want[m.Kind]; !known || got != source {

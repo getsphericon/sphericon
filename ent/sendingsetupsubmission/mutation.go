@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -21,7 +22,7 @@ type Mutation struct {
 	updated_at         *time.Time
 	caller_id          *int64
 	addcaller_id       *int64
-	operation          *Operation
+	operation          *sendingsetup.Operation
 	submission_key     *pgtype.UUID
 	sealed_fingerprint *string
 	generation         *int
@@ -35,7 +36,7 @@ type Mutation struct {
 	addremote_target   *int64
 	remote_hook_digest *string
 	sender_errors      *map[string][]string
-	setup_state        *SetupState
+	setup_state        *sendingsetup.State
 	clearedFields      map[string]struct{}
 	workspace          *int64
 	clearedworkspace   bool
@@ -153,12 +154,12 @@ func (m *Mutation) ResetCallerID() {
 }
 
 // SetOperation sets the "operation" field.
-func (m *Mutation) SetOperation(s Operation) {
+func (m *Mutation) SetOperation(s sendingsetup.Operation) {
 	m.operation = &s
 }
 
 // Operation returns the value of the "operation" field in the mutation.
-func (m *Mutation) Operation() (r Operation, exists bool) {
+func (m *Mutation) Operation() (r sendingsetup.Operation, exists bool) {
 	v := m.operation
 	if v == nil {
 		return
@@ -491,12 +492,12 @@ func (m *Mutation) ResetSenderErrors() {
 }
 
 // SetSetupState sets the "setup_state" field.
-func (m *Mutation) SetSetupState(ss SetupState) {
-	m.setup_state = &ss
+func (m *Mutation) SetSetupState(s sendingsetup.State) {
+	m.setup_state = &s
 }
 
 // SetupState returns the value of the "setup_state" field in the mutation.
-func (m *Mutation) SetupState() (r SetupState, exists bool) {
+func (m *Mutation) SetupState() (r sendingsetup.State, exists bool) {
 	v := m.setup_state
 	if v == nil {
 		return
@@ -699,7 +700,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCallerID(v)
 		return nil
 	case FieldOperation:
-		v, ok := value.(Operation)
+		v, ok := value.(sendingsetup.Operation)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -769,7 +770,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetSenderErrors(v)
 		return nil
 	case FieldSetupState:
-		v, ok := value.(SetupState)
+		v, ok := value.(sendingsetup.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

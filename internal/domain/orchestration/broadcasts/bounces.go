@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -66,7 +67,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 		return fmt.Errorf("count the hard bounces of broadcast %d: %w", b.ID, err)
 	}
 	sent, err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastID(b.ID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).Count(ctx)
+		Where(outboundmessage.BroadcastID(b.ID), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).Count(ctx)
 	if err != nil {
 		return fmt.Errorf("count the messages sent by broadcast %d: %w", b.ID, err)
 	}

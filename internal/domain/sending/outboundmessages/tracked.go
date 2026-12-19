@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // IsTracked is whether an Outbound message is tracked (ADR 0120): its render decided it goes out
@@ -24,7 +25,7 @@ func TrackedMessages() predicate.OutboundMessage {
 // SentTracked is the sent messages that are tracked: the denominator of a rate and of a Revenue per
 // recipient (ADR 0120, ADR 0191).
 func SentTracked() predicate.OutboundMessage {
-	return outboundmessage.And(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent), TrackedMessages())
+	return outboundmessage.And(outboundmessage.DeliveryStateEQ(deliverystate.Sent), TrackedMessages())
 }
 
 // CreditedToSentTracked selects the Orders credited to a click of a sent tracked message

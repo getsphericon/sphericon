@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -129,7 +130,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	done := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, done.ProgressState)
 	msg := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Equal(t, deferralcause.FrequencyCap, lo.FromPtr(msg.DeferralCause), "the message keeps why it waited")
 }
 
@@ -169,7 +170,7 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	assert.Equal(t, tagStep, lo.FromPtr(moved.CurrentStepID), "the Enrollment moves to its next step")
 	assert.Nil(t, moved.DeferredSince, "and no longer waits")
 	skipped := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, skipped.DeliveryState)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(skipped.SkippedReason))
 	require.NotNil(t, skipped.DeferredSince)
 	assert.WithinDuration(t, waitedFrom, *skipped.DeferredSince, time.Microsecond)

@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -70,7 +71,7 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
@@ -125,7 +126,7 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the Enrollment moves on")
 			skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-			assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
+			assert.Equal(t, deliverystate.Skipped, skipped.DeliveryState)
 			assert.Equal(t, channels.SMS, skipped.Channel)
 			assert.Equal(t, tc.reason, lo.FromPtr(skipped.SkippedReason))
 			smsSent := env.QueuedMatching(t, systemevent.MessageSent, nil)
@@ -149,7 +150,7 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(
 	assert.Empty(t, texts)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.NoDestination, lo.FromPtr(skipped.SkippedReason))
 	smsStep := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, smsStep, lo.FromPtr(skipped.AutomationStepID))
@@ -250,7 +251,7 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	assert.Equal(t, []string{"First"}, sent, "only the text before the STOP went out")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
-	second := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
+	second := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(ctx)
 	secondStep := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, secondStep, lo.FromPtr(second.AutomationStepID))
 	assert.Equal(t, skipreason.UnsubscribedEverything, lo.FromPtr(second.SkippedReason))

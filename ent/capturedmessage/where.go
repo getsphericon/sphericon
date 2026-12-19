@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -279,23 +280,33 @@ func OutboundMessageIDNotNil() predicate.CapturedMessage {
 }
 
 // SurfaceEQ applies the EQ predicate on the "surface" field.
-func SurfaceEQ(v Surface) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldEQ(FieldSurface, v))
+func SurfaceEQ(v capturedsurface.Surface) predicate.CapturedMessage {
+	vc := v
+	return predicate.CapturedMessage(sql.FieldEQ(FieldSurface, vc))
 }
 
 // SurfaceNEQ applies the NEQ predicate on the "surface" field.
-func SurfaceNEQ(v Surface) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldNEQ(FieldSurface, v))
+func SurfaceNEQ(v capturedsurface.Surface) predicate.CapturedMessage {
+	vc := v
+	return predicate.CapturedMessage(sql.FieldNEQ(FieldSurface, vc))
 }
 
 // SurfaceIn applies the In predicate on the "surface" field.
-func SurfaceIn(vs ...Surface) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldIn(FieldSurface, vs...))
+func SurfaceIn(vs ...capturedsurface.Surface) predicate.CapturedMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.CapturedMessage(sql.FieldIn(FieldSurface, v...))
 }
 
 // SurfaceNotIn applies the NotIn predicate on the "surface" field.
-func SurfaceNotIn(vs ...Surface) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldNotIn(FieldSurface, vs...))
+func SurfaceNotIn(vs ...capturedsurface.Surface) predicate.CapturedMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.CapturedMessage(sql.FieldNotIn(FieldSurface, v...))
 }
 
 // SendingSourceEQ applies the EQ predicate on the "sending_source" field.

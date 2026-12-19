@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -36,11 +37,11 @@ func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	require.NoError(t, err)
 
 	skipped := byKey(t, env, "tx:skip")
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, skipped.DeliveryState)
 	assert.Equal(t, skipreason.Suppressed, lo.FromPtr(skipped.SkippedReason))
 	assert.Nil(t, skipped.Failure)
 	failed := byKey(t, env, "tx:broken")
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, failed.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, failed.DeliveryState)
 	assert.NotEmpty(t, lo.FromPtr(failed.Failure))
 	assert.Nil(t, failed.SkippedReason)
 	env.QueuedOne(t, systemevent.MessageSkipped, map[string]any{"outboundMessageId": skipped.ID, "channel": "email", "surface": "transactional", "reason": "suppressed"})
@@ -94,7 +95,7 @@ func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
 
 	// test writes: the write is the operation under test: the column's validator refuses a reason outside the list.
 	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
-		SetDeliveryState(outboundmessage.DeliveryStateSkipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
+		SetDeliveryState(deliverystate.Skipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
 
 	require.Error(t, err)
 	assert.True(t, ent.IsValidationError(err), "got %v", err)

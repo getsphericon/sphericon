@@ -8,9 +8,10 @@ import (
 	"strconv"
 	"time"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 	"google.golang.org/protobuf/proto"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -27,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 const orderEventAttempts = 5
@@ -76,7 +78,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		if current.Paused {
 			return nil
 		}
-		if current.OrderSubscriptionState != connection.OrderSubscriptionStateActive {
+		if current.OrderSubscriptionState != ordersubscription.Active {
 			return inboundfacts.ErrUnavailable
 		}
 		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).

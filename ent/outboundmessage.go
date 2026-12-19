@@ -24,8 +24,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // OutboundMessage is the model entity for the OutboundMessage schema.
@@ -40,7 +43,7 @@ type OutboundMessage struct {
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind outboundmessage.Kind `json:"kind,omitempty"`
+	Kind messagekind.Kind `json:"kind,omitempty"`
 	// IdempotencyKey holds the value of the "idempotency_key" field.
 	IdempotencyKey string `json:"idempotency_key,omitempty"`
 	// Channel holds the value of the "channel" field.
@@ -58,7 +61,7 @@ type OutboundMessage struct {
 	// ProviderMessageID holds the value of the "provider_message_id" field.
 	ProviderMessageID *string `json:"provider_message_id,omitempty"`
 	// DeliveryState holds the value of the "delivery_state" field.
-	DeliveryState outboundmessage.DeliveryState `json:"delivery_state,omitempty"`
+	DeliveryState deliverystate.State `json:"delivery_state,omitempty"`
 	// SkippedReason holds the value of the "skipped_reason" field.
 	SkippedReason *skipreason.Reason `json:"skipped_reason,omitempty"`
 	// Failure holds the value of the "failure" field.
@@ -68,7 +71,7 @@ type OutboundMessage struct {
 	// DeferralCause holds the value of the "deferral_cause" field.
 	DeferralCause *deferralcause.Cause `json:"deferral_cause,omitempty"`
 	// WindowZones holds the value of the "window_zones" field.
-	WindowZones outboundmessage.WindowZones `json:"window_zones,omitempty"`
+	WindowZones zonejudgment.Judgment `json:"window_zones,omitempty"`
 	// ClaimedAt holds the value of the "claimed_at" field.
 	ClaimedAt time.Time `json:"claimed_at,omitempty"`
 	// Attempt holds the value of the "attempt" field.
@@ -360,7 +363,7 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = outboundmessage.Kind(value.String)
+				_m.Kind = messagekind.Kind(value.String)
 			}
 		case outboundmessage.FieldIdempotencyKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -420,7 +423,7 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field delivery_state", values[i])
 			} else if value.Valid {
-				_m.DeliveryState = outboundmessage.DeliveryState(value.String)
+				_m.DeliveryState = deliverystate.State(value.String)
 			}
 		case outboundmessage.FieldSkippedReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -454,7 +457,7 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field window_zones", values[i])
 			} else if value.Valid {
-				_m.WindowZones = outboundmessage.WindowZones(value.String)
+				_m.WindowZones = zonejudgment.Judgment(value.String)
 			}
 		case outboundmessage.FieldClaimedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

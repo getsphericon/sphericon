@@ -25,9 +25,9 @@ import (
 	entclient "github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
-	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // lockKey is the advisory lock that makes log ids commit in the order they are taken:
@@ -121,16 +121,16 @@ func logChange(next ent.Mutator) ent.Mutator {
 type change struct {
 	workspaceID int64
 	host        string
-	state       trackinghostchange.State
+	state       trackinghost.ChangeState
 }
 
 // servingStates are the states in which a Tracking domain's host is verified.
-var servingStates = []trackingdomain.ServingState{
-	trackingdomain.ServingStateDNSVerified,
-	trackingdomain.ServingStateServing,
+var servingStates = []trackinghost.ServingState{
+	trackinghost.DNSVerified,
+	trackinghost.Serving,
 }
 
-func active(s trackingdomain.ServingState) bool {
+func active(s trackinghost.ServingState) bool {
 	return slices.Contains(servingStates, s)
 }
 
@@ -148,13 +148,13 @@ func Serves(d *entclient.TrackingDomain) bool {
 
 // enteredState is the log's state for a host that entered serving state s; false for pending, which
 // the log does not record.
-func enteredState(s trackingdomain.ServingState) (trackinghostchange.State, bool) {
+func enteredState(s trackinghost.ServingState) (trackinghost.ChangeState, bool) {
 	switch s {
-	case trackingdomain.ServingStateDNSVerified:
-		return trackinghostchange.StateDNSVerified, true
-	case trackingdomain.ServingStateServing:
-		return trackinghostchange.StateServing, true
-	case trackingdomain.ServingStatePending:
+	case trackinghost.DNSVerified:
+		return trackinghost.ChangedDNSVerified, true
+	case trackinghost.Serving:
+		return trackinghost.ChangedServing, true
+	case trackinghost.Pending:
 		return "", false
 	}
 	return "", false
@@ -164,7 +164,7 @@ func enteredState(s trackingdomain.ServingState) (trackinghostchange.State, bool
 func diff(old, now *entclient.TrackingDomain) []change {
 	var out []change
 	if Serves(old) && !Serves(now) {
-		out = append(out, change{workspaceID: old.WorkspaceID, host: old.Host, state: trackinghostchange.StateRemoved})
+		out = append(out, change{workspaceID: old.WorkspaceID, host: old.Host, state: trackinghost.Removed})
 	}
 	if Serves(now) && (!Serves(old) || now.ServingState != old.ServingState) {
 		if state, ok := enteredState(now.ServingState); ok {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // SendingDomainEnvelope is what the last check of a Sending domain read of its envelope at one
@@ -39,7 +40,7 @@ func (SendingDomainEnvelope) Fields() []ent.Field {
 		// What the read found: the provider's own envelope, a custom MAIL FROM, or no answer (no
 		// permission, no identity of the domain, a timeout).
 		field.Enum("state").
-			Values("provider_default", "custom", "unknown").
+			GoType(sendingenvelope.State("")).
 			Annotations(Attribute(reasonLatest)),
 		// The custom MAIL FROM domain set at the provider; only a custom envelope has one.
 		field.String("mail_from_domain").

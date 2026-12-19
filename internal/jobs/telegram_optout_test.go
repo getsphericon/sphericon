@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -177,7 +178,7 @@ func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 	subjects := lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	assert.Equal(t, []string{"Still here"}, subjects)
@@ -195,7 +196,7 @@ func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 }
 
@@ -439,7 +440,7 @@ func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByBlock, "automationId": automationID})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactJlTgTwoChatsBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Equal(t, "4102", msg.Destination, "the first Binding that accepted it, not the blocked one")
 }
 
@@ -455,7 +456,7 @@ func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedEverything, *msg.SkippedReason)
 }
 

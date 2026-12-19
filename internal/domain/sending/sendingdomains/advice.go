@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 const (
@@ -40,8 +41,8 @@ func (m *Module) GetDetail(ctx context.Context, s *ent.Scoped, id int64) (Detail
 func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Scoped, domain string) (bool, error) {
 	now := m.now()
 	var counts []struct {
-		Kind  outboundmessage.Kind `json:"kind"`
-		Count int                  `json:"count"`
+		Kind  messagekind.Kind `json:"kind"`
+		Count int              `json:"count"`
 	}
 	err := s.OutboundMessage().Query().
 		Where(outboundmessage.SendingDomainEQ(domain), outboundmessage.ChannelEQ(channels.Email),
@@ -62,7 +63,7 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Sc
 			marketing = true
 		}
 		// Confirmation and Preference emails add to total volume and establish neither stream.
-		if row.Kind == outboundmessage.KindTransactional {
+		if row.Kind == messagekind.Transactional {
 			transactional = true
 		}
 	}

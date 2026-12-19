@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 const (
@@ -99,50 +100,20 @@ var (
 	GenerationValidator func(int) error
 )
 
-// Operation defines the type for the "operation" enum field.
-type Operation string
-
-// Operation values.
-const (
-	OperationAccount     Operation = "account"
-	OperationSender      Operation = "sender"
-	OperationKnownSender Operation = "knownSender"
-)
-
-func (o Operation) String() string {
-	return string(o)
-}
-
 // OperationValidator is a validator for the "operation" field enum values. It is called by the builders before save.
-func OperationValidator(o Operation) error {
+func OperationValidator(o sendingsetup.Operation) error {
 	switch o {
-	case OperationAccount, OperationSender, OperationKnownSender:
+	case "account", "sender", "knownSender":
 		return nil
 	default:
 		return fmt.Errorf("sendingsetupsubmission: invalid enum value for operation field: %q", o)
 	}
 }
 
-// SetupState defines the type for the "setup_state" enum field.
-type SetupState string
-
-// SetupState values.
-const (
-	SetupStateClaimed       SetupState = "claimed"
-	SetupStateAccountSaved  SetupState = "accountSaved"
-	SetupStateRemotePlanned SetupState = "remotePlanned"
-	SetupStateConnected     SetupState = "connected"
-	SetupStateRejected      SetupState = "rejected"
-)
-
-func (ss SetupState) String() string {
-	return string(ss)
-}
-
 // SetupStateValidator is a validator for the "setup_state" field enum values. It is called by the builders before save.
-func SetupStateValidator(ss SetupState) error {
+func SetupStateValidator(ss sendingsetup.State) error {
 	switch ss {
-	case SetupStateClaimed, SetupStateAccountSaved, SetupStateRemotePlanned, SetupStateConnected, SetupStateRejected:
+	case "claimed", "accountSaved", "remotePlanned", "connected", "rejected":
 		return nil
 	default:
 		return fmt.Errorf("sendingsetupsubmission: invalid enum value for setup_state field: %q", ss)
@@ -248,13 +219,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the Operation enum, in the schema's order.
-func (Operation) Values() []string {
-	return []string{"account", "sender", "knownSender"}
-}
-
-// Values is every value of the SetupState enum, in the schema's order.
-func (SetupState) Values() []string {
-	return []string{"claimed", "accountSaved", "remotePlanned", "connected", "rejected"}
-}

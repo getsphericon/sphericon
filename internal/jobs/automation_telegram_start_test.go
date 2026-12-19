@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -33,7 +34,7 @@ func TestATelegramStepDoesNotReachAContactThroughAClaimedVisitorsChat(t *testing
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 }
 
 // A Visitor's chat with no Contact is nobody's to send to.
@@ -48,7 +49,7 @@ func TestAVisitorBindingWithNoContactReachesNobody(t *testing.T) {
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 }
 

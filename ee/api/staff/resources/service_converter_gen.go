@@ -8,11 +8,11 @@ import (
 	usages "github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	ent "github.com/getsphericon/sphericon/ent"
-	trackinghostchange "github.com/getsphericon/sphericon/ent/trackinghostchange"
 	service "github.com/getsphericon/sphericon/gen/service"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"time"
 )
 
@@ -111,15 +111,15 @@ func (c *ServiceConverterImpl) TrackingHostFeedPage(source pagination.CursorPage
 	serviceapiServiceTrackingHostFeedPage.HasMore = source.HasMore
 	return &serviceapiServiceTrackingHostFeedPage
 }
-func (c *ServiceConverterImpl) TrackingHostStateToResource(source trackinghostchange.State) service.ServiceTrackingHostState {
+func (c *ServiceConverterImpl) TrackingHostStateToResource(source trackinghost.ChangeState) service.ServiceTrackingHostState {
 	var serviceapiServiceTrackingHostState service.ServiceTrackingHostState
 	switch source {
-	case trackinghostchange.StateDNSVerified:
+	case trackinghost.ChangedDNSVerified:
 		serviceapiServiceTrackingHostState = service.ServiceTrackingHostStateDNSVerified
-	case trackinghostchange.StateRemoved:
-		serviceapiServiceTrackingHostState = service.ServiceTrackingHostStateRemoved
-	case trackinghostchange.StateServing:
+	case trackinghost.ChangedServing:
 		serviceapiServiceTrackingHostState = service.ServiceTrackingHostStateServing
+	case trackinghost.Removed:
+		serviceapiServiceTrackingHostState = service.ServiceTrackingHostStateRemoved
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

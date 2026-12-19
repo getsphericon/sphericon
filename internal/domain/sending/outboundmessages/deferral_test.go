@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // A provider reply meaning "sending too fast" or "daily quota exceeded" is a
@@ -113,5 +114,5 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 	c.Advance(time.Millisecond)
 	require.NoError(t, m.MarkFailed(ctx, acme(env), "bc:perm", err))
 	failed := byKey(t, env, "bc:perm")
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, failed.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, failed.DeliveryState)
 }

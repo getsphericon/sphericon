@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // The Sending window (ADR 0134) at the Outbound send seam: a marketing text goes out only while the
@@ -145,7 +146,7 @@ func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testin
 	assert.Equal(t, sentTexts, textSIDs(texts))
 	msg := wt.message(t, "window:night")
 	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones, "a Boston number is judged by New York alone")
+	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones, "a Boston number is judged by New York alone")
 }
 
 // Ada texted STOP overnight: when her window opens, the text that waited is read again from the top
@@ -195,7 +196,7 @@ func TestATextToANumberWhoseZonesNeverShareAnOpenMomentIsSkippedWithNoLocalTime(
 	msg := wt.message(t, "window:nowhere")
 	require.NotNil(t, msg)
 	assert.Equal(t, skipreason.NoLocalTime, lo.FromPtr(msg.SkippedReason))
-	assert.Equal(t, outboundmessage.WindowZonesSeveralZones, msg.WindowZones)
+	assert.Equal(t, zonejudgment.SeveralZones, msg.WindowZones)
 	assert.Empty(t, wt.env.Twilio.Messages())
 }
 
@@ -214,7 +215,7 @@ func TestATextToANumberInNoZoneIsJudgedByTheContactsZone(t *testing.T) {
 	assert.Equal(t, outboundmessages.Sent, sent.Outcome)
 	msg := wt.message(t, "window:global")
 	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones)
+	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones)
 }
 
 // Without a time zone of hers, Ada's global service number is in no zone at all: her text has no
@@ -228,7 +229,7 @@ func TestATextToANumberInNoZoneOfAContactWithoutOneIsSkippedWithNoLocalTime(t *t
 	assert.Equal(t, skipreason.NoLocalTime, res.SkippedReason)
 	msg := wt.message(t, "window:global-alone")
 	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesNoZone, msg.WindowZones)
+	assert.Equal(t, zonejudgment.NoZone, msg.WindowZones)
 }
 
 // At 22:00 in New York it is noon in Tokyo: a Contact whose time zone says Tokyo does not open the
@@ -277,5 +278,5 @@ func TestAMarketingEmailAtNightGoesOut(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msg := byKeyIn(t, wt.env, wt.ws, "window:email")
-	assert.Equal(t, outboundmessage.WindowZonesUnjudged, msg.WindowZones, "no window held it")
+	assert.Equal(t, zonejudgment.Unjudged, msg.WindowZones, "no window held it")
 }

@@ -16,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // The Topic of an Automation (ADR 0276): an optional reference of the Automation's own row, outside
@@ -105,8 +107,8 @@ func (m *Module) hasSentMarketing(ctx context.Context, s *ent.Scoped, id int64) 
 	return s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
-			outboundmessage.KindEQ(outboundmessage.KindAutomation),
-			outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStatePending)...),
+			outboundmessage.KindEQ(messagekind.Automation),
+			outboundmessage.DeliveryStateIn(handedover.With(deliverystate.Pending)...),
 		).
 		Exist(ctx)
 }

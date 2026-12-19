@@ -20,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -96,9 +98,9 @@ type candidateSettings struct {
 func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
 	if check.kind == providercatalog.SetupOAuth {
 		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version ||
-			(row.CustomerImportMode != connection.CustomerImportModeDisabled &&
+			(row.CustomerImportMode != customerimportmode.Disabled &&
 				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
-			(row.OrderSubscriptionState != connection.OrderSubscriptionStateInactive &&
+			(row.OrderSubscriptionState != ordersubscription.Inactive &&
 				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_BUSINESS_EVENTS)) {
 			return providerexecutor.SettingsIncompatible
 		}

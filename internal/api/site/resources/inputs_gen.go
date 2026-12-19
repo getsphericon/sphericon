@@ -5,12 +5,8 @@ package resources
 
 import (
 	"fmt"
-	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
-	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
-	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -63,7 +59,9 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -71,11 +69,13 @@ import (
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	sendingsetup "github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -820,19 +820,19 @@ func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) 
 	}
 	return contactsCustomFieldUpdateInput
 }
-func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) connection.CustomerImportMode {
-	var connectionCustomerImportMode connection.CustomerImportMode
+func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) customerimportmode.Mode {
+	var customerimportmodeMode customerimportmode.Mode
 	switch source {
 	case site.CustomerImportModeAll:
-		connectionCustomerImportMode = connection.CustomerImportModeAll
+		customerimportmodeMode = customerimportmode.All
 	case site.CustomerImportModeDisabled:
-		connectionCustomerImportMode = connection.CustomerImportModeDisabled
+		customerimportmodeMode = customerimportmode.Disabled
 	case site.CustomerImportModeManual:
-		connectionCustomerImportMode = connection.CustomerImportModeManual
+		customerimportmodeMode = customerimportmode.Manual
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return connectionCustomerImportMode
+	return customerimportmodeMode
 }
 func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput) connections.CustomerImportSettings {
 	var connectionsCustomerImportSettings connections.CustomerImportSettings
@@ -1934,19 +1934,19 @@ func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInp
 	}
 	return sendingrulesReplaceInput
 }
-func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetupsubmission.Operation {
-	var sendingsetupsubmissionOperation sendingsetupsubmission.Operation
+func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetup.Operation {
+	var sendingsetupOperation sendingsetup.Operation
 	switch source {
 	case site.SendingSetupOperationAccount:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationAccount
+		sendingsetupOperation = sendingsetup.Account
 	case site.SendingSetupOperationKnownSender:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationKnownSender
+		sendingsetupOperation = sendingsetup.KnownSender
 	case site.SendingSetupOperationSender:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationSender
+		sendingsetupOperation = sendingsetup.Sender
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return sendingsetupsubmissionOperation
+	return sendingsetupOperation
 }
 func (c *InputsImpl) SendingSourceKindIn(source site.SendingSourceKind) sendingsource.Kind {
 	var sendingsourceKind sendingsource.Kind
@@ -2417,50 +2417,50 @@ func (c *InputsImpl) TrackerConsentSet(source *site.SiteSetTrackerConsentInput) 
 	}
 	return workspaceviewSetTrackerConsentInput
 }
-func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingattempt.Call {
-	var trackingattemptCall trackingattempt.Call
+func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingcall.Call {
+	var trackingcallCall trackingcall.Call
 	switch source {
 	case site.SiteTrackingCallAlias:
-		trackingattemptCall = trackingattempt.CallAlias
+		trackingcallCall = trackingcall.Alias
 	case site.SiteTrackingCallEvent:
-		trackingattemptCall = trackingattempt.CallEvent
+		trackingcallCall = trackingcall.Event
 	case site.SiteTrackingCallGroup:
-		trackingattemptCall = trackingattempt.CallGroup
+		trackingcallCall = trackingcall.Group
 	case site.SiteTrackingCallIdentify:
-		trackingattemptCall = trackingattempt.CallIdentify
+		trackingcallCall = trackingcall.Identify
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return trackingattemptCall
+	return trackingcallCall
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter
 	outboundmessagesTransactionalListFilter.Search = stringIn(source.Search)
 	if source.DeliveryState != nil {
-		outboundmessagesTransactionalListFilter.DeliveryStates = make([]outboundmessage.DeliveryState, len(source.DeliveryState))
+		outboundmessagesTransactionalListFilter.DeliveryStates = make([]deliverystate.State, len(source.DeliveryState))
 		for i := 0; i < len(source.DeliveryState); i++ {
 			outboundmessagesTransactionalListFilter.DeliveryStates[i] = c.TransactionalStatus(source.DeliveryState[i])
 		}
 	}
 	return outboundmessagesTransactionalListFilter
 }
-func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState {
-	var outboundmessageDeliveryState outboundmessage.DeliveryState
+func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) deliverystate.State {
+	var deliverystateState deliverystate.State
 	switch source {
 	case site.SiteTransactionalEmailDeliveryStateFailed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateFailed
+		deliverystateState = deliverystate.Failed
 	case site.SiteTransactionalEmailDeliveryStatePending:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStatePending
+		deliverystateState = deliverystate.Pending
 	case site.SiteTransactionalEmailDeliveryStateSent:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateSent
+		deliverystateState = deliverystate.Sent
 	case site.SiteTransactionalEmailDeliveryStateSuppressed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateSkipped
+		deliverystateState = deliverystate.Skipped
 	case site.SiteTransactionalEmailDeliveryStateUnconfirmed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateUnconfirmed
+		deliverystateState = deliverystate.Unconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return outboundmessageDeliveryState
+	return deliverystateState
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

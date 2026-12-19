@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -72,7 +72,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 
 	row, err := s.OutboundMessage().Get(t.Context(), res.MessageID)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.KindConfirmation, row.Kind)
+	assert.Equal(t, messagekind.Confirmation, row.Kind)
 	assert.Nil(t, row.SendingSource)
 }
 

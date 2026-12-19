@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T) {
@@ -77,7 +78,7 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			require.True(t, promoted.IsDefault)
 			scope := env.DB.Scoped(fixtures.LacunaID)
 			msg := scope.OutboundMessage().Query().Where(outboundmessage.BroadcastID(broadcastID)).OnlyX(ctx)
-			assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+			assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 			assert.Equal(t, new(providerMessageID), msg.ProviderMessageID)
 			assert.Equal(t, new(testhelper.Key(route.Config.OneOf.ConnectedSmsConfig.ConnectionId)), msg.AcceptedConnectionID)
 			assert.Equal(t, tc.managed, msg.AcceptedConnectionManaged)

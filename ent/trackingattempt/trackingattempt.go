@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 const (
@@ -141,25 +142,10 @@ var (
 	DefaultIdentityTokenPresent bool
 )
 
-// Call defines the type for the "call" enum field.
-type Call string
-
-// Call values.
-const (
-	CallEvent    Call = "event"
-	CallIdentify Call = "identify"
-	CallGroup    Call = "group"
-	CallAlias    Call = "alias"
-)
-
-func (c Call) String() string {
-	return string(c)
-}
-
 // CallValidator is a validator for the "call" field enum values. It is called by the builders before save.
-func CallValidator(c Call) error {
+func CallValidator(c trackingcall.Call) error {
 	switch c {
-	case CallEvent, CallIdentify, CallGroup, CallAlias:
+	case "event", "identify", "group", "alias":
 		return nil
 	default:
 		return fmt.Errorf("trackingattempt: invalid enum value for call field: %q", c)
@@ -341,8 +327,3 @@ const (
 	ReadsOf_HasEventSourceInputWith = "EventSourceInput"
 	ReadsOf_ByEventSourceInputField = "EventSourceInput"
 )
-
-// Values is every value of the Call enum, in the schema's order.
-func (Call) Values() []string {
-	return []string{"event", "identify", "group", "alias"}
-}

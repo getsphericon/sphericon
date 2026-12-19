@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 // SendingSetupSubmissionUpdate is the builder for updating SendingSetupSubmission entities.
@@ -184,13 +185,13 @@ func (_u *SendingSetupSubmissionUpdate) ClearSenderErrors() *SendingSetupSubmiss
 }
 
 // SetSetupState sets the "setup_state" field.
-func (_u *SendingSetupSubmissionUpdate) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpdate {
+func (_u *SendingSetupSubmissionUpdate) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionUpdate {
 	_u.mutation.SetSetupState(v)
 	return _u
 }
 
 // SetNillableSetupState sets the "setup_state" field if the given value is not nil.
-func (_u *SendingSetupSubmissionUpdate) SetNillableSetupState(v *sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpdate {
+func (_u *SendingSetupSubmissionUpdate) SetNillableSetupState(v *sendingsetup.State) *SendingSetupSubmissionUpdate {
 	if v != nil {
 		_u.SetSetupState(*v)
 	}
@@ -505,13 +506,13 @@ func (_u *SendingSetupSubmissionUpdateOne) ClearSenderErrors() *SendingSetupSubm
 }
 
 // SetSetupState sets the "setup_state" field.
-func (_u *SendingSetupSubmissionUpdateOne) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpdateOne {
+func (_u *SendingSetupSubmissionUpdateOne) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionUpdateOne {
 	_u.mutation.SetSetupState(v)
 	return _u
 }
 
 // SetNillableSetupState sets the "setup_state" field if the given value is not nil.
-func (_u *SendingSetupSubmissionUpdateOne) SetNillableSetupState(v *sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpdateOne {
+func (_u *SendingSetupSubmissionUpdateOne) SetNillableSetupState(v *sendingsetup.State) *SendingSetupSubmissionUpdateOne {
 	if v != nil {
 		_u.SetSetupState(*v)
 	}

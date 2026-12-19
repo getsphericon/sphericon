@@ -12,7 +12,6 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -46,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -146,7 +146,8 @@ type Inputs interface {
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source externalapi.PreviewWaitOutcome) automations.WaitOutcome
 
-	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
+	// goverter:enum:transform value
+	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID

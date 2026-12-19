@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 )
 
 // ErrCustomerImportSettings refuses customer import settings, or a read of the store's customers,
@@ -63,7 +64,7 @@ var CustomerImportFields = []CustomerField{
 
 // CustomerImportSettings is the saved policy for a store's customer fields.
 type CustomerImportSettings struct {
-	Mode   connection.CustomerImportMode
+	Mode   customerimportmode.Mode
 	Fields []string
 }
 
@@ -85,7 +86,7 @@ func (m *Module) ActiveCustomerImportSettings(ctx context.Context, s *ent.Scoped
 	if err != nil {
 		return CustomerImportSettings{}, err
 	}
-	if settings.Mode == connection.CustomerImportModeDisabled {
+	if settings.Mode == customerimportmode.Disabled {
 		return CustomerImportSettings{}, errCustomerImportDisabled
 	}
 	return settings, nil
@@ -97,7 +98,7 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 	if connection.CustomerImportModeValidator(settings.Mode) != nil || len(settings.Fields) > maxSelectedFields {
 		return ErrCustomerImportSettings
 	}
-	if settings.Mode != connection.CustomerImportModeManual {
+	if settings.Mode != customerimportmode.Manual {
 		settings.Fields = []string{}
 	}
 	for _, key := range settings.Fields {

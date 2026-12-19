@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -75,7 +76,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	f.Contacts = q.count(client.Contact.Query().
 		Where(contact.EmailNotNil(), contact.EmailNEQ(""), contact.HasWorkspaceWith(workspaces.Live())).Count(ctx))
 	f.EmailsSent = q.count(m.countEmail(ctx, handedover.Counted(), since, now))
-	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateUnconfirmed), outboundmessage.Captured(false)), since, now))
+	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed), outboundmessage.Captured(false)), since, now))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
 		Where(broadcast.SendStateEQ(sendstate.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))

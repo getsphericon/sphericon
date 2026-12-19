@@ -13,6 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -50,7 +52,7 @@ type Connection struct {
 	// OrderSubscriptionURL holds the value of the "order_subscription_url" field.
 	OrderSubscriptionURL *string `json:"-"`
 	// OrderSubscriptionState holds the value of the "order_subscription_state" field.
-	OrderSubscriptionState connection.OrderSubscriptionState `json:"order_subscription_state,omitempty"`
+	OrderSubscriptionState ordersubscription.State `json:"order_subscription_state,omitempty"`
 	// OrderSubscriptionSince holds the value of the "order_subscription_since" field.
 	OrderSubscriptionSince *time.Time `json:"order_subscription_since,omitempty"`
 	// LastOrderConflictAt holds the value of the "last_order_conflict_at" field.
@@ -58,7 +60,7 @@ type Connection struct {
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
 	// CustomerImportMode holds the value of the "customer_import_mode" field.
-	CustomerImportMode connection.CustomerImportMode `json:"customer_import_mode,omitempty"`
+	CustomerImportMode customerimportmode.Mode `json:"customer_import_mode,omitempty"`
 	// CustomerImportFields holds the value of the "customer_import_fields" field.
 	CustomerImportFields []string `json:"customer_import_fields,omitempty"`
 	// OrderImportBefore holds the value of the "order_import_before" field.
@@ -261,7 +263,7 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field order_subscription_state", values[i])
 			} else if value.Valid {
-				_m.OrderSubscriptionState = connection.OrderSubscriptionState(value.String)
+				_m.OrderSubscriptionState = ordersubscription.State(value.String)
 			}
 		case connection.FieldOrderSubscriptionSince:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -287,7 +289,7 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field customer_import_mode", values[i])
 			} else if value.Valid {
-				_m.CustomerImportMode = connection.CustomerImportMode(value.String)
+				_m.CustomerImportMode = customerimportmode.Mode(value.String)
 			}
 		case connection.FieldCustomerImportFields:
 			if value, ok := values[i].(*[]byte); !ok {

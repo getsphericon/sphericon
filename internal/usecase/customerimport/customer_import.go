@@ -9,19 +9,20 @@ import (
 	"slices"
 	"strings"
 
+	"google.golang.org/protobuf/types/known/structpb"
+
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
-	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 )
 
 var (
@@ -191,7 +192,7 @@ func fields(customer *v1.Customer) map[string]any {
 
 func intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
 	values := fields(customer)
-	if settings.Mode == connection.CustomerImportModeManual {
+	if settings.Mode == customerimportmode.Manual {
 		for key := range values {
 			if _, selected := slices.BinarySearch(settings.Fields, key); !selected {
 				delete(values, key)

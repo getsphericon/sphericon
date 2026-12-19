@@ -10,6 +10,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -31,11 +33,11 @@ type Mutation struct {
 	can_delete                   *bool
 	external_account             *string
 	order_subscription_url       *string
-	order_subscription_state     *OrderSubscriptionState
+	order_subscription_state     *ordersubscription.State
 	order_subscription_since     *time.Time
 	last_order_conflict_at       *time.Time
 	authorization_encrypted      *string
-	customer_import_mode         *CustomerImportMode
+	customer_import_mode         *customerimportmode.Mode
 	customer_import_fields       *[]string
 	appendcustomer_import_fields []string
 	order_import_before          *time.Time
@@ -399,12 +401,12 @@ func (m *Mutation) ResetOrderSubscriptionURL() {
 }
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (m *Mutation) SetOrderSubscriptionState(css OrderSubscriptionState) {
-	m.order_subscription_state = &css
+func (m *Mutation) SetOrderSubscriptionState(o ordersubscription.State) {
+	m.order_subscription_state = &o
 }
 
 // OrderSubscriptionState returns the value of the "order_subscription_state" field in the mutation.
-func (m *Mutation) OrderSubscriptionState() (r OrderSubscriptionState, exists bool) {
+func (m *Mutation) OrderSubscriptionState() (r ordersubscription.State, exists bool) {
 	v := m.order_subscription_state
 	if v == nil {
 		return
@@ -501,12 +503,12 @@ func (m *Mutation) ResetAuthorizationEncrypted() {
 }
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (m *Mutation) SetCustomerImportMode(cim CustomerImportMode) {
-	m.customer_import_mode = &cim
+func (m *Mutation) SetCustomerImportMode(c customerimportmode.Mode) {
+	m.customer_import_mode = &c
 }
 
 // CustomerImportMode returns the value of the "customer_import_mode" field in the mutation.
-func (m *Mutation) CustomerImportMode() (r CustomerImportMode, exists bool) {
+func (m *Mutation) CustomerImportMode() (r customerimportmode.Mode, exists bool) {
 	v := m.customer_import_mode
 	if v == nil {
 		return
@@ -1228,7 +1230,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOrderSubscriptionURL(v)
 		return nil
 	case FieldOrderSubscriptionState:
-		v, ok := value.(OrderSubscriptionState)
+		v, ok := value.(ordersubscription.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -1256,7 +1258,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetAuthorizationEncrypted(v)
 		return nil
 	case FieldCustomerImportMode:
-		v, ok := value.(CustomerImportMode)
+		v, ok := value.(customerimportmode.Mode)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

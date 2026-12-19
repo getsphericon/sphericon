@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -211,8 +213,8 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 
 	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, testhelper.Key(sentMessage.ID))
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, rec.DeliveryState)
-	assert.Equal(t, outboundmessage.KindTransactional, rec.Kind)
+	assert.Equal(t, deliverystate.Sent, rec.DeliveryState)
+	assert.Equal(t, messagekind.Transactional, rec.Kind)
 	assert.Equal(t, fixtures.ContactAliceEmail, rec.Destination)
 	require.NotNil(t, rec.TemplateID)
 	assert.Equal(t, tmpl.ID, *rec.TemplateID)
@@ -272,7 +274,7 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination(fixtures.SuppressionGhostBounceDestination)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, rec.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, rec.DeliveryState)
 
 	sent := env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
 	assert.Empty(t, sent, "no send happened, so no message.sent")

@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -712,23 +714,33 @@ func OrderSubscriptionURLContainsFold(v string) predicate.Connection {
 }
 
 // OrderSubscriptionStateEQ applies the EQ predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateEQ(v OrderSubscriptionState) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionState, v))
+func OrderSubscriptionStateEQ(v ordersubscription.State) predicate.Connection {
+	vc := v
+	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionState, vc))
 }
 
 // OrderSubscriptionStateNEQ applies the NEQ predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateNEQ(v OrderSubscriptionState) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderSubscriptionState, v))
+func OrderSubscriptionStateNEQ(v ordersubscription.State) predicate.Connection {
+	vc := v
+	return predicate.Connection(sql.FieldNEQ(FieldOrderSubscriptionState, vc))
 }
 
 // OrderSubscriptionStateIn applies the In predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateIn(vs ...OrderSubscriptionState) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderSubscriptionState, vs...))
+func OrderSubscriptionStateIn(vs ...ordersubscription.State) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Connection(sql.FieldIn(FieldOrderSubscriptionState, v...))
 }
 
 // OrderSubscriptionStateNotIn applies the NotIn predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateNotIn(vs ...OrderSubscriptionState) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderSubscriptionState, vs...))
+func OrderSubscriptionStateNotIn(vs ...ordersubscription.State) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Connection(sql.FieldNotIn(FieldOrderSubscriptionState, v...))
 }
 
 // OrderSubscriptionSinceEQ applies the EQ predicate on the "order_subscription_since" field.
@@ -897,23 +909,33 @@ func AuthorizationEncryptedContainsFold(v string) predicate.Connection {
 }
 
 // CustomerImportModeEQ applies the EQ predicate on the "customer_import_mode" field.
-func CustomerImportModeEQ(v CustomerImportMode) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldCustomerImportMode, v))
+func CustomerImportModeEQ(v customerimportmode.Mode) predicate.Connection {
+	vc := v
+	return predicate.Connection(sql.FieldEQ(FieldCustomerImportMode, vc))
 }
 
 // CustomerImportModeNEQ applies the NEQ predicate on the "customer_import_mode" field.
-func CustomerImportModeNEQ(v CustomerImportMode) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldCustomerImportMode, v))
+func CustomerImportModeNEQ(v customerimportmode.Mode) predicate.Connection {
+	vc := v
+	return predicate.Connection(sql.FieldNEQ(FieldCustomerImportMode, vc))
 }
 
 // CustomerImportModeIn applies the In predicate on the "customer_import_mode" field.
-func CustomerImportModeIn(vs ...CustomerImportMode) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldCustomerImportMode, vs...))
+func CustomerImportModeIn(vs ...customerimportmode.Mode) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Connection(sql.FieldIn(FieldCustomerImportMode, v...))
 }
 
 // CustomerImportModeNotIn applies the NotIn predicate on the "customer_import_mode" field.
-func CustomerImportModeNotIn(vs ...CustomerImportMode) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldCustomerImportMode, vs...))
+func CustomerImportModeNotIn(vs ...customerimportmode.Mode) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Connection(sql.FieldNotIn(FieldCustomerImportMode, v...))
 }
 
 // CustomerImportFieldsIsNil applies the IsNil predicate on the "customer_import_fields" field.

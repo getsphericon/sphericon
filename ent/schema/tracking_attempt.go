@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // TrackingAttempt records one sanitized tracking submission for the Live Events view.
@@ -26,7 +27,7 @@ func (TrackingAttempt) Fields() []ent.Field {
 		// The call the attempt records (ADR 0236, 0171): an Event (the tracker's, and an Event source's
 		// track, page and screen), or an identify, group or alias. The action is the Event's and empty for
 		// any other call.
-		field.Enum("call").Values("event", "identify", "group", "alias").Immutable(),
+		field.Enum("call").GoType(trackingcall.Call("")).Immutable(),
 		field.String("action").Optional(),
 		field.String("outcome"),
 		field.String("reason").Optional(),

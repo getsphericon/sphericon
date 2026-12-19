@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // Mutation represents an operation that mutates the SendingDomainEnvelope nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	typ                     string
 	created_at              *time.Time
 	updated_at              *time.Time
-	state                   *State
+	state                   *sendingenvelope.State
 	mail_from_domain        *string
 	mail_from_status        *providers.MailFromStatus
 	mail_from_on_mx_failure *providers.MXFailureBehavior
@@ -149,12 +150,12 @@ func (m *Mutation) ResetIntegrationID() {
 }
 
 // SetState sets the "state" field.
-func (m *Mutation) SetState(s State) {
+func (m *Mutation) SetState(s sendingenvelope.State) {
 	m.state = &s
 }
 
 // State returns the value of the "state" field in the mutation.
-func (m *Mutation) State() (r State, exists bool) {
+func (m *Mutation) State() (r sendingenvelope.State, exists bool) {
 	v := m.state
 	if v == nil {
 		return
@@ -630,7 +631,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetIntegrationID(v)
 		return nil
 	case FieldState:
-		v, ok := value.(State)
+		v, ok := value.(sendingenvelope.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

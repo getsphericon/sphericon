@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -184,7 +185,7 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 	oldest, err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.IntegrationIDEQ(fixtures.IntegrationAcmeDefaultID),
-			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+			outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 			outboundmessage.SentAtNotNil(),
 		).
 		Order(ent.Asc(outboundmessage.FieldSentAt)).

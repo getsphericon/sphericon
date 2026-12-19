@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 type OrderSubscriptionInput struct {
@@ -27,9 +28,9 @@ type OrderSubscriptionInput struct {
 
 // SetOrderSubscription registers or releases the exact callback owned by this Connection.
 func (m *Module) SetOrderSubscription(ctx context.Context, s *ent.Scoped, id int64, input OrderSubscriptionInput) (*ent.Connection, error) {
-	pending, complete := connection.OrderSubscriptionStateReleasing, connection.OrderSubscriptionStateInactive
+	pending, complete := ordersubscription.Releasing, ordersubscription.Inactive
 	if input.Active {
-		pending, complete = connection.OrderSubscriptionStateRegistering, connection.OrderSubscriptionStateActive
+		pending, complete = ordersubscription.Registering, ordersubscription.Active
 	}
 	row, err := m.prepareSubscription(ctx, s, id, input, pending, complete)
 	if err != nil {
@@ -131,7 +132,7 @@ func (m *Module) ShopifyCallbackSetup(ctx context.Context, store *ent.Connection
 
 func (m *Module) prepareSubscription(
 	ctx context.Context, s *ent.Scoped, id int64, input OrderSubscriptionInput,
-	pending, complete connection.OrderSubscriptionState,
+	pending, complete ordersubscription.State,
 ) (*ent.Connection, error) {
 	var row *ent.Connection
 	// Commit the intended change and exact URL before calling Shopify. A retry can then
@@ -164,24 +165,24 @@ func (m *Module) prepareSubscription(
 }
 
 func moveSubscription(
-	ctx context.Context, s *ent.Scoped, row *ent.Connection, next connection.OrderSubscriptionState,
+	ctx context.Context, s *ent.Scoped, row *ent.Connection, next ordersubscription.State,
 	target string, since time.Time,
 ) (*ent.Connection, error) {
 	var saved *ent.Connection
-	machine := lifecycle.New(lifecycle.Storage[connection.OrderSubscriptionState]{
-		Read: func(context.Context) (connection.OrderSubscriptionState, error) {
+	machine := lifecycle.New(lifecycle.Storage[ordersubscription.State]{
+		Read: func(context.Context) (ordersubscription.State, error) {
 			return row.OrderSubscriptionState, nil
 		},
-		Write: func(ctx context.Context, from, to connection.OrderSubscriptionState) (bool, error) {
+		Write: func(ctx context.Context, from, to ordersubscription.State) (bool, error) {
 			update := s.Connection().UpdateOneID(row.ID).Where(connection.OrderSubscriptionStateEQ(from)).
 				SetOrderSubscriptionState(to)
 			if target != "" {
 				update.SetOrderSubscriptionURL(target).SetOrderSubscriptionSince(since)
 			}
-			if to == connection.OrderSubscriptionStateActive && row.OrderReconcileFrom == nil && row.OrderSubscriptionSince != nil {
+			if to == ordersubscription.Active && row.OrderReconcileFrom == nil && row.OrderSubscriptionSince != nil {
 				update.SetOrderReconcileFrom(*row.OrderSubscriptionSince)
 			}
-			if to == connection.OrderSubscriptionStateInactive {
+			if to == ordersubscription.Inactive {
 				update.ClearOrderSubscriptionURL().ClearOrderSubscriptionSince().
 					ClearOrderReconcileFrom().ClearOrderReconcileUntil().ClearOrderReconcileCursor()
 			}
@@ -193,16 +194,16 @@ func moveSubscription(
 			return err == nil, err
 		},
 	})
-	machine.Configure(connection.OrderSubscriptionStateInactive).
-		Permit(connection.OrderSubscriptionStateRegistering, connection.OrderSubscriptionStateRegistering)
-	machine.Configure(connection.OrderSubscriptionStateRegistering).
-		Permit(connection.OrderSubscriptionStateActive, connection.OrderSubscriptionStateActive).
-		Permit(connection.OrderSubscriptionStateReleasing, connection.OrderSubscriptionStateReleasing)
-	machine.Configure(connection.OrderSubscriptionStateActive).
-		Permit(connection.OrderSubscriptionStateReleasing, connection.OrderSubscriptionStateReleasing)
-	machine.Configure(connection.OrderSubscriptionStateReleasing).
-		Permit(connection.OrderSubscriptionStateInactive, connection.OrderSubscriptionStateInactive).
-		Permit(connection.OrderSubscriptionStateRegistering, connection.OrderSubscriptionStateRegistering)
+	machine.Configure(ordersubscription.Inactive).
+		Permit(ordersubscription.Registering, ordersubscription.Registering)
+	machine.Configure(ordersubscription.Registering).
+		Permit(ordersubscription.Active, ordersubscription.Active).
+		Permit(ordersubscription.Releasing, ordersubscription.Releasing)
+	machine.Configure(ordersubscription.Active).
+		Permit(ordersubscription.Releasing, ordersubscription.Releasing)
+	machine.Configure(ordersubscription.Releasing).
+		Permit(ordersubscription.Inactive, ordersubscription.Inactive).
+		Permit(ordersubscription.Registering, ordersubscription.Registering)
 	if err := machine.FireCtx(ctx, next); err != nil {
 		return nil, err
 	}

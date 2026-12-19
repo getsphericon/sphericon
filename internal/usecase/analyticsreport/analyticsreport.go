@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -101,7 +102,7 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 // so every message counts, not one per person.
 func sentIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }

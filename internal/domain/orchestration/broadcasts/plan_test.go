@@ -14,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -472,7 +472,7 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, rec.ID))
 
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(rec.ID).DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, d.messageOf(rec.ID).DeliveryState)
 	for _, m := range d.box.sent {
 		assert.NotEqual(t, dina.Email.String(), m.To)
 	}

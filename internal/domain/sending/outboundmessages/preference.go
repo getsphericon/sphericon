@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -14,11 +13,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 type preferenceRef struct{}
 
-func (preferenceRef) Kind() outboundmessage.Kind                { return outboundmessage.KindPreference }
+func (preferenceRef) Kind() messagekind.Kind                    { return messagekind.Preference }
 func (preferenceRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
 func (preferenceRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 func (preferenceRef) check() error                              { return nil }

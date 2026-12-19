@@ -27,8 +27,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // OutboundMessageCreate is the builder for creating a OutboundMessage entity.
@@ -74,7 +77,7 @@ func (_c *OutboundMessageCreate) SetWorkspaceID(v int64) *OutboundMessageCreate 
 }
 
 // SetKind sets the "kind" field.
-func (_c *OutboundMessageCreate) SetKind(v outboundmessage.Kind) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetKind(v messagekind.Kind) *OutboundMessageCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }
@@ -168,7 +171,7 @@ func (_c *OutboundMessageCreate) SetNillableProviderMessageID(v *string) *Outbou
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_c *OutboundMessageCreate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetDeliveryState(v deliverystate.State) *OutboundMessageCreate {
 	_c.mutation.SetDeliveryState(v)
 	return _c
 }
@@ -230,13 +233,13 @@ func (_c *OutboundMessageCreate) SetNillableDeferralCause(v *deferralcause.Cause
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (_c *OutboundMessageCreate) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageCreate {
 	_c.mutation.SetWindowZones(v)
 	return _c
 }
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageCreate {
 	if v != nil {
 		_c.SetWindowZones(*v)
 	}
@@ -1533,7 +1536,7 @@ func (u *OutboundMessageUpsert) ClearProviderMessageID() *OutboundMessageUpsert 
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (u *OutboundMessageUpsert) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsert {
+func (u *OutboundMessageUpsert) SetDeliveryState(v deliverystate.State) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldDeliveryState, v)
 	return u
 }
@@ -1617,7 +1620,7 @@ func (u *OutboundMessageUpsert) ClearDeferralCause() *OutboundMessageUpsert {
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (u *OutboundMessageUpsert) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageUpsert {
+func (u *OutboundMessageUpsert) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldWindowZones, v)
 	return u
 }
@@ -2335,7 +2338,7 @@ func (u *OutboundMessageUpsertOne) ClearProviderMessageID() *OutboundMessageUpse
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (u *OutboundMessageUpsertOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsertOne {
+func (u *OutboundMessageUpsertOne) SetDeliveryState(v deliverystate.State) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetDeliveryState(v)
 	})
@@ -2433,7 +2436,7 @@ func (u *OutboundMessageUpsertOne) ClearDeferralCause() *OutboundMessageUpsertOn
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (u *OutboundMessageUpsertOne) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageUpsertOne {
+func (u *OutboundMessageUpsertOne) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetWindowZones(v)
 	})
@@ -3398,7 +3401,7 @@ func (u *OutboundMessageUpsertBulk) ClearProviderMessageID() *OutboundMessageUps
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (u *OutboundMessageUpsertBulk) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsertBulk {
+func (u *OutboundMessageUpsertBulk) SetDeliveryState(v deliverystate.State) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetDeliveryState(v)
 	})
@@ -3496,7 +3499,7 @@ func (u *OutboundMessageUpsertBulk) ClearDeferralCause() *OutboundMessageUpsertB
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (u *OutboundMessageUpsertBulk) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageUpsertBulk {
+func (u *OutboundMessageUpsertBulk) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetWindowZones(v)
 	})

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -29,7 +30,7 @@ type SendingSetupSubmission struct {
 	// CallerID holds the value of the "caller_id" field.
 	CallerID int64 `json:"caller_id,omitempty"`
 	// Operation holds the value of the "operation" field.
-	Operation sendingsetupsubmission.Operation `json:"operation,omitempty"`
+	Operation sendingsetup.Operation `json:"operation,omitempty"`
 	// SubmissionKey holds the value of the "submission_key" field.
 	SubmissionKey pgtype.UUID `json:"submission_key,omitempty"`
 	// SealedFingerprint holds the value of the "sealed_fingerprint" field.
@@ -49,7 +50,7 @@ type SendingSetupSubmission struct {
 	// SenderErrors holds the value of the "sender_errors" field.
 	SenderErrors map[string][]string `json:"sender_errors,omitempty"`
 	// SetupState holds the value of the "setup_state" field.
-	SetupState sendingsetupsubmission.SetupState `json:"setup_state,omitempty"`
+	SetupState sendingsetup.State `json:"setup_state,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SendingSetupSubmissionQuery when eager-loading is set.
 	Edges        SendingSetupSubmissionEdges `json:"edges"`
@@ -140,7 +141,7 @@ func (_m *SendingSetupSubmission) assignValues(columns []string, values []any) e
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field operation", values[i])
 			} else if value.Valid {
-				_m.Operation = sendingsetupsubmission.Operation(value.String)
+				_m.Operation = sendingsetup.Operation(value.String)
 			}
 		case sendingsetupsubmission.FieldSubmissionKey:
 			if value, ok := values[i].(*pgtype.UUID); !ok {
@@ -206,7 +207,7 @@ func (_m *SendingSetupSubmission) assignValues(columns []string, values []any) e
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field setup_state", values[i])
 			} else if value.Valid {
-				_m.SetupState = sendingsetupsubmission.SetupState(value.String)
+				_m.SetupState = sendingsetup.State(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingDomain is a host of the Workspace's own (ADR 0071): a CNAME to the Instance's edge
@@ -49,13 +51,13 @@ func (TrackingDomain) Fields() []ent.Field {
 		// sent and installed on it, nothing new). At most one current and one replacement.
 		field.Enum("rotation_state").
 			Annotations(Machine()).
-			Values("current", "replacement", "retired"),
+			GoType(trackinghost.RotationState("")),
 		// Its serving state: pending until a live DNS check finds the CNAME at the Instance's edge host
 		// (dns_verified, the edge may now provision), serving once an HTTPS probe of the host
 		// succeeds (ADR 0038). A retired host keeps the serving state it had: only DNS ends it.
 		field.Enum("serving_state").
 			Annotations(Machine()).
-			Values("pending", "dns_verified", "serving"),
+			GoType(trackinghost.ServingState("")),
 		// When the host first reached serving (nil = never served): only a host that served is
 		// retired rather than deleted, since only it can have links in sent mail.
 		field.Time("served_at").
@@ -71,7 +73,7 @@ func (TrackingDomain) Fields() []ent.Field {
 		// Workspace holds it. Set by the verifier when the claim loses, cleared by the next check
 		// that does not lose.
 		field.Enum("reason").
-			Values("host_taken").
+			GoType(trackinghost.Reason("")).
 			Optional().
 			Nillable(),
 		// When the serving state most recently changed (nil = never changed).

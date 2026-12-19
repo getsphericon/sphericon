@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -21,7 +22,7 @@ type Mutation struct {
 	typ                     string
 	created_at              *time.Time
 	updated_at              *time.Time
-	surface                 *Surface
+	surface                 *capturedsurface.Surface
 	sending_source          *sendingsource.Kind
 	recipient               *string
 	from_email              *emailaddress.Address
@@ -171,12 +172,12 @@ func (m *Mutation) ResetOutboundMessageID() {
 }
 
 // SetSurface sets the "surface" field.
-func (m *Mutation) SetSurface(c Surface) {
+func (m *Mutation) SetSurface(c capturedsurface.Surface) {
 	m.surface = &c
 }
 
 // Surface returns the value of the "surface" field in the mutation.
-func (m *Mutation) Surface() (r Surface, exists bool) {
+func (m *Mutation) Surface() (r capturedsurface.Surface, exists bool) {
 	v := m.surface
 	if v == nil {
 		return
@@ -819,7 +820,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOutboundMessageID(v)
 		return nil
 	case FieldSurface:
-		v, ok := value.(Surface)
+		v, ok := value.(capturedsurface.Surface)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

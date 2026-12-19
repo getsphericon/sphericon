@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -66,7 +67,7 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 
 			assert.Empty(t, fs.sent)
 			for _, msg := range env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(t.Context()) {
-				assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+				assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 				assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
 			}
 		})

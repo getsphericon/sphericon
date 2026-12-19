@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/hook"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -41,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -163,7 +163,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		assert.Emptyf(t, m.Destination, "message %d destination", id)
 		assert.Nilf(t, m.ContactID, "message %d contact_id", id)
 		assert.Nilf(t, m.Subject, "message %d subject: what the Contact received goes with the Contact", id)
-		assert.Equal(t, outboundmessage.DeliveryStateSent, m.DeliveryState)
+		assert.Equal(t, deliverystate.Sent, m.DeliveryState)
 	}
 	assert.Zero(t, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID).ContactID)
 	// The Enrollment is deleted; the message it sent keeps its Automation and loses the run.
@@ -303,7 +303,7 @@ func TestAnErasureByAnAddressWithoutAContactAnonymizesItsDeliveryRecords(t *test
 
 	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageStrangerID)
 	assert.Empty(t, m.Destination)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, m.DeliveryState, "the row stays for the totals")
+	assert.Equal(t, deliverystate.Sent, m.DeliveryState, "the row stays for the totals")
 	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
 }
 

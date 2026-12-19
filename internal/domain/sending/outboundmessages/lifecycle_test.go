@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // sent, skipped and failed are final (ADR 0046): giving up on such a message changes nothing,
@@ -20,8 +21,8 @@ func TestAFinalMessageIsNeverMarkedFailed(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	for _, status := range []outboundmessage.DeliveryState{
-		outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSkipped, outboundmessage.DeliveryStateFailed,
+	for _, status := range []deliverystate.State{
+		deliverystate.Sent, deliverystate.Skipped, deliverystate.Failed,
 	} {
 		before := s.OutboundMessage().Query().
 			Where(outboundmessage.DeliveryStateEQ(status)).

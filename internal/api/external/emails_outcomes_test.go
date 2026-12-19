@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // A template that cannot render is a 400 naming the cause; the key keeps that answer, so retrying
@@ -50,7 +51,7 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("render@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, rec.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, rec.DeliveryState)
 
 	replayed := testhelper.ExternalRefusal(t, send(), http.StatusBadRequest, "the key replays the first answer")
 	assert.Equal(t, first.Detail, replayed.Detail)
@@ -196,7 +197,7 @@ func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *tes
 	assert.Equal(t, externalapi.MessageDeliveryStateUnconfirmed, res.DeliveryState)
 	rec := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("unanswered@example.com")).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, rec.DeliveryState)
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
@@ -228,7 +229,7 @@ func TestExternalEmailsSendRetryOfAnUnconfirmedSendMakesNoSecondProviderCall(t *
 	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("retried@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, rec.DeliveryState)
 }
 
 // A Transactional send is no marketing: it goes out from a Workspace that has not stated its Consent statement.

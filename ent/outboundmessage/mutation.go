@@ -13,8 +13,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // Mutation represents an operation that mutates the OutboundMessage nodes in the graph.
@@ -23,7 +26,7 @@ type Mutation struct {
 	typ                          string
 	created_at                   *time.Time
 	updated_at                   *time.Time
-	kind                         *Kind
+	kind                         *messagekind.Kind
 	idempotency_key              *string
 	channel                      *channels.Channel
 	destination                  *string
@@ -32,12 +35,12 @@ type Mutation struct {
 	sending_source               *sendingsource.Kind
 	sending_domain               *string
 	provider_message_id          *string
-	delivery_state               *DeliveryState
+	delivery_state               *deliverystate.State
 	skipped_reason               *skipreason.Reason
 	failure                      *string
 	deferred_since               *time.Time
 	deferral_cause               *deferralcause.Cause
-	window_zones                 *WindowZones
+	window_zones                 *zonejudgment.Judgment
 	claimed_at                   *time.Time
 	attempt                      *int
 	addattempt                   *int
@@ -168,12 +171,12 @@ func (m *Mutation) ResetWorkspaceID() {
 }
 
 // SetKind sets the "kind" field.
-func (m *Mutation) SetKind(o Kind) {
-	m.kind = &o
+func (m *Mutation) SetKind(value messagekind.Kind) {
+	m.kind = &value
 }
 
 // Kind returns the value of the "kind" field in the mutation.
-func (m *Mutation) Kind() (r Kind, exists bool) {
+func (m *Mutation) Kind() (r messagekind.Kind, exists bool) {
 	v := m.kind
 	if v == nil {
 		return
@@ -433,12 +436,12 @@ func (m *Mutation) ResetProviderMessageID() {
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (m *Mutation) SetDeliveryState(os DeliveryState) {
-	m.delivery_state = &os
+func (m *Mutation) SetDeliveryState(d deliverystate.State) {
+	m.delivery_state = &d
 }
 
 // DeliveryState returns the value of the "delivery_state" field in the mutation.
-func (m *Mutation) DeliveryState() (r DeliveryState, exists bool) {
+func (m *Mutation) DeliveryState() (r deliverystate.State, exists bool) {
 	v := m.delivery_state
 	if v == nil {
 		return
@@ -580,12 +583,12 @@ func (m *Mutation) ResetDeferralCause() {
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (m *Mutation) SetWindowZones(oz WindowZones) {
-	m.window_zones = &oz
+func (m *Mutation) SetWindowZones(z zonejudgment.Judgment) {
+	m.window_zones = &z
 }
 
 // WindowZones returns the value of the "window_zones" field in the mutation.
-func (m *Mutation) WindowZones() (r WindowZones, exists bool) {
+func (m *Mutation) WindowZones() (r zonejudgment.Judgment, exists bool) {
 	v := m.window_zones
 	if v == nil {
 		return
@@ -2365,7 +2368,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetWorkspaceID(v)
 		return nil
 	case FieldKind:
-		v, ok := value.(Kind)
+		v, ok := value.(messagekind.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2428,7 +2431,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetProviderMessageID(v)
 		return nil
 	case FieldDeliveryState:
-		v, ok := value.(DeliveryState)
+		v, ok := value.(deliverystate.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2463,7 +2466,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDeferralCause(v)
 		return nil
 	case FieldWindowZones:
-		v, ok := value.(WindowZones)
+		v, ok := value.(zonejudgment.Judgment)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

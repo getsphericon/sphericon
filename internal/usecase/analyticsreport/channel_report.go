@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // A Channel's report (ADR 0211) holds the figures only that Channel has, beside the ones every
@@ -62,13 +64,13 @@ func periodOfSends(w reportday.Window, shared sends) ChannelPeriod {
 // exported only because ent's scan reads an embedded struct through an exported field; it is not
 // part of any report.
 type ChannelRow struct {
-	Channel   channels.Channel     `sql:"channel"`
-	Day       string               `sql:"day"`
-	Kind      outboundmessage.Kind `sql:"kind"`
-	Sent      int                  `sql:"sent"`
-	Tracked   int                  `sql:"tracked"`
-	Clicked   int                  `sql:"clicked"`
-	Untracked int                  `sql:"untracked"`
+	Channel   channels.Channel `sql:"channel"`
+	Day       string           `sql:"day"`
+	Kind      messagekind.Kind `sql:"kind"`
+	Sent      int              `sql:"sent"`
+	Tracked   int              `sql:"tracked"`
+	Clicked   int              `sql:"clicked"`
+	Untracked int              `sql:"untracked"`
 	// Unconfirmed counts the messages handed to the provider whose answer never came (ADR 0245).
 	Unconfirmed int `sql:"unconfirmed"`
 }
@@ -95,7 +97,7 @@ func channelSentIn(chs []channels.Channel, w reportday.Window) predicate.Outboun
 	return outboundmessage.And(
 		outboundmessage.ChannelIn(chs...),
 		handedOverIn(w.Since, w.Until),
-		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional),
+		outboundmessage.KindIn(messagekind.Broadcast, messagekind.Automation, messagekind.Transactional),
 	)
 }
 
@@ -173,7 +175,7 @@ func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pa
 func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channels.Channel, w reportday.Window, own ...ownCount) ([]R, error) {
 	// Only a message the provider accepted is of the send cohort: an Unconfirmed one is counted
 	// apart, and has no opens or clicks to count.
-	accepted := outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)
+	accepted := outboundmessage.DeliveryStateEQ(deliverystate.Sent)
 	cohort := outboundmessage.And(sendCohort(chs...), accepted)
 	var rows []R
 	err := s.OutboundMessage().Query().
@@ -181,7 +183,7 @@ func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channe
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(outboundmessage.FieldChannel), sel.C(outboundmessage.FieldKind))
 			sel.AppendSelectExprAs(aggregates.CountMatching(sel, accepted), "sent").
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateUnconfirmed)), "unconfirmed").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed)), "unconfirmed").
 				AppendSelectExprAs(aggregates.CountMatching(sel, cohort), "tracked").
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(cohort, outboundmessage.ClickedAtNotNil())), "clicked").
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(untrackedOn(chs...), accepted)), "untracked")
@@ -235,13 +237,13 @@ func sendsOf[R sharedRow](rows []R) sends {
 	for _, row := range rows {
 		r := row.shared()
 		switch r.Kind {
-		case outboundmessage.KindBroadcast:
+		case messagekind.Broadcast:
 			out.surfaces.Broadcast += r.Sent
-		case outboundmessage.KindAutomation:
+		case messagekind.Automation:
 			out.surfaces.Automation += r.Sent
-		case outboundmessage.KindTransactional:
+		case messagekind.Transactional:
 			out.surfaces.Transactional += r.Sent
-		case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+		case messagekind.Confirmation, messagekind.Preference:
 			// channelSentIn leaves confirmation and Preference messages out of every Channel's rows.
 		}
 		out.sent += r.Sent

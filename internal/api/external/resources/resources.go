@@ -22,15 +22,11 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -82,16 +78,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -509,7 +510,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
-	CustomerImportModeToResource(source connection.CustomerImportMode) externalapi.CustomerImportMode
+	CustomerImportModeToResource(source customerimportmode.Mode) externalapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) externalapi.CustomerImportPage
 	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
@@ -525,7 +526,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:enum:transform value
-	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) externalapi.OrderSubscriptionState
+	OrderSubscriptionStateToResource(source ordersubscription.State) externalapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
@@ -1245,7 +1246,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	StepOutcomeToResource(source automationstep.Outcome) externalapi.StepOutcome
 	// goverter:enum:transform value
-	StepMessageStateToResource(source outboundmessage.DeliveryState) externalapi.StepMessageState
+	StepMessageStateToResource(source deliverystate.State) externalapi.StepMessageState
 	// goverter:map ImageURL ImageUrl
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
@@ -1524,7 +1525,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value
-	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
+	CapturedMessageSurfaceToResource(source capturedsurface.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
@@ -1596,7 +1597,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SuppressionReasonToResource(source suppression.Reason) externalapi.SuppressionReason
 	// goverter:enum:transform value
-	TrackingReasonToResource(source trackingdomain.Reason) externalapi.TrackingReason
+	TrackingReasonToResource(source trackinghost.Reason) externalapi.TrackingReason
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) externalapi.SkippedReason
 	// goverter:enum:transform value
@@ -1608,9 +1609,9 @@ type Converter interface {
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
 	// goverter:enum:transform value
-	TrackingDomainServingStateToResource(source trackingdomain.ServingState) externalapi.TrackingDomainServingState
+	TrackingDomainServingStateToResource(source trackinghost.ServingState) externalapi.TrackingDomainServingState
 	// goverter:enum:transform value
-	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) externalapi.TrackingDomainRotationState
+	TrackingDomainRotationStateToResource(source trackinghost.RotationState) externalapi.TrackingDomainRotationState
 	// goverter:enum:transform value
 	WebhookDisabledReasonToResource(source webhookdisabled.Reason) externalapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
@@ -2057,7 +2058,7 @@ func optInt32(v *int) externalapi.OptInt32 {
 	return externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v))
 }
 
-func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTrackingReason {
+func optTrackingReason(c Converter, v *trackinghost.Reason) externalapi.OptTrackingReason {
 	return convert.OptVia[externalapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
@@ -2902,7 +2903,7 @@ func optStepOutcome(c Converter, v *automationstep.Outcome) externalapi.OptStepO
 	return convert.OptVia[externalapi.OptStepOutcome](v, c.StepOutcomeToResource)
 }
 
-func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) externalapi.OptStepMessageState {
+func optStepMessageState(c Converter, v *deliverystate.State) externalapi.OptStepMessageState {
 	return convert.OptVia[externalapi.OptStepMessageState](v, c.StepMessageStateToResource)
 }
 

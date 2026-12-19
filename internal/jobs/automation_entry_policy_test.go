@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -88,9 +89,9 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	sentOn := lo.Map(sends, func(msg *ent.OutboundMessage, _ int) channels.Channel { return msg.Channel })
 	require.ElementsMatch(t, []channels.Channel{channels.Email, channels.SMS}, sentOn)
 	byChannel := lo.KeyBy(sends, func(msg *ent.OutboundMessage) channels.Channel { return msg.Channel })
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, byChannel[channels.Email].DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, byChannel[channels.Email].DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(byChannel[channels.Email].SkippedReason))
-	assert.Equal(t, outboundmessage.DeliveryStateSent, byChannel[channels.SMS].DeliveryState)
+	assert.Equal(t, deliverystate.Sent, byChannel[channels.SMS].DeliveryState)
 	texts := env.Twilio.Messages()
 	textedTo := recipientsOf(texts)
 	assert.Equal(t, []string{fixtures.ContactJcSmsTessPhone, fixtures.ContactJcSmsTessPhone}, textedTo)

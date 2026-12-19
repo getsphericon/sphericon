@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -238,7 +239,7 @@ func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThro
 	recipients := capturedRecipients(captured)
 	require.Equal(t, []string{"ada@example.com"}, recipients, "only the send through the Test inbox is captured")
 	kept := captured[0]
-	assert.Equal(t, capturedmessage.SurfaceTransactional, kept.Surface)
+	assert.Equal(t, capturedsurface.Transactional, kept.Surface)
 	assert.True(t, kept.FromUnverified)
 	assert.EqualValues(t, fixtures.IntegrationInboxFirstInboxID, kept.IntegrationID)
 	assert.EqualValues(t, fixtures.InboxFirstID, kept.WorkspaceID)

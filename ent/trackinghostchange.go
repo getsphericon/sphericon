@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingHostChange is the model entity for the TrackingHostChange schema.
@@ -26,7 +27,7 @@ type TrackingHostChange struct {
 	// Host holds the value of the "host" field.
 	Host string `json:"host,omitempty"`
 	// State holds the value of the "state" field.
-	State        trackinghostchange.State `json:"state,omitempty"`
+	State        trackinghost.ChangeState `json:"state,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -90,7 +91,7 @@ func (_m *TrackingHostChange) assignValues(columns []string, values []any) error
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
-				_m.State = trackinghostchange.State(value.String)
+				_m.State = trackinghost.ChangeState(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

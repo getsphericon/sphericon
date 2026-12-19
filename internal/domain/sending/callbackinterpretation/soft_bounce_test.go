@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
@@ -90,7 +90,7 @@ func TestMailboxFullRunSkipsTransactionalMailToAnAddressWithoutAContact(t *testi
 	// test writes: the transactional send is the operation under test: the run of soft bounces must skip it
 	result, err := testhelper.Module[*outboundmessages.Module](r.env).SendTransactional(t.Context(), r.scope, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: r.address})
 	require.NoError(t, err)
-	require.Equal(t, outboundmessage.DeliveryStateSkipped, result.DeliveryState)
+	require.Equal(t, deliverystate.Skipped, result.DeliveryState)
 	// test writes: the suppression create is the operation under test: its answer must be the existing suppression
 	existingAnswer, err := r.env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite).SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: r.address}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)

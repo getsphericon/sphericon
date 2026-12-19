@@ -8,8 +8,9 @@ import (
 	"context"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/samber/lo"
+
+	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"

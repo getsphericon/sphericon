@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -259,7 +260,7 @@ func (e smsContentRefusalError) Error() string {
 func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, refusal smsContentRefusalError) (Result, error) {
 	failure := refusal.Error()
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := moveOrStale(ctx, ts, msg, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) {
+		if err := moveOrStale(ctx, ts, msg, deliverystate.Failed, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetFailure(failure)
 		}); err != nil {
 			return err

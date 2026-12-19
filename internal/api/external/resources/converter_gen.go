@@ -7,15 +7,11 @@ import (
 	"context"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
-	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
-	connection "github.com/getsphericon/sphericon/ent/connection"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
-	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	external "github.com/getsphericon/sphericon/gen/external"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -66,18 +62,22 @@ import (
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	capturedsurface "github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	definitionstate "github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -88,6 +88,7 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -1315,18 +1316,18 @@ func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.Ca
 	externalapiCapturedMessageList.NextCursor = omitEmpty(source.Next)
 	return &externalapiCapturedMessageList
 }
-func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.Surface) external.CapturedMessageSurface {
+func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
 	switch source {
-	case capturedmessage.SurfaceAutomation:
+	case capturedsurface.Automation:
 		externalapiCapturedMessageSurface = external.CapturedMessageSurfaceAutomation
-	case capturedmessage.SurfaceBroadcast:
+	case capturedsurface.Broadcast:
 		externalapiCapturedMessageSurface = external.CapturedMessageSurfaceBroadcast
-	case capturedmessage.SurfaceConfirmation:
+	case capturedsurface.Confirmation:
 		externalapiCapturedMessageSurface = external.CapturedMessageSurfaceConfirmation
-	case capturedmessage.SurfaceTest:
+	case capturedsurface.Test:
 		externalapiCapturedMessageSurface = external.CapturedMessageSurfaceTest
-	case capturedmessage.SurfaceTransactional:
+	case capturedsurface.Transactional:
 		externalapiCapturedMessageSurface = external.CapturedMessageSurfaceTransactional
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2041,14 +2042,14 @@ func (c *ConverterImpl) CustomFieldsToResources(source []*ent.CustomField) []ext
 	}
 	return externalapiCustomFieldResourceList
 }
-func (c *ConverterImpl) CustomerImportModeToResource(source connection.CustomerImportMode) external.CustomerImportMode {
+func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.Mode) external.CustomerImportMode {
 	var externalapiCustomerImportMode external.CustomerImportMode
 	switch source {
-	case connection.CustomerImportModeAll:
+	case customerimportmode.All:
 		externalapiCustomerImportMode = external.CustomerImportModeAll
-	case connection.CustomerImportModeDisabled:
+	case customerimportmode.Disabled:
 		externalapiCustomerImportMode = external.CustomerImportModeDisabled
-	case connection.CustomerImportModeManual:
+	case customerimportmode.Manual:
 		externalapiCustomerImportMode = external.CustomerImportModeManual
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3162,16 +3163,16 @@ func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderIm
 	externalapiOrderImportProgress.Processed = source.Processed
 	return externalapiOrderImportProgress
 }
-func (c *ConverterImpl) OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) external.OrderSubscriptionState {
+func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscription.State) external.OrderSubscriptionState {
 	var externalapiOrderSubscriptionState external.OrderSubscriptionState
 	switch source {
-	case connection.OrderSubscriptionStateActive:
+	case ordersubscription.Active:
 		externalapiOrderSubscriptionState = external.OrderSubscriptionStateActive
-	case connection.OrderSubscriptionStateInactive:
+	case ordersubscription.Inactive:
 		externalapiOrderSubscriptionState = external.OrderSubscriptionStateInactive
-	case connection.OrderSubscriptionStateRegistering:
+	case ordersubscription.Registering:
 		externalapiOrderSubscriptionState = external.OrderSubscriptionStateRegistering
-	case connection.OrderSubscriptionStateReleasing:
+	case ordersubscription.Releasing:
 		externalapiOrderSubscriptionState = external.OrderSubscriptionStateReleasing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4490,18 +4491,18 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) exter
 	externalapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return externalapiTelegramStartLinkResource
 }
-func (c *ConverterImpl) StepMessageStateToResource(source outboundmessage.DeliveryState) external.StepMessageState {
+func (c *ConverterImpl) StepMessageStateToResource(source deliverystate.State) external.StepMessageState {
 	var externalapiStepMessageState external.StepMessageState
 	switch source {
-	case outboundmessage.DeliveryStateFailed:
+	case deliverystate.Failed:
 		externalapiStepMessageState = external.StepMessageStateFailed
-	case outboundmessage.DeliveryStatePending:
+	case deliverystate.Pending:
 		externalapiStepMessageState = external.StepMessageStatePending
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		externalapiStepMessageState = external.StepMessageStateSent
-	case outboundmessage.DeliveryStateSkipped:
+	case deliverystate.Skipped:
 		externalapiStepMessageState = external.StepMessageStateSkipped
-	case outboundmessage.DeliveryStateUnconfirmed:
+	case deliverystate.Unconfirmed:
 		externalapiStepMessageState = external.StepMessageStateUnconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4944,28 +4945,28 @@ func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainReso
 	externalapiTrackingDomainResourceHeaders.Response = source
 	return externalapiTrackingDomainResourceHeaders
 }
-func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdomain.RotationState) external.TrackingDomainRotationState {
+func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackinghost.RotationState) external.TrackingDomainRotationState {
 	var externalapiTrackingDomainRotationState external.TrackingDomainRotationState
 	switch source {
-	case trackingdomain.RotationStateCurrent:
+	case trackinghost.Current:
 		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateCurrent
-	case trackingdomain.RotationStateReplacement:
+	case trackinghost.Replacement:
 		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateReplacement
-	case trackingdomain.RotationStateRetired:
+	case trackinghost.Retired:
 		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateRetired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiTrackingDomainRotationState
 }
-func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackingdomain.ServingState) external.TrackingDomainServingState {
+func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackinghost.ServingState) external.TrackingDomainServingState {
 	var externalapiTrackingDomainServingState external.TrackingDomainServingState
 	switch source {
-	case trackingdomain.ServingStateDNSVerified:
+	case trackinghost.DNSVerified:
 		externalapiTrackingDomainServingState = external.TrackingDomainServingStateDNSVerified
-	case trackingdomain.ServingStatePending:
+	case trackinghost.Pending:
 		externalapiTrackingDomainServingState = external.TrackingDomainServingStatePending
-	case trackingdomain.ServingStateServing:
+	case trackinghost.Serving:
 		externalapiTrackingDomainServingState = external.TrackingDomainServingStateServing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4988,25 +4989,25 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) ex
 	if pString != nil {
 		externalapiTrackingDomainResource.Host = *pString
 	}
-	var pTrackingdomainRotationState *trackingdomain.RotationState
+	var pTrackinghostRotationState *trackinghost.RotationState
 	if source.Domain != nil {
-		pTrackingdomainRotationState = &source.Domain.RotationState
+		pTrackinghostRotationState = &source.Domain.RotationState
 	}
-	if pTrackingdomainRotationState != nil {
-		externalapiTrackingDomainResource.RotationState = c.TrackingDomainRotationStateToResource(*pTrackingdomainRotationState)
+	if pTrackinghostRotationState != nil {
+		externalapiTrackingDomainResource.RotationState = c.TrackingDomainRotationStateToResource(*pTrackinghostRotationState)
 	}
-	var pTrackingdomainServingState *trackingdomain.ServingState
+	var pTrackinghostServingState *trackinghost.ServingState
 	if source.Domain != nil {
-		pTrackingdomainServingState = &source.Domain.ServingState
+		pTrackinghostServingState = &source.Domain.ServingState
 	}
-	if pTrackingdomainServingState != nil {
-		externalapiTrackingDomainResource.ServingState = c.TrackingDomainServingStateToResource(*pTrackingdomainServingState)
+	if pTrackinghostServingState != nil {
+		externalapiTrackingDomainResource.ServingState = c.TrackingDomainServingStateToResource(*pTrackinghostServingState)
 	}
-	var pTrackingdomainReason *trackingdomain.Reason
+	var pTrackinghostReason *trackinghost.Reason
 	if source.Domain != nil {
-		pTrackingdomainReason = source.Domain.Reason
+		pTrackinghostReason = source.Domain.Reason
 	}
-	externalapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackingdomainReason)
+	externalapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackinghostReason)
 	externalapiTrackingDomainResource.Record = c.CnameRecordToResource(source.Record)
 	externalapiTrackingDomainResource.OwnershipRecord = c.OwnershipRecordToResource(source.OwnershipRecord)
 	var pTimeTime *time.Time
@@ -5044,10 +5045,10 @@ func (c *ConverterImpl) TrackingDomainsToResources(source []trackingdomains.View
 	}
 	return externalapiTrackingDomainResourceList
 }
-func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) external.TrackingReason {
+func (c *ConverterImpl) TrackingReasonToResource(source trackinghost.Reason) external.TrackingReason {
 	var externalapiTrackingReason external.TrackingReason
 	switch source {
-	case trackingdomain.ReasonHostTaken:
+	case trackinghost.HostTaken:
 		externalapiTrackingReason = external.TrackingReasonHostTaken
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

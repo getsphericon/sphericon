@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // AttemptRetention is how long a tracking attempt is kept and listed.
@@ -27,7 +28,7 @@ type TrackingRequest struct {
 	ID, Source string
 	Received   time.Time
 	// Call is the call the request records; every request names its own.
-	Call trackingattempt.Call
+	Call trackingcall.Call
 	// EventSourceID is the Event source the request came through (ADR 0236), nil for the others: with
 	// the visitorId of an attempt it names the Visitor, so that an anonymousId is never matched
 	// with the tracker's visitor of the same text.
@@ -54,8 +55,8 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		action := read("action")
 		// The action is the Event's: the other calls have none.
 		switch r.Call {
-		case trackingattempt.CallEvent:
-		case trackingattempt.CallIdentify, trackingattempt.CallGroup, trackingattempt.CallAlias:
+		case trackingcall.Event:
+		case trackingcall.Identify, trackingcall.Group, trackingcall.Alias:
 			action = ""
 		}
 		number := read("phone")

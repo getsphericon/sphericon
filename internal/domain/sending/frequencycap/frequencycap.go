@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // LockKind is the kind of the Destination lock the count and the claim are written under
@@ -219,7 +220,7 @@ func holdingPlaces(ch channels.Channel, since time.Time) []predicate.FrequencyCo
 	return []predicate.FrequencyCount{
 		frequencycount.ChannelEQ(ch),
 		frequencycount.CountedAtGT(since),
-		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStatePending)...)),
+		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(handedover.With(deliverystate.Pending)...)),
 	}
 }
 

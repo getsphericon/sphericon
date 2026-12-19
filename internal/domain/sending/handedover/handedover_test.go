@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // The messages the tests ask about, each a fixture: a skipped Transactional one, a sent Broadcast
@@ -35,7 +36,7 @@ func TestHandedOverWithAnotherStateTakesThatStateToo(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	ids, err := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.IDIn(asked...), outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStateSkipped)...)).IDs(t.Context())
+		Where(outboundmessage.IDIn(asked...), outboundmessage.DeliveryStateIn(handedover.With(deliverystate.Skipped)...)).IDs(t.Context())
 	require.NoError(t, err)
 
 	assert.ElementsMatch(t, asked, ids)

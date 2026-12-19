@@ -9,7 +9,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // ConfirmationAsker is who asked for a confirmation email (ADR 0013): it decides the email's mode of
@@ -40,7 +40,7 @@ type ConfirmationRef struct {
 	Form                    *linktarget.ConfirmationForm
 }
 
-func (ConfirmationRef) Kind() outboundmessage.Kind { return outboundmessage.KindConfirmation }
+func (ConfirmationRef) Kind() messagekind.Kind { return messagekind.Confirmation }
 
 func (ConfirmationRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
 

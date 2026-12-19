@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -55,20 +56,20 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 	type scenario struct {
 		name       string
 		status     int
-		state      outboundmessage.DeliveryState
+		state      deliverystate.State
 		messageID  *string
 		useDefault bool
 		disable    bool
 	}
 	cases := []scenario{
-		{"accepted explicit override", http.StatusAccepted, outboundmessage.DeliveryStateSent, new(providerID), false, false},
-		{"accepted default", http.StatusAccepted, outboundmessage.DeliveryStateSent, new(providerID), true, false},
-		{"refused", http.StatusUnprocessableEntity, outboundmessage.DeliveryStateFailed, nil, false, false},
-		{"unanswered", http.StatusServiceUnavailable, outboundmessage.DeliveryStateUnconfirmed, nil, false, false},
+		{"accepted explicit override", http.StatusAccepted, deliverystate.Sent, new(providerID), false, false},
+		{"accepted default", http.StatusAccepted, deliverystate.Sent, new(providerID), true, false},
+		{"refused", http.StatusUnprocessableEntity, deliverystate.Failed, nil, false, false},
+		{"unanswered", http.StatusServiceUnavailable, deliverystate.Unconfirmed, nil, false, false},
 		{name: "unavailable override", disable: true},
 	}
 	if dropResponse {
-		cases = []scenario{{name: "accepted", status: http.StatusAccepted, state: outboundmessage.DeliveryStateUnconfirmed}}
+		cases = []scenario{{name: "accepted", status: http.StatusAccepted, state: deliverystate.Unconfirmed}}
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -273,7 +274,7 @@ func enrollSMSAutomation(t *testing.T, env *testhelper.TestEnv) {
 func checkVonageHistoryAfterRemoval(
 	t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace siteapi.EntityId,
 	broadcastID int64, primary, override *siteapi.SiteIntegrationResource,
-	state outboundmessage.DeliveryState, messageID *string, remove bool,
+	state deliverystate.State, messageID *string, remove bool,
 ) {
 	t.Helper()
 	if !remove {
@@ -357,7 +358,7 @@ func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteap
 	assert.Equal(t, siteapi.HoldReasonNoIntegration, read.HoldReason.Value)
 }
 
-func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int64, route siteapi.EntityId, unavailable bool, state outboundmessage.DeliveryState, messageID *string) {
+func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int64, route siteapi.EntityId, unavailable bool, state deliverystate.State, messageID *string) {
 	t.Helper()
 	if unavailable {
 		return
