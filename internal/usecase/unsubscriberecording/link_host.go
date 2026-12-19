@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 )
 
 // ErrLinkNotFound means the link names another Workspace than the Tracking host it came in on
@@ -15,13 +16,6 @@ var ErrLinkNotFound = errors.New("unsubscriberecording: link not found")
 // ErrLinkInvalid means the token of a link is not one of ours or does not authenticate.
 var ErrLinkInvalid = errors.New("unsubscriberecording: invalid link")
 
-// onHost reports whether a link of workspaceID may act on host, the Workspace whose Tracking host
-// the request came in on: always on the Instance's own host (0), and on a Tracking host only for that
-// host's Workspace (ADR 0038).
-func onHost(host, workspaceID int64) bool {
-	return host == 0 || host == workspaceID
-}
-
 // OpenPreference checks that the Preference page link token may open on host. It is
 // messagetoken.ErrLinkExpired for an expired link of this host's Workspace (its page asks for a new
 // one), ErrLinkNotFound for a link of another Workspace, and ErrLinkInvalid for a token that is not a
@@ -29,7 +23,7 @@ func onHost(host, workspaceID int64) bool {
 func (u *UseCase) OpenPreference(token string, host int64) error {
 	link, err := u.tracker.ReadPreference(token)
 	if errors.Is(err, messagetoken.ErrLinkExpired) {
-		if !onHost(host, link.WorkspaceID) {
+		if !linktarget.OnHost(host, link.WorkspaceID) {
 			return ErrLinkNotFound
 		}
 		return err
@@ -37,7 +31,7 @@ func (u *UseCase) OpenPreference(token string, host int64) error {
 	if err != nil {
 		return ErrLinkInvalid
 	}
-	if !onHost(host, link.WorkspaceID) {
+	if !linktarget.OnHost(host, link.WorkspaceID) {
 		return ErrLinkNotFound
 	}
 	return nil
@@ -52,7 +46,7 @@ func (u *UseCase) OpenConfirmation(token string, host int64) error {
 	if err != nil {
 		return ErrLinkInvalid
 	}
-	if !onHost(host, target.WorkspaceID) {
+	if !linktarget.OnHost(host, target.WorkspaceID) {
 		return ErrLinkNotFound
 	}
 	return nil
@@ -67,7 +61,7 @@ func (u *UseCase) UnsubscribeOneClick(ctx context.Context, token string, host in
 	if err != nil {
 		return ErrLinkInvalid
 	}
-	if !onHost(host, link.WorkspaceID) {
+	if !linktarget.OnHost(host, link.WorkspaceID) {
 		return ErrLinkNotFound
 	}
 	if err := u.RecordUnsubOneClick(ctx, u.workspaces.LinkScope(link.WorkspaceID), link); err != nil {
