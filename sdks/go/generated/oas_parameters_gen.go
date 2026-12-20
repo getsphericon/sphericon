@@ -33,12 +33,6 @@ type AuditEntriesListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// AuthTokensBootstrapParams is parameters of Auth_tokensBootstrap operation.
-type AuthTokensBootstrapParams struct {
-	// The one-time bootstrap token that authorizes creating the first API token.
-	XBootstrapToken string
-}
-
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

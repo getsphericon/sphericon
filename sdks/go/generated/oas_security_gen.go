@@ -13,6 +13,9 @@ import (
 type SecuritySource interface {
 	// BearerAuth provides BearerAuth security value.
 	BearerAuth(ctx context.Context, operationName OperationName) (BearerAuth, error)
+	// BootstrapTokenAuth provides BootstrapTokenAuth security value.
+	// The one-time bootstrap token that authorizes creating the first API token of a Workspace.
+	BootstrapTokenAuth(ctx context.Context, operationName OperationName) (BootstrapTokenAuth, error)
 }
 
 // operationRolesBearerAuth is a private map storing roles per operation.
@@ -215,11 +218,45 @@ func GetRolesForBearerAuth(operation string) []string {
 	return result
 }
 
+// operationRolesBootstrapTokenAuth is a private map storing roles per operation.
+var operationRolesBootstrapTokenAuth = map[string][]string{
+	AuthInitialTokensCreateOperation: []string{},
+}
+
+// GetRolesForBootstrapTokenAuth returns the required roles for the given operation.
+//
+// This is useful for authorization scenarios where you need to know which roles
+// are required for an operation.
+//
+// Example:
+//
+//	requiredRoles := GetRolesForBootstrapTokenAuth(AddPetOperation)
+//
+// Returns nil if the operation has no role requirements or if the operation is unknown.
+func GetRolesForBootstrapTokenAuth(operation string) []string {
+	roles, ok := operationRolesBootstrapTokenAuth[operation]
+	if !ok {
+		return nil
+	}
+	// Return a copy to prevent external modification
+	result := make([]string, len(roles))
+	copy(result, roles)
+	return result
+}
+
 func (s *Client) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
 	t, err := s.sec.BearerAuth(ctx, operationName)
 	if err != nil {
 		return errors.Wrap(err, "security source \"BearerAuth\"")
 	}
 	req.Header.Set("Authorization", "Bearer "+t.Token)
+	return nil
+}
+func (s *Client) securityBootstrapTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
+	t, err := s.sec.BootstrapTokenAuth(ctx, operationName)
+	if err != nil {
+		return errors.Wrap(err, "security source \"BootstrapTokenAuth\"")
+	}
+	req.Header.Set("X-Bootstrap-Token", t.APIKey)
 	return nil
 }

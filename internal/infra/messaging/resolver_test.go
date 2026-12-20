@@ -2,8 +2,9 @@ package messaging_test
 
 import (
 	"context"
-	providerexec "github.com/getsphericon/integrations"
 	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

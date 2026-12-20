@@ -9,7 +9,6 @@ using Microsoft.Kiota.Serialization.Multipart;
 using Microsoft.Kiota.Serialization.Text;
 using Sphericon.Generated.Attention;
 using Sphericon.Generated.AuditEntries;
-using Sphericon.Generated.Auth;
 using Sphericon.Generated.Automations;
 using Sphericon.Generated.BrandKit;
 using Sphericon.Generated.Broadcasts;
@@ -28,7 +27,9 @@ using Sphericon.Generated.EngagementTrackingRefusals;
 using Sphericon.Generated.Enrollments;
 using Sphericon.Generated.Events;
 using Sphericon.Generated.HttpStepPreviews;
+using Sphericon.Generated.InitialTokens;
 using Sphericon.Generated.Integrations;
+using Sphericon.Generated.Me;
 using Sphericon.Generated.Messages;
 using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
@@ -41,6 +42,7 @@ using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
 using Sphericon.Generated.TelegramBroadcasts;
 using Sphericon.Generated.Templates;
+using Sphericon.Generated.Tokens;
 using Sphericon.Generated.Topics;
 using Sphericon.Generated.TrackingDomains;
 using Sphericon.Generated.Unsubscribes;
@@ -67,11 +69,6 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder AuditEntries
         {
             get => new global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The auth property</summary>
-        public global::Sphericon.Generated.Auth.AuthRequestBuilder Auth
-        {
-            get => new global::Sphericon.Generated.Auth.AuthRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The automations property</summary>
         public global::Sphericon.Generated.Automations.AutomationsRequestBuilder Automations
@@ -163,10 +160,20 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The initialTokens property</summary>
+        public global::Sphericon.Generated.InitialTokens.InitialTokensRequestBuilder InitialTokens
+        {
+            get => new global::Sphericon.Generated.InitialTokens.InitialTokensRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The integrations property</summary>
         public global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder Integrations
         {
             get => new global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The me property</summary>
+        public global::Sphericon.Generated.Me.MeRequestBuilder Me
+        {
+            get => new global::Sphericon.Generated.Me.MeRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The messages property</summary>
         public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
@@ -227,6 +234,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Templates.TemplatesRequestBuilder Templates
         {
             get => new global::Sphericon.Generated.Templates.TemplatesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The tokens property</summary>
+        public global::Sphericon.Generated.Tokens.TokensRequestBuilder Tokens
+        {
+            get => new global::Sphericon.Generated.Tokens.TokensRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The topics property</summary>
         public global::Sphericon.Generated.Topics.TopicsRequestBuilder Topics

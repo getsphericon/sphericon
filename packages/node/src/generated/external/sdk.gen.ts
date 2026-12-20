@@ -3,7 +3,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { AttentionGetData, AttentionGetErrors, AttentionGetResponses, AuditEntriesListData, AuditEntriesListErrors, AuditEntriesListResponses, AuthMeGetData, AuthMeGetErrors, AuthMeGetResponses, AuthTokensBootstrapData, AuthTokensBootstrapErrors, AuthTokensBootstrapResponses, AuthTokensCreateData, AuthTokensCreateErrors, AuthTokensCreateResponses, AuthTokensDeleteData, AuthTokensDeleteErrors, AuthTokensDeleteResponses, AuthTokensGetData, AuthTokensGetErrors, AuthTokensGetResponses, AuthTokensListData, AuthTokensListErrors, AuthTokensListResponses, AutomationPathPreviewsPreviewData, AutomationPathPreviewsPreviewErrors, AutomationPathPreviewsPreviewResponses, AutomationsArchiveData, AutomationsArchiveErrors, AutomationsArchiveResponses, AutomationsCreateData, AutomationsCreateErrors, AutomationsCreateResponses, AutomationsDeactivateData, AutomationsDeactivateErrors, AutomationsDeactivateResponses, AutomationsGetData, AutomationsGetErrors, AutomationsGetResponses, AutomationsListData, AutomationsListErrors, AutomationsListResponses, AutomationsPreviewHttpStepData, AutomationsPreviewHttpStepErrors, AutomationsPreviewHttpStepResponses, AutomationsPublishData, AutomationsPublishErrors, AutomationsPublishResponses, AutomationsReportData, AutomationsReportErrors, AutomationsReportResponses, AutomationsRevertData, AutomationsRevertErrors, AutomationsRevertResponses, AutomationsReviewData, AutomationsReviewErrors, AutomationsReviewResponses, AutomationsUnarchiveData, AutomationsUnarchiveErrors, AutomationsUnarchiveResponses, AutomationsUpdateData, AutomationsUpdateErrors, AutomationsUpdateResponses, BrandKitGetData, BrandKitGetErrors, BrandKitGetResponses, BroadcastsArchiveData, BroadcastsArchiveErrors, BroadcastsArchiveResponses, BroadcastsCancelData, BroadcastsCancelErrors, BroadcastsCancelResponses, BroadcastsGetData, BroadcastsGetErrors, BroadcastsGetResponses, BroadcastsListData, BroadcastsListErrors, BroadcastsListResponses, BroadcastsReportData, BroadcastsReportErrors, BroadcastsReportResponses, BroadcastsReviewData, BroadcastsReviewErrors, BroadcastsReviewResponses, BroadcastsScheduleData, BroadcastsScheduleErrors, BroadcastsScheduleResponses, BroadcastsSetSegmentData, BroadcastsSetSegmentErrors, BroadcastsSetSegmentResponses, BroadcastsUnarchiveData, BroadcastsUnarchiveErrors, BroadcastsUnarchiveResponses, BroadcastsUnscheduleData, BroadcastsUnscheduleErrors, BroadcastsUnscheduleResponses, CapturedMessagesDeleteAllData, CapturedMessagesDeleteAllErrors, CapturedMessagesDeleteAllResponses, CapturedMessagesDeleteData, CapturedMessagesDeleteErrors, CapturedMessagesDeleteResponses, CapturedMessagesGetData, CapturedMessagesGetErrors, CapturedMessagesGetResponses, CapturedMessagesListData, CapturedMessagesListErrors, CapturedMessagesListResponses, ConfirmationRequestsCreateData, ConfirmationRequestsCreateErrors, ConfirmationRequestsCreateResponses, ConfirmationsCreateData, ConfirmationsCreateErrors, ConfirmationsCreateResponses, ConfirmationsGetData, ConfirmationsGetErrors, ConfirmationsGetResponses, ConfirmationsListData, ConfirmationsListErrors, ConfirmationsListResponses, ConnectionsCatalogData, ConnectionsCatalogErrors, ConnectionsCatalogResponses, ConnectionsCheckData, ConnectionsCheckErrors, ConnectionsCheckResponses, ConnectionsCreateCustomerImportPreviewData, ConnectionsCreateCustomerImportPreviewErrors, ConnectionsCreateCustomerImportPreviewResponses, ConnectionsCreateData, ConnectionsCreateErrors, ConnectionsCreateResponses, ConnectionsDeleteAuthorizationData, ConnectionsDeleteAuthorizationErrors, ConnectionsDeleteAuthorizationResponses, ConnectionsDeleteData, ConnectionsDeleteErrors, ConnectionsDeleteOrderSubscriptionData, ConnectionsDeleteOrderSubscriptionErrors, ConnectionsDeleteOrderSubscriptionResponses, ConnectionsDeleteResponses, ConnectionsDependenciesData, ConnectionsDependenciesErrors, ConnectionsDependenciesResponses, ConnectionsGetCustomerImportData, ConnectionsGetCustomerImportErrors, ConnectionsGetCustomerImportResponses, ConnectionsGetData, ConnectionsGetErrors, ConnectionsGetOrderImportData, ConnectionsGetOrderImportErrors, ConnectionsGetOrderImportResponses, ConnectionsGetOrderSubscriptionData, ConnectionsGetOrderSubscriptionErrors, ConnectionsGetOrderSubscriptionResponses, ConnectionsGetResponses, ConnectionsListData, ConnectionsListErrors, ConnectionsListResponses, ConnectionsListStoreOrderEventsData, ConnectionsListStoreOrderEventsErrors, ConnectionsListStoreOrderEventsResponses, ConnectionsPauseData, ConnectionsPauseErrors, ConnectionsPauseResponses, ConnectionsPutOrderSubscriptionData, ConnectionsPutOrderSubscriptionErrors, ConnectionsPutOrderSubscriptionResponses, ConnectionsResumeData, ConnectionsResumeErrors, ConnectionsResumeResponses, ConnectionsRetryStoreOrderEventData, ConnectionsRetryStoreOrderEventErrors, ConnectionsRetryStoreOrderEventResponses, ConnectionsRunCustomerImportData, ConnectionsRunCustomerImportErrors, ConnectionsRunCustomerImportResponses, ConnectionsRunOrderImportData, ConnectionsRunOrderImportErrors, ConnectionsRunOrderImportResponses, ConnectionsSenderOptionsData, ConnectionsSenderOptionsErrors, ConnectionsSenderOptionsResponses, ConnectionsUpdateCustomerImportData, ConnectionsUpdateCustomerImportErrors, ConnectionsUpdateCustomerImportResponses, ConnectionsUpdateData, ConnectionsUpdateErrors, ConnectionsUpdateResponses, ContactConsentsGetData, ContactConsentsGetErrors, ContactConsentsGetResponses, ContactErasuresCreateData, ContactErasuresCreateErrors, ContactErasuresCreateResponses, ContactExportsCreateData, ContactExportsCreateErrors, ContactExportsCreateResponses, ContactsBatchUpsertData, ContactsBatchUpsertErrors, ContactsBatchUpsertResponses, ContactsCreateData, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteData, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetData, ContactsGetErrors, ContactsGetResponses, ContactsListData, ContactsListErrors, ContactsListResponses, ContactsUpdateData, ContactsUpdateErrors, ContactsUpdateResponses, CustomFieldsGetData, CustomFieldsGetErrors, CustomFieldsGetResponses, CustomFieldsListData, CustomFieldsListErrors, CustomFieldsListResponses, CustomFieldsUnreadCountData, CustomFieldsUnreadCountErrors, CustomFieldsUnreadCountResponses, CustomFieldsUpdateData, CustomFieldsUpdateErrors, CustomFieldsUpdateResponses, DestinationsLookupData, DestinationsLookupErrors, DestinationsLookupResponses, EmailBroadcastsCreateData, EmailBroadcastsCreateErrors, EmailBroadcastsCreateResponses, EmailBroadcastsGetData, EmailBroadcastsGetErrors, EmailBroadcastsGetResponses, EmailBroadcastsTestSendData, EmailBroadcastsTestSendErrors, EmailBroadcastsTestSendResponses, EmailBroadcastsUpdateData, EmailBroadcastsUpdateErrors, EmailBroadcastsUpdateResponses, EmailLintLintData, EmailLintLintErrors, EmailLintLintResponses, EmailSchemaGetData, EmailSchemaGetErrors, EmailSchemaGetResponses, EmailsSendData, EmailsSendErrors, EmailsSendResponses, EngagementTrackingGetData, EngagementTrackingGetErrors, EngagementTrackingGetResponses, EngagementTrackingGrantsCreateData, EngagementTrackingGrantsCreateErrors, EngagementTrackingGrantsCreateResponses, EngagementTrackingListData, EngagementTrackingListErrors, EngagementTrackingListResponses, EngagementTrackingRefusalsCreateData, EngagementTrackingRefusalsCreateErrors, EngagementTrackingRefusalsCreateResponses, EnrollmentsGetData, EnrollmentsGetErrors, EnrollmentsGetResponses, EnrollmentsListData, EnrollmentsListErrors, EnrollmentsListResponses, EnrollmentsTimelineData, EnrollmentsTimelineErrors, EnrollmentsTimelineResponses, EventActionsListData, EventActionsListErrors, EventActionsListResponses, EventsCreateData, EventsCreateErrors, EventsCreateResponses, IntegrationsCreateData, IntegrationsCreateErrors, IntegrationsCreateResponses, IntegrationsDeleteData, IntegrationsDeleteErrors, IntegrationsDeleteResponses, IntegrationsGetData, IntegrationsGetErrors, IntegrationsGetResponses, IntegrationsListData, IntegrationsListErrors, IntegrationsListResponses, IntegrationsRegenerateKeyData, IntegrationsRegenerateKeyErrors, IntegrationsRegenerateKeyResponses, IntegrationsUpdateData, IntegrationsUpdateErrors, IntegrationsUpdateResponses, MessagesGetData, MessagesGetErrors, MessagesGetResponses, PreferenceLinksCreateData, PreferenceLinksCreateErrors, PreferenceLinksCreateResponses, RuleFiringsListData, RuleFiringsListErrors, RuleFiringsListResponses, RulesCreateData, RulesCreateErrors, RulesCreateResponses, RulesDeactivateData, RulesDeactivateErrors, RulesDeactivateResponses, RulesDeleteData, RulesDeleteErrors, RulesDeleteResponses, RulesGetData, RulesGetErrors, RulesGetResponses, RulesListData, RulesListErrors, RulesListResponses, RulesPreviewFiringData, RulesPreviewFiringErrors, RulesPreviewFiringResponses, RulesPublishData, RulesPublishErrors, RulesPublishResponses, RulesRevertData, RulesRevertErrors, RulesRevertResponses, RulesReviewData, RulesReviewErrors, RulesReviewResponses, RulesUpdateData, RulesUpdateErrors, RulesUpdateResponses, SegmentsArchiveData, SegmentsArchiveErrors, SegmentsArchiveResponses, SegmentsCreateData, SegmentsCreateErrors, SegmentsCreateResponses, SegmentsGetData, SegmentsGetErrors, SegmentsGetResponses, SegmentsListData, SegmentsListErrors, SegmentsListResponses, SegmentsPreviewData, SegmentsPreviewErrors, SegmentsPreviewResponses, SegmentsUnarchiveData, SegmentsUnarchiveErrors, SegmentsUnarchiveResponses, SegmentsUpdateData, SegmentsUpdateErrors, SegmentsUpdateResponses, SegmentUsesListData, SegmentUsesListErrors, SegmentUsesListResponses, SegmentVersionsGetData, SegmentVersionsGetErrors, SegmentVersionsGetResponses, SegmentVersionsListData, SegmentVersionsListErrors, SegmentVersionsListResponses, SendingDomainRatesListData, SendingDomainRatesListErrors, SendingDomainRatesListResponses, SendingDomainsCreateData, SendingDomainsCreateErrors, SendingDomainsCreateResponses, SendingDomainsDeleteData, SendingDomainsDeleteErrors, SendingDomainsDeleteResponses, SendingDomainsGetData, SendingDomainsGetErrors, SendingDomainsGetResponses, SendingDomainsListData, SendingDomainsListErrors, SendingDomainsListResponses, SendingDomainsUpdateData, SendingDomainsUpdateErrors, SendingDomainsUpdateResponses, SendingDomainsVerifyData, SendingDomainsVerifyErrors, SendingDomainsVerifyResponses, SkippedEntriesListData, SkippedEntriesListErrors, SkippedEntriesListResponses, SmsBroadcastsCreateData, SmsBroadcastsCreateErrors, SmsBroadcastsCreateResponses, SmsBroadcastsGetData, SmsBroadcastsGetErrors, SmsBroadcastsGetResponses, SmsBroadcastsTestSendData, SmsBroadcastsTestSendErrors, SmsBroadcastsTestSendResponses, SmsBroadcastsUpdateData, SmsBroadcastsUpdateErrors, SmsBroadcastsUpdateResponses, SuppressionsCreateData, SuppressionsCreateErrors, SuppressionsCreateResponses, SuppressionsGetData, SuppressionsGetErrors, SuppressionsGetResponses, SuppressionsListData, SuppressionsListErrors, SuppressionsListResponses, TagsApplyData, TagsApplyErrors, TagsApplyResponses, TagsDeleteData, TagsDeleteErrors, TagsDeleteResponses, TagsListData, TagsListErrors, TagsListForContactData, TagsListForContactErrors, TagsListForContactResponses, TagsListResponses, TagsRemoveData, TagsRemoveErrors, TagsRemoveResponses, TelegramBroadcastsCreateData, TelegramBroadcastsCreateErrors, TelegramBroadcastsCreateResponses, TelegramBroadcastsGetData, TelegramBroadcastsGetErrors, TelegramBroadcastsGetResponses, TelegramBroadcastsUpdateData, TelegramBroadcastsUpdateErrors, TelegramBroadcastsUpdateResponses, TelegramStartLinksIssueData, TelegramStartLinksIssueErrors, TelegramStartLinksIssueResponses, TemplatesCreateData, TemplatesCreateErrors, TemplatesCreateResponses, TemplatesDeleteData, TemplatesDeleteErrors, TemplatesDeleteResponses, TemplatesGetData, TemplatesGetErrors, TemplatesGetResponses, TemplatesListData, TemplatesListErrors, TemplatesListResponses, TemplatesUpdateData, TemplatesUpdateErrors, TemplatesUpdateResponses, TopicsArchiveData, TopicsArchiveErrors, TopicsArchiveResponses, TopicsCreateData, TopicsCreateErrors, TopicsCreateResponses, TopicsGetData, TopicsGetErrors, TopicsGetResponses, TopicsListData, TopicsListErrors, TopicsListResponses, TopicsUnarchiveData, TopicsUnarchiveErrors, TopicsUnarchiveResponses, TopicsUpdateData, TopicsUpdateErrors, TopicsUpdateResponses, TrackingDomainsCreateData, TrackingDomainsCreateErrors, TrackingDomainsCreateResponses, TrackingDomainsGetData, TrackingDomainsGetErrors, TrackingDomainsGetResponses, TrackingDomainsListData, TrackingDomainsListErrors, TrackingDomainsListResponses, TrackingDomainsRemoveData, TrackingDomainsRemoveErrors, TrackingDomainsRemoveResponses, TrackingDomainsVerifyData, TrackingDomainsVerifyErrors, TrackingDomainsVerifyResponses, UnsubscribesCreateData, UnsubscribesCreateErrors, UnsubscribesCreateResponses, UnsubscribesGetData, UnsubscribesGetErrors, UnsubscribesGetResponses, UnsubscribesLiftData, UnsubscribesLiftErrors, UnsubscribesLiftResponses, UnsubscribesListData, UnsubscribesListErrors, UnsubscribesListResponses, WebhooksCreateData, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteData, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetData, WebhooksGetErrors, WebhooksGetResponses, WebhooksListData, WebhooksListErrors, WebhooksListResponses, WebhooksRegenerateSecretData, WebhooksRegenerateSecretErrors, WebhooksRegenerateSecretResponses, WebhooksTestData, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateData, WebhooksUpdateErrors, WebhooksUpdateResponses, WorkspaceControlGroupReportData, WorkspaceControlGroupReportErrors, WorkspaceControlGroupReportResponses, WorkspaceGetData, WorkspaceGetErrors, WorkspaceGetResponses, WorkspaceSendingRulesData, WorkspaceSendingRulesErrors, WorkspaceSendingRulesResponses } from './types.gen.ts';
+import type { AttentionGetData, AttentionGetErrors, AttentionGetResponses, AuditEntriesListData, AuditEntriesListErrors, AuditEntriesListResponses, AuthInitialTokensCreateData, AuthInitialTokensCreateErrors, AuthInitialTokensCreateResponses, AuthMeGetData, AuthMeGetErrors, AuthMeGetResponses, AuthTokensCreateData, AuthTokensCreateErrors, AuthTokensCreateResponses, AuthTokensDeleteData, AuthTokensDeleteErrors, AuthTokensDeleteResponses, AuthTokensGetData, AuthTokensGetErrors, AuthTokensGetResponses, AuthTokensListData, AuthTokensListErrors, AuthTokensListResponses, AutomationPathPreviewsPreviewData, AutomationPathPreviewsPreviewErrors, AutomationPathPreviewsPreviewResponses, AutomationsArchiveData, AutomationsArchiveErrors, AutomationsArchiveResponses, AutomationsCreateData, AutomationsCreateErrors, AutomationsCreateResponses, AutomationsDeactivateData, AutomationsDeactivateErrors, AutomationsDeactivateResponses, AutomationsGetData, AutomationsGetErrors, AutomationsGetResponses, AutomationsListData, AutomationsListErrors, AutomationsListResponses, AutomationsPreviewHttpStepData, AutomationsPreviewHttpStepErrors, AutomationsPreviewHttpStepResponses, AutomationsPublishData, AutomationsPublishErrors, AutomationsPublishResponses, AutomationsReportData, AutomationsReportErrors, AutomationsReportResponses, AutomationsRevertData, AutomationsRevertErrors, AutomationsRevertResponses, AutomationsReviewData, AutomationsReviewErrors, AutomationsReviewResponses, AutomationsUnarchiveData, AutomationsUnarchiveErrors, AutomationsUnarchiveResponses, AutomationsUpdateData, AutomationsUpdateErrors, AutomationsUpdateResponses, BrandKitGetData, BrandKitGetErrors, BrandKitGetResponses, BroadcastsArchiveData, BroadcastsArchiveErrors, BroadcastsArchiveResponses, BroadcastsCancelData, BroadcastsCancelErrors, BroadcastsCancelResponses, BroadcastsCreateData, BroadcastsCreateErrors, BroadcastsCreateResponses, BroadcastsGetData, BroadcastsGetErrors, BroadcastsGetResponses, BroadcastsListData, BroadcastsListErrors, BroadcastsListResponses, BroadcastsReportData, BroadcastsReportErrors, BroadcastsReportResponses, BroadcastsReviewData, BroadcastsReviewErrors, BroadcastsReviewResponses, BroadcastsScheduleData, BroadcastsScheduleErrors, BroadcastsScheduleResponses, BroadcastsSetSegmentData, BroadcastsSetSegmentErrors, BroadcastsSetSegmentResponses, BroadcastsTestSendData, BroadcastsTestSendErrors, BroadcastsTestSendResponses, BroadcastsUnarchiveData, BroadcastsUnarchiveErrors, BroadcastsUnarchiveResponses, BroadcastsUnscheduleData, BroadcastsUnscheduleErrors, BroadcastsUnscheduleResponses, BroadcastsUpdateData, BroadcastsUpdateErrors, BroadcastsUpdateResponses, CapturedMessagesDeleteAllData, CapturedMessagesDeleteAllErrors, CapturedMessagesDeleteAllResponses, CapturedMessagesDeleteData, CapturedMessagesDeleteErrors, CapturedMessagesDeleteResponses, CapturedMessagesGetData, CapturedMessagesGetErrors, CapturedMessagesGetResponses, CapturedMessagesListData, CapturedMessagesListErrors, CapturedMessagesListResponses, ConfirmationRequestsCreateData, ConfirmationRequestsCreateErrors, ConfirmationRequestsCreateResponses, ConfirmationsCreateData, ConfirmationsCreateErrors, ConfirmationsCreateResponses, ConfirmationsGetData, ConfirmationsGetErrors, ConfirmationsGetResponses, ConfirmationsListData, ConfirmationsListErrors, ConfirmationsListResponses, ConnectionsCatalogData, ConnectionsCatalogErrors, ConnectionsCatalogResponses, ConnectionsCheckData, ConnectionsCheckErrors, ConnectionsCheckResponses, ConnectionsCreateCustomerImportPreviewData, ConnectionsCreateCustomerImportPreviewErrors, ConnectionsCreateCustomerImportPreviewResponses, ConnectionsCreateData, ConnectionsCreateErrors, ConnectionsCreateResponses, ConnectionsDeleteAuthorizationData, ConnectionsDeleteAuthorizationErrors, ConnectionsDeleteAuthorizationResponses, ConnectionsDeleteData, ConnectionsDeleteErrors, ConnectionsDeleteOrderSubscriptionData, ConnectionsDeleteOrderSubscriptionErrors, ConnectionsDeleteOrderSubscriptionResponses, ConnectionsDeleteResponses, ConnectionsDependenciesData, ConnectionsDependenciesErrors, ConnectionsDependenciesResponses, ConnectionsGetCustomerImportData, ConnectionsGetCustomerImportErrors, ConnectionsGetCustomerImportResponses, ConnectionsGetData, ConnectionsGetErrors, ConnectionsGetOrderImportData, ConnectionsGetOrderImportErrors, ConnectionsGetOrderImportResponses, ConnectionsGetOrderSubscriptionData, ConnectionsGetOrderSubscriptionErrors, ConnectionsGetOrderSubscriptionResponses, ConnectionsGetResponses, ConnectionsListData, ConnectionsListErrors, ConnectionsListResponses, ConnectionsListStoreOrderEventsData, ConnectionsListStoreOrderEventsErrors, ConnectionsListStoreOrderEventsResponses, ConnectionsPauseData, ConnectionsPauseErrors, ConnectionsPauseResponses, ConnectionsPutOrderSubscriptionData, ConnectionsPutOrderSubscriptionErrors, ConnectionsPutOrderSubscriptionResponses, ConnectionsResumeData, ConnectionsResumeErrors, ConnectionsResumeResponses, ConnectionsRetryStoreOrderEventData, ConnectionsRetryStoreOrderEventErrors, ConnectionsRetryStoreOrderEventResponses, ConnectionsRunCustomerImportData, ConnectionsRunCustomerImportErrors, ConnectionsRunCustomerImportResponses, ConnectionsRunOrderImportData, ConnectionsRunOrderImportErrors, ConnectionsRunOrderImportResponses, ConnectionsSenderOptionsData, ConnectionsSenderOptionsErrors, ConnectionsSenderOptionsResponses, ConnectionsUpdateCustomerImportData, ConnectionsUpdateCustomerImportErrors, ConnectionsUpdateCustomerImportResponses, ConnectionsUpdateData, ConnectionsUpdateErrors, ConnectionsUpdateResponses, ContactConsentsGetData, ContactConsentsGetErrors, ContactConsentsGetResponses, ContactErasuresCreateData, ContactErasuresCreateErrors, ContactErasuresCreateResponses, ContactExportsCreateData, ContactExportsCreateErrors, ContactExportsCreateResponses, ContactsBatchUpsertData, ContactsBatchUpsertErrors, ContactsBatchUpsertResponses, ContactsCreateData, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteData, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetData, ContactsGetErrors, ContactsGetResponses, ContactsListData, ContactsListErrors, ContactsListResponses, ContactsUpdateData, ContactsUpdateErrors, ContactsUpdateResponses, CustomFieldsGetData, CustomFieldsGetErrors, CustomFieldsGetResponses, CustomFieldsListData, CustomFieldsListErrors, CustomFieldsListResponses, CustomFieldsUnreadCountData, CustomFieldsUnreadCountErrors, CustomFieldsUnreadCountResponses, CustomFieldsUpdateData, CustomFieldsUpdateErrors, CustomFieldsUpdateResponses, DestinationsLookupData, DestinationsLookupErrors, DestinationsLookupResponses, EmailLintLintData, EmailLintLintErrors, EmailLintLintResponses, EmailSchemaGetData, EmailSchemaGetErrors, EmailSchemaGetResponses, EmailsSendData, EmailsSendErrors, EmailsSendResponses, EngagementTrackingGetData, EngagementTrackingGetErrors, EngagementTrackingGetResponses, EngagementTrackingGrantsCreateData, EngagementTrackingGrantsCreateErrors, EngagementTrackingGrantsCreateResponses, EngagementTrackingListData, EngagementTrackingListErrors, EngagementTrackingListResponses, EngagementTrackingRefusalsCreateData, EngagementTrackingRefusalsCreateErrors, EngagementTrackingRefusalsCreateResponses, EnrollmentsGetData, EnrollmentsGetErrors, EnrollmentsGetResponses, EnrollmentsListData, EnrollmentsListErrors, EnrollmentsListResponses, EnrollmentsTimelineData, EnrollmentsTimelineErrors, EnrollmentsTimelineResponses, EventActionsListData, EventActionsListErrors, EventActionsListResponses, EventsCreateData, EventsCreateErrors, EventsCreateResponses, IntegrationsCreateData, IntegrationsCreateErrors, IntegrationsCreateResponses, IntegrationsDeleteData, IntegrationsDeleteErrors, IntegrationsDeleteResponses, IntegrationsGetData, IntegrationsGetErrors, IntegrationsGetResponses, IntegrationsListData, IntegrationsListErrors, IntegrationsListResponses, IntegrationsRegenerateKeyData, IntegrationsRegenerateKeyErrors, IntegrationsRegenerateKeyResponses, IntegrationsUpdateData, IntegrationsUpdateErrors, IntegrationsUpdateResponses, MessagesGetData, MessagesGetErrors, MessagesGetResponses, PreferenceLinksCreateData, PreferenceLinksCreateErrors, PreferenceLinksCreateResponses, RuleFiringsListData, RuleFiringsListErrors, RuleFiringsListResponses, RulesCreateData, RulesCreateErrors, RulesCreateResponses, RulesDeactivateData, RulesDeactivateErrors, RulesDeactivateResponses, RulesDeleteData, RulesDeleteErrors, RulesDeleteResponses, RulesGetData, RulesGetErrors, RulesGetResponses, RulesListData, RulesListErrors, RulesListResponses, RulesPreviewFiringData, RulesPreviewFiringErrors, RulesPreviewFiringResponses, RulesPublishData, RulesPublishErrors, RulesPublishResponses, RulesRevertData, RulesRevertErrors, RulesRevertResponses, RulesReviewData, RulesReviewErrors, RulesReviewResponses, RulesUpdateData, RulesUpdateErrors, RulesUpdateResponses, SegmentsArchiveData, SegmentsArchiveErrors, SegmentsArchiveResponses, SegmentsCreateData, SegmentsCreateErrors, SegmentsCreateResponses, SegmentsGetData, SegmentsGetErrors, SegmentsGetResponses, SegmentsListData, SegmentsListErrors, SegmentsListResponses, SegmentsPreviewData, SegmentsPreviewErrors, SegmentsPreviewResponses, SegmentsUnarchiveData, SegmentsUnarchiveErrors, SegmentsUnarchiveResponses, SegmentsUpdateData, SegmentsUpdateErrors, SegmentsUpdateResponses, SegmentUsesListData, SegmentUsesListErrors, SegmentUsesListResponses, SegmentVersionsGetData, SegmentVersionsGetErrors, SegmentVersionsGetResponses, SegmentVersionsListData, SegmentVersionsListErrors, SegmentVersionsListResponses, SendingDomainRatesListData, SendingDomainRatesListErrors, SendingDomainRatesListResponses, SendingDomainsCreateData, SendingDomainsCreateErrors, SendingDomainsCreateResponses, SendingDomainsDeleteData, SendingDomainsDeleteErrors, SendingDomainsDeleteResponses, SendingDomainsGetData, SendingDomainsGetErrors, SendingDomainsGetResponses, SendingDomainsListData, SendingDomainsListErrors, SendingDomainsListResponses, SendingDomainsUpdateData, SendingDomainsUpdateErrors, SendingDomainsUpdateResponses, SendingDomainsVerifyData, SendingDomainsVerifyErrors, SendingDomainsVerifyResponses, SkippedEntriesListData, SkippedEntriesListErrors, SkippedEntriesListResponses, SuppressionsCreateData, SuppressionsCreateErrors, SuppressionsCreateResponses, SuppressionsGetData, SuppressionsGetErrors, SuppressionsGetResponses, SuppressionsListData, SuppressionsListErrors, SuppressionsListResponses, TagsApplyData, TagsApplyErrors, TagsApplyResponses, TagsDeleteData, TagsDeleteErrors, TagsDeleteResponses, TagsListData, TagsListErrors, TagsListForContactData, TagsListForContactErrors, TagsListForContactResponses, TagsListResponses, TagsRemoveData, TagsRemoveErrors, TagsRemoveResponses, TelegramStartLinksIssueData, TelegramStartLinksIssueErrors, TelegramStartLinksIssueResponses, TemplatesCreateData, TemplatesCreateErrors, TemplatesCreateResponses, TemplatesDeleteData, TemplatesDeleteErrors, TemplatesDeleteResponses, TemplatesGetData, TemplatesGetErrors, TemplatesGetResponses, TemplatesListData, TemplatesListErrors, TemplatesListResponses, TemplatesUpdateData, TemplatesUpdateErrors, TemplatesUpdateResponses, TopicsArchiveData, TopicsArchiveErrors, TopicsArchiveResponses, TopicsCreateData, TopicsCreateErrors, TopicsCreateResponses, TopicsGetData, TopicsGetErrors, TopicsGetResponses, TopicsListData, TopicsListErrors, TopicsListResponses, TopicsUnarchiveData, TopicsUnarchiveErrors, TopicsUnarchiveResponses, TopicsUpdateData, TopicsUpdateErrors, TopicsUpdateResponses, TrackingDomainsCreateData, TrackingDomainsCreateErrors, TrackingDomainsCreateResponses, TrackingDomainsGetData, TrackingDomainsGetErrors, TrackingDomainsGetResponses, TrackingDomainsListData, TrackingDomainsListErrors, TrackingDomainsListResponses, TrackingDomainsRemoveData, TrackingDomainsRemoveErrors, TrackingDomainsRemoveResponses, TrackingDomainsVerifyData, TrackingDomainsVerifyErrors, TrackingDomainsVerifyResponses, UnsubscribesCreateData, UnsubscribesCreateErrors, UnsubscribesCreateResponses, UnsubscribesGetData, UnsubscribesGetErrors, UnsubscribesGetResponses, UnsubscribesLiftData, UnsubscribesLiftErrors, UnsubscribesLiftResponses, UnsubscribesListData, UnsubscribesListErrors, UnsubscribesListResponses, WebhooksCreateData, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteData, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetData, WebhooksGetErrors, WebhooksGetResponses, WebhooksListData, WebhooksListErrors, WebhooksListResponses, WebhooksRegenerateSecretData, WebhooksRegenerateSecretErrors, WebhooksRegenerateSecretResponses, WebhooksTestData, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateData, WebhooksUpdateErrors, WebhooksUpdateResponses, WorkspaceControlGroupReportData, WorkspaceControlGroupReportErrors, WorkspaceControlGroupReportResponses, WorkspaceGetData, WorkspaceGetErrors, WorkspaceGetResponses, WorkspaceSendingRulesData, WorkspaceSendingRulesErrors, WorkspaceSendingRulesResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -34,67 +34,6 @@ export const attentionGet = <ThrowOnError extends boolean = false>(options?: Opt
 export const auditEntriesList = <ThrowOnError extends boolean = false>(options?: Options<AuditEntriesListData, ThrowOnError>): RequestResult<AuditEntriesListResponses, AuditEntriesListErrors, ThrowOnError> => (options?.client ?? client).get<AuditEntriesListResponses, AuditEntriesListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/audit-entries',
-  ...options
-});
-
-/**
- * Read the API token the call is made with: its name, scopes and when it was last used
- */
-export const authMeGet = <ThrowOnError extends boolean = false>(options?: Options<AuthMeGetData, ThrowOnError>): RequestResult<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError> => (options?.client ?? client).get<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/me',
-  ...options
-});
-
-/**
- * List the Workspace's API tokens, newest first, a page at a time
- */
-export const authTokensList = <ThrowOnError extends boolean = false>(options?: Options<AuthTokensListData, ThrowOnError>): RequestResult<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError> => (options?.client ?? client).get<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens',
-  ...options
-});
-
-/**
- * Create an API token for the Workspace; its secret is shown once, in this answer
- */
-export const authTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthTokensCreateData, ThrowOnError>): RequestResult<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
- */
-export const authTokensBootstrap = <ThrowOnError extends boolean = false>(options: Options<AuthTokensBootstrapData, ThrowOnError>): RequestResult<AuthTokensBootstrapResponses, AuthTokensBootstrapErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensBootstrapResponses, AuthTokensBootstrapErrors, ThrowOnError>({
-  url: '/auth/tokens/bootstrap',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Revoke and delete an API token of the Workspace by id
- */
-export const authTokensDelete = <ThrowOnError extends boolean = false>(options: Options<AuthTokensDeleteData, ThrowOnError>): RequestResult<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError> => (options.client ?? client).delete<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens/{tokenId}',
-  ...options
-});
-
-/**
- * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
- */
-export const authTokensGet = <ThrowOnError extends boolean = false>(options: Options<AuthTokensGetData, ThrowOnError>): RequestResult<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError> => (options.client ?? client).get<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens/{tokenId}',
   ...options
 });
 
@@ -254,7 +193,7 @@ export const brandKitGet = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
- * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
+ * List the broadcasts of every Channel, each as its summary
  */
 export const broadcastsList = <ThrowOnError extends boolean = false>(options?: Options<BroadcastsListData, ThrowOnError>): RequestResult<BroadcastsListResponses, BroadcastsListErrors, ThrowOnError> => (options?.client ?? client).get<BroadcastsListResponses, BroadcastsListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -263,12 +202,38 @@ export const broadcastsList = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
- * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision
+ * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+ */
+export const broadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<BroadcastsCreateData, ThrowOnError>): RequestResult<BroadcastsCreateResponses, BroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsCreateResponses, BroadcastsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/broadcasts',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
  */
 export const broadcastsGet = <ThrowOnError extends boolean = false>(options: Options<BroadcastsGetData, ThrowOnError>): RequestResult<BroadcastsGetResponses, BroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsGetResponses, BroadcastsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/broadcasts/{broadcastId}',
   ...options
+});
+
+/**
+ * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+ */
+export const broadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<BroadcastsUpdateData, ThrowOnError>): RequestResult<BroadcastsUpdateResponses, BroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<BroadcastsUpdateResponses, BroadcastsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/broadcasts/{broadcastId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
 });
 
 /**
@@ -323,9 +288,22 @@ export const broadcastsSchedule = <ThrowOnError extends boolean = false>(options
 /**
  * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
  */
-export const broadcastsSetSegment = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSetSegmentData, ThrowOnError>): RequestResult<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError> => (options.client ?? client).put<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError>({
+export const broadcastsSetSegment = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSetSegmentData, ThrowOnError>): RequestResult<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/broadcasts/{broadcastId}/segment',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
+ */
+export const broadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<BroadcastsTestSendData, ThrowOnError>): RequestResult<BroadcastsTestSendResponses, BroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsTestSendResponses, BroadcastsTestSendErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/broadcasts/{broadcastId}/test-send',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -880,54 +858,6 @@ export const destinationsLookup = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Create a draft email broadcast
- */
-export const emailBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsCreateData, ThrowOnError>): RequestResult<EmailBroadcastsCreateResponses, EmailBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<EmailBroadcastsCreateResponses, EmailBroadcastsCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/email-broadcasts',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Read an email broadcast with its content. The answer's `ETag` is its Revision
- */
-export const emailBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsGetData, ThrowOnError>): RequestResult<EmailBroadcastsGetResponses, EmailBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<EmailBroadcastsGetResponses, EmailBroadcastsGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/email-broadcasts/{broadcastId}',
-  ...options
-});
-
-/**
- * Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
- */
-export const emailBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsUpdateData, ThrowOnError>): RequestResult<EmailBroadcastsUpdateResponses, EmailBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<EmailBroadcastsUpdateResponses, EmailBroadcastsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/email-broadcasts/{broadcastId}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
-});
-
-/**
- * Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. It is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 400 (ADR 0132).
- */
-export const emailBroadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsTestSendData, ThrowOnError>): RequestResult<EmailBroadcastsTestSendResponses, EmailBroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<EmailBroadcastsTestSendResponses, EmailBroadcastsTestSendErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/email-broadcasts/{broadcastId}/test-send',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
  * Lint a message before a person sees it: the same lint that runs when a message is saved
  * and when a send is planned, plus warnings about a missing image description, low contrast,
  * text hidden from the reader or invisible characters, a link or image at a name reserved for
@@ -1094,6 +1024,19 @@ export const automationsPreviewHttpStep = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+ */
+export const authInitialTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthInitialTokensCreateData, ThrowOnError>): RequestResult<AuthInitialTokensCreateResponses, AuthInitialTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthInitialTokensCreateResponses, AuthInitialTokensCreateErrors, ThrowOnError>({
+  security: [{ name: 'X-Bootstrap-Token', type: 'apiKey' }],
+  url: '/initial-tokens',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
  * List integrations with pagination
  */
 export const integrationsList = <ThrowOnError extends boolean = false>(options?: Options<IntegrationsListData, ThrowOnError>): RequestResult<IntegrationsListResponses, IntegrationsListErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationsListResponses, IntegrationsListErrors, ThrowOnError>({
@@ -1152,6 +1095,15 @@ export const integrationsUpdate = <ThrowOnError extends boolean = false>(options
 export const integrationsRegenerateKey = <ThrowOnError extends boolean = false>(options: Options<IntegrationsRegenerateKeyData, ThrowOnError>): RequestResult<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError> => (options.client ?? client).post<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/integrations/{integrationId}/regenerate-key',
+  ...options
+});
+
+/**
+ * Read the API token the call is made with: its name, scopes and when it was last used
+ */
+export const authMeGet = <ThrowOnError extends boolean = false>(options?: Options<AuthMeGetData, ThrowOnError>): RequestResult<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError> => (options?.client ?? client).get<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/me',
   ...options
 });
 
@@ -1490,54 +1442,6 @@ export const sendingDomainsVerify = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Create a draft SMS broadcast
- */
-export const smsBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsCreateData, ThrowOnError>): RequestResult<SmsBroadcastsCreateResponses, SmsBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<SmsBroadcastsCreateResponses, SmsBroadcastsCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sms-broadcasts',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Read an SMS broadcast with its content. The answer's `ETag` is its Revision
- */
-export const smsBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsGetData, ThrowOnError>): RequestResult<SmsBroadcastsGetResponses, SmsBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<SmsBroadcastsGetResponses, SmsBroadcastsGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sms-broadcasts/{broadcastId}',
-  ...options
-});
-
-/**
- * Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
- */
-export const smsBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsUpdateData, ThrowOnError>): RequestResult<SmsBroadcastsUpdateResponses, SmsBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SmsBroadcastsUpdateResponses, SmsBroadcastsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sms-broadcasts/{broadcastId}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
-});
-
-/**
- * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
- */
-export const smsBroadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsTestSendData, ThrowOnError>): RequestResult<SmsBroadcastsTestSendResponses, SmsBroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<SmsBroadcastsTestSendResponses, SmsBroadcastsTestSendErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sms-broadcasts/{broadcastId}/test-send',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
  * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
  */
 export const suppressionsList = <ThrowOnError extends boolean = false>(options?: Options<SuppressionsListData, ThrowOnError>): RequestResult<SuppressionsListResponses, SuppressionsListErrors, ThrowOnError> => (options?.client ?? client).get<SuppressionsListResponses, SuppressionsListErrors, ThrowOnError>({
@@ -1586,41 +1490,6 @@ export const tagsDelete = <ThrowOnError extends boolean = false>(options: Option
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/tags/{tagId}',
   ...options
-});
-
-/**
- * Create a draft Telegram broadcast
- */
-export const telegramBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsCreateData, ThrowOnError>): RequestResult<TelegramBroadcastsCreateResponses, TelegramBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<TelegramBroadcastsCreateResponses, TelegramBroadcastsCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/telegram-broadcasts',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Read a Telegram broadcast with its content. The answer's `ETag` is its Revision
- */
-export const telegramBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsGetData, ThrowOnError>): RequestResult<TelegramBroadcastsGetResponses, TelegramBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<TelegramBroadcastsGetResponses, TelegramBroadcastsGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/telegram-broadcasts/{broadcastId}',
-  ...options
-});
-
-/**
- * Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
- */
-export const telegramBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsUpdateData, ThrowOnError>): RequestResult<TelegramBroadcastsUpdateResponses, TelegramBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<TelegramBroadcastsUpdateResponses, TelegramBroadcastsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/telegram-broadcasts/{broadcastId}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
 });
 
 /**
@@ -1675,6 +1544,46 @@ export const templatesUpdate = <ThrowOnError extends boolean = false>(options: O
     'Content-Type': 'application/merge-patch+json',
     ...options.headers
   }
+});
+
+/**
+ * List the Workspace's API tokens, newest first, a page at a time
+ */
+export const authTokensList = <ThrowOnError extends boolean = false>(options?: Options<AuthTokensListData, ThrowOnError>): RequestResult<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError> => (options?.client ?? client).get<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens',
+  ...options
+});
+
+/**
+ * Create an API token for the Workspace; its secret is shown once, in this answer
+ */
+export const authTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthTokensCreateData, ThrowOnError>): RequestResult<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Revoke and delete an API token of the Workspace by id
+ */
+export const authTokensDelete = <ThrowOnError extends boolean = false>(options: Options<AuthTokensDeleteData, ThrowOnError>): RequestResult<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError> => (options.client ?? client).delete<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens/{tokenId}',
+  ...options
+});
+
+/**
+ * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+ */
+export const authTokensGet = <ThrowOnError extends boolean = false>(options: Options<AuthTokensGetData, ThrowOnError>): RequestResult<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError> => (options.client ?? client).get<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens/{tokenId}',
+  ...options
 });
 
 /**

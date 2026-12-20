@@ -9,7 +9,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -99,11 +98,9 @@ func (h *Handlers) SitePublicInvitationsAccept(ctx context.Context, req *siteapi
 	if a := auth.GetSiteAuth(ctx); a != nil {
 		sessionEmail = a.User.Email
 	}
-	name, _ := req.Name.Get()
-	password, _ := req.Password.Get()
 	// Whether a name and a password are needed at all, and their rules, are the acceptance's to
 	// say (a Verified User's address needs neither).
-	return h.Users.AcceptInvitationLink(ctx, params.Token, users.InvitationAcceptance{
-		Name: string(name), Password: password, SignupItems: inputs.SignupAnswers(req.SignupItems), SessionEmail: sessionEmail,
-	})
+	in := inputs.InvitationAcceptance(req)
+	in.SessionEmail = sessionEmail
+	return h.Users.AcceptInvitationLink(ctx, params.Token, in)
 }

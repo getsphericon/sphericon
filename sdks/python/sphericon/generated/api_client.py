@@ -18,7 +18,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .attention.attention_request_builder import AttentionRequestBuilder
     from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
-    from .auth.auth_request_builder import AuthRequestBuilder
     from .automations.automations_request_builder import AutomationsRequestBuilder
     from .brand_kit.brand_kit_request_builder import BrandKitRequestBuilder
     from .broadcasts.broadcasts_request_builder import BroadcastsRequestBuilder
@@ -37,7 +36,9 @@ if TYPE_CHECKING:
     from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+    from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
+    from .me.me_request_builder import MeRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
@@ -50,6 +51,7 @@ if TYPE_CHECKING:
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
     from .templates.templates_request_builder import TemplatesRequestBuilder
+    from .tokens.tokens_request_builder import TokensRequestBuilder
     from .topics.topics_request_builder import TopicsRequestBuilder
     from .tracking_domains.tracking_domains_request_builder import TrackingDomainsRequestBuilder
     from .unsubscribes.unsubscribes_request_builder import UnsubscribesRequestBuilder
@@ -99,15 +101,6 @@ class ApiClient(BaseRequestBuilder):
         from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
 
         return AuditEntriesRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def auth(self) -> AuthRequestBuilder:
-        """
-        The auth property
-        """
-        from .auth.auth_request_builder import AuthRequestBuilder
-
-        return AuthRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def automations(self) -> AutomationsRequestBuilder:
@@ -272,6 +265,15 @@ class ApiClient(BaseRequestBuilder):
         return HttpStepPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def initial_tokens(self) -> InitialTokensRequestBuilder:
+        """
+        The initialTokens property
+        """
+        from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
+
+        return InitialTokensRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def integrations(self) -> IntegrationsRequestBuilder:
         """
         The integrations property
@@ -279,6 +281,15 @@ class ApiClient(BaseRequestBuilder):
         from .integrations.integrations_request_builder import IntegrationsRequestBuilder
 
         return IntegrationsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def me(self) -> MeRequestBuilder:
+        """
+        The me property
+        """
+        from .me.me_request_builder import MeRequestBuilder
+
+        return MeRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def messages(self) -> MessagesRequestBuilder:
@@ -387,6 +398,15 @@ class ApiClient(BaseRequestBuilder):
         from .templates.templates_request_builder import TemplatesRequestBuilder
 
         return TemplatesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def tokens(self) -> TokensRequestBuilder:
+        """
+        The tokens property
+        """
+        from .tokens.tokens_request_builder import TokensRequestBuilder
+
+        return TokensRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def topics(self) -> TopicsRequestBuilder:

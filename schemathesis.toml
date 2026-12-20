@@ -29,7 +29,7 @@ missing_required_header.expected-statuses = [400, 401, 403, 406, 415, 422, 428]
 # The run authenticates with a token of the fixtures; fuzzing the operation that revokes a token
 # would soon revoke that one and turn every later request into a 401.
 [[operations]]
-include-name = "DELETE /auth/tokens/{id}"
+include-name = "DELETE /tokens/{tokenId}"
 enabled = false
 
 # Delete discards an Integration, a Rule and a Sending domain (ADR 0100): the row is still read by id,

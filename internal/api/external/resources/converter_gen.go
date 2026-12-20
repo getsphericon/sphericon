@@ -24,6 +24,8 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -313,6 +315,11 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAttentionKind
+}
+func (c *ConverterImpl) AttentionListPage(source pagination.Page[needsattentionreport.Item]) *external.AttentionList {
+	var externalapiAttentionList external.AttentionList
+	externalapiAttentionList.Items = c.AttentionItemsToResources(source.Items)
+	return &externalapiAttentionList
 }
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
 	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
@@ -1547,6 +1554,18 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 	}
 	return externalapiConfirmationProvenance
 }
+func (c *ConverterImpl) ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) external.ConfirmationRequestOutcome {
+	var externalapiConfirmationRequestOutcome external.ConfirmationRequestOutcome
+	switch source {
+	case confirmationrequests.Accepted:
+		externalapiConfirmationRequestOutcome = external.ConfirmationRequestOutcomeSent
+	case confirmationrequests.Confirmed:
+		externalapiConfirmationRequestOutcome = external.ConfirmationRequestOutcomeAlreadyConfirmed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConfirmationRequestOutcome
+}
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.ContactExportConfirmation {
 	var externalapiContactExportConfirmation external.ContactExportConfirmation
 	if source != nil {
@@ -1948,6 +1967,11 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 		}
 	}
 	return externalapiControlGroupPeriodReportList
+}
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *external.ControlGroupReport {
+	var externalapiControlGroupReport external.ControlGroupReport
+	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
+	return &externalapiControlGroupReport
 }
 func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.CustomFieldResourceHeaders {
 	var externalapiCustomFieldResourceHeaders external.CustomFieldResourceHeaders
@@ -3412,6 +3436,11 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
 	return externalapiProviderCatalogEntry
 }
+func (c *ConverterImpl) ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *external.ProviderCatalogList {
+	var externalapiProviderCatalogList external.ProviderCatalogList
+	externalapiProviderCatalogList.Items = c.ProviderCatalogToResources(source.Items)
+	return &externalapiProviderCatalogList
+}
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntryList []external.ProviderCatalogEntry
 	if source != nil {
@@ -3920,6 +3949,11 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiSegmentResource, nil
+}
+func (c *ConverterImpl) SegmentUseListPage(source pagination.Page[segmentuses.Use]) *external.SegmentUseList {
+	var externalapiSegmentUseList external.SegmentUseList
+	externalapiSegmentUseList.Items = c.SegmentUsesToResources(source.Items)
+	return &externalapiSegmentUseList
 }
 func (c *ConverterImpl) SegmentUseToResource(source segmentuses.Use) external.SegmentUse {
 	var externalapiSegmentUse external.SegmentUse
@@ -4586,6 +4620,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
+func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) external.StoreOrderEventHistory {
+	var externalapiStoreOrderEventHistory external.StoreOrderEventHistory
+	externalapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
+	externalapiStoreOrderEventHistory.NextBefore = nextBefore(source.NextBefore)
+	return externalapiStoreOrderEventHistory
+}
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {
 	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
 	switch source {
@@ -4958,6 +4998,11 @@ func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainReso
 	externalapiTrackingDomainResourceHeaders.Location = trackingDomainLocation(source.ID)
 	externalapiTrackingDomainResourceHeaders.Response = source
 	return externalapiTrackingDomainResourceHeaders
+}
+func (c *ConverterImpl) TrackingDomainListPage(source pagination.Page[trackingdomains.View]) *external.TrackingDomainList {
+	var externalapiTrackingDomainList external.TrackingDomainList
+	externalapiTrackingDomainList.Items = c.TrackingDomainsToResources(source.Items)
+	return &externalapiTrackingDomainList
 }
 func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackinghost.RotationState) external.TrackingDomainRotationState {
 	var externalapiTrackingDomainRotationState external.TrackingDomainRotationState

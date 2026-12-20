@@ -262,7 +262,16 @@ func (env *TestEnv) ExternalAnonymous(t *testing.T) *externalapi.Client {
 // (for wrong-credential tests).
 func (env *TestEnv) ExternalWithToken(t *testing.T, bearer string) *externalapi.Client {
 	t.Helper()
-	c, err := externalapi.NewClient(externalBase, bearerSource{bearer}, externalapi.WithClient(env.Transport(nil)))
+	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, externalapi.WithClient(env.Transport(nil)))
+	require.NoError(t, err)
+	return c
+}
+
+// ExternalWithBootstrapToken returns an /api client presenting the given bootstrap token, the
+// credential of the first API token's creation.
+func (env *TestEnv) ExternalWithBootstrapToken(t *testing.T, bootstrap string) *externalapi.Client {
+	t.Helper()
+	c, err := externalapi.NewClient(externalBase, bearerSource{bootstrap: bootstrap}, externalapi.WithClient(env.Transport(nil)))
 	require.NoError(t, err)
 	return c
 }
@@ -271,7 +280,7 @@ func (env *TestEnv) ExternalWithToken(t *testing.T, bearer string) *externalapi.
 // tests that change the request on the wire (e.g. RewriteURL).
 func (env *TestEnv) ExternalVia(t *testing.T, bearer string, wrap func(inner ht.Client) ht.Client) *externalapi.Client {
 	t.Helper()
-	c, err := externalapi.NewClient(externalBase, bearerSource{bearer}, externalapi.WithClient(wrap(env.Transport(nil))))
+	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, externalapi.WithClient(wrap(env.Transport(nil))))
 	require.NoError(t, err)
 	return c
 }
@@ -397,7 +406,11 @@ func (s cookieSource) ApiKeyAuth(context.Context, siteapi.OperationName) (siteap
 	return siteapi.ApiKeyAuth{APIKey: s.token}, nil
 }
 
-type bearerSource struct{ token string }
+type bearerSource struct{ token, bootstrap string }
+
+func (s bearerSource) BootstrapTokenAuth(context.Context, externalapi.OperationName) (externalapi.BootstrapTokenAuth, error) {
+	return externalapi.BootstrapTokenAuth{APIKey: s.bootstrap}, nil
+}
 
 func (s bearerSource) BearerAuth(context.Context, externalapi.OperationName) (externalapi.BearerAuth, error) {
 	return externalapi.BearerAuth{Token: s.token}, nil

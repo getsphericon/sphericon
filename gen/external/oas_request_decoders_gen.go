@@ -14,7 +14,7 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func (s *Server) decodeAuthTokensBootstrapRequest(r *http.Request) (
+func (s *Server) decodeAuthInitialTokensCreateRequest(r *http.Request) (
 	req *CreateApiTokenInput,
 	rawBody []byte,
 	close func() error,

@@ -31,23 +31,23 @@ func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEn
 	return r, ht.ErrNotImplemented
 }
 
-// AuthMeGet implements Auth_meGet operation.
-//
-// Read the API token the call is made with: its name, scopes and when it was last used.
-//
-// GET /auth/me
-func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AuthTokensBootstrap implements Auth_tokensBootstrap operation.
+// AuthInitialTokensCreate implements Auth_initialTokensCreate operation.
 //
 // Create the first API token of a Workspace from its one-time bootstrap token, without any other
 // credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
 // none.
 //
-// POST /auth/tokens/bootstrap
-func (UnimplementedHandler) AuthTokensBootstrap(ctx context.Context, req *CreateApiTokenInput, params AuthTokensBootstrapParams) (r *CreateApiTokenResponseHeaders, _ error) {
+// POST /initial-tokens
+func (UnimplementedHandler) AuthInitialTokensCreate(ctx context.Context, req *CreateApiTokenInput) (r *CreateApiTokenResponseHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthMeGet implements Auth_meGet operation.
+//
+// Read the API token the call is made with: its name, scopes and when it was last used.
+//
+// GET /me
+func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -55,7 +55,7 @@ func (UnimplementedHandler) AuthTokensBootstrap(ctx context.Context, req *Create
 //
 // Create an API token for the Workspace; its secret is shown once, in this answer.
 //
-// POST /auth/tokens
+// POST /tokens
 func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput, params AuthTokensCreateParams) (r *CreateApiTokenResponseHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -64,7 +64,7 @@ func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApi
 //
 // Revoke and delete an API token of the Workspace by id.
 //
-// DELETE /auth/tokens/{tokenId}
+// DELETE /tokens/{tokenId}
 func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -74,7 +74,7 @@ func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTok
 // Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 // its secret.
 //
-// GET /auth/tokens/{tokenId}
+// GET /tokens/{tokenId}
 func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -83,7 +83,7 @@ func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokens
 //
 // List the Workspace's API tokens, newest first, a page at a time.
 //
-// GET /auth/tokens
+// GET /tokens
 func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *ApiTokenList, _ error) {
 	return r, ht.ErrNotImplemented
 }

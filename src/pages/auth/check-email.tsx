@@ -8,7 +8,7 @@ import { ResendVerificationButton } from '../../components/ResendVerificationBut
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { requiresEmailVerification } from '../../instance.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 
 export function CheckEmailPage() {

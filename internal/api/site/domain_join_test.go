@@ -50,10 +50,10 @@ type signedUp struct {
 func signUp(t *testing.T, env *testhelper.TestEnv, email string) signedUp {
 	t.Helper()
 	// test writes: the sign-up and its verify link are the way a person joins the domain Workspace, the operation under test: every caller asserts where the person lands or which Workspaces they hold
-	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+	ok, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token:    signUpLink(t, env, "New Colleague", email),
 		Password: siteapi.NewOptString(joinerPassword),
-	}, siteapi.SiteAuthVerifyEmailParams{})
+	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(ok.SetCookie)
 	require.NoError(t, err)

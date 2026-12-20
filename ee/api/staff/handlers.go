@@ -107,7 +107,7 @@ func (h *Handlers) setSendCap(ctx context.Context, wsID staffeeapi.EntityId, in 
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }
 
 // StaffWorkspacesSuspend freezes a Workspace's outbound sending as the signed-in
@@ -119,7 +119,7 @@ func (h *Handlers) StaffWorkspacesSuspend(ctx context.Context, req *staffeeapi.S
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }
 
 // StaffWorkspacesUnsuspend lifts a Workspace's suspension as the signed-in Staff member.
@@ -128,7 +128,7 @@ func (h *Handlers) StaffWorkspacesUnsuspend(ctx context.Context, params staffeea
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }
 
 // StaffWorkspacesExempt exempts a Workspace from the abuse detector as the signed-in
@@ -153,5 +153,5 @@ func (h *Handlers) setExempt(ctx context.Context, wsID staffeeapi.EntityId, in w
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }

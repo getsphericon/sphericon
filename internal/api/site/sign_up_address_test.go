@@ -84,7 +84,7 @@ func TestARefusedAddressSpendsNoVerificationBudget(t *testing.T) {
 	require.Error(t, refusal)
 
 	dns.Serve("gone.test", "mx.gone.test")
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Ada", Email: "ada@gone.test", Password: siteapi.NewOptString(formPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})

@@ -7,6 +7,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // StaffSignupItemsList is every Sign-up item of the Instance that is not deleted, in the order of
@@ -16,7 +17,7 @@ func (h *Handlers) StaffSignupItemsList(ctx context.Context) (*staffapi.StaffSig
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffSignupItemList{Items: mapper.SignupItemsToResources(items)}, nil
+	return mapper.SignupItemsListPage(pagination.Whole(items)), nil
 }
 
 // StaffSignupItemsCreate adds a Sign-up item.
@@ -54,7 +55,7 @@ func (h *Handlers) StaffSignupItemsReorder(ctx context.Context, req *staffapi.St
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffSignupItemList{Items: mapper.SignupItemsToResources(items)}, nil
+	return mapper.SignupItemsListPage(pagination.Whole(items)), nil
 }
 
 // StaffSignupItemsDelete deletes a Sign-up item.
@@ -68,7 +69,7 @@ func (h *Handlers) StaffSignupItemsListVersions(ctx context.Context, params staf
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffLegalDocumentVersionList{Items: mapper.VersionsToResources(versions)}, nil
+	return mapper.VersionsListPage(pagination.Whole(versions)), nil
 }
 
 // StaffSignupItemsSaveDraft saves the draft of the item's Legal document.

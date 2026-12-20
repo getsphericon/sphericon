@@ -79,7 +79,7 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 
 	// Create with an expiry, then revoke it.
 	tok, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{
-		Name: " CI ", Scopes: []siteapi.ApiTokenScope{"contacts:read"},
+		Name: " CI ", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead},
 		ExpiresAt: siteapi.NewOptNilTimestamp(siteapi.Timestamp(time.Now().Add(24 * time.Hour))),
 	}, siteapi.SiteTokensCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	in := &siteapi.SiteCreateTokenInput{Name: "x", Scopes: []siteapi.ApiTokenScope{"contacts:read"}}
+	in := &siteapi.SiteCreateTokenInput{Name: "x", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}}
 
 	_, err := owner.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

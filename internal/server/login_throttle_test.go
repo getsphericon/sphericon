@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	loginPath     = "/site/auth/login"
+	loginPath     = "/site/session"
 	loginFailures = 5
 	// An address no account has.
 	unknownLoginEmail = "nobody@nowhere.test"
@@ -159,7 +159,7 @@ func samChallenge(t *testing.T, env *testhelper.TestEnv) string {
 
 func secondStep(t *testing.T, env *testhelper.TestEnv, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return postJSON(t, env, "/site/auth/second-factor", fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code), nil)
+	return postJSON(t, env, "/site/session/second-factor", fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code), nil)
 }
 
 func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {

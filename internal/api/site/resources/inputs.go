@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -109,6 +110,10 @@ import (
 // goverter:extend revisionIn
 // goverter:extend noRevision
 // goverter:extend namePatch
+// goverter:extend userNamePatch
+// goverter:extend nilTimeZonePatch
+// goverter:extend nilRegionalFormatPatch
+// goverter:extend userNameIn
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
 // goverter:extend nameIn
@@ -166,8 +171,8 @@ type Inputs interface {
 	// goverter:map ServerOnly.Value ServerOnly
 	CreateEventSourceInput(source *siteapi.SiteCreateEventSourceInput) eventsources.NewInput
 
-	// goverter:ignore Platform InputID
-	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+	// goverter:ignore InputID
+	EventSourceUpdate(source *siteapi.SiteUpdateEventSourceInput) eventsources.UpdateInput
 
 	// goverter:map NotifyMe Notify
 	// goverter:ignore CreatorID
@@ -300,10 +305,18 @@ type Inputs interface {
 	// goverter:map TurnstileToken BotToken
 	ResendVerification(source *siteapi.SiteResendVerificationInput) users.ResendInput
 	EmailChange(source *siteapi.SiteEmailChangeInput) users.EmailChangeInput
+	ProfileChange(source *siteapi.SiteUpdateMeInput) users.ProfileChange
+	// The User who asks is the session's, which the handler assigns.
+	// goverter:map CurrentPassword Password
+	// goverter:ignore UserID
+	UserDeletion(source *siteapi.SiteDeleteUserInput) userdeletion.Request
+	// The login email of the session the request carried is the session's, which the handler assigns.
+	// goverter:ignore SessionEmail
+	InvitationAcceptance(source *siteapi.SiteAcceptInvitationInput) users.InvitationAcceptance
 	// The flow and the session holder are the request's cookies, which the handler opens and
 	// assigns.
 	// goverter:ignore Flow Session
-	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
+	SigninCallback(source siteapi.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput
 
 	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).
@@ -793,11 +806,19 @@ type Inputs interface {
 	SignupSource(source siteapi.SignupSource) signupsurvey.HeardFrom
 }
 
-func nilNamePatch(o siteapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
-func stringPatch(o siteapi.OptString) patch.Field[string]   { return convert.Patch(o) }
-func namePatch(o siteapi.OptName) patch.Field[string]       { return convert.StringPatch(o) }
-func nameIn(n siteapi.Name) string                          { return string(n) }
-func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
+func nilNamePatch(o siteapi.OptNilName) patch.Field[string]   { return convert.StringPatch(o) }
+func stringPatch(o siteapi.OptString) patch.Field[string]     { return convert.Patch(o) }
+func namePatch(o siteapi.OptName) patch.Field[string]         { return convert.StringPatch(o) }
+func userNamePatch(o siteapi.OptUserName) patch.Field[string] { return convert.StringPatch(o) }
+func nilTimeZonePatch(o siteapi.OptNilTimeZoneName) patch.Field[string] {
+	return convert.StringPatch(o)
+}
+func nilRegionalFormatPatch(o siteapi.OptNilRegionalFormat) patch.Field[string] {
+	return convert.StringPatch(o)
+}
+func userNameIn(o siteapi.OptUserName) string { return string(o.Or("")) }
+func nameIn(n siteapi.Name) string            { return string(n) }
+func namePtrIn(o siteapi.OptName) *string     { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
 func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {

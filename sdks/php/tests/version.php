@@ -25,7 +25,7 @@ $stack = HandlerStack::create(new MockHandler([new Response(200, ['Content-Type'
 $stack->push(Middleware::history($sent));
 $client = Client::connect('https://example.test/api', 'test-token', ['handler' => $stack, 'headers' => ['X-Own' => 'yes']]);
 try {
-    $client->api->auth()->me()->get()->wait();
+    $client->api->me()->get()->wait();
 } catch (Throwable) {
     // The answer is no matter: only the request is read.
 }

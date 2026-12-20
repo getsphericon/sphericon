@@ -19,16 +19,19 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthLoginMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
+import { siteAuthSessionCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAuthSessionPasskeyChallengeCreate,
+  siteAuthSessionPasskeyCreate,
+} from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
 import { zSiteLoginInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
-import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
+import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
@@ -43,7 +46,7 @@ type PasskeyAttempt = { from: 'button' } | { from: 'autofill'; signal: AbortSign
 // them in the email field and waits for the person to choose; an offer withdrawn while its options
 // were on their way never reaches the browser, as there is no ceremony yet for the page to cancel.
 async function loginWithPasskey(attempt: PasskeyAttempt) {
-  const begun = await sitePasskeyLoginBegin({ throwOnError: true })
+  const begun = await siteAuthSessionPasskeyChallengeCreate({ throwOnError: true })
   if (attempt.from === 'autofill') {
     attempt.signal.throwIfAborted()
   }
@@ -51,7 +54,7 @@ async function loginWithPasskey(attempt: PasskeyAttempt) {
     optionsJSON: begun.data.options,
     useBrowserAutofill: attempt.from === 'autofill',
   })
-  const finished = await sitePasskeyLoginFinish({
+  const finished = await siteAuthSessionPasskeyCreate({
     body: { credential: { ...credential } },
     throwOnError: true,
   })
@@ -119,7 +122,7 @@ export function LoginPage() {
   }
 
   const loginMutation = useMutation({
-    ...siteAuthLoginMutation(),
+    ...siteAuthSessionCreateMutation(),
     onSuccess: async (result: SiteLoginResult, variables) => {
       if (leaving.current) {
         return

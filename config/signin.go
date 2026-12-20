@@ -5,10 +5,10 @@ package config
 // field is whose.
 type SigninProviders struct {
 	// Google enables "Continue with Google". Register
-	// `<SPHERICON_APP_URL>/site/auth/signin/google/callback` as the redirect URI of the Instance's
+	// `<SPHERICON_APP_URL>/site/sign-in-providers/google/callback` as the redirect URI of the Instance's
 	// Google Cloud app.
 	Google SigninCredentials `envPrefix:"SPHERICON_SIGNIN_GOOGLE_"`
-	// GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/site/auth/signin/github/callback`
+	// GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/site/sign-in-providers/github/callback`
 	// as the callback URL of the Instance's GitHub OAuth app.
 	GitHub SigninCredentials `envPrefix:"SPHERICON_SIGNIN_GITHUB_"`
 }

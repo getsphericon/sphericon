@@ -15,6 +15,9 @@ import (
 type SecurityHandler interface {
 	// HandleBearerAuth handles BearerAuth security.
 	HandleBearerAuth(ctx context.Context, operationName OperationName, t BearerAuth) (context.Context, error)
+	// HandleBootstrapTokenAuth handles BootstrapTokenAuth security.
+	// The one-time bootstrap token that authorizes creating the first API token of a Workspace.
+	HandleBootstrapTokenAuth(ctx context.Context, operationName OperationName, t BootstrapTokenAuth) (context.Context, error)
 }
 
 func findAuthorization(h http.Header, prefix string) (string, bool) {
@@ -232,6 +235,32 @@ func GetRolesForBearerAuth(operation string) []string {
 	return result
 }
 
+// operationRolesBootstrapTokenAuth is a private map storing roles per operation.
+var operationRolesBootstrapTokenAuth = map[string][]string{
+	AuthInitialTokensCreateOperation: []string{},
+}
+
+// GetRolesForBootstrapTokenAuth returns the required roles for the given operation.
+//
+// This is useful for authorization scenarios where you need to know which roles
+// are required for an operation.
+//
+// Example:
+//
+//	requiredRoles := GetRolesForBootstrapTokenAuth(AddPetOperation)
+//
+// Returns nil if the operation has no role requirements or if the operation is unknown.
+func GetRolesForBootstrapTokenAuth(operation string) []string {
+	roles, ok := operationRolesBootstrapTokenAuth[operation]
+	if !ok {
+		return nil
+	}
+	// Return a copy to prevent external modification
+	result := make([]string, len(roles))
+	copy(result, roles)
+	return result
+}
+
 func (s *Server) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
 	var t BearerAuth
 	token, ok := findAuthorization(req.Header, "Bearer")
@@ -249,10 +278,31 @@ func (s *Server) securityBearerAuth(ctx context.Context, operationName Operation
 	return rctx, true, err
 }
 
+func (s *Server) securityBootstrapTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
+	var t BootstrapTokenAuth
+	const parameterName = "X-Bootstrap-Token"
+	value := req.Header.Get(parameterName)
+	if value == "" {
+		return ctx, false, nil
+	}
+	t.APIKey = value
+	t.Roles = operationRolesBootstrapTokenAuth[operationName]
+	rctx, err := s.sec.HandleBootstrapTokenAuth(ctx, operationName, t)
+	if errors.Is(err, ogenerrors.ErrSkipServerSecurity) {
+		return nil, false, nil
+	} else if err != nil {
+		return nil, false, err
+	}
+	return rctx, true, err
+}
+
 // SecuritySource is provider of security values (tokens, passwords, etc.).
 type SecuritySource interface {
 	// BearerAuth provides BearerAuth security value.
 	BearerAuth(ctx context.Context, operationName OperationName) (BearerAuth, error)
+	// BootstrapTokenAuth provides BootstrapTokenAuth security value.
+	// The one-time bootstrap token that authorizes creating the first API token of a Workspace.
+	BootstrapTokenAuth(ctx context.Context, operationName OperationName) (BootstrapTokenAuth, error)
 }
 
 func (s *Client) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
@@ -261,5 +311,13 @@ func (s *Client) securityBearerAuth(ctx context.Context, operationName Operation
 		return errors.Wrap(err, "security source \"BearerAuth\"")
 	}
 	req.Header.Set("Authorization", "Bearer "+t.Token)
+	return nil
+}
+func (s *Client) securityBootstrapTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
+	t, err := s.sec.BootstrapTokenAuth(ctx, operationName)
+	if err != nil {
+		return errors.Wrap(err, "security source \"BootstrapTokenAuth\"")
+	}
+	req.Header.Set("X-Bootstrap-Token", t.APIKey)
 	return nil
 }

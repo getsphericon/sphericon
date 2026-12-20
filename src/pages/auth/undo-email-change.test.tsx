@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthUndoEmailChange } from '../../generated/site/msw.gen.ts'
+import { handleSiteAuthEmailChangeReversalsCreate } from '../../generated/site/msw.gen.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as undoEmailChangeRoute } from '../../routes/undo-email-change.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -16,7 +16,7 @@ const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('restores the email once and offers password reset', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthUndoEmailChange(recording(bodies, {})))
+  worker.use(handleSiteAuthEmailChangeReversalsCreate(recording(bodies, {})))
   const { screen } = await renderWithRouter(
     <StrictMode>
       <UndoEmailChangePage />

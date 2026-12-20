@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthResendVerification,
-  handleSiteAuthSigninProviders,
+  handleSiteAuthVerificationEmailsCreate,
+  handleSiteAuthSignInProvidersList,
 } from '../generated/site/msw.gen.ts'
 import { inTurn } from '../test/answers.ts'
 import { problem } from '../test/problem.ts'
@@ -23,10 +23,10 @@ test('with a site key the button waits for a token, sends it, and checks again a
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(
-    handleSiteAuthSigninProviders({
+    handleSiteAuthSignInProvidersList({
       body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
     }),
-    handleSiteAuthResendVerification(async ({ request }) => {
+    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return answers()
     }),
@@ -62,7 +62,7 @@ test('without a site key no widget is rendered and the request carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthResendVerification(async ({ request }) => {
+    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),

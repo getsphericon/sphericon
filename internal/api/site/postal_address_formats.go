@@ -4,11 +4,12 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 )
 
 func (h *Handlers) SitePostalAddressFormatsListCountries(context.Context) (*siteapi.PostalAddressCountries, error) {
-	return &siteapi.PostalAddressCountries{Items: mapper.PostalCountries(postaladdress.Countries(h.locale))}, nil
+	return mapper.PostalAddressCountriesPage(pagination.Whole(postaladdress.Countries(h.locale))), nil
 }
 
 func (h *Handlers) SitePostalAddressFormatsGet(_ context.Context, params siteapi.SitePostalAddressFormatsGetParams) (*siteapi.PostalAddressFormat, error) {

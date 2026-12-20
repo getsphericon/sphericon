@@ -291,7 +291,7 @@ func encodeSiteAuditSetRetentionResponse(response *SiteAuditRetention, w http.Re
 	return nil
 }
 
-func encodeSiteAuthConfirmEmailChangeResponse(response *SiteAuthConfirmEmailChangeOK, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthEmailChangeConfirmationsCreateResponse(response *SiteAuthEmailChangeConfirmationsCreateOK, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
 	{
@@ -317,13 +317,13 @@ func encodeSiteAuthConfirmEmailChangeResponse(response *SiteAuthConfirmEmailChan
 	return nil
 }
 
-func encodeSiteAuthForgotPasswordResponse(response *SiteAuthForgotPasswordAccepted, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(202)
+func encodeSiteAuthEmailChangeReversalsCreateResponse(response *SiteAuthEmailChangeReversalsCreateOK, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(200)
 
 	return nil
 }
 
-func encodeSiteAuthLoginResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthEmailVerificationsCreateResponse(response *SiteVerifyEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -336,10 +336,7 @@ func encodeSiteAuthLoginResponse(response *SiteLoginResultHeaders, w http.Respon
 				Explode: false,
 			}
 			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SetCookie.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
+				return e.EncodeValue(conv.StringToString(response.SetCookie))
 			}); err != nil {
 				return errors.Wrap(err, "encode Set-Cookie header")
 			}
@@ -356,7 +353,25 @@ func encodeSiteAuthLoginResponse(response *SiteLoginResultHeaders, w http.Respon
 	return nil
 }
 
-func encodeSiteAuthLogoutResponse(response *SiteAuthLogoutNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthLinkedIdentityRevocationsCreateResponse(response *SiteAuthLinkedIdentityRevocationsCreateOK, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(200)
+
+	return nil
+}
+
+func encodeSiteAuthPasswordResetsCreateResponse(response *SiteAuthPasswordResetsCreateAccepted, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(202)
+
+	return nil
+}
+
+func encodeSiteAuthPasswordUpdateResponse(response *SiteAuthPasswordUpdateOK, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(200)
+
+	return nil
+}
+
+func encodeSiteAuthPendingSignUpAcceptResponse(response *SiteAuthPendingSignUpAcceptNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
 	{
@@ -379,9 +394,15 @@ func encodeSiteAuthLogoutResponse(response *SiteAuthLogoutNoContent, w http.Resp
 	return nil
 }
 
-func encodeSiteAuthResendVerificationResponse(response *SiteVerificationRequestAccepted, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthPendingSignUpDeclineResponse(response *SiteAuthPendingSignUpDeclineNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteAuthPendingSignUpGetResponse(response *SitePendingSignup, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(202)
+	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -392,13 +413,7 @@ func encodeSiteAuthResendVerificationResponse(response *SiteVerificationRequestA
 	return nil
 }
 
-func encodeSiteAuthResetPasswordResponse(response *SiteAuthResetPasswordOK, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(200)
-
-	return nil
-}
-
-func encodeSiteAuthSecondFactorResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthSessionCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -431,7 +446,60 @@ func encodeSiteAuthSecondFactorResponse(response *SiteLoginResultHeaders, w http
 	return nil
 }
 
-func encodeSiteAuthSignUpResponse(response *SiteVerificationRequestAcceptedHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthSessionDeleteResponse(response *SiteAuthSessionDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Set-Cookie" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Set-Cookie",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.SetCookie))
+			}); err != nil {
+				return errors.Wrap(err, "encode Set-Cookie header")
+			}
+		}
+	}
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteAuthSessionPasskeyChallengeCreateResponse(response *SitePasskeyLoginBegunHeaders, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Set-Cookie" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Set-Cookie",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.SetCookie))
+			}); err != nil {
+				return errors.Wrap(err, "encode Set-Cookie header")
+			}
+		}
+	}
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAuthSessionPasskeyCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -453,7 +521,7 @@ func encodeSiteAuthSignUpResponse(response *SiteVerificationRequestAcceptedHeade
 			}
 		}
 	}
-	w.WriteHeader(202)
+	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Response.Encode(e)
@@ -464,7 +532,75 @@ func encodeSiteAuthSignUpResponse(response *SiteVerificationRequestAcceptedHeade
 	return nil
 }
 
-func encodeSiteAuthSigninCallbackResponse(response *SiteAuthSigninCallbackFound, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthSessionSecondFactorCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Set-Cookie" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Set-Cookie",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.SetCookie.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Set-Cookie header")
+			}
+		}
+	}
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAuthSignInProviderAuthorizationGetResponse(response *SiteAuthSignInProviderAuthorizationGetFound, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Set-Cookie")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Location" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Location",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.Location))
+			}); err != nil {
+				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "Set-Cookie" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Set-Cookie",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.SetCookie))
+			}); err != nil {
+				return errors.Wrap(err, "encode Set-Cookie header")
+			}
+		}
+	}
+	w.WriteHeader(302)
+
+	return nil
+}
+
+func encodeSiteAuthSignInProviderCallbackResponse(response *SiteAuthSignInProviderCallbackFound, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Access-Control-Expose-Headers", "Location,Set-Cookie")
 	// Encoding response headers.
 	{
@@ -502,13 +638,7 @@ func encodeSiteAuthSigninCallbackResponse(response *SiteAuthSigninCallbackFound,
 	return nil
 }
 
-func encodeSiteAuthSigninNotMeResponse(response *SiteAuthSigninNotMeOK, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(200)
-
-	return nil
-}
-
-func encodeSiteAuthSigninPendingResponse(response *SitePendingSignup, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthSignInProvidersListResponse(response *SiteSigninProviders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -521,90 +651,7 @@ func encodeSiteAuthSigninPendingResponse(response *SitePendingSignup, w http.Res
 	return nil
 }
 
-func encodeSiteAuthSigninPendingDeclineResponse(response *SiteAuthSigninPendingDeclineNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeSiteAuthSigninPendingSubmitResponse(response *SiteAuthSigninPendingSubmitNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Set-Cookie" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Set-Cookie",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.SetCookie))
-			}); err != nil {
-				return errors.Wrap(err, "encode Set-Cookie header")
-			}
-		}
-	}
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeSiteAuthSigninProvidersResponse(response *SiteSigninProviders, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteAuthSigninStartResponse(response *SiteAuthSigninStartFound, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Location,Set-Cookie")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Location" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Location",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.Location))
-			}); err != nil {
-				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "Set-Cookie" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Set-Cookie",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.SetCookie))
-			}); err != nil {
-				return errors.Wrap(err, "encode Set-Cookie header")
-			}
-		}
-	}
-	w.WriteHeader(302)
-
-	return nil
-}
-
-func encodeSiteAuthUndoEmailChangeResponse(response *SiteAuthUndoEmailChangeOK, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(200)
-
-	return nil
-}
-
-func encodeSiteAuthVerifyEmailResponse(response *SiteVerifyEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuthSignUpsCreateResponse(response *SiteVerificationRequestAcceptedHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -617,16 +664,32 @@ func encodeSiteAuthVerifyEmailResponse(response *SiteVerifyEmailResultHeaders, w
 				Explode: false,
 			}
 			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.SetCookie))
+				if val, ok := response.SetCookie.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Set-Cookie header")
 			}
 		}
 	}
-	w.WriteHeader(200)
+	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
 	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAuthVerificationEmailsCreateResponse(response *SiteVerificationRequestAccepted, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(202)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2042,6 +2105,19 @@ func encodeSiteEventSourcesEnableResponse(response *SiteEventSourcesEnableNoCont
 	return nil
 }
 
+func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -2059,25 +2135,16 @@ func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w ht
 	return nil
 }
 
-func encodeSiteEventSourcesReissueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesListKeysResponse(response []SiteEventSourceKeyResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2085,13 +2152,13 @@ func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource
 	return nil
 }
 
-func encodeSiteEventSourcesRetirePreviousKeyResponse(response *SiteEventSourcesRetirePreviousKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRetireKeyResponse(response *SiteEventSourcesRetireKeyNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteEventSourcesRevokeKeyResponse(response *SiteEventSourcesRevokeKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRevokeKeysResponse(response *SiteEventSourcesRevokeKeysNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -2851,69 +2918,6 @@ func encodeSiteOptionalConsentsSetResponse(response *SiteOptionalConsent, w http
 
 	e := new(jx.Encoder)
 	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSitePasskeyLoginBeginResponse(response *SitePasskeyLoginBegunHeaders, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Set-Cookie" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Set-Cookie",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.SetCookie))
-			}); err != nil {
-				return errors.Wrap(err, "encode Set-Cookie header")
-			}
-		}
-	}
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSitePasskeyLoginFinishResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Set-Cookie" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Set-Cookie",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SetCookie.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Set-Cookie header")
-			}
-		}
-	}
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}

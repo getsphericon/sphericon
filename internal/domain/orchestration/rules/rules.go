@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
@@ -538,12 +539,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		case ruleaction.ApplyTag, ruleaction.RemoveTag:
 			tag := strings.TrimSpace(a.Tag)
 			if tag == "" {
-				return nil, ErrActionTagRequired.On(actionField(i, "tag"))
+				return nil, ErrActionTagRequired.On(actionField(i, fieldname.Tag))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, Tag: tag})
 		case ruleaction.Enroll:
 			if a.AutomationID <= 0 {
-				return nil, ErrActionAutomationRequired.On(actionField(i, "automationId"))
+				return nil, ErrActionAutomationRequired.On(actionField(i, fieldname.AutomationID))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, EnrollMember: a.EnrollMember})
 		case ruleaction.Notify:
@@ -685,7 +686,7 @@ func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ru
 		if err := contacts.CheckFieldWrite(fields[a.Field], a.SetFieldMember); err != nil {
 			// Named by the field: a literal is a different member of the contract on each surface,
 			// while the Custom field the value does not fit is the same on both.
-			return ErrInvalid.On(actionField(i, "field")).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
+			return ErrInvalid.On(actionField(i, fieldname.Field)).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
 		}
 	}
 	return nil

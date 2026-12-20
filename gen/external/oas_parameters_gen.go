@@ -677,62 +677,6 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// AuthTokensBootstrapParams is parameters of Auth_tokensBootstrap operation.
-type AuthTokensBootstrapParams struct {
-	// The one-time bootstrap token that authorizes creating the first API token.
-	XBootstrapToken string
-}
-
-func unpackAuthTokensBootstrapParams(packed middleware.Parameters) (params AuthTokensBootstrapParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "X-Bootstrap-Token",
-			In:   "header",
-		}
-		params.XBootstrapToken = packed[key].(string)
-	}
-	return params
-}
-
-func decodeAuthTokensBootstrapParams(args [0]string, argsEscaped bool, r *http.Request) (params AuthTokensBootstrapParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: X-Bootstrap-Token.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "X-Bootstrap-Token",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.XBootstrapToken = c
-				return nil
-			}); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "X-Bootstrap-Token",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

@@ -174,16 +174,15 @@ func TestExternalAuthTokensDeleteCannotTouchAnotherWorkspace(t *testing.T) {
 
 // Bootstrap has no caller token: it is gated by the configured bootstrap token and mints into the
 // oldest Workspace (apitokens.Module.Bootstrap).
-func TestExternalAuthTokensBootstrap(t *testing.T) {
+func TestExternalInitialTokensCreate(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
 	ctx := t.Context()
-	c := env.ExternalAnonymous(t)
 	in := &externalapi.CreateApiTokenInput{Name: "first", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeTokensWrite}}
 
-	_, err := c.AuthTokensBootstrap(ctx, in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "nope"})
+	_, err := env.ExternalWithBootstrapToken(t, "nope").AuthInitialTokensCreate(ctx, in)
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 
-	created, err := c.AuthTokensBootstrap(ctx, in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
+	created, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").AuthInitialTokensCreate(ctx, in)
 	require.NoError(t, err)
 	row, err := env.Unscoped.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
@@ -192,11 +191,10 @@ func TestExternalAuthTokensBootstrap(t *testing.T) {
 }
 
 // The test env configures no bootstrap token, so the bootstrap admits no one.
-func TestExternalAuthTokensBootstrapDisabledWithoutConfiguredSecret(t *testing.T) {
+func TestExternalInitialTokensCreateDisabledWithoutConfiguredSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.ExternalAnonymous(t).AuthTokensBootstrap(t.Context(), &externalapi.CreateApiTokenInput{Name: "first"},
-		externalapi.AuthTokensBootstrapParams{XBootstrapToken: "guess"})
+	_, err := env.ExternalWithBootstrapToken(t, "guess").AuthInitialTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{Name: "first"})
 
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }

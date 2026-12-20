@@ -36,7 +36,7 @@ func signUpWithToken(t *testing.T, env *testhelper.TestEnv, email, token string)
 	}
 	raw, err := json.Marshal(body)
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(string(raw)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(raw)))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }
@@ -163,7 +163,7 @@ func TestWithoutKeysASignUpIsNotChecked(t *testing.T) {
 	rec := signUpWithToken(t, env, "grace@example.com", "")
 
 	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-	providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 	require.NoError(t, err)
 	assert.False(t, providers.TurnstileSiteKey.Set, "no key is handed to the page")
 }
@@ -171,7 +171,7 @@ func TestWithoutKeysASignUpIsNotChecked(t *testing.T) {
 func TestThePublicAnswerCarriesTheSiteKeyWhenTheKeysAreSet(t *testing.T) {
 	env, fake := guardedEnv(t)
 
-	providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptString(fake.SiteKey), providers.TurnstileSiteKey)
@@ -202,8 +202,8 @@ type guardedRequest struct {
 }
 
 var otherGuardedRequests = map[string]guardedRequest{
-	"verification resend": {path: "/site/auth/resend-verification", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
-	"password recovery":   {path: "/site/auth/forgot-password", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
+	"verification resend": {path: "/site/verification-emails", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
+	"password recovery":   {path: "/site/password-resets", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
 }
 
 func (g guardedRequest) send(t *testing.T, env *testhelper.TestEnv, token string) *httptest.ResponseRecorder {

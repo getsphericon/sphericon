@@ -26,7 +26,7 @@ import com.sphericon.Sphericon;
 import java.net.URI;
 
 var client = Sphericon.connect(URI.create("https://example.com/api"), System.getenv("SPHERICON_API_TOKEN"));
-var token = client.auth().me().get();
+var token = client.me().get();
 ```
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an

@@ -18,7 +18,7 @@ import (
 
 // The Sending-domain gate keeps applying to the providers that deliver outside exactly as before
 // the Test inbox existed (ADR 0058): built by the real descriptors, with no verified Sending
-// domain (Globex has none), a send through either is Held and nothing leaves.
+// domain (Globex has none), a send through its Integration naming either is Held and nothing leaves.
 func TestRealProvidersWithoutAVerifiedSendingDomainAreHeld(t *testing.T) {
 	catalog := messaging.NewCatalog(ses.Descriptor(), smtp.Descriptor())
 	cases := map[string]struct {
@@ -35,7 +35,10 @@ func TestRealProvidersWithoutAVerifiedSendingDomainAreHeld(t *testing.T) {
 			require.NoError(t, err)
 			require.True(t, messaging.DeliversOutside(sender), "a real provider delivers outside")
 
-			res, err := moduleThrough(env, sender).Send(t.Context(), env.DB.Scoped(fixtures.GlobexID), transactional("gate:"+name, "a@example.com"))
+			req := transactional("gate:"+name, "a@example.com")
+			req.IntegrationID = new(int64(fixtures.IntegrationGlobexID))
+
+			res, err := moduleThrough(env, sender).Send(t.Context(), env.DB.Scoped(fixtures.GlobexID), req)
 
 			require.NoError(t, err)
 			assert.Equal(t, outboundmessages.Held, res.Outcome)

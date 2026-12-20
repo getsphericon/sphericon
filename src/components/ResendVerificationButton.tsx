@@ -2,7 +2,7 @@ import { Button } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteAuthResendVerificationMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthVerificationEmailsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
@@ -19,7 +19,7 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
   const wait = useVerificationMailWait(email)
   const botCheck = useBotCheck('verification_resend')
   const mutation = useResourceMutation({
-    mutation: siteAuthResendVerificationMutation(),
+    mutation: siteAuthVerificationEmailsCreateMutation(),
     successMessage: t(($) => $.login.resendSuccess),
     errorTitle: t(($) => $.login.resendErrorTitle),
     onDone: ({ nextRequestAt }, variables) => {

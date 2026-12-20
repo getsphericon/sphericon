@@ -111,7 +111,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 		return event.VisitorNamespace.Or("")
 	}))
 
-	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: acme(), Platform: remoteFeedID, InputId: website.Resource.InputId}
+	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: acme(), InputId: website.Resource.InputId}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, disable))
 	deliver(paths.Delivery, website.Key, track, http.StatusForbidden)
