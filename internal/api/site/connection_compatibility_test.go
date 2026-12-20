@@ -49,6 +49,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Executor upgrade",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "example-key", "apiSecret": "example-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID}

@@ -23,6 +23,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Globex SMS",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 

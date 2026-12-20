@@ -2111,7 +2111,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	}
 	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
 	siteapiConnectionDetails.OauthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
-	// siteapiConnectionDetails.NeedsAttention: ignore
+	siteapiConnectionDetails.NeedsAttention = source.NeedsAttention
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) site.ConnectionFeatureCheck {

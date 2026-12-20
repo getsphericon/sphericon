@@ -56,6 +56,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
@@ -95,6 +96,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId: "vonage", Name: "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
@@ -121,6 +123,7 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId: "vonage", Name: "Sender fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {

@@ -14,8 +14,16 @@ import (
 
 // CreateAccount saves an account and its first sender in one write: the account is checked with its
 // Provider before anything is written, then it and the sender are inserted in one transaction, so a
-// refusal of either, or a crash between them, leaves nothing saved.
-func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account connections.CreateInput, sender CreateInput) (*ent.Connection, error) {
+// refusal of either, or a crash between them, leaves nothing saved. A Provider that does not send
+// takes no sender (nil); one that sends refuses an account without its first sender.
+func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account connections.CreateInput, first *CreateInput) (*ent.Connection, error) {
+	if first == nil {
+		if err := m.requireFirstSender(ctx, account.ProviderID); err != nil {
+			return nil, err
+		}
+		return m.accounts.Create(ctx, s, account)
+	}
+	sender := *first
 	prepared, err := m.accounts.PrepareAccount(ctx, account)
 	if err != nil {
 		return nil, err
@@ -27,11 +35,11 @@ func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account conne
 	return m.accounts.Get(ctx, s, *view.Config.Generic.ConnectionID)
 }
 
-// RequireFirstSender refuses to save an account of a Provider that sends without its first sender:
-// there is no half-saved account, so such an account is created with CreateAccount.
-func (m *Module) RequireFirstSender(ctx context.Context, provider providers.ID) error {
-	name, sends, err := m.providerCatalog.SendingName(ctx, provider)
-	if err != nil || !sends {
+// requireFirstSender refuses to save an account of a Provider that sends without its first sender:
+// there is no half-saved account, so such an account is created with its sender.
+func (m *Module) requireFirstSender(ctx context.Context, provider providers.ID) error {
+	name, err := m.providerCatalog.SendingName(ctx, provider)
+	if err != nil || name == "" {
 		return err
 	}
 	return refuse(fieldname.Sender, i18n.ErrorsConnectionSenderRequired, map[string]any{providerKey: name})

@@ -2,10 +2,11 @@ package jobs_test
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/providers/vonage"

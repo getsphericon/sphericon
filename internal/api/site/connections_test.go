@@ -30,6 +30,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 			ProviderId:    "vonage",
 			Name:          name,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+			Sender:        smsFirstSender("vonage"),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 		createdIDs = append(createdIDs, created.ID)
@@ -90,6 +91,7 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 

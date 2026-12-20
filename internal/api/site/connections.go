@@ -3,7 +3,6 @@ package site
 import (
 	"bytes"
 	"context"
-	"slices"
 	"strings"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -44,24 +43,15 @@ func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnec
 }
 
 func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteCreateConnectionInput, _ siteapi.SiteConnectionsCreateParams) (*siteapi.ConnectionResource, error) {
-	account := inputs.ConnectionCreate(req)
-	first, withSender := req.Sender.Get()
-	if !withSender {
-		if err := h.Integrations.RequireFirstSender(ctx, account.ProviderID); err != nil {
-			return nil, err
-		}
-		row, err := h.Connections.Create(ctx, workspaceScope(ctx), account)
+	var sender *integrations.CreateInput
+	if first, ok := req.Sender.Get(); ok {
+		in, err := inputs.FirstSenderCreate(first)
 		if err != nil {
 			return nil, err
 		}
-		resource := mapper.ConnectionToResource(row)
-		return &resource, nil
+		sender = &in
 	}
-	sender, err := inputs.FirstSenderCreate(first)
-	if err != nil {
-		return nil, err
-	}
-	row, err := h.Integrations.CreateAccount(ctx, workspaceScope(ctx), account, sender)
+	row, err := h.Integrations.CreateAccount(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req), sender)
 	if err != nil {
 		return nil, err
 	}
@@ -70,19 +60,11 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 }
 
 func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionDetails, error) {
-	details, err := h.Connections.GetWithOAuthMetadata(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	details, err := h.SenderAttention.Account(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	resource := mapper.ConnectionDetailsToResource(details)
-	views, err := h.Integrations.OfConnection(ctx, workspaceScope(ctx), details.Connection.ID)
-	if err != nil {
-		return nil, err
-	}
-	if err := h.Outbound.MarkSetupAttention(ctx, workspaceScope(ctx), views); err != nil {
-		return nil, err
-	}
-	resource.NeedsAttention = slices.ContainsFunc(views, func(v integrations.View) bool { return v.NeedsAttention })
 	return &resource, nil
 }
 

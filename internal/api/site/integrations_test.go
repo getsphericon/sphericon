@@ -15,11 +15,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
+// emailFirstSender is the first sender of an account of the email Provider: an account of a sending
+// Provider is never saved alone.
+func emailFirstSender(provider string) siteapi.OptFirstSenderInput {
+	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
+		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
+			siteapi.FirstSenderGenericConfig{
+				Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider,
+				Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"from": "first-sender@acme.test"},
+			},
+		)},
+	})
+}
+
+// siteEmailAccount saves an account of an email Provider with its first sender, as the Site API
+// takes one.
 func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, provider string, settings siteapi.ConnectionSettings) siteapi.EntityId {
 	t.Helper()
 	// test writes: authorize the Connection used by the sender under test.
 	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: siteapi.Name(provider), ProviderId: provider, Authorization: settings,
+		Name: siteapi.Name(provider), ProviderId: provider, Authorization: settings, Sender: emailFirstSender(provider),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return row.ID
@@ -252,6 +267,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
 			"endpoint": "http://relay.example.com",
 		},
+		Sender: emailFirstSender("ses"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/endpoint")
@@ -269,6 +285,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 			"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": t.Name(),
 			"endpoint": "https://ses.example.com",
 		},
+		Sender: emailFirstSender("ses"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 
@@ -307,7 +324,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			assert.NotEmpty(t, entry.AccountSchema)
 			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 				Name: siteapi.Name(provider), ProviderId: provider,
-				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()),
+				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()), Sender: emailFirstSender(provider),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			input := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput(provider, connection.ID, "news@acme.test")}
@@ -321,4 +338,17 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			assert.ElementsMatch(t, adapters, lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
 		})
 	}
+}
+
+// smsFirstSender is the first sender of an account of the SMS Provider: an account of a sending
+// Provider is never saved alone.
+func smsFirstSender(provider string) siteapi.OptFirstSenderInput {
+	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
+		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
+			siteapi.FirstSenderGenericConfig{
+				Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider,
+				Channel: siteapi.IntegrationChannelSMS, Values: siteapi.SiteSenderValues{"from": "FirstSender"},
+			},
+		)},
+	})
 }
