@@ -36,13 +36,14 @@ type Config struct {
 }
 
 // Descriptor registers the SMTP provider with the messaging catalog, for tenant-supplied
-// config: private hosts are refused (see NewDescriptor).
+// config: private hosts and ports outside 25, 465, 587 and 2525 are refused (see NewDescriptor).
 func Descriptor() messaging.ProviderDescriptor { return NewDescriptor(false) }
 
-// NewDescriptor registers the SMTP provider. Unless allowPrivate, the connection is refused at
-// dial time when the host resolves to a loopback, private, link-local or otherwise non-public
-// address, so the stored password cannot be sent to an internal service nor the server used to
-// probe one.
+// NewDescriptor registers the SMTP provider. allowPrivate allows a private host and any port.
+// Unless it is set, the transport refuses a port outside 25, 465, 587 and 2525 before dialing,
+// and refuses the connection at dial time when the host resolves to a loopback, private,
+// link-local or otherwise non-public address, so the stored password cannot be sent to an
+// internal service nor the server used to probe one.
 func NewDescriptor(allowPrivate bool) messaging.ProviderDescriptor {
 	return NewDescriptorWith(allowPrivate, Connection{})
 }
