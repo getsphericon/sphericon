@@ -85,7 +85,7 @@ func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 	requireActivityReconfirmation(t, manager.StaffMembersGrant(t.Context(), grant))
 	requireActivityReconfirmation(t, manager.StaffMembersDisable(t.Context(), disable))
 
-	confirmed, err := manager.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{
+	confirmed, err := manager.StaffSessionTotpConfirmationCreate(t.Context(), &staffapi.StaffReconfirmTOTPInput{
 		Code: h.code(t, fixtures.StaffEnrolledTotpSecret),
 	})
 	require.NoError(t, err)

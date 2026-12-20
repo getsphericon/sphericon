@@ -16,10 +16,10 @@ export type HandleStaffSignupSurveyCountsResponse = {
 };
 
 /**
- * Handler for the `GET /signup-survey` operation.
+ * Handler for the `GET /sign-up-survey` operation.
  */
 export function handleStaffSignupSurveyCounts(response?: HandleStaffSignupSurveyCountsResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<never, never>(`${options?.baseUrl ?? '*'}/signup-survey`, info => {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/sign-up-survey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -43,14 +43,14 @@ export type HandleStaffSignupSurveyGetResponse = {
 };
 
 /**
- * Handler for the `GET /signup-survey/users/{userId}` operation.
+ * Handler for the `GET /sign-up-survey/users/{userId}` operation.
  */
 export function handleStaffSignupSurveyGet(response?: HandleStaffSignupSurveyGetResponse | HttpResponseResolver<{
   userId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     userId: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-survey/users/:userId`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/sign-up-survey/users/:userId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -411,11 +411,11 @@ export function handleStaffWorkspacesUnsuspend(response?: HandleStaffWorkspacesU
 
 export type MswHandlerFactories = {
   /**
-   * Handler for the `GET /signup-survey` operation.
+   * Handler for the `GET /sign-up-survey` operation.
    */
   staffSignupSurveyCounts: typeof handleStaffSignupSurveyCounts;
   /**
-   * Handler for the `GET /signup-survey/users/{userId}` operation.
+   * Handler for the `GET /sign-up-survey/users/{userId}` operation.
    */
   staffSignupSurveyGet: typeof handleStaffSignupSurveyGet;
   /**

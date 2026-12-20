@@ -146,7 +146,7 @@ func TestActivityDestinationTOTPReconfirmationAppliesToTheCallingSession(t *test
 			after := activityAudit(t, reader)
 			assert.Equal(t, before, after)
 
-			confirmed, err := first.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{
+			confirmed, err := first.StaffSessionTotpConfirmationCreate(t.Context(), &staffapi.StaffReconfirmTOTPInput{
 				Code: h.code(t, fixtures.StaffActivityDestinationTotpSecret),
 			})
 			require.NoError(t, err)

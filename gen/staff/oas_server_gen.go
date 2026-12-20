@@ -8,53 +8,24 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// StaffActivationConfirm implements StaffActivation_confirm operation.
+	// StaffActivationConfirmationCreate implements StaffActivation_confirmationCreate operation.
 	//
 	// Confirm a current authenticator code and start a Staff session.
 	//
-	// POST /auth/activation/confirm
-	StaffActivationConfirm(ctx context.Context, req *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
-	// StaffActivationInspect implements StaffActivation_inspect operation.
-	//
-	// Identify the fixed recipient of a valid invitation link.
-	//
-	// POST /auth/activation/inspect
-	StaffActivationInspect(ctx context.Context, req *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
-	// StaffActivationStart implements StaffActivation_start operation.
+	// POST /activation-confirmations
+	StaffActivationConfirmationCreate(ctx context.Context, req *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
+	// StaffActivationCreate implements StaffActivation_create operation.
 	//
 	// Choose a password and receive the authenticator key to confirm.
 	//
-	// POST /auth/activation/start
-	StaffActivationStart(ctx context.Context, req *StaffActivationStartInput) (*StaffActivationStartResult, error)
-	// StaffAuthLogin implements StaffAuth_login operation.
+	// POST /activations
+	StaffActivationCreate(ctx context.Context, req *StaffActivationStartInput) (*StaffActivationStartResult, error)
+	// StaffActivationLookupCreate implements StaffActivation_lookupCreate operation.
 	//
-	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
-	// Unknown email and wrong password answer the same 401.
+	// Identify the fixed recipient of a valid invitation link.
 	//
-	// POST /auth/login
-	StaffAuthLogin(ctx context.Context, req *StaffLoginInput) (*StaffLoginResult, error)
-	// StaffAuthLogout implements StaffAuth_logout operation.
-	//
-	// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
-	// (a copied one too) stops verifying, and clears the session cookie.
-	//
-	// POST /auth/logout
-	StaffAuthLogout(ctx context.Context) (*StaffAuthLogoutNoContent, error)
-	// StaffAuthReconfirmTOTP implements StaffAuth_reconfirmTOTP operation.
-	//
-	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
-	// keeps the session's original expiry. Invalid and replayed codes are refused.
-	//
-	// POST /auth/reconfirm-totp
-	StaffAuthReconfirmTOTP(ctx context.Context, req *StaffReconfirmTOTPInput) (*StaffAuthReconfirmTOTPNoContent, error)
-	// StaffAuthSecondFactor implements StaffAuth_secondFactor operation.
-	//
-	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
-	// set here). At first login the code also confirms the enrolment. An expired, reused or forged
-	// challenge and a wrong code answer the same 401.
-	//
-	// POST /auth/second-factor
-	StaffAuthSecondFactor(ctx context.Context, req *StaffSecondFactorInput) (*StaffResourceHeaders, error)
+	// POST /activation-lookups
+	StaffActivationLookupCreate(ctx context.Context, req *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
 	// StaffInstanceAcknowledgeNotice implements StaffInstance_acknowledgeNotice operation.
 	//
 	// Acknowledge the one-time Telemetry report notice: the first report waits for it. The first
@@ -97,12 +68,24 @@ type Handler interface {
 	//
 	// GET /instance/license
 	StaffInstanceGetLicense(ctx context.Context) (*StaffLicense, error)
+	// StaffInstanceGetSignUp implements StaffInstance_getSignUp operation.
+	//
+	// Whether sign-up is open for the whole Instance now (ADR 0237).
+	//
+	// GET /instance/sign-up
+	StaffInstanceGetSignUp(ctx context.Context) (*StaffInstanceSignUp, error)
 	// StaffInstanceGetState implements StaffInstance_getState operation.
 	//
 	// The Instance's own settings and state.
 	//
 	// GET /instance
 	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceGetTelemetry implements StaffInstance_getTelemetry operation.
+	//
+	// The Telemetry report setting as it applies right now.
+	//
+	// GET /instance/telemetry
+	StaffInstanceGetTelemetry(ctx context.Context) (*StaffInstanceTelemetry, error)
 	// StaffInstanceGetWriteOptions implements StaffInstance_getWriteOptions operation.
 	//
 	// Which write controls the deployment supports.
@@ -206,11 +189,11 @@ type Handler interface {
 	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
 	// StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
 	//
-	// PUT /job-queue/queues/{queueName}/pause
+	// POST /job-queue/queues/{queueName}/pause
 	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
 	// StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
 	//
-	// PUT /job-queue/queues/{queueName}/resume
+	// POST /job-queue/queues/{queueName}/resume
 	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
 	// StaffJobsRetry implements StaffJobs_retry operation.
 	//
@@ -220,7 +203,7 @@ type Handler interface {
 	//
 	// Change the current Staff member's password and end all their sessions.
 	//
-	// POST /me/password
+	// PUT /me/password
 	StaffMeChangePassword(ctx context.Context, req *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error)
 	// StaffMeGet implements StaffMe_get operation.
 	//
@@ -264,12 +247,48 @@ type Handler interface {
 	//
 	// DELETE /members/{memberId}/grants/{permission}
 	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
+	// StaffSessionCreate implements StaffSession_create operation.
+	//
+	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
+	// Unknown email and wrong password answer the same 401.
+	//
+	// POST /session
+	StaffSessionCreate(ctx context.Context, req *StaffLoginInput) (*StaffLoginResult, error)
+	// StaffSessionDelete implements StaffSession_delete operation.
+	//
+	// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
+	// (a copied one too) stops verifying, and clears the session cookie.
+	//
+	// DELETE /session
+	StaffSessionDelete(ctx context.Context) (*StaffSessionDeleteNoContent, error)
+	// StaffSessionSecondFactorCreate implements StaffSession_secondFactorCreate operation.
+	//
+	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
+	// set here). At first login the code also confirms the enrolment. An expired, reused or forged
+	// challenge and a wrong code answer the same 401.
+	//
+	// POST /session/second-factor
+	StaffSessionSecondFactorCreate(ctx context.Context, req *StaffSecondFactorInput) (*StaffResourceHeaders, error)
+	// StaffSessionTotpConfirmationCreate implements StaffSession_totpConfirmationCreate operation.
+	//
+	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+	// keeps the session's original expiry. Invalid and replayed codes are refused.
+	//
+	// POST /session/totp-confirmations
+	StaffSessionTotpConfirmationCreate(ctx context.Context, req *StaffReconfirmTOTPInput) (*StaffSessionTotpConfirmationCreateNoContent, error)
+	// StaffSignupItemOrderingReplace implements StaffSignupItemOrdering_replace operation.
+	//
+	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
+	// the id of every item that is not deleted, exactly once, is refused (400).
+	//
+	// PUT /sign-up-item-order
+	StaffSignupItemOrderingReplace(ctx context.Context, req *StaffSignupItemOrder) (*StaffSignupItemList, error)
 	// StaffSignupItemsCreate implements StaffSignupItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 	// taken key and a second mailings consent are refused (409).
 	//
-	// POST /signup-items
+	// POST /sign-up-items
 	StaffSignupItemsCreate(ctx context.Context, req *StaffSignupItemInput) (*StaffSignupItemResource, error)
 	// StaffSignupItemsDelete implements StaffSignupItems_delete operation.
 	//
@@ -278,26 +297,26 @@ type Handler interface {
 	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
-	// DELETE /signup-items/{signupItemId}
+	// DELETE /sign-up-items/{signupItemId}
 	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error
 	// StaffSignupItemsGet implements StaffSignupItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
-	// GET /signup-items/{signupItemId}
+	// GET /sign-up-items/{signupItemId}
 	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsList implements StaffSignupItems_list operation.
 	//
 	// The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 	//
-	// GET /signup-items
+	// GET /sign-up-items
 	StaffSignupItemsList(ctx context.Context) (*StaffSignupItemList, error)
 	// StaffSignupItemsListVersions implements StaffSignupItems_listVersions operation.
 	//
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
-	// GET /signup-items/{signupItemId}/versions
+	// GET /sign-up-items/{signupItemId}/versions
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish implements StaffSignupItems_publish operation.
 	//
@@ -305,28 +324,21 @@ type Handler interface {
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
-	// POST /signup-items/{signupItemId}/versions
+	// POST /sign-up-items/{signupItemId}/versions
 	StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
-	// StaffSignupItemsReorder implements StaffSignupItems_reorder operation.
-	//
-	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-	// the id of every item that is not deleted, exactly once, is refused (400).
-	//
-	// PUT /signup-items/order
-	StaffSignupItemsReorder(ctx context.Context, req *StaffSignupItemOrder) (*StaffSignupItemList, error)
 	// StaffSignupItemsSaveDraft implements StaffSignupItems_saveDraft operation.
 	//
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
-	// PUT /signup-items/{signupItemId}/draft
+	// PUT /sign-up-items/{signupItemId}/draft
 	StaffSignupItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsUpdate implements StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
-	// PATCH /signup-items/{signupItemId}
+	// PATCH /sign-up-items/{signupItemId}
 	StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
 	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//

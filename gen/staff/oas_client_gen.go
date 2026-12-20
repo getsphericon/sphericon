@@ -29,53 +29,24 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// StaffActivationConfirm invokes StaffActivation_confirm operation.
+	// StaffActivationConfirmationCreate invokes StaffActivation_confirmationCreate operation.
 	//
 	// Confirm a current authenticator code and start a Staff session.
 	//
-	// POST /auth/activation/confirm
-	StaffActivationConfirm(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
-	// StaffActivationInspect invokes StaffActivation_inspect operation.
-	//
-	// Identify the fixed recipient of a valid invitation link.
-	//
-	// POST /auth/activation/inspect
-	StaffActivationInspect(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
-	// StaffActivationStart invokes StaffActivation_start operation.
+	// POST /activation-confirmations
+	StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
+	// StaffActivationCreate invokes StaffActivation_create operation.
 	//
 	// Choose a password and receive the authenticator key to confirm.
 	//
-	// POST /auth/activation/start
-	StaffActivationStart(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error)
-	// StaffAuthLogin invokes StaffAuth_login operation.
+	// POST /activations
+	StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error)
+	// StaffActivationLookupCreate invokes StaffActivation_lookupCreate operation.
 	//
-	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
-	// Unknown email and wrong password answer the same 401.
+	// Identify the fixed recipient of a valid invitation link.
 	//
-	// POST /auth/login
-	StaffAuthLogin(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error)
-	// StaffAuthLogout invokes StaffAuth_logout operation.
-	//
-	// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
-	// (a copied one too) stops verifying, and clears the session cookie.
-	//
-	// POST /auth/logout
-	StaffAuthLogout(ctx context.Context) (*StaffAuthLogoutNoContent, error)
-	// StaffAuthReconfirmTOTP invokes StaffAuth_reconfirmTOTP operation.
-	//
-	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
-	// keeps the session's original expiry. Invalid and replayed codes are refused.
-	//
-	// POST /auth/reconfirm-totp
-	StaffAuthReconfirmTOTP(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffAuthReconfirmTOTPNoContent, error)
-	// StaffAuthSecondFactor invokes StaffAuth_secondFactor operation.
-	//
-	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
-	// set here). At first login the code also confirms the enrolment. An expired, reused or forged
-	// challenge and a wrong code answer the same 401.
-	//
-	// POST /auth/second-factor
-	StaffAuthSecondFactor(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error)
+	// POST /activation-lookups
+	StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
 	// StaffInstanceAcknowledgeNotice invokes StaffInstance_acknowledgeNotice operation.
 	//
 	// Acknowledge the one-time Telemetry report notice: the first report waits for it. The first
@@ -118,12 +89,24 @@ type Invoker interface {
 	//
 	// GET /instance/license
 	StaffInstanceGetLicense(ctx context.Context) (*StaffLicense, error)
+	// StaffInstanceGetSignUp invokes StaffInstance_getSignUp operation.
+	//
+	// Whether sign-up is open for the whole Instance now (ADR 0237).
+	//
+	// GET /instance/sign-up
+	StaffInstanceGetSignUp(ctx context.Context) (*StaffInstanceSignUp, error)
 	// StaffInstanceGetState invokes StaffInstance_getState operation.
 	//
 	// The Instance's own settings and state.
 	//
 	// GET /instance
 	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceGetTelemetry invokes StaffInstance_getTelemetry operation.
+	//
+	// The Telemetry report setting as it applies right now.
+	//
+	// GET /instance/telemetry
+	StaffInstanceGetTelemetry(ctx context.Context) (*StaffInstanceTelemetry, error)
 	// StaffInstanceGetWriteOptions invokes StaffInstance_getWriteOptions operation.
 	//
 	// Which write controls the deployment supports.
@@ -227,11 +210,11 @@ type Invoker interface {
 	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
 	// StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 	//
-	// PUT /job-queue/queues/{queueName}/pause
+	// POST /job-queue/queues/{queueName}/pause
 	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
 	// StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 	//
-	// PUT /job-queue/queues/{queueName}/resume
+	// POST /job-queue/queues/{queueName}/resume
 	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
 	// StaffJobsRetry invokes StaffJobs_retry operation.
 	//
@@ -241,7 +224,7 @@ type Invoker interface {
 	//
 	// Change the current Staff member's password and end all their sessions.
 	//
-	// POST /me/password
+	// PUT /me/password
 	StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error)
 	// StaffMeGet invokes StaffMe_get operation.
 	//
@@ -285,12 +268,48 @@ type Invoker interface {
 	//
 	// DELETE /members/{memberId}/grants/{permission}
 	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
+	// StaffSessionCreate invokes StaffSession_create operation.
+	//
+	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
+	// Unknown email and wrong password answer the same 401.
+	//
+	// POST /session
+	StaffSessionCreate(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error)
+	// StaffSessionDelete invokes StaffSession_delete operation.
+	//
+	// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
+	// (a copied one too) stops verifying, and clears the session cookie.
+	//
+	// DELETE /session
+	StaffSessionDelete(ctx context.Context) (*StaffSessionDeleteNoContent, error)
+	// StaffSessionSecondFactorCreate invokes StaffSession_secondFactorCreate operation.
+	//
+	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
+	// set here). At first login the code also confirms the enrolment. An expired, reused or forged
+	// challenge and a wrong code answer the same 401.
+	//
+	// POST /session/second-factor
+	StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error)
+	// StaffSessionTotpConfirmationCreate invokes StaffSession_totpConfirmationCreate operation.
+	//
+	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+	// keeps the session's original expiry. Invalid and replayed codes are refused.
+	//
+	// POST /session/totp-confirmations
+	StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffSessionTotpConfirmationCreateNoContent, error)
+	// StaffSignupItemOrderingReplace invokes StaffSignupItemOrdering_replace operation.
+	//
+	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
+	// the id of every item that is not deleted, exactly once, is refused (400).
+	//
+	// PUT /sign-up-item-order
+	StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error)
 	// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 	// taken key and a second mailings consent are refused (409).
 	//
-	// POST /signup-items
+	// POST /sign-up-items
 	StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error)
 	// StaffSignupItemsDelete invokes StaffSignupItems_delete operation.
 	//
@@ -299,26 +318,26 @@ type Invoker interface {
 	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
-	// DELETE /signup-items/{signupItemId}
+	// DELETE /sign-up-items/{signupItemId}
 	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error
 	// StaffSignupItemsGet invokes StaffSignupItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
-	// GET /signup-items/{signupItemId}
+	// GET /sign-up-items/{signupItemId}
 	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsList invokes StaffSignupItems_list operation.
 	//
 	// The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 	//
-	// GET /signup-items
+	// GET /sign-up-items
 	StaffSignupItemsList(ctx context.Context) (*StaffSignupItemList, error)
 	// StaffSignupItemsListVersions invokes StaffSignupItems_listVersions operation.
 	//
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
-	// GET /signup-items/{signupItemId}/versions
+	// GET /sign-up-items/{signupItemId}/versions
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
 	//
@@ -326,28 +345,21 @@ type Invoker interface {
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
-	// POST /signup-items/{signupItemId}/versions
+	// POST /sign-up-items/{signupItemId}/versions
 	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
-	// StaffSignupItemsReorder invokes StaffSignupItems_reorder operation.
-	//
-	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-	// the id of every item that is not deleted, exactly once, is refused (400).
-	//
-	// PUT /signup-items/order
-	StaffSignupItemsReorder(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error)
 	// StaffSignupItemsSaveDraft invokes StaffSignupItems_saveDraft operation.
 	//
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
-	// PUT /signup-items/{signupItemId}/draft
+	// PUT /sign-up-items/{signupItemId}/draft
 	StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
-	// PATCH /signup-items/{signupItemId}
+	// PATCH /sign-up-items/{signupItemId}
 	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
 }
 
@@ -392,21 +404,21 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
-// StaffActivationConfirm invokes StaffActivation_confirm operation.
+// StaffActivationConfirmationCreate invokes StaffActivation_confirmationCreate operation.
 //
 // Confirm a current authenticator code and start a Staff session.
 //
-// POST /auth/activation/confirm
-func (c *Client) StaffActivationConfirm(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error) {
-	res, err := c.sendStaffActivationConfirm(ctx, request)
+// POST /activation-confirmations
+func (c *Client) StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error) {
+	res, err := c.sendStaffActivationConfirmationCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffActivationConfirmInput) (res *StaffResourceHeaders, err error) {
+func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (res *StaffResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffActivation_confirm"),
+		otelogen.OperationID("StaffActivation_confirmationCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/activation/confirm"),
+		semconv.URLTemplateKey.String("/activation-confirmations"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -422,7 +434,7 @@ func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffA
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationConfirmOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationConfirmationCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -440,7 +452,7 @@ func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffA
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/activation/confirm"
+	pathParts[0] = "/activation-confirmations"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -448,7 +460,7 @@ func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffA
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffActivationConfirmRequest(request, r); err != nil {
+	if err := encodeStaffActivationConfirmationCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -467,7 +479,7 @@ func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffA
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffActivationConfirmResponse(resp)
+	result, err := decodeStaffActivationConfirmationCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -475,104 +487,21 @@ func (c *Client) sendStaffActivationConfirm(ctx context.Context, request *StaffA
 	return result, nil
 }
 
-// StaffActivationInspect invokes StaffActivation_inspect operation.
-//
-// Identify the fixed recipient of a valid invitation link.
-//
-// POST /auth/activation/inspect
-func (c *Client) StaffActivationInspect(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error) {
-	res, err := c.sendStaffActivationInspect(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendStaffActivationInspect(ctx context.Context, request *StaffInvitationLinkInput) (res *StaffInvitationRecipient, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffActivation_inspect"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/activation/inspect"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationInspectOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/auth/activation/inspect"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffActivationInspectRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffActivationInspectResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// StaffActivationStart invokes StaffActivation_start operation.
+// StaffActivationCreate invokes StaffActivation_create operation.
 //
 // Choose a password and receive the authenticator key to confirm.
 //
-// POST /auth/activation/start
-func (c *Client) StaffActivationStart(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error) {
-	res, err := c.sendStaffActivationStart(ctx, request)
+// POST /activations
+func (c *Client) StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error) {
+	res, err := c.sendStaffActivationCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffActivationStartInput) (res *StaffActivationStartResult, err error) {
+func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (res *StaffActivationStartResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffActivation_start"),
+		otelogen.OperationID("StaffActivation_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/activation/start"),
+		semconv.URLTemplateKey.String("/activations"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -588,7 +517,7 @@ func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffAct
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationStartOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -606,7 +535,7 @@ func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffAct
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/activation/start"
+	pathParts[0] = "/activations"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -614,7 +543,7 @@ func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffAct
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffActivationStartRequest(request, r); err != nil {
+	if err := encodeStaffActivationCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -633,7 +562,7 @@ func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffAct
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffActivationStartResponse(resp)
+	result, err := decodeStaffActivationCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -641,22 +570,21 @@ func (c *Client) sendStaffActivationStart(ctx context.Context, request *StaffAct
 	return result, nil
 }
 
-// StaffAuthLogin invokes StaffAuth_login operation.
+// StaffActivationLookupCreate invokes StaffActivation_lookupCreate operation.
 //
-// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
-// Unknown email and wrong password answer the same 401.
+// Identify the fixed recipient of a valid invitation link.
 //
-// POST /auth/login
-func (c *Client) StaffAuthLogin(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error) {
-	res, err := c.sendStaffAuthLogin(ctx, request)
+// POST /activation-lookups
+func (c *Client) StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error) {
+	res, err := c.sendStaffActivationLookupCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendStaffAuthLogin(ctx context.Context, request *StaffLoginInput) (res *StaffLoginResult, err error) {
+func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (res *StaffInvitationRecipient, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffAuth_login"),
+		otelogen.OperationID("StaffActivation_lookupCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/login"),
+		semconv.URLTemplateKey.String("/activation-lookups"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -672,7 +600,7 @@ func (c *Client) sendStaffAuthLogin(ctx context.Context, request *StaffLoginInpu
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffAuthLoginOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffActivationLookupCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -690,7 +618,7 @@ func (c *Client) sendStaffAuthLogin(ctx context.Context, request *StaffLoginInpu
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/login"
+	pathParts[0] = "/activation-lookups"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -698,7 +626,7 @@ func (c *Client) sendStaffAuthLogin(ctx context.Context, request *StaffLoginInpu
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffAuthLoginRequest(request, r); err != nil {
+	if err := encodeStaffActivationLookupCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -717,323 +645,7 @@ func (c *Client) sendStaffAuthLogin(ctx context.Context, request *StaffLoginInpu
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffAuthLoginResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// StaffAuthLogout invokes StaffAuth_logout operation.
-//
-// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
-// (a copied one too) stops verifying, and clears the session cookie.
-//
-// POST /auth/logout
-func (c *Client) StaffAuthLogout(ctx context.Context) (*StaffAuthLogoutNoContent, error) {
-	res, err := c.sendStaffAuthLogout(ctx)
-	return res, err
-}
-
-func (c *Client) sendStaffAuthLogout(ctx context.Context) (res *StaffAuthLogoutNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffAuth_logout"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/logout"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffAuthLogoutOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/auth/logout"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffAuthLogoutOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffAuthLogoutResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// StaffAuthReconfirmTOTP invokes StaffAuth_reconfirmTOTP operation.
-//
-// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
-// keeps the session's original expiry. Invalid and replayed codes are refused.
-//
-// POST /auth/reconfirm-totp
-func (c *Client) StaffAuthReconfirmTOTP(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffAuthReconfirmTOTPNoContent, error) {
-	res, err := c.sendStaffAuthReconfirmTOTP(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendStaffAuthReconfirmTOTP(ctx context.Context, request *StaffReconfirmTOTPInput) (res *StaffAuthReconfirmTOTPNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffAuth_reconfirmTOTP"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/reconfirm-totp"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffAuthReconfirmTOTPOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/auth/reconfirm-totp"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffAuthReconfirmTOTPRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffAuthReconfirmTOTPOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffAuthReconfirmTOTPResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// StaffAuthSecondFactor invokes StaffAuth_secondFactor operation.
-//
-// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
-// set here). At first login the code also confirms the enrolment. An expired, reused or forged
-// challenge and a wrong code answer the same 401.
-//
-// POST /auth/second-factor
-func (c *Client) StaffAuthSecondFactor(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error) {
-	res, err := c.sendStaffAuthSecondFactor(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendStaffAuthSecondFactor(ctx context.Context, request *StaffSecondFactorInput) (res *StaffResourceHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffAuth_secondFactor"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/second-factor"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffAuthSecondFactorOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/auth/second-factor"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffAuthSecondFactorRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffAuthSecondFactorResponse(resp)
+	result, err := decodeStaffActivationLookupCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1725,6 +1337,119 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 	return result, nil
 }
 
+// StaffInstanceGetSignUp invokes StaffInstance_getSignUp operation.
+//
+// Whether sign-up is open for the whole Instance now (ADR 0237).
+//
+// GET /instance/sign-up
+func (c *Client) StaffInstanceGetSignUp(ctx context.Context) (*StaffInstanceSignUp, error) {
+	res, err := c.sendStaffInstanceGetSignUp(ctx)
+	return res, err
+}
+
+func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInstanceSignUp, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_getSignUp"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/instance/sign-up"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceGetSignUpOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/sign-up"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetSignUpOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceGetSignUpResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // StaffInstanceGetState invokes StaffInstance_getState operation.
 //
 // The Instance's own settings and state.
@@ -1831,6 +1556,119 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetStateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffInstanceGetTelemetry invokes StaffInstance_getTelemetry operation.
+//
+// The Telemetry report setting as it applies right now.
+//
+// GET /instance/telemetry
+func (c *Client) StaffInstanceGetTelemetry(ctx context.Context) (*StaffInstanceTelemetry, error) {
+	res, err := c.sendStaffInstanceGetTelemetry(ctx)
+	return res, err
+}
+
+func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffInstanceTelemetry, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_getTelemetry"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/instance/telemetry"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceGetTelemetryOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/telemetry"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetTelemetryOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceGetTelemetryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4013,7 +3851,7 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 
 // StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 //
-// PUT /job-queue/queues/{queueName}/pause
+// POST /job-queue/queues/{queueName}/pause
 func (c *Client) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
 	_, err := c.sendStaffJobsPauseQueue(ctx, params)
 	return err
@@ -4022,7 +3860,7 @@ func (c *Client) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQ
 func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) (res *StaffJobsPauseQueueNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_pauseQueue"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/job-queue/queues/{queueName}/pause"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -4080,7 +3918,7 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -4143,7 +3981,7 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 
 // StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 //
-// PUT /job-queue/queues/{queueName}/resume
+// POST /job-queue/queues/{queueName}/resume
 func (c *Client) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
 	_, err := c.sendStaffJobsResumeQueue(ctx, params)
 	return err
@@ -4152,7 +3990,7 @@ func (c *Client) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResum
 func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) (res *StaffJobsResumeQueueNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_resumeQueue"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/job-queue/queues/{queueName}/resume"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -4210,7 +4048,7 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -4408,7 +4246,7 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 //
 // Change the current Staff member's password and end all their sessions.
 //
-// POST /me/password
+// PUT /me/password
 func (c *Client) StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error) {
 	res, err := c.sendStaffMeChangePassword(ctx, request)
 	return res, err
@@ -4417,7 +4255,7 @@ func (c *Client) StaffMeChangePassword(ctx context.Context, request *StaffChange
 func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (res *StaffMeChangePasswordNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMe_changePassword"),
-		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
 		semconv.URLTemplateKey.String("/me/password"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -4456,7 +4294,7 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "PUT", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -5416,12 +5254,529 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 	return result, nil
 }
 
+// StaffSessionCreate invokes StaffSession_create operation.
+//
+// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
+// Unknown email and wrong password answer the same 401.
+//
+// POST /session
+func (c *Client) StaffSessionCreate(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error) {
+	res, err := c.sendStaffSessionCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLoginInput) (res *StaffLoginResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSession_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/session"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSessionCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/session"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffSessionCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSessionCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffSessionDelete invokes StaffSession_delete operation.
+//
+// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
+// (a copied one too) stops verifying, and clears the session cookie.
+//
+// DELETE /session
+func (c *Client) StaffSessionDelete(ctx context.Context) (*StaffSessionDeleteNoContent, error) {
+	res, err := c.sendStaffSessionDelete(ctx)
+	return res, err
+}
+
+func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionDeleteNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSession_delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/session"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSessionDeleteOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/session"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffSessionDeleteOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSessionDeleteResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffSessionSecondFactorCreate invokes StaffSession_secondFactorCreate operation.
+//
+// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
+// set here). At first login the code also confirms the enrolment. An expired, reused or forged
+// challenge and a wrong code answer the same 401.
+//
+// POST /session/second-factor
+func (c *Client) StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error) {
+	res, err := c.sendStaffSessionSecondFactorCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (res *StaffResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSession_secondFactorCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/session/second-factor"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSessionSecondFactorCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/session/second-factor"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffSessionSecondFactorCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSessionSecondFactorCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffSessionTotpConfirmationCreate invokes StaffSession_totpConfirmationCreate operation.
+//
+// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+// keeps the session's original expiry. Invalid and replayed codes are refused.
+//
+// POST /session/totp-confirmations
+func (c *Client) StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffSessionTotpConfirmationCreateNoContent, error) {
+	res, err := c.sendStaffSessionTotpConfirmationCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (res *StaffSessionTotpConfirmationCreateNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSession_totpConfirmationCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/session/totp-confirmations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSessionTotpConfirmationCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/session/totp-confirmations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffSessionTotpConfirmationCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffSessionTotpConfirmationCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSessionTotpConfirmationCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffSignupItemOrderingReplace invokes StaffSignupItemOrdering_replace operation.
+//
+// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
+// the id of every item that is not deleted, exactly once, is refused (400).
+//
+// PUT /sign-up-item-order
+func (c *Client) StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error) {
+	res, err := c.sendStaffSignupItemOrderingReplace(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (res *StaffSignupItemList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSignupItemOrdering_replace"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/sign-up-item-order"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemOrderingReplaceOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/sign-up-item-order"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffSignupItemOrderingReplaceRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSignupItemOrderingReplaceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 //
 // Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 // taken key and a second mailings consent are refused (409).
 //
-// POST /signup-items
+// POST /sign-up-items
 func (c *Client) StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsCreate(ctx, request)
 	return res, err
@@ -5431,7 +5786,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/signup-items"),
+		semconv.URLTemplateKey.String("/sign-up-items"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5465,7 +5820,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/signup-items"
+	pathParts[0] = "/sign-up-items"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -5540,7 +5895,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /signup-items/{signupItemId}
+// DELETE /sign-up-items/{signupItemId}
 func (c *Client) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
 	_, err := c.sendStaffSignupItemsDelete(ctx, params)
 	return err
@@ -5550,7 +5905,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5584,7 +5939,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5674,7 +6029,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /signup-items/{signupItemId}
+// GET /sign-up-items/{signupItemId}
 func (c *Client) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsGet(ctx, params)
 	return res, err
@@ -5684,7 +6039,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5718,7 +6073,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5808,7 +6163,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 //
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
-// GET /signup-items
+// GET /sign-up-items
 func (c *Client) StaffSignupItemsList(ctx context.Context) (*StaffSignupItemList, error) {
 	res, err := c.sendStaffSignupItemsList(ctx)
 	return res, err
@@ -5818,7 +6173,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-items"),
+		semconv.URLTemplateKey.String("/sign-up-items"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5852,7 +6207,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/signup-items"
+	pathParts[0] = "/sign-up-items"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -5922,7 +6277,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /signup-items/{signupItemId}/versions
+// GET /sign-up-items/{signupItemId}/versions
 func (c *Client) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error) {
 	res, err := c.sendStaffSignupItemsListVersions(ctx, params)
 	return res, err
@@ -5932,7 +6287,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/versions"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5966,7 +6321,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6059,7 +6414,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /signup-items/{signupItemId}/versions
+// POST /sign-up-items/{signupItemId}/versions
 func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsPublish(ctx, request, params)
 	return res, err
@@ -6069,7 +6424,7 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/versions"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6103,7 +6458,7 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6193,129 +6548,12 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 	return result, nil
 }
 
-// StaffSignupItemsReorder invokes StaffSignupItems_reorder operation.
-//
-// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-// the id of every item that is not deleted, exactly once, is refused (400).
-//
-// PUT /signup-items/order
-func (c *Client) StaffSignupItemsReorder(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error) {
-	res, err := c.sendStaffSignupItemsReorder(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendStaffSignupItemsReorder(ctx context.Context, request *StaffSignupItemOrder) (res *StaffSignupItemList, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_reorder"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/signup-items/order"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsReorderOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/signup-items/order"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffSignupItemsReorderRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsReorderOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsReorderResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // StaffSignupItemsSaveDraft invokes StaffSignupItems_saveDraft operation.
 //
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /signup-items/{signupItemId}/draft
+// PUT /sign-up-items/{signupItemId}/draft
 func (c *Client) StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsSaveDraft(ctx, request, params)
 	return res, err
@@ -6325,7 +6563,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/draft"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/draft"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6359,7 +6597,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6454,7 +6692,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /signup-items/{signupItemId}
+// PATCH /sign-up-items/{signupItemId}
 func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsUpdate(ctx, request, params)
 	return res, err
@@ -6464,7 +6702,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6498,7 +6736,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/signup-items/"
+	pathParts[0] = "/sign-up-items/"
 	{
 		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{

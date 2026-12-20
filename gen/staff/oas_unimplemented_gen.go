@@ -13,71 +13,30 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// StaffActivationConfirm implements StaffActivation_confirm operation.
+// StaffActivationConfirmationCreate implements StaffActivation_confirmationCreate operation.
 //
 // Confirm a current authenticator code and start a Staff session.
 //
-// POST /auth/activation/confirm
-func (UnimplementedHandler) StaffActivationConfirm(ctx context.Context, req *StaffActivationConfirmInput) (r *StaffResourceHeaders, _ error) {
+// POST /activation-confirmations
+func (UnimplementedHandler) StaffActivationConfirmationCreate(ctx context.Context, req *StaffActivationConfirmInput) (r *StaffResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffActivationInspect implements StaffActivation_inspect operation.
-//
-// Identify the fixed recipient of a valid invitation link.
-//
-// POST /auth/activation/inspect
-func (UnimplementedHandler) StaffActivationInspect(ctx context.Context, req *StaffInvitationLinkInput) (r *StaffInvitationRecipient, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffActivationStart implements StaffActivation_start operation.
+// StaffActivationCreate implements StaffActivation_create operation.
 //
 // Choose a password and receive the authenticator key to confirm.
 //
-// POST /auth/activation/start
-func (UnimplementedHandler) StaffActivationStart(ctx context.Context, req *StaffActivationStartInput) (r *StaffActivationStartResult, _ error) {
+// POST /activations
+func (UnimplementedHandler) StaffActivationCreate(ctx context.Context, req *StaffActivationStartInput) (r *StaffActivationStartResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffAuthLogin implements StaffAuth_login operation.
+// StaffActivationLookupCreate implements StaffActivation_lookupCreate operation.
 //
-// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
-// Unknown email and wrong password answer the same 401.
+// Identify the fixed recipient of a valid invitation link.
 //
-// POST /auth/login
-func (UnimplementedHandler) StaffAuthLogin(ctx context.Context, req *StaffLoginInput) (r *StaffLoginResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffAuthLogout implements StaffAuth_logout operation.
-//
-// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
-// (a copied one too) stops verifying, and clears the session cookie.
-//
-// POST /auth/logout
-func (UnimplementedHandler) StaffAuthLogout(ctx context.Context) (r *StaffAuthLogoutNoContent, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffAuthReconfirmTOTP implements StaffAuth_reconfirmTOTP operation.
-//
-// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
-// keeps the session's original expiry. Invalid and replayed codes are refused.
-//
-// POST /auth/reconfirm-totp
-func (UnimplementedHandler) StaffAuthReconfirmTOTP(ctx context.Context, req *StaffReconfirmTOTPInput) (r *StaffAuthReconfirmTOTPNoContent, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffAuthSecondFactor implements StaffAuth_secondFactor operation.
-//
-// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
-// set here). At first login the code also confirms the enrolment. An expired, reused or forged
-// challenge and a wrong code answer the same 401.
-//
-// POST /auth/second-factor
-func (UnimplementedHandler) StaffAuthSecondFactor(ctx context.Context, req *StaffSecondFactorInput) (r *StaffResourceHeaders, _ error) {
+// POST /activation-lookups
+func (UnimplementedHandler) StaffActivationLookupCreate(ctx context.Context, req *StaffInvitationLinkInput) (r *StaffInvitationRecipient, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -141,12 +100,30 @@ func (UnimplementedHandler) StaffInstanceGetLicense(ctx context.Context) (r *Sta
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceGetSignUp implements StaffInstance_getSignUp operation.
+//
+// Whether sign-up is open for the whole Instance now (ADR 0237).
+//
+// GET /instance/sign-up
+func (UnimplementedHandler) StaffInstanceGetSignUp(ctx context.Context) (r *StaffInstanceSignUp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceGetState implements StaffInstance_getState operation.
 //
 // The Instance's own settings and state.
 //
 // GET /instance
 func (UnimplementedHandler) StaffInstanceGetState(ctx context.Context) (r *StaffInstanceState, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffInstanceGetTelemetry implements StaffInstance_getTelemetry operation.
+//
+// The Telemetry report setting as it applies right now.
+//
+// GET /instance/telemetry
+func (UnimplementedHandler) StaffInstanceGetTelemetry(ctx context.Context) (r *StaffInstanceTelemetry, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -304,14 +281,14 @@ func (UnimplementedHandler) StaffJobsListQueues(ctx context.Context) (r *StaffJo
 
 // StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
 //
-// PUT /job-queue/queues/{queueName}/pause
+// POST /job-queue/queues/{queueName}/pause
 func (UnimplementedHandler) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
 	return ht.ErrNotImplemented
 }
 
 // StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
 //
-// PUT /job-queue/queues/{queueName}/resume
+// POST /job-queue/queues/{queueName}/resume
 func (UnimplementedHandler) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
 	return ht.ErrNotImplemented
 }
@@ -327,7 +304,7 @@ func (UnimplementedHandler) StaffJobsRetry(ctx context.Context, params StaffJobs
 //
 // Change the current Staff member's password and end all their sessions.
 //
-// POST /me/password
+// PUT /me/password
 func (UnimplementedHandler) StaffMeChangePassword(ctx context.Context, req *StaffChangePasswordInput) (r *StaffMeChangePasswordNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -395,12 +372,63 @@ func (UnimplementedHandler) StaffMembersRevoke(ctx context.Context, params Staff
 	return ht.ErrNotImplemented
 }
 
+// StaffSessionCreate implements StaffSession_create operation.
+//
+// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
+// Unknown email and wrong password answer the same 401.
+//
+// POST /session
+func (UnimplementedHandler) StaffSessionCreate(ctx context.Context, req *StaffLoginInput) (r *StaffLoginResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffSessionDelete implements StaffSession_delete operation.
+//
+// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
+// (a copied one too) stops verifying, and clears the session cookie.
+//
+// DELETE /session
+func (UnimplementedHandler) StaffSessionDelete(ctx context.Context) (r *StaffSessionDeleteNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffSessionSecondFactorCreate implements StaffSession_secondFactorCreate operation.
+//
+// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
+// set here). At first login the code also confirms the enrolment. An expired, reused or forged
+// challenge and a wrong code answer the same 401.
+//
+// POST /session/second-factor
+func (UnimplementedHandler) StaffSessionSecondFactorCreate(ctx context.Context, req *StaffSecondFactorInput) (r *StaffResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffSessionTotpConfirmationCreate implements StaffSession_totpConfirmationCreate operation.
+//
+// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+// keeps the session's original expiry. Invalid and replayed codes are refused.
+//
+// POST /session/totp-confirmations
+func (UnimplementedHandler) StaffSessionTotpConfirmationCreate(ctx context.Context, req *StaffReconfirmTOTPInput) (r *StaffSessionTotpConfirmationCreateNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffSignupItemOrderingReplace implements StaffSignupItemOrdering_replace operation.
+//
+// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
+// the id of every item that is not deleted, exactly once, is refused (400).
+//
+// PUT /sign-up-item-order
+func (UnimplementedHandler) StaffSignupItemOrderingReplace(ctx context.Context, req *StaffSignupItemOrder) (r *StaffSignupItemList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffSignupItemsCreate implements StaffSignupItems_create operation.
 //
 // Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 // taken key and a second mailings consent are refused (409).
 //
-// POST /signup-items
+// POST /sign-up-items
 func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *StaffSignupItemInput) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -412,7 +440,7 @@ func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *Sta
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /signup-items/{signupItemId}
+// DELETE /sign-up-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -421,7 +449,7 @@ func (UnimplementedHandler) StaffSignupItemsDelete(ctx context.Context, params S
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /signup-items/{signupItemId}
+// GET /sign-up-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -430,7 +458,7 @@ func (UnimplementedHandler) StaffSignupItemsGet(ctx context.Context, params Staf
 //
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
-// GET /signup-items
+// GET /sign-up-items
 func (UnimplementedHandler) StaffSignupItemsList(ctx context.Context) (r *StaffSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -440,7 +468,7 @@ func (UnimplementedHandler) StaffSignupItemsList(ctx context.Context) (r *StaffS
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /signup-items/{signupItemId}/versions
+// GET /sign-up-items/{signupItemId}/versions
 func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (r *StaffLegalDocumentVersionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -451,18 +479,8 @@ func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, pa
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /signup-items/{signupItemId}/versions
+// POST /sign-up-items/{signupItemId}/versions
 func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (r *StaffSignupItemResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffSignupItemsReorder implements StaffSignupItems_reorder operation.
-//
-// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-// the id of every item that is not deleted, exactly once, is refused (400).
-//
-// PUT /signup-items/order
-func (UnimplementedHandler) StaffSignupItemsReorder(ctx context.Context, req *StaffSignupItemOrder) (r *StaffSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -471,7 +489,7 @@ func (UnimplementedHandler) StaffSignupItemsReorder(ctx context.Context, req *St
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /signup-items/{signupItemId}/draft
+// PUT /sign-up-items/{signupItemId}/draft
 func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -481,7 +499,7 @@ func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /signup-items/{signupItemId}
+// PATCH /sign-up-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

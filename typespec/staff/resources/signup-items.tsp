@@ -104,7 +104,7 @@ model StaffLegalDocumentPublishInput {
   label: LegalDocumentLabel;
 }
 
-@route("/signup-items")
+@route("/sign-up-items")
 @tag("StaffMember Signup Items")
 namespace StaffSignupItems {
   /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
@@ -122,13 +122,6 @@ namespace StaffSignupItems {
         @body body: StaffSignupItemResource;
       }
     | Problem;
-
-  /** Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
-   * is not the id of every item that is not deleted, exactly once, is refused (400). */
-  @put
-  @route("/order")
-  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op reorder(@body body: StaffSignupItemOrder): StaffSignupItemList | Problem;
 
   /** One Sign-up item, a deleted one too */
   @get
@@ -189,4 +182,16 @@ namespace StaffSignupItems {
         @body body: StaffSignupItemResource;
       }
     | Problem;
+}
+
+// The path is hand-written: the order is a singleton beside the collection, not a member of it
+// (ADR 0330).
+@route("/sign-up-item-order")
+@tag("StaffMember Signup Items")
+namespace StaffSignupItemOrdering {
+  /** Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
+   * is not the id of every item that is not deleted, exactly once, is refused (400). */
+  @put
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
+  op replace(@body body: StaffSignupItemOrder): StaffSignupItemList | Problem;
 }

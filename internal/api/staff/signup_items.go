@@ -49,8 +49,8 @@ func (h *Handlers) StaffSignupItemsUpdate(ctx context.Context, req *staffapi.Sta
 	return new(mapper.SignupItemToResource(it)), nil
 }
 
-// StaffSignupItemsReorder puts the Sign-up items in a new order.
-func (h *Handlers) StaffSignupItemsReorder(ctx context.Context, req *staffapi.StaffSignupItemOrder) (*staffapi.StaffSignupItemList, error) {
+// StaffSignupItemOrderingReplace puts the Sign-up items in a new order.
+func (h *Handlers) StaffSignupItemOrderingReplace(ctx context.Context, req *staffapi.StaffSignupItemOrder) (*staffapi.StaffSignupItemList, error) {
 	items, err := h.items.Reorder(ctx, auth.StaffMember(ctx).ID, inputs.SignupItemOrder(req.Ids))
 	if err != nil {
 		return nil, err

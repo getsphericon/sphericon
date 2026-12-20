@@ -48,7 +48,7 @@ test('Staff account settings open directly and confirm a replacement authenticat
   await screen.getByLabelText(/^New authenticator code/).fill('654321')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => router.state.location.pathname).toBe('/console/login')
+  await expect.poll(() => router.state.location.pathname).toBe('/console/sign-in')
   expect(bodies).toEqual([
     {
       challenge: 'staff-replacement',
@@ -102,5 +102,5 @@ test('a Staff session that ended during a write leads to the login', async () =>
   await screen.getByRole('button', { name: 'Replace authenticator' }).click()
   await screen.getByRole('button', { name: 'Generate setup key' }).click()
 
-  await expect.poll(() => router.state.location.pathname).toBe('/console/login')
+  await expect.poll(() => router.state.location.pathname).toBe('/console/sign-in')
 })

@@ -37,17 +37,17 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
-// GET /signup-survey
+// GET /sign-up-survey
 func (s *Server) handleStaffSignupSurveyCountsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-survey"
+	r.Pattern = "/sign-up-survey"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_counts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/signup-survey"),
+		semconv.HTTPRouteKey.String("/sign-up-survey"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -226,17 +226,17 @@ func (s *Server) handleStaffSignupSurveyCountsRequest(args [0]string, argsEscape
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
-// GET /signup-survey/users/{userId}
+// GET /sign-up-survey/users/{userId}
 func (s *Server) handleStaffSignupSurveyGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-survey/users/{userId}"
+	r.Pattern = "/sign-up-survey/users/{userId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/signup-survey/users/{userId}"),
+		semconv.HTTPRouteKey.String("/sign-up-survey/users/{userId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)

@@ -76,16 +76,16 @@ model StaffReconfirmTOTPInput {
   code: string;
 }
 
-@route("/auth")
+// The path is hand-written: the Staff member session is a singleton of the caller (ADR 0330).
+@route("/session")
 @tag("StaffMember Auth")
-namespace StaffAuth {
+namespace StaffSession {
   /** Check the password. Answers a challenge (or, at first login, a TOTP enrolment)
    * and never a session. Unknown email and wrong password answer the same 401. */
   @useAuth(NoAuth)
   @post
-  @route("/login")
   @rateLimited("login")
-  op login(@body body: StaffLoginInput):
+  op create(@body body: StaffLoginInput):
     | {
         @statusCode statusCode: 200;
         @body body: StaffLoginResult;
@@ -100,7 +100,7 @@ namespace StaffAuth {
   @post
   @route("/second-factor")
   @rateLimited("login")
-  op secondFactor(@body body: StaffSecondFactorInput):
+  op secondFactorCreate(@body body: StaffSecondFactorInput):
     | {
         @statusCode statusCode: 200;
 
@@ -114,10 +114,10 @@ namespace StaffAuth {
   /** Confirm the current session with a fresh TOTP code. A successful confirmation lasts five
    * minutes and keeps the session's original expiry. Invalid and replayed codes are refused. */
   @post
-  @route("/reconfirm-totp")
+  @route("/totp-confirmations")
   @rateLimited("login")
   @requiresStaffPermissions(#[])
-  op reconfirmTOTP(@body body: StaffReconfirmTOTPInput):
+  op totpConfirmationCreate(@body body: StaffReconfirmTOTPInput):
     | {
         @statusCode statusCode: 204;
         @header("Set-Cookie") setCookie: string;
@@ -126,10 +126,9 @@ namespace StaffAuth {
 
   /** End the session: bumps the Staff member's session epoch, so every session token of
    * the Staff member (a copied one too) stops verifying, and clears the session cookie. */
-  @post
-  @route("/logout")
+  @delete
   @requiresStaffPermissions(#[])
-  op logout():
+  op delete():
     | {
         @statusCode statusCode: 204;
 
@@ -184,7 +183,7 @@ namespace StaffMe {
   op get(): StaffMeResource | Problem;
 
   /** Change the current Staff member's password and end all their sessions. */
-  @post
+  @put
   @route("/password")
   @rateLimited("login")
   @requiresStaffPermissions(#[])

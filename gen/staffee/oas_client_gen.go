@@ -33,13 +33,13 @@ type Invoker interface {
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
-	// GET /signup-survey
+	// GET /sign-up-survey
 	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
 	// StaffSignupSurveyGet invokes StaffSignupSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
-	// GET /signup-survey/users/{userId}
+	// GET /sign-up-survey/users/{userId}
 	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList invokes StaffWorkspaceAudit_list operation.
 	//
@@ -162,7 +162,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
-// GET /signup-survey
+// GET /sign-up-survey
 func (c *Client) StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error) {
 	res, err := c.sendStaffSignupSurveyCounts(ctx)
 	return res, err
@@ -172,7 +172,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_counts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-survey"),
+		semconv.URLTemplateKey.String("/sign-up-survey"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -206,7 +206,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/signup-survey"
+	pathParts[0] = "/sign-up-survey"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -275,7 +275,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
-// GET /signup-survey/users/{userId}
+// GET /sign-up-survey/users/{userId}
 func (c *Client) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error) {
 	res, err := c.sendStaffSignupSurveyGet(ctx, params)
 	return res, err
@@ -285,7 +285,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-survey/users/{userId}"),
+		semconv.URLTemplateKey.String("/sign-up-survey/users/{userId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -319,7 +319,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/signup-survey/users/"
+	pathParts[0] = "/sign-up-survey/users/"
 	{
 		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{

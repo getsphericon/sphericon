@@ -17,7 +17,7 @@ test.each([
   ['/forgot-password', 'Reset your password'],
   ['/no-such-page', 'Page not found'],
   ['/preferences', 'Message preferences'],
-  ['/console/login', 'Staff sign in'],
+  ['/console/sign-in', 'Staff sign in'],
   ['/account', 'Profile'],
   ['/workspaces/1/brand-kit', 'Brand kit · Acme'],
 ])('%s sets the browser title', async (path, title) => {
@@ -66,7 +66,7 @@ test('the main landmark keeps focus while an invitation finishes loading', async
       { baseUrl: '/site' },
     ),
   )
-  const { router } = await renderApp('/console/login')
+  const { router } = await renderApp('/console/sign-in')
   await expect.element(page.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
   const navigation = router.navigate({ to: '/invitations/$token', params: { token: 'inv-1' } })
   await gate.received
