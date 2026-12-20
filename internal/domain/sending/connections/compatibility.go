@@ -55,7 +55,10 @@ func (c *Compatibility) activate(ctx context.Context, executor providerexec.Exec
 
 func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
 	setup, setupKind := providercatalog.ManifestSetup(candidate)
-	if setupKind == providercatalog.SetupUpgradeRequired || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
+	// A Built-in provider has no account and no Connection (ADR 0319), so a sending manifest without
+	// an account schema is no upgrade to wait for.
+	upgrade := setupKind == providercatalog.SetupUpgradeRequired && !candidate.GetBuiltIn()
+	if upgrade || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
 		return providerexecutor.UpgradeRequired
 	}
 	tx, err := c.client.Tx(ctx)

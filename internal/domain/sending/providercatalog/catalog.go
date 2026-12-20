@@ -701,8 +701,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		}
 		return SetupUnsupportedProvider
 	}
-	// A Built-in provider has no account, so no account schema is not a missing one.
-	if sends(manifest) && !manifest.GetBuiltIn() {
+	if sends(manifest) {
 		if manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
 			return SetupAccountSchema
 		}

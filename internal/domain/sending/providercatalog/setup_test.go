@@ -14,7 +14,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -145,14 +144,4 @@ func TestCatalogLogo(t *testing.T) {
 		_, err = catalog.Logo(t.Context(), hash)
 		require.Error(t, err)
 	}
-}
-
-// A Built-in provider has no account, so a manifest that sends email with no account schema is
-// no reason to hold it back for an upgrade.
-func TestManifestSetupOfABuiltInSendingProviderIsNotUpgradeRequired(t *testing.T) {
-	manifest := inbox.Adapter().Manifest()
-
-	_, status := providercatalog.ManifestSetup(manifest)
-
-	require.NotEqual(t, providercatalog.SetupUpgradeRequired, status)
 }
