@@ -1285,8 +1285,7 @@ var errUnknownProvider = errors.New("unsupported provider")
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.GenericConfigInputIntegrationConfigInputSum:
+	if in.OneOf.Type == externalapi.GenericConfigInputIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1294,8 +1293,7 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union is a type of its own.
 func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
+	if in.OneOf.Type == externalapi.GenericConfigInputCreateIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider

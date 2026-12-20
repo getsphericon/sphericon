@@ -1444,8 +1444,7 @@ var errUnknownProvider = errors.New("unsupported provider")
 // integrationConfigIn maps the typed config union of a save of the credentials onto the module's
 // provider-neutral input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum:
+	if in.OneOf.Type == siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1453,8 +1452,7 @@ func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integ
 
 // integrationCreateConfigIn maps sender selection on creation.
 func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
+	if in.OneOf.Type == siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1475,8 +1473,7 @@ func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.
 
 // firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
 func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum:
+	if in.OneOf.Type == siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
 			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,

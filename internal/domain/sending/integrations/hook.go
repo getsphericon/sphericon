@@ -61,6 +61,11 @@ func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel
 	if err != nil {
 		return kind
 	}
+	if channel.SetsUpSMSAccount() {
+		// An SMS sender claims its number and points the Provider's callbacks at the hook itself
+		// (ADR 0308), with the outcome stored as its Callback setup, not through ConfigureHook.
+		return kind
+	}
 	use, err := m.providerCatalog.SenderUse(ctx, provider, channel)
 	if err != nil || !use.Setup.HookSetup {
 		return kind

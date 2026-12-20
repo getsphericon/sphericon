@@ -33,8 +33,7 @@ func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account conne
 
 // configOnAccount names the Connection a sender sends through.
 func configOnAccount(config ConfigInput, connectionID int64) ConfigInput {
-	switch {
-	case config.Generic != nil:
+	if config.Generic != nil {
 		sender := *config.Generic
 		sender.ConnectionID = &connectionID
 		config.Generic = &sender

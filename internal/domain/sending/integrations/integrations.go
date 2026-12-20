@@ -633,8 +633,7 @@ func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (pro
 // trimmed. An email config carries its Connection's credentials, for validate and senderConfig to
 // check it with.
 func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	switch {
-	case in.Generic != nil:
+	if in.Generic != nil {
 		return m.marshalGeneric(ctx, s, *in.Generic)
 	}
 	return "", "", nil, configError(errUnknownProvider)
@@ -654,8 +653,7 @@ func (m *Module) validate(provider providers.Provider, plaintext []byte) error {
 
 // defaultName is what an Integration created without a name is called: after where it sends from.
 func defaultName(c RedactedConfig) string {
-	switch {
-	case c.Generic != nil:
+	if c.Generic != nil {
 		return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
 	}
 	return ""

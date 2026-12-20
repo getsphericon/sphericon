@@ -94,8 +94,7 @@ const (
 
 // Kind is the kind of the config a read returns; empty when it holds none.
 func (c RedactedConfig) Kind() ConfigKind {
-	switch {
-	case c.Generic != nil:
+	if c.Generic != nil {
 		return KindGeneric
 	}
 	return ""
