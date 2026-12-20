@@ -873,8 +873,36 @@ func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *en
 	if integ != nil && providers.BuiltIn(integ.ConnectionID) {
 		return r.real.EmailSender(ctx, s, integ)
 	}
+	if integ != nil && integ.InboundAdapter != nil {
+		// The real sender sets the headers its Provider's callbacks echo (ADR 0319); the captured
+		// message carries them too, so a test reads the mail as the relay receives it.
+		if real, err := r.real.EmailSender(ctx, s, integ); err == nil {
+			return echoingSender{EmailSender: r.fixed.sender, echo: messaging.EchoOf(real)}, nil
+		}
+	}
 	return r.fixed.EmailSender(ctx, s, integ)
 }
+
+// echoingSender is the capturing sender with the echo headers of the sender it stands in for.
+type echoingSender struct {
+	messaging.EmailSender
+	echo messaging.EchoHeaders
+}
+
+func (s echoingSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+	msg.Echo = s.echo
+	return s.EmailSender.Send(ctx, msg)
+}
+
+func (s echoingSender) DefaultFrom() (address emailaddress.Address, name string) {
+	from, ok := s.EmailSender.(messaging.DefaultFromer)
+	if !ok {
+		return "", ""
+	}
+	return from.DefaultFrom()
+}
+
+var _ messaging.DefaultFromer = echoingSender{}
 
 // Transport returns an ogen http.Client that dispatches in-memory to the
 // server (no socket). Pass it via the generated client's WithClient option so

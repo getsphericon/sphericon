@@ -71,6 +71,13 @@ func providerAs[C any](sender EmailSender) (C, bool) {
 	return c, ok
 }
 
+// EchoOf is what the sender sets on each message for its Provider's callbacks to echo
+// (ExecutorEmailSender.Echo); none for another sender.
+func EchoOf(sender EmailSender) EchoHeaders {
+	executor, _ := providerAs[ExecutorEmailSender](sender)
+	return executor.Echo
+}
+
 // DefaultFrom forwards the wrapped sender's DefaultFromer, which the decorator
 // would otherwise hide from the send path (see DefaultFromer).
 func (s instrumentedSender) DefaultFrom() (address emailaddress.Address, name string) {
