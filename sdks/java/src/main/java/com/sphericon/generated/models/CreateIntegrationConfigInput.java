@@ -1,6 +1,6 @@
 package com.sphericon.generated.models;
 
-import com.microsoft.kiota.serialization.ComposedTypeWrapper;
+import com.microsoft.kiota.serialization.AdditionalDataHolder;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
 import com.microsoft.kiota.serialization.SerializationWriter;
@@ -11,10 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSmsConfigInput}, {@link GenericConfigInput}
+ * Sender settings submitted on creation, discriminated by `kind`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
+public class CreateIntegrationConfigInput implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
@@ -25,6 +25,7 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     public CreateIntegrationConfigInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -34,17 +35,20 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
     @jakarta.annotation.Nonnull
     public static CreateIntegrationConfigInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        final CreateIntegrationConfigInput result = new CreateIntegrationConfigInput();
-        final ParseNode mappingValueNode = parseNode.getChildNode("kind");
-        if (mappingValueNode != null) {
-            final String mappingValue = mappingValueNode.getStringValue();
-            if ("connectedSms".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
-            } else if ("generic".equalsIgnoreCase(mappingValue)) {
-                result.setGenericConfigInput(new GenericConfigInput());
-            }
+        return new CreateIntegrationConfigInput();
+    }
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return a {@link Map<String, Object>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, Object> getAdditionalData() {
+        Map<String, Object> value = this.backingStore.get("additionalData");
+        if(value == null) {
+            value = new HashMap<>();
+            this.setAdditionalData(value);
         }
-        return result;
+        return value;
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -55,12 +59,20 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         return this.backingStore;
     }
     /**
-     * Gets the ConnectedSmsConfigInput property value. Composed type representation for type {@link ConnectedSmsConfigInput}
-     * @return a {@link ConnectedSmsConfigInput}
+     * Gets the channel property value. The Channel the sender sends on.
+     * @return a {@link IntegrationChannel}
      */
     @jakarta.annotation.Nullable
-    public ConnectedSmsConfigInput getConnectedSmsConfigInput() {
-        return this.backingStore.get("connectedSmsConfigInput");
+    public IntegrationChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
+     * Gets the connectionId property value. The Connection the sender sends through.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getConnectionId() {
+        return this.backingStore.get("connectionId");
     }
     /**
      * The deserialization information for the current model
@@ -68,20 +80,37 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getConnectedSmsConfigInput() != null) {
-            return this.getConnectedSmsConfigInput().getFieldDeserializers();
-        } else if (this.getGenericConfigInput() != null) {
-            return this.getGenericConfigInput().getFieldDeserializers();
-        }
-        return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
+        deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(CreateIntegrationConfigInputKind::forValue)); });
+        deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
+        deserializerMap.put("values", (n) -> { this.setValues(n.getObjectValue(SenderValues::createFromDiscriminatorValue)); });
+        return deserializerMap;
     }
     /**
-     * Gets the GenericConfigInput property value. Composed type representation for type {@link GenericConfigInput}
-     * @return a {@link GenericConfigInput}
+     * Gets the kind property value. The kind property
+     * @return a {@link CreateIntegrationConfigInputKind}
      */
     @jakarta.annotation.Nullable
-    public GenericConfigInput getGenericConfigInput() {
-        return this.backingStore.get("genericConfigInput");
+    public CreateIntegrationConfigInputKind getKind() {
+        return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the providerId property value. The Provider&apos;s id, as the provider catalog names it.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getProviderId() {
+        return this.backingStore.get("providerId");
+    }
+    /**
+     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
+     * @return a {@link SenderValues}
+     */
+    @jakarta.annotation.Nullable
+    public SenderValues getValues() {
+        return this.backingStore.get("values");
     }
     /**
      * Serializes information the current object
@@ -89,11 +118,19 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getConnectedSmsConfigInput() != null) {
-            writer.writeObjectValue(null, this.getConnectedSmsConfigInput());
-        } else if (this.getGenericConfigInput() != null) {
-            writer.writeObjectValue(null, this.getGenericConfigInput());
-        }
+        writer.writeEnumValue("channel", this.getChannel());
+        writer.writeStringValue("connectionId", this.getConnectionId());
+        writer.writeEnumValue("kind", this.getKind());
+        writer.writeStringValue("providerId", this.getProviderId());
+        writer.writeObjectValue("values", this.getValues());
+        writer.writeAdditionalData(this.getAdditionalData());
+    }
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param value Value to set for the AdditionalData property.
+     */
+    public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
+        this.backingStore.set("additionalData", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -104,17 +141,38 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         this.backingStore = value;
     }
     /**
-     * Sets the ConnectedSmsConfigInput property value. Composed type representation for type {@link ConnectedSmsConfigInput}
-     * @param value Value to set for the ConnectedSmsConfigInput property.
+     * Sets the channel property value. The Channel the sender sends on.
+     * @param value Value to set for the channel property.
      */
-    public void setConnectedSmsConfigInput(@jakarta.annotation.Nullable final ConnectedSmsConfigInput value) {
-        this.backingStore.set("connectedSmsConfigInput", value);
+    public void setChannel(@jakarta.annotation.Nullable final IntegrationChannel value) {
+        this.backingStore.set("channel", value);
     }
     /**
-     * Sets the GenericConfigInput property value. Composed type representation for type {@link GenericConfigInput}
-     * @param value Value to set for the GenericConfigInput property.
+     * Sets the connectionId property value. The Connection the sender sends through.
+     * @param value Value to set for the connectionId property.
      */
-    public void setGenericConfigInput(@jakarta.annotation.Nullable final GenericConfigInput value) {
-        this.backingStore.set("genericConfigInput", value);
+    public void setConnectionId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("connectionId", value);
+    }
+    /**
+     * Sets the kind property value. The kind property
+     * @param value Value to set for the kind property.
+     */
+    public void setKind(@jakarta.annotation.Nullable final CreateIntegrationConfigInputKind value) {
+        this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the providerId property value. The Provider&apos;s id, as the provider catalog names it.
+     * @param value Value to set for the providerId property.
+     */
+    public void setProviderId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("providerId", value);
+    }
+    /**
+     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
+     * @param value Value to set for the values property.
+     */
+    public void setValues(@jakarta.annotation.Nullable final SenderValues value) {
+        this.backingStore.set("values", value);
     }
 }

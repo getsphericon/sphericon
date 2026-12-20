@@ -427,10 +427,6 @@ model PreviewSenderOptionsInput {
   lookup: ConnectionOptionsInput;
 }
 
-model FirstSenderSmsConfig is OmitProperties<
-  ConnectedSmsConfigInput,
-  "connectionId"
->;
 model FirstSenderGenericConfig is OmitProperties<
   SiteGenericConfigInput,
   "connectionId"
@@ -439,7 +435,6 @@ model FirstSenderGenericConfig is OmitProperties<
 /** A sender whose Connection is the one being created with it. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union FirstSenderConfigInput {
-  connectedSms: FirstSenderSmsConfig,
   generic: FirstSenderGenericConfig,
 }
 

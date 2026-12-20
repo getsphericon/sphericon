@@ -96,7 +96,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	connection := siteTwilioAccount(t, owner, workspace, account, twiliotest.APIKey{})
 	sms, err := createTwilio(t, owner, workspace, connection, "number", connectedTwilioNumber)
 	require.NoError(t, err)
-	assert.Equal(t, "SMS ("+connectedTwilioNumber+")", sms.Name)
+	assert.Equal(t, connectedTwilioNumber, sms.Name, "an unnamed sender is named after its address")
 	assert.True(t, sms.IsDefault, "the first SMS Integration is the default")
 
 	t.Run("an account sending with its Auth Token signs its callbacks with it", func(t *testing.T) {

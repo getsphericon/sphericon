@@ -48,7 +48,7 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 			kinds = append(kinds, telemetryapi.TelemetryIntegrationKindSMTP)
 		case providers.SES:
 			kinds = append(kinds, telemetryapi.TelemetryIntegrationKindSes)
-		case providers.SMS, providers.Generic:
+		case providers.Generic:
 			// The Telemetry report lists email providers; any other kind is a change of its schema.
 		}
 	}

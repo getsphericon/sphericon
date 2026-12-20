@@ -195,7 +195,7 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 			id := publishSMSAutomation(t, actor, step)
 			enrollSMSAutomation(t, env)
 			disableVonageSender(t, member, workspace, selected, tc.disable)
-			setVonageAutomationAccountPause(t, member, workspace, primary.Config.OneOf.ConnectedSmsConfig.ConnectionId,
+			setVonageAutomationAccountPause(t, member, workspace, primary.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
 				selected, tc.pauseAccount, tc.resumeAccount)
 			env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 			mu.Lock()
@@ -288,7 +288,7 @@ func checkVonageHistoryAfterRemoval(
 	}
 	// test writes: remove the account and verify the delivery history remains.
 	require.NoError(t, actor.SiteConnectionsDelete(ctx, siteapi.SiteConnectionsDeleteParams{
-		WorkspaceId: workspace, ID: override.Config.OneOf.ConnectedSmsConfig.ConnectionId,
+		WorkspaceId: workspace, ID: override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
 	}))
 	assertVonageBroadcastDelivery(t, env, broadcastID, override.ID, false, state, messageID)
 }
@@ -331,14 +331,14 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 	create := func(from string, isDefault bool) *siteapi.SiteIntegrationResource {
 		// test writes: configure the two competing send routes each worker selects from.
 		route, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: connection.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+				smsSender("vonage", connection.ID, siteapi.SiteSenderValues{"from": from}),
 			)},
 			IsDefault: siteapi.NewOptBool(isDefault),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
-		require.Equal(t, connection.ID, route.Config.OneOf.ConnectedSmsConfig.ConnectionId)
-		assert.Equal(t, from, route.Config.OneOf.ConnectedSmsConfig.Settings["from"])
+		require.Equal(t, connection.ID, route.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
+		assert.Equal(t, from, route.Config.OneOf.SiteGenericConfig.Values["from"])
 		return route
 	}
 	return create(primary, true), create(override, false)

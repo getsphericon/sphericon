@@ -52,7 +52,13 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
   setup: 'accountSchema',
   senderSetupMode: 'afterAccount',
   accountSchema: '',
-  smsSendSchema: '',
+  useSchemas: {
+    smsSend: JSON.stringify({
+      type: 'object',
+      required: ['from'],
+      properties: { from: { type: 'string', title: 'From' } },
+    }),
+  },
   logoHash: '',
 })
 

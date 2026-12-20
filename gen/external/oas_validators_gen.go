@@ -8194,103 +8194,6 @@ func (s *ConfirmationResourceHeaders) Validate() error {
 	return nil
 }
 
-func (s *ConnectedSmsConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.CallbackSetup.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "callbackSetup",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *ConnectedSmsConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s ConnectedSmsConfigInputKind) Validate() error {
-	switch s {
-	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s ConnectedSmsConfigKind) Validate() error {
-	switch s {
-	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *ConnectionAccountBalance) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -11579,11 +11482,6 @@ func (s CreateIntegrationConfigInputSum) Validate() error {
 	switch s.Type {
 	case GenericConfigInputCreateIntegrationConfigInputSum:
 		if err := s.GenericConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
-		if err := s.ConnectedSmsConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -17419,6 +17317,24 @@ func (s *GenericConfig) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.CallbackSetup.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "callbackSetup",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18287,11 +18203,6 @@ func (s IntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case ConnectedSmsConfigInputIntegrationConfigInputSum:
-		if err := s.ConnectedSmsConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -18301,11 +18212,6 @@ func (s IntegrationConfigSum) Validate() error {
 	switch s.Type {
 	case GenericConfigIntegrationConfigSum:
 		if err := s.GenericConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case ConnectedSmsConfigIntegrationConfigSum:
-		if err := s.ConnectedSmsConfig.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18359,8 +18265,6 @@ func (s IntegrationProvider) Validate() error {
 	case "smtp":
 		return nil
 	case "ses":
-		return nil
-	case "sms":
 		return nil
 	case "generic":
 		return nil

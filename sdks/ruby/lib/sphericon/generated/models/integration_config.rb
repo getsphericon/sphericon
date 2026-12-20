@@ -5,36 +5,92 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ConnectedSmsConfig, GenericConfig
+      # Provider config as returned, discriminated by `kind`. Secrets are omitted.
       class IntegrationConfig
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
+        include MicrosoftKiotaAbstractions::AdditionalDataHolder
+
+        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+        def additional_data
+          @backing_store.get("AdditionalData")
+        end
+
+        def additional_data=(value)
+          @backing_store.set("AdditionalData", value)
+        end
+
+        # The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+        def address
+          @backing_store.get("address")
+        end
+
+        def address=(value)
+          @backing_store.set("address", value)
+        end
 
         # Stores model information.
         attr_accessor :backing_store
 
-        # Composed type representation for type ConnectedSmsConfig
-        def connected_sms_config
-          @backing_store.get("ConnectedSmsConfig")
+        # How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+        def callback_setup
+          @backing_store.get("callbackSetup")
         end
 
-        def connected_sms_config=(value)
-          @backing_store.set("ConnectedSmsConfig", value)
+        def callback_setup=(value)
+          @backing_store.set("callbackSetup", value)
         end
 
-        # Composed type representation for type GenericConfig
-        def generic_config
-          @backing_store.get("GenericConfig")
+        # The Channel the sender sends on.
+        def channel
+          @backing_store.get("channel")
         end
 
-        def generic_config=(value)
-          @backing_store.set("GenericConfig", value)
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
+        # The Connection the sender sends through.
+        def connection_id
+          @backing_store.get("connectionId")
+        end
+
+        def connection_id=(value)
+          @backing_store.set("connectionId", value)
+        end
+
+        # The kind property
+        def kind
+          @backing_store.get("kind")
+        end
+
+        def kind=(value)
+          @backing_store.set("kind", value)
+        end
+
+        # The Provider's id, as the provider catalog names it.
+        def provider_id
+          @backing_store.get("providerId")
+        end
+
+        def provider_id=(value)
+          @backing_store.set("providerId", value)
+        end
+
+        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+        def values
+          @backing_store.get("values")
+        end
+
+        def values=(value)
+          @backing_store.set("values", value)
         end
 
         # Instantiates a new IntegrationConfig and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+          @backing_store.set("AdditionalData", {})
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -43,25 +99,21 @@ module Sphericon
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          result = IntegrationConfig.new
-          mapping_value = parse_node.get_child_node("kind")&.get_string_value
-          if mapping_value&.downcase == "connectedSms".downcase
-            result.connected_sms_config = Sphericon::Generated::Models::ConnectedSmsConfig.new
-          elsif mapping_value&.downcase == "generic".downcase
-            result.generic_config = Sphericon::Generated::Models::GenericConfig.new
-          else
-            result.connected_sms_config = Sphericon::Generated::Models::ConnectedSmsConfig.new
-            result.generic_config = Sphericon::Generated::Models::GenericConfig.new
-          end
-          result
+          IntegrationConfig.new
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSmsConfig"), @backing_store.get("GenericConfig")) if @backing_store.get("ConnectedSmsConfig") || @backing_store.get("GenericConfig")
-
-          {}
+          {
+            "address" => ->(n) { @backing_store.set("address", n.get_string_value) },
+            "callbackSetup" => ->(n) { @backing_store.set("callbackSetup", n.get_enum_value(Sphericon::Generated::Models::CallbackSetup)) },
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
+            "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::IntegrationConfigKind)) },
+            "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
+            "values" => ->(n) { @backing_store.set("values", n.get_object_value(->(pn) { Sphericon::Generated::Models::SenderValues.create_from_discriminator_value(pn) })) }
+          }
         end
 
         # Serializes information the current object
@@ -70,8 +122,14 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ConnectedSmsConfig"), @backing_store.get("GenericConfig")].compact
-          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
+          writer.write_string_value("address", @backing_store.get("address"))
+          writer.write_enum_value("callbackSetup", @backing_store.get("callbackSetup"))
+          writer.write_enum_value("channel", @backing_store.get("channel"))
+          writer.write_string_value("connectionId", @backing_store.get("connectionId"))
+          writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_string_value("providerId", @backing_store.get("providerId"))
+          writer.write_object_value("values", @backing_store.get("values"))
+          writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end
     end

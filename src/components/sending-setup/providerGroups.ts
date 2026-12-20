@@ -26,36 +26,14 @@ function sendsMessages(provider: SiteProviderCatalogEntry | undefined) {
   return sendingChannels(provider).length > 0
 }
 
-// The Provider a sender sends through: its generic config names it, a typed one has its Connection's.
-export function senderProviderId(
-  sender: SiteIntegrationResource,
-  connections: ConnectionResource[],
-) {
-  const { config } = sender
-  if (config.kind === 'generic') {
-    return config.providerId
-  }
-  if ('connectionId' in config) {
-    return connections.find((connection) => connection.id === config.connectionId)?.providerId
-  }
-  return sender.provider
-}
-
 export function connectionIdOf(sender: SiteIntegrationResource) {
-  return 'connectionId' in sender.config ? sender.config.connectionId : undefined
+  return sender.config.connectionId
 }
 
 // The address a sender is shown by: the value of its Provider's `x-identity` field, which the
-// server puts on a generic sender, or the typed kind's own.
+// server puts on it.
 export function senderAddress({ config, provider }: SiteIntegrationResource) {
-  switch (config.kind) {
-    case 'generic':
-      return config.address || provider
-    case 'connectedSms':
-      return config.settings.from
-    default:
-      return provider
-  }
+  return config.address || provider
 }
 
 // Whether a sender needs a Member's attention, as the server reports it: its Provider refused the
@@ -132,11 +110,7 @@ export function providerGroups(
     group.attention += attention ? 1 : 0
   }
   for (const sender of senders) {
-    const providerId = senderProviderId(sender, connections)
-    if (providerId === undefined) {
-      continue
-    }
-    const group = groupOf(providerId)
+    const group = groupOf(sender.config.providerId)
     group.senders.push(sender)
     if (!group.channels.includes(sender.channel)) {
       group.channels.push(sender.channel)

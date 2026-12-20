@@ -47,6 +47,18 @@ func (c Channel) TakesCountry() bool {
 	return false
 }
 
+// SetsUpSMSAccount reports whether a sender of the Channel is an SMS number of a Provider account:
+// one whose exclusive number is claimed and whose delivery callbacks the Provider may register.
+func (c Channel) SetsUpSMSAccount() bool {
+	switch c {
+	case SMS:
+		return true
+	case Email, Telegram:
+		return false
+	}
+	return false
+}
+
 // HasSendingWindow reports whether marketing messages on the Channel wait for a Sending window
 // (ADR 0134): those of a phone Channel (TakesCountry), whose number says which zones its recipient
 // may be in. Email and Telegram, which no law restricts by the hour, do not.

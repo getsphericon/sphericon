@@ -48,7 +48,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.NotEmpty(t, catalog[0].AccountSchema)
-	assert.NotEmpty(t, catalog[0].SmsSendSchema)
+	assert.NotEmpty(t, catalog[0].UseSchemas["smsSend"])
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}, catalog[0].SetupSections)
 
 	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{

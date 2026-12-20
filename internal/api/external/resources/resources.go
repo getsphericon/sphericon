@@ -1118,12 +1118,6 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) externalapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
-	// goverter:map . Kind | smsConfigKind
-	// goverter:map ConnectionID ConnectionId
-	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
-	// goverter:enum:transform value
-	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
-
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1559,6 +1553,7 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionId | optEntityID
+	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
@@ -2203,10 +2198,6 @@ func omitEmpty(s string) externalapi.NilString {
 	return convert.NilNonZero[externalapi.NilString](s)
 }
 
-func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
-	return externalapi.ConnectedSmsConfigKindConnectedSms
-}
-
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
@@ -2725,8 +2716,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 	switch cfg.Kind() {
 	case integrations.KindGeneric:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
-	case integrations.KindSMS:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }
@@ -2944,4 +2933,12 @@ func nilUseChannel(c Converter, v *channels.Channel) externalapi.NilBroadcastCha
 
 func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKind {
 	return externalapi.GenericConfigKindGeneric
+}
+
+// optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
+func optCallbackSetup(v smsroute.CallbackSetup) externalapi.OptCallbackSetup {
+	if v == "" {
+		return externalapi.OptCallbackSetup{}
+	}
+	return externalapi.NewOptCallbackSetup(externalapi.CallbackSetup(v))
 }

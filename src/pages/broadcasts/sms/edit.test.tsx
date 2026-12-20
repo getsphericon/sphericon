@@ -45,9 +45,12 @@ const SMS_INTEGRATION = {
   channel: 'sms' as const,
   provider: 'twilio' as const,
   config: {
-    kind: 'connectedSms' as const,
+    kind: 'generic' as const,
+    providerId: 'twilio',
     connectionId: testId(5),
-    settings: { from: '+15017250604' },
+    channel: 'sms' as const,
+    values: { from: '+15017250604' },
+    address: '+15017250604',
     callbackSetup: 'registered' as const,
   },
 }

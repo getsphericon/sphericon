@@ -1250,7 +1250,7 @@ export default interface Resources {
         "description": "Sending is paused. Nothing is lost: the remaining recipients are sent automatically once the hold lifts.",
         "title": "Sending is on hold"
       },
-      "integrationDefault": "Workspace default",
+      "integrationDefault": "broadcasts.integrationDefault",
       "integrationLabel": "Sender",
       "kinds": {
         "email": "Email broadcast",
@@ -1305,15 +1305,15 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
-      "selectedSenderUnavailable": "Selected sender is unavailable",
+      "selectedSenderUnavailable": "broadcasts.selectedSenderUnavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
       "sendNowReview": "Send now…",
-      "senderDefault": "Workspace default · {{sender}}",
-      "senderUnavailable": "{{sender}} (unavailable)",
+      "senderDefault": "broadcasts.senderDefault",
+      "senderUnavailable": "broadcasts.senderUnavailable",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
@@ -3812,8 +3812,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "addTelegram": "Connect a Telegram bot",
-        "addVonage": "Connect an SMS account",
         "back": "Back",
         "checkError": "Could not complete the connection check. Try again.",
         "checking": "Checking connection",
@@ -3842,7 +3840,6 @@ export default interface Resources {
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
         "reviewUses": "Review uses",
-        "rotateBot": "Enter a new token from @BotFather for this bot. Connect another bot separately.",
         "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
         "save": "Save changes",
         "saved": "Connection saved",
@@ -4140,7 +4137,6 @@ export default interface Resources {
           "skip": "Skip delivery notifications"
         },
         "fields": {
-          "connection": "Connection",
           "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
@@ -4171,7 +4167,6 @@ export default interface Resources {
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
-        "nameHint": "Leave blank to name it after the provider",
         "nameLabel": "Name",
         "providerLimit": {
           "badge": {
@@ -4220,10 +4215,6 @@ export default interface Resources {
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
           "registered": "Delivery callbacks registered with {{provider}}",
           "title": "Callbacks not configured"
-        },
-        "telegramWarning": {
-          "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
-          "title": "Connecting replaces the bot's webhook"
         },
         "warnings": {
           "settingNotFound": {

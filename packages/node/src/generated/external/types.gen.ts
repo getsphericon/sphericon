@@ -4373,25 +4373,6 @@ export type ConfirmationResource = {
   createdAt: Timestamp;
 };
 
-/**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export type ConnectedSmsConfig = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-  callbackSetup: CallbackSetup;
-};
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export type ConnectedSmsConfigInput = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-};
-
 export type ConnectionAccountBalance = {
   amount: number;
   currency: string;
@@ -6377,11 +6358,7 @@ export type CreateEmailBroadcastInput = {
 /**
  * Sender settings submitted on creation, discriminated by `kind`.
  */
-export type CreateIntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type CreateIntegrationConfigInput = GenericConfigInput;
 
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
@@ -9833,6 +9810,10 @@ export type GenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -10272,20 +10253,12 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 /**
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
-export type IntegrationConfig = ({
-  kind: 'generic';
-} & GenericConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig);
+export type IntegrationConfig = GenericConfig;
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
-export type IntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type IntegrationConfigInput = GenericConfigInput;
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -10311,7 +10284,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  SMS: 'sms',
   GENERIC: 'generic'
 } as const;
 
@@ -12984,7 +12956,6 @@ export type ProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
 };
 
 /**
@@ -15570,13 +15541,6 @@ export type SmsReceivedWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: SmsReceivedWebhookData;
-};
-
-/**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export type SmsSenderSettings = {
-  [key: string]: string;
 };
 
 /**

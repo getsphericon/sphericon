@@ -19,15 +19,8 @@ import { zSiteCreateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
-import {
-  accountFieldSections,
-  CONNECTED_SENDER_CHANNEL,
-  genericSenderChannels,
-  senderUseSchema,
-} from './providerSetup.ts'
-import type { ConnectTile } from './providerSetup.ts'
-import { advancedSenderFields, blankFirstSender, SenderFields } from './SenderFields.tsx'
-import type { FirstSenderValues } from './SenderFields.tsx'
+import { accountFieldSections, genericSenderChannels, senderUseSchema } from './providerSetup.ts'
+import type { FirstSenderValues } from './senderValues.ts'
 
 // The name of the new account: the Provider's, or the first of "Name 2", "Name 3" that none of the
 // Workspace's accounts has.
@@ -44,16 +37,11 @@ type NewAccountValues = Pick<SiteCreateConnectionInput, 'name' | 'authorization'
   sender: FirstSenderValues
 }
 
-// The first sender a Channel starts from: the typed kind's where the Provider has one for it, the
-// Provider's use schema's otherwise (ADR 0319).
+// The first sender a Channel starts from: the Provider's use schema's defaults (ADR 0319).
 function blankSenderOn(
   provider: SiteProviderCatalogEntry,
-  tile: ConnectTile | undefined,
   channel: IntegrationChannel,
 ): FirstSenderValues {
-  if (tile && CONNECTED_SENDER_CHANNEL[tile] === channel) {
-    return blankFirstSender(tile, provider.smsSendSchema)
-  }
   return {
     name: '',
     isDefault: false,
@@ -78,16 +66,12 @@ const ofAccess = (name: string) => name === 'name' || name.startsWith('authoriza
 export function NewAccountForm({
   workspaceId,
   provider,
-  tile,
   accountNames,
-  hasActive,
   onSaved,
 }: {
   workspaceId: string
   provider: SiteProviderCatalogEntry
-  tile: ConnectTile | undefined
   accountNames: readonly string[]
-  hasActive: boolean
   onSaved: (connectionId: string) => void
 }) {
   const { t } = useTranslation()
@@ -95,10 +79,7 @@ export function NewAccountForm({
   const access = useSchemaParts()
   const sender = useSchemaParts()
   const sections = accountFieldSections(accountSchema)
-  const channels = [
-    ...(tile ? [CONNECTED_SENDER_CHANNEL[tile]] : []),
-    ...genericSenderChannels(provider),
-  ]
+  const channels = genericSenderChannels(provider)
   const [channel, setChannel] = useState<IntegrationChannel | undefined>(channels[0])
   const [step, setStep] = useState(0)
   const checking = useRef(false)
@@ -106,7 +87,8 @@ export function NewAccountForm({
   const defaultValues: NewAccountValues = {
     name: accountNameFor(provider.displayName, accountNames),
     authorization: schemaDefaults(accountSchema),
-    sender: channel ? blankSenderOn(provider, tile, channel) : blankFirstSender('connectedSms', ''),
+    // The page draws this form only for a Provider that has a Channel to send on.
+    sender: blankSenderOn(provider, channel ?? 'email'),
   }
   const form = useAppForm({
     defaultValues,
@@ -187,16 +169,11 @@ export function NewAccountForm({
   const lookup = useSelector(form.store, (state) => state.values.authorization)
   const accessOf = { providerId: provider.providerId, authorization: lookup }
   const senderConnection = { workspaceId, access: accessOf }
-  const advancedNames = [
-    'name',
-    ...(tile ? advancedSenderFields(tile, hasActive).map((name) => `sender.${name}`) : []),
-  ]
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
     sms: t(($) => $.settings.integrations.channels.sms),
     telegram: t(($) => $.settings.sendingProviders.messengers),
   }
-  const generic = channel !== undefined && genericSenderChannels(provider).includes(channel)
 
   return (
     <>
@@ -258,12 +235,12 @@ export function NewAccountForm({
                     const picked = channels.find((item) => item === value)
                     if (picked) {
                       setChannel(picked)
-                      form.setFieldValue('sender', blankSenderOn(provider, tile, picked))
+                      form.setFieldValue('sender', blankSenderOn(provider, picked))
                     }
                   }}
                 />
               )}
-              {generic ? (
+              {channel !== undefined && (
                 <form.AppField name="sender.config.values" validators={sender.validators}>
                   {(field) => (
                     <field.SchemaField
@@ -274,39 +251,6 @@ export function NewAccountForm({
                     />
                   )}
                 </form.AppField>
-              ) : (
-                tile && (
-                  <>
-                    <SenderFields
-                      form={form}
-                      fields="sender"
-                      workspaceId={workspaceId}
-                      tile={tile}
-                      hasActive={hasActive}
-                      access={accessOf}
-                      smsSetup={{ ...sender, schemaFor: () => provider.smsSendSchema || undefined }}
-                      section="required"
-                    />
-                    <AdvancedSettings
-                      form={form}
-                      fields={advancedNames.filter((name) => name.startsWith('sender.'))}
-                    >
-                      <SenderFields
-                        form={form}
-                        fields="sender"
-                        workspaceId={workspaceId}
-                        tile={tile}
-                        hasActive={hasActive}
-                        access={accessOf}
-                        smsSetup={{
-                          ...sender,
-                          schemaFor: () => provider.smsSendSchema || undefined,
-                        }}
-                        section="advanced"
-                      />
-                    </AdvancedSettings>
-                  </>
-                )
               )}
               <Group justify="space-between">
                 <Button

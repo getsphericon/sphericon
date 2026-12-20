@@ -312,9 +312,9 @@
   ingest_key: omik_test_integrationacmesms
   name: Acme Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 8
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -584,9 +584,9 @@
   ingest_key: omik_test_integrationkrustysms
   name: Krusty Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 7720
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 95
@@ -602,9 +602,9 @@
   ingest_key: omik_test_integrationlacunasms
   name: Lacuna Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 7740
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 96
@@ -662,10 +662,9 @@
   ingest_key: omik_test_brightpath_22001
   name: Workshop reminders
   channel: sms
-  # Connection-backed SMS routes use the same storage provider (see IntegrationJcSmsKey).
-  provider: sms
+  provider: generic
   connection_id: 22001
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"address\":\"+13125550100\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -737,9 +736,9 @@
   ingest_key: omik_test_integrationpostlesssmstwilio
   name: Postless Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 900300
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 900300
@@ -1127,9 +1126,9 @@
   ingest_key: omik_test_integrationretiredsms
   name: Retired Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 980032
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250605\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250605\",\"senderKind\":\"number\"},\"address\":\"+15017250605\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 980030
@@ -1545,9 +1544,9 @@
   ingest_key: omik_test_integrationpacersms
   name: Pacer Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 910300
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   max_per_second: 4
@@ -2004,9 +2003,9 @@
   ingest_key: omik_test_integrationdomcap1sms
   name: Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 950080
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 950062
@@ -2031,9 +2030,9 @@
   ingest_key: omik_test_integrationdomwindow820sms
   name: Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 950101
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 950091
@@ -2058,9 +2057,9 @@
   ingest_key: omik_test_integrationdomwindowlatesms
   name: Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 950102
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 950092
@@ -2351,9 +2350,9 @@
   ingest_key: omik_test_integrationdmtextersms
   name: DmTexter Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 955100
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 955100
@@ -2364,9 +2363,9 @@
   ingest_key: omik_test_integrationdmtexterday1
   name: DmTexter Twilio, one text a day
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 950081
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   max_per_day: 1
@@ -2532,9 +2531,9 @@
   ingest_key: omik_test_integrationjcsmsnumber
   name: Jc sms Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 928020
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 928020
@@ -2545,9 +2544,9 @@
   ingest_key: omik_test_integrationjcsmsservice
   name: Jc sms Twilio service
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 928020
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"MG00000000000000000000000000928021\",\"senderKind\":\"service\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"MG00000000000000000000000000928021\",\"senderKind\":\"service\"},\"address\":\"MG00000000000000000000000000928021\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2558,11 +2557,10 @@
   ingest_key: omik_test_integrationjcsmskey
   name: Jc sms Twilio key
   channel: sms
-  # A sender of the Connection ConnectionJcSmsTwilioKey: the row's provider is the one every
-  # Connection-backed SMS sender is stored with.
-  provider: sms
+  # A sender of the Connection ConnectionJcSmsTwilioKey.
+  provider: generic
   connection_id: 928022
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"address\":\"+12025550192\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2587,9 +2585,9 @@
   ingest_key: omik_test_integrationjcwindowsms
   name: Jc window Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 928030
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 928030
@@ -2601,9 +2599,9 @@
   ingest_key: omik_test_integrationjcwindowautosms
   name: Jc window auto Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 928040
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 928040
@@ -2672,9 +2670,9 @@
   ingest_key: omik_test_integrationorsmstwilio
   name: OrSms Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 938081
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 938080
@@ -2727,9 +2725,9 @@
   ingest_key: omik_test_integrationjccapnumber
   name: Jc cap Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 928230
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 928230
@@ -2755,9 +2753,9 @@
   ingest_key: omik_test_integrationorscenariossms
   name: OrScenarios Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 938202
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 938200
@@ -2944,9 +2942,9 @@
   ingest_key: omik_test_integrationsqtwilio
   name: Sq Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 974010
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 974010
@@ -3443,9 +3441,9 @@
   ingest_key: omik_test_integrationtrackchannelssms
   name: Track channels Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 1020001
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020001
@@ -3472,9 +3470,9 @@
   ingest_key: omik_test_integrationtextscheduledsms
   name: Text scheduled Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 1020003
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020004
@@ -3678,9 +3676,9 @@
   ingest_key: omik_test_integrationdeclaredsms
   name: Declared Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 1070012
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3862,9 +3860,9 @@
   ingest_key: omik_test_integrationsmscontenthold
   name: SMS content Hold Twilio
   channel: sms
-  provider: sms
+  provider: generic
   connection_id: 1310000
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 1310000

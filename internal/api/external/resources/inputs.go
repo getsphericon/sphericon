@@ -1286,9 +1286,6 @@ var errUnknownProvider = errors.New("unsupported provider")
 // input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case externalapi.GenericConfigInputIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	}
@@ -1298,9 +1295,6 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union is a type of its own.
 func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	}

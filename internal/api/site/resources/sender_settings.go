@@ -23,22 +23,7 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 			}),
 		}})
 	}
-	if view.Row.ConnectionID == nil {
-		return siteapi.OptEditableSenderSettings{}
-	}
-	connectionID := EntityID(*view.Row.ConnectionID)
-	var settings siteapi.EditableSenderConfigSum
-	switch {
-	case config.SMS != nil:
-		c := config.SMS
-		settings = siteapi.NewEditableSmsSenderSettingsEditableSenderConfigSum(siteapi.EditableSmsSenderSettings{
-			Kind: siteapi.EditableSmsSenderSettingsKindConnectedSms, ConnectionId: connectionID,
-			Settings: siteapi.SmsSenderSettings(c.Settings),
-		})
-	default:
-		return siteapi.OptEditableSenderSettings{}
-	}
-	return siteapi.NewOptEditableSenderSettings(siteapi.EditableSenderSettings{Config: siteapi.EditableSenderConfig{OneOf: settings}})
+	return siteapi.OptEditableSenderSettings{}
 }
 
 // senderAttachmentSettings provides initial settings with no implicit choice of Connection.

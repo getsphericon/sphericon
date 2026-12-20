@@ -15,10 +15,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Ses,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms")]
-        #pragma warning disable CS1591
-        Sms,
-        #pragma warning restore CS1591
         [EnumMember(Value = "generic")]
         #pragma warning disable CS1591
         Generic,

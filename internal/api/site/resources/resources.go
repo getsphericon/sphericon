@@ -1029,12 +1029,6 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) siteapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
-	// goverter:map . Kind | smsConfigKind
-	// goverter:map ConnectionID ConnectionId
-	SMSConfigToResource(source integrations.SMSConfig) siteapi.ConnectedSmsConfig
-	// goverter:enum:transform value
-	CallbackSetupToResource(source smsroute.CallbackSetup) siteapi.CallbackSetup
-
 	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) siteapi.ConnectionOption
 
@@ -1731,6 +1725,7 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionId | optEntityID
+	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
@@ -2902,10 +2897,6 @@ func omitEmpty(s string) siteapi.NilString {
 	return convert.NilNonZero[siteapi.NilString](s)
 }
 
-func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
-	return siteapi.ConnectedSmsConfigKindConnectedSms
-}
-
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
@@ -3426,8 +3417,6 @@ func blank() string { return "" }
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
 	switch cfg.Kind() {
-	case integrations.KindSMS:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	case integrations.KindGeneric:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteGenericConfigSiteIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 	}
@@ -3854,4 +3843,12 @@ func optEventSourceSetup(c Converter, status *providercatalog.SetupStatus) sitea
 // nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.
 func nilUseChannel(c Converter, v *channels.Channel) siteapi.NilBroadcastChannel {
 	return convert.NilVia[siteapi.NilBroadcastChannel](v, c.BroadcastChannelToResource)
+}
+
+// optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
+func optCallbackSetup(v smsroute.CallbackSetup) siteapi.OptCallbackSetup {
+	if v == "" {
+		return siteapi.OptCallbackSetup{}
+	}
+	return siteapi.NewOptCallbackSetup(siteapi.CallbackSetup(v))
 }

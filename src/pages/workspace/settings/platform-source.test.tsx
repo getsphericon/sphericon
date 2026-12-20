@@ -47,7 +47,6 @@ function sourceEntry(
     categories: ['eventSources'],
     capabilities: ['eventSource'],
     accountSchema: '',
-    smsSendSchema: '',
     maturity: 'stable',
     setup: 'eventSource',
     eventSourceAvailable: true,

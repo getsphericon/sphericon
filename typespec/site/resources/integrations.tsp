@@ -33,26 +33,26 @@ model SiteGenericConfig {
 
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
+
+  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  callbackSetup?: CallbackSetup;
 }
 
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
-  connectedSms: ConnectedSmsConfig,
   generic: SiteGenericConfig,
 }
 
 /** An Integration's config as the console writes it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
-  connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
 
 /** The Connection and sender settings used to create an Integration */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
-  connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
 
@@ -100,10 +100,6 @@ model SiteSaveIntegrationCredentialsInput {
   config: SiteIntegrationConfigInput;
 }
 
-model EditableSmsSenderSettings {
-  ...ConnectedSmsConfigInput;
-}
-
 model EditableGenericSenderSettings {
   ...SiteGenericConfigInput;
 }
@@ -111,7 +107,6 @@ model EditableGenericSenderSettings {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EditableSenderConfig {
   generic: EditableGenericSenderSettings,
-  connectedSms: EditableSmsSenderSettings,
 }
 
 model EditableSenderSettings {

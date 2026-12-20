@@ -6,7 +6,7 @@ import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
-import { deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
+import { callbackSetupOf, deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 import { useProviderName } from './useProviderName.ts'
 
@@ -26,9 +26,9 @@ export function DeliveryNoticesSetup({
   const done = deliveryNoticesSet(sender)
   const provider = useProviderName(workspaceId, sender.provider)
   let doneText: string = t(($) => $.settings.sendingProviders.setup.noticesDone)
-  if (sender.config.kind === 'connectedSms') {
+  if (isConnectedSms(sender)) {
     doneText =
-      sender.config.callbackSetup === 'none'
+      callbackSetupOf(sender) === 'none'
         ? t(($) => $.settings.integrations.smsCallbacks.none, { provider })
         : t(($) => $.settings.integrations.smsCallbacks.registered, { provider })
   }

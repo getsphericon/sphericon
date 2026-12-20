@@ -17,7 +17,7 @@ import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { senderUseSchema } from './providerSetup.ts'
-import type { SenderValues } from './SenderFields.tsx'
+import type { SenderValues } from './senderValues.ts'
 
 // The form that adds a sender of any Provider to a Connection (ADR 0319): its fields are the ones
 // of the Provider's use schema for the Channel, drawn as one form (ADR 0307), so the console knows

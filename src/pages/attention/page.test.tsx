@@ -718,7 +718,6 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
           categories: ['eventSources'],
           capabilities: ['eventSource'],
           accountSchema: '',
-          smsSendSchema: '',
           maturity: 'stable',
           setup: 'eventSource',
         }),

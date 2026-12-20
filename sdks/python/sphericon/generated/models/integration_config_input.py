@@ -1,26 +1,35 @@
 from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connected_sms_config_input import ConnectedSmsConfigInput
-    from .generic_config_input import GenericConfigInput
+    from .integration_channel import IntegrationChannel
+    from .integration_config_input_kind import IntegrationConfigInput_kind
+    from .sender_values import SenderValues
 
 @dataclass
-class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
+class IntegrationConfigInput(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Composed type wrapper for classes ConnectedSmsConfigInput, GenericConfigInput
+    Provider config submitted by the caller, discriminated by `kind`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Composed type representation for type ConnectedSmsConfigInput
-    connected_sms_config_input: Optional[ConnectedSmsConfigInput] = None
-    # Composed type representation for type GenericConfigInput
-    generic_config_input: Optional[GenericConfigInput] = None
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # The Channel the sender sends on.
+    channel: Optional[IntegrationChannel] = None
+    # The Connection the sender sends through.
+    connection_id: Optional[str] = None
+    # The kind property
+    kind: Optional[IntegrationConfigInput_kind] = None
+    # The Provider's id, as the provider catalog names it.
+    provider_id: Optional[str] = None
+    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+    values: Optional[SenderValues] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationConfigInput:
@@ -31,35 +40,29 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        try:
-            child_node = parse_node.get_child_node("kind")
-            mapping_value = child_node.get_str_value() if child_node else None
-        except AttributeError:
-            mapping_value = None
-        result = IntegrationConfigInput()
-        if mapping_value and mapping_value.casefold() == "connectedSms".casefold():
-            from .connected_sms_config_input import ConnectedSmsConfigInput
-
-            result.connected_sms_config_input = ConnectedSmsConfigInput()
-        elif mapping_value and mapping_value.casefold() == "generic".casefold():
-            from .generic_config_input import GenericConfigInput
-
-            result.generic_config_input = GenericConfigInput()
-        return result
+        return IntegrationConfigInput()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connected_sms_config_input import ConnectedSmsConfigInput
-        from .generic_config_input import GenericConfigInput
+        from .integration_channel import IntegrationChannel
+        from .integration_config_input_kind import IntegrationConfigInput_kind
+        from .sender_values import SenderValues
 
-        if self.connected_sms_config_input:
-            return self.connected_sms_config_input.get_field_deserializers()
-        if self.generic_config_input:
-            return self.generic_config_input.get_field_deserializers()
-        return {}
+        from .integration_channel import IntegrationChannel
+        from .integration_config_input_kind import IntegrationConfigInput_kind
+        from .sender_values import SenderValues
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
+            "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
+            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(IntegrationConfigInput_kind)),
+            "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
+            "values": lambda n : setattr(self, 'values', n.get_object_value(SenderValues)),
+        }
+        return fields
     
     def serialize(self,writer: SerializationWriter) -> None:
         """
@@ -69,9 +72,11 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.connected_sms_config_input is not None:
-            writer.write_object_value(None, self.connected_sms_config_input)
-        elif self.generic_config_input is not None:
-            writer.write_object_value(None, self.generic_config_input)
+        writer.write_enum_value("channel", self.channel)
+        writer.write_str_value("connectionId", self.connection_id)
+        writer.write_enum_value("kind", self.kind)
+        writer.write_str_value("providerId", self.provider_id)
+        writer.write_object_value("values", self.values)
+        writer.write_additional_data_value(self.additional_data)
     
 

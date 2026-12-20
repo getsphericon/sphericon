@@ -11,7 +11,7 @@ const requiresSendingDomain: Record<IntegrationChannel, boolean> = {
 }
 
 export function senderDomain(sender: SiteIntegrationResource) {
-  return requiresSendingDomain[sender.channel] && sender.config.kind === 'generic'
+  return requiresSendingDomain[sender.channel]
     ? splitEmail(sender.config.address).domain.toLowerCase()
     : ''
 }

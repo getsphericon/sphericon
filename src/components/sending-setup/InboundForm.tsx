@@ -28,6 +28,7 @@ import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
+import { callbackSetupOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
 
 // Whether the Channel's sender is told what to send back by a bot's updates, not by delivery notices:
@@ -322,7 +323,7 @@ export function SmsCallbackDetails({
 }) {
   const { t } = useTranslation()
   const provider = useProviderName(workspaceId, sender.provider)
-  const setup = sender.config.kind === 'connectedSms' ? sender.config.callbackSetup : undefined
+  const setup = callbackSetupOf(sender)
   return (
     <Stack>
       {setup === 'manual' && (

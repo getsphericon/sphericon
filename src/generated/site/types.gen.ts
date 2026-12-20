@@ -3241,25 +3241,6 @@ export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'con
  */
 export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
-/**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export type ConnectedSmsConfig = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-  callbackSetup: CallbackSetup;
-};
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export type ConnectedSmsConfigInput = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-};
-
 export type ConnectionAccountBalance = {
   amount: number;
   currency: string;
@@ -5456,11 +5437,7 @@ export type CreateContactInput = {
 /**
  * Sender settings submitted on creation, discriminated by `kind`.
  */
-export type CreateIntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type CreateIntegrationConfigInput = GenericConfigInput;
 
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
@@ -6149,20 +6126,10 @@ export type EditableGenericSenderSettings = {
   values: SiteSenderValues;
 };
 
-export type EditableSenderConfig = ({
-  kind: 'generic';
-} & EditableGenericSenderSettings) | ({
-  kind: 'connectedSms';
-} & EditableSmsSenderSettings);
+export type EditableSenderConfig = EditableGenericSenderSettings;
 
 export type EditableSenderSettings = {
   config: EditableSenderConfig;
-};
-
-export type EditableSmsSenderSettings = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
 };
 
 /**
@@ -7688,11 +7655,7 @@ export type FilterPropertyLeafInput = {
 /**
  * A sender whose Connection is the one being created with it.
  */
-export type FirstSenderConfigInput = ({
-  kind: 'connectedSms';
-} & FirstSenderSmsConfig) | ({
-  kind: 'generic';
-} & FirstSenderGenericConfig);
+export type FirstSenderConfigInput = FirstSenderGenericConfig;
 
 /**
  * The template for omitting properties.
@@ -7738,14 +7701,6 @@ export type FirstSenderInput = {
    */
   maxPerDay?: MaxPerDay | null;
   config: FirstSenderConfigInput;
-};
-
-/**
- * The template for omitting properties.
- */
-export type FirstSenderSmsConfig = {
-  kind: 'connectedSms';
-  settings: SmsSenderSettings;
 };
 
 /**
@@ -7899,6 +7854,10 @@ export type GenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -8330,20 +8289,12 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 /**
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
-export type IntegrationConfig = ({
-  kind: 'generic';
-} & GenericConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig);
+export type IntegrationConfig = GenericConfig;
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
-export type IntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type IntegrationConfigInput = GenericConfigInput;
 
 /**
  * The upstream settings that determine the available resources.
@@ -8358,7 +8309,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  SMS: 'sms',
   GENERIC: 'generic'
 } as const;
 
@@ -10464,7 +10414,6 @@ export type ProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
 };
 
 /**
@@ -15229,11 +15178,7 @@ export type SiteCreateEventSourceInput = {
 /**
  * The Connection and sender settings used to create an Integration
  */
-export type SiteCreateIntegrationConfigInput = ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput) | ({
-  kind: 'generic';
-} & SiteGenericConfigInput);
+export type SiteCreateIntegrationConfigInput = SiteGenericConfigInput;
 
 /**
  * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
@@ -16271,6 +16216,10 @@ export type SiteGenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -16463,20 +16412,12 @@ export type SiteInstanceRelease = {
 /**
  * An Integration's config as the console reads it, discriminated by `kind`
  */
-export type SiteIntegrationConfig = ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig) | ({
-  kind: 'generic';
-} & SiteGenericConfig);
+export type SiteIntegrationConfig = SiteGenericConfig;
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
  */
-export type SiteIntegrationConfigInput = ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput) | ({
-  kind: 'generic';
-} & SiteGenericConfigInput);
+export type SiteIntegrationConfigInput = SiteGenericConfigInput;
 
 /**
  * A workspace sending-provider integration
@@ -18165,7 +18106,6 @@ export type SiteProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
   senderSetupMode?: SenderSetupMode;
   /**
    * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
@@ -23227,13 +23167,6 @@ export type SmsReceivedHistoryEvent = {
    * True when Erasure has removed the identity and personal properties.
    */
   redacted?: boolean;
-};
-
-/**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export type SmsSenderSettings = {
-  [key: string]: string;
 };
 
 /**

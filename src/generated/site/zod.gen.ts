@@ -2704,7 +2704,6 @@ export const zConnectionOptionsInput = z.strictObject({
 export const zIntegrationProvider = z.enum([
   'smtp',
   'ses',
-  'sms',
   'generic'
 ]);
 
@@ -4030,8 +4029,7 @@ export const zProviderCatalogEntry = z.object({
   capabilities: z.array(zProviderCapability),
   setup: zProviderSetup,
   unsupported: zProviderUnsupported.exactOptional(),
-  accountSchema: z.string(),
-  smsSendSchema: z.string()
+  accountSchema: z.string()
 });
 
 /**
@@ -4339,7 +4337,8 @@ export const zGenericConfig = z.object({
   connectionId: zEntityId.exactOptional(),
   channel: zIntegrationChannel,
   values: zSenderValues,
-  address: z.string()
+  address: z.string(),
+  callbackSetup: zCallbackSetup.exactOptional()
 });
 
 /**
@@ -4352,6 +4351,36 @@ export const zGenericConfigInput = z.object({
   channel: zIntegrationChannel,
   values: zSenderValues
 });
+
+/**
+ * Sender settings submitted on creation, discriminated by `kind`.
+ */
+export const zCreateIntegrationConfigInput = zGenericConfigInput;
+
+/**
+ * Create a Sending integration. Authorize the Provider in a Connection first when the sender
+ * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
+ */
+export const zCreateIntegrationInput = z.object({
+  name: zName,
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zCreateIntegrationConfigInput,
+  inbound: zInboundInput.nullable().exactOptional()
+});
+
+/**
+ * Provider config as returned, discriminated by `kind`. Secrets are omitted.
+ */
+export const zIntegrationConfig = zGenericConfig;
+
+/**
+ * Provider config submitted by the caller, discriminated by `kind`.
+ */
+export const zIntegrationConfigInput = zGenericConfigInput;
 
 /**
  * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
@@ -6254,7 +6283,6 @@ export const zSiteProviderCatalogEntry = z.object({
   setup: zProviderSetup,
   unsupported: zProviderUnsupported.exactOptional(),
   accountSchema: z.string(),
-  smsSendSchema: z.string(),
   senderSetupMode: zSenderSetupMode.exactOptional(),
   useSchemas: z.record(z.string(), z.string()),
   sendersPerAccount: zProviderSendersPerAccount,
@@ -6697,6 +6725,12 @@ export const zEditableGenericSenderSettings = z.object({
   values: zSiteSenderValues
 });
 
+export const zEditableSenderConfig = zEditableGenericSenderSettings;
+
+export const zEditableSenderSettings = z.object({
+  config: zEditableSenderConfig
+});
+
 /**
  * The template for omitting properties.
  */
@@ -6705,6 +6739,23 @@ export const zFirstSenderGenericConfig = z.strictObject({
   providerId: z.string(),
   channel: zIntegrationChannel,
   values: zSiteSenderValues
+});
+
+/**
+ * A sender whose Connection is the one being created with it.
+ */
+export const zFirstSenderConfigInput = zFirstSenderGenericConfig;
+
+/**
+ * The first sender of a new account: a sender whose Connection is the account the request creates.
+ */
+export const zFirstSenderInput = z.strictObject({
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zFirstSenderConfigInput
 });
 
 export const zGenericAttachmentSettings = z.object({
@@ -6717,6 +6768,16 @@ export const zGenericAttachmentSettings = z.object({
 export const zSenderAttachmentSettings = zGenericAttachmentSettings;
 
 /**
+ * Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.
+ */
+export const zSiteCreateConnectionInput = z.strictObject({
+  name: zName,
+  providerId: z.string(),
+  authorization: zConnectionSettings,
+  sender: zFirstSenderInput.exactOptional()
+});
+
+/**
  * A sender of any Provider as the console reads it.
  */
 export const zSiteGenericConfig = z.object({
@@ -6725,7 +6786,8 @@ export const zSiteGenericConfig = z.object({
   connectionId: zEntityId.exactOptional(),
   channel: zIntegrationChannel,
   values: zSiteSenderValues,
-  address: z.string()
+  address: z.string(),
+  callbackSetup: zCallbackSetup.exactOptional()
 });
 
 /**
@@ -6737,6 +6799,41 @@ export const zSiteGenericConfigInput = z.strictObject({
   connectionId: zEntityId.exactOptional(),
   channel: zIntegrationChannel,
   values: zSiteSenderValues
+});
+
+/**
+ * The Connection and sender settings used to create an Integration
+ */
+export const zSiteCreateIntegrationConfigInput = zSiteGenericConfigInput;
+
+/**
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ */
+export const zSiteCreateIntegrationInput = z.strictObject({
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zSiteCreateIntegrationConfigInput,
+  inbound: zSiteInboundInput.nullable().exactOptional()
+});
+
+/**
+ * An Integration's config as the console reads it, discriminated by `kind`
+ */
+export const zSiteIntegrationConfig = zSiteGenericConfig;
+
+/**
+ * An Integration's config as the console writes it, discriminated by `kind`
+ */
+export const zSiteIntegrationConfigInput = zSiteGenericConfigInput;
+
+/**
+ * Save the Connection and settings of an existing sender
+ */
+export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
+  config: zSiteIntegrationConfigInput
 });
 
 /**
@@ -7604,166 +7701,6 @@ export const zSmsReceivedHistoryEvent = z.object({
   channel: z.enum(['sms']),
   properties: zInboundEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
-});
-
-/**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export const zSmsSenderSettings = z.record(z.string(), z.string());
-
-/**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export const zConnectedSmsConfig = z.object({
-  kind: z.enum(['connectedSms']),
-  connectionId: zEntityId,
-  settings: zSmsSenderSettings,
-  callbackSetup: zCallbackSetup
-});
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export const zConnectedSmsConfigInput = z.strictObject({
-  kind: z.enum(['connectedSms']),
-  connectionId: zEntityId,
-  settings: zSmsSenderSettings
-});
-
-/**
- * Sender settings submitted on creation, discriminated by `kind`.
- */
-export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zGenericConfigInput.extend({ kind: z.literal('generic') }),
-  zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
-]);
-
-/**
- * Create a Sending integration. Authorize the Provider in a Connection first when the sender
- * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
- */
-export const zCreateIntegrationInput = z.object({
-  name: zName,
-  enabled: z.boolean().exactOptional(),
-  isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
-  config: zCreateIntegrationConfigInput,
-  inbound: zInboundInput.nullable().exactOptional()
-});
-
-export const zEditableSmsSenderSettings = z.object({
-  kind: z.enum(['connectedSms']),
-  connectionId: zEntityId,
-  settings: zSmsSenderSettings
-});
-
-export const zEditableSenderConfig = z.discriminatedUnion('kind', [
-  zEditableGenericSenderSettings.extend({ kind: z.literal('generic') }),
-  zEditableSmsSenderSettings.extend({ kind: z.literal('connectedSms') })
-]);
-
-export const zEditableSenderSettings = z.object({
-  config: zEditableSenderConfig
-});
-
-/**
- * The template for omitting properties.
- */
-export const zFirstSenderSmsConfig = z.strictObject({
-  kind: z.enum(['connectedSms']),
-  settings: zSmsSenderSettings
-});
-
-/**
- * A sender whose Connection is the one being created with it.
- */
-export const zFirstSenderConfigInput = z.discriminatedUnion('kind', [
-  zFirstSenderSmsConfig.extend({ kind: z.literal('connectedSms') }),
-  zFirstSenderGenericConfig.extend({ kind: z.literal('generic') })
-]);
-
-/**
- * The first sender of a new account: a sender whose Connection is the account the request creates.
- */
-export const zFirstSenderInput = z.strictObject({
-  name: zName.exactOptional(),
-  enabled: z.boolean().exactOptional(),
-  isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
-  config: zFirstSenderConfigInput
-});
-
-/**
- * Provider config as returned, discriminated by `kind`. Secrets are omitted.
- */
-export const zIntegrationConfig = z.discriminatedUnion('kind', [
-  zGenericConfig.extend({ kind: z.literal('generic') }),
-  zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') })
-]);
-
-/**
- * Provider config submitted by the caller, discriminated by `kind`.
- */
-export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zGenericConfigInput.extend({ kind: z.literal('generic') }),
-  zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
-]);
-
-/**
- * Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.
- */
-export const zSiteCreateConnectionInput = z.strictObject({
-  name: zName,
-  providerId: z.string(),
-  authorization: zConnectionSettings,
-  sender: zFirstSenderInput.exactOptional()
-});
-
-/**
- * The Connection and sender settings used to create an Integration
- */
-export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
-]);
-
-/**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
- */
-export const zSiteCreateIntegrationInput = z.strictObject({
-  name: zName.exactOptional(),
-  enabled: z.boolean().exactOptional(),
-  isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
-  config: zSiteCreateIntegrationConfigInput,
-  inbound: zSiteInboundInput.nullable().exactOptional()
-});
-
-/**
- * An Integration's config as the console reads it, discriminated by `kind`
- */
-export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
-  zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') }),
-  zSiteGenericConfig.extend({ kind: z.literal('generic') })
-]);
-
-/**
- * An Integration's config as the console writes it, discriminated by `kind`
- */
-export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
-]);
-
-/**
- * Save the Connection and settings of an existing sender
- */
-export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
-  config: zSiteIntegrationConfigInput
 });
 
 /**

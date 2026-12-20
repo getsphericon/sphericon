@@ -90,7 +90,6 @@ const catalog = handleSiteConnectionsCatalog({
         required: ['host'],
         properties: { host: { type: 'string', title: 'Server host' } },
       }),
-      smsSendSchema: '',
       logoHash: '',
     }),
     siteProvider({
@@ -104,7 +103,6 @@ const catalog = handleSiteConnectionsCatalog({
       setupSteps: ['deliveryNotifications'],
       setup: 'accountSchema',
       accountSchema: '',
-      smsSendSchema: '',
       logoHash: '',
     }),
   ],
@@ -238,7 +236,6 @@ test('replaces the token of the selected bot and checks its access again', async
               required: ['token'],
               properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
             }),
-            smsSendSchema: '',
             logoHash: '',
           }),
         ],
@@ -617,9 +614,12 @@ test('a finished section is one line, a verified domain is shared, and a part th
     warnings: [],
     inboundAdapters: [],
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: account.id,
-      settings: { from: '+15550100' },
+      channel: 'sms',
+      values: { from: '+15550100' },
+      address: '+15550100',
       callbackSetup: 'manual' as const,
     },
   })
@@ -681,9 +681,12 @@ function smsTexter(setup: CallbackSetup) {
     warnings: [],
     inboundAdapters: [],
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: account.id,
-      settings: { from: 'Acme' },
+      channel: 'sms',
+      values: { from: 'Acme' },
+      address: 'Acme',
       callbackSetup: setup,
     },
   })
@@ -759,9 +762,12 @@ test('the postal address and the Consent statement are asked for marketing email
     warnings: [],
     inboundAdapters: [],
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: account.id,
-      settings: { from: '+15550100' },
+      channel: 'sms',
+      values: { from: '+15550100' },
+      address: '+15550100',
       callbackSetup: 'registered' as const,
     },
   })

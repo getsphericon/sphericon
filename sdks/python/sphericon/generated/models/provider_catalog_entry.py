@@ -46,8 +46,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     setup: Optional[ProviderSetup] = None
     # The setupInstructions property
     setup_instructions: Optional[str] = None
-    # The smsSendSchema property
-    sms_send_schema: Optional[str] = None
     # Present when `setup` is `unsupportedProvider` because of a setup schema.
     unsupported: Optional[ProviderUnsupported] = None
     
@@ -92,7 +90,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "setup": lambda n : setattr(self, 'setup', n.get_enum_value(ProviderSetup)),
             "setupInstructions": lambda n : setattr(self, 'setup_instructions', n.get_str_value()),
-            "smsSendSchema": lambda n : setattr(self, 'sms_send_schema', n.get_str_value()),
             "unsupported": lambda n : setattr(self, 'unsupported', n.get_object_value(ProviderUnsupported)),
         }
         return fields
@@ -117,7 +114,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("providerId", self.provider_id)
         writer.write_enum_value("setup", self.setup)
         writer.write_str_value("setupInstructions", self.setup_instructions)
-        writer.write_str_value("smsSendSchema", self.sms_send_schema)
         writer.write_object_value("unsupported", self.unsupported)
         writer.write_additional_data_value(self.additional_data)
     

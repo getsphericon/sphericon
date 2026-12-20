@@ -35,20 +35,21 @@ model GenericConfig {
 
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
+
+  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  callbackSetup?: CallbackSetup;
 }
 
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
   generic: GenericConfigInput,
-  connectedSms: ConnectedSmsConfigInput,
 }
 
 /** Sender settings submitted on creation, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union CreateIntegrationConfigInput {
   generic: GenericConfigInput,
-  connectedSms: ConnectedSmsConfigInput,
 }
 
 /**
@@ -126,9 +127,6 @@ enum IntegrationProvider {
   smtp,
   ses,
 
-  /** An SMS route through a Connection, whichever provider the Connection is of. */
-  sms,
-
   /** A sender of any Provider, checked by the Provider's use schema (ADR 0319). */
   generic,
 }
@@ -188,7 +186,6 @@ model ProviderLimitStatus {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
   generic: GenericConfig,
-  connectedSms: ConnectedSmsConfig,
 }
 
 // --- Inbound adapter (ADR 0254, ADR 0319) ---
@@ -225,20 +222,9 @@ model InboundResource {
   secretsRetiring: string[];
 }
 
-/** An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on). */
-@openMap
-model SmsSenderSettings is Record<string>;
-
 /** The upstream settings that determine the available resources. */
 @openMap
 model IntegrationOptionDependencies is Record<string>;
-
-/** The Connection and sender selected for an SMS integration. */
-model ConnectedSmsConfigInput {
-  kind: "connectedSms";
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-}
 
 /** How an SMS sender's callbacks reach the Integration's hook (ADR 0308). */
 enum CallbackSetup {
@@ -250,10 +236,4 @@ enum CallbackSetup {
 
   /** The sender has no callback, as an alphanumeric sender ID has none. */
   none,
-}
-
-/** The settings and callback setup outcome for a Connection-backed SMS sender. */
-model ConnectedSmsConfig {
-  ...ConnectedSmsConfigInput;
-  callbackSetup: CallbackSetup;
 }

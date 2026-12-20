@@ -91,9 +91,8 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				t.Helper()
 				// test writes: assert which senders can claim this Twilio address across Workspaces.
 				return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-						siteapi.ConnectedSmsConfigInput{ConnectionId: account,
-							Settings: siteapi.SmsSenderSettings{"from": from, "senderKind": kind}},
+					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+						smsSender("twilio", account, siteapi.SiteSenderValues{"from": from, "senderKind": kind}),
 					)},
 				}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: scope})
 			}
@@ -106,9 +105,9 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.NoError(t, err)
 
 			for _, saved := range []*siteapi.SiteIntegrationResource{route, serviceRoute} {
-				cfg, ok := saved.Config.OneOf.GetConnectedSmsConfig()
+				cfg, ok := saved.Config.OneOf.GetSiteGenericConfig()
 				require.True(t, ok)
-				assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
+				assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 				assert.Equal(t, twilio.ID, saved.Provider)
 			}
 			require.NotEqual(t, route.ID, serviceRoute.ID)
@@ -162,9 +161,9 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				WorkspaceId: workspace, ID: route.ID,
 			})
 			require.NoError(t, err)
-			cfg, ok := rotated.Config.OneOf.GetConnectedSmsConfig()
+			cfg, ok := rotated.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
-			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
+			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 			rotatedHook := testhelper.Receive(t, numberHooks, "Twilio registered the rotated callback")
 			require.Equal(t, rotated.HookUrl, rotatedHook)
 			start := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("abcdef01", 4)},

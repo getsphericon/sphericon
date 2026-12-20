@@ -13,7 +13,6 @@ package integrations
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -35,7 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -162,7 +160,6 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 
 // ConfigInput carries exactly one provider's settings.
 type ConfigInput struct {
-	SMS     *SMSConfig
 	Generic *GenericConfig
 }
 
@@ -228,9 +225,6 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err != nil {
 		return View{}, err
 	}
-	if err := m.validateNewSender(ctx, s, in.Config, managed); err != nil {
-		return View{}, err
-	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
 	adapter, settings := kind.adapters.created(in.Inbound)
 	providerID, err := m.providerOf(ctx, s, provider, senderConnection(&in.Config), in.Config.Generic)
@@ -282,7 +276,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil,
+		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil && managed == nil,
 		managed: managed,
 	}, insert)
 	if err != nil {
@@ -316,7 +310,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 				if err != nil {
 					return err
 				}
-				plan.input.Config.SMS.ConnectionID = account.ID
+				plan.input.Config.Generic.ConnectionID = &account.ID
 			}
 			return insert(wl.Scope(), q, func() (bool, error) {
 				return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
@@ -528,12 +522,6 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if provider != row.Provider {
 		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
-	if route := cfg.SMS; route != nil {
-		// The sender's own refusal names its field, so it comes before the general check.
-		if err := m.accounts.ValidateSender(ctx, scope, route.ConnectionID, connections.SMSSenderOptions{Settings: route.Settings}); err != nil {
-			return nil, err
-		}
-	}
 	if cfg.Generic != nil {
 		if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
 			return nil, err
@@ -646,9 +634,6 @@ func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (pro
 // check it with.
 func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
 	switch {
-	case in.SMS != nil:
-		plaintext, err := json.Marshal(smsroute.Config{Settings: connections.SMSSenderOptions{Settings: in.SMS.Settings}.Trimmed()})
-		return providers.SMS, providers.SMS.Channel(), plaintext, err
 	case in.Generic != nil:
 		return m.marshalGeneric(ctx, s, *in.Generic)
 	}
@@ -670,8 +655,6 @@ func (m *Module) validate(provider providers.Provider, plaintext []byte) error {
 // defaultName is what an Integration created without a name is called: after where it sends from.
 func defaultName(c RedactedConfig) string {
 	switch {
-	case c.SMS != nil:
-		return "SMS (" + c.SMS.Settings[providers.SMSSenderSetting] + ")"
 	case c.Generic != nil:
 		return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
 	}
@@ -702,7 +685,6 @@ func configError(err error) error {
 
 // RedactedConfig is the read-side provider config: no password, no secret key.
 type RedactedConfig struct {
-	SMS     *SMSConfig
 	Generic *RedactedGeneric
 }
 
@@ -720,12 +702,6 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 	if cfg.Generic != nil {
 		cfg.Generic.ConnectionID = row.ConnectionID
 	}
-	if err == nil && cfg.SMS != nil {
-		if row.ConnectionID == nil {
-			return RedactedConfig{}, messaging.ErrUnusableConfig
-		}
-		cfg.SMS.ConnectionID = *row.ConnectionID
-	}
 	return cfg, err
 }
 
@@ -741,8 +717,6 @@ func senderConnection(in *ConfigInput) *int64 {
 	switch {
 	case in == nil:
 		return nil
-	case in.SMS != nil:
-		return &in.SMS.ConnectionID
 	case in.Generic != nil:
 		return in.Generic.ConnectionID
 	}
@@ -753,10 +727,11 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if hook != nil {
 		return hook.connect(m, ctx, ts, c)
 	}
-	if config.SMS == nil {
+	generic := config.Generic
+	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, ts, config.SMS.ConnectionID, false)
+	account, err := m.accounts.AuthorizeSMS(ctx, ts, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -766,7 +741,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, edit *configEdit) (*int64, error) {
 	connectionID := senderConnection(cfg)
-	if cfg != nil && cfg.SMS != nil {
+	if cfg != nil && cfg.Generic != nil && cfg.Generic.Channel.SetsUpSMSAccount() && connectionID != nil {
 		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
 			return nil, err
 		}
@@ -796,14 +771,6 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 		edit.sealed = &value
 	}
 	return nil
-}
-
-func (m *Module) validateNewSender(ctx context.Context, s *ent.Scoped, config ConfigInput, managed *connections.PreparedManagedVonage) error {
-	cfg := config.SMS
-	if cfg == nil || managed != nil {
-		return nil
-	}
-	return m.accounts.ValidateSender(ctx, s, cfg.ConnectionID, connections.SMSSenderOptions{Settings: cfg.Settings})
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {
