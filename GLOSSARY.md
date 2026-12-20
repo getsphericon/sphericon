@@ -155,7 +155,8 @@ _Avoid_: Alias, merge, reconcile
 **Identity token**:
 A token the customer's server signs with the Workspace's **Identity secret** and its site hands to
 the tracker, naming the alias keys of the person signed in and expiring within a day. It turns an
-Identify from a claim into a proven one; one that does not verify refuses the call.
+Identify from a claim into a proven one; one that does not verify refuses the call. It is also the
+only thing that lets a browser read its Contact's **Inbox** and Site messages.
 _Avoid_: User hash, identity verification, JWT (the format, not the thing)
 
 **Identity secret**:
@@ -555,7 +556,8 @@ _Avoid_: Card, feed item, notification
 
 **Inbox**:
 The list of one Contact's Site messages on the customer's own website, which the person returns
-to on any device. Not the Workspace's **Test inbox**.
+to on any device. Only a browser that holds an **Identity token** naming the Contact reads it. Not
+the Workspace's **Test inbox**.
 _Avoid_: Notification center, message center, feed, Test inbox
 
 **Suppression**:
