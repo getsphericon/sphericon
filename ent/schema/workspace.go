@@ -247,7 +247,6 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("provider_oauth_attempts", ProviderOAuthAttempt.Type),
 		edge.To("test_send_receipts", TestSendReceipt.Type),
 		edge.To("sending_domains", SendingDomain.Type),
-		edge.To("sending_setup_submissions", SendingSetupSubmission.Type),
 		edge.To("join_domains", JoinDomain.Type),
 		edge.To("tracking_domains", TrackingDomain.Type),
 		edge.To("event_sources", EventSource.Type),

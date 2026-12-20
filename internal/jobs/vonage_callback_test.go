@@ -55,7 +55,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
 			// test writes: configure and use the callback-enabled Connection and a second route
-			connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+			connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 				ProviderId: "vonage",
 				Name:       "Callback account",
 				Authorization: siteapi.ConnectionSettings{

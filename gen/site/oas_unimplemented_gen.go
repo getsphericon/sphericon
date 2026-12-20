@@ -832,12 +832,13 @@ func (UnimplementedHandler) SiteConnectionsCompleteOAuth(ctx context.Context, re
 
 // SiteConnectionsCreate implements SiteConnections_create operation.
 //
-// Save an account's authorization. The credentials are checked with the Provider first: a rejection
-// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
-// credentials does not stop the save.
+// Save an account's authorization, with its first sender when the request names one. The credentials
+// are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`,
+// and a check that cannot answer about the credentials does not stop the save. The account and its
+// sender are saved together or not at all.
 //
 // POST /workspaces/{workspaceId}/connections
-func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params SiteConnectionsCreateParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *SiteCreateConnectionInput, params SiteConnectionsCreateParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -910,6 +911,16 @@ func (UnimplementedHandler) SiteConnectionsLogo(ctx context.Context, params Site
 //
 // POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
 func (UnimplementedHandler) SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
+//
+// Read the sender choices the given access would offer, before any account is saved: nothing is
+// stored.
+//
+// POST /workspaces/{workspaceId}/connection-previews/sender-options
+func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (r *ConnectionOptionsPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2591,60 +2602,6 @@ func (UnimplementedHandler) SiteSendingDomainsUpdate(ctx context.Context, req *U
 //
 // POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 func (UnimplementedHandler) SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (r *SendingDomainResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupCreateAccount implements SiteSendingSetup_createAccount operation.
-//
-// Save one account for a sender whose choices require authorization first.
-//
-// POST /workspaces/{workspaceId}/sending-setup/account-submissions
-func (UnimplementedHandler) SiteSendingSetupCreateAccount(ctx context.Context, req *CreateAccountSetupInput, params SiteSendingSetupCreateAccountParams) (r *SendingSetupOutcome, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupCreateKnownSender implements SiteSendingSetup_createKnownSender operation.
-//
-// Save one account and its known first sender.
-//
-// POST /workspaces/{workspaceId}/sending-setup/known-sender-submissions
-func (UnimplementedHandler) SiteSendingSetupCreateKnownSender(ctx context.Context, req *CreateKnownSenderSetupInput, params SiteSendingSetupCreateKnownSenderParams) (r *SendingSetupOutcome, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupCreateSender implements SiteSendingSetup_createSender operation.
-//
-// Save a sender on an existing Connection.
-//
-// POST /workspaces/{workspaceId}/sending-setup/sender-submissions
-func (UnimplementedHandler) SiteSendingSetupCreateSender(ctx context.Context, req *CreateSenderSetupInput, params SiteSendingSetupCreateSenderParams) (r *SendingSetupOutcome, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupOutcome implements SiteSendingSetup_outcome operation.
-//
-// Recover the outcome of a sending setup submission made by the current caller.
-//
-// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
-func (UnimplementedHandler) SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (r *SendingSetupOutcome, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupRepair implements SiteSendingSetup_repair operation.
-//
-// Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.
-//
-// POST /workspaces/{workspaceId}/connections/{id}/setup-repair
-func (UnimplementedHandler) SiteSendingSetupRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (r *SendingSetupOutcome, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSendingSetupRepairStatus implements SiteSendingSetup_repairStatus operation.
-//
-// Find an unresolved sender setup on the exact saved Connection.
-//
-// GET /workspaces/{workspaceId}/connections/{id}/setup-repair
-func (UnimplementedHandler) SiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (r *SendingSetupRepairStatus, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

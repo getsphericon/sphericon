@@ -114,36 +114,6 @@ func smsCallbackRefusal(err error, account connections.SMSAccount, from string) 
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsUnreachable, provider)
 }
 
-// prepareSMSCallback registers the sender's callbacks while the sender's claim is held and
-// answers its state. A lost reply of a setup attempt is recovered or left unconfirmed.
-func (m *Module) prepareSMSCallback(ctx context.Context, s *ent.Scoped, account connections.SMSAccount, cfg smsroute.Config, key *string, setup *senderSetup) (smsroute.CallbackSetup, error) {
-	target := smsClaimKey(account.Provider, cfg.From())
-	if setup != nil {
-		state, apply, err := m.checkCallbackSetup(ctx, s, account, cfg, key, setup, target)
-		if err != nil || !apply {
-			return state, err
-		}
-	} else if err := m.beginSenderRemote(ctx, s, nil, target, *key); err != nil {
-		return "", err
-	}
-	state, err := m.configureSMSCallback(ctx, account, cfg, *key)
-	if err == nil {
-		return state, nil
-	}
-	if setup != nil && setup.marked {
-		setup.remoteRefused = errors.Is(err, messaging.ErrSMSUnauthorized) || errors.Is(err, messaging.ErrSMSSenderNotFound)
-		if !setup.remoteRefused {
-			// A lost reply can follow a successful remote update. Read while the sender
-			// claim is still held and commit the sender if the intended assignment holds.
-			if m.readSMSCallback(ctx, account, cfg, *key) == verdictOurs {
-				return smsroute.CallbacksRegistered, nil
-			}
-			return "", errSenderUnconfirmed
-		}
-	}
-	return "", smsCallbackRefusal(err, account, cfg.From())
-}
-
 // repointSMSCallback moves a registered sender to the hook of the new key before the key changes;
 // a refusal keeps the old key. A sender the app did not register is not touched: its hook URL is
 // shown to paste again.

@@ -68,7 +68,6 @@ type connection struct {
 	key          *string
 	settings     inbound.Input
 	enabled      bool
-	setup        *senderSetup
 }
 
 // configEdit is what an Update leaves to do with the config: the sealed config to store (nil:

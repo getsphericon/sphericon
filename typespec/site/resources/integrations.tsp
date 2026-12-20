@@ -267,13 +267,13 @@ model EditableSenderSettings {
 }
 
 model SmtpAttachmentSettings {
-  ...SetupSmtpSenderConfig;
+  ...FirstSenderSmtpConfig;
 }
 model SesAttachmentSettings {
-  ...SetupSesSenderConfig;
+  ...FirstSenderSesConfig;
 }
 model TelegramAttachmentSettings {
-  ...SetupTelegramSenderConfig;
+  ...FirstSenderTelegramConfig;
 }
 
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })

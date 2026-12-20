@@ -514,19 +514,14 @@ func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNew
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}/senders/new").Link(workspaceId, connectionId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepair is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair.
-func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepair(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}/senders/repair").Link(workspaceId, connectionId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/connect/$providerId.
-func WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderId(workspaceId, providerId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/connect/{providerId}").Link(workspaceId, providerId)
-}
-
 // WorkspacesWorkspaceIdSettingsSendingProvidersProviderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId.
 func WorkspacesWorkspaceIdSettingsSendingProvidersProviderId(workspaceId, providerId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}").Link(workspaceId, providerId)
+}
+
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNew is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNew(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/new").Link(workspaceId, providerId)
 }
 
 // WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId.

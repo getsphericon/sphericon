@@ -78,7 +78,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
@@ -355,7 +354,6 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
 		stepOf((*ent.Scoped).ProviderLimiter, providerlimiter.IDIn),
 		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
-		stepOf((*ent.Scoped).SendingSetupSubmission, sendingsetupsubmission.IDIn),
 		stepOf((*ent.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
 		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),
 		stepOf((*ent.Scoped).SendingWindow, sendingwindow.IDIn),

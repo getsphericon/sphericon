@@ -234,7 +234,7 @@ func (m *Module) releaseToken(ctx context.Context, integrationID int64, token, k
 // webhook if the save then fails.
 func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
 	defer func() { err = telegramSenderError(err, true) }()
-	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, c.setup != nil && c.setup.repair)
+	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -243,9 +243,6 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 	}
 	info, err := m.identify(ctx, token)
 	if err != nil {
-		if c.setup != nil {
-			return nil, nil, setupTelegramRefusal(err)
-		}
 		return nil, nil, err
 	}
 	if c.enabled {
@@ -307,9 +304,6 @@ func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integ
 		if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
-		if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), row.IngestKey); err != nil {
-			return configEdit{}, err
-		}
 		if err := m.reconnect(ctx, row, token, row.IngestKey); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
@@ -345,9 +339,6 @@ func (m *Module) repointTelegram(ctx context.Context, s *ent.Scoped, row *ent.In
 		return nil, err
 	}
 	if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
-		return nil, err
-	}
-	if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), key); err != nil {
 		return nil, err
 	}
 	return nil, m.reconnect(ctx, row, token, key)

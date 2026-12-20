@@ -60,7 +60,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
 	assert.Empty(t, catalog[1].LogoHash)
 
-	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
@@ -233,7 +233,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 
 	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
-	input := siteapi.CreateConnectionInput{
+	input := siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Optional capability account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
@@ -287,7 +287,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
-		return actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization,
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	}

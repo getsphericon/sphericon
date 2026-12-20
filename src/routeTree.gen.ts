@@ -129,14 +129,13 @@ import { Route as WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -1218,18 +1217,6 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute =
-  WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRouteImport.update(
-    {
-      id: '/sending-providers_/connect/$providerId',
-      path: '/sending-providers/connect/$providerId',
-      getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
-    } as any,
-  ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute =
   WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRouteImport.update(
     {
@@ -1251,6 +1238,18 @@ const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute =
     } as any,
   ).lazy(() =>
     import('./routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute =
+  WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRouteImport.update(
+    {
+      id: '/sending-providers_/$providerId_/accounts/new',
+      path: '/sending-providers/$providerId/accounts/new',
+      getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+    } as any,
+  ).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1299,18 +1298,6 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNe
     } as any,
   ).lazy(() =>
     import('./routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute =
-  WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRouteImport.update(
-    {
-      id: '/sending-providers_/accounts/$connectionId_/senders/repair',
-      path: '/sending-providers/accounts/$connectionId/senders/repair',
-      getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
-    } as any,
-  ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1434,14 +1421,13 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute
-  '/workspaces/$workspaceId/settings/sending-providers/connect/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute
+  '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/credentials': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/delivery-notifications': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute
   '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute
-  '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1555,14 +1541,13 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute
-  '/workspaces/$workspaceId/settings/sending-providers/connect/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute
+  '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/credentials': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/delivery-notifications': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute
   '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute
   '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute
-  '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1686,14 +1671,13 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute
-  '/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute
   '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform_/$inputId': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute
+  '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute
   '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute
   '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute
   '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit': typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute
   '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute
-  '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair': typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1816,14 +1800,13 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId'
-    | '/workspaces/$workspaceId/settings/sending-providers/connect/$providerId'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId'
+    | '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/credentials'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/delivery-notifications'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit'
     | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new'
-    | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1937,14 +1920,13 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId'
-    | '/workspaces/$workspaceId/settings/sending-providers/connect/$providerId'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId'
+    | '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/credentials'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/delivery-notifications'
     | '/workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit'
     | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new'
-    | '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair'
   id:
     | '__root__'
     | '/'
@@ -2067,14 +2049,13 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId'
-    | '/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId'
     | '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform_/$inputId'
+    | '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new'
     | '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials'
     | '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications'
     | '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit'
     | '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new'
-    | '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2946,13 +2927,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
-    '/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId': {
-      id: '/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId'
-      path: '/sending-providers/connect/$providerId'
-      fullPath: '/workspaces/$workspaceId/settings/sending-providers/connect/$providerId'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
-    }
     '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId': {
       id: '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId'
       path: '/sending-providers/senders/$senderId'
@@ -2965,6 +2939,13 @@ declare module '@tanstack/react-router' {
       path: '/data-sources/platforms/$platform/$inputId'
       fullPath: '/workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new': {
+      id: '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new'
+      path: '/sending-providers/$providerId/accounts/new'
+      fullPath: '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
     '/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials': {
@@ -2993,13 +2974,6 @@ declare module '@tanstack/react-router' {
       path: '/sending-providers/accounts/$connectionId/senders/new'
       fullPath: '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
-    }
-    '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair': {
-      id: '/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair'
-      path: '/sending-providers/accounts/$connectionId/senders/repair'
-      fullPath: '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
   }
@@ -3159,14 +3133,13 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute
-  WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute
+  WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute
-  WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute
 }
 
 const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSettingsRouteRouteChildren =
@@ -3209,12 +3182,12 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute:
       WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdRoute,
-    WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute:
-      WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderIdRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute:
       WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputIdRoute,
+    WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute:
+      WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute:
       WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentialsRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotificationsRoute:
@@ -3223,8 +3196,6 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEditRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute:
       WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNewRoute,
-    WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute:
-      WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepairRoute,
   }
 
 const WorkspacesWorkspaceIdSettingsRouteRouteWithChildren =

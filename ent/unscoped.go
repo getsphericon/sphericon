@@ -212,8 +212,6 @@ type Unscoped struct {
 	SendingDomain *SendingDomainClient
 	// SendingDomainEnvelope is the client for interacting with the SendingDomainEnvelope builders.
 	SendingDomainEnvelope *SendingDomainEnvelopeClient
-	// SendingSetupSubmission is the client for interacting with the SendingSetupSubmission builders.
-	SendingSetupSubmission *SendingSetupSubmissionClient
 	// SendingWindow is the client for interacting with the SendingWindow builders.
 	SendingWindow *SendingWindowClient
 	// ServiceCredential is the client for interacting with the ServiceCredential builders.
@@ -375,7 +373,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		SendCapLimiter:                c.SendCapLimiter,
 		SendingDomain:                 c.SendingDomain,
 		SendingDomainEnvelope:         c.SendingDomainEnvelope,
-		SendingSetupSubmission:        c.SendingSetupSubmission,
 		SendingWindow:                 c.SendingWindow,
 		ServiceCredential:             c.ServiceCredential,
 		SignUpSetting:                 c.SignUpSetting,

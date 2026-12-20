@@ -80,7 +80,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			createConnection := func(actor *siteapi.Client, scope siteapi.EntityId) siteapi.EntityId {
 				t.Helper()
 				// test writes: authorize the Twilio account used by both routes under test.
-				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 					Name: "Twilio fixture", ProviderId: twilio.ID,
 					Authorization: siteapi.ConnectionSettings{"accountSid": accountSID, "authToken": authToken},
 				}, siteapi.SiteConnectionsCreateParams{WorkspaceId: scope})
