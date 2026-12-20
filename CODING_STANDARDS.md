@@ -409,6 +409,15 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `src/components/conditions/` (a condition's `kind` names a Contact field, not a Channel), tests
   and generated code. A new Channel adds its contract value to the rule's literals and its folder
   to the `ignores` and the path test.
+- **Rule 6, `adapter-import-is-wiring` (ast-grep) and `TestNoProviderIdInTheApp` (ADR 0319).** The app
+  has no code for a particular Provider. A package under `integrations/providers/` is imported only by
+  the files that build the adapters into the app (the executor's wiring, `internal/infra/messaging/{registry,smtp,ses,telegram,systemmail}`,
+  the Inbound readers, the doctor's SMTP dial, the test harness); the rule's `ignores` list them. The
+  Provider ids themselves are not in the rule: `internal/app/provider_guard_test.go` reads the ids of the
+  installed sending manifests at run time and fails when one appears in the app's Go, TypeScript or
+  TypeSpec (`config` excepted for the System sender's own setting) as a string literal, as an identifier, or as an id an adapter package exports
+  (`sharedses.ID`, `smtp.MailgunID`). Not read: generated code, tests, fixtures and the Built-in
+  provider's own implementation.
 - **Rule 15, `no-common-refusal-in-handlers` (ast-grep).** A handler in `internal/api/site`,
   `internal/api/external`, `internal/api/staff` or `ee/api/**` names no `validation.RefusalError`,
   `validation.FieldsError` or `validation.Message` and nothing of `liveuse`, and never spells `"workspace not found"`: it returns

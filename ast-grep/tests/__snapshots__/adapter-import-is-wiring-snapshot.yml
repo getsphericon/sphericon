@@ -1,0 +1,14 @@
+id: adapter-import-is-wiring
+snapshots:
+  "import \"github.com/getsphericon/integrations/providers/ses/shared\"\n":
+    labels:
+      - source: '"github.com/getsphericon/integrations/providers/ses/shared"'
+        style: primary
+        start: 7
+        end: 66
+  "import sharedses \"github.com/getsphericon/integrations/providers/ses/shared\"\n":
+    labels:
+      - source: sharedses "github.com/getsphericon/integrations/providers/ses/shared"
+        style: primary
+        start: 7
+        end: 76
