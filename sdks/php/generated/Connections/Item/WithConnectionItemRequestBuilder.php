@@ -8,17 +8,16 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Connections\Item\Authorization\AuthorizationRequestBuilder;
 use Sphericon\Generated\Connections\Item\Check\CheckRequestBuilder;
+use Sphericon\Generated\Connections\Item\CustomerImport\CustomerImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
 use Sphericon\Generated\Connections\Item\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\Connections\Item\OrderImport\OrderImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\PreviewCustomerImport\PreviewCustomerImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\RevokeOauth\RevokeOauthRequestBuilder;
-use Sphericon\Generated\Connections\Item\RunCustomerImport\RunCustomerImportRequestBuilder;
+use Sphericon\Generated\Connections\Item\OrderSubscription\OrderSubscriptionRequestBuilder;
+use Sphericon\Generated\Connections\Item\Pause\PauseRequestBuilder;
+use Sphericon\Generated\Connections\Item\Resume\ResumeRequestBuilder;
 use Sphericon\Generated\Connections\Item\SenderOptions\SenderOptionsRequestBuilder;
-use Sphericon\Generated\Connections\Item\SetCustomerImport\SetCustomerImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\SetOrderSubscription\SetOrderSubscriptionRequestBuilder;
-use Sphericon\Generated\Connections\Item\SetPause\SetPauseRequestBuilder;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateConnectionInput;
@@ -29,10 +28,24 @@ use Sphericon\Generated\Models\UpdateConnectionInput;
 class WithConnectionItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
+     * The authorization property
+    */
+    public function authorization(): AuthorizationRequestBuilder {
+        return new AuthorizationRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The check property
     */
     public function check(): CheckRequestBuilder {
         return new CheckRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The customerImport property
+    */
+    public function customerImport(): CustomerImportRequestBuilder {
+        return new CustomerImportRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -57,24 +70,24 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The previewCustomerImport property
+     * The orderSubscription property
     */
-    public function previewCustomerImport(): PreviewCustomerImportRequestBuilder {
-        return new PreviewCustomerImportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function orderSubscription(): OrderSubscriptionRequestBuilder {
+        return new OrderSubscriptionRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
-     * The revokeOauth property
+     * The pause property
     */
-    public function revokeOauth(): RevokeOauthRequestBuilder {
-        return new RevokeOauthRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function pause(): PauseRequestBuilder {
+        return new PauseRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
-     * The runCustomerImport property
+     * The resume property
     */
-    public function runCustomerImport(): RunCustomerImportRequestBuilder {
-        return new RunCustomerImportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function resume(): ResumeRequestBuilder {
+        return new ResumeRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -82,27 +95,6 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function senderOptions(): SenderOptionsRequestBuilder {
         return new SenderOptionsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The setCustomerImport property
-    */
-    public function setCustomerImport(): SetCustomerImportRequestBuilder {
-        return new SetCustomerImportRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The setOrderSubscription property
-    */
-    public function setOrderSubscription(): SetOrderSubscriptionRequestBuilder {
-        return new SetOrderSubscriptionRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The setPause property
-    */
-    public function setPause(): SetPauseRequestBuilder {
-        return new SetPauseRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -150,12 +142,12 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param UpdateConnectionInput $body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
-     * @param WithConnectionItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
      * @throws Exception
     */
-    public function put(UpdateConnectionInput $body, ?WithConnectionItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function patch(UpdateConnectionInput $body, ?WithConnectionItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -201,20 +193,20 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param UpdateConnectionInput $body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
-     * @param WithConnectionItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(UpdateConnectionInput $body, ?WithConnectionItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateConnectionInput $body, ?WithConnectionItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::PATCH;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

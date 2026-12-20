@@ -8,8 +8,9 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsGetOptions,
-  siteConnectionsSetOrderSubscriptionMutation,
-  siteConnectionsStartOAuthMutation,
+  siteConnectionsDeleteOrderSubscriptionMutation,
+  siteConnectionsPutOrderSubscriptionMutation,
+  siteConnectionsCreateOAuthAttemptMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type {
@@ -195,17 +196,21 @@ function StoreEvents({
   available: boolean
 }) {
   const { t } = useTranslation()
-  const subscription = useResourceMutation({
-    mutation: siteConnectionsSetOrderSubscriptionMutation(),
+  const start = useResourceMutation({
+    mutation: siteConnectionsPutOrderSubscriptionMutation(),
     errorTitle: t(($) => $.settings.connections.liveOrdersError),
   })
+  const stop = useResourceMutation({
+    mutation: siteConnectionsDeleteOrderSubscriptionMutation(),
+    errorTitle: t(($) => $.settings.connections.liveOrdersError),
+  })
+  const pending = start.isPending || stop.isPending
   const canStart =
     !store.paused &&
     store.oauthMetadata?.hasAuthorization === true &&
     store.orderSubscriptionState !== 'active'
   const canStop = store.orderSubscriptionState !== 'inactive'
-  const setActive = (active: boolean) =>
-    subscription.mutate({ path: { workspaceId, connectionId: store.id }, body: { active } })
+  const path = { workspaceId, connectionId: store.id }
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.connectionOAuth.businessEvents)}</Title>
@@ -215,9 +220,9 @@ function StoreEvents({
           {canStart && (
             <Button
               variant="default"
-              disabled={subscription.isPending}
-              loading={subscription.isPending && subscription.variables.body.active}
-              onClick={() => setActive(true)}
+              disabled={pending}
+              loading={start.isPending}
+              onClick={() => start.mutate({ path })}
             >
               {t(($) => $.settings.connections.startLiveOrders)}
             </Button>
@@ -225,9 +230,9 @@ function StoreEvents({
           {canStop && (
             <Button
               variant="default"
-              disabled={subscription.isPending}
-              loading={subscription.isPending && !subscription.variables.body.active}
-              onClick={() => setActive(false)}
+              disabled={pending}
+              loading={stop.isPending}
+              onClick={() => stop.mutate({ path })}
             >
               {t(($) => $.settings.connections.stopLiveOrders)}
             </Button>
@@ -260,7 +265,7 @@ function StoreSettings({
 }) {
   const { t } = useTranslation()
   const start = useResourceMutation({
-    mutation: siteConnectionsStartOAuthMutation(),
+    mutation: siteConnectionsCreateOAuthAttemptMutation(),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
     onDone: ({ authorizationUrl }) => {
       rememberStoreOAuth(workspaceId, authorizationUrl, {

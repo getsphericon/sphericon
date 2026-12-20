@@ -197,9 +197,19 @@ func ConnectionsGet(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}").Link(workspaceId, connectionId)
 }
 
+// ConnectionsGetCustomerImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/customer-import (SiteConnections_getCustomerImport).
+func ConnectionsGetCustomerImport(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/customer-import").Link(workspaceId, connectionId)
+}
+
 // ConnectionsGetOrderImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-import (SiteConnections_getOrderImport).
 func ConnectionsGetOrderImport(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-import").Link(workspaceId, connectionId)
+}
+
+// ConnectionsGetOrderSubscription is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-subscription (SiteConnections_getOrderSubscription).
+func ConnectionsGetOrderSubscription(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-subscription").Link(workspaceId, connectionId)
 }
 
 // ConnectionsList is the link of GET /site/workspaces/{workspaceId}/connections (SiteConnections_list).

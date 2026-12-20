@@ -3,17 +3,16 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Sphericon.Generated.Connections.Item.Authorization;
 using Sphericon.Generated.Connections.Item.Check;
+using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
 using Sphericon.Generated.Connections.Item.OrderEvents;
 using Sphericon.Generated.Connections.Item.OrderImport;
-using Sphericon.Generated.Connections.Item.PreviewCustomerImport;
-using Sphericon.Generated.Connections.Item.RevokeOauth;
-using Sphericon.Generated.Connections.Item.RunCustomerImport;
+using Sphericon.Generated.Connections.Item.OrderSubscription;
+using Sphericon.Generated.Connections.Item.Pause;
+using Sphericon.Generated.Connections.Item.Resume;
 using Sphericon.Generated.Connections.Item.SenderOptions;
-using Sphericon.Generated.Connections.Item.SetCustomerImport;
-using Sphericon.Generated.Connections.Item.SetOrderSubscription;
-using Sphericon.Generated.Connections.Item.SetPause;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -28,10 +27,20 @@ namespace Sphericon.Generated.Connections.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithConnectionItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The authorization property</summary>
+        public global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder Authorization
+        {
+            get => new global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The check property</summary>
         public global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder Check
         {
             get => new global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The customerImport property</summary>
+        public global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder CustomerImport
+        {
+            get => new global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The dependencies property</summary>
         public global::Sphericon.Generated.Connections.Item.Dependencies.DependenciesRequestBuilder Dependencies
@@ -48,40 +57,25 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The previewCustomerImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.PreviewCustomerImport.PreviewCustomerImportRequestBuilder PreviewCustomerImport
+        /// <summary>The orderSubscription property</summary>
+        public global::Sphericon.Generated.Connections.Item.OrderSubscription.OrderSubscriptionRequestBuilder OrderSubscription
         {
-            get => new global::Sphericon.Generated.Connections.Item.PreviewCustomerImport.PreviewCustomerImportRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.OrderSubscription.OrderSubscriptionRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The revokeOauth property</summary>
-        public global::Sphericon.Generated.Connections.Item.RevokeOauth.RevokeOauthRequestBuilder RevokeOauth
+        /// <summary>The pause property</summary>
+        public global::Sphericon.Generated.Connections.Item.Pause.PauseRequestBuilder Pause
         {
-            get => new global::Sphericon.Generated.Connections.Item.RevokeOauth.RevokeOauthRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.Pause.PauseRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The runCustomerImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.RunCustomerImport.RunCustomerImportRequestBuilder RunCustomerImport
+        /// <summary>The resume property</summary>
+        public global::Sphericon.Generated.Connections.Item.Resume.ResumeRequestBuilder Resume
         {
-            get => new global::Sphericon.Generated.Connections.Item.RunCustomerImport.RunCustomerImportRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.Resume.ResumeRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The senderOptions property</summary>
         public global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder SenderOptions
         {
             get => new global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The setCustomerImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.SetCustomerImport.SetCustomerImportRequestBuilder SetCustomerImport
-        {
-            get => new global::Sphericon.Generated.Connections.Item.SetCustomerImport.SetCustomerImportRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The setOrderSubscription property</summary>
-        public global::Sphericon.Generated.Connections.Item.SetOrderSubscription.SetOrderSubscriptionRequestBuilder SetOrderSubscription
-        {
-            get => new global::Sphericon.Generated.Connections.Item.SetOrderSubscription.SetOrderSubscriptionRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The setPause property</summary>
-        public global::Sphericon.Generated.Connections.Item.SetPause.SetPauseRequestBuilder SetPause
-        {
-            get => new global::Sphericon.Generated.Connections.Item.SetPause.SetPauseRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Connections.Item.WithConnectionItemRequestBuilder"/> and sets the default values.
@@ -154,15 +148,15 @@ namespace Sphericon.Generated.Connections.Item
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.ConnectionResource?> PutAsync(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ConnectionResource?> PatchAsync(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.ConnectionResource> PutAsync(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ConnectionResource> PatchAsync(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPutRequestInformation(body, requestConfiguration);
+            var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
@@ -215,18 +209,18 @@ namespace Sphericon.Generated.Connections.Item
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPutRequestInformation(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPutRequestInformation(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.UpdateConnectionInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.PUT, UrlTemplate, PathParameters);
+            var requestInfo = new RequestInformation(Method.PATCH, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
             requestInfo.Headers.TryAdd("Accept", "application/json");
-            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/merge-patch+json", body);
             return requestInfo;
         }
         /// <summary>
@@ -259,7 +253,7 @@ namespace Sphericon.Generated.Connections.Item
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class WithConnectionItemRequestBuilderPutRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class WithConnectionItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

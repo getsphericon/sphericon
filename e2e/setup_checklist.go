@@ -66,7 +66,7 @@ func (w *Workspace) pauseSetupAccount(name string) {
 		return string(record.Name) == name
 	})
 	require.True(w.t, found, "find the sending account %q", name)
-	paused, err := w.site.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true}, siteapi.SiteConnectionsSetPauseParams{WorkspaceId: w.workspaceID, ConnectionId: connection.ID})
+	paused, err := w.site.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: w.workspaceID, ConnectionId: connection.ID})
 	require.NoError(w.t, err)
 	require.True(w.t, paused.Paused)
 }
