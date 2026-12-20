@@ -1178,7 +1178,7 @@ func encodeSiteSecondFactorStartEnrollmentRequest(
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStartRequest(
+func encodeSiteSegmentErasuresStartRequest(
 	req *SiteStartSegmentErasureInput,
 	r *http.Request,
 ) error {
