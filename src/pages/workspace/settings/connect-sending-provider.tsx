@@ -33,10 +33,10 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { Route as providersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
-import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { hasDefaultSender } from './accountSenders.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -153,7 +153,10 @@ function ProviderSetup({
     setEditingSubmission(false)
   }
   const toNewSender = (connectionId: string) =>
-    void navigate({ to: newSenderRoute.to, params: { workspaceId, connectionId } })
+    void navigate({
+      to: newSenderRoute.to,
+      params: { workspaceId, providerId, accountId: connectionId },
+    })
   const accountSubmission = {
     start: () => {
       const id = submissionId || crypto.randomUUID()
@@ -169,7 +172,10 @@ function ProviderSetup({
     (record) => record.providerId === providerId && !record.paused,
   )
   const toAccount = (connectionId: string) =>
-    void navigate({ to: accountRoute.to, params: { workspaceId, connectionId } })
+    void navigate({
+      to: accountRoute.to,
+      params: { workspaceId, providerId, accountId: connectionId },
+    })
 
   const recoveryFailed = submittedOutcome === undefined && recovery.isError
   const savedOutcome = recoveryFailed ? undefined : (submittedOutcome ?? recovery.data)
@@ -189,6 +195,7 @@ function ProviderSetup({
     return (
       <KnownSenderRecovery
         workspaceId={workspaceId}
+        providerId={providerId}
         outcome={savedOutcome}
         failed={recoveryFailed}
         loading={recovery.isFetching}
@@ -229,7 +236,7 @@ function ProviderSetup({
             key={record.id}
             variant="default"
             to={newSenderRoute.to}
-            params={{ workspaceId, connectionId: record.id }}
+            params={{ workspaceId, providerId, accountId: record.id }}
           >
             {record.name}
           </ButtonLink>
@@ -255,7 +262,9 @@ function ProviderSetup({
   }
 
   const bots = bot
-    ? senders.flatMap(({ id, config }) => ('botId' in config ? [{ id, config }] : []))
+    ? senders.flatMap(({ id, config }) =>
+        config.kind === 'connectedTelegram' ? [{ id, config }] : [],
+      )
     : []
   return (
     <Stack>
@@ -263,7 +272,11 @@ function ProviderSetup({
         <Group gap="xs">
           <Text size="sm">{t(($) => $.settings.sendingProviders.connect.bots)}</Text>
           {bots.map(({ id, config }) => (
-            <AnchorLink key={id} to={senderRoute.to} params={{ workspaceId, senderId: id }}>
+            <AnchorLink
+              key={id}
+              to={senderRoute.to}
+              params={{ workspaceId, providerId, accountId: config.connectionId, senderId: id }}
+            >
               {`@${config.username}`}
             </AnchorLink>
           ))}
@@ -358,6 +371,7 @@ function AccountSubmissionRecovery({
 
 function KnownSenderRecovery({
   workspaceId,
+  providerId,
   outcome,
   failed,
   loading,
@@ -366,6 +380,7 @@ function KnownSenderRecovery({
   onResolved,
 }: {
   workspaceId: string
+  providerId: string
   outcome: SendingSetupOutcome | undefined
   failed: boolean
   loading: boolean
@@ -403,6 +418,7 @@ function KnownSenderRecovery({
       )}
       <KnownSenderOutcomeLinks
         workspaceId={workspaceId}
+        providerId={providerId}
         outcome={outcome}
         onResolved={onResolved}
       />
@@ -424,10 +440,12 @@ function KnownSenderRecovery({
 
 function KnownSenderOutcomeLinks({
   workspaceId,
+  providerId,
   outcome,
   onResolved,
 }: {
   workspaceId: string
+  providerId: string
   outcome: SendingSetupOutcome | undefined
   onResolved: () => void
 }) {
@@ -441,15 +459,19 @@ function KnownSenderOutcomeLinks({
   })
   return (
     <>
-      {senderId && savedSender.data && (
-        <AnchorLink to={senderRoute.to} params={{ workspaceId, senderId }} onClick={onResolved}>
+      {senderId && connectionId && savedSender.data && (
+        <AnchorLink
+          to={senderRoute.to}
+          params={{ workspaceId, providerId, accountId: connectionId, senderId }}
+          onClick={onResolved}
+        >
           {savedSender.data.name}
         </AnchorLink>
       )}
       {connectionId && state === 'senderRequired' && (
         <AnchorLink
           to={newSenderRoute.to}
-          params={{ workspaceId, connectionId }}
+          params={{ workspaceId, providerId, accountId: connectionId }}
           onClick={onResolved}
         >
           {t(($) => $.settings.sendingProviders.senderSubmission.correct)}
@@ -458,7 +480,7 @@ function KnownSenderOutcomeLinks({
       {connectionId && (
         <AnchorLink
           to={accountRoute.to}
-          params={{ workspaceId, connectionId }}
+          params={{ workspaceId, providerId, accountId: connectionId }}
           onClick={state === 'connected' ? onResolved : undefined}
         >
           {t(($) => $.settings.sendingProviders.senderSubmission.inspect)}

@@ -11,14 +11,9 @@ import type {
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
 import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'
+import { SettingItem } from './Setting.tsx'
 
-export function ConnectionCheckReport({
-  report,
-  separateWebhook = false,
-}: {
-  report: ConnectionCheck
-  separateWebhook?: boolean
-}) {
+function useCheckWords(report: ConnectionCheck) {
   const { t } = useTranslation()
   const { locale } = useFormat()
   const states: Record<ConnectionCheckState, string> = {
@@ -56,7 +51,15 @@ export function ConnectionCheckReport({
     numberFormat(locale, { style: 'currency', currency: report.accountBalance.currency }).format(
       report.accountBalance.amount,
     )
+  const permission = (name: string) =>
+    name === ACCOUNT_BALANCE_READ_PERMISSION
+      ? t(($) => $.settings.connectionCheck.balancePermission)
+      : name
+  return { t, state, issues, capabilities, hooks, balance, permission }
+}
 
+export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
+  const { t, state, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
   return (
     <Stack gap="sm" aria-live="polite">
       <Group justify="space-between">
@@ -64,14 +67,10 @@ export function ConnectionCheckReport({
         <Text fw={500}>{state(report.access)}</Text>
       </Group>
       {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
-      {report.permissions.map((permission) => (
-        <Group key={permission.permission} justify="space-between">
-          <Text>
-            {permission.permission === ACCOUNT_BALANCE_READ_PERMISSION
-              ? t(($) => $.settings.connectionCheck.balancePermission)
-              : permission.permission}
-          </Text>
-          <Text fw={500}>{state(permission.availability)}</Text>
+      {report.permissions.map((entry) => (
+        <Group key={entry.permission} justify="space-between">
+          <Text>{permission(entry.permission)}</Text>
+          <Text fw={500}>{state(entry.availability)}</Text>
         </Group>
       ))}
       {balance && (
@@ -88,13 +87,68 @@ export function ConnectionCheckReport({
                 <Text>{capabilities[feature.capability]}</Text>
                 <Text fw={500}>{state(feature.availability)}</Text>
               </Group>
-              {feature.hookState && !(separateWebhook && feature.capability === 'telegramBot') && (
-                <Text size="sm">{hooks[feature.hookState]}</Text>
-              )}
+              {feature.hookState && <Text size="sm">{hooks[feature.hookState]}</Text>}
               {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}
             </Stack>
           ),
       )}
     </Stack>
+  )
+}
+
+// What the check found, as the rows of a section's DataList (docs/standards/ui.md, "Settings"): each
+// finding is a term with its state, and a problem is a line under that state.
+export function ConnectionCheckFindings({ report }: { report: ConnectionCheck }) {
+  const { t, state, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  return (
+    <>
+      <Finding
+        label={t(($) => $.settings.connectionCheck.access)}
+        value={state(report.access)}
+        problem={report.issue ? issues[report.issue] : undefined}
+      />
+      {report.permissions.map((entry) => (
+        <Finding
+          key={entry.permission}
+          label={permission(entry.permission)}
+          value={state(entry.availability)}
+        />
+      ))}
+      {balance && <Finding label={t(($) => $.settings.connectionCheck.balance)} value={balance} />}
+      {report.features.map((feature) => {
+        const label = capabilities[feature.capability]
+        return label ? (
+          <Finding
+            key={feature.capability}
+            label={label}
+            value={state(feature.availability)}
+            problem={
+              feature.issue ? issues[feature.issue] : feature.hookState && hooks[feature.hookState]
+            }
+          />
+        ) : null
+      })}
+    </>
+  )
+}
+
+function Finding({
+  label,
+  value,
+  problem,
+}: {
+  label: string
+  value: string
+  problem?: string | undefined
+}) {
+  return (
+    <SettingItem label={label}>
+      <Text size="sm">{value}</Text>
+      {problem && (
+        <Text size="sm" c="dimmed">
+          {problem}
+        </Text>
+      )}
+    </SettingItem>
   )
 }

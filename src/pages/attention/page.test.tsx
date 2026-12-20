@@ -3,19 +3,45 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAttentionGet,
   handleSiteConnectionsCatalog,
+  handleSiteConnectionsList,
+  handleSiteIntegrationsList,
 } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { attentionItem, testId, siteProvider } from '../../test/payloads.ts'
+import { attentionItem, emailIntegration, testId, siteProvider } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
+import { connection } from '../../test/sendingProviders.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { AttentionPage } from './page.tsx'
 
 const mount = routeMount(attentionRoute, { workspaceId: '101' })
+
+// A sender is looked after on the page of the account it sends through (ADR 0319).
+const sendingAccount = connection(50, 'smtp', { name: 'Marketing relay' })
+
+function serveSenders(...ids: string[]) {
+  worker.use(
+    handleSiteConnectionsList({ body: [sendingAccount] }),
+    handleSiteIntegrationsList({
+      body: ids.map((id) =>
+        emailIntegration(id, 'Sender', {
+          config: {
+            kind: 'connectedSmtp',
+            connectionId: sendingAccount.id,
+            from: 'a@example.com',
+            fromName: '',
+          },
+        }),
+      ),
+    }),
+  )
+}
+
+const accountPage = `/workspaces/101/settings/sending-providers/smtp/accounts/${sendingAccount.id}`
 
 test('nothing open says that nothing needs attention', async () => {
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -173,6 +199,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
 })
 
 test('a refused integration links to the form that saves its credentials', async () => {
+  serveSenders(testId(8))
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -195,12 +222,13 @@ test('a refused integration links to the form that saves its credentials', async
   const link = screen.getByRole('link', { name: 'Save its credentials' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(8)}/credentials`,
+    path: accountPage,
     search: {},
   })
 })
 
 test('refused integrations in one row each link to their own credentials', async () => {
+  serveSenders(testId(8), testId(9))
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -230,16 +258,17 @@ test('refused integrations in one row each link to their own credentials', async
   await expect.element(news).toBeVisible()
   await expect.element(twilio).toBeVisible()
   expect(linkTarget(news.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(9)}/credentials`,
+    path: accountPage,
     search: {},
   })
   expect(linkTarget(twilio.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(8)}/credentials`,
+    path: accountPage,
     search: {},
   })
 })
 
 test('a silent hook describes both causes and links to the inbound settings', async () => {
+  serveSenders(testId(1))
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -264,7 +293,7 @@ test('a silent hook describes both causes and links to the inbound settings', as
   const link = screen.getByRole('link', { name: 'Check its inbound settings' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    path: accountPage,
     search: {},
   })
   await expectAccessible()
@@ -274,6 +303,7 @@ const noAdapter = (id: string, name: string) =>
   attentionItem({ kind: 'integrationNoInboundAdapter', severity: 'degraded' }, id, name)
 
 test('an integration without an inbound adapter links to its inbound settings', async () => {
+  serveSenders(testId(1))
   worker.use(handleSiteAttentionGet({ body: { items: [noAdapter(testId(1), 'Custom SES')] } }))
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -281,13 +311,14 @@ test('an integration without an inbound adapter links to its inbound settings', 
   const link = screen.getByRole('link', { name: 'Set its inbound adapter' })
   await expect.element(link).toBeInTheDocument()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    path: accountPage,
     search: {},
   })
   await expectAccessible()
 })
 
 test('integrations without an inbound adapter in one row each link to their own inbound settings', async () => {
+  serveSenders(testId(1), testId(2))
   worker.use(
     handleSiteAttentionGet({
       body: { items: [noAdapter(testId(1), 'Custom SES'), noAdapter(testId(2), 'Main SES')] },
@@ -300,11 +331,11 @@ test('integrations without an inbound adapter in one row each link to their own 
   const ses = screen.getByRole('link', { name: 'Main SES' })
   await expect.element(customSes).toBeInTheDocument()
   expect(linkTarget(customSes.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    path: accountPage,
     search: {},
   })
   expect(linkTarget(ses.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(2)}/delivery-notifications`,
+    path: accountPage,
     search: {},
   })
 })
@@ -587,6 +618,7 @@ test('grouped items held for an unverified domain name each object and link once
 
 // An Integration's item opens the settings of the Channel it sends on, where its provider is.
 test('a stopped Integration opens its sender in Sending providers', async () => {
+  serveSenders(testId(1))
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -609,7 +641,7 @@ test('a stopped Integration opens its sender in Sending providers', async () => 
   const link = screen.getByRole('link', { name: 'Open sending provider' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}`,
+    path: accountPage,
     search: {},
   })
 })

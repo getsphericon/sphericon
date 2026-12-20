@@ -7,10 +7,12 @@ import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { ConfigFields, FromNameField } from '../../components/sending-setup/integrationFields.tsx'
-import { useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
+import { senderUseSchema, useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
+import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsRegenerateKeyMutation,
@@ -38,6 +40,10 @@ export function SenderSettingsForm({
   const { t } = useTranslation()
   const path = { workspaceId, id: sender.id }
   const senderSetup = useSmsSenderSetup(workspaceId, values.config.kind === 'connectedSms')
+  // A generic sender's fields are the ones of its Provider's use schema for its Channel (ADR 0319).
+  const generic = values.config.kind === 'generic' ? values.config : undefined
+  const entry = useProviderCatalogEntry(workspaceId, generic?.providerId ?? '')
+  const schemaParts = useSchemaParts()
   const form = useAppForm({
     defaultValues: values,
     validators: {
@@ -98,6 +104,21 @@ export function SenderSettingsForm({
             smsSetup={senderSetup}
           />
           <FromNameField form={form} fields={{ config: 'config' }} section="all" />
+          {generic && entry && (
+            <form.AppField name="config.values" validators={schemaParts.validators}>
+              {(field) => (
+                <field.SchemaField
+                  schema={senderUseSchema(entry, generic.channel)}
+                  parts={schemaParts.parts}
+                  connection={
+                    generic.connectionId
+                      ? { workspaceId, connectionId: generic.connectionId }
+                      : undefined
+                  }
+                />
+              )}
+            </form.AppField>
+          )}
           {missingSmsSchema && !senderSetup.loading && (
             <Alert>{t(($) => $.settings.providerCatalog.setupUnavailable)}</Alert>
           )}

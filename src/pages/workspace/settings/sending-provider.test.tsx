@@ -1,7 +1,9 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
+  handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
   handleSiteIntegrationsCreate,
@@ -17,6 +19,7 @@ import type {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import {
@@ -48,6 +51,7 @@ async function renderProvider(
     handleSiteConnectionsCatalog({ body: data.catalog ?? catalog }),
     handleSiteConnectionsList({ body: data.connections ?? [] }),
     handleSiteIntegrationsList({ body: data.senders ?? [] }),
+    handleSiteAuditList(() => problem(402)),
   )
   const { screen } = await renderWithRouter(
     <SendingProviderPage />,
@@ -89,7 +93,7 @@ test('shows the accounts of a made-up Provider by its noun, each with its sender
   await expect.element(row.getByText('+15550100')).toBeVisible()
   await expect.element(row.getByText('Access refused')).toBeVisible()
   expect(linkTarget(row.getByRole('link', { name: 'Main workspace' }).element())).toEqual({
-    path: `/workspaces/${workspaceId}/settings/sending-providers/accounts/${main.id}`,
+    path: `/workspaces/${workspaceId}/settings/sending-providers/fixture-sender/accounts/${main.id}`,
     search: {},
   })
   const old = screen.getByRole('row', { name: /Old workspace/ })
@@ -159,9 +163,14 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
   const row = screen.getByRole('row', { name: /fixture-inbox/ })
   await expect.element(row.getByText('Email')).toBeVisible()
   await expect.element(row.getByText('Default')).toBeVisible()
-  expect(linkTarget(row.getByRole('link', { name: 'fixture-inbox' }).element()).path).toBe(
-    `/workspaces/${workspaceId}/settings/sending-providers/senders/${inbox.id}`,
-  )
+  // A Built-in provider's sender has no account to open: its actions are in its row's menu.
+  await row.getByRole('button', { name: /actions/i }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
+  await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Make default' }))
+    .not.toBeInTheDocument()
+  await userEvent.keyboard('{Escape}')
   await expect.element(screen.getByText('Workspace', { exact: true })).not.toBeInTheDocument()
   expect(linkTarget(screen.getByRole('link', { name: 'Captured messages' }).element()).path).toBe(
     `/workspaces/${workspaceId}/captured-messages`,

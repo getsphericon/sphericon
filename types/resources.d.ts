@@ -4060,13 +4060,9 @@ export default interface Resources {
         "credentials": {
           "attachAccount": "Choose the account this sender will use.",
           "cancel": "Cancel",
-          "editSender": "Edit sender",
-          "forbidden": "You need permission to manage integrations in this workspace to edit a sender",
-          "repairTitle": "Repair sender credentials",
           "save": "Save sender",
           "saveError": "Failed to save the sender",
           "saved": "Sender saved",
-          "senderTitle": "Sender settings for {{name}}",
           "unavailable": "Credential changes are unavailable for this sender."
         },
         "default": "Default",
@@ -4101,7 +4097,6 @@ export default interface Resources {
           "lastDeliveryNotice": "Last delivery notice received {{at}}",
           "noAdapter": "No inbound adapter",
           "noDeliveryNotice": "No delivery notice has arrived yet",
-          "open": "Inbound",
           "regenerate": "Regenerate URL",
           "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
           "regenerateConfirmTitle": "Regenerate the hook URL?",
@@ -4116,8 +4111,7 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
           "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
-          "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one",
-          "title": "Inbound callbacks: {{name}}"
+          "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one"
         },
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
@@ -4161,8 +4155,11 @@ export default interface Resources {
         },
         "saved": "Provider saved",
         "senderStatus": {
+          "disable": "Disable sender",
           "disabled": "Disabled",
-          "enabled": "Enabled"
+          "enable": "Enable sender",
+          "enabled": "Enabled",
+          "updateError": "Failed to change sender status"
         },
         "smsCallbacks": {
           "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
@@ -4483,23 +4480,17 @@ export default interface Resources {
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
           "actions": "Account actions",
-          "botToken": "Bot token",
-          "changeToken": "Change token",
           "checkAgain": "Check again",
+          "checkDone": "The access check finished.",
           "checking": "Checking access",
           "credentials": "Credentials",
           "editName": "Edit account name",
-          "hookInactive": "Inactive",
-          "hookMismatch": "Telegram is not using this webhook.",
-          "hookUnknown": "Webhook not verified",
-          "hookVerified": "Verified by Telegram",
           "masked": "••••••••",
           "noSenders": "This account has no senders yet.",
+          "pausedDetails": "Nothing sends through this account while it is paused.",
           "sendersHeading": "Senders",
-          "sendingSettings": "Sending settings",
           "title": "Sending account",
-          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders",
-          "viewWebhook": "View webhook"
+          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
         },
         "accountSubmission": {
           "checking": "Checking this account submission.",
@@ -4517,7 +4508,6 @@ export default interface Resources {
         "addNoun": "Add {{noun}}",
         "addProvider": "Add provider",
         "addSender": "Add sender",
-        "addSenderTo": "Add sender to {{name}}",
         "authorizationConfigured": "Configured",
         "authorizationRefused": "Authorization refused",
         "builtIn": "Built-in",
@@ -4562,23 +4552,11 @@ export default interface Resources {
         "pausedCount": "{{count, number}} paused" | "{{count, number}} paused",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
-        "senderSetupRepair": {
-          "action": "Repair {{provider}} sender setup",
-          "confirm": "Enter the original sender settings. This checks the sender at {{provider}}, sets its callback if the sender is unassigned, and saves the sender once the callback is confirmed.",
-          "title": "Sender setup is unconfirmed",
-          "unconfirmed": "{{provider}} could not confirm a usable callback for this sender. Check the sender's incoming message settings at {{provider}} and try again."
-        },
         "senderSubmission": {
-          "checking": "Checking this sender submission.",
           "connected": "This submission saved a sender. Check its readiness on the account.",
           "correct": "Correct sender settings",
-          "expired": "This submission has expired. Inspect the account and its senders before starting over.",
-          "failed": "The sender submission could not be checked. Check again.",
           "inspect": "Inspect the account and its senders",
-          "missing": "This submission has no saved sender yet.",
-          "pending": "This sender submission is still in progress.",
           "rejected": "The sender was refused. Correct its settings and submit again.",
-          "retryable": "This sender submission can be retried with the original settings.",
           "unconfirmed": "The Provider change could not be confirmed. Inspect the account to continue recovery."
         },
         "senders": "Senders",
@@ -4598,8 +4576,6 @@ export default interface Resources {
           "toDo": "To do",
           "transactionalNotReady": "Not ready for transactional email"
         },
-        "setupRepair": "Repair sender setup",
-        "setupRepairNotRequired": "This account has no unresolved sender setup",
         "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
         "status": {

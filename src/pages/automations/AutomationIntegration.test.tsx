@@ -4,6 +4,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteConnectionsList,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
@@ -162,6 +163,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
     handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteConnectionsList({ body: [] }),
     handleSiteSetupChecklistGet(() =>
       HttpResponse.json({ dismissed: false, completedAt: null, senders: setupSenders }),
     ),
@@ -191,7 +193,9 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   const resume = screen.getByRole('link', { name: /^Continue setup/ })
   await expect
     .poll(() => linkTarget(resume.element()))
-    .toMatchObject({ path: `/workspaces/101/settings/sending-providers/accounts/${account.id}` })
+    .toMatchObject({
+      path: `/workspaces/101/settings/sending-providers/smtp/accounts/${account.id}`,
+    })
   await expect.element(resume).toHaveAttribute('target', '_blank')
   await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
   await expect

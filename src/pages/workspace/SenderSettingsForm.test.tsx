@@ -8,7 +8,7 @@ import {
   handleSiteIntegrationsSaveCredentials,
 } from '../../generated/site/msw.gen.ts'
 import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
-import { Route as editRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace, siteProvider } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -17,7 +17,7 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { EditSenderSettingsPage } from './settings/sender-credentials.tsx'
+import { SenderModal } from './settings/sending-sender.tsx'
 
 function connection(id: string, providerId: string, name: string): ConnectionResource {
   return {
@@ -150,8 +150,13 @@ async function open(
     }),
   )
   const { screen } = await renderWithRouter(
-    <EditSenderSettingsPage />,
-    routeMount(editRoute, { workspaceId: ws.id, senderId: integration.id }),
+    <SenderModal />,
+    routeMount(senderRoute, {
+      workspaceId: ws.id,
+      providerId: 'smtp',
+      accountId: 'connectionId' in integration.config ? integration.config.connectionId : 'account',
+      senderId: integration.id,
+    }),
   )
   return { screen, dialog: screen }
 }

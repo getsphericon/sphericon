@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
   handleSiteConnectionsDelete,
@@ -20,6 +21,7 @@ import {
   handleSiteIntegrationsList,
   handleSiteSendingSetupCreateAccount,
   handleSiteSendingSetupCreateKnownSender,
+  handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -156,7 +158,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      `/workspaces/${workspace.id}/settings/sending-providers/accounts/${testId(12)}/senders/new`,
+      `/workspaces/${workspace.id}/settings/sending-providers/vonage/accounts/${testId(12)}/senders/new`,
     )
   expect(requested).toEqual([
     { submissionId: expect.any(String), name: 'Test account', providerId: 'vonage', authorization },
@@ -255,6 +257,12 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     }),
     handleSiteConnectionsList(() => HttpResponse.json(records)),
     handleSiteConnectionsGet({ body: added }),
+    handleSiteConnectionsCheck({
+      body: { access: 'available', permissions: [], features: [], warnings: [] },
+    }),
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
+    handleSiteAuditList(() => problem(402)),
     handleSiteConnectionsUpdate(async ({ request }) => {
       updated.push(await request.json())
       const edited = { ...account, name: 'Renamed account' }
@@ -305,7 +313,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
         submissionId: expect.any(String),
       },
     ])
-  await expect.element(screen.getByRole('heading', { name: 'Add sender to Vonage' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
 })
 
 test('offers known values by name, takes another one and links to the setup guide', async () => {
