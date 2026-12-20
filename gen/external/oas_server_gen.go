@@ -380,12 +380,31 @@ type Handler interface {
 	//
 	// POST /connections
 	ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
+	// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /connections/{connectionId}/customer-import/previews
+	ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
 	// ConnectionsDelete implements Connections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
 	//
 	// DELETE /connections/{connectionId}
 	ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error
+	// ConnectionsDeleteAuthorization implements Connections_deleteAuthorization operation.
+	//
+	// Revoke the Provider authorization for a Connection after releasing its live subscription.
+	//
+	// DELETE /connections/{connectionId}/authorization
+	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error
+	// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
+	//
+	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+	// nothing.
+	//
+	// DELETE /connections/{connectionId}/order-subscription
+	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error
 	// ConnectionsDependencies implements Connections_dependencies operation.
 	//
 	// List uses that must be moved or removed before deleting the Connection.
@@ -398,12 +417,24 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}
 	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
+	// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
+	//
+	// Read the saved import mode and the fields selected for manual import.
+	//
+	// GET /connections/{connectionId}/customer-import
+	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
 	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /connections/{connectionId}/order-import
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
+	//
+	// Read where this Connection's paid order subscription stands.
+	//
+	// GET /connections/{connectionId}/order-subscription
+	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, newest first. Credentials are write-only.
@@ -416,35 +447,43 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
-	// ConnectionsPreviewCustomerImport implements Connections_previewCustomerImport operation.
+	// ConnectionsPause implements Connections_pause operation.
 	//
-	// Preview the fields in a page from the connected store.
+	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
-	// POST /connections/{connectionId}/preview-customer-import
-	ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// POST /connections/{connectionId}/pause
+	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
+	// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
+	//
+	// Register this Connection's live paid order subscription with the Provider. Registering an active
+	// subscription changes nothing.
+	//
+	// PUT /connections/{connectionId}/order-subscription
+	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	// ConnectionsResume implements Connections_resume operation.
+	//
+	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+	// nothing.
+	//
+	// POST /connections/{connectionId}/resume
+	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
 	// ConnectionsRetryStoreOrderEvent implements Connections_retryStoreOrderEvent operation.
 	//
 	// Requeue a store order delivery that exhausted its processing retries.
 	//
-	// POST /connections/{connectionId}/order-events/{orderEventId}/retry
+	// POST /order-events/{orderEventId}/retry
 	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error
-	// ConnectionsRevokeOAuth implements Connections_revokeOAuth operation.
-	//
-	// Revoke the Provider authorization for a Connection after releasing its live subscription.
-	//
-	// POST /connections/{connectionId}/revoke-oauth
-	ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error
 	// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
-	// POST /connections/{connectionId}/run-customer-import
+	// POST /connections/{connectionId}/customer-import/run
 	ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
 	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
-	// POST /connections/{connectionId}/order-import
+	// POST /connections/{connectionId}/order-import/run
 	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
@@ -452,31 +491,20 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/sender-options
 	ConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
-	// ConnectionsSetCustomerImport implements Connections_setCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import.
-	//
-	// POST /connections/{connectionId}/set-customer-import
-	ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error
-	// ConnectionsSetOrderSubscription implements Connections_setOrderSubscription operation.
-	//
-	// Register or release this Connection's live paid order subscription.
-	//
-	// POST /connections/{connectionId}/set-order-subscription
-	ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
-	// ConnectionsSetPause implements Connections_setPause operation.
-	//
-	// Pause or resume all attached uses.
-	//
-	// POST /connections/{connectionId}/set-pause
-	ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (*ConnectionResource, error)
 	// ConnectionsUpdate implements Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
-	// PUT /connections/{connectionId}
+	// PATCH /connections/{connectionId}
 	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
+	// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import. The answer reads back what was
+	// saved.
+	//
+	// PATCH /connections/{connectionId}/customer-import
+	ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and

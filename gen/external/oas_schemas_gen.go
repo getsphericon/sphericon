@@ -17111,17 +17111,17 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 	return m
 }
 
+// ConnectionsDeleteAuthorizationNoContent is response for ConnectionsDeleteAuthorization operation.
+type ConnectionsDeleteAuthorizationNoContent struct{}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct{}
 
+// ConnectionsDeleteOrderSubscriptionNoContent is response for ConnectionsDeleteOrderSubscription operation.
+type ConnectionsDeleteOrderSubscriptionNoContent struct{}
+
 // ConnectionsRetryStoreOrderEventNoContent is response for ConnectionsRetryStoreOrderEvent operation.
 type ConnectionsRetryStoreOrderEventNoContent struct{}
-
-// ConnectionsRevokeOAuthNoContent is response for ConnectionsRevokeOAuth operation.
-type ConnectionsRevokeOAuthNoContent struct{}
-
-// ConnectionsSetCustomerImportNoContent is response for ConnectionsSetCustomerImport operation.
-type ConnectionsSetCustomerImportNoContent struct{}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
@@ -47319,6 +47319,22 @@ func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
+// Where a Connection's live paid order subscription stands.
+// Ref: #/components/schemas/OrderSubscription
+type OrderSubscription struct {
+	State OrderSubscriptionState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *OrderSubscription) GetState() OrderSubscriptionState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *OrderSubscription) SetState(val OrderSubscriptionState) {
+	s.State = val
+}
+
 // Ref: #/components/schemas/OrderSubscriptionState
 type OrderSubscriptionState string
 
@@ -58021,22 +58037,6 @@ func (s *SetBroadcastSegmentInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
 }
 
-// Change whether the Connection permits attached uses to run.
-// Ref: #/components/schemas/SetConnectionPauseInput
-type SetConnectionPauseInput struct {
-	Paused bool `json:"paused"`
-}
-
-// GetPaused returns the value of Paused.
-func (s *SetConnectionPauseInput) GetPaused() bool {
-	return s.Paused
-}
-
-// SetPaused sets the value of Paused.
-func (s *SetConnectionPauseInput) SetPaused(val bool) {
-	s.Paused = val
-}
-
 // Ref: #/components/schemas/SetCustomerImportInput
 type SetCustomerImportInput struct {
 	Mode   CustomerImportMode `json:"mode"`
@@ -59373,22 +59373,6 @@ func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
 	var s SetFieldValueSum
 	s.SetSetFieldProperty(v)
 	return s
-}
-
-// Register or release live paid order delivery.
-// Ref: #/components/schemas/SetOrderSubscriptionInput
-type SetOrderSubscriptionInput struct {
-	Active bool `json:"active"`
-}
-
-// GetActive returns the value of Active.
-func (s *SetOrderSubscriptionInput) GetActive() bool {
-	return s.Active
-}
-
-// SetActive sets the value of Active.
-func (s *SetOrderSubscriptionInput) SetActive(val bool) {
-	s.Active = val
 }
 
 // Set the Workspace's Tracking domain.

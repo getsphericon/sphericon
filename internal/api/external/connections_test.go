@@ -45,7 +45,7 @@ func TestExternalConnectionControlsRespectManagedRestrictions(t *testing.T) {
 	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeIntegrationsWrite))
 	id := entityIDString(fixtures.ConnectionGlobexVonageID)
 
-	_, err := manager.ConnectionsSetPause(t.Context(), &externalapi.SetConnectionPauseInput{Paused: true}, externalapi.ConnectionsSetPauseParams{ConnectionId: id})
+	_, err := manager.ConnectionsPause(t.Context(), externalapi.ConnectionsPauseParams{ConnectionId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	err = manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ConnectionId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

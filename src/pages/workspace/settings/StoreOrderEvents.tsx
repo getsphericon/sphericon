@@ -77,7 +77,7 @@ export function StoreOrderEvents({
                   variant="subtle"
                   loading={retry.isPending && retry.variables.path.orderEventId === event.id}
                   disabled={retry.isPending}
-                  onClick={() => retry.mutate({ path: { ...path, orderEventId: event.id } })}
+                  onClick={() => retry.mutate({ path: { workspaceId, orderEventId: event.id } })}
                 >
                   {t(($) => $.settings.orderEvents.retry)}
                 </Button>
