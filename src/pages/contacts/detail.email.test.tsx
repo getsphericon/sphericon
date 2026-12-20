@@ -241,7 +241,7 @@ test('each opt-out row names its source, how, and its message, a dash where ther
   await expect.element(broadcasts).toBeVisible()
   await expect
     .element(broadcasts.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${BROADCAST_ID}/report`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${BROADCAST_ID}/report`)
   await expect.element(screen.getByText(ONLY_THE_PERSON)).toBeVisible()
 })
 

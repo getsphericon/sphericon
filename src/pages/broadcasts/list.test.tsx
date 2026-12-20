@@ -198,10 +198,10 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
     .click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/edit`)
 })
 
 // Each Broadcast links to its Channel's pages (ADR 0210): an SMS one to SMS's routes, an email one
@@ -217,18 +217,18 @@ test('an SMS broadcast links to its own pages and an email one to its own', asyn
   await menu(/Flash sale/)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(3)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(3)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(3)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(3)}/edit`)
   await menu(/Flash sale/)
   await menu(/Spring launch/)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/edit`)
   await menu(/Spring launch/)
 
   await screen
@@ -237,7 +237,7 @@ test('an SMS broadcast links to its own pages and an email one to its own', asyn
     .click()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/101/broadcasts/sms/${testId(3)}/report`)
+    .toBe(`/workspaces/101/sms-broadcasts/${testId(3)}/report`)
 })
 
 // A Telegram Broadcast links to its own routes too.
@@ -253,10 +253,10 @@ test('a Telegram broadcast links to its own pages', async () => {
 
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/telegram/${testId(4)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/telegram/${testId(4)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/edit`)
 })
 
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {

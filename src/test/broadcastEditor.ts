@@ -1,5 +1,5 @@
 import {
-  handleSiteBroadcastsOutsideWindow,
+  handleSiteSendingWindowForecastsCreate,
   handleSiteBroadcastsReview,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -39,7 +39,7 @@ export function broadcastReads() {
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteBroadcastsOutsideWindow({ body: { held: 0, schedule: null } }),
+    handleSiteSendingWindowForecastsCreate({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({
       body: {
         revision: REVIEWED,

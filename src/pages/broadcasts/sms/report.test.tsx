@@ -8,7 +8,7 @@ import {
   handleSiteBroadcastsContinue,
   handleSiteSmsBroadcastsGet,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
+import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SMS_BROADCAST_FIGURES,

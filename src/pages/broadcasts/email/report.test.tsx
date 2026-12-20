@@ -12,7 +12,7 @@ import {
   handleSiteSegmentVersionsGet,
   handleSiteSegmentsGet,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   broadcastSummary,
@@ -173,7 +173,7 @@ test('a draft links to its edit page and offers no preview', async () => {
 
   await expect
     .element(screen.getByRole('link', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(5)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(5)}/edit`)
   await expect.element(screen.getByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
 })
 

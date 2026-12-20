@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
 import {
-  handleSiteBroadcastsOutsideWindow,
+  handleSiteSendingWindowForecastsCreate,
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteConnectionsList,
@@ -13,7 +13,7 @@ import {
   handleSiteSmsBroadcastsUpdate,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
+import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import {
   broadcastReads,
   EVERYONE,
@@ -181,7 +181,7 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
         warnings: [],
       },
     }),
-    handleSiteBroadcastsOutsideWindow(
+    handleSiteSendingWindowForecastsCreate(
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
@@ -223,7 +223,7 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
         warnings: [],
       },
     }),
-    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
+    handleSiteSendingWindowForecastsCreate(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
@@ -256,7 +256,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
         warnings: [],
       },
     }),
-    handleSiteBroadcastsOutsideWindow(
+    handleSiteSendingWindowForecastsCreate(
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )

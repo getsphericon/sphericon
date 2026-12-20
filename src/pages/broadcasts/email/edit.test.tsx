@@ -4,7 +4,7 @@ import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsList,
-  handleSiteBroadcastsOutsideWindow,
+  handleSiteSendingWindowForecastsCreate,
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteBroadcastsSend,
@@ -30,8 +30,8 @@ import type {
   SiteSegmentResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
-import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { answerOf, inTurn, revisionChanged } from '../../../test/answers.ts'
 import {
   broadcastReads,
@@ -760,7 +760,7 @@ test('scheduling for a local time posts the union and shows the start and end of
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow({
+    handleSiteSendingWindowForecastsCreate({
       body: {
         held: 0,
         schedule: {
@@ -1064,7 +1064,7 @@ test('scheduling an email broadcast says nothing of a Sending window', async () 
   serveDraft()
   worker.use(
     handleSiteBroadcastsReview({ body: reviewOf({ recipients: 10 }) }),
-    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
+    handleSiteSendingWindowForecastsCreate(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 

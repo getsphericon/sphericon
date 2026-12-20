@@ -14030,52 +14030,6 @@ export type SiteBroadcastLinkClicksList = {
 };
 
 /**
- * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
- */
-export type SiteBroadcastOutsideWindowInput = {
-  /**
-   * The segment the broadcast goes to; the server reads its condition
-   */
-  segmentId: EntityId;
-  /**
-   * The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)
-   */
-  segmentVersion?: VersionNumber;
-  /**
-   * The broadcast's Channel
-   */
-  channel: BroadcastChannel;
-  /**
-   * The Integration the broadcast routes through; null or absent is the Channel's default
-   */
-  integrationId?: EntityId | null;
-  /**
-   * What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now
-   */
-  schedule?: SiteBroadcastScheduleInput;
-};
-
-/**
- * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
- */
-export type SiteBroadcastOutsideWindowResult = {
-  /**
-   * How many of the recipients the broadcast would take would wait for their Sending window to
-   * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
-   * Always 0 on email and Telegram, which no window holds.
-   */
-  held: number;
-  /**
-   * When the last of them is reached: the latest moment their windows open. Absent when none is held.
-   */
-  reachedAt?: Timestamp;
-  /**
-   * The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now
-   */
-  schedule: BroadcastSchedule | null;
-};
-
-/**
  * How far a sending broadcast has got. A broadcast limited by its Integration's Provider
  * limit is paced: recipients go out at an even interval. The Workspace's Send cap lets a
  * day's worth out at a time. The estimate is derived on the server from both, the later
@@ -19496,6 +19450,52 @@ export type SiteSendingWindow = {
    * The days of the week; it opens on at least one
    */
   days: SendingWindowWeek;
+};
+
+/**
+ * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
+ */
+export type SiteSendingWindowForecast = {
+  /**
+   * How many of the recipients the broadcast would take would wait for their Sending window to
+   * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
+   * Always 0 on email and Telegram, which no window holds.
+   */
+  held: number;
+  /**
+   * When the last of them is reached: the latest moment their windows open. Absent when none is held.
+   */
+  reachedAt?: Timestamp;
+  /**
+   * The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now
+   */
+  schedule: BroadcastSchedule | null;
+};
+
+/**
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
+ */
+export type SiteSendingWindowForecastInput = {
+  /**
+   * The segment the broadcast goes to; the server reads its condition
+   */
+  segmentId: EntityId;
+  /**
+   * The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)
+   */
+  segmentVersion?: VersionNumber;
+  /**
+   * The broadcast's Channel
+   */
+  channel: BroadcastChannel;
+  /**
+   * The Integration the broadcast routes through; null or absent is the Channel's default
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now
+   */
+  schedule?: SiteBroadcastScheduleInput;
 };
 
 /**
@@ -25639,6 +25639,23 @@ export type SiteCustomFieldResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
+export type SiteEmailBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEmailBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEmailBroadcastResourceParentKey = EntityId;
+
+/**
+ * Unique identifier
+ */
 export type SiteEmailTemplateResourceKeyTemplateId = EntityId;
 
 /**
@@ -25801,6 +25818,23 @@ export type SiteSegmentResourceKeyWorkspaceId = EntityId;
 export type SiteSegmentResourceParentKey = EntityId;
 
 /**
+ * Unique identifier
+ */
+export type SiteSmsBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteSmsBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteSmsBroadcastResourceParentKey = EntityId;
+
+/**
  * true lists the lifted suppressions instead of the active ones; the default hides them
  */
 export type SiteSuppressionListQueryLifted = boolean;
@@ -25821,6 +25855,23 @@ export type SiteSuppressionResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteSuppressionResourceParentKey = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type SiteTelegramBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTelegramBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTelegramBroadcastResourceParentKey = EntityId;
 
 /**
  * Keeps the templates made for any of these purposes; every purpose when absent
@@ -29955,402 +30006,6 @@ export type SiteBroadcastsListResponses = {
 
 export type SiteBroadcastsListResponse = SiteBroadcastsListResponses[keyof SiteBroadcastsListResponses];
 
-export type SiteEmailBroadcastsCreateData = {
-  body: SiteCreateEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email';
-};
-
-export type SiteEmailBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
-
-export type SiteEmailBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsCreateResponse = SiteEmailBroadcastsCreateResponses[keyof SiteEmailBroadcastsCreateResponses];
-
-export type SiteEmailBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
-};
-
-export type SiteEmailBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
-
-export type SiteEmailBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsGetResponse = SiteEmailBroadcastsGetResponses[keyof SiteEmailBroadcastsGetResponses];
-
-export type SiteEmailBroadcastsUpdateData = {
-  body: SiteUpdateEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
-};
-
-export type SiteEmailBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
-
-export type SiteEmailBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsUpdateResponse = SiteEmailBroadcastsUpdateResponses[keyof SiteEmailBroadcastsUpdateResponses];
-
-export type SiteEmailBroadcastsTestSendData = {
-  body: SiteTestSendEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send';
-};
-
-export type SiteEmailBroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
-
-export type SiteEmailBroadcastsTestSendResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: TestSendEmailBroadcastResult;
-};
-
-export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
-
-export type SiteBroadcastsOutsideWindowData = {
-  body: SiteBroadcastOutsideWindowInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/outside-window';
-};
-
-export type SiteBroadcastsOutsideWindowErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastsOutsideWindowError = SiteBroadcastsOutsideWindowErrors[keyof SiteBroadcastsOutsideWindowErrors];
-
-export type SiteBroadcastsOutsideWindowResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteBroadcastOutsideWindowResult;
-};
-
-export type SiteBroadcastsOutsideWindowResponse = SiteBroadcastsOutsideWindowResponses[keyof SiteBroadcastsOutsideWindowResponses];
-
-export type SiteSmsBroadcastsCreateData = {
-  body: SiteCreateSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms';
-};
-
-export type SiteSmsBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsCreateError = SiteSmsBroadcastsCreateErrors[keyof SiteSmsBroadcastsCreateErrors];
-
-export type SiteSmsBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsCreateResponse = SiteSmsBroadcastsCreateResponses[keyof SiteSmsBroadcastsCreateResponses];
-
-export type SiteSmsBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
-};
-
-export type SiteSmsBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsGetError = SiteSmsBroadcastsGetErrors[keyof SiteSmsBroadcastsGetErrors];
-
-export type SiteSmsBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsGetResponse = SiteSmsBroadcastsGetResponses[keyof SiteSmsBroadcastsGetResponses];
-
-export type SiteSmsBroadcastsUpdateData = {
-  body: SiteUpdateSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
-};
-
-export type SiteSmsBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsUpdateError = SiteSmsBroadcastsUpdateErrors[keyof SiteSmsBroadcastsUpdateErrors];
-
-export type SiteSmsBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsUpdateResponse = SiteSmsBroadcastsUpdateResponses[keyof SiteSmsBroadcastsUpdateResponses];
-
-export type SiteSmsBroadcastsTestSendData = {
-  body: SiteTestSendSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send';
-};
-
-export type SiteSmsBroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsTestSendError = SiteSmsBroadcastsTestSendErrors[keyof SiteSmsBroadcastsTestSendErrors];
-
-export type SiteSmsBroadcastsTestSendResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteSmsBroadcastsTestSendResponse = SiteSmsBroadcastsTestSendResponses[keyof SiteSmsBroadcastsTestSendResponses];
-
-export type SiteTelegramBroadcastsCreateData = {
-  body: SiteCreateTelegramBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram';
-};
-
-export type SiteTelegramBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsCreateError = SiteTelegramBroadcastsCreateErrors[keyof SiteTelegramBroadcastsCreateErrors];
-
-export type SiteTelegramBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsCreateResponse = SiteTelegramBroadcastsCreateResponses[keyof SiteTelegramBroadcastsCreateResponses];
-
-export type SiteTelegramBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
-};
-
-export type SiteTelegramBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsGetError = SiteTelegramBroadcastsGetErrors[keyof SiteTelegramBroadcastsGetErrors];
-
-export type SiteTelegramBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsGetResponse = SiteTelegramBroadcastsGetResponses[keyof SiteTelegramBroadcastsGetResponses];
-
-export type SiteTelegramBroadcastsUpdateData = {
-  body: SiteUpdateTelegramBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
-};
-
-export type SiteTelegramBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsUpdateError = SiteTelegramBroadcastsUpdateErrors[keyof SiteTelegramBroadcastsUpdateErrors];
-
-export type SiteTelegramBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastsUpdateResponses[keyof SiteTelegramBroadcastsUpdateResponses];
-
 export type SiteBroadcastsGetData = {
   body?: never;
   path: {
@@ -33293,6 +32948,162 @@ export type SiteDomainJoinSetResponses = {
 };
 
 export type SiteDomainJoinSetResponse = SiteDomainJoinSetResponses[keyof SiteDomainJoinSetResponses];
+
+export type SiteEmailBroadcastsCreateData = {
+  body: SiteCreateEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts';
+};
+
+export type SiteEmailBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
+
+export type SiteEmailBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsCreateResponse = SiteEmailBroadcastsCreateResponses[keyof SiteEmailBroadcastsCreateResponses];
+
+export type SiteEmailBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}';
+};
+
+export type SiteEmailBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
+
+export type SiteEmailBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsGetResponse = SiteEmailBroadcastsGetResponses[keyof SiteEmailBroadcastsGetResponses];
+
+export type SiteEmailBroadcastsUpdateData = {
+  body: SiteUpdateEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}';
+};
+
+export type SiteEmailBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
+
+export type SiteEmailBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsUpdateResponse = SiteEmailBroadcastsUpdateResponses[keyof SiteEmailBroadcastsUpdateResponses];
+
+export type SiteEmailBroadcastsTestSendData = {
+  body: SiteTestSendEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send';
+};
+
+export type SiteEmailBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
+
+export type SiteEmailBroadcastsTestSendResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TestSendEmailBroadcastResult;
+};
+
+export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
 
 export type SiteEmailPreviewRenderData = {
   body: SitePreviewEmailInput;
@@ -37437,6 +37248,38 @@ export type SiteWorkspacesReplaceSendingRulesResponses = {
 
 export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSendingRulesResponses[keyof SiteWorkspacesReplaceSendingRulesResponses];
 
+export type SiteSendingWindowForecastsCreateData = {
+  body: SiteSendingWindowForecastInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-window-forecasts';
+};
+
+export type SiteSendingWindowForecastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingWindowForecastsCreateError = SiteSendingWindowForecastsCreateErrors[keyof SiteSendingWindowForecastsCreateErrors];
+
+export type SiteSendingWindowForecastsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSendingWindowForecast;
+};
+
+export type SiteSendingWindowForecastsCreateResponse = SiteSendingWindowForecastsCreateResponses[keyof SiteSendingWindowForecastsCreateResponses];
+
 export type SiteSetupChecklistGetData = {
   body?: never;
   path: {
@@ -37500,6 +37343,162 @@ export type SiteSetupChecklistDismissResponses = {
 };
 
 export type SiteSetupChecklistDismissResponse = SiteSetupChecklistDismissResponses[keyof SiteSetupChecklistDismissResponses];
+
+export type SiteSmsBroadcastsCreateData = {
+  body: SiteCreateSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts';
+};
+
+export type SiteSmsBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsCreateError = SiteSmsBroadcastsCreateErrors[keyof SiteSmsBroadcastsCreateErrors];
+
+export type SiteSmsBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsCreateResponse = SiteSmsBroadcastsCreateResponses[keyof SiteSmsBroadcastsCreateResponses];
+
+export type SiteSmsBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}';
+};
+
+export type SiteSmsBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsGetError = SiteSmsBroadcastsGetErrors[keyof SiteSmsBroadcastsGetErrors];
+
+export type SiteSmsBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsGetResponse = SiteSmsBroadcastsGetResponses[keyof SiteSmsBroadcastsGetResponses];
+
+export type SiteSmsBroadcastsUpdateData = {
+  body: SiteUpdateSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}';
+};
+
+export type SiteSmsBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsUpdateError = SiteSmsBroadcastsUpdateErrors[keyof SiteSmsBroadcastsUpdateErrors];
+
+export type SiteSmsBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsUpdateResponse = SiteSmsBroadcastsUpdateResponses[keyof SiteSmsBroadcastsUpdateResponses];
+
+export type SiteSmsBroadcastsTestSendData = {
+  body: SiteTestSendSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send';
+};
+
+export type SiteSmsBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsTestSendError = SiteSmsBroadcastsTestSendErrors[keyof SiteSmsBroadcastsTestSendErrors];
+
+export type SiteSmsBroadcastsTestSendResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteSmsBroadcastsTestSendResponse = SiteSmsBroadcastsTestSendResponses[keyof SiteSmsBroadcastsTestSendResponses];
 
 export type SiteSmsPreviewRenderData = {
   body: SitePreviewSmsInput;
@@ -37781,6 +37780,122 @@ export type SiteTagsDeleteResponses = {
 };
 
 export type SiteTagsDeleteResponse = SiteTagsDeleteResponses[keyof SiteTagsDeleteResponses];
+
+export type SiteTelegramBroadcastsCreateData = {
+  body: SiteCreateTelegramBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts';
+};
+
+export type SiteTelegramBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsCreateError = SiteTelegramBroadcastsCreateErrors[keyof SiteTelegramBroadcastsCreateErrors];
+
+export type SiteTelegramBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsCreateResponse = SiteTelegramBroadcastsCreateResponses[keyof SiteTelegramBroadcastsCreateResponses];
+
+export type SiteTelegramBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}';
+};
+
+export type SiteTelegramBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsGetError = SiteTelegramBroadcastsGetErrors[keyof SiteTelegramBroadcastsGetErrors];
+
+export type SiteTelegramBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsGetResponse = SiteTelegramBroadcastsGetResponses[keyof SiteTelegramBroadcastsGetResponses];
+
+export type SiteTelegramBroadcastsUpdateData = {
+  body: SiteUpdateTelegramBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}';
+};
+
+export type SiteTelegramBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsUpdateError = SiteTelegramBroadcastsUpdateErrors[keyof SiteTelegramBroadcastsUpdateErrors];
+
+export type SiteTelegramBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastsUpdateResponses[keyof SiteTelegramBroadcastsUpdateResponses];
 
 export type SiteTelegramPreviewRenderData = {
   body: SitePreviewTelegramInput;
