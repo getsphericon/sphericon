@@ -6,7 +6,7 @@ terms: [Sending integration, Managed Connection]
 
 # A Connection can serve several Sending integrations
 
-> **Amended by [[0323-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
+> **Amended by [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
 > Provider limit and what the provider says about the account are the Connection's, shared by
 > every Sending integration through it.
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3371, 3372, 3373]
 ---
 
 # A Connection owns its account's standing and its Provider limit

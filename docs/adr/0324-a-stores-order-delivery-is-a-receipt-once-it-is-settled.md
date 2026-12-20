@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3368, 3369, 3370]
 ---
 
 # A store's order delivery is a receipt once it is settled

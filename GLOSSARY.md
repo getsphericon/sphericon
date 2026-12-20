@@ -967,7 +967,7 @@ _Avoid_: Unknown, lost, pending (a pending message has not been handed over)
 **Provider limit**:
 How fast a Connection may send, mirroring what the customer's own provider account allows: a
 maximum messages per second and a maximum messages per rolling 24 hours, shared by every Sending
-integration through the Connection (ADR 0323). The provider reports its own where it can (SES,
+integration through the Connection (ADR 0327). The provider reports its own where it can (SES,
 WhatsApp), a known fixed limit is filled in when the Connection is authorized (30 a second for a
 Telegram bot), and a user may set one on the Connection; the lower of the two applies (the user's
 on a tie), and with neither the Connection is unlimited. An Integration of a Built-in provider has
@@ -1453,7 +1453,7 @@ A catalog grouping that helps a Member find a Provider. Membership alone grants 
 One Workspace's named authorization to use a Provider account. A Workspace may have several
 Connections to a Provider. A Connection may have no active Capabilities. What the provider says
 about the account (that it stopped it, or refuses its credentials) is the Connection's, and holds
-every Sending integration through it (ADR 0323).
+every Sending integration through it (ADR 0327).
 _Avoid_: Integration (for an account)
 
 **Managed Connection**:

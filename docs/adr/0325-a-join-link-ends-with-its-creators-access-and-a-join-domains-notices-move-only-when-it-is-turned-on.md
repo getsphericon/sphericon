@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3367]
 ---
 
 # A Join link ends with its creator's access, and a Join domain's notices move only when it is turned on
