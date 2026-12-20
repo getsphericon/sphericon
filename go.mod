@@ -46,7 +46,7 @@ require (
 	github.com/mjl-/mox v0.0.17
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.96.0
+	github.com/monperrus/crawler-user-agents v1.97.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers v1.8.1
 	github.com/ogen-go/ogen v1.27.0
@@ -93,7 +93,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.12.0
 	go.uber.org/goleak v1.3.0
 	go.yaml.in/yaml/v4 v4.0.0
-	gocloud.dev v0.50.0
+	gocloud.dev v0.51.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
