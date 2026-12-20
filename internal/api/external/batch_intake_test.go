@@ -77,7 +77,7 @@ func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi
 func exportWith(t *testing.T, c *externalapi.Client, address string) externalapi.ContactExportDocument {
 	t.Helper()
 	// test writes: the Contact export through /api is the operation under test: its callers assert the Confirmations or the refusal it answers
-	res, err := c.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(externalapi.EmailAddress(address))}, externalapi.PrivacyDataExportsCreateParams{})
+	res, err := c.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(address)}, externalapi.PrivacyDataExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 	return doc
