@@ -453,3 +453,30 @@ func TestSiteTelegramRefusesAnotherWorkspacesAccountOfTheSameBot(t *testing.T) {
 		})
 	}
 }
+
+// A bot's username is read from Telegram for the account's token (the field is `readOnly`): the
+// sender shows the one Telegram reported, and a username the client sends is ignored.
+func TestSiteTelegramSenderShowsTheUsernameTelegramReported(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	token := env.Telegram.AddBot(acmeBotID, acmeBotUsername)
+	// test writes: the account with its first sender is the operation under test.
+	created, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		Name: "Acme bot", ProviderId: "telegram", Authorization: siteapi.ConnectionSettings{"token": token},
+		Sender: firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"username": "some_other_bot"}),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	rows, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	row, ok := lo.Find(rows, func(r siteapi.SiteIntegrationResource) bool {
+		cfg, isGeneric := r.Config.OneOf.GetSiteGenericConfig()
+		return isGeneric && cfg.ConnectionId.Or("") == created.ID
+	})
+	require.True(t, ok)
+
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, ok)
+	assert.Equal(t, acmeBotUsername, cfg.Address)
+	assert.Equal(t, acmeBotUsername, cfg.Values["username"])
+}
