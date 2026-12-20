@@ -43,13 +43,13 @@ type Deps struct {
 	// Capturer keeps the messages of a provider that delivers nowhere outside (the
 	// Test inbox); may be nil, and a provider that delivers outside ignores it.
 	Capturer Capturer
-	// SMSAuthorization is the authorized account for this Connection-backed sender.
-	SMSAuthorization SMSAuthorization
-	ProviderExecutor providerexec.Executor
+	// AccountAuthorization is the authorized account for this Connection-backed sender.
+	AccountAuthorization AccountAuthorization
+	ProviderExecutor     providerexec.Executor
 }
 
-// SMSAuthorization holds the credentials of the selected Connection.
-type SMSAuthorization struct {
+// AccountAuthorization holds the credentials of the account a sender of any Channel sends through.
+type AccountAuthorization struct {
 	Provider        providers.ID
 	SettingsVersion uint32
 	Credentials     map[string]string
@@ -147,7 +147,7 @@ func (c *Catalog) Build(provider providers.ID, config []byte, deps Deps) (any, e
 	}
 	if provider == "" {
 		// A generic sender is counted under the Provider of its account.
-		provider = deps.SMSAuthorization.Provider
+		provider = deps.AccountAuthorization.Provider
 	}
 	return instrument(provider, built)
 }

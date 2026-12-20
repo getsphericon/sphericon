@@ -23970,9 +23970,13 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 			s.OauthMetadata.Encode(e)
 		}
 	}
+	{
+		e.FieldStart("needsAttention")
+		e.Bool(s.NeedsAttention)
+	}
 }
 
-var jsonFieldsNameOfConnectionDetails = [12]string{
+var jsonFieldsNameOfConnectionDetails = [13]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -23985,6 +23989,7 @@ var jsonFieldsNameOfConnectionDetails = [12]string{
 	9:  "orderSubscriptionState",
 	10: "lastOrderConflictAt",
 	11: "oauthMetadata",
+	12: "needsAttention",
 }
 
 // Decode decodes ConnectionDetails from json.
@@ -24130,6 +24135,18 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"oauthMetadata\"")
 			}
+		case "needsAttention":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.NeedsAttention = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"needsAttention\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -24141,7 +24158,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00010011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -126884,6 +126901,14 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("builtIn")
+		e.Bool(s.BuiltIn)
+	}
+	{
+		e.FieldStart("needsAttention")
+		e.Bool(s.NeedsAttention)
+	}
+	{
 		e.FieldStart("config")
 		s.Config.Encode(e)
 	}
@@ -126945,7 +126970,7 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteIntegrationResource = [22]string{
+var jsonFieldsNameOfSiteIntegrationResource = [24]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -126956,18 +126981,20 @@ var jsonFieldsNameOfSiteIntegrationResource = [22]string{
 	7:  "maxPerDay",
 	8:  "providerLimit",
 	9:  "authorizationRefused",
-	10: "config",
-	11: "warnings",
-	12: "editableSettings",
-	13: "attachmentSettings",
-	14: "inbound",
-	15: "inboundAdapters",
-	16: "hookUrl",
-	17: "lastDeliveryNoticeAt",
-	18: "discardedAt",
-	19: "revision",
-	20: "createdAt",
-	21: "updatedAt",
+	10: "builtIn",
+	11: "needsAttention",
+	12: "config",
+	13: "warnings",
+	14: "editableSettings",
+	15: "attachmentSettings",
+	16: "inbound",
+	17: "inboundAdapters",
+	18: "hookUrl",
+	19: "lastDeliveryNoticeAt",
+	20: "discardedAt",
+	21: "revision",
+	22: "createdAt",
+	23: "updatedAt",
 }
 
 // Decode decodes SiteIntegrationResource from json.
@@ -127087,8 +127114,32 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authorizationRefused\"")
 			}
-		case "config":
+		case "builtIn":
 			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.BuiltIn = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"builtIn\"")
+			}
+		case "needsAttention":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.NeedsAttention = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"needsAttention\"")
+			}
+		case "config":
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -127098,7 +127149,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"config\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.Warnings = make([]SenderWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -127136,7 +127187,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"attachmentSettings\"")
 			}
 		case "inbound":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.Inbound.Decode(d); err != nil {
 					return err
@@ -127146,7 +127197,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inbound\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -127164,7 +127215,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "hookUrl":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.HookUrl = string(v)
@@ -127176,7 +127227,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
 		case "lastDeliveryNoticeAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.LastDeliveryNoticeAt.Decode(d); err != nil {
 					return err
@@ -127186,7 +127237,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
 			}
 		case "discardedAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -127196,7 +127247,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -127206,7 +127257,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -127216,7 +127267,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -127236,8 +127287,8 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b11001101,
-		0b00111111,
+		0b00111101,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -139994,6 +140045,14 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		s.UseSchemas.Encode(e)
 	}
 	{
+		e.FieldStart("sendingChannels")
+		e.ArrStart()
+		for _, elem := range s.SendingChannels {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("sendersPerAccount")
 		s.SendersPerAccount.Encode(e)
 	}
@@ -140075,7 +140134,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [28]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -140090,20 +140149,21 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [28]string{
 	11: "unsupported",
 	12: "accountSchema",
 	13: "useSchemas",
-	14: "sendersPerAccount",
-	15: "accountNoun",
-	16: "accountNounPlural",
-	17: "builtIn",
-	18: "inboundAdapters",
-	19: "setupKind",
-	20: "setupSteps",
-	21: "logoHash",
-	22: "eventSourcePaths",
-	23: "eventSourceSetup",
-	24: "storeProvider",
-	25: "canAddEventSourceInput",
-	26: "canAuthorizeAccount",
-	27: "setupSections",
+	14: "sendingChannels",
+	15: "sendersPerAccount",
+	16: "accountNoun",
+	17: "accountNounPlural",
+	18: "builtIn",
+	19: "inboundAdapters",
+	20: "setupKind",
+	21: "setupSteps",
+	22: "logoHash",
+	23: "eventSourcePaths",
+	24: "eventSourceSetup",
+	25: "storeProvider",
+	26: "canAddEventSourceInput",
+	27: "canAuthorizeAccount",
+	28: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -140281,8 +140341,26 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"useSchemas\"")
 			}
-		case "sendersPerAccount":
+		case "sendingChannels":
 			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				s.SendingChannels = make([]IntegrationChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem IntegrationChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SendingChannels = append(s.SendingChannels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sendingChannels\"")
+			}
+		case "sendersPerAccount":
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.SendersPerAccount.Decode(d); err != nil {
 					return err
@@ -140292,7 +140370,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendersPerAccount\"")
 			}
 		case "accountNoun":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.AccountNoun = string(v)
@@ -140304,7 +140382,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountNoun\"")
 			}
 		case "accountNounPlural":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.AccountNounPlural = string(v)
@@ -140316,7 +140394,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountNounPlural\"")
 			}
 		case "builtIn":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.BuiltIn = bool(v)
@@ -140328,7 +140406,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"builtIn\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -140346,7 +140424,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "setupKind":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.SetupKind.Decode(d); err != nil {
 					return err
@@ -140356,7 +140434,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"setupKind\"")
 			}
 		case "setupSteps":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				s.SetupSteps = make([]ProviderSetupStep, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -140374,7 +140452,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"setupSteps\"")
 			}
 		case "logoHash":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.LogoHash = string(v)
@@ -140464,7 +140542,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	for i, mask := range [4]uint8{
 		0b01111000,
 		0b11110111,
-		0b00111111,
+		0b01111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -161370,6 +161448,18 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.BuiltIn) != 0 {
+			e.FieldStart("builtIn")
+			e.Raw(s.BuiltIn)
+		}
+	}
+	{
+		if len(s.NeedsAttention) != 0 {
+			e.FieldStart("needsAttention")
+			e.Raw(s.NeedsAttention)
+		}
+	}
+	{
 		if len(s.Config) != 0 {
 			e.FieldStart("config")
 			e.Raw(s.Config)
@@ -161437,7 +161527,7 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateIntegrationInput = [23]string{
+var jsonFieldsNameOfSiteUpdateIntegrationInput = [25]string{
 	0:  "name",
 	1:  "enabled",
 	2:  "isDefault",
@@ -161450,17 +161540,19 @@ var jsonFieldsNameOfSiteUpdateIntegrationInput = [23]string{
 	9:  "provider",
 	10: "providerLimit",
 	11: "authorizationRefused",
-	12: "config",
-	13: "warnings",
-	14: "editableSettings",
-	15: "attachmentSettings",
-	16: "inboundAdapters",
-	17: "hookUrl",
-	18: "lastDeliveryNoticeAt",
-	19: "discardedAt",
-	20: "revision",
-	21: "createdAt",
-	22: "updatedAt",
+	12: "builtIn",
+	13: "needsAttention",
+	14: "config",
+	15: "warnings",
+	16: "editableSettings",
+	17: "attachmentSettings",
+	18: "inboundAdapters",
+	19: "hookUrl",
+	20: "lastDeliveryNoticeAt",
+	21: "discardedAt",
+	22: "revision",
+	23: "createdAt",
+	24: "updatedAt",
 }
 
 // Decode decodes SiteUpdateIntegrationInput from json.
@@ -161595,6 +161687,28 @@ func (s *SiteUpdateIntegrationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authorizationRefused\"")
+			}
+		case "builtIn":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.BuiltIn = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"builtIn\"")
+			}
+		case "needsAttention":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.NeedsAttention = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
 		case "config":
 			if err := func() error {

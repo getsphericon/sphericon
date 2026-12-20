@@ -3,6 +3,8 @@ package messaging_test
 import (
 	"context"
 	"errors"
+	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/sphericon/ent"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -87,7 +89,9 @@ func TestBuildSignedMessageRefusesInvalidFrom(t *testing.T) {
 func TestResolverErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	resolver := messaging.NewResolver(env.Cipher, registry.Default())
+	resolver := messaging.NewResolver(env.Cipher, registry.Default(), providerexec.NewRegistry(), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+		return messaging.AccountAuthorization{}, nil
+	})
 
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()

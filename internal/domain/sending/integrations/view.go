@@ -12,7 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -41,6 +43,13 @@ type View struct {
 	// ProviderLimit is the Provider limit as enforced, with the messages sent over the last 24
 	// hours.
 	ProviderLimit providerlimit.Status
+	// BuiltIn is the Provider's own flag: a sender of a Built-in provider has no Connection.
+	BuiltIn bool
+	// NeedsAttention says a Member should look at the sender (ADR 0305): its Provider refused the
+	// authorization, its settings or its Provider limit carry a warning, or the delivery
+	// notifications it takes are not set up. The server decides it, and so does it for a setup step
+	// that needs the Workspace (outboundmessages.Module.MarkSetupAttention); the console shows it.
+	NeedsAttention bool
 }
 
 // View reads the Integration of the id as a View. An unknown id is ErrNotFound.
@@ -67,6 +76,15 @@ func (m *Module) ExternalSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Int
 // All reads every kept Integration of the Workspace as a View, ascending by id.
 func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]View, error) {
 	rows, err := withState(s).Order(ent.Asc(integration.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return m.views(ctx, s, rows)
+}
+
+// OfConnection reads the kept senders that send through the Connection as Views, ascending by id.
+func (m *Module) OfConnection(ctx context.Context, s *ent.Scoped, connectionID int64) ([]View, error) {
+	rows, err := withState(s).Where(integration.ConnectionIDEQ(connectionID)).Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -128,6 +146,10 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	if err != nil {
 		return nil, err
 	}
+	builtIn, err := m.providerCatalog.BuiltInProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]View, len(rows))
 	for i, row := range rows {
 		cfg, err := m.Redact(row)
@@ -138,13 +160,15 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
-		kind := kindOf()
 		// The Provider whose manifest lists the adapters.
 		providerID := cfg.Generic.ProviderID
+		var rule adapterRule
 		if hooked[providerID] {
-			kind.adapters = hookedAdapterRule(takes[providerID])
+			if rule, err = hookedAdapterRule(takes[providerID]); err != nil {
+				return nil, err
+			}
 		}
-		adapters := kind.adapters.choices(takes[providerID])
+		adapters := rule.choices(takes[providerID])
 		out[i] = View{
 			Warnings:             warningsOf(cfg),
 			ProviderID:           providerID,
@@ -155,7 +179,9 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			Config:               cfg,
 			HookURL:              m.HookURL(row),
 			ProviderLimit:        limits[row.ID],
+			BuiltIn:              builtIn[providerID],
 		}
+		out[i].NeedsAttention = needsAttention(out[i])
 		if state := row.Edges.ProviderState; state != nil {
 			out[i].LastDeliveryNoticeAt = state.LastDeliveryNoticeAt
 		}
@@ -194,4 +220,21 @@ func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
 		return nil
 	}
 	return cfg.Generic.Warnings
+}
+
+// needsAttention is what of a sender's own state needs a Member: the Provider refused its
+// authorization, its settings or its Provider limit carry a warning, or an enabled sender lacks the
+// delivery notifications its Provider takes (an email sender with no Inbound adapter, an SMS sender
+// whose callbacks the app could not set).
+func needsAttention(v View) bool {
+	if v.AuthorizationRefused || len(v.Warnings) > 0 {
+		return true
+	}
+	if slices.ContainsFunc(v.ProviderLimit.Warnings, func(w providerlimit.Warning) bool { return w != providerlimit.WarningUnlimited }) {
+		return true
+	}
+	if !v.Row.Enabled || v.BuiltIn {
+		return false
+	}
+	return v.Config.Generic.CallbackSetup == smsroute.CallbacksManual || (v.Row.Channel == channels.Email && v.Inbound == nil)
 }

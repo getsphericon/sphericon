@@ -3,10 +3,12 @@ package site
 import (
 	"bytes"
 	"context"
+	"slices"
 	"strings"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
 func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
@@ -45,6 +47,9 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 	account := inputs.ConnectionCreate(req)
 	first, withSender := req.Sender.Get()
 	if !withSender {
+		if err := h.Integrations.RequireFirstSender(ctx, account.ProviderID); err != nil {
+			return nil, err
+		}
 		row, err := h.Connections.Create(ctx, workspaceScope(ctx), account)
 		if err != nil {
 			return nil, err
@@ -70,6 +75,14 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 		return nil, err
 	}
 	resource := mapper.ConnectionDetailsToResource(details)
+	views, err := h.Integrations.OfConnection(ctx, workspaceScope(ctx), details.Connection.ID)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.Outbound.MarkSetupAttention(ctx, workspaceScope(ctx), views); err != nil {
+		return nil, err
+	}
+	resource.NeedsAttention = slices.ContainsFunc(views, func(v integrations.View) bool { return v.NeedsAttention })
 	return &resource, nil
 }
 

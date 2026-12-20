@@ -7,11 +7,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 )
 
-// providerKind is what the life of an Integration does differently per provider: the Inbound
-// adapter the app sets up itself, the provider's own send rate, how a stored config is
-// shown, and how a provider that posts to the Integration's hook is
-// pointed at it and let go of. Create, Update, RegenerateKey, the
-// deletion and the reads take it from kindOf, never from a branch of their own on the provider.
+// providerKind is what a Provider's manifest makes of the life of its senders (genericKind): the
+// Inbound adapter the app sets up itself, the Provider's own send rate, and how a Provider that
+// posts to the sender's hook is pointed at it and let go of. Create, Update, RegenerateKey, the
+// deletion and the reads take it from genericKind, never from a branch of their own on the Provider.
 type providerKind struct {
 	// adapters is the Inbound adapter the app sets up itself for the provider, if any (ADR 0254).
 	adapters adapterRule
@@ -19,8 +18,6 @@ type providerKind struct {
 	// 0023) when the Integration is created and whenever its hook connects it again; nil: the
 	// provider reports none this way.
 	perSecond *int
-	// redact is the read side of a stored config.
-	redact func(plaintext []byte) (RedactedConfig, error)
 	// hook points the provider at the Integration's hook, for a provider the app points itself;
 	// nil for one that is pointed by the customer or posts nothing.
 	hook *hookLink
@@ -68,27 +65,4 @@ type configEdit struct {
 	sealed      *string
 	connected   bool
 	afterCommit func(ctx context.Context, s *ent.Scoped, saved *ent.Integration)
-}
-
-// kindOf is the kind of every sender: a generic one (ADR 0319). What a Provider that takes a hook
-// URL adds to it comes from its manifest (genericKind).
-func kindOf() providerKind {
-	// A generic sender of the SMS Channel points its Provider's callbacks at the hook (ADR 0308).
-	return providerKind{redact: redactGeneric, repoint: (*Module).repointGeneric}
-}
-
-// ConfigKind names what a stored config is.
-type ConfigKind string
-
-// The kinds a config reads as, named as the contract names them.
-const (
-	KindGeneric ConfigKind = "generic"
-)
-
-// Kind is the kind of the config a read returns; empty when it holds none.
-func (c RedactedConfig) Kind() ConfigKind {
-	if c.Generic != nil {
-		return KindGeneric
-	}
-	return ""
 }

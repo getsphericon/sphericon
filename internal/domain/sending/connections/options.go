@@ -42,6 +42,11 @@ func (m *Module) ValidateSender(ctx context.Context, scope *ent.Scoped, id int64
 	return m.validateSMSSender(ctx, account, settings)
 }
 
+// ValidateSenderOn is ValidateSender for an account that is not saved yet.
+func (m *Module) ValidateSenderOn(ctx context.Context, account SMSAccount, settings SMSSenderOptions) error {
+	return m.validateSMSSender(ctx, account, settings)
+}
+
 func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, settings SMSSenderOptions) error {
 	setup := account.Setup
 	values := settings.Trimmed()
@@ -51,17 +56,17 @@ func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, sett
 		}
 		return err
 	}
-	if setup.SMS.Properties[providers.SMSSenderSetting].Options == nil {
+	if setup.SMS.Properties[providers.SenderSetting].Options == nil {
 		return nil
 	}
-	page, err := m.senderOptions(ctx, account, withoutFrom(values), "", "", values[providers.SMSSenderSetting])
+	page, err := m.senderOptions(ctx, account, withoutFrom(values), "", "", values[providers.SenderSetting])
 	if err != nil {
 		return err
 	}
 	if page.NextPageToken != "" || !slices.ContainsFunc(page.Options, func(option providercatalog.ResourceOption) bool {
-		return option.Value == values[providers.SMSSenderSetting]
+		return option.Value == values[providers.SenderSetting]
 	}) {
-		return setup.SMS.Refuse(providers.SMSSenderSetting, i18n.ErrorsProviderSettingNotOffered).Under(fieldname.Values).Under(fieldname.Config)
+		return setup.SMS.Refuse(providers.SenderSetting, i18n.ErrorsProviderSettingNotOffered).Under(fieldname.Values).Under(fieldname.Config)
 	}
 	return nil
 }
@@ -69,7 +74,7 @@ func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, sett
 // withoutFrom is the settings a sender option lookup depends on: every one but the sender it looks up.
 func withoutFrom(values map[string]string) map[string]string {
 	dependencies := maps.Clone(values)
-	delete(dependencies, providers.SMSSenderSetting)
+	delete(dependencies, providers.SenderSetting)
 	return dependencies
 }
 
@@ -84,7 +89,7 @@ func (m *Module) SenderOptions(ctx context.Context, scope *ent.Scoped, id int64,
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	if err := account.Setup.SMS.ValidateDependencies(in.Dependencies, providers.SMSSenderSetting); err != nil {
+	if err := account.Setup.SMS.ValidateDependencies(in.Dependencies, providers.SenderSetting); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
 			return providercatalog.OptionsPage{}, form.Under(fieldname.Dependencies)
 		}
@@ -94,7 +99,7 @@ func (m *Module) SenderOptions(ctx context.Context, scope *ent.Scoped, id int64,
 }
 
 func (m *Module) senderOptions(ctx context.Context, account SMSAccount, dependencies map[string]string, search, token, selected string) (providercatalog.OptionsPage, error) {
-	source := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
+	source := account.Setup.SMS.Properties[providers.SenderSetting].Options
 	if source == nil {
 		return providercatalog.OptionsPage{}, errSenderOption
 	}
@@ -126,7 +131,7 @@ func (m *Module) PreviewSenderOptions(ctx context.Context, in PreviewSenderOptio
 		return providercatalog.OptionsPage{}, err
 	}
 	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: in.Authorization}
-	if err := setup.SMS.ValidateDependencies(in.Dependencies, providers.SMSSenderSetting); err != nil {
+	if err := setup.SMS.ValidateDependencies(in.Dependencies, providers.SenderSetting); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
 			return providercatalog.OptionsPage{}, form.Under(fieldname.Dependencies)
 		}

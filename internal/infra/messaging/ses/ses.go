@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"slices"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -37,9 +36,6 @@ type Config struct {
 	// (ConfigurationSetName), how a customer routes it to a dedicated IP pool; empty names none,
 	// and the account's default pool sends.
 	ConfigurationSet string `json:"configurationSet,omitempty"`
-	// ConfigurationSetMissing records that SES said, when the Integration was last saved, that it
-	// has no configuration set of that name (ConfigurationSetMissing); sends name it anyway.
-	ConfigurationSetMissing bool `json:"configurationSetMissing,omitempty"`
 }
 
 // Descriptor builds an embedded SES sender for system mail.
@@ -211,19 +207,6 @@ func limit(value *int64) *int {
 		return nil
 	}
 	return new(int(*value))
-}
-
-func (s *sender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
-	if s.cfg.ConfigurationSet == "" {
-		return false, nil
-	}
-	out, err := s.check(ctx, &v1.CheckConnectionRequest{UseSettings: map[string]string{"configurationSet": s.cfg.ConfigurationSet}})
-	if err != nil {
-		return false, fmt.Errorf("ses: get configuration set: %w", err)
-	}
-	return slices.ContainsFunc(out.GetWarnings(), func(w *v1.CheckWarning) bool {
-		return w.GetCode() == v1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND && w.GetProperty() == "configurationSet"
-	}), nil
 }
 
 func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFrom, error) {

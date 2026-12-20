@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -32,11 +31,11 @@ var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.
 type Resolver struct {
-	cipher           *secrets.Cipher
-	catalog          *Catalog
-	capturers        func(s *ent.Scoped, integrationID int64) Capturer
-	providerExecutor providerexec.Executor
-	smsAuthorization func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)
+	cipher               *secrets.Cipher
+	catalog              *Catalog
+	capturers            func(s *ent.Scoped, integrationID int64) Capturer
+	providerExecutor     providerexec.Executor
+	accountAuthorization func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
 }
 
 // ResolverOption configures a Resolver.
@@ -48,17 +47,10 @@ func WithCapturers(bind func(s *ent.Scoped, integrationID int64) Capturer) Resol
 	return func(r *Resolver) { r.capturers = bind }
 }
 
-// WithProviderExecutor binds the configured executor and Connection authorizations.
-func WithProviderExecutor(executor providerexec.Executor, authorize func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)) ResolverOption {
-	return func(r *Resolver) {
-		r.providerExecutor = executor
-		r.smsAuthorization = authorize
-	}
-}
-
-// NewResolver wires the resolver.
-func NewResolver(cipher *secrets.Cipher, catalog *Catalog, opts ...ResolverOption) *Resolver {
-	r := &Resolver{cipher: cipher, catalog: catalog}
+// NewResolver wires the resolver with the executor the Providers are reached through and the
+// authorization of a sender's account, which another module opens.
+func NewResolver(cipher *secrets.Cipher, catalog *Catalog, executor providerexec.Executor, authorize func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error), opts ...ResolverOption) *Resolver {
+	r := &Resolver{cipher: cipher, catalog: catalog, providerExecutor: executor, accountAuthorization: authorize}
 	for _, o := range opts {
 		o(r)
 	}
@@ -78,16 +70,12 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
 	deps := Deps{ProviderExecutor: r.providerExecutor, Channel: row.Channel}
-	switch row.Channel {
-	case channels.Email, channels.SMS, channels.Telegram:
-		if row.ConnectionID == nil || r.smsAuthorization == nil {
-			break
-		}
-		auth, err := r.smsAuthorization(ctx, s, *row.ConnectionID)
+	if row.ConnectionID != nil {
+		auth, err := r.accountAuthorization(ctx, s, *row.ConnectionID)
 		if err != nil {
 			return nil, err
 		}
-		deps.SMSAuthorization = auth
+		deps.AccountAuthorization = auth
 	}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
@@ -96,14 +84,51 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	if err != nil {
 		return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	if row.InboundAdapter != nil {
-		deps.Echo = r.echoHeaders(ctx, cmp.Or(deps.SMSAuthorization.Provider, provider), *row.InboundAdapter)
+	if deps.Echo, err = r.echoOf(ctx, row, cmp.Or(deps.AccountAuthorization.Provider, provider)); err != nil {
+		return nil, err
 	}
 	built, err := r.catalog.Build(provider, config, deps)
 	if err != nil {
 		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
 	}
 	return built, nil
+}
+
+// echoOf is the headers row's messages carry for its Inbound adapter, none when it names no adapter.
+func (r *Resolver) echoOf(ctx context.Context, row *ent.Integration, provider providers.ID) (EchoHeaders, error) {
+	if row.InboundAdapter == nil {
+		return EchoHeaders{}, nil
+	}
+	echo, err := r.echoHeaders(ctx, provider, *row.InboundAdapter)
+	if err != nil {
+		return EchoHeaders{}, fmt.Errorf("read the headers integration %d's messages echo: %w", row.ID, err)
+	}
+	return echo, nil
+}
+
+// Echo is what the Inbound adapter that reads row's delivery reports needs its messages to carry,
+// from the manifest of the Provider of row's account (ADR 0319): a Test send sets it on the message
+// itself, so the provider's report of it is recognised as one.
+func (r *Resolver) Echo(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EchoHeaders, error) {
+	if row.InboundAdapter == nil {
+		return EchoHeaders{}, nil
+	}
+	config, err := r.cipher.Decrypt(row.ConfigEncrypted)
+	if err != nil {
+		return EchoHeaders{}, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
+	}
+	provider, err := CatalogProvider(row, config)
+	if err != nil {
+		return EchoHeaders{}, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+	}
+	if row.ConnectionID != nil {
+		auth, err := r.accountAuthorization(ctx, s, *row.ConnectionID)
+		if err != nil {
+			return EchoHeaders{}, err
+		}
+		provider = cmp.Or(auth.Provider, provider)
+	}
+	return r.echoOf(ctx, row, provider)
 }
 
 // EmailSender is the sender of an email Integration, typed: the sender of an Integration of
@@ -136,6 +161,13 @@ func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integr
 	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
 }
 
+// StoredProvider is the part of a stored sender config the messaging catalog reads: the Provider the
+// sender is of. The sender's own module embeds it in the config it writes, so the shape is declared
+// once.
+type StoredProvider struct {
+	ProviderID providers.ID `json:"providerId"`
+}
+
 // CatalogProvider is the key the catalog builds the sender of row by: for a Built-in provider's
 // sender (one with no Connection) the Provider id its config carries, and for any other a generic
 // sender, whose key is empty (ADR 0319).
@@ -143,9 +175,7 @@ func CatalogProvider(row *ent.Integration, config []byte) (providers.ID, error) 
 	if !providers.BuiltIn(row.ConnectionID) {
 		return "", nil
 	}
-	var stored struct {
-		ProviderID providers.ID `json:"providerId"`
-	}
+	var stored StoredProvider
 	if err := json.Unmarshal(config, &stored); err != nil {
 		return "", err
 	}
@@ -154,13 +184,10 @@ func CatalogProvider(row *ent.Integration, config []byte) (providers.ID, error) 
 
 // echoHeaders are the headers the manifest of the Provider gives its Inbound adapter for a sender's
 // messages to carry; none when the Provider or the adapter is not listed.
-func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) EchoHeaders {
-	if r.providerExecutor == nil {
-		return EchoHeaders{}
-	}
+func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) (EchoHeaders, error) {
 	manifests, err := r.providerExecutor.ListProviders(ctx)
 	if err != nil {
-		return EchoHeaders{}
+		return EchoHeaders{}, err
 	}
 	headers := func(in []*integrationv1.EchoHeader) []Header {
 		out := make([]Header, len(in))
@@ -175,9 +202,9 @@ func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapt
 		}
 		for _, a := range m.GetInboundAdapters() {
 			if a.GetName() == string(adapter) {
-				return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}
+				return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}, nil
 			}
 		}
 	}
-	return EchoHeaders{}
+	return EchoHeaders{}, nil
 }

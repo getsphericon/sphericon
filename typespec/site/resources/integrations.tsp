@@ -160,6 +160,12 @@ model SiteIntegrationResource {
   /** True when the provider refused this sender's authorization and sending waits for its Connection to get new credentials or for a save of the sender. */
   authorizationRefused?: boolean;
 
+  /** True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it. */
+  builtIn: boolean;
+
+  /** Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup. */
+  needsAttention: boolean;
+
   /** Provider config, its secrets blank */
   config: SiteIntegrationConfig;
 

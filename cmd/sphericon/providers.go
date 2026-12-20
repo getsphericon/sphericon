@@ -12,13 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 func providersCommand(env string) *cli.Command {
 	const providerArg = "provider"
 	return group("providers", "inspect Provider execution and provision managed accounts",
-		managedVonageCommand(env),
+		managedAccountCommand(env),
 		&cli.Command{
 			Name:      "affected",
 			Usage:     "list Connections before withdrawing a Provider",
@@ -34,18 +35,20 @@ func providersCommand(env string) *cli.Command {
 	)
 }
 
-func managedVonageCommand(env string) *cli.Command {
+func managedAccountCommand(env string) *cli.Command {
 	return &cli.Command{
-		Name:      "provision-vonage",
-		Usage:     "provision a managed Connection and SMS sender; read authorization JSON from stdin",
-		ArgsUsage: "<workspace-id> <connection-name> <sender>",
+		Name:      "provision-account",
+		Usage:     "provision a managed Connection of a Provider and its first sender; read authorization JSON from stdin",
+		ArgsUsage: "<workspace-id> <provider> <connection-name>",
 		Arguments: []cli.Argument{
 			&cli.Int64Arg{Name: flagWorkspaceID, Required: true},
+			&cli.StringArg{Name: flagProvider, Required: true},
 			&cli.StringArg{Name: flagConnectionName, Required: true},
-			&cli.StringArg{Name: flagSender, Required: true},
 		},
 		Flags: []cli.Flag{
-			&cli.BoolFlag{Name: flagDefault, Usage: "make the sender the Workspace's default for SMS"},
+			&cli.StringFlag{Name: flagChannel, Value: string(channels.SMS), Usage: "the Channel of the first sender"},
+			&cli.StringMapFlag{Name: flagSenderSetting, Usage: "a value of the sender, as the Provider's use schema names it (name=value, repeatable)"},
+			&cli.BoolFlag{Name: flagDefault, Usage: "make the sender the Workspace's default for its Channel"},
 			&cli.BoolFlag{Name: flagAllowRotation, Usage: "allow Workspace managers to replace account credentials"},
 			&cli.BoolFlag{Name: flagAllowPause, Usage: "allow Workspace managers to pause or resume the Connection"},
 			&cli.BoolFlag{Name: flagAllowDelete, Usage: "allow Workspace managers to delete the Connection after its uses are removed"},
@@ -60,12 +63,16 @@ func managedVonageCommand(env string) *cli.Command {
 			if len(raw) > maxAuthorizationSize || json.Unmarshal(raw, &authorization) != nil || authorization == nil {
 				return errors.New("expected an authorization JSON object on stdin of at most 64 KiB")
 			}
-			sender, err := c.ProvisionManagedVonage(ctx, cmd.Int64Arg(flagWorkspaceID), integrations.ManagedVonageInput{
+			sender, err := c.ProvisionManaged(ctx, cmd.Int64Arg(flagWorkspaceID), integrations.ManagedInput{
+				Channel:   channels.Channel(cmd.String(flagChannel)),
+				Sender:    cmd.StringMap(flagSenderSetting),
 				IsDefault: cmd.Bool(flagDefault),
-				Account: connections.ManagedVonageInput{
-					Name:          cmd.StringArg(flagConnectionName),
-					Authorization: authorization,
-					Sender:        connections.SMSSenderOptions{Settings: map[string]string{providers.SMSSenderSetting: cmd.StringArg(flagSender)}},
+				Account: connections.ManagedInput{
+					CreateInput: connections.CreateInput{
+						Name:          cmd.StringArg(flagConnectionName),
+						ProviderID:    providers.ID(cmd.StringArg(flagProvider)),
+						Authorization: authorization,
+					},
 					Controls: connections.MemberControls{
 						ChangeAuthorization: cmd.Bool(flagAllowRotation),
 						SetPause:            cmd.Bool(flagAllowPause),

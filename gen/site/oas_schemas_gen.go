@@ -14372,6 +14372,9 @@ type ConnectionDetails struct {
 	LastOrderConflictAt OptTimestamp `json:"lastOrderConflictAt"`
 	// Present for a Connection tied to an OAuth account.
 	OauthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
+	// Whether a Member should look at this account (ADR 0305), as the server decides it: any sender
+	// through it needs attention (SiteIntegrationResource.needsAttention).
+	NeedsAttention bool `json:"needsAttention"`
 }
 
 // GetID returns the value of ID.
@@ -14434,6 +14437,11 @@ func (s *ConnectionDetails) GetOauthMetadata() OptConnectionOAuthMetadata {
 	return s.OauthMetadata
 }
 
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *ConnectionDetails) GetNeedsAttention() bool {
+	return s.NeedsAttention
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionDetails) SetID(val EntityId) {
 	s.ID = val
@@ -14492,6 +14500,11 @@ func (s *ConnectionDetails) SetLastOrderConflictAt(val OptTimestamp) {
 // SetOauthMetadata sets the value of OauthMetadata.
 func (s *ConnectionDetails) SetOauthMetadata(val OptConnectionOAuthMetadata) {
 	s.OauthMetadata = val
+}
+
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *ConnectionDetails) SetNeedsAttention(val bool) {
+	s.NeedsAttention = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -78608,6 +78621,14 @@ type SiteIntegrationResource struct {
 	// True when the provider refused this sender's authorization and sending waits for its Connection to
 	// get new credentials or for a save of the sender.
 	AuthorizationRefused OptBool `json:"authorizationRefused"`
+	// True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the
+	// Provider's own flag, as its manifest sets it.
+	BuiltIn bool `json:"builtIn"`
+	// Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider
+	// refused the authorization, its settings or its Provider limit carry a warning, or a setup step is
+	// not done (the Sending domain of its From unverified, the business details of marketing email
+	// missing, delivery notifications not set up). A disabled sender asks for no setup.
+	NeedsAttention bool `json:"needsAttention"`
 	// Provider config, its secrets blank.
 	Config SiteIntegrationConfig `json:"config"`
 	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
@@ -78692,6 +78713,16 @@ func (s *SiteIntegrationResource) GetProviderLimit() ProviderLimitStatus {
 // GetAuthorizationRefused returns the value of AuthorizationRefused.
 func (s *SiteIntegrationResource) GetAuthorizationRefused() OptBool {
 	return s.AuthorizationRefused
+}
+
+// GetBuiltIn returns the value of BuiltIn.
+func (s *SiteIntegrationResource) GetBuiltIn() bool {
+	return s.BuiltIn
+}
+
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *SiteIntegrationResource) GetNeedsAttention() bool {
+	return s.NeedsAttention
 }
 
 // GetConfig returns the value of Config.
@@ -78802,6 +78833,16 @@ func (s *SiteIntegrationResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetAuthorizationRefused sets the value of AuthorizationRefused.
 func (s *SiteIntegrationResource) SetAuthorizationRefused(val OptBool) {
 	s.AuthorizationRefused = val
+}
+
+// SetBuiltIn sets the value of BuiltIn.
+func (s *SiteIntegrationResource) SetBuiltIn(val bool) {
+	s.BuiltIn = val
+}
+
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *SiteIntegrationResource) SetNeedsAttention(val bool) {
+	s.NeedsAttention = val
 }
 
 // SetConfig sets the value of Config.
@@ -84450,8 +84491,11 @@ type SiteProviderCatalogEntry struct {
 	AccountSchema string                 `json:"accountSchema"`
 	// The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by
 	// Capability.
-	UseSchemas        SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
-	SendersPerAccount ProviderSendersPerAccount          `json:"sendersPerAccount"`
+	UseSchemas SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
+	// The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or
+	// not any sender exists yet.
+	SendingChannels   []IntegrationChannel      `json:"sendingChannels"`
+	SendersPerAccount ProviderSendersPerAccount `json:"sendersPerAccount"`
 	// The Provider's word for an account, singular.
 	AccountNoun       string `json:"accountNoun"`
 	AccountNounPlural string `json:"accountNounPlural"`
@@ -84545,6 +84589,11 @@ func (s *SiteProviderCatalogEntry) GetAccountSchema() string {
 // GetUseSchemas returns the value of UseSchemas.
 func (s *SiteProviderCatalogEntry) GetUseSchemas() SiteProviderCatalogEntryUseSchemas {
 	return s.UseSchemas
+}
+
+// GetSendingChannels returns the value of SendingChannels.
+func (s *SiteProviderCatalogEntry) GetSendingChannels() []IntegrationChannel {
+	return s.SendingChannels
 }
 
 // GetSendersPerAccount returns the value of SendersPerAccount.
@@ -84685,6 +84734,11 @@ func (s *SiteProviderCatalogEntry) SetAccountSchema(val string) {
 // SetUseSchemas sets the value of UseSchemas.
 func (s *SiteProviderCatalogEntry) SetUseSchemas(val SiteProviderCatalogEntryUseSchemas) {
 	s.UseSchemas = val
+}
+
+// SetSendingChannels sets the value of SendingChannels.
+func (s *SiteProviderCatalogEntry) SetSendingChannels(val []IntegrationChannel) {
+	s.SendingChannels = val
 }
 
 // SetSendersPerAccount sets the value of SendersPerAccount.
@@ -94886,6 +94940,10 @@ type SiteUpdateIntegrationInput struct {
 	ProviderLimit jx.Raw `json:"providerLimit"`
 	// The resource's `authorizationRefused` as read: taken and ignored.
 	AuthorizationRefused jx.Raw `json:"authorizationRefused"`
+	// The resource's `builtIn` as read: taken and ignored.
+	BuiltIn jx.Raw `json:"builtIn"`
+	// The resource's `needsAttention` as read: taken and ignored.
+	NeedsAttention jx.Raw `json:"needsAttention"`
 	// The resource's `config` as read: taken and ignored.
 	Config jx.Raw `json:"config"`
 	// The resource's `warnings` as read: taken and ignored.
@@ -94968,6 +95026,16 @@ func (s *SiteUpdateIntegrationInput) GetProviderLimit() jx.Raw {
 // GetAuthorizationRefused returns the value of AuthorizationRefused.
 func (s *SiteUpdateIntegrationInput) GetAuthorizationRefused() jx.Raw {
 	return s.AuthorizationRefused
+}
+
+// GetBuiltIn returns the value of BuiltIn.
+func (s *SiteUpdateIntegrationInput) GetBuiltIn() jx.Raw {
+	return s.BuiltIn
+}
+
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *SiteUpdateIntegrationInput) GetNeedsAttention() jx.Raw {
+	return s.NeedsAttention
 }
 
 // GetConfig returns the value of Config.
@@ -95083,6 +95151,16 @@ func (s *SiteUpdateIntegrationInput) SetProviderLimit(val jx.Raw) {
 // SetAuthorizationRefused sets the value of AuthorizationRefused.
 func (s *SiteUpdateIntegrationInput) SetAuthorizationRefused(val jx.Raw) {
 	s.AuthorizationRefused = val
+}
+
+// SetBuiltIn sets the value of BuiltIn.
+func (s *SiteUpdateIntegrationInput) SetBuiltIn(val jx.Raw) {
+	s.BuiltIn = val
+}
+
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *SiteUpdateIntegrationInput) SetNeedsAttention(val jx.Raw) {
+	s.NeedsAttention = val
 }
 
 // SetConfig sets the value of Config.

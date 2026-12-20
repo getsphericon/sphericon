@@ -11,7 +11,7 @@ import (
 func (m *Module) SetOrderSubscription(ctx context.Context, request *v1.OrderSubscriptionRequest) (*v1.OrderSubscriptionResponse, error) {
 	executor, ok := m.executor.(providerexec.OrderSubscriber)
 	if !ok {
-		return nil, errSetupUnsupported
+		return nil, ErrSetupUnsupported
 	}
 	result, err := executor.SetOrderSubscription(ctx, request)
 	if err != nil || result == nil {

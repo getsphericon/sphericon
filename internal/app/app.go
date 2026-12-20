@@ -455,8 +455,8 @@ func (a *App) ConnectionWithdrawal() (*connections.Withdrawal, error) {
 	return do.Invoke[*connections.Withdrawal](a.injector)
 }
 
-// ProvisionManagedVonage is the operator entry point for creating a managed account and sender.
-func (a *App) ProvisionManagedVonage(ctx context.Context, workspaceID int64, in integrations.ManagedVonageInput) (integrations.View, error) {
+// ProvisionManaged is the operator entry point for creating a managed account and its first sender.
+func (a *App) ProvisionManaged(ctx context.Context, workspaceID int64, in integrations.ManagedInput) (integrations.View, error) {
 	client, err := do.Invoke[*ent.Unscoped](a.injector)
 	if err != nil {
 		return integrations.View{}, err
@@ -477,7 +477,7 @@ func (a *App) ProvisionManagedVonage(ctx context.Context, workspaceID int64, in 
 	if err != nil {
 		return integrations.View{}, err
 	}
-	return module.ProvisionManagedVonage(ctx, scope, in)
+	return module.ProvisionManaged(ctx, scope, in)
 }
 
 // Suspender is the Workspace suspension from the DI container.

@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -90,14 +91,16 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	t.Helper()
 	ctx := t.Context()
 	// test writes: provision the default sender and a separate Connection for the explicit route.
-	primary, err := testhelper.Module[*integrations.Module](env).ProvisionManagedVonage(ctx, env.DB.Scoped(fixtures.LacunaID),
-		integrations.ManagedVonageInput{
+	primary, err := testhelper.Module[*integrations.Module](env).ProvisionManaged(ctx, env.DB.Scoped(fixtures.LacunaID),
+		integrations.ManagedInput{
 			IsDefault: true,
-			Account: connections.ManagedVonageInput{
+			Channel:   channels.SMS,
+			Sender:    map[string]string{"from": "Lacuna"},
+			Account: connections.ManagedInput{CreateInput: connections.CreateInput{
 				Name:          "Approved SMS account",
+				ProviderID:    "vonage",
 				Authorization: map[string]string{"apiKey": "managed-key", "apiSecret": "fixture-secret"},
-				Sender:        connections.SMSSenderOptions{Settings: map[string]string{"from": "Lacuna"}},
-			},
+			}},
 		})
 	require.NoError(t, err)
 	managed, err = actor.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{

@@ -175,7 +175,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `*ent.Unscoped`, checks the client, the redirect URI and the PKCE verifier first and marks it used
    through the scope of the Workspace the code names (`tx.Scoped(grant.WorkspaceID)`), or reads its
    own refresh token, and scopes the Agent connection's writes to the Workspace that row names;
-7. the Instance operator: `sphericon providers provision-vonage` builds a System scope in the
+7. the Instance operator: `sphericon providers provision-account` builds a System scope in the
    command app and checks that the named Workspace is live before provisioning its Managed Connection
    and sender (ADR 0292);
 8. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console

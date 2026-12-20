@@ -79,11 +79,14 @@ type Schema struct {
 
 // Field is the part of a property the server acts on beyond its validation.
 type Field struct {
-	Title        string        `json:"title"`
-	Callback     bool          `json:"x-callback"`
-	CallbackOnly bool          `json:"x-callback-only"`
-	WriteOnly    bool          `json:"writeOnly"`
-	Options      *OptionSource `json:"x-options"`
+	Title        string `json:"title"`
+	Callback     bool   `json:"x-callback"`
+	CallbackOnly bool   `json:"x-callback-only"`
+	WriteOnly    bool   `json:"writeOnly"`
+	// ReadOnly is a field the person never types: the Provider reports its value for the account
+	// (a bot's username), and the sender takes it from there.
+	ReadOnly bool          `json:"readOnly"`
+	Options  *OptionSource `json:"x-options"`
 	// IdentityUntil, on a field the schema's `x-identity` names, makes the part of the value before
 	// its first occurrence the field's identity: a bot token's id before the colon names the bot,
 	// whatever secret follows it.
@@ -125,8 +128,8 @@ func (s Setup) compatibleSMS() bool {
 			return false
 		}
 	}
-	from, ok := s.SMS.Properties[providers.SMSSenderSetting]
-	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, providers.SMSSenderSetting) && s.compatibleSenderOptions(from)
+	from, ok := s.SMS.Properties[providers.SenderSetting]
+	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, providers.SenderSetting) && s.compatibleSenderOptions(from)
 }
 
 // The sender can depend on static, non-secret settings. Only those fields
@@ -153,7 +156,7 @@ func (s Setup) compatibleSenderOptions(from Field) bool {
 // `authorization`, where the request holds them.
 func (s Setup) ValidateAccount(values map[string]string) error {
 	if values["signatureSecret"] != "" && !s.DeliveryCallbacks {
-		return errSetupUnsupported
+		return ErrSetupUnsupported
 	}
 	err := s.Account.Validate(values)
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {

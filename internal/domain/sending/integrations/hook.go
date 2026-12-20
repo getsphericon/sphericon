@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"slices"
 	"time"
 
@@ -15,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -34,10 +34,12 @@ const hookTimeout = 30 * time.Second
 
 // hooked is a generic sender of a Provider that registers its hook URL at its side.
 type hooked struct {
-	provider   providers.ID
-	channel    channels.Channel
-	use        providercatalog.SenderUse
-	takes      []providercatalog.InboundAdapter
+	provider providers.ID
+	channel  channels.Channel
+	use      providercatalog.SenderUse
+	takes    []providercatalog.InboundAdapter
+	// secret is the field of its adapter that holds the secret the Provider echoes (secretFieldOf).
+	secret     string
 	capability integrationv1.Capability
 }
 
@@ -56,23 +58,34 @@ func capabilityOf(channel channels.Channel) integrationv1.Capability {
 
 // genericKind is the kind of a generic sender of the Provider on the Channel: what the life of a
 // sender does differently for a Provider that takes a hook URL, from its manifest and nothing else.
-func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel channels.Channel) providerKind {
-	kind := kindOf()
+// A Provider the app cannot read the sender's use of is a sender with no hook; a catalog that is
+// down, or a manifest that does not parse, is an error the caller sees.
+func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel channels.Channel) (providerKind, error) {
+	kind := providerKind{repoint: (*Module).repointGeneric}
 	if channel.SetsUpSMSAccount() {
 		// An SMS sender claims its number and points the Provider's callbacks at the hook itself
-		// (ADR 0308), with the outcome stored as its Callback setup, not through ConfigureHook.
-		return kind
+		// (ADR 0308), through the same ConfigureHook operation, with the outcome stored as its
+		// Callback setup.
+		return kind, nil
 	}
 	use, err := m.providerCatalog.SenderUse(ctx, provider, channel)
-	if err != nil || !use.Setup.HookSetup {
-		return kind
+	if errors.Is(err, providercatalog.ErrSetupUnsupported) || (err == nil && !use.Setup.HookSetup) {
+		return kind, nil
+	}
+	if err != nil {
+		return providerKind{}, err
 	}
 	takes, err := m.takes(ctx, provider)
 	if err != nil {
-		return kind
+		return providerKind{}, err
 	}
 	h := hooked{provider: provider, channel: channel, use: use, takes: takes, capability: capabilityOf(channel)}
-	kind.adapters = h.adapterRule()
+	if kind.adapters, err = hookedAdapterRule(takes); err != nil {
+		return providerKind{}, err
+	}
+	if h.secret, err = secretFieldOf(takes); err != nil {
+		return providerKind{}, err
+	}
 	kind.perSecond = use.SendPerSecond
 	kind.hook = &hookLink{
 		connect: func(m *Module, ctx context.Context, s *ent.Scoped, c connection) ([]byte, func(), error) {
@@ -88,7 +101,7 @@ func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel
 	kind.held = &heldHook{holds: holdsHook, release: func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
 		return h.release(ctx, m, s, row)
 	}}
-	return kind
+	return kind, nil
 }
 
 // kindOfRow is the kind of the sender row: what its Provider's manifest makes of it.
@@ -97,18 +110,18 @@ func (m *Module) kindOfRow(ctx context.Context, row *ent.Integration) (providerK
 	if err != nil {
 		return providerKind{}, err
 	}
-	return m.genericKind(ctx, cfg.Generic.ProviderID, row.Channel), nil
+	return m.genericKind(ctx, cfg.Generic.ProviderID, row.Channel)
 }
 
 // HoldsWebhook reports whether the Integration holds its Provider's side of its hook, which its
 // deletion lets go of: a kept, enabled sender of a Provider that registers hook URLs. Deleting one
 // queues the release of the hook (ReleaseWebhookArgs).
-func (m *Module) HoldsWebhook(ctx context.Context, row *ent.Integration) bool {
+func (m *Module) HoldsWebhook(ctx context.Context, row *ent.Integration) (bool, error) {
 	if !holdsHook(row) {
-		return false
+		return false, nil
 	}
 	kind, err := m.kindOfRow(ctx, row)
-	return err == nil && kind.held != nil
+	return err == nil && kind.held != nil, err
 }
 
 // holdsHook reports whether an Integration in this state holds its sender's hook: enabled and kept,
@@ -143,18 +156,16 @@ func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, id int64) er
 	return kind.held.release(m, ctx, s, row)
 }
 
-// adapterRule is the rule of a Provider that points itself at the hook: it reads with its one
-// Inbound adapter, whose secrets the app generates, so a person never keeps one.
-func (h hooked) adapterRule() adapterRule { return hookedAdapterRule(h.takes) }
-
-// hookedAdapterRule is adapterRule for the adapters a Provider's manifest lists.
-func hookedAdapterRule(takes []providercatalog.InboundAdapter) adapterRule {
+// hookedAdapterRule is the rule of a Provider that points itself at the hook: it reads with its one
+// Inbound adapter, whose secrets the app generates, so a person never keeps one. A Provider whose
+// manifest lists any other number of adapters leaves the choice to the caller.
+func hookedAdapterRule(takes []providercatalog.InboundAdapter) (adapterRule, error) {
 	if len(takes) != 1 {
-		return adapterRule{}
+		return adapterRule{}, nil
 	}
 	schema, err := takes[0].Schema()
 	if err != nil {
-		return adapterRule{}
+		return adapterRule{}, err
 	}
 	name := inboundadapter.Adapter(takes[0].Name)
 	return adapterRule{fixed: name, generate: func() inbound.Input {
@@ -166,31 +177,26 @@ func hookedAdapterRule(takes []providercatalog.InboundAdapter) adapterRule {
 			}
 		}
 		return inbound.Input{Adapter: name, Values: values}
-	}}
+	}}, nil
 }
 
-// secretField is the field of the Provider's adapter that holds the secret it sends back with each
-// callback: the first secret of the adapter's schema, blank when it has none.
-func (h hooked) secretField() string {
-	if len(h.takes) != 1 {
-		return ""
+// secretFieldOf is the field of the Provider's adapter that holds the secret it sends back with each
+// callback: the first secret of the adapter's schema, blank when it has none or the Provider lists
+// more than one adapter.
+func secretFieldOf(takes []providercatalog.InboundAdapter) (string, error) {
+	if len(takes) != 1 {
+		return "", nil
 	}
-	schema, err := h.takes[0].Schema()
+	schema, err := takes[0].Schema()
 	if err != nil {
-		return ""
+		return "", err
 	}
-	for _, field := range slices.Sorted(func(yield func(string) bool) {
-		for name := range schema.Properties {
-			if !yield(name) {
-				return
-			}
-		}
-	}) {
+	for _, field := range slices.Sorted(maps.Keys(schema.Properties)) {
 		if schema.IsSecret(field) {
-			return field
+			return field, nil
 		}
 	}
-	return ""
+	return "", nil
 }
 
 // hookAction is what a hook call asks the Provider to do with the URL.
@@ -199,9 +205,6 @@ type hookAction = integrationv1.HookAction
 // call asks the Provider to register or release the hook URL of key for a sender with these values
 // on the account of these credentials. A refusal of a registration is a refusal of the write.
 func (h hooked) call(ctx context.Context, m *Module, creds, values map[string]string, action hookAction, key, secret string, discard bool) error {
-	if m.hooks == nil {
-		return messaging.ErrNoProvider
-	}
 	ctx, cancel := context.WithTimeout(ctx, hookTimeout)
 	defer cancel()
 	reply, err := m.hooks.ConfigureHook(ctx, &integrationv1.ConfigureHookRequest{
@@ -262,7 +265,7 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connect
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
 		return nil, nil, err
 	}
-	secret := c.settings.Values[h.secretField()]
+	secret := c.settings.Values[h.secret]
 	if err := h.call(ctx, m, account.Settings, stored.Values, integrationv1.HookAction_HOOK_ACTION_REGISTER, *c.key, secret, true); err != nil {
 		return nil, nil, err
 	}
@@ -321,7 +324,7 @@ func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *en
 	if err != nil {
 		return err
 	}
-	secret, err := m.hookSecret(row, h.secretField())
+	secret, err := m.hookSecret(row, h.secret)
 	if err != nil {
 		return err
 	}
@@ -361,7 +364,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if err != nil {
 		return nil, err
 	}
-	secret, err := m.hookSecret(row, h.secretField())
+	secret, err := m.hookSecret(row, h.secret)
 	if err != nil {
 		return nil, err
 	}

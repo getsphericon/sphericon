@@ -2713,10 +2713,10 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
-	if cfg.Kind() == integrations.KindGeneric {
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
+	if cfg.Generic == nil {
+		return externalapi.IntegrationConfig{}, errors.New("integration config names no provider")
 	}
-	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
+	return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 }
 
 // broadcastFigures are the figures every Channel reports of a Broadcast.

@@ -2084,6 +2084,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	}
 	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
 	siteapiConnectionDetails.OauthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
+	// siteapiConnectionDetails.NeedsAttention: ignore
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) site.ConnectionFeatureCheck {
@@ -4122,6 +4123,8 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 	siteapiSiteIntegrationResource.MaxPerDay = nilInt32(pInt2)
 	siteapiSiteIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
 	siteapiSiteIntegrationResource.AuthorizationRefused = optTrue(source.AuthorizationRefused)
+	siteapiSiteIntegrationResource.BuiltIn = source.BuiltIn
+	siteapiSiteIntegrationResource.NeedsAttention = source.NeedsAttention
 	siteapiSiteIntegrationConfig, err := integrationConfig(c, source.Config)
 	if err != nil {
 		return siteapiSiteIntegrationResource, err
@@ -5670,21 +5673,27 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
+	if source.SendingChannels != nil {
+		siteapiSiteProviderCatalogEntry.SendingChannels = make([]site.IntegrationChannel, len(source.SendingChannels))
+		for k := 0; k < len(source.SendingChannels); k++ {
+			siteapiSiteProviderCatalogEntry.SendingChannels[k] = c.IntegrationChannelToResource(source.SendingChannels[k])
+		}
+	}
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
 	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
 	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural
 	siteapiSiteProviderCatalogEntry.BuiltIn = source.BuiltIn
 	if source.InboundAdapters != nil {
 		siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
-		for k := 0; k < len(source.InboundAdapters); k++ {
-			siteapiSiteProviderCatalogEntry.InboundAdapters[k] = c.ProviderInboundAdapterToResource(source.InboundAdapters[k])
+		for l := 0; l < len(source.InboundAdapters); l++ {
+			siteapiSiteProviderCatalogEntry.InboundAdapters[l] = c.ProviderInboundAdapterToResource(source.InboundAdapters[l])
 		}
 	}
 	siteapiSiteProviderCatalogEntry.SetupKind = setupKindOut(c, source)
 	if source.SetupSteps != nil {
 		siteapiSiteProviderCatalogEntry.SetupSteps = make([]site.ProviderSetupStep, len(source.SetupSteps))
-		for l := 0; l < len(source.SetupSteps); l++ {
-			siteapiSiteProviderCatalogEntry.SetupSteps[l] = c.ProviderSetupStepToResource(source.SetupSteps[l])
+		for m := 0; m < len(source.SetupSteps); m++ {
+			siteapiSiteProviderCatalogEntry.SetupSteps[m] = c.ProviderSetupStepToResource(source.SetupSteps[m])
 		}
 	}
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
@@ -5695,8 +5704,8 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	if source.SetupSections != nil {
 		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
-		for m := 0; m < len(source.SetupSections); m++ {
-			siteapiSiteProviderCatalogEntry.SetupSections[m] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[m])
+		for n := 0; n < len(source.SetupSections); n++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[n] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[n])
 		}
 	}
 	return siteapiSiteProviderCatalogEntry

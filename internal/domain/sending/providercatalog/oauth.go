@@ -50,7 +50,7 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 			return OAuthSettings{Manifest: manifest, App: app, account: reading.settings.Account}, nil
 		}
 	}
-	return OAuthSettings{}, errSetupUnsupported
+	return OAuthSettings{}, ErrSetupUnsupported
 }
 
 // AccountField is the required identifier used for OAuth checks and signed callbacks.
@@ -73,7 +73,7 @@ func (s OAuthSettings) ValidateAccount(account string) error {
 func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 	executor, ok := m.executor.(providerexec.OAuthExecutor)
 	if !ok {
-		return nil, errSetupUnsupported
+		return nil, ErrSetupUnsupported
 	}
 	result, err := executor.OAuth(ctx, request)
 	if err != nil || result == nil {

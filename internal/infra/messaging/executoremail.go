@@ -27,7 +27,7 @@ type ExecutorEmailSender struct {
 	Name    string
 	// Settings are the sender's values, as its Provider's use schema describes them.
 	Settings      map[string]string
-	Authorization SMSAuthorization
+	Authorization AccountAuthorization
 	Executor      providerexec.EmailExecutor
 	Checker       providerexec.ConnectionChecker
 	// Echo is what the Inbound adapter that reads the sender's delivery reports needs a message to
@@ -202,7 +202,7 @@ type genericEmailConfig struct {
 }
 
 // GenericEmailDescriptor builds the sender of any email Provider's sender over the executor: the
-// stored config gives its values, the Connection's authorization (Deps.SMSAuthorization, which
+// stored config gives its values, the Connection's authorization (Deps.AccountAuthorization, which
 // names the account's Provider) the credentials.
 func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescriptor {
 	checker, _ := executor.(providerexec.ConnectionChecker)
@@ -213,12 +213,12 @@ func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescrip
 			if err := json.Unmarshal(raw, &cfg); err != nil {
 				return nil, fmt.Errorf("%w: %w", ErrUnusableConfig, err)
 			}
-			if deps.SMSAuthorization.Provider == "" || executor == nil {
+			if deps.AccountAuthorization.Provider == "" || executor == nil {
 				return nil, ErrUnusableConfig
 			}
 			return ExecutorEmailSender{
 				Address: cfg.Address, Name: cfg.Values["fromName"], Settings: cfg.Values,
-				Authorization: deps.SMSAuthorization, Executor: executor, Checker: checker, Echo: deps.Echo,
+				Authorization: deps.AccountAuthorization, Executor: executor, Checker: checker, Echo: deps.Echo,
 			}, nil
 		},
 	}

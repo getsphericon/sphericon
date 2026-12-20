@@ -60,8 +60,8 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, err
 	}
-	from := stored.Values[providers.SMSSenderSetting]
-	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
+	from := stored.Values[providers.SenderSetting]
+	options := account.Setup.SMS.Properties[providers.SenderSetting].Options
 	if options == nil || !options.Exclusive {
 		// A sender that is not an exclusive resource is never registered: its hook URL is pasted.
 		stored.CallbackSetup = smsroute.CallbacksManual
@@ -103,7 +103,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		if err != nil {
 			return err
 		}
-		if other.Claimed && other.ProviderID == provider && other.Values[providers.SMSSenderSetting] == from {
+		if other.Claimed && other.ProviderID == provider && other.Values[providers.SenderSetting] == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)
 		}
 	}

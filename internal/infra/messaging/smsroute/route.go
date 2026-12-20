@@ -32,7 +32,7 @@ type Config struct {
 }
 
 // From is the sender the values name.
-func (cfg Config) From() string { return cfg.Values[providers.SMSSenderSetting] }
+func (cfg Config) From() string { return cfg.Values[providers.SenderSetting] }
 
 type sender struct {
 	messaging.ExecutorSMSSender
@@ -56,10 +56,10 @@ func Descriptor() messaging.ProviderDescriptor {
 			if err := json.Unmarshal(raw, &cfg); err != nil {
 				return nil, err
 			}
-			if cfg.From() == "" || deps.SMSAuthorization.Provider == "" || deps.ProviderExecutor == nil {
+			if cfg.From() == "" || deps.AccountAuthorization.Provider == "" || deps.ProviderExecutor == nil {
 				return nil, messaging.ErrUnusableConfig
 			}
-			sms := messaging.ExecutorSMSSender{Settings: cfg.Values, Authorization: deps.SMSAuthorization, Executor: deps.ProviderExecutor, NoDeliveryReports: !deps.SMSAuthorization.DeliveryReports}
+			sms := messaging.ExecutorSMSSender{Settings: cfg.Values, Authorization: deps.AccountAuthorization, Executor: deps.ProviderExecutor, NoDeliveryReports: !deps.AccountAuthorization.DeliveryReports}
 			return sender{ExecutorSMSSender: sms, callbackSetup: cfg.CallbackSetup}, nil
 		},
 	}
