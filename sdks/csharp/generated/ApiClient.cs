@@ -18,9 +18,14 @@ using Sphericon.Generated.Connections;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
 using Sphericon.Generated.Destinations;
+using Sphericon.Generated.EmailLintReports;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
+using Sphericon.Generated.EngagementTrackingGrants;
+using Sphericon.Generated.EngagementTrackingRefusals;
+using Sphericon.Generated.Enrollments;
 using Sphericon.Generated.Events;
+using Sphericon.Generated.HttpStepPreviews;
 using Sphericon.Generated.InitialTokens;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Me;
@@ -107,6 +112,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.Destinations.DestinationsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The emailLintReports property</summary>
+        public global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder EmailLintReports
+        {
+            get => new global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The emails property</summary>
         public global::Sphericon.Generated.Emails.EmailsRequestBuilder Emails
         {
@@ -117,10 +127,30 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The engagementTrackingGrants property</summary>
+        public global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder EngagementTrackingGrants
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The engagementTrackingRefusals property</summary>
+        public global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder EngagementTrackingRefusals
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The enrollments property</summary>
+        public global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder Enrollments
+        {
+            get => new global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The events property</summary>
         public global::Sphericon.Generated.Events.EventsRequestBuilder Events
         {
             get => new global::Sphericon.Generated.Events.EventsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The httpStepPreviews property</summary>
+        public global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder HttpStepPreviews
+        {
+            get => new global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The initialTokens property</summary>
         public global::Sphericon.Generated.InitialTokens.InitialTokensRequestBuilder InitialTokens
