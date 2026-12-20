@@ -59,12 +59,11 @@ func telegramSettings() inbound.Input {
 	return inbound.Input{Adapter: telegramAdapter, Values: map[string]string{telegramSecret: rand.Text() + rand.Text()}}
 }
 
-// telegramAdapter is the one Inbound adapter a Telegram bot's updates are read with, and
-// telegramSecret the field of it that holds the webhook's secret token.
-const (
-	telegramAdapter inboundadapter.Adapter = "telegram"
-	telegramSecret                         = "secret"
-)
+// telegramAdapter is the one Inbound adapter a Telegram bot's updates are read with.
+const telegramAdapter inboundadapter.Adapter = "telegram"
+
+// telegramSecret is the field of the telegram adapter that holds the webhook's secret token.
+const telegramSecret = "secret"
 
 // holdsWebhook reports whether an Integration in this state holds its bot's webhook: enabled and
 // kept.

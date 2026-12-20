@@ -312,7 +312,7 @@ func TestSiteAnIntegrationListsTheAdaptersItsProviderTakes(t *testing.T) {
 	require.NoError(t, err)
 
 	names := func(row *siteapi.SiteIntegrationResource) []string {
-		var out []string
+		out := make([]string, 0, len(row.InboundAdapters))
 		for _, a := range row.InboundAdapters {
 			assert.NotEmpty(t, a.SecretSchema)
 			out = append(out, a.Name)

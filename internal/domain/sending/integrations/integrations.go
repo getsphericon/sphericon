@@ -134,9 +134,9 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, handler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
 	return &Module{
-		bus: bus, cipher: cipher, catalog: catalog, handler: handler, appURL: appURL, confirm: confirm,
+		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
 		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, telegramWebhooks: telegramWebhooks,
 	}
 }

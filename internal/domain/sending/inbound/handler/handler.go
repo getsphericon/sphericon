@@ -75,7 +75,7 @@ func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 		Settings:    map[string]string{settingAdapter: string(from.Settings.Adapter)},
 		Credentials: make(map[string]string, 2*len(from.Settings.Secrets)),
 	}
-	if req.Method == "" {
+	if req.GetMethod() == "" {
 		req.Method = http.MethodPost
 	}
 	for name, value := range from.Settings.Values {

@@ -28,10 +28,6 @@ function isProblem(error: unknown, status: number, code: ProblemCode) {
   return problem?.status === status && problem.code === code
 }
 
-export function isIdempotencyKeyReusedError(error: unknown) {
-  return isProblem(error, 422, ProblemCode.IDEMPOTENCY_KEY_REUSED)
-}
-
 // A 400 problem with code invalid_reference: a reference the request carries does not stand (a
 // mailed link that is forged, expired or spent, a pending sign-up that is gone), unlike an input a
 // rule refused, which is a 400 with another code and its fields in `errors` (ADR 0222).

@@ -2,7 +2,7 @@ import type { FormRef } from '@rjsf/core'
 import { createSchemaUtils, ERRORS_KEY } from '@rjsf/utils'
 import type { ErrorSchema, RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8/2020'
-import { omit, pick } from 'es-toolkit'
+import { omit } from 'es-toolkit'
 import { useState } from 'react'
 import * as z from 'zod'
 
@@ -43,18 +43,6 @@ export function schemaDefaults(text: string): Values {
     editing: undefined,
   })
   return stringsOf(createSchemaUtils({ validator }, schema).getDefaultFormState(schema))
-}
-
-// Whether the values break the schema's rules on the properties `names`: what a part of a form
-// that is out of sight (Advanced settings) tells the form before the person has seen it.
-export function breaksRules(manifest: string, names: readonly string[], values: Values) {
-  const schema = partSchema({
-    schema: parseSchema(manifest),
-    names,
-    whole: false,
-    editing: undefined,
-  })
-  return validator.validateFormData(pick(values, [...names]), schema).errors.length > 0
 }
 
 // What a form that changes an account holds back: its secrets and fields start blank and none is

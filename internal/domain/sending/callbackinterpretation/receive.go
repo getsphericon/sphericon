@@ -113,7 +113,7 @@ func (m *Module) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Inte
 		return from, inboundfacts.Result{}, fmt.Errorf("find the provider of integration %d: %w", row.ID, err)
 	}
 	from.provider = provider
-	res, err := m.integ.Handle(ctx, row, provider, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
+	res, err := m.integ.Handle(ctx, row, integrations.HandleInput{Provider: provider, Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body}})
 	return from, res, m.refused(ctx, row, from.adapter, err)
 }
 
