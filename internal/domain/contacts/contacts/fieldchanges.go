@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 )
 
 // publishFieldChanges records contact.field_changed for each Custom field whose value differs
@@ -48,14 +49,14 @@ func (m *Module) publishCoreChanges(ctx context.Context, s *ent.Scoped, before, 
 		explicit bool
 		was, now *string
 	}{
-		{"firstName", core.FirstName.Changes(), before.FirstName, after.FirstName},
-		{"lastName", core.LastName.Changes(), before.LastName, after.LastName},
-		{"timeZone", core.TimeZone.Changes(), before.TimeZone, after.TimeZone},
-		{"country", core.Country.Changes(), before.Country, after.Country},
-		{"locale", core.Locale.Changes(), before.Locale, after.Locale},
-		{"birthday", core.Birthday.Changes(), birthdayValue(before.Birthday), birthdayValue(after.Birthday)},
-		{"city", core.City.Changes(), before.City, after.City},
-		{"avatar", core.Avatar.Changes(), before.Avatar, after.Avatar},
+		{fieldname.FirstName, core.FirstName.Changes(), before.FirstName, after.FirstName},
+		{fieldname.LastName, core.LastName.Changes(), before.LastName, after.LastName},
+		{fieldname.TimeZone, core.TimeZone.Changes(), before.TimeZone, after.TimeZone},
+		{fieldname.Country, core.Country.Changes(), before.Country, after.Country},
+		{fieldname.Locale, core.Locale.Changes(), before.Locale, after.Locale},
+		{fieldname.Birthday, core.Birthday.Changes(), birthdayValue(before.Birthday), birthdayValue(after.Birthday)},
+		{fieldname.City, core.City.Changes(), before.City, after.City},
+		{fieldname.Avatar, core.Avatar.Changes(), before.Avatar, after.Avatar},
 	}
 	for _, f := range fields {
 		if !f.explicit || reflect.DeepEqual(f.was, f.now) {
