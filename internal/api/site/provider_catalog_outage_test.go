@@ -62,6 +62,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 		ProviderId:    "vonage",
 		Name:          "Unavailable account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        testhelper.FirstSenderOf(smsSender("vonage", "", siteapi.SiteSenderValues{"from": "Acme"})),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 }

@@ -77,15 +77,14 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.NoError(t, registry.Register(twilio.New(fixture.Client(), fixture.URL)))
 			env := setupSMSExecutor(t, registry, mode == "grpc", false, twilio.ID)
 			ctx := t.Context()
-			createConnection := func(actor *siteapi.Client, scope siteapi.EntityId) siteapi.EntityId {
+			createAccount := func(actor *siteapi.Client, scope siteapi.EntityId, kind, from string) (*siteapi.ConnectionResource, error) {
 				t.Helper()
-				// test writes: authorize the Twilio account used by both routes under test.
-				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+				// test writes: authorize the Twilio account with its first sender, the one whose address is claimed.
+				return actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 					Name: "Twilio fixture", ProviderId: twilio.ID,
 					Authorization: siteapi.ConnectionSettings{"accountSid": accountSID, "authToken": authToken},
+					Sender:        testhelper.FirstSenderOf(smsSender("twilio", "", siteapi.SiteSenderValues{"from": from, "senderKind": kind})),
 				}, siteapi.SiteConnectionsCreateParams{WorkspaceId: scope})
-				require.NoError(t, err)
-				return row.ID
 			}
 			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityId, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
 				t.Helper()
@@ -98,10 +97,11 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			}
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
-			account := createConnection(actor, workspace)
-			route, err := createSender(actor, workspace, account, "number", sender)
+			account, err := createAccount(actor, workspace, "number", sender)
 			require.NoError(t, err)
-			serviceRoute, err := createSender(actor, workspace, account, "service", serviceID)
+			numberRoutes := testhelper.SenderOfAccount(t.Context(), t, actor, workspace, account.ID)
+			route := numberRoutes
+			serviceRoute, err := createSender(actor, workspace, account.ID, "service", serviceID)
 			require.NoError(t, err)
 
 			for _, saved := range []*siteapi.SiteIntegrationResource{route, serviceRoute} {
@@ -118,7 +118,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 			otherWorkspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-			_, err = createSender(other, otherWorkspace, createConnection(other, otherWorkspace), "number", sender)
+			_, err = createAccount(other, otherWorkspace, "number", sender)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			assert.NotContains(t, err.Error(), route.Name)
 

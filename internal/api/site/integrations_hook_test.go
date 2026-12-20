@@ -13,13 +13,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func hookedSender(connection siteapi.EntityId, username string) siteapi.SiteCreateIntegrationConfigInput {
-	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-		siteapi.SiteGenericConfigInput{
-			ProviderId: testhelper.FixtureHookedProviderID, ConnectionId: siteapi.NewOptEntityId(connection),
-			Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"username": username},
-		},
-	)}
+func hookedSender(username string) siteapi.SiteGenericConfigInput {
+	return siteapi.SiteGenericConfigInput{
+		ProviderId: testhelper.FixtureHookedProviderID,
+		Channel:    siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"username": username},
+	}
 }
 
 // A Provider that takes one sender per account and identifies its account by a field is one account
@@ -33,6 +31,7 @@ func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
 		// test writes: authorizing the account is the operation under test.
 		_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			Name: "Hooked", ProviderId: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": key},
+			Sender: testhelper.FirstSenderOf(hookedSender("acme_sms")),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace)})
 		return err
 	}
@@ -53,14 +52,16 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureHookedProviderID, siteapi.ConnectionSettings{"apiKey": "hooked-key"})
-
 	register, release := integrationv1.HookAction_HOOK_ACTION_REGISTER, integrationv1.HookAction_HOOK_ACTION_RELEASE
 
-	// test writes: creating an enabled sender registers its hook at the Provider.
-	row, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Config: hookedSender(connection, "acme_sms")},
-		siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	// test writes: saving the account with its one enabled sender registers the sender's hook at the Provider.
+	account, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Hooked", ProviderId: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "hooked-key"},
+		Sender: testhelper.FirstSenderOf(hookedSender("acme_sms")),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
+	senders := testhelper.SenderOfAccount(t.Context(), t, c, workspace, account.ID)
+	row := senders
 	received := hooks.Received()
 	require.NotEmpty(t, received)
 	secret := received[0].Secret

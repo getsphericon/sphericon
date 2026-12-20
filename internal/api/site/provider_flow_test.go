@@ -96,13 +96,9 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 		assert.False(t, builtIn.IsDefault)
 	})
 
-	t.Run("a sender is added, changed and warned of by code and property", func(t *testing.T) {
-		added, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				genericSender(account, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
-			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-		require.NoError(t, err)
+	t.Run("the account's one sender is changed and warned of by code and property", func(t *testing.T) {
+		accountSenders := testhelper.SenderOfAccount(ctx, t, owner, workspace, account)
+		added := accountSenders
 		assert.Empty(t, added.Warnings)
 
 		changed, err := owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
@@ -126,12 +122,10 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 
 	t.Run("a callback is read through the Provider's Inbound adapter", func(t *testing.T) {
 		const secret = "flow-hook-secret"
-		hooked, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				genericSender(account, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "hooked@example.com"}),
-			)},
+		accountSenders := testhelper.SenderOfAccount(ctx, t, owner, workspace, account)
+		hooked, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: accountSenders.ID})
 		require.NoError(t, err)
 		hookPath := strings.TrimPrefix(hooked.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(hooked.HookUrl, "https://"), "/", 2)[0])
 		post := func(signature string) int {

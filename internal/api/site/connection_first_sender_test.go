@@ -85,9 +85,14 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 			"the sender sends through the account the request created")
 	})
 
-	t.Run("an account with no sender is still saved alone", func(t *testing.T) {
+	t.Run("an account with no sender is refused at the sender and saves nothing", func(t *testing.T) {
+		accounts, senders := counts()
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{"apiKey": "fixture-key"}, siteapi.OptFirstSenderInput{}), params)
-		require.NoError(t, err)
+		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/sender")
+		afterAccounts, afterSenders := counts()
+		assert.Equal(t, accounts, afterAccounts)
+		assert.Equal(t, senders, afterSenders)
 	})
 }
 

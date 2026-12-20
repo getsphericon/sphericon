@@ -18,11 +18,14 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	ctx := t.Context()
 	actor := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	// test writes: authorize one account and add two senders during concurrent setup.
+	// test writes: authorize one account with its first sender, then add two more during concurrent setup.
+	first := testhelper.FirstSenderOf(smsSender("vonage", "", siteapi.SiteSenderValues{"from": "Globex"}))
+	first.Value.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(3)
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Globex SMS",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        first,
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
@@ -40,7 +43,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		}}
 	}
 	for name, err := range env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.GlobexID),
-		create("Globex", true, 3), create("GlobexOps", false, 5)) {
+		create("GlobexTeam", true, 4), create("GlobexOps", false, 5)) {
 		require.NoError(t, err, name)
 	}
 
@@ -52,8 +55,11 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		return row.Config.OneOf.SiteGenericConfig.Values["from"]
 	})
 	require.Contains(t, senders, "Globex")
+	require.Contains(t, senders, "GlobexTeam")
 	require.Contains(t, senders, "GlobexOps")
-	assert.True(t, senders["Globex"].IsDefault)
+	assert.True(t, senders["Globex"].IsDefault, "the account's first sender is the default of its Channel")
+	assert.False(t, senders["GlobexTeam"].IsDefault)
+	assert.EqualValues(t, 4, senders["GlobexTeam"].MaxPerSecond.Value)
 	assert.True(t, senders["Globex"].Enabled)
 	assert.EqualValues(t, 3, senders["Globex"].MaxPerSecond.Value)
 	assert.False(t, senders["GlobexOps"].IsDefault)

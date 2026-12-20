@@ -49,11 +49,14 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Executor upgrade",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "example-key", "apiSecret": "example-secret"},
+		Sender:        testhelper.FirstSenderOf(smsSender("vonage", "", siteapi.SiteSenderValues{"from": "First"})),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID}
 	senderIDs := make(map[string]siteapi.EntityId)
-	for _, from := range []string{"First", "Second"} {
+	first := testhelper.SenderOfAccount(t.Context(), t, owner, workspace, account.ID)
+	senderIDs["First"] = first.ID
+	for _, from := range []string{"Second"} {
 		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 				smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),

@@ -390,6 +390,9 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		Name: "SMTP relay", ProviderId: "smtp",
 		Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"},
+		Sender: testhelper.FirstSenderOf(siteapi.SiteGenericConfigInput{
+			ProviderId: "smtp", Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"from": "relay@codebasics.dev"},
+		}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	// test writes: attaching the Connection lifts the Hold on the existing sender.

@@ -61,6 +61,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				Authorization: siteapi.ConnectionSettings{
 					"apiKey": "fixture-key", "apiSecret": "fixture-secret", "signatureSecret": signatureSecret,
 				},
+				Sender: testhelper.FirstSenderOf(smsSender("vonage", "", siteapi.SiteSenderValues{"from": "Acme"})),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 			require.NoError(t, err)
 			routeFor := func(from string) *siteapi.SiteIntegrationResource {

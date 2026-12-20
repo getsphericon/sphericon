@@ -17,9 +17,10 @@ import (
 
 func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, provider string, settings siteapi.ConnectionSettings) siteapi.EntityId {
 	t.Helper()
-	// test writes: authorize the Connection used by the sender under test.
+	// test writes: authorize the Connection used by the sender under test, saved with the first sender every account has.
 	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: siteapi.Name(provider), ProviderId: provider, Authorization: settings,
+		Sender: testhelper.FirstSenderOf(genericEmailSender(provider, "", "account@acme.test")),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return row.ID
@@ -252,6 +253,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
 			"endpoint": "http://relay.example.com",
 		},
+		Sender: testhelper.FirstSenderOf(genericEmailSender("ses", "", "account@acme.test")),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/endpoint")
@@ -269,6 +271,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 			"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": t.Name(),
 			"endpoint": "https://ses.example.com",
 		},
+		Sender: testhelper.FirstSenderOf(genericEmailSender("ses", "", "account@acme.test")),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 
@@ -308,6 +311,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 				Name: siteapi.Name(provider), ProviderId: provider,
 				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()),
+				Sender:        testhelper.FirstSenderOf(genericEmailSender(provider, "", "account@acme.test")),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			input := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput(provider, connection.ID, "news@acme.test")}
