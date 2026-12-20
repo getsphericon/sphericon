@@ -4,8 +4,6 @@ export interface BackendSdk {
   id: 'node' | 'go' | 'java' | 'csharp' | 'python' | 'php' | 'ruby'
   label: string
   docs: DocsLinkId
-  installLanguage: string
-  install: string
   language: string
   sample: (apiUrl: string) => string
 }
@@ -17,8 +15,6 @@ export const BACKEND_SDKS: BackendSdk[] = [
     id: 'node',
     label: 'Node',
     docs: 'sdk-node',
-    installLanguage: 'bash',
-    install: 'pnpm add "github:getsphericon/sphericon#path:packages/node"',
     language: 'typescript',
     sample: (apiUrl) => `import { configure, eventsCreate } from '@sphericon/node'
 
@@ -33,8 +29,6 @@ await eventsCreate({
     id: 'go',
     label: 'Go',
     docs: 'sdk-go',
-    installLanguage: 'bash',
-    install: 'go get github.com/getsphericon/sphericon/sdks/go@main',
     language: 'go',
     sample: (apiUrl) => `package main
 
@@ -64,11 +58,6 @@ func main() {
     id: 'java',
     label: 'Java',
     docs: 'sdk-java',
-    installLanguage: 'bash',
-    install: `git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
-git -C sphericon sparse-checkout set sdks/java
-mvn -f sphericon/sdks/java/pom.xml install
-# Then add com.sphericon:sphericon-sdk:0.1.0 as a Maven dependency of your application.`,
     language: 'java',
     sample: (apiUrl) => `import com.sphericon.Sphericon;
 import com.sphericon.generated.models.EventInput;
@@ -89,10 +78,6 @@ client.events().post(body);`,
     id: 'csharp',
     label: 'C#',
     docs: 'sdk-csharp',
-    installLanguage: 'bash',
-    install: `git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
-git -C sphericon sparse-checkout set sdks/csharp
-dotnet add reference /absolute/path/to/sphericon/sdks/csharp/Sphericon.csproj`,
     language: 'csharp',
     sample: (apiUrl) => `using System.Collections.Generic;
 using Sphericon.Generated.Models;
@@ -112,9 +97,6 @@ await client.Events.PostAsync(new RecordEventsInput
     id: 'python',
     label: 'Python',
     docs: 'sdk-python',
-    installLanguage: 'bash',
-    install:
-      'pip install "sphericon @ git+https://github.com/getsphericon/sphericon.git#subdirectory=sdks/python"',
     language: 'python',
     sample: (apiUrl) => `import asyncio
 import os
@@ -135,11 +117,6 @@ asyncio.run(main())`,
     id: 'php',
     label: 'PHP',
     docs: 'sdk-php',
-    installLanguage: 'bash',
-    install: `git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
-git -C sphericon sparse-checkout set sdks/php
-composer config repositories.sphericon path /absolute/path/to/sphericon/sdks/php
-composer require 'sphericon/sdk:@dev'`,
     language: 'php',
     sample: (apiUrl) => `use Sphericon\\Client;
 use Sphericon\\Generated\\Models\\EventInput;
@@ -158,9 +135,6 @@ $client->api->events()->post($body)->wait();`,
     id: 'ruby',
     label: 'Ruby',
     docs: 'sdk-ruby',
-    installLanguage: 'ruby',
-    install:
-      'gem "sphericon", git: "https://github.com/getsphericon/sphericon.git", glob: "sdks/ruby/*.gemspec"',
     language: 'ruby',
     sample: (apiUrl) => `require "sphericon"
 

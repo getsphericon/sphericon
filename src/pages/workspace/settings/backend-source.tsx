@@ -55,11 +55,10 @@ function SdkGuide({ sdk, apiUrl }: { sdk: BackendSdk; apiUrl: string }) {
     <Stack gap="lg">
       <Stack gap="xs">
         <Title order={2}>{t(($) => $.settings.dataSources.sdkInstall)}</Title>
-        <HighlightedCode
-          code={sdk.install}
-          language={sdk.installLanguage}
-          copyLabel={t(($) => $.settings.dataSources.copyInstallCommand)}
-        />
+        <Text>{t(($) => $.settings.dataSources.sdkInstallInstructions)}</Text>
+        <Anchor href={docsLink(sdk.docs)} target="_blank" rel="noreferrer">
+          {t(($) => $.settings.dataSources.sdkDocs, { language: sdk.label })}
+        </Anchor>
       </Stack>
       <Stack gap="xs">
         <Title order={2}>{t(($) => $.settings.dataSources.sdkSendEvent)}</Title>
@@ -71,9 +70,6 @@ function SdkGuide({ sdk, apiUrl }: { sdk: BackendSdk; apiUrl: string }) {
         />
         <Text>{t(($) => $.settings.dataSources.apiSampleVerification)}</Text>
       </Stack>
-      <Anchor href={docsLink(sdk.docs)} target="_blank" rel="noreferrer">
-        {t(($) => $.settings.dataSources.sdkDocs, { language: sdk.label })}
-      </Anchor>
     </Stack>
   )
 }
