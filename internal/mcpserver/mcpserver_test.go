@@ -832,14 +832,14 @@ func TestMCPSendingDomainsAreManagedWithoutLeakingTheKey(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
 
-	res = call(t, s, "sending_domains_verify", map[string]any{"id": created.ID})
+	res = call(t, s, "sending_domains_verify", map[string]any{"sendingDomainId": created.ID})
 	require.False(t, res.IsError, res.Text)
 
-	res = call(t, s, "sending_domains_get", map[string]any{"id": created.ID})
+	res = call(t, s, "sending_domains_get", map[string]any{"sendingDomainId": created.ID})
 	require.False(t, res.IsError, res.Text)
 	assert.NotContains(t, res.Text, "PRIVATE KEY")
 
-	res = call(t, s, "sending_domains_delete", map[string]any{"id": created.ID})
+	res = call(t, s, "sending_domains_delete", map[string]any{"sendingDomainId": created.ID})
 	require.False(t, res.IsError, res.Text)
 }
 

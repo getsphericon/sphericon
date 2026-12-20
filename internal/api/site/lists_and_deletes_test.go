@@ -79,11 +79,11 @@ func TestSiteContactsDelete(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	del := func(workspaceID siteapi.EntityId, id siteapi.EntityId) error {
-		return c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspaceID, ID: id})
+		return c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspaceID, ContactId: id})
 	}
 
 	require.NoError(t, del(testhelper.EID[siteapi.EntityId](fixtures.AcmeID), idStr(fixtures.ContactBobID)))
-	_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactBobID)})
+	_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	testhelper.SiteRefusal(t, del(testhelper.EID[siteapi.EntityId](fixtures.AcmeID), idStr(fixtures.ContactBobID)), http.StatusNotFound, "already gone")
@@ -96,7 +96,7 @@ func TestSiteInvitationsDelete(t *testing.T) {
 	ctx := t.Context()
 
 	id := testhelper.EID[siteapi.EntityId](fixtures.InvitationAcmePendingID)
-	params := siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: id}
 
 	// A plain member may not revoke.
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
@@ -109,7 +109,7 @@ func TestSiteInvitationsDelete(t *testing.T) {
 	// Revoked: deleting again and a foreign workspace are both 404.
 	for _, p := range []siteapi.SiteInvitationsDeleteParams{
 		params,
-		{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id},
+		{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), InvitationId: id},
 	} {
 		err = owner.SiteInvitationsDelete(ctx, p)
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)

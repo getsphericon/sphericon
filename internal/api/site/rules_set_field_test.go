@@ -52,7 +52,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 	assert.Equal(t, siteapi.SetFieldValueKindClear, cleared.ValueKind)
 
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, RuleId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Actions, updated.Actions)
 }

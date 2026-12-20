@@ -41,7 +41,7 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 	require.NoError(w.t, w.env.dns.PublishMX(domain))
 
 	verified, err := w.site.SiteJoinDomainsVerify(ctx,
-		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: w.workspaceID, ID: added.ID})
+		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: w.workspaceID, JoinDomainId: added.ID})
 	row := ok[siteapi.SiteJoinDomainResource](w.t, "verify join domain", verified, err)
 	require.True(w.t, row.Verified, "the domain %s reads as verified", domain)
 	return domain

@@ -102,7 +102,7 @@ export function SuppressionsListPage() {
 
   const onLift = useDeleteResource({
     mutation: siteSuppressionsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, suppressionId: id }),
     errorTitle: t(($) => $.suppressions.liftError),
     title: t(($) => $.suppressions.liftConfirmTitle),
     consequence: t(($) => $.suppressions.liftConfirmDescription),

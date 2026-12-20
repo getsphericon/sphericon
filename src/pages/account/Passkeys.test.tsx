@@ -238,7 +238,7 @@ test('renaming a Passkey sends the new name', async () => {
   const renamed: unknown[] = []
   worker.use(
     handleSitePasskeysRename(async ({ request, params }) => {
-      renamed.push({ id: params.id, body: await request.json() })
+      renamed.push({ id: params.passkeyId, body: await request.json() })
       return HttpResponse.json({ ...LAPTOP, name: 'My desk' })
     }),
   )
@@ -257,7 +257,7 @@ test('removing a Passkey asks for the password', async () => {
   const removed: unknown[] = []
   worker.use(
     handleSitePasskeysRemove(async ({ request, params }) => {
-      removed.push({ id: params.id, body: await request.json() })
+      removed.push({ id: params.passkeyId, body: await request.json() })
       return new HttpResponse(null, { status: 204 })
     }),
   )

@@ -1013,7 +1013,7 @@ test('Publish shows the warnings of the email steps beside the review, and still
       body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
     }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       return HttpResponse.json({
         ...WARNED,
         activityState: 'active',

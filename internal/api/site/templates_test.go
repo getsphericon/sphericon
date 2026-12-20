@@ -29,20 +29,20 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome", res.Name)
 
-	gotRes, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: res.ID})
+	gotRes, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	updRes, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Name: siteapi.NewOptName("Welcome v2"),
-	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, TemplateId: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome v2", updRes.Name)
 
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: workspaceID, TemplateId: res.ID})
 	require.NoError(t, err)
 
-	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: res.ID})
+	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -54,7 +54,7 @@ func TestSiteBroadcastsTestSendHeldIs400(t *testing.T) {
 
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{
 		Email: "qa@test.dev",
-	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), ID: idStr(fixtures.BroadcastFrozenDraftID)})
+	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), BroadcastId: idStr(fixtures.BroadcastFrozenDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -65,7 +65,7 @@ func TestSiteTemplatesMapABlankNameTo400(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Name: siteapi.NewOptName("")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, fixtures.TemplateWelcomeName, env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
 }
@@ -113,7 +113,7 @@ func TestSiteTemplatesKeepTheirPurposeAndListByIt(t *testing.T) {
 
 	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Name: siteapi.NewOptName("A receipt v2"), Purpose: jx.Raw(`"marketing"`),
-	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: receipt.ID})
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, TemplateId: receipt.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TemplatePurposeTransactional, updated.Purpose, "the purpose cannot be changed")
 
@@ -173,11 +173,11 @@ func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
 
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks {{ postal_address }}")),
-	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: receipt})
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, TemplateId: receipt})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
-	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: receipt})
+	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: receipt})
 	require.NoError(t, err)
 	assert.NotContains(t, stored.Body, "postal_address", "nothing was written")
 }

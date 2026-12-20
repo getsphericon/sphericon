@@ -76,7 +76,7 @@ func inboundRead(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.Inb
 }
 
 func updateParams(id siteapi.EntityId) siteapi.SiteIntegrationsUpdateParams {
-	return siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
+	return siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id}
 }
 
 func TestSiteSESIntegrationTakesTheSnsAdapter(t *testing.T) {
@@ -87,7 +87,7 @@ func TestSiteSESIntegrationTakesTheSnsAdapter(t *testing.T) {
 	require.NoError(t, err)
 
 	read, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: created.ID,
 	})
 	require.NoError(t, err)
 	in := inboundRead(t, read)

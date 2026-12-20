@@ -29,7 +29,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: draft.ID}
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, AutomationId: draft.ID}
 	// test writes: verify that Publish through the console refuses the missing Public name.
 	_, err = console.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -43,7 +43,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	// test writes: save the Public name whose effect the MCP Publish below verifies.
 	named, err := console.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		PublicName: siteapi.NewOptNilName("Welcome messages"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: draft.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: draft.ID})
 	require.NoError(t, err)
 	published := call(t, agent, "automations_publish", map[string]any{
 		"id": draft.ID, "ifMatch": testhelper.ETag(int64(named.Revision)),

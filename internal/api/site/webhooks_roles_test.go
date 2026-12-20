@@ -27,7 +27,7 @@ func TestSiteWebhooksNeedAnOwnerOrAdmin(t *testing.T) {
 	_, err := member.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	_, err = member.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, ID: id})
+	_, err = member.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://attacker.example/hook"},
@@ -35,22 +35,22 @@ func TestSiteWebhooksNeedAnOwnerOrAdmin(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("https://attacker.example/hook")},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: id})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	_, err = member.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: workspaceID, ID: id})
+	_, err = member.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: workspaceID, WebhookId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)},
-		siteapi.SiteWebhooksTestParams{WorkspaceId: workspaceID, ID: id})
+		siteapi.SiteWebhooksTestParams{WorkspaceId: workspaceID, WebhookId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	err = member.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, ID: id})
+	err = member.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, WebhookId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// The refused calls changed nothing: the owner still sees the endpoint, unchanged.
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	endpoint, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, ID: id})
+	endpoint, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: id})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.WebhookCodebasicsURL, endpoint.URL)
 

@@ -72,7 +72,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	badSite := env.SiteActorVia(t, fixtures.OwnerJohnEmail, corrupt)
 	badExternal := env.ExternalVia(t, bearer, corrupt)
 	update := ruleEdit(t, site, created.ID)
-	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: created.ID})
+	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, RuleId: created.ID})
 	siteProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(siteProblem.Errors), path)
 	// test writes: the external update also refuses the nested list without overwriting the draft.
@@ -82,7 +82,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	externalProblem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(externalProblem.Errors), path)
 
-	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, ID: created.ID})
+	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, RuleId: created.ID})
 	require.NoError(t, err)
 	savedDraft, ok := saved.Draft.Get()
 	require.True(t, ok)

@@ -456,7 +456,7 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	dom, err := h.env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	zone.PublishTXT(t, "sphericon._domainkey.news.acme.com.", dom.DkimPublicKey)
-	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](dom.ID)}
+	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](dom.ID)}
 
 	// test writes: the verification that rolls back is the operation whose missing activity the test asserts
 	_, err = acme.SiteSendingDomainsVerify(t.Context(), params)

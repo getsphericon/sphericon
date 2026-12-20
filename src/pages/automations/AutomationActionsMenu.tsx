@@ -25,7 +25,7 @@ export function AutomationActionsMenu({
   automation: SiteAutomationResource
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: automation.id }
+  const path = { workspaceId, automationId: automation.id }
   const deactivation = useDeactivateAutomation(workspaceId)
   const archive = useResourceMutation({
     mutation: siteAutomationsArchiveMutation(),

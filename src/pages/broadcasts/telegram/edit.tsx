@@ -42,7 +42,7 @@ export function TelegramBroadcastEditPage() {
 function TelegramBroadcastEdit() {
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteTelegramBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -61,7 +61,7 @@ function TelegramBroadcastEdit() {
 function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroadcastResource }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
 
   const values: TelegramBroadcastValues = broadcast
   const submits = useSubmitActions<BroadcastAction>()

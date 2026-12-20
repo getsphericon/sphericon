@@ -138,7 +138,7 @@ func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	deleteWorkspace(t, owner, fixtures.InitechID, "Initech")
 
-	restored, err := owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	restored, err := owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, restored.Role)
 
@@ -157,7 +157,7 @@ func TestOnlyAnOwnerRestoresAndOnlyInsideTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	deleteWorkspace(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), fixtures.InitechID, "Initech")
-	params := siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.InitechID)}
+	params := siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)}
 
 	_, err := env.SiteActor(t, fixtures.InitechAdminAdaEmail).SiteWorkspacesRestore(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a Member cannot tell the deleted Workspace exists")
@@ -172,7 +172,7 @@ func TestAWorkspaceIsNotRestorablePastItsWindow(t *testing.T) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.RazedOwnerEmail)
 
-	_, err := owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.RazedID)})
+	_, err := owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.RazedID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "a Workspace past its window is a conflict")
 	deleted, err := owner.SiteWorkspacesListDeleted(ctx)
@@ -186,7 +186,7 @@ func TestRestoreKeepsASuspensionInPlace(t *testing.T) {
 	sally := env.SiteActor(t, fixtures.OwnerSallyEmail) // Owner of Hooli, suspended by a Staff member
 	deleteWorkspace(t, sally, fixtures.HooliID, "Hooli")
 
-	restored, err := sally.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.HooliID)})
+	restored, err := sally.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.HooliID)})
 	require.NoError(t, err)
 	_, suspended := restored.SuspendedAt.Get()
 	assert.True(t, suspended, "restoring never lifts a suspension")
@@ -207,7 +207,7 @@ func TestDeleteAndRestoreAreAuditEntries(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	deleteWorkspace(t, c, fixtures.AcmeID, "Acme")
-	_, err := c.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	for _, action := range []string{events.ActionWorkspaceDelete, events.ActionWorkspaceRestore} {

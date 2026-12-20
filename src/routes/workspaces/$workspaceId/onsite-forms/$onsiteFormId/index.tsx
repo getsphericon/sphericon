@@ -10,7 +10,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/onsite-forms/$ons
     await preload(
       context.queryClient,
       siteOnsiteFormsGetOptions({
-        path: { workspaceId: params.workspaceId, id: params.onsiteFormId },
+        path: { workspaceId: params.workspaceId, onsiteFormId: params.onsiteFormId },
       }),
     )
   },

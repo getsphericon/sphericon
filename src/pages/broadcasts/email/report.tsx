@@ -60,7 +60,7 @@ function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   ).data
   const subject = subjectLine(broadcast)
   return (

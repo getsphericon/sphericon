@@ -907,13 +907,13 @@ type Handler interface {
 	// history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
 	// sends from it.
 	//
-	// DELETE /sending-domains/{id}
+	// DELETE /sending-domains/{sendingDomainId}
 	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
 	// SendingDomainsGet implements SendingDomains_get operation.
 	//
 	// Get a resource by ID.
 	//
-	// GET /sending-domains/{id}
+	// GET /sending-domains/{sendingDomainId}
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
 	// SendingDomainsList implements SendingDomains_list operation.
 	//
@@ -927,7 +927,7 @@ type Handler interface {
 	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
 	// so the update names none and the answer carries no `ETag`.
 	//
-	// PATCH /sending-domains/{id}
+	// PATCH /sending-domains/{sendingDomainId}
 	SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SendingDomainsVerify implements SendingDomains_verify operation.
 	//
@@ -935,7 +935,7 @@ type Handler interface {
 	// `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
 	// again (404).
 	//
-	// POST /sending-domains/{id}/verify
+	// POST /sending-domains/{sendingDomainId}/verify
 	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error)
 	// SkippedEntriesList implements SkippedEntries_list operation.
 	//

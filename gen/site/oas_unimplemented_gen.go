@@ -17,7 +17,7 @@ var _ Handler = UnimplementedHandler{}
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+// DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}
 func (UnimplementedHandler) SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -441,7 +441,7 @@ func (UnimplementedHandler) SiteAutomationEnrollmentTargetsList(ctx context.Cont
 //
 // Preview one Contact's path through a draft or live Automation without running it.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+// POST /workspaces/{workspaceId}/automations/{automationId}/path-preview
 func (UnimplementedHandler) SiteAutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (r *PathPreviewResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -464,7 +464,7 @@ func (UnimplementedHandler) SiteAutomationReportsGet(ctx context.Context, params
 // its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
-// POST /workspaces/{workspaceId}/automations/{id}/archive
+// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 func (UnimplementedHandler) SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -484,7 +484,7 @@ func (UnimplementedHandler) SiteAutomationsCreate(ctx context.Context, req *Crea
 // `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
 // `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/deactivate
+// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 func (UnimplementedHandler) SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -502,7 +502,7 @@ func (UnimplementedHandler) SiteAutomationsDryRunHttpStep(ctx context.Context, r
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/automations/{id}
+// GET /workspaces/{workspaceId}/automations/{automationId}
 func (UnimplementedHandler) SiteAutomationsGet(ctx context.Context, params SiteAutomationsGetParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -530,7 +530,7 @@ func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params Site
 // integration's, and the detail names the integration and the From. A step through a test inbox is
 // never refused; a publish that changes nothing is not checked again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/publish
+// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -540,7 +540,7 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
 // or when the automation is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/revert
+// POST /workspaces/{workspaceId}/automations/{automationId}/revert
 func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -552,7 +552,7 @@ func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, params Si
 // adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
 // would refuse the draft, with the same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/automations/{id}/review
+// GET /workspaces/{workspaceId}/automations/{automationId}/review
 func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (r *SiteAutomationDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -562,7 +562,7 @@ func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params Si
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 // again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/unarchive
+// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 func (UnimplementedHandler) SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -582,7 +582,7 @@ func (UnimplementedHandler) SiteAutomationsUnknownPath(ctx context.Context, req 
 // Update an automation: its name, and its definition written to the draft. 409 when the automation is
 // archived.
 //
-// PUT /workspaces/{workspaceId}/automations/{id}
+// PUT /workspaces/{workspaceId}/automations/{automationId}
 func (UnimplementedHandler) SiteAutomationsUpdate(ctx context.Context, req *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -635,7 +635,7 @@ func (UnimplementedHandler) SiteBroadcastLinksList(ctx context.Context, params S
 // and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 // archived (409). Archiving an archived broadcast changes nothing.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive
 func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -647,7 +647,7 @@ func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params Si
 // cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel
 func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -660,7 +660,7 @@ func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params Sit
 // again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
 // in the console.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 func (UnimplementedHandler) SiteBroadcastsContinue(ctx context.Context, req *RevisionInput, params SiteBroadcastsContinueParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -670,7 +670,7 @@ func (UnimplementedHandler) SiteBroadcastsContinue(ctx context.Context, req *Rev
 // Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
 // rest of its figures.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -705,7 +705,7 @@ func (UnimplementedHandler) SiteBroadcastsOutsideWindow(ctx context.Context, req
 // (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *BroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -725,7 +725,7 @@ func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params Sit
 // own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
 // (ADR 0233).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -744,7 +744,7 @@ func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *Sit
 // domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
 // limit).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/send
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -753,7 +753,7 @@ func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *Revisio
 //
 // Bring an archived broadcast back to the list, in the send state it had.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -762,7 +762,7 @@ func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params 
 //
 // Delete one Captured message. Every member may delete.
 //
-// DELETE /workspaces/{workspaceId}/captured-messages/{id}
+// DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (UnimplementedHandler) SiteCapturedMessagesDelete(ctx context.Context, params SiteCapturedMessagesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -780,7 +780,7 @@ func (UnimplementedHandler) SiteCapturedMessagesDeleteAll(ctx context.Context, p
 //
 // Read one Captured message in full: headers, HTML, text and links. Every member may read.
 //
-// GET /workspaces/{workspaceId}/captured-messages/{id}
+// GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (UnimplementedHandler) SiteCapturedMessagesGet(ctx context.Context, params SiteCapturedMessagesGetParams) (r *SiteCapturedMessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -820,7 +820,7 @@ func (UnimplementedHandler) SiteConnectionsCatalog(ctx context.Context, params S
 //
 // Test saved account access without sending a message or changing settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/check
+// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 func (UnimplementedHandler) SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (r *ConnectionCheck, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -849,7 +849,7 @@ func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *Site
 //
 // Remove an unused Connection and its authorization.
 //
-// DELETE /workspaces/{workspaceId}/connections/{id}
+// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -858,7 +858,7 @@ func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params Si
 //
 // List affected uses and explain what currently blocks deletion.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (r *SiteConnectionDependencies, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -867,7 +867,7 @@ func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, par
 //
 // Read a Connection's metadata.
 //
-// GET /workspaces/{workspaceId}/connections/{id}
+// GET /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (r *ConnectionDetails, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -876,7 +876,7 @@ func (UnimplementedHandler) SiteConnectionsGet(ctx context.Context, params SiteC
 //
 // Read the saved progress of this store's historical order import.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-import
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (UnimplementedHandler) SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -894,7 +894,7 @@ func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params Site
 //
 // Read a page of verified order deliveries for this Connection, newest first.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-events
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -912,7 +912,7 @@ func (UnimplementedHandler) SiteConnectionsLogo(ctx context.Context, params Site
 //
 // Preview the fields in a page from the connected store.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
 func (UnimplementedHandler) SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -931,14 +931,14 @@ func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Cont
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
 func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error {
 	return ht.ErrNotImplemented
 }
 
 // SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
 func (UnimplementedHandler) SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error {
 	return ht.ErrNotImplemented
 }
@@ -947,7 +947,7 @@ func (UnimplementedHandler) SiteConnectionsRevokeOAuth(ctx context.Context, para
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
 func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -956,7 +956,7 @@ func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -965,7 +965,7 @@ func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, p
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (r *ConnectionOptionsPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -974,7 +974,7 @@ func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, re
 //
 // Save the import mode and the fields selected for manual import.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
 func (UnimplementedHandler) SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error {
 	return ht.ErrNotImplemented
 }
@@ -983,7 +983,7 @@ func (UnimplementedHandler) SiteConnectionsSetCustomerImport(ctx context.Context
 //
 // Register or release this Connection's live paid order subscription.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
 func (UnimplementedHandler) SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -992,7 +992,7 @@ func (UnimplementedHandler) SiteConnectionsSetOrderSubscription(ctx context.Cont
 //
 // Pause or resume all attached uses.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
 func (UnimplementedHandler) SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1009,7 +1009,7 @@ func (UnimplementedHandler) SiteConnectionsStartOAuth(ctx context.Context, req *
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /workspaces/{workspaceId}/connections/{id}
+// PUT /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1166,7 +1166,7 @@ func (UnimplementedHandler) SiteContactsCreate(ctx context.Context, req *SiteCre
 // Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 // its opt-outs survive. Owner or admin only.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{id}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 func (UnimplementedHandler) SiteContactsDelete(ctx context.Context, params SiteContactsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1197,7 +1197,7 @@ func (UnimplementedHandler) SiteContactsExport(ctx context.Context, params SiteC
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/contacts/{id}
+// GET /workspaces/{workspaceId}/contacts/{contactId}
 func (UnimplementedHandler) SiteContactsGet(ctx context.Context, params SiteContactsGetParams) (r *SiteContactResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1226,7 +1226,7 @@ func (UnimplementedHandler) SiteContactsLookup(ctx context.Context, params SiteC
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/contacts/{id}
+// PUT /workspaces/{workspaceId}/contacts/{contactId}
 func (UnimplementedHandler) SiteContactsUpdate(ctx context.Context, req *SiteUpdateContactInput, params SiteContactsUpdateParams) (r *SiteContactResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1235,7 +1235,7 @@ func (UnimplementedHandler) SiteContactsUpdate(ctx context.Context, req *SiteUpd
 //
 // Get one custom field definition: what its editor opens with and reloads.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (UnimplementedHandler) SiteCustomFieldsGet(ctx context.Context, params SiteCustomFieldsGetParams) (r *SiteCustomFieldResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1254,7 +1254,7 @@ func (UnimplementedHandler) SiteCustomFieldsList(ctx context.Context, params Sit
 // Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 // it leaves out of the field's tests. Reads only.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count
 func (UnimplementedHandler) SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (r *CustomFieldUnreadCount, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1265,7 +1265,7 @@ func (UnimplementedHandler) SiteCustomFieldsUnreadCount(ctx context.Context, par
 // broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners
 // and admins only.
 //
-// PUT /workspaces/{workspaceId}/custom-fields/{id}
+// PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (r *SiteCustomFieldResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1312,7 +1312,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsCreate(ctx context.Context, req *
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1327,7 +1327,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params S
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
 func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1337,7 +1337,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1561,7 +1561,7 @@ func (UnimplementedHandler) SiteIdentitiesList(ctx context.Context) (r *SiteLink
 // Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
 // identity). Every other session ends; the acting one continues under the cookie set here.
 //
-// DELETE /me/identities/{id}
+// DELETE /me/identities/{identityId}
 func (UnimplementedHandler) SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams) (r *SiteIdentitiesUnlinkNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1635,7 +1635,7 @@ func (UnimplementedHandler) SiteIntegrationsCreate(ctx context.Context, req *Sit
 // email automation through the default, uses it. A hook URL registered at the Provider is released,
 // best effort. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/integrations/{id}
+// DELETE /workspaces/{workspaceId}/integrations/{integrationId}
 func (UnimplementedHandler) SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1644,7 +1644,7 @@ func (UnimplementedHandler) SiteIntegrationsDelete(ctx context.Context, params S
 //
 // Get an integration by id, deleted or not.
 //
-// GET /workspaces/{workspaceId}/integrations/{id}
+// GET /workspaces/{workspaceId}/integrations/{integrationId}
 func (UnimplementedHandler) SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1664,7 +1664,7 @@ func (UnimplementedHandler) SiteIntegrationsList(ctx context.Context, params Sit
 // the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
 // and admins only.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
 func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1675,7 +1675,7 @@ func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, p
 // integration until its settings work again. The Connection must support the same kind of sender. A
 // deleted integration answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1685,7 +1685,7 @@ func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context,
 // Send a test email to the signed-in User through this Integration. The result identifies any System
 // sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 func (UnimplementedHandler) SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1694,7 +1694,7 @@ func (UnimplementedHandler) SiteIntegrationsTestSend(ctx context.Context, params
 //
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}
 func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1714,7 +1714,7 @@ func (UnimplementedHandler) SiteInvitationsCreate(ctx context.Context, req *Site
 //
 // Revoke a pending invitation.
 //
-// DELETE /workspaces/{workspaceId}/invitations/{id}
+// DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 func (UnimplementedHandler) SiteInvitationsDelete(ctx context.Context, params SiteInvitationsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1733,7 +1733,7 @@ func (UnimplementedHandler) SiteInvitationsList(ctx context.Context, params Site
 // Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
 // once. It counts against the daily limit as an invite does (409 past it).
 //
-// POST /workspaces/{workspaceId}/invitations/{id}/resend
+// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 func (UnimplementedHandler) SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (r *SiteIssuedInvitation, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1762,7 +1762,7 @@ func (UnimplementedHandler) SiteJoinDomainsList(ctx context.Context, params Site
 //
 // Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.
 //
-// DELETE /workspaces/{workspaceId}/join-domains/{id}
+// DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}
 func (UnimplementedHandler) SiteJoinDomainsRemove(ctx context.Context, params SiteJoinDomainsRemoveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1774,7 +1774,7 @@ func (UnimplementedHandler) SiteJoinDomainsRemove(ctx context.Context, params Si
 // published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 // check changed the domain first.
 //
-// POST /workspaces/{workspaceId}/join-domains/{id}/verify
+// POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify
 func (UnimplementedHandler) SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (r *SiteJoinDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1844,7 +1844,7 @@ func (UnimplementedHandler) SiteLiveEventsList(ctx context.Context, params SiteL
 // or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
 // (409). Takes no body. 409 when the member is already Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate
 func (UnimplementedHandler) SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (r *SiteMembershipResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1855,7 +1855,7 @@ func (UnimplementedHandler) SiteMembershipsDeactivate(ctx context.Context, param
 // again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
 // Deactivated.
 //
-// DELETE /workspaces/{workspaceId}/memberships/{id}
+// DELETE /workspaces/{workspaceId}/memberships/{membershipId}
 func (UnimplementedHandler) SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1875,7 +1875,7 @@ func (UnimplementedHandler) SiteMembershipsList(ctx context.Context, params Site
 // revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
 // 409 when the member is not Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate
 func (UnimplementedHandler) SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (r *SiteMembershipResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1890,7 +1890,7 @@ func (UnimplementedHandler) SiteMembershipsReactivate(ctx context.Context, param
 // a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 // Workspace).
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor
 func (UnimplementedHandler) SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1899,7 +1899,7 @@ func (UnimplementedHandler) SiteMembershipsResetSecondFactor(ctx context.Context
 //
 // Change a member's role (owner/admin only; owner-only to grant owner).
 //
-// PUT /workspaces/{workspaceId}/memberships/{id}
+// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 func (UnimplementedHandler) SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (r *SiteMembershipResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1926,7 +1926,7 @@ func (UnimplementedHandler) SiteOAuthDescribe(ctx context.Context, params SiteOA
 
 // SiteOnsiteFormReportsGet implements SiteOnsiteFormReports_get operation.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report
 func (UnimplementedHandler) SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (r *OnsiteFormReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1935,7 +1935,7 @@ func (UnimplementedHandler) SiteOnsiteFormReportsGet(ctx context.Context, params
 //
 // Archive the form and stop accepting submissions from all versions immediately.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive
 func (UnimplementedHandler) SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (r *SiteOnsiteFormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1953,7 +1953,7 @@ func (UnimplementedHandler) SiteOnsiteFormsCreate(ctx context.Context, req *Site
 //
 // Stop showing the form. Visitors have one hour to finish the version already on screen.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate
 func (UnimplementedHandler) SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (r *SiteOnsiteFormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1962,7 +1962,7 @@ func (UnimplementedHandler) SiteOnsiteFormsDeactivate(ctx context.Context, param
 //
 // Read the form's activity and editable definition, including for archived forms.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (UnimplementedHandler) SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (r *SiteOnsiteFormDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1980,7 +1980,7 @@ func (UnimplementedHandler) SiteOnsiteFormsList(ctx context.Context, params Site
 //
 // Issue a temporary preview of the saved revision.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview
 func (UnimplementedHandler) SiteOnsiteFormsPreview(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPreviewParams) (r *SiteOnsiteFormPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1989,7 +1989,7 @@ func (UnimplementedHandler) SiteOnsiteFormsPreview(ctx context.Context, req *Rev
 //
 // Make the approved definition live.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 func (UnimplementedHandler) SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (r *SiteOnsiteFormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1998,7 +1998,7 @@ func (UnimplementedHandler) SiteOnsiteFormsPublish(ctx context.Context, req *Rev
 //
 // Drop the named draft and its approvals while keeping the live version.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert
 func (UnimplementedHandler) SiteOnsiteFormsRevert(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsRevertParams) (r *SiteOnsiteFormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2007,7 +2007,7 @@ func (UnimplementedHandler) SiteOnsiteFormsRevert(ctx context.Context, req *Revi
 //
 // Review a saved draft or the live version that would be reactivated.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 func (UnimplementedHandler) SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (r *SiteOnsiteFormReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2016,7 +2016,7 @@ func (UnimplementedHandler) SiteOnsiteFormsReview(ctx context.Context, params Si
 //
 // Restore the form as inactive. Previously closed versions remain closed.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive
 func (UnimplementedHandler) SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (r *SiteOnsiteFormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2025,7 +2025,7 @@ func (UnimplementedHandler) SiteOnsiteFormsUnarchive(ctx context.Context, params
 //
 // Save the next draft.
 //
-// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+// PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (UnimplementedHandler) SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (r *SiteOnsiteFormDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2145,7 +2145,7 @@ func (UnimplementedHandler) SitePasskeysList(ctx context.Context) (r *SitePasske
 // runs), 404 for an unknown Passkey or another User's, 409 when it is the last way the User can sign
 // in: no password, no Linked identity and no other Passkey.
 //
-// DELETE /me/passkeys/{id}
+// DELETE /me/passkeys/{passkeyId}
 func (UnimplementedHandler) SitePasskeysRemove(ctx context.Context, req *SitePasskeyRemoveInput, params SitePasskeysRemoveParams) (r *SitePasskeysRemoveNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2155,7 +2155,7 @@ func (UnimplementedHandler) SitePasskeysRemove(ctx context.Context, req *SitePas
 // Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 // name that is empty or longer than 100 characters.
 //
-// PATCH /me/passkeys/{id}
+// PATCH /me/passkeys/{passkeyId}
 func (UnimplementedHandler) SitePasskeysRename(ctx context.Context, req *SitePasskeyRenameInput, params SitePasskeysRenameParams) (r *SitePasskey, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2176,7 +2176,7 @@ func (UnimplementedHandler) SitePersonalTokensCreate(ctx context.Context, req *S
 //
 // Revoke a Personal token: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/personal-tokens/{id}
+// DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}
 func (UnimplementedHandler) SitePersonalTokensDelete(ctx context.Context, params SitePersonalTokensDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2380,7 +2380,7 @@ func (UnimplementedHandler) SiteRulesCreate(ctx context.Context, req *SiteCreate
 //
 // Deactivate a Rule: it stops firing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/deactivate
+// POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate
 func (UnimplementedHandler) SiteRulesDeactivate(ctx context.Context, params SiteRulesDeactivateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2389,7 +2389,7 @@ func (UnimplementedHandler) SiteRulesDeactivate(ctx context.Context, params Site
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/rules/{id}
+// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 func (UnimplementedHandler) SiteRulesDelete(ctx context.Context, params SiteRulesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2399,7 +2399,7 @@ func (UnimplementedHandler) SiteRulesDelete(ctx context.Context, params SiteRule
 // Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 // nothing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/dry-run
+// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
 func (UnimplementedHandler) SiteRulesDryRun(ctx context.Context, req *DryRunRuleInput, params SiteRulesDryRunParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2408,7 +2408,7 @@ func (UnimplementedHandler) SiteRulesDryRun(ctx context.Context, req *DryRunRule
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/rules/{id}
+// GET /workspaces/{workspaceId}/rules/{ruleId}
 func (UnimplementedHandler) SiteRulesGet(ctx context.Context, params SiteRulesGetParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2428,7 +2428,7 @@ func (UnimplementedHandler) SiteRulesList(ctx context.Context, params SiteRulesL
 // inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/publish
+// POST /workspaces/{workspaceId}/rules/{ruleId}/publish
 func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionInput, params SiteRulesPublishParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2437,7 +2437,7 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 //
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/revert
+// POST /workspaces/{workspaceId}/rules/{ruleId}/revert
 func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2449,7 +2449,7 @@ func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, params SiteRule
 // on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
 // same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/rules/{id}/review
+// GET /workspaces/{workspaceId}/rules/{ruleId}/review
 func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (r *SiteRuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2458,7 +2458,7 @@ func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRule
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/rules/{id}
+// PUT /workspaces/{workspaceId}/rules/{ruleId}
 func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2604,7 +2604,7 @@ func (UnimplementedHandler) SiteSegmentVersionsList(ctx context.Context, params 
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/archive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/archive
 func (UnimplementedHandler) SiteSegmentsArchive(ctx context.Context, params SiteSegmentsArchiveParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2622,7 +2622,7 @@ func (UnimplementedHandler) SiteSegmentsCreate(ctx context.Context, req *CreateS
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/segments/{id}
+// GET /workspaces/{workspaceId}/segments/{segmentId}
 func (UnimplementedHandler) SiteSegmentsGet(ctx context.Context, params SiteSegmentsGetParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2649,7 +2649,7 @@ func (UnimplementedHandler) SiteSegmentsPreview(ctx context.Context, req *SitePr
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/unarchive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive
 func (UnimplementedHandler) SiteSegmentsUnarchive(ctx context.Context, params SiteSegmentsUnarchiveParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2658,7 +2658,7 @@ func (UnimplementedHandler) SiteSegmentsUnarchive(ctx context.Context, params Si
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/segments/{id}
+// PUT /workspaces/{workspaceId}/segments/{segmentId}
 func (UnimplementedHandler) SiteSegmentsUpdate(ctx context.Context, req *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2678,7 +2678,7 @@ func (UnimplementedHandler) SiteSendingDomainsCreate(ctx context.Context, req *C
 // history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
 // it. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/sending-domains/{id}
+// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2687,7 +2687,7 @@ func (UnimplementedHandler) SiteSendingDomainsDelete(ctx context.Context, params
 //
 // Get a sending domain by ID for the site UI, deleted or not.
 //
-// GET /workspaces/{workspaceId}/sending-domains/{id}
+// GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (r *SiteSendingDomainDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2707,7 +2707,7 @@ func (UnimplementedHandler) SiteSendingDomainsList(ctx context.Context, params S
 // takes only that field and never touches verification. A deleted domain answers 404. Owners and
 // admins only.
 //
-// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SiteSendingDomainsUpdate(ctx context.Context, req *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2718,7 +2718,7 @@ func (UnimplementedHandler) SiteSendingDomainsUpdate(ctx context.Context, req *U
 // returned domain are the outcome; a deleted domain is never checked again (404). Owners and admins
 // only.
 //
-// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
+// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 func (UnimplementedHandler) SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2777,7 +2777,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *Si
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (r *SiteSmsBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2787,7 +2787,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params Sit
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
 func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2797,7 +2797,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (r *SiteSmsBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2839,7 +2839,7 @@ func (UnimplementedHandler) SiteSuppressionsCreate(ctx context.Context, req *Sit
 // Lift a suppression: the row stays with its lift time and the address can receive mail again. Lifting
 // one that is already lifted is a 404. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/suppressions/{id}
+// DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}
 func (UnimplementedHandler) SiteSuppressionsDelete(ctx context.Context, params SiteSuppressionsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2866,7 +2866,7 @@ func (UnimplementedHandler) SiteTagsApply(ctx context.Context, req *ApplyTagInpu
 //
 // Delete a tag from the catalogue, unless a segment rule or an automation step names it.
 //
-// DELETE /workspaces/{workspaceId}/tags/{id}
+// DELETE /workspaces/{workspaceId}/tags/{tagId}
 func (UnimplementedHandler) SiteTagsDelete(ctx context.Context, params SiteTagsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2893,7 +2893,7 @@ func (UnimplementedHandler) SiteTagsListForContact(ctx context.Context, params S
 //
 // Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 func (UnimplementedHandler) SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2911,7 +2911,7 @@ func (UnimplementedHandler) SiteTelegramBroadcastsCreate(ctx context.Context, re
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (r *SiteTelegramBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2921,7 +2921,7 @@ func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, param
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (UnimplementedHandler) SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (r *SiteTelegramBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2969,7 +2969,7 @@ func (UnimplementedHandler) SiteTemplatesCreate(ctx context.Context, req *SiteCr
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/templates/{id}
+// DELETE /workspaces/{workspaceId}/templates/{templateId}
 func (UnimplementedHandler) SiteTemplatesDelete(ctx context.Context, params SiteTemplatesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2978,7 +2978,7 @@ func (UnimplementedHandler) SiteTemplatesDelete(ctx context.Context, params Site
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/templates/{id}
+// GET /workspaces/{workspaceId}/templates/{templateId}
 func (UnimplementedHandler) SiteTemplatesGet(ctx context.Context, params SiteTemplatesGetParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2996,7 +2996,7 @@ func (UnimplementedHandler) SiteTemplatesList(ctx context.Context, params SiteTe
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/templates/{id}
+// PUT /workspaces/{workspaceId}/templates/{templateId}
 func (UnimplementedHandler) SiteTemplatesUpdate(ctx context.Context, req *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3014,7 +3014,7 @@ func (UnimplementedHandler) SiteTokensCreate(ctx context.Context, req *SiteCreat
 //
 // Revoke an API token. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/tokens/{id}
+// DELETE /workspaces/{workspaceId}/tokens/{tokenId}
 func (UnimplementedHandler) SiteTokensDelete(ctx context.Context, params SiteTokensDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -3032,7 +3032,7 @@ func (UnimplementedHandler) SiteTokensList(ctx context.Context, params SiteToken
 //
 // Rename an active API token. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/tokens/{id}
+// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (r *SiteApiTokenResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3042,7 +3042,7 @@ func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdat
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/archive
+// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (r *SiteTopicResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3060,7 +3060,7 @@ func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *CreateTop
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/topics/{id}
+// GET /workspaces/{workspaceId}/topics/{topicId}
 func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3078,7 +3078,7 @@ func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopic
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (r *SiteTopicResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3087,7 +3087,7 @@ func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params Site
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/topics/{id}
+// PUT /workspaces/{workspaceId}/topics/{topicId}
 func (UnimplementedHandler) SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (r *SiteTopicResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3109,7 +3109,7 @@ func (UnimplementedHandler) SiteTrackingDomainsList(ctx context.Context, params 
 // the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
 // retired one is forgotten: links sent on it stop working.
 //
-// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
+// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 func (UnimplementedHandler) SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -3132,7 +3132,7 @@ func (UnimplementedHandler) SiteTrackingDomainsSet(ctx context.Context, req *Set
 // Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
 // it left it. A replacement that reaches `serving` becomes current.
 //
-// POST /workspaces/{workspaceId}/tracking-domains/{id}/verify
+// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 func (UnimplementedHandler) SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3231,7 +3231,7 @@ func (UnimplementedHandler) SiteWebhooksCreate(ctx context.Context, req *CreateW
 //
 // Delete a webhook endpoint. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/webhooks/{id}
+// DELETE /workspaces/{workspaceId}/webhooks/{webhookId}
 func (UnimplementedHandler) SiteWebhooksDelete(ctx context.Context, params SiteWebhooksDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -3240,7 +3240,7 @@ func (UnimplementedHandler) SiteWebhooksDelete(ctx context.Context, params SiteW
 //
 // Get a webhook endpoint by ID. Owners and admins only.
 //
-// GET /workspaces/{workspaceId}/webhooks/{id}
+// GET /workspaces/{workspaceId}/webhooks/{webhookId}
 func (UnimplementedHandler) SiteWebhooksGet(ctx context.Context, params SiteWebhooksGetParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3259,7 +3259,7 @@ func (UnimplementedHandler) SiteWebhooksList(ctx context.Context, params SiteWeb
 // Replace the signing secret. The old one stops verifying at once; the new one is in the response.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
 func (UnimplementedHandler) SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3269,7 +3269,7 @@ func (UnimplementedHandler) SiteWebhooksRegenerateSecret(ctx context.Context, pa
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/test
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/test
 func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebhookInput, params SiteWebhooksTestParams) (r *WebhookTestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3279,7 +3279,7 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 // Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
 // Suppression management permission.
 //
-// PUT /workspaces/{workspaceId}/webhooks/{id}
+// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -3451,7 +3451,7 @@ func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Contex
 // window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
 // 404. Recorded as an Audit entry.
 //
-// POST /workspaces/deleted/{id}/restore
+// POST /workspaces/deleted/{deletedWorkspaceId}/restore
 func (UnimplementedHandler) SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

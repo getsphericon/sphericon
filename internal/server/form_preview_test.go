@@ -31,7 +31,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 		Name: "Preview newsletter", Definition: definition,
 	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	path := siteapi.SiteOnsiteFormsPreviewParams{WorkspaceId: workspace, ID: created.ID}
+	path := siteapi.SiteOnsiteFormsPreviewParams{WorkspaceId: workspace, OnsiteFormId: created.ID}
 	issue := func(revision siteapi.Revision) string {
 		t.Helper()
 		// test writes: request a link for the saved revision under test.
@@ -77,7 +77,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	// test writes: an edit must invalidate the earlier preview, even if it retains the draft version ID
 	edited, err := author.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: siteapi.Name(created.Name), Definition: definition,
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: created.ID})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
 	require.NoError(t, err)
 	// test writes: the old revision must not issue another link.
 	_, err = author.SiteOnsiteFormsPreview(t.Context(), &siteapi.RevisionInput{Revision: created.Revision}, path)
@@ -95,7 +95,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	token = issue(edited.Revision)
 	// test writes: publishing invalidates the preview even if the draft version becomes the live version
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: edited.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusGone, read(fixtures.AcmeCollectKey, token).Code)
 
@@ -105,11 +105,11 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 			Content:  testFormDocument(`{"type":"Heading","props":{"id":"heading","text":"Next draft"}}`, ""),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: created.ID})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
 	require.NoError(t, err)
 	token = issue(next.Revision)
 	// test writes: archiving cuts off the preview
-	_, err = owner.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, ID: created.ID})
+	_, err = owner.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusGone, read(fixtures.AcmeCollectKey, token).Code)
 }

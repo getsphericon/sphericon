@@ -39,7 +39,7 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
@@ -72,7 +72,7 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
+		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))

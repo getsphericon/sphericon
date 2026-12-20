@@ -139,7 +139,7 @@ function TokenRename({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteUpdateTokenInput) {
-    await mutation.mutateAsync({ path: { workspaceId, id: token.id }, body })
+    await mutation.mutateAsync({ path: { workspaceId, tokenId: token.id }, body })
   }
 
   return (
@@ -243,7 +243,7 @@ export function ApiKeysSection({
 
   const revoke = useDeleteResource({
     mutation: siteTokensDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, tokenId: id }),
     errorTitle: t(($) => $.settings.tokens.revokeError),
     title: t(($) => $.settings.tokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.tokens.revokeConfirmDescription),

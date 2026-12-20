@@ -32,11 +32,11 @@ func TestSiteTagDeleteRefusedWhileARuleOrAStepNamesIt(t *testing.T) {
 	ctx := t.Context()
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
-	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: idStr(fixtures.TagNewsletterID)})
+	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagNewsletterID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {fixtures.SegmentNewsletterReadersName}}, usedBy(refused))
 
-	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: idStr(fixtures.TagVipID)})
+	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagVipID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{
 		siteapi.UsedByKindAutomation: {fixtures.AutomationTagOnEngagementName},
@@ -54,10 +54,10 @@ func TestSiteTagDeleteUnusedTag(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TagUnusedID)})
+	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TagId: idStr(fixtures.TagUnusedID)})
 	require.NoError(t, err)
 
-	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TagUnusedID)})
+	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TagId: idStr(fixtures.TagUnusedID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 

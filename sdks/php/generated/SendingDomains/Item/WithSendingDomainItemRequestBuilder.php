@@ -14,9 +14,9 @@ use Sphericon\Generated\Models\UpdateSendingDomainInput;
 use Sphericon\Generated\SendingDomains\Item\Verify\VerifyRequestBuilder;
 
 /**
- * Builds and executes requests for operations under /sending-domains/{id}
+ * Builds and executes requests for operations under /sending-domains/{sendingDomainId}
 */
-class SendingDomainsItemRequestBuilder extends BaseRequestBuilder 
+class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
      * The verify property
@@ -26,12 +26,12 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * Instantiates a new SendingDomainsItemRequestBuilder and sets the default values.
+     * Instantiates a new WithSendingDomainItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/sending-domains/{id}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/sending-domains/{sendingDomainId}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -41,11 +41,11 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.
-     * @param SendingDomainsItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<void|null>
      * @throws Exception
     */
-    public function delete(?SendingDomainsItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
+    public function delete(?WithSendingDomainItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -55,11 +55,11 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Get a resource by ID
-     * @param SendingDomainsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainResource|null>
      * @throws Exception
     */
-    public function get(?SendingDomainsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+    public function get(?WithSendingDomainItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -70,11 +70,11 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag`
      * @param UpdateSendingDomainInput $body Change a Sending domain. The domain name is immutable; changing the selector moves the DKIMrecord, so the domain becomes unverified until the new record is published. The app has nosuch edit yet, so this body is /api's own.
-     * @param SendingDomainsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainResource|null>
      * @throws Exception
     */
-    public function patch(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+    public function patch(UpdateSendingDomainInput $body, ?WithSendingDomainItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -84,10 +84,10 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.
-     * @param SendingDomainsItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toDeleteRequestInformation(?SendingDomainsItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toDeleteRequestInformation(?WithSendingDomainItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -102,10 +102,10 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Get a resource by ID
-     * @param SendingDomainsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toGetRequestInformation(?SendingDomainsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toGetRequestInformation(?WithSendingDomainItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -121,10 +121,10 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag`
      * @param UpdateSendingDomainInput $body Change a Sending domain. The domain name is immutable; changing the selector moves the DKIMrecord, so the domain becomes unverified until the new record is published. The app has nosuch edit yet, so this body is /api's own.
-     * @param SendingDomainsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSendingDomainItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPatchRequestInformation(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateSendingDomainInput $body, ?WithSendingDomainItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -141,10 +141,10 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param string $rawUrl The raw URL to use for the request builder.
-     * @return SendingDomainsItemRequestBuilder
+     * @return WithSendingDomainItemRequestBuilder
     */
-    public function withUrl(string $rawUrl): SendingDomainsItemRequestBuilder {
-        return new SendingDomainsItemRequestBuilder($rawUrl, $this->requestAdapter);
+    public function withUrl(string $rawUrl): WithSendingDomainItemRequestBuilder {
+        return new WithSendingDomainItemRequestBuilder($rawUrl, $this->requestAdapter);
     }
 
 }

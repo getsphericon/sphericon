@@ -21,7 +21,7 @@ func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroa
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID),
+		BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID),
 	})
 	require.NoError(t, err)
 	b := res

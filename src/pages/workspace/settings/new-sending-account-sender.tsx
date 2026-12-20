@@ -62,7 +62,7 @@ function NewSender({
   const [{ data: connection }, { data: catalog }, { data: senders }, { data: workspace }] =
     useSuspenseQueries({
       queries: [
-        siteConnectionsGetOptions({ path: { ...path, id: accountId } }),
+        siteConnectionsGetOptions({ path: { ...path, connectionId: accountId } }),
         siteConnectionsCatalogOptions({ path }),
         siteIntegrationsListOptions({ path }),
         workspaceOptions(workspaceId),

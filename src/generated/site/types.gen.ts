@@ -14181,7 +14181,7 @@ export type SiteBroadcastState = {
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
  */
 export type SiteBroadcastSummary = {
   /**
@@ -25386,7 +25386,7 @@ export type AuditFilterTargetType = string;
  */
 export type AuditFilterTo = Timestamp;
 
-export type ConnectionResourceKeyId = EntityId;
+export type ConnectionResourceKeyConnectionId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25413,7 +25413,7 @@ export type PageQueryPageSize = number;
 /**
  * Unique identifier
  */
-export type SendingDomainResourceKeyId = EntityId;
+export type SendingDomainResourceKeySendingDomainId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25430,7 +25430,7 @@ export type SendingDomainResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteAgentConnectionResourceKeyId = EntityId;
+export type SiteAgentConnectionResourceKeyAgentConnectionId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25447,7 +25447,7 @@ export type SiteAgentConnectionResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteApiTokenResourceKeyId = EntityId;
+export type SiteApiTokenResourceKeyTokenId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25464,7 +25464,7 @@ export type SiteApiTokenResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteAutomationResourceKeyId = EntityId;
+export type SiteAutomationResourceKeyAutomationId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25511,7 +25511,7 @@ export type SiteAutomationsListFilterState = Array<SiteAutomationState>;
 /**
  * Unique identifier
  */
-export type SiteBroadcastSummaryKeyId = EntityId;
+export type SiteBroadcastSummaryKeyBroadcastId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25553,7 +25553,7 @@ export type SiteBroadcastsListFilterSendState = Array<BroadcastSendState>;
 /**
  * Unique identifier
  */
-export type SiteCapturedMessageResourceKeyId = EntityId;
+export type SiteCapturedMessageResourceKeyCapturedMessageId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25570,7 +25570,7 @@ export type SiteCapturedMessageResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteContactResourceKeyId = EntityId;
+export type SiteContactResourceKeyContactId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25622,7 +25622,7 @@ export type SiteContactsListFilterTelegramState = Array<ChannelState>;
 /**
  * Unique identifier
  */
-export type SiteCustomFieldResourceKeyId = EntityId;
+export type SiteCustomFieldResourceKeyCustomFieldId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25639,7 +25639,7 @@ export type SiteCustomFieldResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteEmailTemplateResourceKeyId = EntityId;
+export type SiteEmailTemplateResourceKeyTemplateId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25662,7 +25662,7 @@ export type SiteEventResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteIntegrationResourceKeyId = EntityId;
+export type SiteIntegrationResourceKeyIntegrationId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25679,7 +25679,7 @@ export type SiteIntegrationResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteInvitationResourceKeyId = EntityId;
+export type SiteInvitationResourceKeyInvitationId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25701,7 +25701,7 @@ export type SiteListSearch = string;
 /**
  * Unique identifier
  */
-export type SiteMembershipResourceKeyId = EntityId;
+export type SiteMembershipResourceKeyMembershipId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25715,7 +25715,7 @@ export type SiteMembershipResourceKeyWorkspaceId = EntityId;
  */
 export type SiteMembershipResourceParentKey = EntityId;
 
-export type SiteOnsiteFormResourceKeyId = EntityId;
+export type SiteOnsiteFormResourceKeyOnsiteFormId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25732,7 +25732,7 @@ export type SiteOnsiteFormResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SitePersonalTokenResourceKeyId = EntityId;
+export type SitePersonalTokenResourceKeyPersonalTokenId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25749,7 +25749,7 @@ export type SitePersonalTokenResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteRuleResourceKeyId = EntityId;
+export type SiteRuleResourceKeyRuleId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25786,7 +25786,7 @@ export type SiteRulesListFilterState = Array<SiteRuleState>;
 /**
  * Unique identifier
  */
-export type SiteSegmentResourceKeyId = EntityId;
+export type SiteSegmentResourceKeySegmentId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25808,7 +25808,7 @@ export type SiteSuppressionListQueryLifted = boolean;
 /**
  * Unique identifier
  */
-export type SiteSuppressionResourceKeyId = EntityId;
+export type SiteSuppressionResourceKeySuppressionId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25835,7 +25835,7 @@ export type SiteTemplatesListFilterSearch = string;
 /**
  * Unique identifier
  */
-export type SiteTopicResourceKeyId = EntityId;
+export type SiteTopicResourceKeyTopicId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -25858,7 +25858,7 @@ export type SiteTransactionalEmailResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
-export type SiteWebhookEndpointResourceKeyId = EntityId;
+export type SiteWebhookEndpointResourceKeyWebhookId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -26971,10 +26971,10 @@ export type SiteIdentitiesLinkResponse = SiteIdentitiesLinkResponses[keyof SiteI
 export type SiteIdentitiesUnlinkData = {
   body?: never;
   path: {
-    id: EntityId;
+    identityId: EntityId;
   };
   query?: never;
-  url: '/me/identities/{id}';
+  url: '/me/identities/{identityId}';
 };
 
 export type SiteIdentitiesUnlinkErrors = {
@@ -27215,10 +27215,10 @@ export type SitePasskeysFinishRegistrationResponse = SitePasskeysFinishRegistrat
 export type SitePasskeysRemoveData = {
   body: SitePasskeyRemoveInput;
   path: {
-    id: EntityId;
+    passkeyId: EntityId;
   };
   query?: never;
-  url: '/me/passkeys/{id}';
+  url: '/me/passkeys/{passkeyId}';
 };
 
 export type SitePasskeysRemoveErrors = {
@@ -27247,10 +27247,10 @@ export type SitePasskeysRemoveResponse = SitePasskeysRemoveResponses[keyof SiteP
 export type SitePasskeysRenameData = {
   body: SitePasskeyRenameInput;
   path: {
-    id: EntityId;
+    passkeyId: EntityId;
   };
   query?: never;
-  url: '/me/passkeys/{id}';
+  url: '/me/passkeys/{passkeyId}';
 };
 
 export type SitePasskeysRenameErrors = {
@@ -27989,10 +27989,10 @@ export type SiteWorkspacesListDeletedResponse = SiteWorkspacesListDeletedRespons
 export type SiteWorkspacesRestoreData = {
   body?: never;
   path: {
-    id: EntityId;
+    deletedWorkspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/deleted/{id}/restore';
+  url: '/workspaces/deleted/{deletedWorkspaceId}/restore';
 };
 
 export type SiteWorkspacesRestoreErrors = {
@@ -28161,10 +28161,10 @@ export type SiteAgentConnectionsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    agentConnectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/agent-connections/{id}';
+  url: '/workspaces/{workspaceId}/agent-connections/{agentConnectionId}';
 };
 
 export type SiteAgentConnectionsDeleteErrors = {
@@ -29202,6 +29202,166 @@ export type SiteAutomationsUnknownPathResponses = {
 
 export type SiteAutomationsUnknownPathResponse = SiteAutomationsUnknownPathResponses[keyof SiteAutomationsUnknownPathResponses];
 
+export type SiteAutomationsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}';
+};
+
+export type SiteAutomationsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsGetError = SiteAutomationsGetErrors[keyof SiteAutomationsGetErrors];
+
+export type SiteAutomationsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsGetResponse = SiteAutomationsGetResponses[keyof SiteAutomationsGetResponses];
+
+export type SiteAutomationsUpdateData = {
+  body: SiteUpdateAutomationInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}';
+};
+
+export type SiteAutomationsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsUpdateError = SiteAutomationsUpdateErrors[keyof SiteAutomationsUpdateErrors];
+
+export type SiteAutomationsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsUpdateResponse = SiteAutomationsUpdateResponses[keyof SiteAutomationsUpdateResponses];
+
+export type SiteAutomationsArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/archive';
+};
+
+export type SiteAutomationsArchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsArchiveError = SiteAutomationsArchiveErrors[keyof SiteAutomationsArchiveErrors];
+
+export type SiteAutomationsArchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsArchiveResponse = SiteAutomationsArchiveResponses[keyof SiteAutomationsArchiveResponses];
+
+export type SiteAutomationsDeactivateData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/deactivate';
+};
+
+export type SiteAutomationsDeactivateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsDeactivateError = SiteAutomationsDeactivateErrors[keyof SiteAutomationsDeactivateErrors];
+
+export type SiteAutomationsDeactivateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsDeactivateResponse = SiteAutomationsDeactivateResponses[keyof SiteAutomationsDeactivateResponses];
+
 export type SiteEnrollmentsListData = {
   body?: never;
   path: {
@@ -29311,6 +29471,79 @@ export type SiteEnrollmentsGetResponses = {
 
 export type SiteEnrollmentsGetResponse = SiteEnrollmentsGetResponses[keyof SiteEnrollmentsGetResponses];
 
+export type SiteAutomationPathPreviewsPreviewData = {
+  body: PathPreviewInput;
+  path: {
+    workspaceId: EntityId;
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/path-preview';
+};
+
+export type SiteAutomationPathPreviewsPreviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationPathPreviewsPreviewError = SiteAutomationPathPreviewsPreviewErrors[keyof SiteAutomationPathPreviewsPreviewErrors];
+
+export type SiteAutomationPathPreviewsPreviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: PathPreviewResult;
+};
+
+export type SiteAutomationPathPreviewsPreviewResponse = SiteAutomationPathPreviewsPreviewResponses[keyof SiteAutomationPathPreviewsPreviewResponses];
+
+export type SiteAutomationsPublishData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/publish';
+};
+
+export type SiteAutomationsPublishErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsPublishError = SiteAutomationsPublishErrors[keyof SiteAutomationsPublishErrors];
+
+export type SiteAutomationsPublishResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsPublishResponse = SiteAutomationsPublishResponses[keyof SiteAutomationsPublishResponses];
+
 export type SiteAutomationReportsGetData = {
   body?: never;
   path: {
@@ -29352,6 +29585,86 @@ export type SiteAutomationReportsGetResponses = {
 };
 
 export type SiteAutomationReportsGetResponse = SiteAutomationReportsGetResponses[keyof SiteAutomationReportsGetResponses];
+
+export type SiteAutomationsRevertData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/revert';
+};
+
+export type SiteAutomationsRevertErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsRevertError = SiteAutomationsRevertErrors[keyof SiteAutomationsRevertErrors];
+
+export type SiteAutomationsRevertResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationResource;
+};
+
+export type SiteAutomationsRevertResponse = SiteAutomationsRevertResponses[keyof SiteAutomationsRevertResponses];
+
+export type SiteAutomationsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{automationId}/review';
+};
+
+export type SiteAutomationsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsReviewError = SiteAutomationsReviewErrors[keyof SiteAutomationsReviewErrors];
+
+export type SiteAutomationsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAutomationDraftReview;
+};
+
+export type SiteAutomationsReviewResponse = SiteAutomationsReviewResponses[keyof SiteAutomationsReviewResponses];
 
 export type SiteSkippedEntriesListData = {
   body?: never;
@@ -29420,319 +29733,6 @@ export type SiteSkippedEntriesListResponses = {
 
 export type SiteSkippedEntriesListResponse = SiteSkippedEntriesListResponses[keyof SiteSkippedEntriesListResponses];
 
-export type SiteAutomationsGetData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}';
-};
-
-export type SiteAutomationsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsGetError = SiteAutomationsGetErrors[keyof SiteAutomationsGetErrors];
-
-export type SiteAutomationsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsGetResponse = SiteAutomationsGetResponses[keyof SiteAutomationsGetResponses];
-
-export type SiteAutomationsUpdateData = {
-  body: SiteUpdateAutomationInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}';
-};
-
-export type SiteAutomationsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsUpdateError = SiteAutomationsUpdateErrors[keyof SiteAutomationsUpdateErrors];
-
-export type SiteAutomationsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsUpdateResponse = SiteAutomationsUpdateResponses[keyof SiteAutomationsUpdateResponses];
-
-export type SiteAutomationsArchiveData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/archive';
-};
-
-export type SiteAutomationsArchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsArchiveError = SiteAutomationsArchiveErrors[keyof SiteAutomationsArchiveErrors];
-
-export type SiteAutomationsArchiveResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsArchiveResponse = SiteAutomationsArchiveResponses[keyof SiteAutomationsArchiveResponses];
-
-export type SiteAutomationsDeactivateData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/deactivate';
-};
-
-export type SiteAutomationsDeactivateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsDeactivateError = SiteAutomationsDeactivateErrors[keyof SiteAutomationsDeactivateErrors];
-
-export type SiteAutomationsDeactivateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsDeactivateResponse = SiteAutomationsDeactivateResponses[keyof SiteAutomationsDeactivateResponses];
-
-export type SiteAutomationPathPreviewsPreviewData = {
-  body: PathPreviewInput;
-  path: {
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/path-preview';
-};
-
-export type SiteAutomationPathPreviewsPreviewErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationPathPreviewsPreviewError = SiteAutomationPathPreviewsPreviewErrors[keyof SiteAutomationPathPreviewsPreviewErrors];
-
-export type SiteAutomationPathPreviewsPreviewResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: PathPreviewResult;
-};
-
-export type SiteAutomationPathPreviewsPreviewResponse = SiteAutomationPathPreviewsPreviewResponses[keyof SiteAutomationPathPreviewsPreviewResponses];
-
-export type SiteAutomationsPublishData = {
-  body: RevisionInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/publish';
-};
-
-export type SiteAutomationsPublishErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsPublishError = SiteAutomationsPublishErrors[keyof SiteAutomationsPublishErrors];
-
-export type SiteAutomationsPublishResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsPublishResponse = SiteAutomationsPublishResponses[keyof SiteAutomationsPublishResponses];
-
-export type SiteAutomationsRevertData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/revert';
-};
-
-export type SiteAutomationsRevertErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsRevertError = SiteAutomationsRevertErrors[keyof SiteAutomationsRevertErrors];
-
-export type SiteAutomationsRevertResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationResource;
-};
-
-export type SiteAutomationsRevertResponse = SiteAutomationsRevertResponses[keyof SiteAutomationsRevertResponses];
-
-export type SiteAutomationsReviewData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/review';
-};
-
-export type SiteAutomationsReviewErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsReviewError = SiteAutomationsReviewErrors[keyof SiteAutomationsReviewErrors];
-
-export type SiteAutomationsReviewResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAutomationDraftReview;
-};
-
-export type SiteAutomationsReviewResponse = SiteAutomationsReviewResponses[keyof SiteAutomationsReviewResponses];
-
 export type SiteAutomationsUnarchiveData = {
   body?: never;
   path: {
@@ -29744,10 +29744,10 @@ export type SiteAutomationsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    automationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/automations/{id}/unarchive';
+  url: '/workspaces/{workspaceId}/automations/{automationId}/unarchive';
 };
 
 export type SiteAutomationsUnarchiveErrors = {
@@ -29991,10 +29991,10 @@ export type SiteEmailBroadcastsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
 };
 
 export type SiteEmailBroadcastsGetErrors = {
@@ -30024,10 +30024,10 @@ export type SiteEmailBroadcastsUpdateData = {
   body: SiteUpdateEmailBroadcastInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
 };
 
 export type SiteEmailBroadcastsUpdateErrors = {
@@ -30057,10 +30057,10 @@ export type SiteEmailBroadcastsTestSendData = {
   body: SiteTestSendEmailBroadcastInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}/test-send';
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send';
 };
 
 export type SiteEmailBroadcastsTestSendErrors = {
@@ -30158,10 +30158,10 @@ export type SiteSmsBroadcastsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
 };
 
 export type SiteSmsBroadcastsGetErrors = {
@@ -30191,10 +30191,10 @@ export type SiteSmsBroadcastsUpdateData = {
   body: SiteUpdateSmsBroadcastInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
 };
 
 export type SiteSmsBroadcastsUpdateErrors = {
@@ -30224,10 +30224,10 @@ export type SiteSmsBroadcastsTestSendData = {
   body: SiteTestSendSmsBroadcastInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send';
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send';
 };
 
 export type SiteSmsBroadcastsTestSendErrors = {
@@ -30289,10 +30289,10 @@ export type SiteTelegramBroadcastsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
 };
 
 export type SiteTelegramBroadcastsGetErrors = {
@@ -30322,10 +30322,10 @@ export type SiteTelegramBroadcastsUpdateData = {
   body: SiteUpdateTelegramBroadcastInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
 };
 
 export type SiteTelegramBroadcastsUpdateErrors = {
@@ -30351,39 +30351,6 @@ export type SiteTelegramBroadcastsUpdateResponses = {
 
 export type SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastsUpdateResponses[keyof SiteTelegramBroadcastsUpdateResponses];
 
-export type SiteBroadcastLinksListData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/links';
-};
-
-export type SiteBroadcastLinksListErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastLinksListError = SiteBroadcastLinksListErrors[keyof SiteBroadcastLinksListErrors];
-
-export type SiteBroadcastLinksListResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteBroadcastLinkClicksList;
-};
-
-export type SiteBroadcastLinksListResponse = SiteBroadcastLinksListResponses[keyof SiteBroadcastLinksListResponses];
-
 export type SiteBroadcastsGetData = {
   body?: never;
   path: {
@@ -30395,10 +30362,10 @@ export type SiteBroadcastsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}';
 };
 
 export type SiteBroadcastsGetErrors = {
@@ -30435,10 +30402,10 @@ export type SiteBroadcastsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/archive';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive';
 };
 
 export type SiteBroadcastsArchiveErrors = {
@@ -30475,10 +30442,10 @@ export type SiteBroadcastsCancelData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/cancel';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel';
 };
 
 export type SiteBroadcastsCancelErrors = {
@@ -30515,10 +30482,10 @@ export type SiteBroadcastsContinueData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/continue';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue';
 };
 
 export type SiteBroadcastsContinueErrors = {
@@ -30544,6 +30511,39 @@ export type SiteBroadcastsContinueResponses = {
 
 export type SiteBroadcastsContinueResponse = SiteBroadcastsContinueResponses[keyof SiteBroadcastsContinueResponses];
 
+export type SiteBroadcastLinksListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/links';
+};
+
+export type SiteBroadcastLinksListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteBroadcastLinksListError = SiteBroadcastLinksListErrors[keyof SiteBroadcastLinksListErrors];
+
+export type SiteBroadcastLinksListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteBroadcastLinkClicksList;
+};
+
+export type SiteBroadcastLinksListResponse = SiteBroadcastLinksListResponses[keyof SiteBroadcastLinksListResponses];
+
 export type SiteBroadcastsReviewData = {
   body?: never;
   path: {
@@ -30555,10 +30555,10 @@ export type SiteBroadcastsReviewData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/review';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/review';
 };
 
 export type SiteBroadcastsReviewErrors = {
@@ -30595,10 +30595,10 @@ export type SiteBroadcastsScheduleData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/schedule';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule';
 };
 
 export type SiteBroadcastsScheduleErrors = {
@@ -30635,10 +30635,10 @@ export type SiteBroadcastsSendData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/send';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/send';
 };
 
 export type SiteBroadcastsSendErrors = {
@@ -30675,10 +30675,10 @@ export type SiteBroadcastsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/unarchive';
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive';
 };
 
 export type SiteBroadcastsUnarchiveErrors = {
@@ -30821,10 +30821,10 @@ export type SiteCapturedMessagesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    capturedMessageId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/captured-messages/{id}';
+  url: '/workspaces/{workspaceId}/captured-messages/{capturedMessageId}';
 };
 
 export type SiteCapturedMessagesDeleteErrors = {
@@ -30861,10 +30861,10 @@ export type SiteCapturedMessagesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    capturedMessageId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/captured-messages/{id}';
+  url: '/workspaces/{workspaceId}/captured-messages/{capturedMessageId}';
 };
 
 export type SiteCapturedMessagesGetErrors = {
@@ -31162,10 +31162,10 @@ export type SiteConnectionsDeleteData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}';
 };
 
 export type SiteConnectionsDeleteErrors = {
@@ -31199,10 +31199,10 @@ export type SiteConnectionsGetData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}';
 };
 
 export type SiteConnectionsGetErrors = {
@@ -31236,10 +31236,10 @@ export type SiteConnectionsUpdateData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}';
 };
 
 export type SiteConnectionsUpdateErrors = {
@@ -31273,10 +31273,10 @@ export type SiteConnectionsCheckData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/check';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/check';
 };
 
 export type SiteConnectionsCheckErrors = {
@@ -31310,10 +31310,10 @@ export type SiteConnectionsDependenciesData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/dependencies';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/dependencies';
 };
 
 export type SiteConnectionsDependenciesErrors = {
@@ -31347,12 +31347,12 @@ export type SiteConnectionsListStoreOrderEventsData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: {
     before?: EntityId;
   };
-  url: '/workspaces/{workspaceId}/connections/{id}/order-events';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-events';
 };
 
 export type SiteConnectionsListStoreOrderEventsErrors = {
@@ -31386,11 +31386,11 @@ export type SiteConnectionsRetryStoreOrderEventData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
-    eventId: EntityId;
+    connectionId: EntityId;
+    orderEventId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry';
 };
 
 export type SiteConnectionsRetryStoreOrderEventErrors = {
@@ -31424,10 +31424,10 @@ export type SiteConnectionsGetOrderImportData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/order-import';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-import';
 };
 
 export type SiteConnectionsGetOrderImportErrors = {
@@ -31461,10 +31461,10 @@ export type SiteConnectionsRunOrderImportData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/order-import';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-import';
 };
 
 export type SiteConnectionsRunOrderImportErrors = {
@@ -31498,10 +31498,10 @@ export type SiteConnectionsPreviewCustomerImportData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/preview-customer-import';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import';
 };
 
 export type SiteConnectionsPreviewCustomerImportErrors = {
@@ -31535,10 +31535,10 @@ export type SiteConnectionsRevokeOAuthData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/revoke-oauth';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth';
 };
 
 export type SiteConnectionsRevokeOAuthErrors = {
@@ -31572,10 +31572,10 @@ export type SiteConnectionsRunCustomerImportData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/run-customer-import';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import';
 };
 
 export type SiteConnectionsRunCustomerImportErrors = {
@@ -31609,10 +31609,10 @@ export type SiteConnectionsSenderOptionsData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/sender-options';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/sender-options';
 };
 
 export type SiteConnectionsSenderOptionsErrors = {
@@ -31646,10 +31646,10 @@ export type SiteConnectionsSetCustomerImportData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/set-customer-import';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import';
 };
 
 export type SiteConnectionsSetCustomerImportErrors = {
@@ -31683,10 +31683,10 @@ export type SiteConnectionsSetOrderSubscriptionData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/set-order-subscription';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription';
 };
 
 export type SiteConnectionsSetOrderSubscriptionErrors = {
@@ -31720,10 +31720,10 @@ export type SiteConnectionsSetPauseData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/set-pause';
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-pause';
 };
 
 export type SiteConnectionsSetPauseErrors = {
@@ -32403,6 +32403,126 @@ export type SiteContactsLookupResponses = {
 
 export type SiteContactsLookupResponse = SiteContactsLookupResponses[keyof SiteContactsLookupResponses];
 
+export type SiteContactsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}';
+};
+
+export type SiteContactsDeleteErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactsDeleteError = SiteContactsDeleteErrors[keyof SiteContactsDeleteErrors];
+
+export type SiteContactsDeleteResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteContactsDeleteResponse = SiteContactsDeleteResponses[keyof SiteContactsDeleteResponses];
+
+export type SiteContactsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}';
+};
+
+export type SiteContactsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactsGetError = SiteContactsGetErrors[keyof SiteContactsGetErrors];
+
+export type SiteContactsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteContactResource;
+};
+
+export type SiteContactsGetResponse = SiteContactsGetResponses[keyof SiteContactsGetResponses];
+
+export type SiteContactsUpdateData = {
+  body: SiteUpdateContactInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}';
+};
+
+export type SiteContactsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactsUpdateError = SiteContactsUpdateErrors[keyof SiteContactsUpdateErrors];
+
+export type SiteContactsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteContactResource;
+};
+
+export type SiteContactsUpdateResponse = SiteContactsUpdateResponses[keyof SiteContactsUpdateResponses];
+
 export type SiteTelegramListBindingsData = {
   body?: never;
   path: {
@@ -32706,10 +32826,10 @@ export type SiteTagsRemoveData = {
   path: {
     workspaceId: EntityId;
     contactId: EntityId;
-    name: string;
+    tagId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}';
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}';
 };
 
 export type SiteTagsRemoveErrors = {
@@ -32767,126 +32887,6 @@ export type SiteTelegramIssueStartLinkResponses = {
 };
 
 export type SiteTelegramIssueStartLinkResponse = SiteTelegramIssueStartLinkResponses[keyof SiteTelegramIssueStartLinkResponses];
-
-export type SiteContactsDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{id}';
-};
-
-export type SiteContactsDeleteErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsDeleteError = SiteContactsDeleteErrors[keyof SiteContactsDeleteErrors];
-
-export type SiteContactsDeleteResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteContactsDeleteResponse = SiteContactsDeleteResponses[keyof SiteContactsDeleteResponses];
-
-export type SiteContactsGetData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{id}';
-};
-
-export type SiteContactsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsGetError = SiteContactsGetErrors[keyof SiteContactsGetErrors];
-
-export type SiteContactsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteContactResource;
-};
-
-export type SiteContactsGetResponse = SiteContactsGetResponses[keyof SiteContactsGetResponses];
-
-export type SiteContactsUpdateData = {
-  body: SiteUpdateContactInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{id}';
-};
-
-export type SiteContactsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsUpdateError = SiteContactsUpdateErrors[keyof SiteContactsUpdateErrors];
-
-export type SiteContactsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteContactResource;
-};
-
-export type SiteContactsUpdateResponse = SiteContactsUpdateResponses[keyof SiteContactsUpdateResponses];
 
 export type SiteWorkspacesGetControlGroupData = {
   body?: never;
@@ -33052,10 +33052,10 @@ export type SiteCustomFieldsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/custom-fields/{id}';
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}';
 };
 
 export type SiteCustomFieldsGetErrors = {
@@ -33092,10 +33092,10 @@ export type SiteCustomFieldsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/custom-fields/{id}';
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}';
 };
 
 export type SiteCustomFieldsUpdateErrors = {
@@ -33132,7 +33132,7 @@ export type SiteCustomFieldsUnreadCountData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query: {
     /**
@@ -33140,7 +33140,7 @@ export type SiteCustomFieldsUnreadCountData = {
      */
     type: CustomFieldType;
   };
-  url: '/workspaces/{workspaceId}/custom-fields/{id}/unread-count';
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count';
 };
 
 export type SiteCustomFieldsUnreadCountErrors = {
@@ -34211,10 +34211,10 @@ export type SiteIntegrationsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}';
 };
 
 export type SiteIntegrationsDeleteErrors = {
@@ -34251,10 +34251,10 @@ export type SiteIntegrationsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}';
 };
 
 export type SiteIntegrationsGetErrors = {
@@ -34291,10 +34291,10 @@ export type SiteIntegrationsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}';
 };
 
 export type SiteIntegrationsUpdateErrors = {
@@ -34331,10 +34331,10 @@ export type SiteIntegrationsSaveCredentialsData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}/credentials';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/credentials';
 };
 
 export type SiteIntegrationsSaveCredentialsErrors = {
@@ -34371,10 +34371,10 @@ export type SiteIntegrationsRegenerateKeyData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}/regenerate-key';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key';
 };
 
 export type SiteIntegrationsRegenerateKeyErrors = {
@@ -34411,10 +34411,10 @@ export type SiteIntegrationsTestSendData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/integrations/{id}/test-send';
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/test-send';
 };
 
 export type SiteIntegrationsTestSendErrors = {
@@ -34523,10 +34523,10 @@ export type SiteInvitationsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/invitations/{id}';
+  url: '/workspaces/{workspaceId}/invitations/{invitationId}';
 };
 
 export type SiteInvitationsDeleteErrors = {
@@ -34563,10 +34563,10 @@ export type SiteInvitationsResendData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/invitations/{id}/resend';
+  url: '/workspaces/{workspaceId}/invitations/{invitationId}/resend';
 };
 
 export type SiteInvitationsResendErrors = {
@@ -34660,10 +34660,10 @@ export type SiteJoinDomainsRemoveData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    joinDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/join-domains/{id}';
+  url: '/workspaces/{workspaceId}/join-domains/{joinDomainId}';
 };
 
 export type SiteJoinDomainsRemoveErrors = {
@@ -34693,10 +34693,10 @@ export type SiteJoinDomainsVerifyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    joinDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/join-domains/{id}/verify';
+  url: '/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify';
 };
 
 export type SiteJoinDomainsVerifyErrors = {
@@ -35000,10 +35000,10 @@ export type SiteMembershipsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    membershipId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/memberships/{id}';
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}';
 };
 
 export type SiteMembershipsDeleteErrors = {
@@ -35040,10 +35040,10 @@ export type SiteMembershipsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    membershipId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/memberships/{id}';
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}';
 };
 
 export type SiteMembershipsUpdateErrors = {
@@ -35080,10 +35080,10 @@ export type SiteMembershipsDeactivateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    membershipId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/memberships/{id}/deactivate';
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/deactivate';
 };
 
 export type SiteMembershipsDeactivateErrors = {
@@ -35120,10 +35120,10 @@ export type SiteMembershipsReactivateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    membershipId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/memberships/{id}/reactivate';
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/reactivate';
 };
 
 export type SiteMembershipsReactivateErrors = {
@@ -35160,10 +35160,10 @@ export type SiteMembershipsResetSecondFactorData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    membershipId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/memberships/{id}/reset-second-factor';
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor';
 };
 
 export type SiteMembershipsResetSecondFactorErrors = {
@@ -35307,10 +35307,10 @@ export type SiteOnsiteFormsGetData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}';
 };
 
 export type SiteOnsiteFormsGetErrors = {
@@ -35344,10 +35344,10 @@ export type SiteOnsiteFormsUpdateData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}';
 };
 
 export type SiteOnsiteFormsUpdateErrors = {
@@ -35381,10 +35381,10 @@ export type SiteOnsiteFormsArchiveData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/archive';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive';
 };
 
 export type SiteOnsiteFormsArchiveErrors = {
@@ -35418,10 +35418,10 @@ export type SiteOnsiteFormsDeactivateData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/deactivate';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate';
 };
 
 export type SiteOnsiteFormsDeactivateErrors = {
@@ -35455,10 +35455,10 @@ export type SiteOnsiteFormsPreviewData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/preview';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview';
 };
 
 export type SiteOnsiteFormsPreviewErrors = {
@@ -35492,10 +35492,10 @@ export type SiteOnsiteFormsPublishData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/publish';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish';
 };
 
 export type SiteOnsiteFormsPublishErrors = {
@@ -35525,10 +35525,10 @@ export type SiteOnsiteFormReportsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/report';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report';
 };
 
 export type SiteOnsiteFormReportsGetErrors = {
@@ -35562,10 +35562,10 @@ export type SiteOnsiteFormsRevertData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/revert';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert';
 };
 
 export type SiteOnsiteFormsRevertErrors = {
@@ -35599,10 +35599,10 @@ export type SiteOnsiteFormsReviewData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/review';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review';
 };
 
 export type SiteOnsiteFormsReviewErrors = {
@@ -35636,10 +35636,10 @@ export type SiteOnsiteFormsUnarchiveData = {
      * workspace resources (ADR 0043)
      */
     workspaceId: EntityId;
-    id: EntityId;
+    onsiteFormId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/unarchive';
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive';
 };
 
 export type SiteOnsiteFormsUnarchiveErrors = {
@@ -35780,10 +35780,10 @@ export type SitePersonalTokensDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    personalTokenId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/personal-tokens/{id}';
+  url: '/workspaces/{workspaceId}/personal-tokens/{personalTokenId}';
 };
 
 export type SitePersonalTokensDeleteErrors = {
@@ -36070,10 +36070,10 @@ export type SiteRulesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}';
 };
 
 export type SiteRulesDeleteErrors = {
@@ -36110,10 +36110,10 @@ export type SiteRulesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}';
 };
 
 export type SiteRulesGetErrors = {
@@ -36150,10 +36150,10 @@ export type SiteRulesUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}';
 };
 
 export type SiteRulesUpdateErrors = {
@@ -36190,10 +36190,10 @@ export type SiteRulesDeactivateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}/deactivate';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/deactivate';
 };
 
 export type SiteRulesDeactivateErrors = {
@@ -36230,10 +36230,10 @@ export type SiteRulesDryRunData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}/dry-run';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/dry-run';
 };
 
 export type SiteRulesDryRunErrors = {
@@ -36258,126 +36258,6 @@ export type SiteRulesDryRunResponses = {
 };
 
 export type SiteRulesDryRunResponse = SiteRulesDryRunResponses[keyof SiteRulesDryRunResponses];
-
-export type SiteRulesPublishData = {
-  body: RevisionInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}/publish';
-};
-
-export type SiteRulesPublishErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteRulesPublishError = SiteRulesPublishErrors[keyof SiteRulesPublishErrors];
-
-export type SiteRulesPublishResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteRuleResource;
-};
-
-export type SiteRulesPublishResponse = SiteRulesPublishResponses[keyof SiteRulesPublishResponses];
-
-export type SiteRulesRevertData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}/revert';
-};
-
-export type SiteRulesRevertErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteRulesRevertError = SiteRulesRevertErrors[keyof SiteRulesRevertErrors];
-
-export type SiteRulesRevertResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteRuleResource;
-};
-
-export type SiteRulesRevertResponse = SiteRulesRevertResponses[keyof SiteRulesRevertResponses];
-
-export type SiteRulesReviewData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/rules/{id}/review';
-};
-
-export type SiteRulesReviewErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteRulesReviewError = SiteRulesReviewErrors[keyof SiteRulesReviewErrors];
-
-export type SiteRulesReviewResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteRuleDraftReview;
-};
-
-export type SiteRulesReviewResponse = SiteRulesReviewResponses[keyof SiteRulesReviewResponses];
 
 export type SiteRuleFiringsListData = {
   body?: never;
@@ -36449,6 +36329,126 @@ export type SiteRuleFiringsListResponses = {
 };
 
 export type SiteRuleFiringsListResponse = SiteRuleFiringsListResponses[keyof SiteRuleFiringsListResponses];
+
+export type SiteRulesPublishData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/publish';
+};
+
+export type SiteRulesPublishErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteRulesPublishError = SiteRulesPublishErrors[keyof SiteRulesPublishErrors];
+
+export type SiteRulesPublishResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteRuleResource;
+};
+
+export type SiteRulesPublishResponse = SiteRulesPublishResponses[keyof SiteRulesPublishResponses];
+
+export type SiteRulesRevertData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/revert';
+};
+
+export type SiteRulesRevertErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteRulesRevertError = SiteRulesRevertErrors[keyof SiteRulesRevertErrors];
+
+export type SiteRulesRevertResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteRuleResource;
+};
+
+export type SiteRulesRevertResponse = SiteRulesRevertResponses[keyof SiteRulesRevertResponses];
+
+export type SiteRulesReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/review';
+};
+
+export type SiteRulesReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteRulesReviewError = SiteRulesReviewErrors[keyof SiteRulesReviewErrors];
+
+export type SiteRulesReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteRuleDraftReview;
+};
+
+export type SiteRulesReviewResponse = SiteRulesReviewResponses[keyof SiteRulesReviewResponses];
 
 export type SiteWorkspacesLiftSecondFactorRequirementData = {
   body?: never;
@@ -36671,10 +36671,10 @@ export type SiteSegmentsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{id}';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}';
 };
 
 export type SiteSegmentsGetErrors = {
@@ -36711,10 +36711,10 @@ export type SiteSegmentsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{id}';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}';
 };
 
 export type SiteSegmentsUpdateErrors = {
@@ -36751,10 +36751,10 @@ export type SiteSegmentsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{id}/archive';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/archive';
 };
 
 export type SiteSegmentsArchiveErrors = {
@@ -36779,46 +36779,6 @@ export type SiteSegmentsArchiveResponses = {
 };
 
 export type SiteSegmentsArchiveResponse = SiteSegmentsArchiveResponses[keyof SiteSegmentsArchiveResponses];
-
-export type SiteSegmentsUnarchiveData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/segments/{id}/unarchive';
-};
-
-export type SiteSegmentsUnarchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSegmentsUnarchiveError = SiteSegmentsUnarchiveErrors[keyof SiteSegmentsUnarchiveErrors];
-
-export type SiteSegmentsUnarchiveResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSegmentResource;
-};
-
-export type SiteSegmentsUnarchiveResponse = SiteSegmentsUnarchiveResponses[keyof SiteSegmentsUnarchiveResponses];
 
 export type SiteSegmentContactsListData = {
   body?: never;
@@ -36965,6 +36925,46 @@ export type SiteSegmentErasureOperationsStopResponses = {
 };
 
 export type SiteSegmentErasureOperationsStopResponse = SiteSegmentErasureOperationsStopResponses[keyof SiteSegmentErasureOperationsStopResponses];
+
+export type SiteSegmentsUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    segmentId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/unarchive';
+};
+
+export type SiteSegmentsUnarchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentsUnarchiveError = SiteSegmentsUnarchiveErrors[keyof SiteSegmentsUnarchiveErrors];
+
+export type SiteSegmentsUnarchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentResource;
+};
+
+export type SiteSegmentsUnarchiveResponse = SiteSegmentsUnarchiveResponses[keyof SiteSegmentsUnarchiveResponses];
 
 export type SiteSegmentUsesListData = {
   body?: never;
@@ -37224,10 +37224,10 @@ export type SiteSendingDomainsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/sending-domains/{id}';
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}';
 };
 
 export type SiteSendingDomainsDeleteErrors = {
@@ -37264,10 +37264,10 @@ export type SiteSendingDomainsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/sending-domains/{id}';
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}';
 };
 
 export type SiteSendingDomainsGetErrors = {
@@ -37304,10 +37304,10 @@ export type SiteSendingDomainsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/sending-domains/{id}';
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}';
 };
 
 export type SiteSendingDomainsUpdateErrors = {
@@ -37344,10 +37344,10 @@ export type SiteSendingDomainsVerifyData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/sending-domains/{id}/verify';
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify';
 };
 
 export type SiteSendingDomainsVerifyErrors = {
@@ -37654,10 +37654,10 @@ export type SiteSuppressionsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    suppressionId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/suppressions/{id}';
+  url: '/workspaces/{workspaceId}/suppressions/{suppressionId}';
 };
 
 export type SiteSuppressionsDeleteErrors = {
@@ -37753,10 +37753,10 @@ export type SiteTagsDeleteData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    tagId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/tags/{id}';
+  url: '/workspaces/{workspaceId}/tags/{tagId}';
 };
 
 export type SiteTagsDeleteErrors = {
@@ -37935,10 +37935,10 @@ export type SiteTemplatesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/templates/{id}';
+  url: '/workspaces/{workspaceId}/templates/{templateId}';
 };
 
 export type SiteTemplatesDeleteErrors = {
@@ -37975,10 +37975,10 @@ export type SiteTemplatesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/templates/{id}';
+  url: '/workspaces/{workspaceId}/templates/{templateId}';
 };
 
 export type SiteTemplatesGetErrors = {
@@ -38015,10 +38015,10 @@ export type SiteTemplatesUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/templates/{id}';
+  url: '/workspaces/{workspaceId}/templates/{templateId}';
 };
 
 export type SiteTemplatesUpdateErrors = {
@@ -38159,10 +38159,10 @@ export type SiteTokensDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    tokenId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/tokens/{id}';
+  url: '/workspaces/{workspaceId}/tokens/{tokenId}';
 };
 
 export type SiteTokensDeleteErrors = {
@@ -38199,10 +38199,10 @@ export type SiteTokensUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    tokenId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/tokens/{id}';
+  url: '/workspaces/{workspaceId}/tokens/{tokenId}';
 };
 
 export type SiteTokensUpdateErrors = {
@@ -38349,10 +38349,10 @@ export type SiteTopicsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/topics/{id}';
+  url: '/workspaces/{workspaceId}/topics/{topicId}';
 };
 
 export type SiteTopicsGetErrors = {
@@ -38389,10 +38389,10 @@ export type SiteTopicsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/topics/{id}';
+  url: '/workspaces/{workspaceId}/topics/{topicId}';
 };
 
 export type SiteTopicsUpdateErrors = {
@@ -38429,10 +38429,10 @@ export type SiteTopicsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/topics/{id}/archive';
+  url: '/workspaces/{workspaceId}/topics/{topicId}/archive';
 };
 
 export type SiteTopicsArchiveErrors = {
@@ -38469,10 +38469,10 @@ export type SiteTopicsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/topics/{id}/unarchive';
+  url: '/workspaces/{workspaceId}/topics/{topicId}/unarchive';
 };
 
 export type SiteTopicsUnarchiveErrors = {
@@ -38598,10 +38598,10 @@ export type SiteTrackingDomainsRemoveData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    trackingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/tracking-domains/{id}';
+  url: '/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}';
 };
 
 export type SiteTrackingDomainsRemoveErrors = {
@@ -38631,10 +38631,10 @@ export type SiteTrackingDomainsVerifyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    trackingDomainId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/tracking-domains/{id}/verify';
+  url: '/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify';
 };
 
 export type SiteTrackingDomainsVerifyErrors = {
@@ -38851,10 +38851,10 @@ export type SiteWebhooksDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/webhooks/{id}';
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}';
 };
 
 export type SiteWebhooksDeleteErrors = {
@@ -38891,10 +38891,10 @@ export type SiteWebhooksGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/webhooks/{id}';
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}';
 };
 
 export type SiteWebhooksGetErrors = {
@@ -38931,10 +38931,10 @@ export type SiteWebhooksUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/webhooks/{id}';
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}';
 };
 
 export type SiteWebhooksUpdateErrors = {
@@ -38971,10 +38971,10 @@ export type SiteWebhooksRegenerateSecretData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret';
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret';
 };
 
 export type SiteWebhooksRegenerateSecretErrors = {
@@ -39011,10 +39011,10 @@ export type SiteWebhooksTestData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/webhooks/{id}/test';
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}/test';
 };
 
 export type SiteWebhooksTestErrors = {

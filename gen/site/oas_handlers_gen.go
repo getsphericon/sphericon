@@ -37,17 +37,17 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+// DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}
 func (s *Server) handleSiteAgentConnectionsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/agent-connections/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/agent-connections/{agentConnectionId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAgentConnections_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/agent-connections/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/agent-connections/{agentConnectionId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -187,9 +187,9 @@ func (s *Server) handleSiteAgentConnectionsDeleteRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "agentConnectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.AgentConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7535,17 +7535,17 @@ func (s *Server) handleSiteAutomationEnrollmentTargetsListRequest(args [1]string
 //
 // Preview one Contact's path through a draft or live Automation without running it.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+// POST /workspaces/{workspaceId}/automations/{automationId}/path-preview
 func (s *Server) handleSiteAutomationPathPreviewsPreviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/path-preview"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/path-preview"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomationPathPreviews_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/path-preview"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/path-preview"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -7701,9 +7701,9 @@ func (s *Server) handleSiteAutomationPathPreviewsPreviewRequest(args [2]string, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7982,17 +7982,17 @@ func (s *Server) handleSiteAutomationReportsGetRequest(args [2]string, argsEscap
 // its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
-// POST /workspaces/{workspaceId}/automations/{id}/archive
+// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 func (s *Server) handleSiteAutomationsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8132,9 +8132,9 @@ func (s *Server) handleSiteAutomationsArchiveRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8414,17 +8414,17 @@ func (s *Server) handleSiteAutomationsCreateRequest(args [1]string, argsEscaped 
 // `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
 // `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/deactivate
+// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 func (s *Server) handleSiteAutomationsDeactivateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/deactivate"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/deactivate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/deactivate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/deactivate"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8564,9 +8564,9 @@ func (s *Server) handleSiteAutomationsDeactivateRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8844,17 +8844,17 @@ func (s *Server) handleSiteAutomationsDryRunHttpStepRequest(args [1]string, args
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/automations/{id}
+// GET /workspaces/{workspaceId}/automations/{automationId}
 func (s *Server) handleSiteAutomationsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8994,9 +8994,9 @@ func (s *Server) handleSiteAutomationsGetRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9300,17 +9300,17 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 // integration's, and the detail names the integration and the From. A step through a test inbox is
 // never refused; a publish that changes nothing is not checked again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/publish
+// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/publish"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/publish"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/publish"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/publish"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9466,9 +9466,9 @@ func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9526,17 +9526,17 @@ func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
 // or when the automation is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/revert
+// POST /workspaces/{workspaceId}/automations/{automationId}/revert
 func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/revert"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/revert"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/revert"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/revert"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9676,9 +9676,9 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9738,17 +9738,17 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 // adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
 // would refuse the draft, with the same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/automations/{id}/review
+// GET /workspaces/{workspaceId}/automations/{automationId}/review
 func (s *Server) handleSiteAutomationsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/review"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/review"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/review"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/review"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9888,9 +9888,9 @@ func (s *Server) handleSiteAutomationsReviewRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9948,17 +9948,17 @@ func (s *Server) handleSiteAutomationsReviewRequest(args [2]string, argsEscaped 
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 // again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/unarchive
+// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 func (s *Server) handleSiteAutomationsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -10098,9 +10098,9 @@ func (s *Server) handleSiteAutomationsUnarchiveRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10380,17 +10380,17 @@ func (s *Server) handleSiteAutomationsUnknownPathRequest(args [1]string, argsEsc
 // Update an automation: its name, and its definition written to the draft. 409 when the automation is
 // archived.
 //
-// PUT /workspaces/{workspaceId}/automations/{id}
+// PUT /workspaces/{workspaceId}/automations/{automationId}
 func (s *Server) handleSiteAutomationsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -10546,9 +10546,9 @@ func (s *Server) handleSiteAutomationsUpdateRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "automationId",
 					In:   "path",
-				}: params.ID,
+				}: params.AutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11453,17 +11453,17 @@ func (s *Server) handleSiteBroadcastLinksListRequest(args [2]string, argsEscaped
 // and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 // archived (409). Archiving an archived broadcast changes nothing.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive
 func (s *Server) handleSiteBroadcastsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -11603,9 +11603,9 @@ func (s *Server) handleSiteBroadcastsArchiveRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11665,17 +11665,17 @@ func (s *Server) handleSiteBroadcastsArchiveRequest(args [2]string, argsEscaped 
 // cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel
 func (s *Server) handleSiteBroadcastsCancelRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/cancel"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/cancel"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -11815,9 +11815,9 @@ func (s *Server) handleSiteBroadcastsCancelRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11878,17 +11878,17 @@ func (s *Server) handleSiteBroadcastsCancelRequest(args [2]string, argsEscaped b
 // again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
 // in the console.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 func (s *Server) handleSiteBroadcastsContinueRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/continue"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_continue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/continue"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -12044,9 +12044,9 @@ func (s *Server) handleSiteBroadcastsContinueRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12104,17 +12104,17 @@ func (s *Server) handleSiteBroadcastsContinueRequest(args [2]string, argsEscaped
 // Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
 // rest of its figures.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}
 func (s *Server) handleSiteBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -12254,9 +12254,9 @@ func (s *Server) handleSiteBroadcastsGetRequest(args [2]string, argsEscaped bool
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12775,17 +12775,17 @@ func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEs
 // (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/review"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/review"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/review"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/review"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -12925,9 +12925,9 @@ func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12995,17 +12995,17 @@ func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped b
 // own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
 // (ADR 0233).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/schedule"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/schedule"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -13161,9 +13161,9 @@ func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13230,17 +13230,17 @@ func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped
 // domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
 // limit).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/send
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/send"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_send"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -13396,9 +13396,9 @@ func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13455,17 +13455,17 @@ func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped boo
 //
 // Bring an archived broadcast back to the list, in the send state it had.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 func (s *Server) handleSiteBroadcastsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{id}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{id}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -13605,9 +13605,9 @@ func (s *Server) handleSiteBroadcastsUnarchiveRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13664,17 +13664,17 @@ func (s *Server) handleSiteBroadcastsUnarchiveRequest(args [2]string, argsEscape
 //
 // Delete one Captured message. Every member may delete.
 //
-// DELETE /workspaces/{workspaceId}/captured-messages/{id}
+// DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (s *Server) handleSiteCapturedMessagesDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/captured-messages/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCapturedMessages_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/captured-messages/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -13814,9 +13814,9 @@ func (s *Server) handleSiteCapturedMessagesDeleteRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "capturedMessageId",
 					In:   "path",
-				}: params.ID,
+				}: params.CapturedMessageId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -14078,17 +14078,17 @@ func (s *Server) handleSiteCapturedMessagesDeleteAllRequest(args [1]string, args
 //
 // Read one Captured message in full: headers, HTML, text and links. Every member may read.
 //
-// GET /workspaces/{workspaceId}/captured-messages/{id}
+// GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (s *Server) handleSiteCapturedMessagesGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/captured-messages/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCapturedMessages_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/captured-messages/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -14228,9 +14228,9 @@ func (s *Server) handleSiteCapturedMessagesGetRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "capturedMessageId",
 					In:   "path",
-				}: params.ID,
+				}: params.CapturedMessageId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -14922,17 +14922,17 @@ func (s *Server) handleSiteConnectionsCatalogRequest(args [1]string, argsEscaped
 //
 // Test saved account access without sending a message or changing settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/check
+// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 func (s *Server) handleSiteConnectionsCheckRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/check"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/check"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_check"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/check"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/check"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -15072,9 +15072,9 @@ func (s *Server) handleSiteConnectionsCheckRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15575,17 +15575,17 @@ func (s *Server) handleSiteConnectionsCreateRequest(args [1]string, argsEscaped 
 //
 // Remove an unused Connection and its authorization.
 //
-// DELETE /workspaces/{workspaceId}/connections/{id}
+// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 func (s *Server) handleSiteConnectionsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -15725,9 +15725,9 @@ func (s *Server) handleSiteConnectionsDeleteRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15784,17 +15784,17 @@ func (s *Server) handleSiteConnectionsDeleteRequest(args [2]string, argsEscaped 
 //
 // List affected uses and explain what currently blocks deletion.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 func (s *Server) handleSiteConnectionsDependenciesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/dependencies"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/dependencies"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_dependencies"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/dependencies"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/dependencies"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -15934,9 +15934,9 @@ func (s *Server) handleSiteConnectionsDependenciesRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15993,17 +15993,17 @@ func (s *Server) handleSiteConnectionsDependenciesRequest(args [2]string, argsEs
 //
 // Read a Connection's metadata.
 //
-// GET /workspaces/{workspaceId}/connections/{id}
+// GET /workspaces/{workspaceId}/connections/{connectionId}
 func (s *Server) handleSiteConnectionsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -16143,9 +16143,9 @@ func (s *Server) handleSiteConnectionsGetRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16202,17 +16202,17 @@ func (s *Server) handleSiteConnectionsGetRequest(args [2]string, argsEscaped boo
 //
 // Read the saved progress of this store's historical order import.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-import
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (s *Server) handleSiteConnectionsGetOrderImportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/order-import"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/order-import"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_getOrderImport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/order-import"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-import"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -16352,9 +16352,9 @@ func (s *Server) handleSiteConnectionsGetOrderImportRequest(args [2]string, args
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16616,17 +16616,17 @@ func (s *Server) handleSiteConnectionsListRequest(args [1]string, argsEscaped bo
 //
 // Read a page of verified order deliveries for this Connection, newest first.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-events
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/order-events"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/order-events"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_listStoreOrderEvents"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/order-events"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -16766,9 +16766,9 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 				{
 					Name: "before",
 					In:   "query",
@@ -17042,17 +17042,17 @@ func (s *Server) handleSiteConnectionsLogoRequest(args [2]string, argsEscaped bo
 //
 // Preview the fields in a page from the connected store.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
 func (s *Server) handleSiteConnectionsPreviewCustomerImportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/preview-customer-import"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_previewCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/preview-customer-import"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -17208,9 +17208,9 @@ func (s *Server) handleSiteConnectionsPreviewCustomerImportRequest(args [2]strin
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17489,17 +17489,17 @@ func (s *Server) handleSiteConnectionsPreviewSenderOptionsRequest(args [1]string
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
 func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_retryStoreOrderEvent"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -17639,13 +17639,13 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [3]string
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 				{
-					Name: "eventId",
+					Name: "orderEventId",
 					In:   "path",
-				}: params.EventId,
+				}: params.OrderEventId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17700,17 +17700,17 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [3]string
 
 // handleSiteConnectionsRevokeOAuthRequest handles SiteConnections_revokeOAuth operation.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
 func (s *Server) handleSiteConnectionsRevokeOAuthRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/revoke-oauth"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_revokeOAuth"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/revoke-oauth"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -17850,9 +17850,9 @@ func (s *Server) handleSiteConnectionsRevokeOAuthRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17909,17 +17909,17 @@ func (s *Server) handleSiteConnectionsRevokeOAuthRequest(args [2]string, argsEsc
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
 func (s *Server) handleSiteConnectionsRunCustomerImportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/run-customer-import"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/run-customer-import"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -18075,9 +18075,9 @@ func (s *Server) handleSiteConnectionsRunCustomerImportRequest(args [2]string, a
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18134,17 +18134,17 @@ func (s *Server) handleSiteConnectionsRunCustomerImportRequest(args [2]string, a
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (s *Server) handleSiteConnectionsRunOrderImportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/order-import"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/order-import"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runOrderImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/order-import"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-import"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -18284,9 +18284,9 @@ func (s *Server) handleSiteConnectionsRunOrderImportRequest(args [2]string, args
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18343,17 +18343,17 @@ func (s *Server) handleSiteConnectionsRunOrderImportRequest(args [2]string, args
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 func (s *Server) handleSiteConnectionsSenderOptionsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/sender-options"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/sender-options"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_senderOptions"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/sender-options"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/sender-options"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -18509,9 +18509,9 @@ func (s *Server) handleSiteConnectionsSenderOptionsRequest(args [2]string, argsE
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18568,17 +18568,17 @@ func (s *Server) handleSiteConnectionsSenderOptionsRequest(args [2]string, argsE
 //
 // Save the import mode and the fields selected for manual import.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
 func (s *Server) handleSiteConnectionsSetCustomerImportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/set-customer-import"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/set-customer-import"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -18734,9 +18734,9 @@ func (s *Server) handleSiteConnectionsSetCustomerImportRequest(args [2]string, a
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18793,17 +18793,17 @@ func (s *Server) handleSiteConnectionsSetCustomerImportRequest(args [2]string, a
 //
 // Register or release this Connection's live paid order subscription.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
 func (s *Server) handleSiteConnectionsSetOrderSubscriptionRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/set-order-subscription"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setOrderSubscription"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/set-order-subscription"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -18959,9 +18959,9 @@ func (s *Server) handleSiteConnectionsSetOrderSubscriptionRequest(args [2]string
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -19018,17 +19018,17 @@ func (s *Server) handleSiteConnectionsSetOrderSubscriptionRequest(args [2]string
 //
 // Pause or resume all attached uses.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
 func (s *Server) handleSiteConnectionsSetPauseRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}/set-pause"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/set-pause"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setPause"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}/set-pause"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-pause"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -19184,9 +19184,9 @@ func (s *Server) handleSiteConnectionsSetPauseRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -19463,17 +19463,17 @@ func (s *Server) handleSiteConnectionsStartOAuthRequest(args [1]string, argsEsca
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /workspaces/{workspaceId}/connections/{id}
+// PUT /workspaces/{workspaceId}/connections/{connectionId}
 func (s *Server) handleSiteConnectionsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -19629,9 +19629,9 @@ func (s *Server) handleSiteConnectionsUpdateRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "connectionId",
 					In:   "path",
-				}: params.ID,
+				}: params.ConnectionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -22536,17 +22536,17 @@ func (s *Server) handleSiteContactsCreateRequest(args [1]string, argsEscaped boo
 // Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 // its opt-outs survive. Owner or admin only.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{id}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 func (s *Server) handleSiteContactsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -22686,9 +22686,9 @@ func (s *Server) handleSiteContactsDeleteRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "contactId",
 					In:   "path",
-				}: params.ID,
+				}: params.ContactId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -23175,17 +23175,17 @@ func (s *Server) handleSiteContactsExportRequest(args [1]string, argsEscaped boo
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/contacts/{id}
+// GET /workspaces/{workspaceId}/contacts/{contactId}
 func (s *Server) handleSiteContactsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -23325,9 +23325,9 @@ func (s *Server) handleSiteContactsGetRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "contactId",
 					In:   "path",
-				}: params.ID,
+				}: params.ContactId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -23836,17 +23836,17 @@ func (s *Server) handleSiteContactsLookupRequest(args [1]string, argsEscaped boo
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/contacts/{id}
+// PUT /workspaces/{workspaceId}/contacts/{contactId}
 func (s *Server) handleSiteContactsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -24002,9 +24002,9 @@ func (s *Server) handleSiteContactsUpdateRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "contactId",
 					In:   "path",
-				}: params.ID,
+				}: params.ContactId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -24061,17 +24061,17 @@ func (s *Server) handleSiteContactsUpdateRequest(args [2]string, argsEscaped boo
 //
 // Get one custom field definition: what its editor opens with and reloads.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (s *Server) handleSiteCustomFieldsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{customFieldId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -24211,9 +24211,9 @@ func (s *Server) handleSiteCustomFieldsGetRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "customFieldId",
 					In:   "path",
-				}: params.ID,
+				}: params.CustomFieldId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -24476,17 +24476,17 @@ func (s *Server) handleSiteCustomFieldsListRequest(args [1]string, argsEscaped b
 // Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 // it leaves out of the field's tests. Reads only.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count
 func (s *Server) handleSiteCustomFieldsUnreadCountRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{id}/unread-count"
+	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_unreadCount"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{id}/unread-count"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -24626,9 +24626,9 @@ func (s *Server) handleSiteCustomFieldsUnreadCountRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "customFieldId",
 					In:   "path",
-				}: params.ID,
+				}: params.CustomFieldId,
 				{
 					Name: "type",
 					In:   "query",
@@ -24691,17 +24691,17 @@ func (s *Server) handleSiteCustomFieldsUnreadCountRequest(args [2]string, argsEs
 // broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners
 // and admins only.
 //
-// PUT /workspaces/{workspaceId}/custom-fields/{id}
+// PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (s *Server) handleSiteCustomFieldsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/custom-fields/{customFieldId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -24857,9 +24857,9 @@ func (s *Server) handleSiteCustomFieldsUpdateRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "customFieldId",
 					In:   "path",
-				}: params.ID,
+				}: params.CustomFieldId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25770,17 +25770,17 @@ func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEsca
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -25920,9 +25920,9 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25985,17 +25985,17 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
 func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{id}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26151,9 +26151,9 @@ func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -26211,17 +26211,17 @@ func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEs
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26377,9 +26377,9 @@ func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -31191,17 +31191,17 @@ func (s *Server) handleSiteIdentitiesListRequest(args [0]string, argsEscaped boo
 // Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
 // identity). Every other session ends; the acting one continues under the cookie set here.
 //
-// DELETE /me/identities/{id}
+// DELETE /me/identities/{identityId}
 func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/identities/{id}"
+	r.Pattern = "/me/identities/{identityId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIdentities_unlink"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/me/identities/{id}"),
+		semconv.HTTPRouteKey.String("/me/identities/{identityId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -31337,9 +31337,9 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "identityId",
 					In:   "path",
-				}: params.ID,
+				}: params.IdentityId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -32661,17 +32661,17 @@ func (s *Server) handleSiteIntegrationsCreateRequest(args [1]string, argsEscaped
 // email automation through the default, uses it. A hook URL registered at the Provider is released,
 // best effort. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/integrations/{id}
+// DELETE /workspaces/{workspaceId}/integrations/{integrationId}
 func (s *Server) handleSiteIntegrationsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -32811,9 +32811,9 @@ func (s *Server) handleSiteIntegrationsDeleteRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -32870,17 +32870,17 @@ func (s *Server) handleSiteIntegrationsDeleteRequest(args [2]string, argsEscaped
 //
 // Get an integration by id, deleted or not.
 //
-// GET /workspaces/{workspaceId}/integrations/{id}
+// GET /workspaces/{workspaceId}/integrations/{integrationId}
 func (s *Server) handleSiteIntegrationsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -33020,9 +33020,9 @@ func (s *Server) handleSiteIntegrationsGetRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33286,17 +33286,17 @@ func (s *Server) handleSiteIntegrationsListRequest(args [1]string, argsEscaped b
 // the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
 // and admins only.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
 func (s *Server) handleSiteIntegrationsRegenerateKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}/regenerate-key"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_regenerateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}/regenerate-key"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -33436,9 +33436,9 @@ func (s *Server) handleSiteIntegrationsRegenerateKeyRequest(args [2]string, args
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33497,17 +33497,17 @@ func (s *Server) handleSiteIntegrationsRegenerateKeyRequest(args [2]string, args
 // integration until its settings work again. The Connection must support the same kind of sender. A
 // deleted integration answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 func (s *Server) handleSiteIntegrationsSaveCredentialsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}/credentials"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}/credentials"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_saveCredentials"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}/credentials"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/credentials"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -33663,9 +33663,9 @@ func (s *Server) handleSiteIntegrationsSaveCredentialsRequest(args [2]string, ar
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33723,17 +33723,17 @@ func (s *Server) handleSiteIntegrationsSaveCredentialsRequest(args [2]string, ar
 // Send a test email to the signed-in User through this Integration. The result identifies any System
 // sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 func (s *Server) handleSiteIntegrationsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -33873,9 +33873,9 @@ func (s *Server) handleSiteIntegrationsTestSendRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33932,17 +33932,17 @@ func (s *Server) handleSiteIntegrationsTestSendRequest(args [2]string, argsEscap
 //
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}
 func (s *Server) handleSiteIntegrationsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/integrations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/integrations/{integrationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -34098,9 +34098,9 @@ func (s *Server) handleSiteIntegrationsUpdateRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "integrationId",
 					In:   "path",
-				}: params.ID,
+				}: params.IntegrationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -34380,17 +34380,17 @@ func (s *Server) handleSiteInvitationsCreateRequest(args [1]string, argsEscaped 
 //
 // Revoke a pending invitation.
 //
-// DELETE /workspaces/{workspaceId}/invitations/{id}
+// DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 func (s *Server) handleSiteInvitationsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/invitations/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/invitations/{invitationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteInvitations_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/invitations/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/invitations/{invitationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -34530,9 +34530,9 @@ func (s *Server) handleSiteInvitationsDeleteRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "invitationId",
 					In:   "path",
-				}: params.ID,
+				}: params.InvitationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -34795,17 +34795,17 @@ func (s *Server) handleSiteInvitationsListRequest(args [1]string, argsEscaped bo
 // Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
 // once. It counts against the daily limit as an invite does (409 past it).
 //
-// POST /workspaces/{workspaceId}/invitations/{id}/resend
+// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 func (s *Server) handleSiteInvitationsResendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/invitations/{id}/resend"
+	r.Pattern = "/workspaces/{workspaceId}/invitations/{invitationId}/resend"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteInvitations_resend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/invitations/{id}/resend"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/invitations/{invitationId}/resend"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -34945,9 +34945,9 @@ func (s *Server) handleSiteInvitationsResendRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "invitationId",
 					In:   "path",
-				}: params.ID,
+				}: params.InvitationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -35432,17 +35432,17 @@ func (s *Server) handleSiteJoinDomainsListRequest(args [1]string, argsEscaped bo
 //
 // Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.
 //
-// DELETE /workspaces/{workspaceId}/join-domains/{id}
+// DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}
 func (s *Server) handleSiteJoinDomainsRemoveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/join-domains/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/join-domains/{joinDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteJoinDomains_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/join-domains/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/join-domains/{joinDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -35582,9 +35582,9 @@ func (s *Server) handleSiteJoinDomainsRemoveRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "joinDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.JoinDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -35644,17 +35644,17 @@ func (s *Server) handleSiteJoinDomainsRemoveRequest(args [2]string, argsEscaped 
 // published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 // check changed the domain first.
 //
-// POST /workspaces/{workspaceId}/join-domains/{id}/verify
+// POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify
 func (s *Server) handleSiteJoinDomainsVerifyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/join-domains/{id}/verify"
+	r.Pattern = "/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteJoinDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/join-domains/{id}/verify"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -35794,9 +35794,9 @@ func (s *Server) handleSiteJoinDomainsVerifyRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "joinDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.JoinDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37026,17 +37026,17 @@ func (s *Server) handleSiteLiveEventsListRequest(args [1]string, argsEscaped boo
 // or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
 // (409). Takes no body. 409 when the member is already Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate
 func (s *Server) handleSiteMembershipsDeactivateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/memberships/{id}/deactivate"
+	r.Pattern = "/workspaces/{workspaceId}/memberships/{membershipId}/deactivate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{id}/deactivate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/deactivate"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -37176,9 +37176,9 @@ func (s *Server) handleSiteMembershipsDeactivateRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "membershipId",
 					In:   "path",
-				}: params.ID,
+				}: params.MembershipId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37237,17 +37237,17 @@ func (s *Server) handleSiteMembershipsDeactivateRequest(args [2]string, argsEsca
 // again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
 // Deactivated.
 //
-// DELETE /workspaces/{workspaceId}/memberships/{id}
+// DELETE /workspaces/{workspaceId}/memberships/{membershipId}
 func (s *Server) handleSiteMembershipsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/memberships/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/memberships/{membershipId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{membershipId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -37387,9 +37387,9 @@ func (s *Server) handleSiteMembershipsDeleteRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "membershipId",
 					In:   "path",
-				}: params.ID,
+				}: params.MembershipId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37653,17 +37653,17 @@ func (s *Server) handleSiteMembershipsListRequest(args [1]string, argsEscaped bo
 // revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
 // 409 when the member is not Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate
 func (s *Server) handleSiteMembershipsReactivateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/memberships/{id}/reactivate"
+	r.Pattern = "/workspaces/{workspaceId}/memberships/{membershipId}/reactivate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_reactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{id}/reactivate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/reactivate"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -37803,9 +37803,9 @@ func (s *Server) handleSiteMembershipsReactivateRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "membershipId",
 					In:   "path",
-				}: params.ID,
+				}: params.MembershipId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37868,17 +37868,17 @@ func (s *Server) handleSiteMembershipsReactivateRequest(args [2]string, argsEsca
 // a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 // Workspace).
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor
 func (s *Server) handleSiteMembershipsResetSecondFactorRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/memberships/{id}/reset-second-factor"
+	r.Pattern = "/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_resetSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{id}/reset-second-factor"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -38018,9 +38018,9 @@ func (s *Server) handleSiteMembershipsResetSecondFactorRequest(args [2]string, a
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "membershipId",
 					In:   "path",
-				}: params.ID,
+				}: params.MembershipId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -38077,17 +38077,17 @@ func (s *Server) handleSiteMembershipsResetSecondFactorRequest(args [2]string, a
 //
 // Change a member's role (owner/admin only; owner-only to grant owner).
 //
-// PUT /workspaces/{workspaceId}/memberships/{id}
+// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 func (s *Server) handleSiteMembershipsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/memberships/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/memberships/{membershipId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/memberships/{membershipId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -38243,9 +38243,9 @@ func (s *Server) handleSiteMembershipsUpdateRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "membershipId",
 					In:   "path",
-				}: params.ID,
+				}: params.MembershipId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -38720,17 +38720,17 @@ func (s *Server) handleSiteOAuthDescribeRequest(args [0]string, argsEscaped bool
 
 // handleSiteOnsiteFormReportsGetRequest handles SiteOnsiteFormReports_get operation.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report
 func (s *Server) handleSiteOnsiteFormReportsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/report"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteFormReports_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/report"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -38870,9 +38870,9 @@ func (s *Server) handleSiteOnsiteFormReportsGetRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -38929,17 +38929,17 @@ func (s *Server) handleSiteOnsiteFormReportsGetRequest(args [2]string, argsEscap
 //
 // Archive the form and stop accepting submissions from all versions immediately.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive
 func (s *Server) handleSiteOnsiteFormsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -39079,9 +39079,9 @@ func (s *Server) handleSiteOnsiteFormsArchiveRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -39359,17 +39359,17 @@ func (s *Server) handleSiteOnsiteFormsCreateRequest(args [1]string, argsEscaped 
 //
 // Stop showing the form. Visitors have one hour to finish the version already on screen.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate
 func (s *Server) handleSiteOnsiteFormsDeactivateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/deactivate"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/deactivate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -39509,9 +39509,9 @@ func (s *Server) handleSiteOnsiteFormsDeactivateRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -39568,17 +39568,17 @@ func (s *Server) handleSiteOnsiteFormsDeactivateRequest(args [2]string, argsEsca
 //
 // Read the form's activity and editable definition, including for archived forms.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (s *Server) handleSiteOnsiteFormsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -39718,9 +39718,9 @@ func (s *Server) handleSiteOnsiteFormsGetRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -39998,17 +39998,17 @@ func (s *Server) handleSiteOnsiteFormsListRequest(args [1]string, argsEscaped bo
 //
 // Issue a temporary preview of the saved revision.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview
 func (s *Server) handleSiteOnsiteFormsPreviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/preview"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/preview"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -40164,9 +40164,9 @@ func (s *Server) handleSiteOnsiteFormsPreviewRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -40223,17 +40223,17 @@ func (s *Server) handleSiteOnsiteFormsPreviewRequest(args [2]string, argsEscaped
 //
 // Make the approved definition live.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 func (s *Server) handleSiteOnsiteFormsPublishRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/publish"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/publish"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -40389,9 +40389,9 @@ func (s *Server) handleSiteOnsiteFormsPublishRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -40448,17 +40448,17 @@ func (s *Server) handleSiteOnsiteFormsPublishRequest(args [2]string, argsEscaped
 //
 // Drop the named draft and its approvals while keeping the live version.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert
 func (s *Server) handleSiteOnsiteFormsRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/revert"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/revert"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -40614,9 +40614,9 @@ func (s *Server) handleSiteOnsiteFormsRevertRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -40673,17 +40673,17 @@ func (s *Server) handleSiteOnsiteFormsRevertRequest(args [2]string, argsEscaped 
 //
 // Review a saved draft or the live version that would be reactivated.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 func (s *Server) handleSiteOnsiteFormsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/review"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/review"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -40823,9 +40823,9 @@ func (s *Server) handleSiteOnsiteFormsReviewRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -40882,17 +40882,17 @@ func (s *Server) handleSiteOnsiteFormsReviewRequest(args [2]string, argsEscaped 
 //
 // Restore the form as inactive. Previously closed versions remain closed.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive
 func (s *Server) handleSiteOnsiteFormsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -41032,9 +41032,9 @@ func (s *Server) handleSiteOnsiteFormsUnarchiveRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -41091,17 +41091,17 @@ func (s *Server) handleSiteOnsiteFormsUnarchiveRequest(args [2]string, argsEscap
 //
 // Save the next draft.
 //
-// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+// PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (s *Server) handleSiteOnsiteFormsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -41257,9 +41257,9 @@ func (s *Server) handleSiteOnsiteFormsUpdateRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "onsiteFormId",
 					In:   "path",
-				}: params.ID,
+				}: params.OnsiteFormId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -43079,17 +43079,17 @@ func (s *Server) handleSitePasskeysListRequest(args [0]string, argsEscaped bool,
 // runs), 404 for an unknown Passkey or another User's, 409 when it is the last way the User can sign
 // in: no password, no Linked identity and no other Passkey.
 //
-// DELETE /me/passkeys/{id}
+// DELETE /me/passkeys/{passkeyId}
 func (s *Server) handleSitePasskeysRemoveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/passkeys/{id}"
+	r.Pattern = "/me/passkeys/{passkeyId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePasskeys_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/me/passkeys/{id}"),
+		semconv.HTTPRouteKey.String("/me/passkeys/{passkeyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -43241,9 +43241,9 @@ func (s *Server) handleSitePasskeysRemoveRequest(args [1]string, argsEscaped boo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "passkeyId",
 					In:   "path",
-				}: params.ID,
+				}: params.PasskeyId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -43301,17 +43301,17 @@ func (s *Server) handleSitePasskeysRemoveRequest(args [1]string, argsEscaped boo
 // Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 // name that is empty or longer than 100 characters.
 //
-// PATCH /me/passkeys/{id}
+// PATCH /me/passkeys/{passkeyId}
 func (s *Server) handleSitePasskeysRenameRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/passkeys/{id}"
+	r.Pattern = "/me/passkeys/{passkeyId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePasskeys_rename"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/me/passkeys/{id}"),
+		semconv.HTTPRouteKey.String("/me/passkeys/{passkeyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -43463,9 +43463,9 @@ func (s *Server) handleSitePasskeysRenameRequest(args [1]string, argsEscaped boo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "passkeyId",
 					In:   "path",
-				}: params.ID,
+				}: params.PasskeyId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -43746,17 +43746,17 @@ func (s *Server) handleSitePersonalTokensCreateRequest(args [1]string, argsEscap
 //
 // Revoke a Personal token: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/personal-tokens/{id}
+// DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}
 func (s *Server) handleSitePersonalTokensDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/personal-tokens/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/personal-tokens/{personalTokenId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePersonalTokens_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/personal-tokens/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/personal-tokens/{personalTokenId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -43896,9 +43896,9 @@ func (s *Server) handleSitePersonalTokensDeleteRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "personalTokenId",
 					In:   "path",
-				}: params.ID,
+				}: params.PersonalTokenId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -47587,17 +47587,17 @@ func (s *Server) handleSiteRulesCreateRequest(args [1]string, argsEscaped bool, 
 //
 // Deactivate a Rule: it stops firing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/deactivate
+// POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate
 func (s *Server) handleSiteRulesDeactivateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}/deactivate"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/deactivate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}/deactivate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/deactivate"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -47737,9 +47737,9 @@ func (s *Server) handleSiteRulesDeactivateRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -47796,17 +47796,17 @@ func (s *Server) handleSiteRulesDeactivateRequest(args [2]string, argsEscaped bo
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/rules/{id}
+// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 func (s *Server) handleSiteRulesDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -47946,9 +47946,9 @@ func (s *Server) handleSiteRulesDeleteRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -48006,17 +48006,17 @@ func (s *Server) handleSiteRulesDeleteRequest(args [2]string, argsEscaped bool, 
 // Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 // nothing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/dry-run
+// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
 func (s *Server) handleSiteRulesDryRunRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}/dry-run"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/dry-run"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_dryRun"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}/dry-run"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/dry-run"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -48172,9 +48172,9 @@ func (s *Server) handleSiteRulesDryRunRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -48231,17 +48231,17 @@ func (s *Server) handleSiteRulesDryRunRequest(args [2]string, argsEscaped bool, 
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/rules/{id}
+// GET /workspaces/{workspaceId}/rules/{ruleId}
 func (s *Server) handleSiteRulesGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -48381,9 +48381,9 @@ func (s *Server) handleSiteRulesGetRequest(args [2]string, argsEscaped bool, w h
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -48671,17 +48671,17 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 // inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/publish
+// POST /workspaces/{workspaceId}/rules/{ruleId}/publish
 func (s *Server) handleSiteRulesPublishRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}/publish"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/publish"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}/publish"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/publish"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -48837,9 +48837,9 @@ func (s *Server) handleSiteRulesPublishRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -48896,17 +48896,17 @@ func (s *Server) handleSiteRulesPublishRequest(args [2]string, argsEscaped bool,
 //
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/revert
+// POST /workspaces/{workspaceId}/rules/{ruleId}/revert
 func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}/revert"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/revert"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}/revert"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/revert"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -49046,9 +49046,9 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -49108,17 +49108,17 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 // on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
 // same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/rules/{id}/review
+// GET /workspaces/{workspaceId}/rules/{ruleId}/review
 func (s *Server) handleSiteRulesReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}/review"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/review"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}/review"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/review"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -49258,9 +49258,9 @@ func (s *Server) handleSiteRulesReviewRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -49317,17 +49317,17 @@ func (s *Server) handleSiteRulesReviewRequest(args [2]string, argsEscaped bool, 
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/rules/{id}
+// PUT /workspaces/{workspaceId}/rules/{ruleId}
 func (s *Server) handleSiteRulesUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -49483,9 +49483,9 @@ func (s *Server) handleSiteRulesUpdateRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "ruleId",
 					In:   "path",
-				}: params.ID,
+				}: params.RuleId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -52217,17 +52217,17 @@ func (s *Server) handleSiteSegmentVersionsListRequest(args [2]string, argsEscape
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/archive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/archive
 func (s *Server) handleSiteSegmentsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{id}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{id}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -52367,9 +52367,9 @@ func (s *Server) handleSiteSegmentsArchiveRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "segmentId",
 					In:   "path",
-				}: params.ID,
+				}: params.SegmentId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -52647,17 +52647,17 @@ func (s *Server) handleSiteSegmentsCreateRequest(args [1]string, argsEscaped boo
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/segments/{id}
+// GET /workspaces/{workspaceId}/segments/{segmentId}
 func (s *Server) handleSiteSegmentsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -52797,9 +52797,9 @@ func (s *Server) handleSiteSegmentsGetRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "segmentId",
 					In:   "path",
-				}: params.ID,
+				}: params.SegmentId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -53298,17 +53298,17 @@ func (s *Server) handleSiteSegmentsPreviewRequest(args [1]string, argsEscaped bo
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/unarchive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive
 func (s *Server) handleSiteSegmentsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{id}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{id}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -53448,9 +53448,9 @@ func (s *Server) handleSiteSegmentsUnarchiveRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "segmentId",
 					In:   "path",
-				}: params.ID,
+				}: params.SegmentId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -53507,17 +53507,17 @@ func (s *Server) handleSiteSegmentsUnarchiveRequest(args [2]string, argsEscaped 
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/segments/{id}
+// PUT /workspaces/{workspaceId}/segments/{segmentId}
 func (s *Server) handleSiteSegmentsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -53673,9 +53673,9 @@ func (s *Server) handleSiteSegmentsUpdateRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "segmentId",
 					In:   "path",
-				}: params.ID,
+				}: params.SegmentId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -53955,17 +53955,17 @@ func (s *Server) handleSiteSendingDomainsCreateRequest(args [1]string, argsEscap
 // history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
 // it. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/sending-domains/{id}
+// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (s *Server) handleSiteSendingDomainsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -54105,9 +54105,9 @@ func (s *Server) handleSiteSendingDomainsDeleteRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -54164,17 +54164,17 @@ func (s *Server) handleSiteSendingDomainsDeleteRequest(args [2]string, argsEscap
 //
 // Get a sending domain by ID for the site UI, deleted or not.
 //
-// GET /workspaces/{workspaceId}/sending-domains/{id}
+// GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (s *Server) handleSiteSendingDomainsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -54314,9 +54314,9 @@ func (s *Server) handleSiteSendingDomainsGetRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -54600,17 +54600,17 @@ func (s *Server) handleSiteSendingDomainsListRequest(args [1]string, argsEscaped
 // takes only that field and never touches verification. A deleted domain answers 404. Owners and
 // admins only.
 //
-// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (s *Server) handleSiteSendingDomainsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -54766,9 +54766,9 @@ func (s *Server) handleSiteSendingDomainsUpdateRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -54827,17 +54827,17 @@ func (s *Server) handleSiteSendingDomainsUpdateRequest(args [2]string, argsEscap
 // returned domain are the outcome; a deleted domain is never checked again (404). Owners and admins
 // only.
 //
-// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
+// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 func (s *Server) handleSiteSendingDomainsVerifyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{id}/verify"
+	r.Pattern = "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{id}/verify"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -54977,9 +54977,9 @@ func (s *Server) handleSiteSendingDomainsVerifyRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -56098,17 +56098,17 @@ func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscape
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -56248,9 +56248,9 @@ func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -56308,17 +56308,17 @@ func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped b
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
 func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -56474,9 +56474,9 @@ func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -56534,17 +56534,17 @@ func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEsca
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -56700,9 +56700,9 @@ func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -57432,17 +57432,17 @@ func (s *Server) handleSiteSuppressionsCreateRequest(args [1]string, argsEscaped
 // Lift a suppression: the row stays with its lift time and the address can receive mail again. Lifting
 // one that is already lifted is a 404. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/suppressions/{id}
+// DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}
 func (s *Server) handleSiteSuppressionsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/suppressions/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/suppressions/{suppressionId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSuppressions_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/suppressions/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/suppressions/{suppressionId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57582,9 +57582,9 @@ func (s *Server) handleSiteSuppressionsDeleteRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "suppressionId",
 					In:   "path",
-				}: params.ID,
+				}: params.SuppressionId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -58087,17 +58087,17 @@ func (s *Server) handleSiteTagsApplyRequest(args [2]string, argsEscaped bool, w 
 //
 // Delete a tag from the catalogue, unless a segment rule or an automation step names it.
 //
-// DELETE /workspaces/{workspaceId}/tags/{id}
+// DELETE /workspaces/{workspaceId}/tags/{tagId}
 func (s *Server) handleSiteTagsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/tags/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/tags/{tagId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTags_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tags/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tags/{tagId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -58237,9 +58237,9 @@ func (s *Server) handleSiteTagsDeleteRequest(args [2]string, argsEscaped bool, w
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "tagId",
 					In:   "path",
-				}: params.ID,
+				}: params.TagId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -58730,17 +58730,17 @@ func (s *Server) handleSiteTagsListForContactRequest(args [2]string, argsEscaped
 //
 // Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 func (s *Server) handleSiteTagsRemoveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTags_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -58884,9 +58884,9 @@ func (s *Server) handleSiteTagsRemoveRequest(args [3]string, argsEscaped bool, w
 					In:   "path",
 				}: params.ContactId,
 				{
-					Name: "name",
+					Name: "tagId",
 					In:   "path",
-				}: params.Name,
+				}: params.TagId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -59164,17 +59164,17 @@ func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsE
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -59314,9 +59314,9 @@ func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -59374,17 +59374,17 @@ func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEsca
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -59540,9 +59540,9 @@ func (s *Server) handleSiteTelegramBroadcastsUpdateRequest(args [2]string, argsE
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "broadcastId",
 					In:   "path",
-				}: params.ID,
+				}: params.BroadcastId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -60478,17 +60478,17 @@ func (s *Server) handleSiteTemplatesCreateRequest(args [1]string, argsEscaped bo
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/templates/{id}
+// DELETE /workspaces/{workspaceId}/templates/{templateId}
 func (s *Server) handleSiteTemplatesDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/templates/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/templates/{templateId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60628,9 +60628,9 @@ func (s *Server) handleSiteTemplatesDeleteRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "templateId",
 					In:   "path",
-				}: params.ID,
+				}: params.TemplateId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -60687,17 +60687,17 @@ func (s *Server) handleSiteTemplatesDeleteRequest(args [2]string, argsEscaped bo
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/templates/{id}
+// GET /workspaces/{workspaceId}/templates/{templateId}
 func (s *Server) handleSiteTemplatesGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/templates/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/templates/{templateId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60837,9 +60837,9 @@ func (s *Server) handleSiteTemplatesGetRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "templateId",
 					In:   "path",
-				}: params.ID,
+				}: params.TemplateId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -61117,17 +61117,17 @@ func (s *Server) handleSiteTemplatesListRequest(args [1]string, argsEscaped bool
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/templates/{id}
+// PUT /workspaces/{workspaceId}/templates/{templateId}
 func (s *Server) handleSiteTemplatesUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/templates/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/templates/{templateId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -61283,9 +61283,9 @@ func (s *Server) handleSiteTemplatesUpdateRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "templateId",
 					In:   "path",
-				}: params.ID,
+				}: params.TemplateId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -61563,17 +61563,17 @@ func (s *Server) handleSiteTokensCreateRequest(args [1]string, argsEscaped bool,
 //
 // Revoke an API token. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/tokens/{id}
+// DELETE /workspaces/{workspaceId}/tokens/{tokenId}
 func (s *Server) handleSiteTokensDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/tokens/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/tokens/{tokenId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTokens_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tokens/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tokens/{tokenId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -61713,9 +61713,9 @@ func (s *Server) handleSiteTokensDeleteRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "tokenId",
 					In:   "path",
-				}: params.ID,
+				}: params.TokenId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -61977,17 +61977,17 @@ func (s *Server) handleSiteTokensListRequest(args [1]string, argsEscaped bool, w
 //
 // Rename an active API token. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/tokens/{id}
+// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 func (s *Server) handleSiteTokensUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/tokens/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/tokens/{tokenId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTokens_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tokens/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tokens/{tokenId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -62143,9 +62143,9 @@ func (s *Server) handleSiteTokensUpdateRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "tokenId",
 					In:   "path",
-				}: params.ID,
+				}: params.TokenId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -62203,17 +62203,17 @@ func (s *Server) handleSiteTokensUpdateRequest(args [2]string, argsEscaped bool,
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/archive
+// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/topics/{id}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/topics/{topicId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{id}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{topicId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -62353,9 +62353,9 @@ func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "topicId",
 					In:   "path",
-				}: params.ID,
+				}: params.TopicId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -62633,17 +62633,17 @@ func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool,
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/topics/{id}
+// GET /workspaces/{workspaceId}/topics/{topicId}
 func (s *Server) handleSiteTopicsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/topics/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/topics/{topicId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{topicId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -62783,9 +62783,9 @@ func (s *Server) handleSiteTopicsGetRequest(args [2]string, argsEscaped bool, w 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "topicId",
 					In:   "path",
-				}: params.ID,
+				}: params.TopicId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -63063,17 +63063,17 @@ func (s *Server) handleSiteTopicsListRequest(args [1]string, argsEscaped bool, w
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/topics/{id}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/topics/{topicId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{id}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{topicId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -63213,9 +63213,9 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "topicId",
 					In:   "path",
-				}: params.ID,
+				}: params.TopicId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -63272,17 +63272,17 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/topics/{id}
+// PUT /workspaces/{workspaceId}/topics/{topicId}
 func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/topics/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/topics/{topicId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/topics/{topicId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -63438,9 +63438,9 @@ func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "topicId",
 					In:   "path",
-				}: params.ID,
+				}: params.TopicId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -63706,17 +63706,17 @@ func (s *Server) handleSiteTrackingDomainsListRequest(args [1]string, argsEscape
 // the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
 // retired one is forgotten: links sent on it stop working.
 //
-// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
+// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 func (s *Server) handleSiteTrackingDomainsRemoveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/tracking-domains/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTrackingDomains_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tracking-domains/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -63856,9 +63856,9 @@ func (s *Server) handleSiteTrackingDomainsRemoveRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "trackingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.TrackingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -64141,17 +64141,17 @@ func (s *Server) handleSiteTrackingDomainsSetRequest(args [1]string, argsEscaped
 // Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
 // it left it. A replacement that reaches `serving` becomes current.
 //
-// POST /workspaces/{workspaceId}/tracking-domains/{id}/verify
+// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 func (s *Server) handleSiteTrackingDomainsVerifyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/tracking-domains/{id}/verify"
+	r.Pattern = "/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTrackingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tracking-domains/{id}/verify"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -64291,9 +64291,9 @@ func (s *Server) handleSiteTrackingDomainsVerifyRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "trackingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.TrackingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -66008,17 +66008,17 @@ func (s *Server) handleSiteWebhooksCreateRequest(args [1]string, argsEscaped boo
 //
 // Delete a webhook endpoint. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/webhooks/{id}
+// DELETE /workspaces/{workspaceId}/webhooks/{webhookId}
 func (s *Server) handleSiteWebhooksDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/webhooks/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/webhooks/{webhookId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -66158,9 +66158,9 @@ func (s *Server) handleSiteWebhooksDeleteRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "webhookId",
 					In:   "path",
-				}: params.ID,
+				}: params.WebhookId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -66217,17 +66217,17 @@ func (s *Server) handleSiteWebhooksDeleteRequest(args [2]string, argsEscaped boo
 //
 // Get a webhook endpoint by ID. Owners and admins only.
 //
-// GET /workspaces/{workspaceId}/webhooks/{id}
+// GET /workspaces/{workspaceId}/webhooks/{webhookId}
 func (s *Server) handleSiteWebhooksGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/webhooks/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/webhooks/{webhookId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -66367,9 +66367,9 @@ func (s *Server) handleSiteWebhooksGetRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "webhookId",
 					In:   "path",
-				}: params.ID,
+				}: params.WebhookId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -66644,17 +66644,17 @@ func (s *Server) handleSiteWebhooksListRequest(args [1]string, argsEscaped bool,
 // Replace the signing secret. The old one stops verifying at once; the new one is in the response.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
 func (s *Server) handleSiteWebhooksRegenerateSecretRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret"
+	r.Pattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_regenerateSecret"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -66794,9 +66794,9 @@ func (s *Server) handleSiteWebhooksRegenerateSecretRequest(args [2]string, argsE
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "webhookId",
 					In:   "path",
-				}: params.ID,
+				}: params.WebhookId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -66854,17 +66854,17 @@ func (s *Server) handleSiteWebhooksRegenerateSecretRequest(args [2]string, argsE
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/test
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/test
 func (s *Server) handleSiteWebhooksTestRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/webhooks/{id}/test"
+	r.Pattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/test"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_test"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{id}/test"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}/test"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -67020,9 +67020,9 @@ func (s *Server) handleSiteWebhooksTestRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "webhookId",
 					In:   "path",
-				}: params.ID,
+				}: params.WebhookId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -67080,17 +67080,17 @@ func (s *Server) handleSiteWebhooksTestRequest(args [2]string, argsEscaped bool,
 // Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
 // Suppression management permission.
 //
-// PUT /workspaces/{workspaceId}/webhooks/{id}
+// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/webhooks/{id}"
+	r.Pattern = "/workspaces/{workspaceId}/webhooks/{webhookId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -67246,9 +67246,9 @@ func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "id",
+					Name: "webhookId",
 					In:   "path",
-				}: params.ID,
+				}: params.WebhookId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -70424,17 +70424,17 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 // window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
 // 404. Recorded as an Audit entry.
 //
-// POST /workspaces/deleted/{id}/restore
+// POST /workspaces/deleted/{deletedWorkspaceId}/restore
 func (s *Server) handleSiteWorkspacesRestoreRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/deleted/{id}/restore"
+	r.Pattern = "/workspaces/deleted/{deletedWorkspaceId}/restore"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_restore"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/deleted/{id}/restore"),
+		semconv.HTTPRouteKey.String("/workspaces/deleted/{deletedWorkspaceId}/restore"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -70570,9 +70570,9 @@ func (s *Server) handleSiteWorkspacesRestoreRequest(args [1]string, argsEscaped 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "deletedWorkspaceId",
 					In:   "path",
-				}: params.ID,
+				}: params.DeletedWorkspaceId,
 			},
 			ParamsStruct: params,
 			Raw:          r,

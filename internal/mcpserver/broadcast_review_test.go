@@ -42,7 +42,7 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 	api, err := env.ExternalWithToken(t, bearer).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
-		siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	revision := decode(t, res.Text)["revision"]
 	assert.InDelta(t, float64(api.Revision), revision, 0)

@@ -99,14 +99,14 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
-		externalapi.SendingDomainsUpdateParams{ID: created.ID})
+		externalapi.SendingDomainsUpdateParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
 	updated, err := scoped.SendingDomain().Get(ctx, row.ID)
 	require.NoError(t, err)
 	// A verify only records a check result; it is not an audited edit.
-	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: created.ID})
+	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: created.ID})
+	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",

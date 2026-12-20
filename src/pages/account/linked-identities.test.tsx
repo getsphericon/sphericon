@@ -158,7 +158,7 @@ test('unlinking a provider asks first, then calls the unlink operation of that i
   const called: string[] = []
   worker.use(
     handleSiteIdentitiesUnlink(({ params }) => {
-      called.push(params['id'])
+      called.push(params['identityId'])
       return new HttpResponse(null, { status: 204 })
     }),
   )

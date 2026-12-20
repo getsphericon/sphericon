@@ -9,7 +9,7 @@ namespace Sphericon;
 @segment("connections")
 @example(exampleConnection)
 model ConnectionResource {
-  @key
+  @key("connectionId")
   id: EntityId;
 
   @untrusted

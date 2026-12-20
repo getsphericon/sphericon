@@ -40,7 +40,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	assert.NotEmpty(t, res.Secret, "signing secret is returned for verification")
 
 	// Fetch it back by id (selection by key).
-	gotRes, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, ID: res.ID})
+	gotRes, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
@@ -48,17 +48,17 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	updRes, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		Enabled:    siteapi.NewOptBool(false),
 		EventTypes: []siteapi.WebhookEventSelectionInput{},
-	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: res.ID})
 	require.NoError(t, err)
 	assert.False(t, updRes.Enabled)
 	assert.Empty(t, updRes.EventTypes)
 	assert.Equal(t, res.Secret, updRes.Secret, "secret is stable across updates")
 
 	// Delete; a fetch by id then resolves to 404.
-	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
+	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, WebhookId: res.ID})
 	require.NoError(t, err)
 
-	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, ID: res.ID})
+	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -76,7 +76,7 @@ func TestSiteWebhooksTakeTheURLAsTyped(t *testing.T) {
 	assert.Equal(t, "https://example.com/hook", created.URL)
 
 	updated, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString(" https://example.com/other\t")},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/other", updated.URL)
 }

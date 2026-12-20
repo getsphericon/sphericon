@@ -11,7 +11,7 @@ namespace Sphericon;
 @parentResource(SiteWorkspaceResource)
 model SiteEventResource {
   /** Unique identifier */
-  @key
+  @key("eventId")
   id: EntityId;
 
   /** Contact linked to the event, when identified */

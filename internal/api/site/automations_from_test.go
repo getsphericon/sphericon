@@ -24,13 +24,13 @@ func TestSitePublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 	id := idStr(fixtures.AutomationLapsedWinBackID)
 	draft, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("Checkout Started")),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, ID: id})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, AutomationId: id})
 	require.NoError(t, err)
 	require.NotEmpty(t, draft.Draft.Value.StructuralWarnings)
 	assert.Equal(t, "purchase_ending_missing", string(draft.Draft.Value.StructuralWarnings[0].Code))
 
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, ID: id})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, AutomationId: id})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeUnverifiedFrom, refused.Code)

@@ -157,7 +157,7 @@ function serve({
     }),
     // A Template is copied as it is stored when it is picked (ADR 0003).
     handleSiteTemplatesGet(({ params }) =>
-      HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
+      HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
     ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteTopicsList({ body: page([]) }),

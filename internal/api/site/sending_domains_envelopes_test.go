@@ -28,7 +28,7 @@ func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainRes
 	t.Helper()
 	// test writes: the Sending domain verification is the operation under test: every caller asserts the records and envelope it shows
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
 	})
 	require.NoError(t, err)
 	return res

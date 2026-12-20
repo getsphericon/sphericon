@@ -37,7 +37,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "{% if %}"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{

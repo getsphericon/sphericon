@@ -26,14 +26,14 @@ namespace Sphericon.Generated.SendingDomains
         }
         /// <summary>Gets an item from the Sphericon.Generated.sendingDomains.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("sendingDomainId", position);
+                return new global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

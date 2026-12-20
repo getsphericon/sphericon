@@ -43,7 +43,7 @@ export function EmailBroadcastEditPage() {
 function EmailBroadcastEdit() {
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -58,7 +58,7 @@ function EmailBroadcastEdit() {
 function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastResource }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
 
   // The read Broadcast is the form's values as it is; it is typed as the values its fields edit.
   const values: EmailBroadcastValues = broadcast

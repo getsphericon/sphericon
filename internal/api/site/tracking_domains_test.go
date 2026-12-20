@@ -114,7 +114,7 @@ func TestSiteTrackingDomainsRemovePromotesTheReplacementThenCancelsIt(t *testing
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
 	remove := func(id int64) error {
-		return c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](id)})
+		return c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), TrackingDomainId: testhelper.EID[siteapi.EntityId](id)})
 	}
 
 	err := remove(fixtures.TrackingDomainGlobexID)
@@ -139,9 +139,9 @@ func TestSiteTrackingDomainsWritesAreForOwnersAndAdmins(t *testing.T) {
 
 	_, err := setTrackingDomain(t, c, ws, "links.acme.com")
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = c.SiteTrackingDomainsVerify(ctx, siteapi.SiteTrackingDomainsVerifyParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainAcmeID)})
+	_, err = c.SiteTrackingDomainsVerify(ctx, siteapi.SiteTrackingDomainsVerifyParams{WorkspaceId: ws, TrackingDomainId: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainAcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainAcmeID)})
+	err = c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: ws, TrackingDomainId: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainAcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 

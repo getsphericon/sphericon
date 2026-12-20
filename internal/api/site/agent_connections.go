@@ -20,5 +20,5 @@ func (h *Handlers) SiteAgentConnectionsList(ctx context.Context, _ siteapi.SiteA
 
 // SiteAgentConnectionsDelete revokes an Agent connection: the caller's own, or anyone's with members:manage.
 func (h *Handlers) SiteAgentConnectionsDelete(ctx context.Context, params siteapi.SiteAgentConnectionsDeleteParams) error {
-	return h.APITokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
+	return h.APITokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.AgentConnectionId))
 }

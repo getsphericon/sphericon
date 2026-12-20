@@ -126865,7 +126865,7 @@
 							"children": [
 								{
 									"id": 8302,
-									"name": "id",
+									"name": "sendingDomainId",
 									"variant": "declaration",
 									"kind": 1024,
 									"flags": {},
@@ -126917,7 +126917,7 @@
 					"flags": {},
 					"type": {
 						"type": "literal",
-						"value": "/sending-domains/{id}"
+						"value": "/sending-domains/{sendingDomainId}"
 					}
 				}
 			],
@@ -127128,7 +127128,7 @@
 							"children": [
 								{
 									"id": 8318,
-									"name": "id",
+									"name": "sendingDomainId",
 									"variant": "declaration",
 									"kind": 1024,
 									"flags": {},
@@ -127180,7 +127180,7 @@
 					"flags": {},
 					"type": {
 						"type": "literal",
-						"value": "/sending-domains/{id}"
+						"value": "/sending-domains/{sendingDomainId}"
 					}
 				}
 			],
@@ -127698,7 +127698,7 @@
 							"children": [
 								{
 									"id": 8351,
-									"name": "id",
+									"name": "sendingDomainId",
 									"variant": "declaration",
 									"kind": 1024,
 									"flags": {},
@@ -127750,7 +127750,7 @@
 					"flags": {},
 					"type": {
 						"type": "literal",
-						"value": "/sending-domains/{id}"
+						"value": "/sending-domains/{sendingDomainId}"
 					}
 				}
 			],
@@ -128021,7 +128021,7 @@
 							"children": [
 								{
 									"id": 8370,
-									"name": "id",
+									"name": "sendingDomainId",
 									"variant": "declaration",
 									"kind": 1024,
 									"flags": {},
@@ -128073,7 +128073,7 @@
 					"flags": {},
 					"type": {
 						"type": "literal",
-						"value": "/sending-domains/{id}/verify"
+						"value": "/sending-domains/{sendingDomainId}/verify"
 					}
 				}
 			],
@@ -251606,7 +251606,7 @@
 		"8302": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.id"
+			"qualifiedName": "__type.sendingDomainId"
 		},
 		"8303": {
 			"packageName": "@sphericon/node",
@@ -251671,7 +251671,7 @@
 		"8318": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.id"
+			"qualifiedName": "__type.sendingDomainId"
 		},
 		"8319": {
 			"packageName": "@sphericon/node",
@@ -251806,7 +251806,7 @@
 		"8351": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.id"
+			"qualifiedName": "__type.sendingDomainId"
 		},
 		"8352": {
 			"packageName": "@sphericon/node",
@@ -251886,7 +251886,7 @@
 		"8370": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.id"
+			"qualifiedName": "__type.sendingDomainId"
 		},
 		"8371": {
 			"packageName": "@sphericon/node",

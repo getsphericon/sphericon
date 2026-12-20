@@ -189,7 +189,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite))
 	ctx := t.Context()
 	row, err := env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), ID: bot.Integration.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), IntegrationId: bot.Integration.ID,
 	})
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()

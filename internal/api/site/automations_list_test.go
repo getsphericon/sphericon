@@ -109,7 +109,7 @@ func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("List probe alpha, edited"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: draft})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: draft})
 	require.NoError(t, err)
 
 	assert.Equal(t, draft, order(siteapi.SiteAutomationsSortUpdatedAt)[0], "the edited one is on top")

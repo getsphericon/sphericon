@@ -20,7 +20,7 @@ func resetSecondFactor(t *testing.T, env *testhelper.TestEnv, email string, work
 	t.Helper()
 	// test writes: the second factor reset is the operation under test: every caller asserts what it removes, its audit entry or its refusal
 	return env.SiteActor(t, email).SiteMembershipsResetSecondFactor(t.Context(),
-		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: workspaceID, ID: idStr(membershipID)})
+		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: workspaceID, MembershipId: idStr(membershipID)})
 }
 
 func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {

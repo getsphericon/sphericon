@@ -14140,22 +14140,22 @@ func decodeSendingDomainsCreateParams(args [0]string, argsEscaped bool, r *http.
 // SendingDomainsDeleteParams is parameters of SendingDomains_delete operation.
 type SendingDomainsDeleteParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 func unpackSendingDomainsDeleteParams(packed middleware.Parameters) (params SendingDomainsDeleteParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.SendingDomainId = packed[key].(EntityId)
 	}
 	return params
 }
 
 func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params SendingDomainsDeleteParams, _ error) {
-	// Decode path: id.
+	// Decode path: sendingDomainId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -14167,14 +14167,14 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "sendingDomainId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
+				var paramsDotSendingDomainIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14186,18 +14186,18 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotIDVal = c
+					paramsDotSendingDomainIdVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.SendingDomainId.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14210,7 +14210,7 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 			Err:  err,
 		}
@@ -14221,22 +14221,22 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 // SendingDomainsGetParams is parameters of SendingDomains_get operation.
 type SendingDomainsGetParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 func unpackSendingDomainsGetParams(packed middleware.Parameters) (params SendingDomainsGetParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.SendingDomainId = packed[key].(EntityId)
 	}
 	return params
 }
 
 func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params SendingDomainsGetParams, _ error) {
-	// Decode path: id.
+	// Decode path: sendingDomainId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -14248,14 +14248,14 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "sendingDomainId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
+				var paramsDotSendingDomainIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14267,18 +14267,18 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotIDVal = c
+					paramsDotSendingDomainIdVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.SendingDomainId.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14291,7 +14291,7 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 			Err:  err,
 		}
@@ -14449,22 +14449,22 @@ func decodeSendingDomainsListParams(args [0]string, argsEscaped bool, r *http.Re
 // SendingDomainsUpdateParams is parameters of SendingDomains_update operation.
 type SendingDomainsUpdateParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 func unpackSendingDomainsUpdateParams(packed middleware.Parameters) (params SendingDomainsUpdateParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.SendingDomainId = packed[key].(EntityId)
 	}
 	return params
 }
 
 func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params SendingDomainsUpdateParams, _ error) {
-	// Decode path: id.
+	// Decode path: sendingDomainId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -14476,14 +14476,14 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "sendingDomainId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
+				var paramsDotSendingDomainIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14495,18 +14495,18 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotIDVal = c
+					paramsDotSendingDomainIdVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.SendingDomainId.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14519,7 +14519,7 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 			Err:  err,
 		}
@@ -14532,7 +14532,7 @@ type SendingDomainsVerifyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 func unpackSendingDomainsVerifyParams(packed middleware.Parameters) (params SendingDomainsVerifyParams) {
@@ -14547,10 +14547,10 @@ func unpackSendingDomainsVerifyParams(packed middleware.Parameters) (params Send
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.SendingDomainId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -14623,7 +14623,7 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 			Err:  err,
 		}
 	}
-	// Decode path: id.
+	// Decode path: sendingDomainId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -14635,14 +14635,14 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "sendingDomainId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
+				var paramsDotSendingDomainIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14654,18 +14654,18 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotIDVal = c
+					paramsDotSendingDomainIdVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.SendingDomainId.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14678,7 +14678,7 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "sendingDomainId",
 			In:   "path",
 			Err:  err,
 		}

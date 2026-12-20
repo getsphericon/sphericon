@@ -19,7 +19,7 @@ import (
 // emailRead reads the email Broadcast id of Acme through email's endpoint.
 func emailRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteEmailBroadcastResource, error) {
 	t.Helper()
-	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(id)})
+	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 }
 
 // A draft made through email's create is read and saved through email's endpoints, its content
@@ -38,7 +38,7 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	require.NoError(t, err)
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Hello again"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: created.ID})
 	require.NoError(t, err)
 	read, err := emailRead(t, c, testhelper.Key(created.ID))
 	require.NoError(t, err)
@@ -98,12 +98,12 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 	save := func(id int64) error {
-		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), ID: idStr(id)})
+		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 		return err
 	}
 	testSend := func(id int64) error {
 		_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: acme(), ID: idStr(id)})
+			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 		return err
 	}
 
@@ -120,7 +120,7 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) { testhelper.SiteRefusal(t, tc.call(), http.StatusNotFound) })
 	}
-	sms, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsDraftID)})
+	sms, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastSmsDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Hello", sms.Content.Text, "the SMS draft is left as it was")
 	mails := env.CustomerMail.Messages()

@@ -8,19 +8,19 @@ module Sphericon
   module Generated
     module SendingDomains
       module Item
-        # Builds and executes requests for operations under #sending-domains#{id}
-        class SendingDomainsItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+        # Builds and executes requests for operations under #sending-domains#{sendingDomainId}
+        class WithSendingDomainItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
           # The verify property
           def verify
             Sphericon::Generated::SendingDomains::Item::Verify::VerifyRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # Instantiates a new SendingDomainsItemRequestBuilder and sets the default values.
+          # Instantiates a new WithSendingDomainItemRequestBuilder and sets the default values.
           # @param path_parameters Path parameters for the request
           # @param request_adapter The request adapter to use to execute the requests.
           # @return a void
           def initialize(path_parameters, request_adapter)
-            super(path_parameters, request_adapter, "{+baseurl}/sending-domains/{id}")
+            super(path_parameters, request_adapter, "{+baseurl}/sending-domains/{sendingDomainId}")
           end
 
           # Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.
@@ -110,11 +110,11 @@ module Sphericon
 
           # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
           # @param raw_url The raw URL to use for the request builder.
-          # @return a sending_domains_item_request_builder
+          # @return a with_sending_domain_item_request_builder
           def with_url(raw_url)
             raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
-            SendingDomainsItemRequestBuilder.new(raw_url, @request_adapter)
+            WithSendingDomainItemRequestBuilder.new(raw_url, @request_adapter)
           end
         end
       end

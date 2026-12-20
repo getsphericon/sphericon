@@ -1454,7 +1454,7 @@ func (c *InputsImpl) OrderSubscription(source *site.SetOrderSubscriptionInput) c
 }
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput
-	passkeysRemoveInput.ID = EntityKey(source.ID)
+	passkeysRemoveInput.ID = EntityKey(source.PasskeyId)
 	// passkeysRemoveInput.Proof: ignore
 	return passkeysRemoveInput
 }
@@ -2581,7 +2581,7 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.ID)
+	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.DeletedWorkspaceId)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput

@@ -18,7 +18,7 @@ import (
 // templateOf reads the Template id of the Workspace through /site, as the User with email.
 func templateOf(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityId, id int64) *siteapi.SiteEmailTemplateResource {
 	t.Helper()
-	tpl, err := env.SiteActor(t, email).SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id)})
+	tpl, err := env.SiteActor(t, email).SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: workspace, TemplateId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return tpl
 }
@@ -30,7 +30,7 @@ func retitleTemplateInApp(t *testing.T, env *testhelper.TestEnv, email string, w
 	// test writes: the edit whose author the Template lists
 	res, err := env.SiteActor(t, email).SiteTemplatesUpdate(t.Context(),
 		&siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString(subject)},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspace, TemplateId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return res
 }
@@ -50,7 +50,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	// test writes: the schedule of a Broadcast between the Agent connection's edit and the User's: the Template lists the authors of both, as nothing approves a Template
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	updated := retitleTemplateInApp(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.TemplateAuthoredID, "John's subject")

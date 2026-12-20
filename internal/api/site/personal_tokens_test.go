@@ -248,11 +248,11 @@ func TestDeactivationRevokesThePersonalTokenForGood(t *testing.T) {
 	member := testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)
 
 	// test writes: the Deactivation and the Reactivation are the operations under test: neither returns the token
-	_, err := admin.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: vehement, ID: member})
+	_, err := admin.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: vehement, MembershipId: member})
 	require.NoError(t, err)
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
 	// test writes: see above
-	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams{WorkspaceId: vehement, ID: member})
+	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams{WorkspaceId: vehement, MembershipId: member})
 	require.NoError(t, err)
 
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
@@ -301,7 +301,7 @@ func TestPersonalTokensAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	melsView := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
 	melIDs := lo.Map(melsView, tokenIDs)
 	assert.Equal(t, []siteapi.EntityId{mels}, melIDs, "a member sees only her own")
-	err := mel.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: adas})
+	err := mel.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), PersonalTokenId: adas})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another User's Personal token is not the member's to find")
 	adasStillWorks := env.ListContactsWith(t, adasToken)
 	require.NoError(t, adasStillWorks)
@@ -309,7 +309,7 @@ func TestPersonalTokensAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	adminsView := personalTokensOf(t, env, fixtures.VehementAdminAdaEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
 	adminIDs := lo.Map(adminsView, tokenIDs)
 	assert.ElementsMatch(t, []siteapi.EntityId{mels, adas}, adminIDs, "members:manage sees anyone's")
-	revoked := admin.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: mels})
+	revoked := admin.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), PersonalTokenId: mels})
 	melsAfter := env.ListContactsWith(t, melsToken)
 	melsViewAfter := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
 

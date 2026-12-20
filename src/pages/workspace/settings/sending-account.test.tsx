@@ -135,7 +135,7 @@ async function mount(
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsGet(({ params }) =>
-      params.id === record.id ? HttpResponse.json(record) : problem(404),
+      params.connectionId === record.id ? HttpResponse.json(record) : problem(404),
     ),
     handleSiteAuditList(() => problem(402)),
     ...extra,
@@ -162,7 +162,9 @@ test('shows the Provider, the working access and the senders of the account', as
     [
       handleSiteConnectionsCheck({ body: available }),
       handleSiteIntegrationsGet(({ params }) =>
-        HttpResponse.json({ ...sender(Number(params.id), 'Newsletter', 'news@example.com') }),
+        HttpResponse.json({
+          ...sender(Number(params.integrationId), 'Newsletter', 'news@example.com'),
+        }),
       ),
       handleSiteIntegrationsList({
         body: [
@@ -243,13 +245,13 @@ test('replaces the token of the selected bot and checks its access again', async
       handleSiteConnectionsCheck(({ params }) =>
         HttpResponse.json({
           ...available,
-          access: answerOf(tokenStates, access.get(params.id)),
+          access: answerOf(tokenStates, access.get(params.connectionId)),
         }),
       ),
       handleSiteIntegrationsList({ body: [studyBot] }),
       handleSiteConnectionsUpdate(async ({ params, request }) => {
         const { authorization } = await request.json()
-        access.set(params.id, authorization?.token)
+        access.set(params.connectionId, authorization?.token)
         return HttpResponse.json(bot)
       }),
     ],
@@ -310,7 +312,7 @@ test('sets the only sender of a bot account as its default from its row', async 
       handleSiteIntegrationsGet({ body: studyBot }),
       handleSiteIntegrationsUpdate(async ({ params, request }) => {
         const update = await request.json()
-        isDefault = params.id === studyBot.id && update.isDefault === true
+        isDefault = params.integrationId === studyBot.id && update.isDefault === true
         return HttpResponse.json({ ...studyBot, isDefault })
       }),
     ],
@@ -338,18 +340,18 @@ test('promotes one sender and deletes the former default on a shared account', a
     ['integrations:manage'],
     [
       handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsGet(({ params }) => senderResponse(records, params.id)),
+      handleSiteIntegrationsGet(({ params }) => senderResponse(records, params.integrationId)),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
       handleSiteIntegrationsUpdate(async ({ params, request }) => {
         const update = await request.json()
         records = records.map((item) => ({
           ...item,
-          isDefault: item.id === params.id && update.isDefault === true,
+          isDefault: item.id === params.integrationId && update.isDefault === true,
         }))
-        return senderResponse(records, params.id)
+        return senderResponse(records, params.integrationId)
       }),
       handleSiteIntegrationsDelete(({ params }) => {
-        records = records.filter(({ id }) => id !== params.id)
+        records = records.filter(({ id }) => id !== params.integrationId)
         return new HttpResponse(null, { status: 204 })
       }),
     ],
@@ -642,7 +644,7 @@ test('a finished section is one line, a verified domain is shared, and a part th
       }),
       handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
       handleSiteIntegrationsTestSend(({ params }) => {
-        requests.push(params.id)
+        requests.push(params.integrationId)
         return HttpResponse.json({
           from: 'news@example.com',
           sender: 'integration',

@@ -383,7 +383,7 @@ namespace SiteConnections {
 
 namespace SiteConnections {
   /** Read the saved progress of this store's historical order import. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-import")
+  @route("/workspaces/{workspaceId}/connections/{connectionId}/order-import")
   @get
   @requiresPermissions(#[Permission.integrationsManage])
   op getOrderImport(...ResourceParameters<ConnectionResource>):
@@ -391,7 +391,7 @@ namespace SiteConnections {
     | Problem;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-import")
+  @route("/workspaces/{workspaceId}/connections/{connectionId}/order-import")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
   op runOrderImport(...ResourceParameters<ConnectionResource>):
@@ -401,7 +401,7 @@ namespace SiteConnections {
 
 namespace SiteConnections {
   /** Read a page of verified order deliveries for this Connection, newest first. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-events")
+  @route("/workspaces/{workspaceId}/connections/{connectionId}/order-events")
   @get
   @requiresPermissions(#[Permission.integrationsManage])
   op listStoreOrderEvents(
@@ -410,12 +410,12 @@ namespace SiteConnections {
   ): StoreOrderEventHistory | Problem;
 
   /** Requeue a store order delivery that exhausted its processing retries. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry")
+  @route("/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
   op retryStoreOrderEvent(
     ...ResourceParameters<ConnectionResource>,
-    @path eventId: EntityId,
+    @path orderEventId: EntityId,
   ): NoContentResponse | Problem;
 }
 

@@ -93,7 +93,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 func siteContact(t *testing.T, env *testhelper.TestEnv, contactID int64) *siteapi.SiteContactResource {
 	t.Helper()
 	c, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](contactID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID),
 	})
 	require.NoError(t, err)
 	return c

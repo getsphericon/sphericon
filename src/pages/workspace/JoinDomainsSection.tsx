@@ -195,7 +195,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
       title: t(($) => $.joinDomains.removeConfirmTitle),
       description: t(($) => $.joinDomains.removeConfirmDescription),
       confirmLabel: t(($) => $.joinDomains.remove),
-      onConfirm: () => removeMutation.mutate({ path: { workspaceId, id } }),
+      onConfirm: () => removeMutation.mutate({ path: { workspaceId, joinDomainId: id } }),
     })
   }
 
@@ -234,8 +234,10 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
         <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.joinDomains.loadError)}>
           <JoinDomainsList
             workspaceId={workspaceId}
-            verifyingId={verifyMutation.isPending ? verifyMutation.variables.path.id : null}
-            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+            verifyingId={
+              verifyMutation.isPending ? verifyMutation.variables.path.joinDomainId : null
+            }
+            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, joinDomainId: id } })}
             onRemove={onRemove}
           />
         </QueryBoundary>

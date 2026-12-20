@@ -12,7 +12,7 @@ import (
 // endpoint with the new one.
 func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params siteapi.SiteWebhooksRegenerateSecretParams) (*siteapi.SiteWebhookEndpointResource, error) {
 	scoped := workspaceScope(ctx)
-	e, err := h.Webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.ID))
+	e, err := h.Webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.WebhookId))
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhoo
 	scoped := workspaceScope(ctx)
 	in := inputs.WebhookTest(req)
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), in)
+	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.WebhookId), in)
 	if err != nil {
 		return nil, err
 	}

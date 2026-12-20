@@ -79,7 +79,7 @@ func TestARemovalOfARowInUseAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
 	// test writes: the site delete of the VIP tag a rule uses is refused with 409 and its usedBy
-	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
+	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TagId: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	// test writes: the API delete of the VIP tag a rule uses is refused with 409 and its usedBy
 	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
@@ -101,7 +101,7 @@ func TestAWorkspaceTheCallerCannotReachAnswers404AlikeOnEveryOperation(t *testin
 	foreignClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&foreign))
 
 	// test writes: the delete of a tag in an unknown workspace is refused with 404 "workspace not found"
-	err := unknownClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
+	err := unknownClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999), TagId: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = foreignClient.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -179,7 +179,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "not found",
 			site: func(ctx context.Context, c *siteapi.Client) error {
-				_, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
+				_, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: ws, TemplateId: testhelper.EID[siteapi.EntityId](missing)})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
@@ -196,7 +196,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 					in.Name = "x"
 				})
 				// test writes: the site edit of the sent broadcast is refused with 409 invalid_state
-				_, err := c.SiteEmailBroadcastsUpdate(ctx, in, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID)})
+				_, err := c.SiteEmailBroadcastsUpdate(ctx, in, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: ws, BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID)})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
@@ -335,7 +335,7 @@ func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 
 	// test writes: the site test send of the Frozen draft is refused with 400 "sending is suspended for this workspace"
 	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastFrozenDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// test writes: the API test send of the Frozen draft is refused with 400 "sending is suspended for this workspace"
 	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},

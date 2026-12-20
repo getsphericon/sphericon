@@ -128,7 +128,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			})
 			// test writes: select the route whose accepted SMS will match the delivery callback.
 			_, err = actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{
-				WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id),
+				WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id),
 			})
 			require.NoError(t, err)
 			// test writes: send through the selected route so the test can reconcile its delivery webhook.
@@ -158,7 +158,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			assert.False(t, canSend())
 			// test writes: assert that only the rotated callback URL can resume consent.
 			rotated, err := actor.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{
-				WorkspaceId: workspace, ID: route.ID,
+				WorkspaceId: workspace, IntegrationId: route.ID,
 			})
 			require.NoError(t, err)
 			cfg, ok := rotated.Config.OneOf.GetSiteGenericConfig()

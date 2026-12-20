@@ -35,11 +35,11 @@ function useFeedFilters() {
   const { action = '', broadcastId = '', automationId = '' } = activityRoute.useSearch()
   const navigate = activityRoute.useNavigate()
   const broadcastName = useQuery({
-    ...siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    ...siteBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
     enabled: broadcastId !== '',
   }).data?.name
   const automationName = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+    ...siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
     enabled: automationId !== '',
   }).data?.name
   const values = { broadcastId, automationId }

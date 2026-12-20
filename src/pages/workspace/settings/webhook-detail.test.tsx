@@ -81,7 +81,7 @@ test('sends a test event to the open endpoint only after confirming the event ty
   worker.use(
     handleSiteEventsActions({ body: eventActions([]) }),
     handleSiteWebhooksTest(({ params }) => {
-      sent.push(params.id)
+      sent.push(params.webhookId)
       return HttpResponse.json({ delivered: true, status: 204 })
     }),
   )
@@ -100,7 +100,7 @@ test('copies the selected endpoint’s secret and returns to the list after dele
   const deleted: string[] = []
   worker.use(
     handleSiteWebhooksDelete(({ params }) => {
-      deleted.push(params.id)
+      deleted.push(params.webhookId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

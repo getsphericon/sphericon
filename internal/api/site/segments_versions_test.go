@@ -47,7 +47,7 @@ func TestSiteSegmentSavesVersionsOfItsCondition(t *testing.T) {
 	require.NoError(t, err)
 	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagSecond)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: created.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: created.ID})
 	require.NoError(t, err)
 
 	versions := listSegmentVersions(t, c, created.ID)
@@ -77,7 +77,7 @@ func TestSiteSegmentSavesThatLeaveTheConditionMakeNoVersion(t *testing.T) {
 		Name: "Steady", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirst),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
 	require.NoError(t, err)
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: created.ID}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: created.ID}
 
 	renamed, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Steadier")}, params)
 	require.NoError(t, err)
@@ -89,9 +89,9 @@ func TestSiteSegmentSavesThatLeaveTheConditionMakeNoVersion(t *testing.T) {
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirstSpelledOtherwise)),
 	}, params)
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, ID: created.ID})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, SegmentId: created.ID})
 	require.NoError(t, err)
-	unarchived, err := c.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: ws, ID: created.ID})
+	unarchived, err := c.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: ws, SegmentId: created.ID})
 	require.NoError(t, err)
 
 	assert.Greater(t, renamed.Revision, created.Revision, "weak assert: a rename moves the Revision")
@@ -114,7 +114,7 @@ func TestSiteSegmentVersionsPageAndReadByNumber(t *testing.T) {
 	require.NoError(t, err)
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagSecond)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: created.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: created.ID})
 	require.NoError(t, err)
 
 	second, err := c.SiteSegmentVersionsList(ctx, siteapi.SiteSegmentVersionsListParams{
@@ -140,7 +140,7 @@ func TestSiteSegmentOfTheFixturesHasVersionOneEqualToItsCondition(t *testing.T) 
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	segment, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentProPlanID)})
+	segment, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 	versions := listSegmentVersions(t, c, segment.ID)
 

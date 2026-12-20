@@ -48,7 +48,7 @@ func TestSiteTemplatesSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T) 
 	assert.Contains(t, res.Body, `href="https://shop.example/?ref={{ email }}"`)
 	assert.Contains(t, res.Body, "background-color:#cc3300")
 	assert.Contains(t, res.Body, "Our spring sale starts today")
-	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: res.ID})
+	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.Body, read.Body)
 	written, err := json.Marshal(read.Doc)
@@ -83,7 +83,7 @@ func TestSiteTemplatesWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	in.BackgroundColor = "#000000"
 	saveBrandKit(t, initech, testhelper.EID[siteapi.EntityId](fixtures.InitechID), in)
 	updated, err := initech.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hello again"))},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), ID: branded.ID})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), TemplateId: branded.ID})
 	require.NoError(t, err)
 	assert.Equal(t, branded.Style, updated.Style, "the Template keeps the style it was written with")
 	assert.NotContains(t, updated.Body, "#000000")
@@ -95,7 +95,7 @@ func TestSiteTemplatesRenderAgainOnAChangeOfStyleOrPreviewText(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), TemplateId: idStr(fixtures.TemplateWelcomeID)}
 
 	restyled, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
@@ -122,7 +122,7 @@ func TestSiteTemplatesSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteTemplatesGetParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateAuthoredID)}
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: acme(), TemplateId: idStr(fixtures.TemplateAuthoredID)}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
 
@@ -141,7 +141,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), TemplateId: idStr(fixtures.TemplateWelcomeID)}
 
 	for _, tc := range []struct {
 		name, doc, path string

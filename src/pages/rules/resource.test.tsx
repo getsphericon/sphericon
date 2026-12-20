@@ -110,7 +110,7 @@ function serveCatalogue() {
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
+  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', ruleId: testId(7) } }))
   return (
     <>
       <button
@@ -219,7 +219,7 @@ test('Publish from the editor confirms with the draft review', async () => {
       body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada Lovelace')] },
     }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       return HttpResponse.json(
         ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
       )
@@ -296,7 +296,7 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
       problem(400, { errors: { 'actions[0].automationId': ['automation not found'] } }),
     ),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       return HttpResponse.json(ENROLLING)
     }),
   )
@@ -618,7 +618,7 @@ test('after a revert the editor shows the live version', async () => {
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(stored)),
     handleSiteRulesRevert(({ params }) => {
-      reverted.push(params.id)
+      reverted.push(params.ruleId)
       stored = afterRevert
       return HttpResponse.json(afterRevert)
     }),

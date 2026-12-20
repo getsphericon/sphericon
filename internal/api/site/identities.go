@@ -48,7 +48,7 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
 	userID := auth.GetSiteAuth(ctx).User.ID
-	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.ID))
+	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.IdentityId))
 	if err != nil {
 		return nil, err
 	}

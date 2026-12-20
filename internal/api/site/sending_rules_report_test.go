@@ -35,7 +35,7 @@ func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testi
 	ctx := t.Context()
 
 	got, err := env.SiteActor(t, fixtures.CeilingMemberEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingACID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingACID),
 	})
 	require.NoError(t, err)
 
@@ -61,11 +61,11 @@ func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 	// Carol of BroadcastCeilingC waits for the Send cap (fixtures).
 	c := env.SiteActor(t, fixtures.CeilingOwnerEmail)
 	// test writes: the cancellation is the operation under test.
-	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID)})
+	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID)})
 	require.NoError(t, err)
 
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID),
 	})
 	require.NoError(t, err)
 

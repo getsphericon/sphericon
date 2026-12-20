@@ -36,7 +36,7 @@ export function ProviderLimitForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id }
+  const path = { workspaceId, integrationId: id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
   const values: IntegrationValues = data
   const form = useAppForm({

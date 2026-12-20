@@ -257,9 +257,9 @@ func SendingDomainRatesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/sending-domains/rates").Link()
 }
 
-// SendingDomainsGet is the link of GET /api/sending-domains/{id} (SendingDomains_get).
-func SendingDomainsGet(id string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/sending-domains/{id}").Link(id)
+// SendingDomainsGet is the link of GET /api/sending-domains/{sendingDomainId} (SendingDomains_get).
+func SendingDomainsGet(sendingDomainId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sending-domains/{sendingDomainId}").Link(sendingDomainId)
 }
 
 // SendingDomainsList is the link of GET /api/sending-domains (SendingDomains_list).

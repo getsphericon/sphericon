@@ -8,14 +8,14 @@ module Sphericon
     module SendingDomains
       module Item
         module Verify
-          # Builds and executes requests for operations under #sending-domains#{id}#verify
+          # Builds and executes requests for operations under #sending-domains#{sendingDomainId}#verify
           class VerifyRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new VerifyRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/sending-domains/{id}/verify")
+              super(path_parameters, request_adapter, "{+baseurl}/sending-domains/{sendingDomainId}/verify")
             end
 
             # Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404).

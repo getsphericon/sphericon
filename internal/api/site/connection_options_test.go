@@ -58,7 +58,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ConnectionId: account.ID}
 	east := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "east"})
 	west := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "west"})
 	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: east}, params)
@@ -97,7 +97,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ConnectionId: account.ID}
 	lookup := func(dependencies siteapi.IntegrationOptionDependencies) error {
 		_, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
 			Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),

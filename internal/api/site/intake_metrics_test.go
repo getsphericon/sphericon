@@ -23,9 +23,9 @@ func TestContactWritesOfTheConsoleAreCountedUnderTheManualOrigin(t *testing.T) {
 	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("console-person@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateContactInput) { in.LastName = "Edited" })
-	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspace, ID: created.ID})
+	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspace, ContactId: created.ID})
 	require.NoError(t, err)
-	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ID: created.ID}))
+	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ContactId: created.ID}))
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	for _, op := range []string{"created", "updated", "erased"} {

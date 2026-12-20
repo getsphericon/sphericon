@@ -40,7 +40,7 @@ export function useContactActions(workspaceId: string, onErased?: () => Promise<
         title: t(($) => $.contacts.eraseConfirmTitle, { name }),
         description: t(($) => $.contacts.eraseConfirmDescription),
         confirmLabel: t(($) => $.contacts.erase),
-        onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
+        onConfirm: () => eraseMutation.mutate({ path: { workspaceId, contactId } }),
       }),
   }
 }

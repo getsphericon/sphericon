@@ -39,7 +39,7 @@ export function FormPublication({
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canPublish = can(workspace, 'onsite_forms:publish')
   const saving = useIsMutating({ mutationKey: formDraftSaveKey(workspaceId, form.id) }) > 0
-  const path = { workspaceId, id: form.id }
+  const path = { workspaceId, onsiteFormId: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
   const [blockErrors, setBlockErrors] = useState<
     { field: string; location: string; messages: string[] }[]

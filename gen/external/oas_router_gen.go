@@ -3794,7 +3794,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								elem = origElem
 							}
-							// Param: "id"
+							// Param: "sendingDomainId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -8105,7 +8105,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 								elem = origElem
 							}
-							// Param: "id"
+							// Param: "sendingDomainId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -8121,7 +8121,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "SendingDomains_delete"
 									r.operationGroup = ""
-									r.pathPattern = "/sending-domains/{id}"
+									r.pathPattern = "/sending-domains/{sendingDomainId}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -8130,7 +8130,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "SendingDomains_get"
 									r.operationGroup = ""
-									r.pathPattern = "/sending-domains/{id}"
+									r.pathPattern = "/sending-domains/{sendingDomainId}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -8139,7 +8139,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "SendingDomains_update"
 									r.operationGroup = ""
-									r.pathPattern = "/sending-domains/{id}"
+									r.pathPattern = "/sending-domains/{sendingDomainId}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -8164,7 +8164,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "SendingDomains_verify"
 										r.operationGroup = ""
-										r.pathPattern = "/sending-domains/{id}/verify"
+										r.pathPattern = "/sending-domains/{sendingDomainId}/verify"
 										r.args = args
 										r.count = 1
 										return r, true

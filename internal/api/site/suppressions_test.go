@@ -48,7 +48,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	assert.True(t, exists, "created suppression is persisted")
 
 	// Lifting keeps the row, stamped, and the destination is no longer refused.
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, SuppressionId: res.ID})
 	require.NoError(t, err)
 
 	row, err := env.Unscoped.Suppression.Get(ctx, testhelper.Key(res.ID))
@@ -59,7 +59,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	assert.True(t, verdict.Eligible, "a lifted destination receives mail again")
 
 	// Lifting it a second time is not-found.
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, SuppressionId: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// Suppressing the destination again makes a new, active row.
@@ -90,7 +90,7 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID))}, liftedIDs)
 	assert.False(t, liftedList.Items[0].LiftedAt.Null)
 
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID))})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, SuppressionId: testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID))})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already lifted row is not found")
 }
 

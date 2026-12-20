@@ -126,7 +126,7 @@ function Options({
           return data
         }
         const { data } = await siteConnectionsSenderOptions({
-          path: { workspaceId, id: connectionId },
+          path: { workspaceId, connectionId },
           body: lookup,
           signal,
           throwOnError: true,

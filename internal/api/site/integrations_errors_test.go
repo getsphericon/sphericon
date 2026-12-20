@@ -55,23 +55,23 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("get", func(t *testing.T) {
-		_, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: foreign, ID: id})
+		_, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: foreign, IntegrationId: id})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: acme, ID: idStr(99999)})
+		_, err = c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: acme, IntegrationId: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	})
 
 	t.Run("update", func(t *testing.T) {
 		in := &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}
-		_, err := c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: foreign, ID: id})
+		_, err := c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: foreign, IntegrationId: id})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: idStr(99999)})
+		_, err = c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, IntegrationId: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, IntegrationId: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(idStr(99999), "sender@example.com")},
-			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
+			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, IntegrationId: id})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound, "a sender cannot select an unknown Connection")
 
 		stored, err := env.Unscoped.Integration.Get(ctx, testhelper.Key(id))
@@ -81,18 +81,18 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		// Enabled toggles and demoting a non-default keep working.
 		r6, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Enabled: siteapi.NewOptBool(false), IsDefault: siteapi.NewOptBool(false),
-		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
+		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, IntegrationId: id})
 		require.NoError(t, err)
 		assert.False(t, r6.Enabled)
 	})
 
 	t.Run("archive", func(t *testing.T) {
-		err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: foreign, ID: id})
+		err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: foreign, IntegrationId: id})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, ID: idStr(99999)})
+		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, IntegrationId: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, ID: id})
+		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, IntegrationId: id})
 		require.NoError(t, err)
 		archived, err := env.Unscoped.Integration.Query().Where(integration.ID(testhelper.Key(id)), integration.DiscardedAtNotNil()).Exist(ctx)
 		require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	workspaceID := idStr(fixtures.AcmeID)
 	senderID := idStr(fixtures.IntegrationAcmeGenericAID)
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: workspaceID, ID: senderID}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: workspaceID, IntegrationId: senderID}
 
 	sender, err := admin.SiteIntegrationsGet(ctx, params)
 	require.NoError(t, err)
@@ -115,7 +115,7 @@ func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
 
 	_, err = owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.AcmeAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: workspaceID, MembershipId: idStr(fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
 
 	sender, err = admin.SiteIntegrationsGet(ctx, params)
@@ -123,6 +123,6 @@ func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
 	assert.False(t, sender.EditableSettings.IsSet())
 	_, err = admin.SiteIntegrationsSaveCredentials(ctx,
 		&siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(idStr(99999), "sender@example.com")},
-		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspaceID, ID: senderID})
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspaceID, IntegrationId: senderID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

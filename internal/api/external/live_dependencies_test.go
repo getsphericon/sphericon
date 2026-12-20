@@ -34,7 +34,7 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	integrationRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, integrationRefused.UsedBy)
 
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.SendingDomainCodebasicsID)})
+	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainId: testhelper.EID[externalapi.EntityId](fixtures.SendingDomainCodebasicsID)})
 	domainRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, domainRefused.UsedBy)
 

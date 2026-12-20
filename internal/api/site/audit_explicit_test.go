@@ -71,7 +71,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	assert.JSONEq(t, `{"role":{"to":"admin"}}`, string(diff))
 	assert.NotContains(t, string(diff), created.InviteUrl, "the link is a credential and never logged")
 
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Resource.ID})
 	require.NoError(t, err)
 
 	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationRevoke)
@@ -262,7 +262,7 @@ func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) 
 func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
 	ctx := t.Context()
-	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)}
+	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: idStr(fixtures.AcmeAdminMembershipID)}
 	// test writes: the Deactivation is one of the explicit audit paths the test walks
 	_, err := owner.SiteMembershipsDeactivate(ctx, admin)
 	require.NoError(t, err)
@@ -294,7 +294,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{ // invitation.revoke
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Invitations[0].Resource.ID})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Invitations[0].Resource.ID})
 	require.NoError(t, err)
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(ctx, // invitation.accept
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
@@ -323,7 +323,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	err = env.SiteActor(t, fixtures.ResetOwnerOlgaEmail).SiteMembershipsResetSecondFactor(ctx, // user.second_factor_reset
-		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OllivandersID), ID: idStr(fixtures.OllivandersReeseMembershipID)})
+		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OllivandersID), MembershipId: idStr(fixtures.OllivandersReeseMembershipID)})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesCreate(ctx, &siteapi.SiteCreateWorkspaceInput{Name: "Acme Three"}) // workspace.create
 	require.NoError(t, err)
@@ -333,7 +333,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: "Acme Two"}, // workspace.delete
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	_, err = owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
+	_, err = owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{DeletedWorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
 	require.NoError(t, err)
 	// test writes: the suspension is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse"}) // workspace.suspend
@@ -382,19 +382,19 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 
 	connectionWorkspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	connectionID := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.setup_failed
 	// test writes: pausing a Connection records the changed setting.
 	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          "Acme Vonage account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
 	})
 	require.NoError(t, err)
 
@@ -402,7 +402,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)}, // webhook_endpoint.test
-		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
 	b := signedIn(t, env, fake, mary)                         // user.login by a provider

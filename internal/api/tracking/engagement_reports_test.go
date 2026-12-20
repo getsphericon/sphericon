@@ -73,7 +73,7 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	owner := env.SiteActor(t, fixtures.MailUntrackedOwnerEmail)
-	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
+	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
 	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastMailUntrackedID)})

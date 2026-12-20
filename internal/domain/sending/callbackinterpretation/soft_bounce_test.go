@@ -152,7 +152,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	require.NotNil(t, entry)
 	owner := r.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the lift of the suppression is the operation under test: the run starts after its own time
-	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: entry.ID}))
+	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SuppressionId: entry.ID}))
 	r.clock.Advance(day)
 	bounced := r.report(t, "late-bounce", inboundfacts.Bounce, "4.1.1", *msg.ProviderMessageID)
 	require.NoError(t, bounced)

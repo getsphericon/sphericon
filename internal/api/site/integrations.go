@@ -40,7 +40,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
 func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteIntegrationsGetParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.Integrations.View(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.View(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId))
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +72,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId), in)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId), in)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
 // stops working at once. Owners and admins only.
 func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params siteapi.SiteIntegrationsRegenerateKeyParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.Integrations.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId))
 	if err != nil {
 		return nil, err
 	}
@@ -105,12 +105,12 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
-	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId))
 }
 
 // SiteIntegrationsTestSend sends a test email through this sender to the signed-in User.
 func (h *Handlers) SiteIntegrationsTestSend(ctx context.Context, params siteapi.SiteIntegrationsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
-	res, err := h.Outbound.SendEmailSetupTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), auth.GetSiteAuth(ctx).User.Email.String())
+	res, err := h.Outbound.SendEmailSetupTest(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationId), auth.GetSiteAuth(ctx).User.Email.String())
 	if err != nil {
 		return nil, err
 	}

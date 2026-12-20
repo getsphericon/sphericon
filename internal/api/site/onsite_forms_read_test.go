@@ -56,7 +56,7 @@ func TestOnsiteFormArchiveAndRestoreMoveBetweenLists(t *testing.T) {
 	}
 
 	// test writes: archiving moves the form from the kept list while preserving its draft.
-	_, err := member.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, ID: id})
+	_, err := member.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, OnsiteFormId: id})
 	require.NoError(t, err)
 	kept, err := member.SiteOnsiteFormsList(t.Context(), params)
 	require.NoError(t, err)
@@ -71,9 +71,9 @@ func TestOnsiteFormArchiveAndRestoreMoveBetweenLists(t *testing.T) {
 	assert.EqualValues(t, 1, form.DraftVersion.Value)
 
 	// test writes: restoring moves it back and leaves it inactive.
-	_, err = member.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceId: workspace, ID: id})
+	_, err = member.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceId: workspace, OnsiteFormId: id})
 	require.NoError(t, err)
-	restored, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, ID: id})
+	restored, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.Null)
 	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateInactive, restored.ActivityState)

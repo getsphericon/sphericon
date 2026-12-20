@@ -78,7 +78,7 @@ func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testi
 	body := testhelper.SiteContactEdit(ctx, t, member, fixtures.SqConfirmerID, fixtures.ContactSqConfirmerAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "changed@example.com"
 	})
-	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ID: contactID})
+	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ContactId: contactID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))

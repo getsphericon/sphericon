@@ -30,7 +30,7 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 		assert.Equal(t, machine, report.MachineOpenedCount.Value.Value)
 		assert.Equal(t, human, report.OpenedCount.Value.Value)
 		assert.InDelta(t, rate, report.OpenRate.Value.Value, 1e-6)
-		detail, err := site.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
+		detail, err := site.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 		require.NoError(t, err)
 		assert.Equal(t, machine, detail.Stats.MachineOpenedCount.Value)
 		assert.Equal(t, human, detail.Stats.OpenedCount.Value)
@@ -61,7 +61,7 @@ func TestAnEmailBroadcast500DaysOldKeepsItsMachineOpenCount(t *testing.T) {
 		BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 	require.NoError(t, err)
 	detail, err := env.SiteActor(t, fixtures.OwnerJohnEmail).
-		SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
+		SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 	require.NoError(t, err)
 
 	require.False(t, report.MachineOpenedCount.Null)

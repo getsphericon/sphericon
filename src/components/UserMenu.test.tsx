@@ -152,7 +152,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
   worker.use(
     handleSiteWorkspacesListDeleted({ body: [deletedInitech] }),
     handleSiteWorkspacesRestore(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.deletedWorkspaceId)
       return HttpResponse.json({
         id: '3',
         name: 'Initech',

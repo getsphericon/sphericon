@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsPreviewCustomerImport(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteConnectionsPreviewCustomerImportParams) (*siteapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), req.PageToken.Or(""))
+	preview, err := h.CustomerImport.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -16,11 +16,11 @@ func (h *Handlers) SiteConnectionsPreviewCustomerImport(ctx context.Context, req
 }
 
 func (h *Handlers) SiteConnectionsSetCustomerImport(ctx context.Context, req *siteapi.SetCustomerImportInput, params siteapi.SiteConnectionsSetCustomerImportParams) error {
-	return h.CustomerImport.Save(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.CustomerImportSettings(req))
+	return h.CustomerImport.Save(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), inputs.CustomerImportSettings(req))
 }
 
 func (h *Handlers) SiteConnectionsRunCustomerImport(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteConnectionsRunCustomerImportParams) (*siteapi.CustomerImportPage, error) {
-	page, err := h.CustomerImport.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), req.PageToken.Or(""))
+	page, err := h.CustomerImport.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}

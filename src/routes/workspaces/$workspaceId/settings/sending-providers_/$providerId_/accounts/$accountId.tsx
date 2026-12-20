@@ -12,7 +12,10 @@ export const Route = createFileRoute(
   '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId',
 )({
   loader: async ({ context: { queryClient }, params: { workspaceId, accountId } }) =>
-    preloadFound(queryClient, siteConnectionsGetOptions({ path: { workspaceId, id: accountId } })),
+    preloadFound(
+      queryClient,
+      siteConnectionsGetOptions({ path: { workspaceId, connectionId: accountId } }),
+    ),
   head: (context) =>
     workspacePageHead(
       context,

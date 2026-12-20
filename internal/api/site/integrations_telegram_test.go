@@ -57,13 +57,13 @@ func saveCredentials(t *testing.T, c *siteapi.Client, id siteapi.EntityId, cfg *
 	t.Helper()
 	// test writes: saving the Integration credentials is the operation under test: every caller asserts what it keeps, refuses or rotates
 	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: *cfg},
-		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
 }
 
 func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	// test writes: the Telegram Integration update is the operation under test: every caller asserts the webhook it follows or the adapter it fixes
-	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
+	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
 }
 
 // connectedTelegram connects the Acme bot through the Site API and returns the Integration and the
@@ -120,10 +120,10 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	// test writes: rotating the Connection updates its route without rewriting the sender's bot settings.
 	_, err = c.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": rotated}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ID: account.ID})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: account.ID})
 	require.NoError(t, err)
 	// test writes: the bot moves to the regenerated hook using the Connection's new token.
-	repointed, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: route.ID})
+	repointed, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, IntegrationId: route.ID})
 	require.NoError(t, err)
 	assert.NotEqual(t, route.HookUrl, repointed.HookUrl)
 	calls := env.Telegram.Requests()
@@ -137,7 +137,7 @@ func TestSiteTelegramChecksTheRegisteredWebhookWithoutReplacingIt(t *testing.T) 
 	row, _ := connectedTelegram(t, env, c)
 	bot, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: bot.ConnectionId.Value}
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ConnectionId: bot.ConnectionId.Value}
 
 	report, err := c.SiteConnectionsCheck(t.Context(), params)
 	require.NoError(t, err)
@@ -205,7 +205,7 @@ func TestSiteTelegramHookTakesTheSecretItRegisteredWithTheWebhook(t *testing.T) 
 	assert.Equal(t, http.StatusOK, post(row.HookUrl, secret))
 	assert.Equal(t, http.StatusForbidden, post(row.HookUrl, secret+"x"))
 
-	regenerated, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+	regenerated, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID})
 	require.NoError(t, err)
 	again, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
@@ -266,14 +266,14 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	row, _ := connectedTelegram(t, env, c)
-	err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+	err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID})
 	require.NoError(t, err)
 	before := env.Telegram.Requests()
 
 	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	after := env.Telegram.Requests()
@@ -291,7 +291,7 @@ func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Optio
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	row, token := connectedTelegram(t, env, c)
-	path := siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID}
+	path := siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID}
 
 	t.Run("regenerating the key re-registers the webhook", func(t *testing.T) {
 		// test writes: regenerating the key must repoint the bot to the new URL
@@ -341,7 +341,7 @@ func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Optio
 		before := requestTokens(env.Telegram.RequestsOf(telegramtest.DeleteWebhook))
 
 		// test writes: archiving must release the bot after the save commits
-		err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+		err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID})
 		require.NoError(t, err)
 		env.PerformEnqueuedJobs(t, integrations.ReleaseWebhookArgs{})
 
@@ -365,7 +365,7 @@ func telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T, opts ...te
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	row, _ := connectedTelegram(t, env, c)
 	// test writes: the release queued by this delete must preserve the bot after reconnection
-	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: row.ID})
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)

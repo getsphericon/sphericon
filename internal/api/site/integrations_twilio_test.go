@@ -107,7 +107,7 @@ func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
 	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	sms := env.SqTwilio(t)
 
-	row, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: sms.Integration.ID})
+	row, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), IntegrationId: sms.Integration.ID})
 	require.NoError(t, err)
 
 	assert.NotEqual(t, sms.Integration.HookUrl, row.HookUrl)
@@ -124,7 +124,7 @@ func TestSiteTwilioKeepsTheKeyWhenItsCredentialsAreRefused(t *testing.T) {
 	env.Twilio.RevokeAPIKey(sms.Key)
 
 	// test writes: the refused regeneration is the operation under test
-	_, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: sms.Integration.ID})
+	_, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, IntegrationId: sms.Integration.ID})
 
 	refused := problemOf(t, err)
 	assert.Contains(t, refused, "/config/connectionId")

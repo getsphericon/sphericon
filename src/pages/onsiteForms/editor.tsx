@@ -64,7 +64,7 @@ function EditorContent() {
   const params = Route.useParams()
   const { workspaceId, onsiteFormId } = params
   const { data: form } = useSuspenseQuery(
-    siteOnsiteFormsGetOptions({ path: { workspaceId, id: onsiteFormId } }),
+    siteOnsiteFormsGetOptions({ path: { workspaceId, onsiteFormId } }),
   )
   const config = useMemo(() => canvasConfig(t), [t])
   const definition = form.definition
@@ -168,7 +168,7 @@ function DraftEditor({
 
   async function saveDraft(value: typeof defaults) {
     await save.mutateAsync({
-      path: { workspaceId, id: onsiteFormId },
+      path: { workspaceId, onsiteFormId },
       body: { ...value, definition: writable(value.definition) },
     })
   }
@@ -210,7 +210,7 @@ function DraftEditor({
                     {form.draftVersion !== null && (
                       <PreviewSavedDraft
                         key={saved.revision}
-                        path={{ workspaceId, id: onsiteFormId }}
+                        path={{ workspaceId, onsiteFormId }}
                         revision={saved.revision}
                       />
                     )}

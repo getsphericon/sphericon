@@ -341,7 +341,7 @@ test('moving to another contact resets the events page to the first', async () =
   ])
   const eventRequests: { contactId: string | null; page: string | null }[] = []
   worker.use(
-    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.id))),
+    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.contactId))),
     handleSiteEventsList(({ request }) => {
       const { searchParams } = new URL(request.url)
       eventRequests.push({
@@ -435,7 +435,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
     NO_EVENTS,
     holding(['contacts:erase']),
     handleSiteContactsDelete(({ params }) => {
-      erased.push(params.id)
+      erased.push(params.contactId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

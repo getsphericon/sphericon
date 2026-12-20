@@ -86,7 +86,7 @@ export function InboundForm({
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const path = { workspaceId, id }
+  const path = { workspaceId, integrationId: id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
   const telegram = READS_UPDATES[data.channel]
   const [editing, setEditing] = useState(false)
@@ -240,7 +240,7 @@ function AdapterForm({
   onCancel,
   onSaved,
 }: {
-  path: { workspaceId: string; id: string }
+  path: { workspaceId: string; integrationId: string }
   data: SiteIntegrationResource
   onCancel: () => void
   onSaved: (sender: SiteIntegrationResource) => void

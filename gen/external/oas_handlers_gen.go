@@ -25188,17 +25188,17 @@ func (s *Server) handleSendingDomainsCreateRequest(args [0]string, argsEscaped b
 // history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
 // sends from it.
 //
-// DELETE /sending-domains/{id}
+// DELETE /sending-domains/{sendingDomainId}
 func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sending-domains/{id}"
+	r.Pattern = "/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -25334,9 +25334,9 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25393,17 +25393,17 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 //
 // Get a resource by ID.
 //
-// GET /sending-domains/{id}
+// GET /sending-domains/{sendingDomainId}
 func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sending-domains/{id}"
+	r.Pattern = "/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -25539,9 +25539,9 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25809,17 +25809,17 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 // and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
 // so the update names none and the answer carries no `ETag`.
 //
-// PATCH /sending-domains/{id}
+// PATCH /sending-domains/{sendingDomainId}
 func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sending-domains/{id}"
+	r.Pattern = "/sending-domains/{sendingDomainId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/sending-domains/{id}"),
+		semconv.HTTPRouteKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -25971,9 +25971,9 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -26032,17 +26032,17 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 // `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
 // again (404).
 //
-// POST /sending-domains/{id}/verify
+// POST /sending-domains/{sendingDomainId}/verify
 func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sending-domains/{id}/verify"
+	r.Pattern = "/sending-domains/{sendingDomainId}/verify"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/sending-domains/{id}/verify"),
+		semconv.HTTPRouteKey.String("/sending-domains/{sendingDomainId}/verify"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26182,9 +26182,9 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 					In:   "header",
 				}: params.IdempotencyKey,
 				{
-					Name: "id",
+					Name: "sendingDomainId",
 					In:   "path",
-				}: params.ID,
+				}: params.SendingDomainId,
 			},
 			ParamsStruct: params,
 			Raw:          r,

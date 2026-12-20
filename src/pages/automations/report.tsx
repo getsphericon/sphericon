@@ -36,7 +36,7 @@ import { usePublishReview } from './usePublishReview.tsx'
 // be deleted when it is: a deleted one stays readable by id for what names it.
 function IntegrationName({ workspaceId, id }: { workspaceId: string; id: string }) {
   const { t } = useTranslation()
-  const query = useQuery(siteIntegrationsGetOptions({ path: { workspaceId, id } }))
+  const query = useQuery(siteIntegrationsGetOptions({ path: { workspaceId, integrationId: id } }))
   const integration = query.data
   if (!integration) {
     return id
@@ -152,7 +152,7 @@ function AutomationReportContent() {
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsReportRoute.useParams()
   const automation = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+    siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
   ).data
   // The version Publish arms: the draft, else the live version made active again (ADR 0156).
   const armed = automation.draft ?? automation.live
@@ -225,7 +225,7 @@ function AutomationReportContent() {
           <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
         ) : (
           <DraftControls
-            workspaceId={workspaceId}
+            pathOf={(id) => ({ workspaceId, automationId: id })}
             resource={automation}
             {...automationDraftActions(t)}
             handlePublishError={publishRefusal}

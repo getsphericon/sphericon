@@ -61,7 +61,7 @@ function ConnectionUses({
   onDelete,
 }: ConnectionUsesProps) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: connection.id }
+  const path = { workspaceId, connectionId: connection.id }
   const { data, isFetching, isRefetchError } = useSuspenseQuery({
     ...siteConnectionsDependenciesOptions({ path }),
     staleTime: 0,

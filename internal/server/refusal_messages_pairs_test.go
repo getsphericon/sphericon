@@ -42,7 +42,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "rule not found", want: "rule not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: ws, RuleId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.RulesGet(t.Context(), externalapi.RulesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -64,7 +64,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "segment not found", want: "segment not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: ws, SegmentId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -73,7 +73,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "automation not found", want: "automation not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -119,7 +119,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "tag not found", want: "tag not found",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site delete of an unknown tag is refused with "tag not found"
-				return c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
+				return c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown tag is refused with "tag not found"
@@ -129,7 +129,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "webhook not found", want: "webhook not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteWebhooksGet(t.Context(), siteapi.SiteWebhooksGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteWebhooksGet(t.Context(), siteapi.SiteWebhooksGetParams{WorkspaceId: ws, WebhookId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -152,7 +152,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			site: func(c *siteapi.Client) error {
 				// test writes: the site test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
 				return refusalOf(c.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: testhelper.SiteCustomerWebhook(" ")},
-					siteapi.SiteWebhooksTestParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+					siteapi.SiteWebhooksTestParams{WorkspaceId: ws, WebhookId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
@@ -162,7 +162,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "integration not found", want: "integration not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: ws, IntegrationId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -246,7 +246,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -268,7 +268,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "erased contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site delete of an unknown contact is refused with "contact not found"
-				return c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
+				return c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown contact is refused with "contact not found"
@@ -311,7 +311,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "captured message not found", want: "captured message not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: ws, CapturedMessageId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
@@ -321,7 +321,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "token not found", want: "token not found",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site delete of an unknown token is refused with "token not found"
-				return c.SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
+				return c.SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{WorkspaceId: ws, TokenId: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown token is refused with "token not found"
@@ -349,10 +349,10 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "sending domain not found", want: "sending domain not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams{WorkspaceId: ws, SendingDomainId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{SendingDomainId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{

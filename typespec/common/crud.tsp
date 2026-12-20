@@ -15,7 +15,7 @@ namespace Sphericon;
  * equivalent). Instantiate once per resource; @autoRoute derives the nested
  * path from the resource's @segment and its @parentResource(SiteWorkspaceResource):
  * `/workspaces/{workspaceId}/<segment>` for the collection and
- * `/workspaces/{workspaceId}/<segment>/{id}` for a single item. Every operation answers a
+ * `/workspaces/{workspaceId}/<segment>/{<singular>Id}` for a single item. Every operation answers a
  * refusal with the `Problem` default response, whatever its status. `ReadPermissions` gate list
  * and get, `WritePermissions` create and update (ADR 0061; `#[]` lets any member).
  */

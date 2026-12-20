@@ -928,13 +928,13 @@ type Invoker interface {
 	// history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
 	// sends from it.
 	//
-	// DELETE /sending-domains/{id}
+	// DELETE /sending-domains/{sendingDomainId}
 	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
 	// SendingDomainsGet invokes SendingDomains_get operation.
 	//
 	// Get a resource by ID.
 	//
-	// GET /sending-domains/{id}
+	// GET /sending-domains/{sendingDomainId}
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
 	// SendingDomainsList invokes SendingDomains_list operation.
 	//
@@ -948,7 +948,7 @@ type Invoker interface {
 	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
 	// so the update names none and the answer carries no `ETag`.
 	//
-	// PATCH /sending-domains/{id}
+	// PATCH /sending-domains/{sendingDomainId}
 	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SendingDomainsVerify invokes SendingDomains_verify operation.
 	//
@@ -956,7 +956,7 @@ type Invoker interface {
 	// `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
 	// again (404).
 	//
-	// POST /sending-domains/{id}/verify
+	// POST /sending-domains/{sendingDomainId}/verify
 	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error)
 	// SkippedEntriesList invokes SkippedEntries_list operation.
 	//
@@ -18516,7 +18516,7 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 // history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
 // sends from it.
 //
-// DELETE /sending-domains/{id}
+// DELETE /sending-domains/{sendingDomainId}
 func (c *Client) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error {
 	_, err := c.sendSendingDomainsDelete(ctx, params)
 	return err
@@ -18526,7 +18526,7 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18562,14 +18562,14 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18650,7 +18650,7 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 //
 // Get a resource by ID.
 //
-// GET /sending-domains/{id}
+// GET /sending-domains/{sendingDomainId}
 func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error) {
 	res, err := c.sendSendingDomainsGet(ctx, params)
 	return res, err
@@ -18660,7 +18660,7 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18696,14 +18696,14 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18937,7 +18937,7 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 // and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
 // so the update names none and the answer carries no `ETag`.
 //
-// PATCH /sending-domains/{id}
+// PATCH /sending-domains/{sendingDomainId}
 func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error) {
 	res, err := c.sendSendingDomainsUpdate(ctx, request, params)
 	return res, err
@@ -18947,7 +18947,7 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18983,14 +18983,14 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19076,7 +19076,7 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 // `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
 // again (404).
 //
-// POST /sending-domains/{id}/verify
+// POST /sending-domains/{sendingDomainId}/verify
 func (c *Client) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error) {
 	res, err := c.sendSendingDomainsVerify(ctx, params)
 	return res, err
@@ -19086,7 +19086,7 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/sending-domains/{id}/verify"),
+		semconv.URLTemplateKey.String("/sending-domains/{sendingDomainId}/verify"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -19122,14 +19122,14 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 	var pathParts [3]string
 	pathParts[0] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil

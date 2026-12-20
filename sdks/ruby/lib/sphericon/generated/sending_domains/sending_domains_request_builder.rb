@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/sending_domains_item_request_builder"
+require_relative "./item/with_sending_domain_item_request_builder"
 require_relative "./rates/rates_request_builder"
 
 module Sphericon
@@ -16,14 +16,14 @@ module Sphericon
         end
 
         # Gets an item from the Sphericon::Generated.sendingDomains.item collection
-        # @param id Unique identifier
-        # @return a sending_domains_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param sending_domain_id Unique identifier
+        # @return a with_sending_domain_item_request_builder
+        def by_sending_domain_id(sending_domain_id)
+          raise StandardError, "sending_domain_id cannot be null" if sending_domain_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::SendingDomains::Item::SendingDomainsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["sendingDomainId"] = sending_domain_id
+          Sphericon::Generated::SendingDomains::Item::WithSendingDomainItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new SendingDomainsRequestBuilder and sets the default values.

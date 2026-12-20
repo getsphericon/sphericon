@@ -51,7 +51,7 @@ function WebhookDetail() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const labelOf = useEventActionLabel()
-  const listOptions = siteWebhooksGetOptions({ path: { workspaceId, id: webhookId } })
+  const listOptions = siteWebhooksGetOptions({ path: { workspaceId, webhookId } })
   const { data } = useSuspenseQuery(listOptions)
 
   const navigate = Route.useNavigate()

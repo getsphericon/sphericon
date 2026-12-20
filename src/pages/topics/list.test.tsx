@@ -125,7 +125,7 @@ test('archiving a topic calls archive and refreshes the list', async () => {
   worker.use(
     handleSiteTopicsList(() => HttpResponse.json(page(listed, 2))),
     handleSiteTopicsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.topicId)
       listed = [UPDATES]
       return HttpResponse.json({ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' })
     }),
@@ -154,7 +154,7 @@ test('the archived filter lists archived topics and restores one', async () => {
       return HttpResponse.json(page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteTopicsUnarchive(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.topicId)
       return HttpResponse.json(PROMOTIONS)
     }),
   )

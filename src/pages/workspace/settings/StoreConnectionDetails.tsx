@@ -54,7 +54,7 @@ function StoreDetails({
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const { data: store } = useSuspenseQuery(
-    siteConnectionsGetOptions({ path: { workspaceId, id: connectionId } }),
+    siteConnectionsGetOptions({ path: { workspaceId, connectionId } }),
   )
   if (store.providerId !== provider.providerId) {
     return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
@@ -205,7 +205,7 @@ function StoreEvents({
     store.orderSubscriptionState !== 'active'
   const canStop = store.orderSubscriptionState !== 'inactive'
   const setActive = (active: boolean) =>
-    subscription.mutate({ path: { workspaceId, id: store.id }, body: { active } })
+    subscription.mutate({ path: { workspaceId, connectionId: store.id }, body: { active } })
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.connectionOAuth.businessEvents)}</Title>

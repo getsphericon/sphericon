@@ -219,7 +219,7 @@ func TestDeactivationRevokesTheUsersAgentConnections(t *testing.T) {
 
 	// test writes: deactivating the Membership is the operation whose revocation of the Agent connection the test checks
 	_, err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDeactivate(t.Context(),
-		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
+		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), MembershipId: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
 
 	status = mcpStatus(t, env, melsAgentConnection)
@@ -311,7 +311,7 @@ func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	melSees := lo.Map(melList, agentConnectionIDs)
 	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, melSees, "a member sees only her own Agent connection")
 	// test writes: revoking the Agent connection is the operation under test: who may revoke whose
-	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
+	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), AgentConnectionId: owners})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
@@ -320,7 +320,7 @@ func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	adminSees := lo.Map(adminList, agentConnectionIDs)
 	assert.ElementsMatch(t, []siteapi.EntityId{owners, testhelper.EID[siteapi.EntityId](fixtures.VehementAdminAgentConnectionID), testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, adminSees, "members:manage sees anyone's")
 	// test writes: revoking the Agent connection is the operation under test: who may revoke whose
-	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
+	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), AgentConnectionId: owners})
 	require.NoError(t, err)
 	revoked := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.NotNil(t, revoked.RevokedAt)

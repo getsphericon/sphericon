@@ -17,8 +17,8 @@ func TestSiteTemplateUpdateOnAnOldRevisionIsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
-	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: params.ID})
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: idStr(fixtures.TemplateWelcomeID)}
+	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: params.TemplateId})
 	require.NoError(t, err)
 
 	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: asRead(read.Revision), Subject: siteapi.NewOptString("First")}, params)
@@ -38,7 +38,7 @@ func TestSiteTemplateUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: idStr(fixtures.TemplateWelcomeID)}
 	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("First")}, params)
 	require.NoError(t, err)
 

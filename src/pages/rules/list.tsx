@@ -57,7 +57,7 @@ export function RulesListPage() {
   })
   const deleteRule = useDeleteResource({
     mutation: siteRulesDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, ruleId: id }),
     successMessage: t(($) => $.notifications.ruleDeleted),
     errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
@@ -185,7 +185,7 @@ export function RulesListPage() {
                         description: t(($) => $.rules.deactivateDescription),
                         confirmLabel: t(($) => $.rules.deactivate),
                         onConfirm: () =>
-                          deactivate.mutate({ path: { workspaceId, id: record.id } }),
+                          deactivate.mutate({ path: { workspaceId, ruleId: record.id } }),
                       })
                     }
                   >
@@ -200,7 +200,7 @@ export function RulesListPage() {
                         ruleId: record.id,
                         publish: (revision) =>
                           publish.mutate({
-                            path: { workspaceId, id: record.id },
+                            path: { workspaceId, ruleId: record.id },
                             body: { revision },
                           }),
                       })

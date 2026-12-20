@@ -115,16 +115,16 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
 	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: row.ID}
+	params := siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ConnectionId: row.ID}
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
 	_, err = jane.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
-		siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: row.ID})
+		siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: row.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// test writes: Shopify creates the subscription but the response is lost before the Connection can confirm it.
 	_, err = owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true}, params)
 	require.Error(t, err)
-	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: row.ID}
+	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: row.ID}
 	require.NotEmpty(t, target)
 	assertPendingSubscription(t, owner, dependencyParams)
 	// test writes: retry the activation and all test requests below drive its financial acceptance.
@@ -156,11 +156,11 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 1900, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: row.ID})
+	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: row.ID})
 	require.NoError(t, err)
 	assert.True(t, read.LastOrderConflictAt.IsSet())
 
-	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: workspace, ID: row.ID}
+	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: workspace, ConnectionId: row.ID}
 	assertStoreOrderHistory(t, owner, jane, historyParams)
 
 	// test writes: an interruption after inserting effect jobs must roll the fact and jobs back.
@@ -233,7 +233,7 @@ func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, history
 	assert.Equal(t, []siteapi.EntityId{history.Items[1].ID}, lo.Map(older.Items,
 		func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityId { return item.ID }))
 	_, err = other.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: historyParams.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: historyParams.ConnectionId,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	encoded, err := json.Marshal(history)
@@ -267,7 +267,7 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	got := revenueOf(t, owner, historyParams.WorkspaceId, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.Equal(t, int64(1900), got.Current.Total)
 
-	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceId: historyParams.WorkspaceId, ID: historyParams.ID, EventId: history.Items[0].ID}
+	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceId: historyParams.WorkspaceId, ConnectionId: historyParams.ConnectionId, OrderEventId: history.Items[0].ID}
 	// test writes: only one retry is queued when the same request is sent twice.
 	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
 	// test writes: the same request while the delivery is pending.

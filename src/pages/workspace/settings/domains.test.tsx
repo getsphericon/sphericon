@@ -238,7 +238,7 @@ test('removing a host that served retires it after saying sent links keep workin
   ])
   worker.use(
     handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.id)
+      removed.push(params.trackingDomainId)
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -268,7 +268,7 @@ test('forgetting a retired host warns that its links stop working', async () => 
   ])
   worker.use(
     handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.id)
+      removed.push(params.trackingDomainId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

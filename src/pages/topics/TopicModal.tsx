@@ -72,7 +72,7 @@ function TopicForm({ topic, onClose }: { topic: SiteTopicResource | null; onClos
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
   async function save(value: TopicValues) {
     if (topic) {
-      await rename.mutateAsync({ path: { workspaceId, id: topic.id }, body: value })
+      await rename.mutateAsync({ path: { workspaceId, topicId: topic.id }, body: value })
     } else {
       await create.mutateAsync({ path: { workspaceId }, body: value })
     }

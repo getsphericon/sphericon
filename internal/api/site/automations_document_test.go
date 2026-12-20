@@ -76,14 +76,14 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 	assert.Equal(t, springStyle, spring.Style)
 	assert.Contains(t, spring.Body, "background-color:#fdf6e3")
 
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, first, read.Draft.Value.Steps.Steps[0].OneOf.EmailStep)
 
 	// Saving another document renders that step's body again.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(docStep(t, "Hi", testhelper.ParagraphBlocks("Second"))),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 	require.NoError(t, err)
 	again := updated.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, again.Body, "Second")
@@ -162,7 +162,7 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 			path.ID = siteapi.NewOptStepId(read.ID)
 
 			saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
-				siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+				siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 
 			require.NoError(t, err)
 			assert.Equal(t, created.Revision, saved.Revision)
@@ -216,7 +216,7 @@ func TestSiteAutomationStepWrittenAgainWithoutAStyleKeepsItsOwn(t *testing.T) {
 	path.ID = siteapi.NewOptStepId(read.ID)
 
 	saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 
 	require.NoError(t, err)
 	steps := saved.Draft.Value.Steps.Steps

@@ -38,7 +38,7 @@ export function SenderSettingsForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: sender.id }
+  const path = { workspaceId, integrationId: sender.id }
   // A generic sender's fields are the ones of its Provider's use schema for its Channel (ADR 0319).
   const generic = values.config
   const entry = useProviderCatalogEntry(workspaceId, generic.providerId)

@@ -29,7 +29,7 @@ func pennantFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
-	report, err := pia.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ID: testhelper.EID[siteapi.EntityId](id)})
+	report, err := pia.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return report.Stats
 }
@@ -114,7 +114,7 @@ func TestWithoutAReportingCurrencyARevenuePerRecipientHasNoValue(t *testing.T) {
 
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
 	report, err := pia.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PennantBareID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastPennantBareOfferID)})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PennantBareID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastPennantBareOfferID)})
 	require.NoError(t, err)
 	got := report.Stats.RevenuePerRecipient
 

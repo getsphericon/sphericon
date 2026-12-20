@@ -29,7 +29,7 @@ export function TemplatesListPage() {
 
   const deleteTemplate = useDeleteResource({
     mutation: siteTemplatesDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, templateId: id }),
     successMessage: t(($) => $.notifications.templateDeleted),
     errorTitle: t(($) => $.alerts.templateDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteTemplate),

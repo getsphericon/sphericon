@@ -64,7 +64,7 @@ model SiteOnsiteFormCreateInput {
 @segment("onsite-forms")
 @parentResource(SiteWorkspaceResource)
 model SiteOnsiteFormResource {
-  @key
+  @key("onsiteFormId")
   id: EntityId;
 
   name: string;
@@ -181,12 +181,12 @@ model OnsiteFormReport {
   daily: OnsiteFormReportDay[];
 }
 
-@route("/workspaces/{workspaceId}/onsite-forms/{id}/report")
+@route("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report")
 @tag("Site On-site forms")
 namespace SiteOnsiteFormReports {
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId, @path id: EntityId):
+  op get(@path workspaceId: EntityId, @path onsiteFormId: EntityId):
     | OnsiteFormReport
     | Problem;
 }

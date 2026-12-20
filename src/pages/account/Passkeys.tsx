@@ -169,7 +169,7 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
     onDone: onClose,
   })
   async function save(body: typeof form.state.values) {
-    await rename.mutateAsync({ path: { id: passkey.id }, body })
+    await rename.mutateAsync({ path: { passkeyId: passkey.id }, body })
   }
 
   return (
@@ -221,7 +221,7 @@ function RemovePasskeyForm({
     onDone: onClose,
   })
   async function save(body: typeof form.state.values) {
-    await remove.mutateAsync({ path: { id: passkey.id }, body })
+    await remove.mutateAsync({ path: { passkeyId: passkey.id }, body })
   }
 
   return (

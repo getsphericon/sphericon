@@ -62,7 +62,7 @@ function EditConnection({
   const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(body: UpdateConnectionInput) {
-    await update.mutateAsync({ path: { workspaceId, id: record.id }, body })
+    await update.mutateAsync({ path: { workspaceId, connectionId: record.id }, body })
   }
 
   return (

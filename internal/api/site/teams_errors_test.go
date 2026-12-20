@@ -33,46 +33,46 @@ func TestSiteMembershipsErrorBranches(t *testing.T) {
 	require.Error(t, err)
 
 	// Update.
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: foreign, ID: memberID})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: foreign, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: idStr(99999)})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// A Globex membership is invisible through Acme.
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.GlobexOwnerMembershipID)})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(fixtures.GlobexOwnerMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// An admin may not grant the owner role.
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	_, err = admin.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: memberID})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	stored, err := env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 	assert.Equal(t, memberrole.Member, stored.Role)
 
 	// Deactivate.
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: foreign, ID: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: foreign, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = member.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: memberID})
+	_, err = member.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: idStr(99999)})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = admin.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: ownerID})
+	_, err = admin.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: ownerID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// Delete for good and Reactivate need a Deactivated member.
-	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, ID: memberID})
+	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = owner.SiteMembershipsReactivate(ctx, siteapi.SiteMembershipsReactivateParams{WorkspaceId: acme, ID: memberID})
+	_, err = owner.SiteMembershipsReactivate(ctx, siteapi.SiteMembershipsReactivateParams{WorkspaceId: acme, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	// The owner deactivates the plain member for real: the Membership stays, marked.
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
 	require.NoError(t, err)
 	stored, err = env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 	assert.NotNil(t, stored.DeactivatedAt)
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
@@ -115,11 +115,11 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 
 	// Delete: foreign, forbidden, bad id, unknown, success.
 	id := r1.Resource.ID
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: foreign, ID: id})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: foreign, InvitationId: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, ID: idStr(99999)})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, ID: id})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: id})
 	require.NoError(t, err)
 	left, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Exist(ctx)
 	require.NoError(t, err)

@@ -17,10 +17,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /sending-domains/{id}
+ * Builds and executes requests for operations under /sending-domains/{sendingDomainId}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class SendingDomainsItemRequestBuilder extends BaseRequestBuilder {
+public class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder {
     /**
      * The verify property
      * @return a {@link VerifyRequestBuilder}
@@ -30,20 +30,20 @@ public class SendingDomainsItemRequestBuilder extends BaseRequestBuilder {
         return new VerifyRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * Instantiates a new {@link SendingDomainsItemRequestBuilder} and sets the default values.
+     * Instantiates a new {@link WithSendingDomainItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
      */
-    public SendingDomainsItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains/{id}", pathParameters);
+    public WithSendingDomainItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/sending-domains/{sendingDomainId}", pathParameters);
     }
     /**
-     * Instantiates a new {@link SendingDomainsItemRequestBuilder} and sets the default values.
+     * Instantiates a new {@link WithSendingDomainItemRequestBuilder} and sets the default values.
      * @param rawUrl The raw URL to use for the request builder.
      * @param requestAdapter The request adapter to use to execute the requests.
      */
-    public SendingDomainsItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains/{id}", rawUrl);
+    public WithSendingDomainItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/sending-domains/{sendingDomainId}", rawUrl);
     }
     /**
      * Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.
@@ -177,12 +177,12 @@ public class SendingDomainsItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param rawUrl The raw URL to use for the request builder.
-     * @return a {@link SendingDomainsItemRequestBuilder}
+     * @return a {@link WithSendingDomainItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public SendingDomainsItemRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
+    public WithSendingDomainItemRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
         Objects.requireNonNull(rawUrl);
-        return new SendingDomainsItemRequestBuilder(rawUrl, requestAdapter);
+        return new WithSendingDomainItemRequestBuilder(rawUrl, requestAdapter);
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.

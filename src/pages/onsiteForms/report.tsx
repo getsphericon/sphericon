@@ -43,7 +43,9 @@ export function OnsiteFormReport({ workspaceId, id }: { workspaceId: string; id:
 function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber, formatPercent } = useFormat()
-  const { data } = useSuspenseQuery(siteOnsiteFormReportsGetOptions({ path: { workspaceId, id } }))
+  const { data } = useSuspenseQuery(
+    siteOnsiteFormReportsGetOptions({ path: { workspaceId, onsiteFormId: id } }),
+  )
   const views = t(($) => $.onsiteForms.views)
   const closes = t(($) => $.onsiteForms.closes)
   const clicks = t(($) => $.onsiteForms.urlClicks)

@@ -66,7 +66,7 @@ export function SendingDomainSetup({
             {record ? (
               <Button
                 loading={verify.isPending}
-                onClick={() => verify.mutate({ path: { workspaceId, id: record.id } })}
+                onClick={() => verify.mutate({ path: { workspaceId, sendingDomainId: record.id } })}
               >
                 {t(($) => $.settings.sendingDomains.verifyNow)}
               </Button>

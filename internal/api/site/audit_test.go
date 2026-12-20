@@ -27,7 +27,7 @@ func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records, in the list, the export or the explicit audit paths
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: idStr(fixtures.AcmeMemberMembershipID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
@@ -63,7 +63,7 @@ func promoteMoe(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the membership role change is the audited seam under test: both callers assert the audit entry it records
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TrailID), ID: idStr(fixtures.TrailMoeMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TrailID), MembershipId: idStr(fixtures.TrailMoeMembershipID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
@@ -157,7 +157,7 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 	// The mutation behaves as before: it succeeds and the role changes.
 	updated, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TrailID), ID: idStr(fixtures.TrailMoeMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TrailID), MembershipId: idStr(fixtures.TrailMoeMembershipID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, updated.Role)
 
@@ -177,7 +177,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 	trail := testhelper.EID[siteapi.EntityId](fixtures.TrailID)
 	for _, role := range []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin, siteapi.SiteMembershipRoleMember, siteapi.SiteMembershipRoleAdmin} {
 		_, err := owner.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: role},
-			siteapi.SiteMembershipsUpdateParams{WorkspaceId: trail, ID: idStr(fixtures.TrailMoeMembershipID)})
+			siteapi.SiteMembershipsUpdateParams{WorkspaceId: trail, MembershipId: idStr(fixtures.TrailMoeMembershipID)})
 		require.NoError(t, err)
 	}
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)

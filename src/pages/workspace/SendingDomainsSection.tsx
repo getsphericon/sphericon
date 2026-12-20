@@ -205,7 +205,7 @@ export function SendingDomainsSection({
     confirmDelete({
       description: <DeleteConsequence record={record} />,
       typedName: record.domain,
-      onConfirm: () => deletion.mutate({ path: { workspaceId, id: record.id } }),
+      onConfirm: () => deletion.mutate({ path: { workspaceId, sendingDomainId: record.id } }),
     })
 
   return (
@@ -217,7 +217,7 @@ export function SendingDomainsSection({
         onShowRecords={setSelected}
         onCloseRecords={() => setSelected(null)}
         verifying={verifyMutation.isPending}
-        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, sendingDomainId: id } })}
         onEditReplyTo={setReplyToOf}
         onDelete={deleteDomain}
       />
@@ -356,7 +356,7 @@ function SendingDomainReplyToForm({
     onDone,
   })
   async function save(body: UpdateSiteSendingDomainInput) {
-    await mutation.mutateAsync({ path: { workspaceId, id: record.id }, body })
+    await mutation.mutateAsync({ path: { workspaceId, sendingDomainId: record.id }, body })
   }
 
   return (

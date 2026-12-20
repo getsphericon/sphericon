@@ -64,7 +64,7 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
       return HttpResponse.json(page(listed, 2))
     }),
     handleSiteTemplatesDelete(({ params }) => {
-      deleted.push(params.id)
+      deleted.push(params.templateId)
       listed = [RECEIPT]
       return new HttpResponse(null, { status: 204 })
     }),

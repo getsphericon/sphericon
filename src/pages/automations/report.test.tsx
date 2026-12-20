@@ -464,7 +464,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       current = PUBLISHED
       return HttpResponse.json(PUBLISHED)
     }),
@@ -653,7 +653,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       current = PUBLISHED
       return HttpResponse.json(PUBLISHED)
     }),
@@ -691,12 +691,12 @@ test('the automation actions menu deactivates after a confirmation and archives 
       ),
     ),
     handleSiteAutomationsDeactivate(({ params }) => {
-      deactivated.push(params.id)
+      deactivated.push(params.automationId)
       current = { ...PUBLISHED, publicationDecision: 'resume', activityState: 'inactive' }
       return HttpResponse.json({ ...current, ended: 3 })
     }),
     handleSiteAutomationsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.automationId)
       current = { ...current, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }
       return HttpResponse.json(current)
     }),
@@ -739,7 +739,7 @@ test('an archived automation offers Restore alone, in a menu that shows its labe
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsUnarchive(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.automationId)
       current = { ...current, archivedAt: null }
       return HttpResponse.json(current)
     }),
@@ -767,7 +767,7 @@ test('Revert drops the draft', async () => {
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsRevert(({ params }) => {
-      reverted.push(params.id)
+      reverted.push(params.automationId)
       current = live
       return HttpResponse.json(live)
     }),

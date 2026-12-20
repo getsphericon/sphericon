@@ -31,7 +31,7 @@ func (h *Handlers) SiteTrackingDomainsSet(ctx context.Context, req *siteapi.SetT
 
 // SiteTrackingDomainsVerify checks a Tracking domain now. Permission tracking_domains:manage.
 func (h *Handlers) SiteTrackingDomainsVerify(ctx context.Context, params siteapi.SiteTrackingDomainsVerifyParams) (*siteapi.TrackingDomainResource, error) {
-	d, err := h.TrackingDomains.Verify(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	d, err := h.TrackingDomains.Verify(ctx, workspaceScope(ctx), resources.EntityKey(params.TrackingDomainId))
 	if err != nil {
 		return nil, err
 	}
@@ -40,5 +40,5 @@ func (h *Handlers) SiteTrackingDomainsVerify(ctx context.Context, params siteapi
 
 // SiteTrackingDomainsRemove removes a Tracking domain by its role. Permission tracking_domains:manage.
 func (h *Handlers) SiteTrackingDomainsRemove(ctx context.Context, params siteapi.SiteTrackingDomainsRemoveParams) error {
-	return h.TrackingDomains.Remove(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.TrackingDomains.Remove(ctx, workspaceScope(ctx), resources.EntityKey(params.TrackingDomainId))
 }

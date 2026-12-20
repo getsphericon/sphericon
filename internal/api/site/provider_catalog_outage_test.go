@@ -52,8 +52,8 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}, catalog[0].SetupSections)
 
 	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
-		WorkspaceId: workspaceID,
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+		WorkspaceId:  workspaceID,
+		ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), connection.Name)

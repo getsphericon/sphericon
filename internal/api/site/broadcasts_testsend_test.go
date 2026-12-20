@@ -29,7 +29,7 @@ import (
 func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.TestSendEmailBroadcastResult, error) {
 	// test writes: the test send is the operation under test: every caller asserts its result, its refusal, its cap or the message it sends
 	return c.SiteEmailBroadcastsTestSend(context.Background(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(to)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexID)})
 }
 
 // testSendOverHTTP is testSendAsJane's request sent by the User of email, answered whole: the
@@ -150,7 +150,7 @@ func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T)
 	c := env.SiteActor(t, fixtures.TestSendFrozenOwnerFranEmail)
 
 	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(fixtures.TestSendFrozenOwnerFranEmail)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TestSendFrozenID), ID: idStr(fixtures.BroadcastTestSendFrozenDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TestSendFrozenID), BroadcastId: idStr(fixtures.BroadcastTestSendFrozenDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "suspended")
@@ -184,7 +184,7 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := res
@@ -203,7 +203,7 @@ func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *t
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	res, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexOnInboxID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexOnInboxID)})
 	require.NoError(t, err)
 
 	got := res

@@ -42,7 +42,7 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 
 	// test writes: expose the form whose submissions the Automation must match.
 	_, err := editor.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, version)
@@ -57,7 +57,7 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 	require.NoError(t, err)
 	// test writes: activate the Trigger so the actual worker can make an Enrollment.
 	_, err = editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, ID: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, AutomationId: created.ID})
 	require.NoError(t, err)
 
 	for range 2 {
@@ -94,7 +94,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	}
 	// test writes: the initial publication provides the version already on screen when the form changes.
 	_, err := actor.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
@@ -111,11 +111,11 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	// Publishing a new version does not replace the fields or permission statement already on screen.
 	in.Definition.Content = signupFormDocument(true, "Replacement permission statement")
 	// test writes: the old display must keep using its disclosure after this draft goes live.
-	draft, err := actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
+	draft, err := actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	// test writes: the replacement starts the first grace period on the controlled clock.
 	_, err = actor.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 
 	clock.Advance(time.Hour - time.Second)
@@ -154,19 +154,19 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	version = displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, version)
 	// test writes: the deactivation itself starts the grace period being checked.
-	_, err = actor.SiteOnsiteFormsDeactivate(t.Context(), siteapi.SiteOnsiteFormsDeactivateParams{WorkspaceId: workspace, ID: formID})
+	_, err = actor.SiteOnsiteFormsDeactivate(t.Context(), siteapi.SiteOnsiteFormsDeactivateParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	requireHiddenForm(t, env, formID, "deactivation stops new displays")
 	clock.Advance(30 * time.Minute)
 	in.Definition.Content = signupFormDocument(false, "")
 	// test writes: editing a deactivated form midway through its grace must preserve the original deadline.
-	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
+	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	// Publishing the draft replaces an already-inactive version and preserves its earlier deadline.
 	clock.Advance(29*time.Minute + 59*time.Second)
 	// test writes: publishing the new draft must also preserve the inactive version’s deadline.
 	_, err = actor.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	accepted = post(fixtures.AcmeCollectKey, "filling-after-deactivation", "", "deactivated@example.com", false)
 	require.Equal(t, http.StatusNoContent, accepted.Code, accepted.Body.String())
@@ -193,18 +193,18 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	}
 	in.Definition.Content = signupFormDocument(true, "Replacement permission statement")
 	// test writes: this draft provides the replacement that opens a grace period before Archive.
-	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
+	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	// test writes: the replacement puts the formerly live version in grace before the Archive.
 	_, err = actor.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	superseded, latest := version, displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, latest)
 	require.NotEqual(t, latest, superseded)
 
 	// test writes: Archive is the operation that revokes all in-flight submissions being checked.
-	_, err = actor.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, ID: formID})
+	_, err = actor.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	requireHiddenForm(t, env, formID, "archive stops new displays")
 	refused := post(fixtures.AcmeCollectKey, "filling-after-archive", "", "archived@closed.example", false)
@@ -212,7 +212,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	assert.Contains(t, refused.Body.String(), "no longer accepting submissions")
 
 	// test writes: Restore must leave the published version inactive and the grace period revoked.
-	_, err = actor.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceId: workspace, ID: formID})
+	_, err = actor.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceId: workspace, OnsiteFormId: formID})
 	require.NoError(t, err)
 	requireHiddenForm(t, env, formID, "restore leaves the form inactive")
 	require.Equal(t, http.StatusGone, post(fixtures.AcmeCollectKey, "filling-restored-old", "", "restored-old@closed.example", false).Code)
@@ -265,7 +265,7 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
 	readReport := func() *siteapi.OnsiteFormReport {
 		t.Helper()
-		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: id})
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
 		require.NoError(t, err)
 		return report
 	}
@@ -320,11 +320,11 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 		Name: "Replacement signup", Definition: siteapi.SiteOnsiteFormDefinition{
 			Content: signupFormDocument(true, "Allow engagement tracking"), Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: id})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: id})
 	require.NoError(t, err)
 	// test writes: the replacement becomes active before a Confirmation occurs.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: id})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: id})
 	require.NoError(t, err)
 	replacement := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, replacement)
@@ -364,7 +364,7 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 	}
 	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = foreign.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), OnsiteFormId: id,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
@@ -398,7 +398,7 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
 	// test writes: publish the fixture form that collects both engagement choices.
 	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
 	require.NotEmpty(t, version)
@@ -418,13 +418,13 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 	grantDestinations := lo.Map(grants, func(grant *contactevents.EngagementTrackingGranted, _ int) string { return grant.Destination })
 	require.Equal(t, []string{newAddress}, grantDestinations)
 	created, err := owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](grants[0].ContactID),
+		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](grants[0].ContactID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "Alex", created.FirstName)
 	assert.Equal(t, newAddress, created.Email)
 	known, err := owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
+		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "Alice", known.FirstName)
@@ -443,7 +443,7 @@ func TestFormHostAcceptsAnOptedOutAddressWhenConfirmationMailIsUnavailable(t *te
 	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
 	// test writes: publish the fixture form that receives the returning visitor's response.
 	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
 	response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, "filling-returning-address",

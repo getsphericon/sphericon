@@ -344,7 +344,7 @@ func TestSiteEventsActionsDropsAnActionWhoseLastEventWasErased(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, before.Actions, fixtures.EventExportCustomAction)
 
-	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ID: idStr(fixtures.ContactExportSubjectID)}))
+	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ContactId: idStr(fixtures.ContactExportSubjectID)}))
 
 	after, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
 	require.NoError(t, err)

@@ -42,7 +42,7 @@ func TestSiteScheduleTakesALocalTimeAndReadsItsSpanBack(t *testing.T) {
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(
 			siteapi.LocalTimeScheduleInput{Kind: siteapi.LocalTimeScheduleInputKindLocalTime, Date: time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), Time: "10:00"})},
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 
 	require.NoError(t, err)
 	local := scheduled.Schedule.Value.OneOf.LocalTimeSchedule
@@ -69,7 +69,7 @@ func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
 			siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: at})},
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 }
 
 // A date its month does not have names no moment: the Schedule is refused at its field, and the
@@ -111,7 +111,7 @@ func TestSiteSendNowOfAScheduledLocalTimeBroadcastSendsAtOnce(t *testing.T) {
 	ctx := t.Context()
 
 	sent, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcZonedLocalID))},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: idStr(fixtures.BroadcastBcZonedLocalID)})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), BroadcastId: idStr(fixtures.BroadcastBcZonedLocalID)})
 
 	require.NoError(t, err)
 	assert.NotEqual(t, siteapi.BroadcastSendStateScheduled, sent.SendState, "it is sent, not waiting for the local time")
@@ -125,7 +125,7 @@ func TestSiteBroadcastUnderALocalTimeReportsItsSpreadAndLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcZonedBacklogID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcZonedBacklogID),
 	})
 
 	require.NoError(t, err)

@@ -847,13 +847,13 @@ type SendingDomainsCreateParams struct {
 // SendingDomainsDeleteParams is parameters of SendingDomains_delete operation.
 type SendingDomainsDeleteParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 // SendingDomainsGetParams is parameters of SendingDomains_get operation.
 type SendingDomainsGetParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 // SendingDomainsListParams is parameters of SendingDomains_list operation.
@@ -867,7 +867,7 @@ type SendingDomainsListParams struct {
 // SendingDomainsUpdateParams is parameters of SendingDomains_update operation.
 type SendingDomainsUpdateParams struct {
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
@@ -875,7 +875,7 @@ type SendingDomainsVerifyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	ID EntityId
+	SendingDomainId EntityId
 }
 
 // SkippedEntriesListParams is parameters of SkippedEntries_list operation.

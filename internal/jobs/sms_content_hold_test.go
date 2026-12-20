@@ -70,7 +70,7 @@ func (r *contentHoldRun) ids() (workspaceID, broadcastID siteapi.EntityId) {
 func (r *contentHoldRun) read() *siteapi.SiteSmsBroadcastResource {
 	r.t.Helper()
 	ws, id := r.ids()
-	got, err := r.owner.SiteSmsBroadcastsGet(r.t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: ws, ID: id})
+	got, err := r.owner.SiteSmsBroadcastsGet(r.t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: ws, BroadcastId: id})
 	require.NoError(r.t, err)
 	return got
 }
@@ -138,7 +138,7 @@ func TestTenOfTwoHundredAreHeldAndContinueWakesOnlyPendingRecipients(t *testing.
 	assert.Equal(t, siteapi.AttentionContentRefusals{Refused: 10, Sent: 200, Left: 2}, item.ContentRefusals.Value)
 	assert.Equal(t, got.ContentHeldAt.Value, item.Since.Value)
 
-	params := siteapi.SiteBroadcastsContinueParams{WorkspaceId: ws, ID: id}
+	params := siteapi.SiteBroadcastsContinueParams{WorkspaceId: ws, BroadcastId: id}
 	// test writes: a stale Continue must leave the Broadcast held.
 	_, err = r.owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: got.Revision - 1}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -227,7 +227,7 @@ func TestConcurrentTwilioReportsCanTogetherTriggerTheContentHold(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.SmsContentHoldOwnerLenaEmail)
 	got, err := owner.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SmsContentHoldID),
-		ID:          testhelper.EID[siteapi.EntityId](id),
+		BroadcastId: testhelper.EID[siteapi.EntityId](id),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonContentRefused, got.HoldReason.Value)

@@ -8,10 +8,10 @@ use Microsoft\Kiota\Abstractions\RequestOption;
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
 */
-class SendingDomainsItemRequestBuilderDeleteRequestConfiguration extends BaseRequestConfiguration 
+class WithSendingDomainItemRequestBuilderGetRequestConfiguration extends BaseRequestConfiguration 
 {
     /**
-     * Instantiates a new SendingDomainsItemRequestBuilderDeleteRequestConfiguration and sets the default values.
+     * Instantiates a new WithSendingDomainItemRequestBuilderGetRequestConfiguration and sets the default values.
      * @param array<string, array<string>|string>|null $headers Request headers
      * @param array<RequestOption>|null $options Request options
     */

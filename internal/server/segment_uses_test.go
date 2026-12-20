@@ -41,7 +41,7 @@ func TestSiteSegmentUsesListTheArmedUsesWithTheirPinnedVersions(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
-	_, err = owner.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: armed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, ID: armed.ID})
+	_, err = owner.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: armed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, AutomationId: armed.ID})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	_, err = owner.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Unpublished follow-up", Trigger: trigger},
@@ -57,7 +57,7 @@ func TestSiteSegmentUsesListTheArmedUsesWithTheirPinnedVersions(t *testing.T) {
 		siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
-	_, err = owner.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: published.Revision}, siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: published.ID})
+	_, err = owner.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: published.Revision}, siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: published.ID})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	_, err = owner.SiteOnsiteFormsCreate(ctx, &siteapi.SiteOnsiteFormCreateInput{Name: "Unpublished form", Definition: definition},

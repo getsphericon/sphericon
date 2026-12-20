@@ -67,7 +67,7 @@ func TestSiteRuleHTTPActionIsMaskedOnReadAndKeptOnEdit(t *testing.T) {
 
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
 	edit.Actions[0].Body = `{"text":"edited"}`
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, RuleId: created.ID})
 
 	require.NoError(t, err)
 	assert.True(t, updated.Actions[0].HasSecret)
@@ -100,7 +100,7 @@ func TestSiteRuleSentBackAsReadChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, RuleId: created.ID})
 
 	require.NoError(t, err)
 	read := testhelper.JSONOf(t, &created.Draft.Value)
@@ -151,7 +151,7 @@ func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T)
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
 	edit.Actions[0].Type, edit.Actions[0].Tag = siteapi.RuleActionTypeApplyTag, "slack"
 
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: created.ID})
 
 	require.NoError(t, err)
 	got := updated.Actions[0]

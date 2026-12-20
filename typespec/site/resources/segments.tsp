@@ -19,7 +19,7 @@ model SiteUpdateSegmentInput {
 @parentResource(SiteWorkspaceResource)
 model SiteSegmentResource {
   /** Unique identifier */
-  @key
+  @key("segmentId")
   id: EntityId;
 
   /** Segment name */

@@ -19,7 +19,7 @@ func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	// test writes: the helper is the Owner's demotion of Vehement's admin, whose effect on the admin's next request every caller compares with the request before it
 	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.VehementID), ID: EID[siteapi.EntityId](fixtures.VehementAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.VehementID), MembershipId: EID[siteapi.EntityId](fixtures.VehementAdminMembershipID)})
 	require.NoError(t, err)
 }
 

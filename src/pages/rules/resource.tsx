@@ -107,7 +107,7 @@ export function RuleEditPage() {
 function RuleEdit() {
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesEditRoute.useParams()
-  const path = { workspaceId, id: ruleId }
+  const path = { workspaceId, ruleId }
   const { data } = useSuspenseQuery(siteRulesGetOptions({ path }))
   // The read Rule is the form's values as it is; it is typed as the values its fields edit.
   const rule: RuleValues = data

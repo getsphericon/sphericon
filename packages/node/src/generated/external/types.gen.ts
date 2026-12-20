@@ -23419,10 +23419,10 @@ export type SendingDomainsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsDeleteErrors = {
@@ -23450,10 +23450,10 @@ export type SendingDomainsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsGetErrors = {
@@ -23481,10 +23481,10 @@ export type SendingDomainsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsUpdateErrors = {
@@ -23518,10 +23518,10 @@ export type SendingDomainsVerifyData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}/verify';
+  url: '/sending-domains/{sendingDomainId}/verify';
 };
 
 export type SendingDomainsVerifyErrors = {

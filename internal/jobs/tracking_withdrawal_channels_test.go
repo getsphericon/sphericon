@@ -33,7 +33,7 @@ func lumenOwner(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 // lumenSMSStats is a Lumen SMS Broadcast's figures as its Owner reads them on SMS's own read.
 func lumenSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSmsBroadcastFigures {
 	t.Helper()
-	b, err := lumenOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), ID: testhelper.EID[siteapi.EntityId](id)})
+	b, err := lumenOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -42,7 +42,7 @@ func lumenSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.Site
 // Telegram's own read.
 func lumenTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteTelegramBroadcastFigures {
 	t.Helper()
-	b, err := lumenOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), ID: testhelper.EID[siteapi.EntityId](id)})
+	b, err := lumenOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return b.Stats
 }

@@ -164,7 +164,7 @@ function PinnedSegmentVersion({
 }) {
   const { t } = useTranslation()
   const segmentOptions = siteSegmentsGetOptions({
-    path: { workspaceId, id: live?.segmentId ?? '' },
+    path: { workspaceId, segmentId: live?.segmentId ?? '' },
   })
   // Nothing is published: the placeholder id only keys the query, which skipToken never runs.
   const segment = useQuery({

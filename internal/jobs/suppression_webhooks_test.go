@@ -77,7 +77,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	assert.Equal(t, address, active.Destination)
 
 	// test writes: lifting this Suppression must notify only its explicit subscribers.
-	require.NoError(t, owner.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: ws, ID: first.ID}))
+	require.NoError(t, owner.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: ws, SuppressionId: first.ID}))
 	_, err = reader.SuppressionsGet(ctx, lookup)
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	// test writes: adding after a lift must publish a new Suppression identity.
@@ -122,7 +122,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	// test writes: exercise the signed sample for the selected operational subscription.
 	sample, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{
 		EventType: testhelper.SiteOperationalWebhook("suppression.lifted"),
-	}, siteapi.SiteWebhooksTestParams{WorkspaceId: ws, ID: hook.ID})
+	}, siteapi.SiteWebhooksTestParams{WorkspaceId: ws, WebhookId: hook.ID})
 	require.NoError(t, err)
 	require.True(t, sample.Delivered)
 	require.NotEmpty(t, received)

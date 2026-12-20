@@ -68,7 +68,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	assert.Equal(t, expected, draftRead["structuralWarnings"])
 
 	siteRead, err := site.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id),
 	})
 	require.NoError(t, err)
 	read, err := api.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
@@ -81,7 +81,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	reviewRead := decode(t, review.Text)
 	assert.Equal(t, expected, reviewRead["structuralWarnings"])
 	siteReview, err := site.SiteAutomationsReview(t.Context(), siteapi.SiteAutomationsReviewParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, siteReview.StructuralWarnings)
@@ -102,7 +102,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	// test writes: exercise site Publish with a warning-only definition.
 	sitePublished, err := site.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{
 		Revision: siteapi.Revision(publishedRead["revision"].(float64)),
-	}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, sitePublished.Live.Value.StructuralWarnings)
 	// test writes: exercise external Publish with a warning-only definition.

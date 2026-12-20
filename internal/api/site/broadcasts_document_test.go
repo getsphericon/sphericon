@@ -42,7 +42,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	assert.Contains(t, created.Content.Body, "font-family:Georgia, serif")
 	assert.Contains(t, created.Content.Body, `href="https://shop.example/?ref={{ email }}"`)
 	assert.Contains(t, created.Content.Body, "Our spring sale starts today")
-	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: workspaceID, ID: created.ID})
+	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: workspaceID, BroadcastId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Content.Body, read.Content.Body)
 	written, err := json.Marshal(read.Content.Doc)
@@ -52,7 +52,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	// Another document renders the body again, in the style and with the preview text stored.
 	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: created.ID})
 	require.NoError(t, err)
 	assert.Contains(t, updated.Content.Body, "Second")
 	assert.NotContains(t, updated.Content.Body, "Shop the sale")
@@ -64,7 +64,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Body = []byte(`"<p>Stale</p>"`)
 		in.Content.Doc = siteapi.OptNilEmailBlockArray{Set: true, Null: true}
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: created.ID})
 	require.NoError(t, err)
 	assert.NotNil(t, kept.Content.Doc, "the response carries the document")
 	assert.Equal(t, updated.Content.Body, kept.Content.Body)
@@ -76,7 +76,7 @@ func TestSiteBroadcastsSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastAuthoredID)}
+	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastAuthoredID)}
 	read, err := c.SiteEmailBroadcastsGet(ctx, get)
 	require.NoError(t, err)
 
@@ -131,14 +131,14 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
 		in.Content.Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/type")
 	// A style is held to the contract's rules, as the Brand kit's.
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
 		in.Content.Style = siteapi.MessageStyleInput(teal)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/style/accentColor")
 	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
@@ -154,7 +154,7 @@ func TestSiteBroadcastsTestSendDeliversTheMessageBuiltFromADocument(t *testing.T
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastAuthoredID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastAuthoredID)})
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()

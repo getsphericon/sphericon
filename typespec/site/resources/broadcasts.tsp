@@ -252,14 +252,14 @@ model SiteBroadcastStateOf<Figures> {
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
  */
 @resource("broadcasts")
 @segment("broadcasts")
 @parentResource(SiteWorkspaceResource)
 model SiteBroadcastSummary {
   /** Unique identifier */
-  @key
+  @key("broadcastId")
   id: EntityId;
 
   /** Internal broadcast name */

@@ -17,7 +17,7 @@ func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	got, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID),
 	})
 
 	require.NoError(t, err)
@@ -49,7 +49,7 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 			actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi")),
 			actionEdit(tagAction(siteapi.RuleActionTypeRemoveTag, "vip")),
 		},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleMultiTriggerID)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleMultiTriggerID)})
 
 	require.NoError(t, err)
 	res := updated
@@ -61,7 +61,7 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteRulesRevert(t.Context(), siteapi.SiteRulesRevertParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleInactiveID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleInactiveID),
 	})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -74,16 +74,16 @@ func TestSiteRulePublicationDecisionAndReviewedRevision(t *testing.T) {
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	draftID := testhelper.EID[siteapi.EntityId](fixtures.RuleInactiveID)
-	draft, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: draftID})
+	draft, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, RuleId: draftID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePublicationDecisionPublish, draft.PublicationDecision)
 
 	id := testhelper.EID[siteapi.EntityId](fixtures.RuleMultiTriggerID)
-	active, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: id})
+	active, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, RuleId: id})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePublicationDecisionNothingToPublish, active.PublicationDecision)
 
-	paused, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspace, ID: id})
+	paused, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspace, RuleId: id})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePublicationDecisionResume, paused.PublicationDecision)
 	resumeReview := ruleReview(t, env, fixtures.RuleMultiTriggerID)
@@ -92,12 +92,12 @@ func TestSiteRulePublicationDecisionAndReviewedRevision(t *testing.T) {
 	edit := ruleEdit(t, c, id)
 	edit.TriggerEvents = testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_review_changed")
 	// test writes: the saved draft changes the action and makes the Resume review stale
-	changed, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspace, ID: id})
+	changed, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspace, RuleId: id})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePublicationDecisionPublish, changed.PublicationDecision)
-	_, err = c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: resumeReview.Revision}, siteapi.SiteRulesPublishParams{WorkspaceId: workspace, ID: id})
+	_, err = c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: resumeReview.Revision}, siteapi.SiteRulesPublishParams{WorkspaceId: workspace, RuleId: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	after, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: id})
+	after, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, RuleId: id})
 	require.NoError(t, err)
 	assert.Equal(t, paused.ActivityState, after.ActivityState)
 	assert.Equal(t, paused.Live, after.Live)

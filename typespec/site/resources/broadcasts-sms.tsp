@@ -5,7 +5,7 @@ namespace Sphericon;
 
 // An SMS Broadcast's own contract (ADR 0210): its resource, create, update and figures, and its
 // Test send. What every Channel shares (Send, Schedule, Cancel, the review, archiving) stays on
-// `/broadcasts/{id}`.
+// `/broadcasts/{broadcastId}`.
 
 /**
  * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
@@ -79,19 +79,19 @@ interface SiteSmsBroadcasts {
 
   /** Read an SMS broadcast, its progress included while it is sending */
   @get
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path id: EntityId):
+  get(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteSmsBroadcastResource
     | Problem;
 
   /** Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @put
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
   update(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path broadcastId: EntityId,
     @body body: SiteUpdateSmsBroadcastInput,
   ): SiteSmsBroadcastResource | Problem;
 
@@ -101,11 +101,11 @@ interface SiteSmsBroadcasts {
    * figure.
    */
   @post
-  @route("/{id}/test-send")
+  @route("/{broadcastId}/test-send")
   @requiresPermissions(#[])
   testSend(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path broadcastId: EntityId,
     @body body: SiteTestSendSmsBroadcastInput,
   ): NoContentResponse | Problem;
 }

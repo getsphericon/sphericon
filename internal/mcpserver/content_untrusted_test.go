@@ -202,7 +202,7 @@ func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	const subject = fixtures.TemplateWelcomeSubject
 	const text = "Welcome!"
 
-	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
+	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: id})
 	require.NoError(t, err)
 	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)

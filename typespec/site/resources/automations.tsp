@@ -44,7 +44,7 @@ model SiteAutomationDraftReview {
 @parentResource(SiteWorkspaceResource)
 model SiteAutomationResource {
   /** Unique identifier */
-  @key
+  @key("automationId")
   id: EntityId;
 
   /** Automation name */
@@ -300,7 +300,7 @@ namespace SiteAutomationReports {
   "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived."
 );
 
-@route("/workspaces/{workspaceId}/automations/{id}/path-preview")
+@route("/workspaces/{workspaceId}/automations/{automationId}/path-preview")
 @tag("Site Automations")
 namespace SiteAutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
@@ -308,7 +308,7 @@ namespace SiteAutomationPathPreviews {
   @requiresPermissions(#[])
   op preview(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path automationId: EntityId,
     @body input: PathPreviewInput,
   ): PathPreviewResult | Problem;
 }

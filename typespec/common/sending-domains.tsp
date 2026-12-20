@@ -181,7 +181,7 @@ const ExampleSendingDomain: SendingDomainResource = #{
 @segment("sending-domains")
 model SendingDomainResource {
   /** Unique identifier */
-  @key
+  @key("sendingDomainId")
   id: EntityId;
 
   /** The authenticated domain, e.g. "mail.acme.com" */

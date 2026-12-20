@@ -20,17 +20,17 @@ namespace SiteTrackingDomains {
 
   /** Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. */
   @post
-  @route("/{id}/verify")
+  @route("/{trackingDomainId}/verify")
   @requiresPermissions(#[Permission.trackingDomainsManage])
-  op verify(@path workspaceId: EntityId, @path id: EntityId):
+  op verify(@path workspaceId: EntityId, @path trackingDomainId: EntityId):
     | TrackingDomainResource
     | Problem;
 
   /** Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
   @delete
-  @route("/{id}")
+  @route("/{trackingDomainId}")
   @requiresPermissions(#[Permission.trackingDomainsManage])
-  op remove(@path workspaceId: EntityId, @path id: EntityId):
+  op remove(@path workspaceId: EntityId, @path trackingDomainId: EntityId):
     | NoContentResponse
     | Problem;
 }

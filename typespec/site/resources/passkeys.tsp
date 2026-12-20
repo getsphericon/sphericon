@@ -233,8 +233,8 @@ namespace SitePasskeys {
   /** Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's,
    * 400 for a name that is empty or longer than 100 characters. */
   @patch
-  @route("/{id}")
-  op rename(@path id: EntityId, @body body: SitePasskeyRenameInput):
+  @route("/{passkeyId}")
+  op rename(@path passkeyId: EntityId, @body body: SitePasskeyRenameInput):
     | {
         @statusCode statusCode: 200;
         @body body: SitePasskey;
@@ -248,8 +248,8 @@ namespace SitePasskeys {
    * 409 when it is the last way the User can sign in: no password, no Linked identity and no
    * other Passkey. */
   @delete
-  @route("/{id}")
-  op remove(@path id: EntityId, @body body: SitePasskeyRemoveInput):
+  @route("/{passkeyId}")
+  op remove(@path passkeyId: EntityId, @body body: SitePasskeyRemoveInput):
     | {
         @statusCode statusCode: 204;
 

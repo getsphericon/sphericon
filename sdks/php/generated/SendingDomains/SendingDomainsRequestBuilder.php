@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateSendingDomainInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SendingDomainList;
 use Sphericon\Generated\Models\SendingDomainResource;
-use Sphericon\Generated\SendingDomains\Item\SendingDomainsItemRequestBuilder;
+use Sphericon\Generated\SendingDomains\Item\WithSendingDomainItemRequestBuilder;
 use Sphericon\Generated\SendingDomains\Rates\RatesRequestBuilder;
 
 /**
@@ -29,13 +29,13 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.sendingDomains.item collection
-     * @param string $id Unique identifier
-     * @return SendingDomainsItemRequestBuilder
+     * @param string $sendingDomainId Unique identifier
+     * @return WithSendingDomainItemRequestBuilder
     */
-    public function byId(string $id): SendingDomainsItemRequestBuilder {
+    public function bySendingDomainId(string $sendingDomainId): WithSendingDomainItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new SendingDomainsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['sendingDomainId'] = $sendingDomainId;
+        return new WithSendingDomainItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

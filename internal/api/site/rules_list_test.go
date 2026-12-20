@@ -36,7 +36,7 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 	publish := func(id siteapi.EntityId) {
 		t.Helper()
 		_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))},
-			siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: id})
+			siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, RuleId: id})
 		require.NoError(t, err)
 	}
 	draft := create("List probe Alpha")
@@ -44,7 +44,7 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 	inactive := create("List probe Gamma")
 	publish(active)
 	publish(inactive)
-	_, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspaceID, ID: inactive})
+	_, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspaceID, RuleId: inactive})
 	require.NoError(t, err)
 
 	// list reads the page the filter keeps; total is how many Rules it keeps.
@@ -118,7 +118,7 @@ func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
 	require.Contains(t, byID, never.ID)
 	assert.True(t, byID[never.ID].LastFiredAt.Null, "a Rule that never fired has none")
 
-	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, ID: fired})
+	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, RuleId: fired})
 	require.NoError(t, err)
 	assert.True(t, got.LastFiredAt.Null, "only the list reads it")
 }

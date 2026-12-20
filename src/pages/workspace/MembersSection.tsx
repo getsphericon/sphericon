@@ -49,12 +49,12 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       title: t(($) => $.settings.members.deactivateConfirmTitle),
       description: t(($) => $.settings.members.deactivateConfirmDescription),
       confirmLabel: t(($) => $.settings.members.deactivate),
-      onConfirm: () => deactivateMutation.mutate({ path: { workspaceId, id } }),
+      onConfirm: () => deactivateMutation.mutate({ path: { workspaceId, membershipId: id } }),
     })
 
   const onDeleteForGood = useDeleteResource({
     mutation: siteMembershipsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, membershipId: id }),
     successMessage: t(($) => $.settings.members.deletedForGood),
     errorTitle: t(($) => $.settings.members.deleteForGoodError),
     title: t(($) => $.settings.members.deleteForGoodConfirmTitle),
@@ -78,7 +78,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
-      onConfirm: () => resetMutation.mutate({ path: { workspaceId, id } }),
+      onConfirm: () => resetMutation.mutate({ path: { workspaceId, membershipId: id } }),
     })
 
   return (
@@ -89,15 +89,20 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
         canResetSecondFactor={canResetSecondFactor}
         roleChange={
           roleMutation.isPending
-            ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
+            ? {
+                id: roleMutation.variables.path.membershipId,
+                role: roleMutation.variables.body.role,
+              }
             : null
         }
         onChangeRole={(id, role) =>
-          roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
+          roleMutation.mutate({ path: { workspaceId, membershipId: id }, body: { role } })
         }
         onResetSecondFactor={onResetSecondFactor}
         onDeactivate={onDeactivate}
-        onReactivate={(id) => reactivateMutation.mutate({ path: { workspaceId, id } })}
+        onReactivate={(id) =>
+          reactivateMutation.mutate({ path: { workspaceId, membershipId: id } })
+        }
         onDeleteForGood={onDeleteForGood}
       />
     </QueryBoundary>

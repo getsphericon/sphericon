@@ -1402,7 +1402,7 @@ export const sendingDomainRatesList = <ThrowOnError extends boolean = false>(opt
  */
 export const sendingDomainsDelete = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsDeleteData, ThrowOnError>): RequestResult<SendingDomainsDeleteResponses, SendingDomainsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<SendingDomainsDeleteResponses, SendingDomainsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -1411,7 +1411,7 @@ export const sendingDomainsDelete = <ThrowOnError extends boolean = false>(optio
  */
 export const sendingDomainsGet = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsGetData, ThrowOnError>): RequestResult<SendingDomainsGetResponses, SendingDomainsGetErrors, ThrowOnError> => (options.client ?? client).get<SendingDomainsGetResponses, SendingDomainsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -1420,7 +1420,7 @@ export const sendingDomainsGet = <ThrowOnError extends boolean = false>(options:
  */
 export const sendingDomainsUpdate = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsUpdateData, ThrowOnError>): RequestResult<SendingDomainsUpdateResponses, SendingDomainsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SendingDomainsUpdateResponses, SendingDomainsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1433,7 +1433,7 @@ export const sendingDomainsUpdate = <ThrowOnError extends boolean = false>(optio
  */
 export const sendingDomainsVerify = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsVerifyData, ThrowOnError>): RequestResult<SendingDomainsVerifyResponses, SendingDomainsVerifyErrors, ThrowOnError> => (options.client ?? client).post<SendingDomainsVerifyResponses, SendingDomainsVerifyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}/verify',
+  url: '/sending-domains/{sendingDomainId}/verify',
   ...options
 });
 

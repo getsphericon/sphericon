@@ -176,7 +176,7 @@ test('publishing the rule calls publish and shows it active', async () => {
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       current = { ...RULE, activityState: 'active' }
       return HttpResponse.json(current)
     }),
@@ -197,7 +197,7 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
     handleSiteRulesDeactivate(({ params }) => {
-      deactivated.push(params.id)
+      deactivated.push(params.ruleId)
       return HttpResponse.json({ ...EDITED, status: 'inactive' })
     }),
   )
@@ -224,7 +224,7 @@ test('Delete is in the rule actions menu, asks first and leaves the rule shown a
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesDelete(({ params }) => {
-      deleted.push(params.id)
+      deleted.push(params.ruleId)
       current = { ...EDITED, activityState: 'inactive', discardedAt: TIMESTAMPS.updatedAt }
       return new HttpResponse(null, { status: 204 })
     }),
@@ -283,7 +283,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
       },
     }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       current = afterPublish
       return HttpResponse.json(current)
     }),
@@ -361,7 +361,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       current = afterPublish
       return HttpResponse.json(current)
     }),
@@ -407,7 +407,7 @@ test('reverting drops the draft', async () => {
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesRevert(({ params }) => {
-      reverted.push(params.id)
+      reverted.push(params.ruleId)
       current = afterRevert
       return HttpResponse.json(current)
     }),

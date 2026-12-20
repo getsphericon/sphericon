@@ -58,7 +58,7 @@ model SiteCapturedMessageSummary {
 @parentResource(SiteWorkspaceResource)
 model SiteCapturedMessageResource {
   /** Unique identifier */
-  @key
+  @key("capturedMessageId")
   id: EntityId;
 
   ...SiteCapturedMessageFields;

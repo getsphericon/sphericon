@@ -42,7 +42,7 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
 	report := func() siteapi.OnsiteFormFigures {
 		t.Helper()
-		got, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: id})
+		got, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
 		require.NoError(t, err)
 		return got.Totals
 	}

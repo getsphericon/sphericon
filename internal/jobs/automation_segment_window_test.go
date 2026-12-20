@@ -97,7 +97,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)
 
-	live, err := actor.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: draft.ID})
+	live, err := actor.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	require.True(t, live.SegmentObservation.Set)
 	assert.True(t, live.SegmentObservation.Value.GapAt.Set)
@@ -126,7 +126,7 @@ func publishPurchaseWindow(t *testing.T, actor *siteapi.Client) (*siteapi.SiteAu
 	require.NoError(t, err)
 	// test writes: activation captures the purchase baseline before time advances.
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	return published, source
 }

@@ -18,12 +18,12 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	ctx := t.Context()
 
 	// Unlimited by default: both limits read back as null.
-	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
+	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
 	assert.True(t, def.MaxPerSecond.Null)
 	assert.True(t, def.MaxPerDay.Null)
 
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: def.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: def.ID}
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
@@ -57,7 +57,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)}
 
 	for name, in := range map[string]*siteapi.SiteUpdateIntegrationInput{
 		"zero per second":   {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
@@ -71,7 +71,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 		})
 	}
 
-	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
+	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
 	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
 
@@ -86,7 +86,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.QuotaOwnerQuinnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)}
 
 	// No limit: nothing effective, no source, an "unlimited" warning, and the two
 	// fixture sends of the last 24 hours of Quota (a third is older, SES's is another row).
@@ -102,7 +102,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
 	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)})
 	require.NoError(t, err)
 	status = upd.ProviderLimit
 	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
