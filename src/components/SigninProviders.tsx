@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { client } from '../generated/site/client.gen.ts'
-import type { SiteAuthSigninStartData } from '../generated/site/types.gen.ts'
+import type { SiteAuthSignInProviderAuthorizationGetData } from '../generated/site/types.gen.ts'
 import { signinProvidersOptions } from '../hooks/signinProvidersOptions.ts'
 
 const providerIcons: Record<string, Icon> = {
@@ -21,8 +21,8 @@ function signinStartUrl(
   link: { invitation?: string | undefined; join?: string | undefined },
 ) {
   const { invitation, join } = link
-  return client.buildUrl<SiteAuthSigninStartData>({
-    url: '/auth/signin/{provider}/start',
+  return client.buildUrl<SiteAuthSignInProviderAuthorizationGetData>({
+    url: '/sign-in-providers/{provider}/authorization',
     path: { provider },
     query: {
       ...(returnTo ? { return_to: returnTo } : {}),

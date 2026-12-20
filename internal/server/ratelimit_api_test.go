@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	apiMe       = "/api/auth/me"
+	apiMe       = "/api/me"
 	badBearer   = "omtk_deadbeef_invalidsecret"
 	guesserAddr = "203.0.113.50"
 )

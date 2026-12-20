@@ -143,7 +143,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /auth/tokens": func(t *testing.T) created {
+		"POST /tokens": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{Name: "located"}, externalapi.AuthTokensCreateParams{})
 			require.NoError(t, err)
@@ -167,9 +167,9 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /engagement-tracking-consents": func(t *testing.T) created {
+		"POST /engagement-tracking-refusals": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.EngagementTrackingCreate(ctx, trackingOf("located@example.com", externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
+			res, err := testhelper.RecordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("located@example.com", trackingAt))
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
@@ -198,7 +198,7 @@ func TestExternalBootstrapAnswersALocationTheNewTokenReads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
 	in := &externalapi.CreateApiTokenInput{Name: "first", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeTokensRead}}
 
-	res, err := env.ExternalAnonymous(t).AuthTokensBootstrap(t.Context(), in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
+	res, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").AuthInitialTokensCreate(t.Context(), in)
 	require.NoError(t, err)
 	status, id := readAt(t, env, res.Response.Token, res.Location)
 

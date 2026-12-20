@@ -127,9 +127,9 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
 	return out, nil
 }
 
-func findInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
+func findInput(ctx context.Context, s *ent.Scoped, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
 	input, err := s.EventSourceInput().QueryWithArchived().Where(
-		eventsourceinput.ID(inputID), onPlatform(platform),
+		eventsourceinput.ID(inputID),
 	).WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).Only(ctx)
 	if err == nil && input.ArchivedAt != nil {
 		return nil, errArchived
@@ -138,13 +138,13 @@ func findInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID in
 }
 
 // ReissueKey restores an input's access when no valid Key remains.
-func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) (Issued, error) {
+func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
 	var out Issued
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
-			input, err := findInput(ctx, ts, platform, inputID, now)
+			input, err := findInput(ctx, ts, inputID, now)
 			if err != nil {
 				return err
 			}
@@ -174,10 +174,10 @@ func revokeIn(ctx context.Context, s *ent.Scoped, inputID int64) error {
 }
 
 // RevokeKey removes all access while preserving the input and Visitor namespace.
-func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) error {
+func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, inputID int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		input, err := findInput(ctx, ts, platform, inputID, m.now())
+		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {
 			return err
 		}
@@ -190,23 +190,34 @@ func ServerOnly(input *ent.EventSourceInput) bool {
 	return input.TrustState == inputtrust.ServerOnly
 }
 
-// SetServerOnlyInput identifies the input and its new trust declaration.
-type SetServerOnlyInput struct {
-	Platform   Platform
+// UpdateInput is the replacement of an input's name and trust declaration.
+type UpdateInput struct {
 	InputID    int64
+	Name       string
 	ServerOnly bool
 }
 
-// SetServerOnly replaces all credentials on elevation. Lowering trust preserves them.
-func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, change SetServerOnlyInput) (Issued, error) {
+// Update replaces the input's name and trust declaration in one transaction. Elevation revokes all
+// credentials and issues a fresh one. Lowering trust preserves them.
+func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) (Issued, error) {
+	name, err := validation.Name(change.Name)
+	if err != nil {
+		return Issued{}, err
+	}
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
-			input, err := findInput(ctx, ts, change.Platform, change.InputID, now)
+			input, err := findInput(ctx, ts, change.InputID, now)
 			if err != nil {
 				return err
+			}
+			if input.Name != name {
+				if err := ts.EventSourceInput().UpdateOneID(input.ID).Where(eventsourceinput.ArchivedAtIsNil()).SetName(name).Exec(ctx); err != nil {
+					return db.NotFoundAs(err, errArchived)
+				}
+				input.Name = name
 			}
 			state := inputTrust(change.ServerOnly)
 			if input.TrustState == state {

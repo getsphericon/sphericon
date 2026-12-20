@@ -93,13 +93,13 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 	env := testhelper.Setup(t)
 	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/auth/forgot-password", "",
+	res := sendWithSession(t, env, http.MethodPost, "/site/password-resets", "",
 		`{"email":"`+fixtures.OwnerJohnEmail+`"}`)
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
 
 	// Even when the resetting browser still carries a session, no session survives.
-	res = sendWithSession(t, env, http.MethodPost, "/site/auth/reset-password", old,
+	res = sendWithSession(t, env, http.MethodPut, "/site/password", old,
 		`{"token":"`+tokenFromEmail(t, body)+`","password":"brandnewpass1"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
@@ -126,7 +126,7 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", acting, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", acting, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -150,7 +150,7 @@ func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", "", `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", "", `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -164,7 +164,7 @@ func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing
 	link := emailChangeLink(t, env, "moved@example.com")
 	someoneElse := env.SiteToken(t, fixtures.MemberMaryEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", someoneElse, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", someoneElse, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	reissuedToken := reissued(t, res)

@@ -10,7 +10,7 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeAuthTokensBootstrapRequest(
+func encodeAuthInitialTokensCreateRequest(
 	req *CreateApiTokenInput,
 	r *http.Request,
 ) error {
@@ -66,7 +66,7 @@ func encodeAutomationsCreateRequest(
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepRequest(
+func encodeAutomationsPreviewHttpStepRequest(
 	req *DryRunHttpStepInput,
 	r *http.Request,
 ) error {
@@ -360,7 +360,21 @@ func encodeEmailsSendRequest(
 	return nil
 }
 
-func encodeEngagementTrackingCreateRequest(
+func encodeEngagementTrackingGrantsCreateRequest(
+	req *RecordEngagementTrackingInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEngagementTrackingRefusalsCreateRequest(
 	req *RecordEngagementTrackingInput,
 	r *http.Request,
 ) error {
@@ -472,7 +486,7 @@ func encodeRulesCreateRequest(
 	return nil
 }
 
-func encodeRulesDryRunRequest(
+func encodeRulesPreviewFiringRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {

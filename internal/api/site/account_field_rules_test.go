@@ -24,7 +24,7 @@ const (
 func TestSigningUpWithANameThatBreaksALineIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace\r\nBcc: all@example.com", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -36,7 +36,7 @@ func TestSigningUpWithANameThatBreaksALineIsRefused(t *testing.T) {
 func TestSigningUpATakenAddressWithABadNameIsAnsweredAsANewOne(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "John\u2028Smith", Email: fixtures.OwnerJohnEmail, Password: siteapi.NewOptString("john-password-12"),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -88,7 +88,7 @@ func TestRenamingToANameWithABidiOverrideIsRefusedAndKeepsTheOldOne(t *testing.T
 func TestSigningUpWithAPasswordOfSpacesIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("        "),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -99,19 +99,19 @@ func TestSigningUpWithAPasswordOfSpacesIsRefused(t *testing.T) {
 func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
-	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
+	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	token := tokenFromEmail(t, body)
 
-	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	assert.Equal(t, shortPasswordMessage, problem.Detail.Value, "a single failure is the detail the SPA shows")
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
 
-	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"})
 	assert.NoError(t, err, "the refused request spent nothing")
 }
 
@@ -119,15 +119,15 @@ func TestTheLinkInAnotherBrowserRefusesAShortPasswordAndStaysValid(t *testing.T)
 	env := testhelper.Setup(t)
 	token := signUpIn(t, env, env.SiteBrowser(t), "Grace Hopper", "grace@example.com", formPassword)
 
-	_, err := env.SiteBrowser(t).SiteAuthVerifyEmail(t.Context(),
-		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("1")}, siteapi.SiteAuthVerifyEmailParams{})
+	_, err := env.SiteBrowser(t).SiteAuthEmailVerificationsCreate(t.Context(),
+		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("1")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	grace := userByEmail(t, env, "grace@example.com")
 	assert.Nil(t, grace.EmailVerifiedAt)
 
-	_, err = env.SiteBrowser(t).SiteAuthVerifyEmail(t.Context(),
-		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("grace-password-2")}, siteapi.SiteAuthVerifyEmailParams{})
+	_, err = env.SiteBrowser(t).SiteAuthEmailVerificationsCreate(t.Context(),
+		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("grace-password-2")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	assert.NoError(t, err)
 }
 

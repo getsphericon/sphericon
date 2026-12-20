@@ -12,7 +12,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.RuleResource;
 import com.sphericon.generated.models.UpdateRuleInput;
 import com.sphericon.generated.rules.item.deactivate.DeactivateRequestBuilder;
-import com.sphericon.generated.rules.item.dryrun.DryRunRequestBuilder;
+import com.sphericon.generated.rules.item.firingpreviews.FiringPreviewsRequestBuilder;
 import com.sphericon.generated.rules.item.firings.FiringsRequestBuilder;
 import com.sphericon.generated.rules.item.publish.PublishRequestBuilder;
 import com.sphericon.generated.rules.item.revert.RevertRequestBuilder;
@@ -35,12 +35,12 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return new DeactivateRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The dryRun property
-     * @return a {@link DryRunRequestBuilder}
+     * The firingPreviews property
+     * @return a {@link FiringPreviewsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public DryRunRequestBuilder dryRun() {
-        return new DryRunRequestBuilder(pathParameters, requestAdapter);
+    public FiringPreviewsRequestBuilder firingPreviews() {
+        return new FiringPreviewsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The firings property

@@ -16,7 +16,6 @@ import com.microsoft.kiota.store.BackingStoreFactory;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
 import com.sphericon.generated.attention.AttentionRequestBuilder;
 import com.sphericon.generated.auditentries.AuditEntriesRequestBuilder;
-import com.sphericon.generated.auth.AuthRequestBuilder;
 import com.sphericon.generated.automations.AutomationsRequestBuilder;
 import com.sphericon.generated.brandkit.BrandKitRequestBuilder;
 import com.sphericon.generated.broadcasts.BroadcastsRequestBuilder;
@@ -26,10 +25,17 @@ import com.sphericon.generated.connections.ConnectionsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
 import com.sphericon.generated.destinationlookups.DestinationLookupsRequestBuilder;
+import com.sphericon.generated.emaillintreports.EmailLintReportsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
+import com.sphericon.generated.engagementtrackinggrants.EngagementTrackingGrantsRequestBuilder;
+import com.sphericon.generated.engagementtrackingrefusals.EngagementTrackingRefusalsRequestBuilder;
+import com.sphericon.generated.enrollments.EnrollmentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
+import com.sphericon.generated.httpsteppreviews.HttpStepPreviewsRequestBuilder;
+import com.sphericon.generated.initialtokens.InitialTokensRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
+import com.sphericon.generated.me.MeRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
@@ -42,6 +48,7 @@ import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.templates.TemplatesRequestBuilder;
+import com.sphericon.generated.tokens.TokensRequestBuilder;
 import com.sphericon.generated.topics.TopicsRequestBuilder;
 import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
 import com.sphericon.generated.unsubscribelifts.UnsubscribeLiftsRequestBuilder;
@@ -71,14 +78,6 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public AuditEntriesRequestBuilder auditEntries() {
         return new AuditEntriesRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The auth property
-     * @return a {@link AuthRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public AuthRequestBuilder auth() {
-        return new AuthRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The automations property
@@ -153,6 +152,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new DestinationLookupsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The emailLintReports property
+     * @return a {@link EmailLintReportsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EmailLintReportsRequestBuilder emailLintReports() {
+        return new EmailLintReportsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The emails property
      * @return a {@link EmailsRequestBuilder}
      */
@@ -169,6 +176,30 @@ public class ApiClient extends BaseRequestBuilder {
         return new EngagementTrackingConsentsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The engagementTrackingGrants property
+     * @return a {@link EngagementTrackingGrantsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EngagementTrackingGrantsRequestBuilder engagementTrackingGrants() {
+        return new EngagementTrackingGrantsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The engagementTrackingRefusals property
+     * @return a {@link EngagementTrackingRefusalsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EngagementTrackingRefusalsRequestBuilder engagementTrackingRefusals() {
+        return new EngagementTrackingRefusalsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The enrollments property
+     * @return a {@link EnrollmentsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EnrollmentsRequestBuilder enrollments() {
+        return new EnrollmentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The events property
      * @return a {@link EventsRequestBuilder}
      */
@@ -177,12 +208,36 @@ public class ApiClient extends BaseRequestBuilder {
         return new EventsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The httpStepPreviews property
+     * @return a {@link HttpStepPreviewsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public HttpStepPreviewsRequestBuilder httpStepPreviews() {
+        return new HttpStepPreviewsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The initialTokens property
+     * @return a {@link InitialTokensRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public InitialTokensRequestBuilder initialTokens() {
+        return new InitialTokensRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The integrations property
      * @return a {@link IntegrationsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public IntegrationsRequestBuilder integrations() {
         return new IntegrationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The me property
+     * @return a {@link MeRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public MeRequestBuilder me() {
+        return new MeRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The messages property
@@ -279,6 +334,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public TemplatesRequestBuilder templates() {
         return new TemplatesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The tokens property
+     * @return a {@link TokensRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TokensRequestBuilder tokens() {
+        return new TokensRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The topics property

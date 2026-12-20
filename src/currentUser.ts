@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 
 import { siteUserGetMeOptions } from './generated/site/@tanstack/react-query.gen.ts'
-import { Route as loginRoute } from './routes/login.tsx'
+import { Route as loginRoute } from './routes/sign-in.tsx'
 import { hasErrorStatus } from './utils/apiErrors.ts'
 
 // The signed-in user, read through the query cache (fresh for the QueryClient's staleTime; any

@@ -12,7 +12,7 @@ namespace Sphericon;
 @@mcp(Auth.tokensList, #{ hidden: true });
 @@mcp(Auth.tokensGet, #{ hidden: true });
 @@mcp(Auth.tokensDelete, #{ hidden: true });
-@@mcp(Auth.tokensBootstrap, #{ hidden: true });
+@@mcp(Auth.initialTokensCreate, #{ hidden: true });
 
 // Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
 @@mcp(Integrations.regenerateKey, #{ hidden: true });

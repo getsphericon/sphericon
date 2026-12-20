@@ -20,7 +20,7 @@ func (h *Handlers) SiteEnrollmentsList(ctx context.Context, params siteapi.SiteE
 
 func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEnrollmentsGetParams) (*siteapi.EnrollmentResource, error) {
 	ws := workspaceScope(ctx)
-	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
+	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.EnrollmentId))
 	if err != nil {
 		return nil, err
 	}

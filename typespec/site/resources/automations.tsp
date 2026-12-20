@@ -237,20 +237,20 @@ interface SiteAutomations
    * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
    * asks it of the version being edited
    */
-  @collectionAction(SiteAutomationResource, "unknown-path")
-  @autoRoute
+  @route("/workspaces/{workspaceId}/unknown-path-checks")
+  @post
   @requiresPermissions(#[])
-  unknownPath(
-    ...ResourceCollectionParameters<SiteAutomationResource>,
+  checkUnknownPath(
+    @path workspaceId: EntityId,
     @body body: BranchUnknownPathInput,
   ): BranchUnknownPathResult | Problem;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-  @collectionAction(SiteAutomationResource, "dry-run-http-step")
-  @autoRoute
+  @route("/workspaces/{workspaceId}/http-step-previews")
+  @post
   @requiresPermissions(#[])
-  dryRunHttpStep(
-    ...ResourceCollectionParameters<SiteAutomationResource>,
+  previewHttpStep(
+    @path workspaceId: EntityId,
     @body body: DryRunHttpStepInput,
   ): DryRunHttpStepResult | Problem;
 }

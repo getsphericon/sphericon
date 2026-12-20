@@ -67,11 +67,9 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 	return q, nil
 }
 
-// Enrollment returns one Enrollment of an Automation, read with what KeptEvents reads.
-// ErrEnrollmentNotFound when the Workspace has no such Automation, or the Automation no such
-// Enrollment.
-func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, automationID, id int64) (*ent.AutomationRun, error) {
-	r, err := withTimeline(s.AutomationRun().Query().
-		Where(automationrun.ID(id), automationrun.AutomationID(automationID))).Only(ctx)
+// Enrollment returns one Enrollment, read with what KeptEvents reads. ErrEnrollmentNotFound when
+// the Workspace has no such Enrollment.
+func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, id int64) (*ent.AutomationRun, error) {
+	r, err := withTimeline(s.AutomationRun().Query().Where(automationrun.ID(id))).Only(ctx)
 	return r, db.NotFoundAs(err, ErrEnrollmentNotFound)
 }

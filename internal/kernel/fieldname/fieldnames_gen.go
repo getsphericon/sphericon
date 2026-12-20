@@ -219,6 +219,7 @@ const (
 	JoinDomainID                                  = "joinDomainId"
 	JoinLink                                      = "joinLink"
 	Key                                           = "key"
+	KeyID                                         = "keyId"
 	Kind                                          = "kind"
 	Label                                         = "label"
 	LastDeliveryNoticeAt                          = "lastDeliveryNoticeAt"
@@ -326,6 +327,7 @@ const (
 	RecentAttempts                                = "recentAttempts"
 	Recurrence                                    = "recurrence"
 	RedirectURI                                   = "redirectUri"
+	Reference                                     = "reference"
 	Refusal                                       = "refusal"
 	Region                                        = "region"
 	RegionalFormat                                = "regionalFormat"
@@ -472,5 +474,4 @@ const (
 	Wording                                       = "wording"
 	WordingColumn                                 = "wordingColumn"
 	WorkspaceID                                   = "workspaceId"
-	XBootstrapToken                               = "X-Bootstrap-Token"
 )

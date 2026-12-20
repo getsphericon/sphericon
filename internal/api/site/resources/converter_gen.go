@@ -1899,17 +1899,17 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 	}
 	return siteapiConfirmationProvenance
 }
-func (c *ConverterImpl) ConfirmationRequestStatusToResource(source confirmationrequests.Status) site.ConfirmationRequestStatus {
-	var siteapiConfirmationRequestStatus site.ConfirmationRequestStatus
+func (c *ConverterImpl) ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) site.ConfirmationRequestOutcome {
+	var siteapiConfirmationRequestOutcome site.ConfirmationRequestOutcome
 	switch source {
 	case confirmationrequests.Accepted:
-		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusAccepted
+		siteapiConfirmationRequestOutcome = site.ConfirmationRequestOutcomeSent
 	case confirmationrequests.Confirmed:
-		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusConfirmed
+		siteapiConfirmationRequestOutcome = site.ConfirmationRequestOutcomeAlreadyConfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiConfirmationRequestStatus
+	return siteapiConfirmationRequestOutcome
 }
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.ContactExportConfirmation {
 	var siteapiContactExportConfirmation site.ContactExportConfirmation
@@ -3748,8 +3748,26 @@ func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) 
 	siteapiSiteEventSourceKeyResponse.Resource = c.EventSourceToResource(source.Source)
 	return siteapiSiteEventSourceKeyResponse
 }
+func (c *ConverterImpl) EventSourceKeyToResource(source eventsources.KeyView) site.SiteEventSourceKeyResource {
+	var siteapiSiteEventSourceKeyResource site.SiteEventSourceKeyResource
+	siteapiSiteEventSourceKeyResource.ID = EntityID(source.ID)
+	siteapiSiteEventSourceKeyResource.Prefix = source.Prefix
+	siteapiSiteEventSourceKeyResource.IssuedAt = timestamp(source.IssuedAt)
+	siteapiSiteEventSourceKeyResource.ExpiresAt = nilTimestamp(source.ExpiresAt)
+	siteapiSiteEventSourceKeyResource.LastUsedAt = nilTimestamp(source.LastUsedAt)
+	return siteapiSiteEventSourceKeyResource
+}
+func (c *ConverterImpl) EventSourceKeysToResources(source []eventsources.KeyView) []site.SiteEventSourceKeyResource {
+	var siteapiSiteEventSourceKeyResourceList []site.SiteEventSourceKeyResource
+	siteapiSiteEventSourceKeyResourceList = make([]site.SiteEventSourceKeyResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteEventSourceKeyResourceList[i] = c.EventSourceKeyToResource(source[i])
+	}
+	return siteapiSiteEventSourceKeyResourceList
+}
 func (c *ConverterImpl) EventSourcePreviousKeyToResource(source eventsources.PreviousKey) site.SiteEventSourcePreviousKey {
 	var siteapiSiteEventSourcePreviousKey site.SiteEventSourcePreviousKey
+	siteapiSiteEventSourcePreviousKey.ID = EntityID(source.ID)
 	siteapiSiteEventSourcePreviousKey.Prefix = source.Prefix
 	siteapiSiteEventSourcePreviousKey.IssuedAt = timestamp(source.IssuedAt)
 	siteapiSiteEventSourcePreviousKey.ExpiresAt = timestamp(source.ExpiresAt)

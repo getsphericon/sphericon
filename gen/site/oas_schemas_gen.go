@@ -14024,47 +14024,30 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 	}
 }
 
-// The answer to a Confirmation request.
-// Ref: #/components/schemas/ConfirmationRequestResult
-type ConfirmationRequestResult struct {
-	// Whether a confirmation email is on its way or the address is confirmed already.
-	Status ConfirmationRequestStatus `json:"status"`
-}
-
-// GetStatus returns the value of Status.
-func (s *ConfirmationRequestResult) GetStatus() ConfirmationRequestStatus {
-	return s.Status
-}
-
-// SetStatus sets the value of Status.
-func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
-	s.Status = val
-}
-
-// What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
-// address already holds a Confirmation and gets none (`confirmed`).
-// Ref: #/components/schemas/ConfirmationRequestStatus
-type ConfirmationRequestStatus string
+// What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
+// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// Ref: #/components/schemas/ConfirmationRequestOutcome
+type ConfirmationRequestOutcome string
 
 const (
-	ConfirmationRequestStatusAccepted  ConfirmationRequestStatus = "accepted"
-	ConfirmationRequestStatusConfirmed ConfirmationRequestStatus = "confirmed"
+	ConfirmationRequestOutcomeSent             ConfirmationRequestOutcome = "sent"
+	ConfirmationRequestOutcomeAlreadyConfirmed ConfirmationRequestOutcome = "alreadyConfirmed"
 )
 
-// AllValues returns all ConfirmationRequestStatus values.
-func (ConfirmationRequestStatus) AllValues() []ConfirmationRequestStatus {
-	return []ConfirmationRequestStatus{
-		ConfirmationRequestStatusAccepted,
-		ConfirmationRequestStatusConfirmed,
+// AllValues returns all ConfirmationRequestOutcome values.
+func (ConfirmationRequestOutcome) AllValues() []ConfirmationRequestOutcome {
+	return []ConfirmationRequestOutcome{
+		ConfirmationRequestOutcomeSent,
+		ConfirmationRequestOutcomeAlreadyConfirmed,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
+func (s ConfirmationRequestOutcome) MarshalText() ([]byte, error) {
 	switch s {
-	case ConfirmationRequestStatusAccepted:
+	case ConfirmationRequestOutcomeSent:
 		return []byte(s), nil
-	case ConfirmationRequestStatusConfirmed:
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -14072,17 +14055,34 @@ func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
-	switch ConfirmationRequestStatus(data) {
-	case ConfirmationRequestStatusAccepted:
-		*s = ConfirmationRequestStatusAccepted
+func (s *ConfirmationRequestOutcome) UnmarshalText(data []byte) error {
+	switch ConfirmationRequestOutcome(data) {
+	case ConfirmationRequestOutcomeSent:
+		*s = ConfirmationRequestOutcomeSent
 		return nil
-	case ConfirmationRequestStatusConfirmed:
-		*s = ConfirmationRequestStatusConfirmed
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		*s = ConfirmationRequestOutcomeAlreadyConfirmed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The answer to a Confirmation request.
+// Ref: #/components/schemas/ConfirmationRequestResult
+type ConfirmationRequestResult struct {
+	// Whether a confirmation email is on its way or the address is confirmed already.
+	Outcome ConfirmationRequestOutcome `json:"outcome"`
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *ConfirmationRequestResult) GetOutcome() ConfirmationRequestOutcome {
+	return s.Outcome
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *ConfirmationRequestResult) SetOutcome(val ConfirmationRequestOutcome) {
+	s.Outcome = val
 }
 
 // Ref: #/components/schemas/ConnectionAccountBalance
@@ -70851,117 +70851,117 @@ func (s *SiteAuditRetentionInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// SiteAuthConfirmEmailChangeOK is response for SiteAuthConfirmEmailChange operation.
-type SiteAuthConfirmEmailChangeOK struct {
+// SiteAuthEmailChangeConfirmationsCreateOK is response for SiteAuthEmailChangeConfirmationsCreate operation.
+type SiteAuthEmailChangeConfirmationsCreateOK struct {
 	SetCookie OptString
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthConfirmEmailChangeOK) GetSetCookie() OptString {
+func (s *SiteAuthEmailChangeConfirmationsCreateOK) GetSetCookie() OptString {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthConfirmEmailChangeOK) SetSetCookie(val OptString) {
+func (s *SiteAuthEmailChangeConfirmationsCreateOK) SetSetCookie(val OptString) {
 	s.SetCookie = val
 }
 
-// SiteAuthForgotPasswordAccepted is response for SiteAuthForgotPassword operation.
-type SiteAuthForgotPasswordAccepted struct{}
+// SiteAuthEmailChangeReversalsCreateOK is response for SiteAuthEmailChangeReversalsCreate operation.
+type SiteAuthEmailChangeReversalsCreateOK struct{}
 
-// SiteAuthLogoutNoContent is response for SiteAuthLogout operation.
-type SiteAuthLogoutNoContent struct {
+// SiteAuthLinkedIdentityRevocationsCreateOK is response for SiteAuthLinkedIdentityRevocationsCreate operation.
+type SiteAuthLinkedIdentityRevocationsCreateOK struct{}
+
+// SiteAuthPasswordResetsCreateAccepted is response for SiteAuthPasswordResetsCreate operation.
+type SiteAuthPasswordResetsCreateAccepted struct{}
+
+// SiteAuthPasswordUpdateOK is response for SiteAuthPasswordUpdate operation.
+type SiteAuthPasswordUpdateOK struct{}
+
+// SiteAuthPendingSignUpAcceptNoContent is response for SiteAuthPendingSignUpAccept operation.
+type SiteAuthPendingSignUpAcceptNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthLogoutNoContent) GetSetCookie() string {
+func (s *SiteAuthPendingSignUpAcceptNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthLogoutNoContent) SetSetCookie(val string) {
+func (s *SiteAuthPendingSignUpAcceptNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthResetPasswordOK is response for SiteAuthResetPassword operation.
-type SiteAuthResetPasswordOK struct{}
+// SiteAuthPendingSignUpDeclineNoContent is response for SiteAuthPendingSignUpDecline operation.
+type SiteAuthPendingSignUpDeclineNoContent struct{}
 
-// SiteAuthSigninCallbackFound is response for SiteAuthSigninCallback operation.
-type SiteAuthSigninCallbackFound struct {
-	Location  string
-	SetCookie OptString
-}
-
-// GetLocation returns the value of Location.
-func (s *SiteAuthSigninCallbackFound) GetLocation() string {
-	return s.Location
-}
-
-// GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninCallbackFound) GetSetCookie() OptString {
-	return s.SetCookie
-}
-
-// SetLocation sets the value of Location.
-func (s *SiteAuthSigninCallbackFound) SetLocation(val string) {
-	s.Location = val
-}
-
-// SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninCallbackFound) SetSetCookie(val OptString) {
-	s.SetCookie = val
-}
-
-// SiteAuthSigninNotMeOK is response for SiteAuthSigninNotMe operation.
-type SiteAuthSigninNotMeOK struct{}
-
-// SiteAuthSigninPendingDeclineNoContent is response for SiteAuthSigninPendingDecline operation.
-type SiteAuthSigninPendingDeclineNoContent struct{}
-
-// SiteAuthSigninPendingSubmitNoContent is response for SiteAuthSigninPendingSubmit operation.
-type SiteAuthSigninPendingSubmitNoContent struct {
+// SiteAuthSessionDeleteNoContent is response for SiteAuthSessionDelete operation.
+type SiteAuthSessionDeleteNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninPendingSubmitNoContent) GetSetCookie() string {
+func (s *SiteAuthSessionDeleteNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninPendingSubmitNoContent) SetSetCookie(val string) {
+func (s *SiteAuthSessionDeleteNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthSigninStartFound is response for SiteAuthSigninStart operation.
-type SiteAuthSigninStartFound struct {
+// SiteAuthSignInProviderAuthorizationGetFound is response for SiteAuthSignInProviderAuthorizationGet operation.
+type SiteAuthSignInProviderAuthorizationGetFound struct {
 	Location  string
 	SetCookie string
 }
 
 // GetLocation returns the value of Location.
-func (s *SiteAuthSigninStartFound) GetLocation() string {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) GetLocation() string {
 	return s.Location
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninStartFound) GetSetCookie() string {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetLocation sets the value of Location.
-func (s *SiteAuthSigninStartFound) SetLocation(val string) {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) SetLocation(val string) {
 	s.Location = val
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninStartFound) SetSetCookie(val string) {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthUndoEmailChangeOK is response for SiteAuthUndoEmailChange operation.
-type SiteAuthUndoEmailChangeOK struct{}
+// SiteAuthSignInProviderCallbackFound is response for SiteAuthSignInProviderCallback operation.
+type SiteAuthSignInProviderCallbackFound struct {
+	Location  string
+	SetCookie OptString
+}
+
+// GetLocation returns the value of Location.
+func (s *SiteAuthSignInProviderCallbackFound) GetLocation() string {
+	return s.Location
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteAuthSignInProviderCallbackFound) GetSetCookie() OptString {
+	return s.SetCookie
+}
+
+// SetLocation sets the value of Location.
+func (s *SiteAuthSignInProviderCallbackFound) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteAuthSignInProviderCallbackFound) SetSetCookie(val OptString) {
+	s.SetCookie = val
+}
 
 // The review and its publication decision, read at the same revision.
 // Ref: #/components/schemas/SiteAutomationDraftReview
@@ -72832,14 +72832,6 @@ func (s *SiteConfirmationPage) SetWorkspaceName(val string) {
 func (s *SiteConfirmationPage) SetBrand(val SitePublicBrand) {
 	s.Brand = val
 }
-
-type SiteConfirmationRequestsCreateAccepted ConfirmationRequestResult
-
-func (*SiteConfirmationRequestsCreateAccepted) siteConfirmationRequestsCreateRes() {}
-
-type SiteConfirmationRequestsCreateOK ConfirmationRequestResult
-
-func (*SiteConfirmationRequestsCreateOK) siteConfirmationRequestsCreateRes() {}
 
 // Ref: #/components/schemas/SiteConnectionDependencies
 type SiteConnectionDependencies struct {
@@ -77208,19 +77200,70 @@ func (s *SiteEventResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Ref: #/components/schemas/SiteEventSourceInputName
-type SiteEventSourceInputName struct {
-	Name EventSourceInputLabel `json:"name"`
+// One Key of an input: safe metadata only, never the secret.
+// Ref: #/components/schemas/SiteEventSourceKeyResource
+type SiteEventSourceKeyResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Public prefix of the Key.
+	Prefix string `json:"prefix"`
+	// When the Key was issued.
+	IssuedAt Timestamp `json:"issuedAt"`
+	// When the Key stops authenticating; null while it has no scheduled end. A rotation's predecessor
+	// holds the end of its overlap.
+	ExpiresAt NilTimestamp `json:"expiresAt"`
+	// When the Key last authenticated; null while unused.
+	LastUsedAt NilTimestamp `json:"lastUsedAt"`
 }
 
-// GetName returns the value of Name.
-func (s *SiteEventSourceInputName) GetName() EventSourceInputLabel {
-	return s.Name
+// GetID returns the value of ID.
+func (s *SiteEventSourceKeyResource) GetID() EntityId {
+	return s.ID
 }
 
-// SetName sets the value of Name.
-func (s *SiteEventSourceInputName) SetName(val EventSourceInputLabel) {
-	s.Name = val
+// GetPrefix returns the value of Prefix.
+func (s *SiteEventSourceKeyResource) GetPrefix() string {
+	return s.Prefix
+}
+
+// GetIssuedAt returns the value of IssuedAt.
+func (s *SiteEventSourceKeyResource) GetIssuedAt() Timestamp {
+	return s.IssuedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteEventSourceKeyResource) GetExpiresAt() NilTimestamp {
+	return s.ExpiresAt
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *SiteEventSourceKeyResource) GetLastUsedAt() NilTimestamp {
+	return s.LastUsedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventSourceKeyResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetPrefix sets the value of Prefix.
+func (s *SiteEventSourceKeyResource) SetPrefix(val string) {
+	s.Prefix = val
+}
+
+// SetIssuedAt sets the value of IssuedAt.
+func (s *SiteEventSourceKeyResource) SetIssuedAt(val Timestamp) {
+	s.IssuedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteEventSourceKeyResource) SetExpiresAt(val NilTimestamp) {
+	s.ExpiresAt = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *SiteEventSourceKeyResource) SetLastUsedAt(val NilTimestamp) {
+	s.LastUsedAt = val
 }
 
 // An Event source with its Key, which is shown only once.
@@ -77292,6 +77335,8 @@ func (s *SiteEventSourcePaths) SetTestDelivery(val string) {
 // The predecessor during a Key rotation.
 // Ref: #/components/schemas/SiteEventSourcePreviousKey
 type SiteEventSourcePreviousKey struct {
+	// Unique identifier of the Key, to retire it at `…/keys/{keyId}`.
+	ID EntityId `json:"id"`
 	// Public prefix of the previous Key.
 	Prefix string `json:"prefix"`
 	// When the previous Key was issued.
@@ -77300,6 +77345,11 @@ type SiteEventSourcePreviousKey struct {
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// When the previous Key last authenticated; null while unused.
 	LastUsedAt NilTimestamp `json:"lastUsedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEventSourcePreviousKey) GetID() EntityId {
+	return s.ID
 }
 
 // GetPrefix returns the value of Prefix.
@@ -77320,6 +77370,11 @@ func (s *SiteEventSourcePreviousKey) GetExpiresAt() Timestamp {
 // GetLastUsedAt returns the value of LastUsedAt.
 func (s *SiteEventSourcePreviousKey) GetLastUsedAt() NilTimestamp {
 	return s.LastUsedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventSourcePreviousKey) SetID(val EntityId) {
+	s.ID = val
 }
 
 // SetPrefix sets the value of Prefix.
@@ -77346,7 +77401,7 @@ func (s *SiteEventSourcePreviousKey) SetLastUsedAt(val NilTimestamp) {
 // platform share the same Visitors.
 // Ref: #/components/schemas/SiteEventSourceResource
 type SiteEventSourceResource struct {
-	// Unique identifier.
+	// Unique identifier of the platform's Event source, which its inputs share.
 	ID EntityId `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
@@ -77557,11 +77612,11 @@ type SiteEventSourcesDisableNoContent struct{}
 // SiteEventSourcesEnableNoContent is response for SiteEventSourcesEnable operation.
 type SiteEventSourcesEnableNoContent struct{}
 
-// SiteEventSourcesRetirePreviousKeyNoContent is response for SiteEventSourcesRetirePreviousKey operation.
-type SiteEventSourcesRetirePreviousKeyNoContent struct{}
+// SiteEventSourcesRetireKeyNoContent is response for SiteEventSourcesRetireKey operation.
+type SiteEventSourcesRetireKeyNoContent struct{}
 
-// SiteEventSourcesRevokeKeyNoContent is response for SiteEventSourcesRevokeKey operation.
-type SiteEventSourcesRevokeKeyNoContent struct{}
+// SiteEventSourcesRevokeKeysNoContent is response for SiteEventSourcesRevokeKeys operation.
+type SiteEventSourcesRevokeKeysNoContent struct{}
 
 // SiteEventSourcesUnarchiveNoContent is response for SiteEventSourcesUnarchive operation.
 type SiteEventSourcesUnarchiveNoContent struct{}
@@ -79492,7 +79547,7 @@ func (s *SiteLoginInput) SetPassword(val string) {
 
 // What a login granted (ADR 0020). `session`: the session cookie is set. `challenge`: the password was
 // right but the User has a Second factor; no session exists yet, and the `challenge` goes with a code
-// to `/auth/second-factor`.
+// to `/session/second-factor`.
 // Ref: #/components/schemas/SiteLoginOutcome
 type SiteLoginOutcome string
 
@@ -85125,8 +85180,8 @@ func (s *SiteRecentActivityItem) SetOccurredAt(val Timestamp) {
 	s.OccurredAt = val
 }
 
-// An Engagement tracking consent a member records on the Contact card for one of the contact's
-// Destinations (ADR 0120), as `manual`.
+// An Engagement tracking grant or refusal a member records on the Contact card for one of the
+// contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to.
 // Ref: #/components/schemas/SiteRecordEngagementTrackingInput
 type SiteRecordEngagementTrackingInput struct {
 	// The Channel the consent is for.
@@ -85134,8 +85189,6 @@ type SiteRecordEngagementTrackingInput struct {
 	// The contact's Destination that consented or refused: its email address on `email`, its phone on
 	// `sms`, the Telegram user id of one of its chats on `telegram`.
 	Destination string `json:"destination"`
-	// Whether the person agreed to have their opens and clicks tracked, or refused.
-	State EngagementTrackingState `json:"state"`
 }
 
 // GetChannel returns the value of Channel.
@@ -85148,11 +85201,6 @@ func (s *SiteRecordEngagementTrackingInput) GetDestination() string {
 	return s.Destination
 }
 
-// GetState returns the value of State.
-func (s *SiteRecordEngagementTrackingInput) GetState() EngagementTrackingState {
-	return s.State
-}
-
 // SetChannel sets the value of Channel.
 func (s *SiteRecordEngagementTrackingInput) SetChannel(val EngagementTrackingChannel) {
 	s.Channel = val
@@ -85161,11 +85209,6 @@ func (s *SiteRecordEngagementTrackingInput) SetChannel(val EngagementTrackingCha
 // SetDestination sets the value of Destination.
 func (s *SiteRecordEngagementTrackingInput) SetDestination(val string) {
 	s.Destination = val
-}
-
-// SetState sets the value of State.
-func (s *SiteRecordEngagementTrackingInput) SetState(val EngagementTrackingState) {
-	s.State = val
 }
 
 // A fresh set of Recovery codes. They are shown only in this response.
@@ -94894,17 +94937,28 @@ func (s *SiteUpdateEmailBroadcastInput) SetWarnings(val jx.Raw) {
 	s.Warnings = val
 }
 
-// Change an Event source: today, whether it is declared to receive only from server-side sources.
+// Replace an input's name and its server-only declaration.
 // Ref: #/components/schemas/SiteUpdateEventSourceInput
 type SiteUpdateEventSourceInput struct {
+	Name EventSourceInputLabel `json:"name"`
 	// True when every source connected to the platform's destination runs on a server, so its Identify
-	// calls are proven.
+	// calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access.
 	ServerOnly bool `json:"serverOnly"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateEventSourceInput) GetName() EventSourceInputLabel {
+	return s.Name
 }
 
 // GetServerOnly returns the value of ServerOnly.
 func (s *SiteUpdateEventSourceInput) GetServerOnly() bool {
 	return s.ServerOnly
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateEventSourceInput) SetName(val EventSourceInputLabel) {
+	s.Name = val
 }
 
 // SetServerOnly sets the value of ServerOnly.

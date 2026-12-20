@@ -44,7 +44,7 @@ func workspaceNames(spaces []siteapi.SiteWorkspaceResource) []string {
 func signUpIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, name, email, password string) string {
 	t.Helper()
 	// test writes: the sign-up is the operation under test: every caller asserts the mail, the link or the account it makes
-	_, err := browser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := browser.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -64,7 +64,7 @@ func signUpLink(t *testing.T, env *testhelper.TestEnv, name, email string) strin
 func verifyIn(t *testing.T, browser *siteapi.Client, token, password string) *siteapi.SiteVerifyEmailResultHeaders {
 	t.Helper()
 	// test writes: the verify link is the operation under test: every caller asserts the session and account it makes
-	res, err := browser.SiteAuthVerifyEmail(t.Context(), verifyInput(token, password), siteapi.SiteAuthVerifyEmailParams{})
+	res, err := browser.SiteAuthEmailVerificationsCreate(t.Context(), verifyInput(token, password), siteapi.SiteAuthEmailVerificationsCreateParams{})
 	require.NoError(t, err)
 	return res
 }
@@ -73,7 +73,7 @@ func verifyIn(t *testing.T, browser *siteapi.Client, token, password string) *si
 func tryVerifyIn(t *testing.T, browser *siteapi.Client, token, password string) error {
 	t.Helper()
 	// test writes: the verify link is the operation under test: every caller asserts its answer or refusal
-	_, err := browser.SiteAuthVerifyEmail(t.Context(), verifyInput(token, password), siteapi.SiteAuthVerifyEmailParams{})
+	_, err := browser.SiteAuthEmailVerificationsCreate(t.Context(), verifyInput(token, password), siteapi.SiteAuthEmailVerificationsCreateParams{})
 	return err
 }
 
@@ -135,7 +135,7 @@ func TestSigningUpValidatesNameAndEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{Name: "  ", Email: "blank@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
+	_, err := c.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{Name: "  ", Email: "blank@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/name")
 	assert.NotContains(t, testhelper.FieldDetails(problem.Errors), "/email")
@@ -359,7 +359,7 @@ func assertRefusedAt(t *testing.T, want string, rec *httptest.ResponseRecorder) 
 func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) {
 	t.Helper()
 	// test writes: the sign-up with a password is the operation under test: every caller asserts the account it makes or the refusal of the address
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -376,7 +376,7 @@ func trySignUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, p
 func trySignUpAnswering(t *testing.T, env *testhelper.TestEnv, name, email, password string, answers []siteapi.SiteSignupItemAnswer) error {
 	t.Helper()
 	// test writes: the sign-up is the operation under test: both callers assert its answer on an open or closed Instance
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
 		SignupItems: answers,
 	})
@@ -391,7 +391,7 @@ func gateOff(t *testing.T) *testhelper.TestEnv {
 func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks(t *testing.T) {
 	env := gateOff(t)
 
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(
 		signUpJSON(t, "grace@example.com", "grace-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	accepted := env.Serve(req)
@@ -453,11 +453,11 @@ func TestPasswordResetProvesTheAddressOfAnUnverifiedUser(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 	c := env.SiteAnonymous(t)
 
-	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
+	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 
-	err = c.SiteAuthResetPassword(t.Context(),
+	err = c.SiteAuthPasswordUpdate(t.Context(),
 		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
 	require.NoError(t, err)
 
@@ -480,12 +480,12 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 	env := testhelper.Setup(t)
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
 	c := env.SiteAnonymous(t)
-	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
+	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	before := env.SystemMail.Messages()
 
-	err = c.SiteAuthResetPassword(t.Context(),
+	err = c.SiteAuthPasswordUpdate(t.Context(),
 		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
 	require.NoError(t, err)
 
@@ -502,8 +502,8 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
 	t.Helper()
 	// test writes: the resend of the verification mail is the operation under test: every caller asserts the fresh link or the activity it records
-	_, err := env.SiteAnonymous(t).SiteAuthResendVerification(t.Context(),
-		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)}, siteapi.SiteAuthResendVerificationParams{})
+	_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(),
+		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 	return err
 }
 
@@ -567,10 +567,10 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 	require.Equal(t, http.StatusOK, sessionStatus)
 
 	c := env.SiteAnonymous(t)
-	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
+	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
-	err = c.SiteAuthResetPassword(t.Context(),
+	err = c.SiteAuthPasswordUpdate(t.Context(),
 		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
 	require.NoError(t, err)
 
@@ -582,7 +582,7 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 func signUpQuiet(t *testing.T, env *testhelper.TestEnv, name, email string) error {
 	t.Helper()
 	// test writes: the repeated sign-up is the operation under test: every caller asserts the mail, the notice or the budget it counts
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(),
 		&siteapi.SiteSignUpInput{Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()})
 	return err
 }
@@ -601,7 +601,7 @@ func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing
 	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
 	assert.Contains(t, msgs[0].Subject, "Someone tried")
 	assert.NotContains(t, msgs[0].Text, "token=", "a notice must never carry a token")
-	assert.Contains(t, msgs[0].Text, "/login")
+	assert.Contains(t, msgs[0].Text, "/sign-in")
 	assert.Contains(t, msgs[0].Text, "/forgot-password")
 	after, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
@@ -654,12 +654,12 @@ func TestVerificationAndPasswordRecoveryKeepSeparateRequestBudgets(t *testing.T)
 
 	err := signUpQuiet(t, env, "Someone", email)
 	require.NoError(t, err)
-	_, err = client.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthResendVerificationParams{})
+	_, err = client.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 	refused := verificationRefusal(t, err)
 	require.NotNil(t, refused)
-	err = client.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
+	err = client.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
 	require.NoError(t, err)
-	err = client.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
+	err = client.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
 	require.NoError(t, err)
 
 	assert.Equal(t, []noticeHeader{
@@ -680,7 +680,7 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 	resendResult := make(chan error, 1)
 	go func() {
 		<-begin
-		_, err := signUpBrowser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+		_, err := signUpBrowser.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 			Name: "Someone", Email: email, Password: siteapi.NewOptString(formPassword),
 			SignupItems: testhelper.RequiredSignupAnswers(),
 		})
@@ -688,7 +688,7 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 	}()
 	go func() {
 		<-begin
-		_, err := resendBrowser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthResendVerificationParams{})
+		_, err := resendBrowser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 		resendResult <- err
 	}()
 	close(begin)
@@ -754,7 +754,7 @@ func landsInFirstWorkspace(t *testing.T, env *testhelper.TestEnv, session *http.
 func TestSigningUpNeedsAPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(),
 		&siteapi.SiteSignUpInput{Name: "Grace Hopper", Email: "grace@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -767,7 +767,7 @@ func TestSigningUpNeedsAPassword(t *testing.T) {
 func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	accepted, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	accepted, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -778,7 +778,7 @@ func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T)
 	assert.NotEmpty(t, cookie.Value)
 	assert.True(t, cookie.HttpOnly)
 	assert.Equal(t, http.SameSiteStrictMode, cookie.SameSite)
-	assert.Equal(t, "/site/auth", cookie.Path)
+	assert.Equal(t, "/site", cookie.Path)
 	assert.Equal(t, 24*60*60, cookie.MaxAge)
 }
 
@@ -788,7 +788,7 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	original := env.SiteBrowser(t)
 	second := env.SiteBrowser(t)
 	const email = "grace@example.com"
-	accepted, err := original.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	accepted, err := original.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: email, Password: siteapi.NewOptString(formPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -798,7 +798,7 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	token := tokenFromEmail(t, body)
 
 	clock.Advance(20 * time.Second)
-	_, err = second.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: "GRACE@example.com"}, siteapi.SiteAuthResendVerificationParams{})
+	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: "GRACE@example.com"}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 	refused := verificationRefusal(t, err)
 	assertNextRequestAt(t, "2026-01-01T14:01:00Z", refused.Response.NextRequestAt)
 	assert.Equal(t, siteapi.NewOptInt32(40), refused.RetryAfter)
@@ -831,7 +831,7 @@ func signUpJSON(t *testing.T, email, password string) string {
 // signUpHTTP reads the wire response, including the absence of a Sign-up cookie.
 func signUpHTTP(t *testing.T, env *testhelper.TestEnv, email string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(signUpJSON(t, email, "another-password-1")))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(signUpJSON(t, email, "another-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }
@@ -863,7 +863,7 @@ func TestTheDefaultVerificationBudgetReopensAnHourAfterTheLastAcceptedRequest(t 
 	assert.Equal(t, "1", limited.Header().Get("Retry-After"))
 	assertRefusedAt(t, "2026-01-01T15:02:01Z", limited)
 	assert.Empty(t, limited.Header().Get("Set-Cookie"))
-	_, err = second.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthResendVerificationParams{})
+	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 	refused := verificationRefusal(t, err)
 	assertNextRequestAt(t, "2026-01-01T15:02:01Z", refused.Response.NextRequestAt)
 	assert.Equal(t, siteapi.NewOptInt32(1), refused.RetryAfter)
@@ -968,7 +968,7 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	cookieOf := func(email string) *http.Cookie {
-		accepted, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+		accepted, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 			Name: "Mallory", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString("mallory-password-1"),
 			SignupItems: testhelper.RequiredSignupAnswers(),
 		})
@@ -999,8 +999,8 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 func resendIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, email string) string {
 	t.Helper()
 	// test writes: the resend from a browser is the operation under test: both callers assert the link it gives
-	_, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)},
-		siteapi.SiteAuthResendVerificationParams{})
+	_, err := browser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)},
+		siteapi.SiteAuthVerificationEmailsCreateParams{})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	return tokenFromEmail(t, body)

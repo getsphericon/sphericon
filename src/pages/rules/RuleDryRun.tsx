@@ -10,18 +10,18 @@ import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteEventsListOptions,
-  siteRulesDryRunMutation,
+  siteRulesPreviewFiringMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleDryRunOutcome } from '../../generated/site/types.gen.ts'
-import { zSiteEventsListQuery, zSiteRulesDryRunBody } from '../../generated/site/zod.gen.ts'
+import { zSiteEventsListQuery, zSiteRulesPreviewFiringBody } from '../../generated/site/zod.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 
 // The try's own small form (ADR 0203): the Event, none picked until the person picks one.
-const dryRunSchema = zSiteRulesDryRunBody.extend({
-  eventId: chosen(zSiteRulesDryRunBody.shape.eventId),
+const dryRunSchema = zSiteRulesPreviewFiringBody.extend({
+  eventId: chosen(zSiteRulesPreviewFiringBody.shape.eventId),
 })
 type DryRunValues = z.input<typeof dryRunSchema>
 
@@ -61,7 +61,7 @@ export function RuleDryRun({
     }),
   )
   const dryRun = useResourceMutation({
-    mutation: siteRulesDryRunMutation(),
+    mutation: siteRulesPreviewFiringMutation(),
     invalidate: false,
     errorTitle: t(($) => $.alerts.ruleDryRunErrorTitle),
     form,

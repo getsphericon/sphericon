@@ -53,7 +53,13 @@ model CreateApiTokenResponse {
   tokenInfo: ApiTokenInfo;
 }
 
-@route("/auth")
+/** The one-time bootstrap token that authorizes creating the first API token of a Workspace */
+@doc("The one-time bootstrap token that authorizes creating the first API token of a Workspace")
+model BootstrapTokenAuth is ApiKeyAuth<
+  ApiKeyLocation.header,
+  "X-Bootstrap-Token"
+>;
+
 @tag("Auth")
 namespace Auth {
   /** Create an API token for the Workspace; its secret is shown once, in this answer */
@@ -101,14 +107,11 @@ namespace Auth {
   // since it is the call that makes the Workspace's first one (ADR 0222).
   /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @post
-  @route("/tokens/bootstrap")
-  @useAuth([])
+  @route("/initial-tokens")
+  @useAuth(BootstrapTokenAuth)
   @requiresScopes(#[])
   @effect(Effect.create)
-  op tokensBootstrap(
-    /** The one-time bootstrap token that authorizes creating the first API token */
-    @header("X-Bootstrap-Token") bootstrapToken: string,
-
-    @body body: CreateApiTokenInput,
-  ): Created<CreateApiTokenResponse> | ApiProblem;
+  op initialTokensCreate(@body body: CreateApiTokenInput):
+    | Created<CreateApiTokenResponse>
+    | ApiProblem;
 }

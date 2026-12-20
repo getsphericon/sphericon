@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from ..models.message_resource import MessageResource
     from ..models.problem_details import ProblemDetails
     from ..models.send_transactional_email_input import SendTransactionalEmailInput
-    from .lint.lint_request_builder import LintRequestBuilder
     from .schema.schema_request_builder import SchemaRequestBuilder
 
 class EmailsRequestBuilder(BaseRequestBuilder):
@@ -80,15 +79,6 @@ class EmailsRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return EmailsRequestBuilder(self.request_adapter, raw_url)
-    
-    @property
-    def lint(self) -> LintRequestBuilder:
-        """
-        The lint property
-        """
-        from .lint.lint_request_builder import LintRequestBuilder
-
-        return LintRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def schema(self) -> SchemaRequestBuilder:

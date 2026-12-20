@@ -28,7 +28,7 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 		source := &listed[i]
 		if source.Platform == platform && source.InputName == "Website" {
 			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
-			res, err := c.SiteEventSourcesReissueKey(t.Context(), siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: acme(), Platform: platform, InputId: source.InputId})
+			res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), InputId: source.InputId})
 			require.NoError(t, err)
 			return res
 		}
@@ -43,7 +43,7 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 func revokeKey(t *testing.T, c *siteapi.Client, platform string, inputID siteapi.EntityId) {
 	t.Helper()
 	// test writes: revoking the key is the operation under test: both callers assert the audit entry or that the Event source is disconnected
-	require.NoError(t, c.SiteEventSourcesRevokeKey(t.Context(), siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: acme(), Platform: platform, InputId: inputID}))
+	require.NoError(t, c.SiteEventSourcesRevokeKeys(t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: inputID}))
 }
 
 func listEventSources(t *testing.T, c *siteapi.Client) []siteapi.SiteEventSourceResource {
@@ -105,7 +105,7 @@ func TestIssuingAKeyAgainCannotReplaceTheActiveKey(t *testing.T) {
 	assert.Equal(t, testhelper.Key(first.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
-	_, err = c.SiteEventSourcesReissueKey(t.Context(), siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId})
+	_, err = c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), InputId: first.Resource.InputId})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = sources.Resolve(t.Context(), first.Key)
 	require.NoError(t, err)
@@ -142,8 +142,8 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 
 func TestRevokingTheKeyOfAnUnknownInputIs404(t *testing.T) {
 	env := testhelper.Setup(t)
-	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventSourcesRevokeKey(t.Context(),
-		siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: acme(), Platform: "segment", InputId: testhelper.EID[siteapi.EntityId](1)})
+	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventSourcesRevokeKeys(t.Context(),
+		siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: testhelper.EID[siteapi.EntityId](1)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -158,7 +158,7 @@ func TestAMemberCanReadEventSourcesAndCannotManageThem(t *testing.T) {
 	_, err := c.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"},
 		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "rudderstack"})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteEventSourcesRevokeKey(ctx, siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: acme(), Platform: "segment", InputId: issued.Resource.InputId})
+	err = c.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: issued.Resource.InputId})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	outsider := env.SiteActor(t, fixtures.OwnerJaneEmail)
@@ -222,8 +222,13 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 func declareServerOnly(t *testing.T, c *siteapi.Client, platform string, inputID siteapi.EntityId, serverOnly bool) (*siteapi.SiteEventSourceTrustResponse, error) {
 	t.Helper()
 	// test writes: the server-only declaration is the operation under test: every caller asserts what it sets, its refusal or its audit entry
-	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{ServerOnly: serverOnly},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), Platform: platform, InputId: inputID})
+	listed := listEventSources(t, c)
+	name := "Website"
+	if input, found := lo.Find(listed, func(it siteapi.SiteEventSourceResource) bool { return it.InputId == inputID }); found {
+		name = input.InputName
+	}
+	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{Name: siteapi.EventSourceInputLabel(name), ServerOnly: serverOnly},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: inputID})
 }
 
 func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *testing.T) {

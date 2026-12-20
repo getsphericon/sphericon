@@ -677,62 +677,6 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// AuthTokensBootstrapParams is parameters of Auth_tokensBootstrap operation.
-type AuthTokensBootstrapParams struct {
-	// The one-time bootstrap token that authorizes creating the first API token.
-	XBootstrapToken string
-}
-
-func unpackAuthTokensBootstrapParams(packed middleware.Parameters) (params AuthTokensBootstrapParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "X-Bootstrap-Token",
-			In:   "header",
-		}
-		params.XBootstrapToken = packed[key].(string)
-	}
-	return params
-}
-
-func decodeAuthTokensBootstrapParams(args [0]string, argsEscaped bool, r *http.Request) (params AuthTokensBootstrapParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: X-Bootstrap-Token.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "X-Bootstrap-Token",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.XBootstrapToken = c
-				return nil
-			}); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "X-Bootstrap-Token",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -9311,96 +9255,6 @@ func decodeEmailsSendParams(args [0]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
-type EngagementTrackingCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
-func unpackEngagementTrackingCreateParams(packed middleware.Parameters) (params EngagementTrackingCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Idempotency-Key",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.IdempotencyKey = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeEngagementTrackingCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params EngagementTrackingCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Idempotency-Key.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIdempotencyKeyVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIdempotencyKeyVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.IdempotencyKey.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     255,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Idempotency-Key",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // EngagementTrackingGetParams is parameters of EngagementTracking_get operation.
 type EngagementTrackingGetParams struct {
 	// The id of the engagement tracking consent.
@@ -9476,6 +9330,96 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 		return params, &ogenerrors.DecodeParamError{
 			Name: "engagementTrackingConsentId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// EngagementTrackingGrantsCreateParams is parameters of EngagementTrackingGrants_create operation.
+type EngagementTrackingGrantsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+func unpackEngagementTrackingGrantsCreateParams(packed middleware.Parameters) (params EngagementTrackingGrantsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeEngagementTrackingGrantsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params EngagementTrackingGrantsCreateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
 			Err:  err,
 		}
 	}
@@ -9629,53 +9573,36 @@ func decodeEngagementTrackingListParams(args [0]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// EnrollmentsGetParams is parameters of Enrollments_get operation.
-type EnrollmentsGetParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
-	// The id of the Enrollment to read.
-	EnrollmentId EntityId
+// EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
+type EngagementTrackingRefusalsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
-func unpackEnrollmentsGetParams(packed middleware.Parameters) (params EnrollmentsGetParams) {
+func unpackEngagementTrackingRefusalsCreateParams(packed middleware.Parameters) (params EngagementTrackingRefusalsCreateParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "automationId",
-			In:   "path",
+			Name: "Idempotency-Key",
+			In:   "header",
 		}
-		params.AutomationId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "enrollmentId",
-			In:   "path",
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
 		}
-		params.EnrollmentId = packed[key].(EntityId)
 	}
 	return params
 }
 
-func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params EnrollmentsGetParams, _ error) {
-	// Decode path: automationId.
+func decodeEngagementTrackingRefusalsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params EngagementTrackingRefusalsCreateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
 	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
 		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "automationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotAutomationIdVal string
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9687,40 +9614,78 @@ func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotIdempotencyKeyVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
-			}(); err != nil {
+			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
-					return err
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {
 				return err
 			}
-		} else {
-			return validate.ErrFieldRequired
 		}
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "automationId",
-			In:   "path",
+			Name: "Idempotency-Key",
+			In:   "header",
 			Err:  err,
 		}
 	}
+	return params, nil
+}
+
+// EnrollmentsGetParams is parameters of Enrollments_get operation.
+type EnrollmentsGetParams struct {
+	// The id of the Enrollment to read.
+	EnrollmentId EntityId
+}
+
+func unpackEnrollmentsGetParams(packed middleware.Parameters) (params EnrollmentsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "enrollmentId",
+			In:   "path",
+		}
+		params.EnrollmentId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params EnrollmentsGetParams, _ error) {
 	// Decode path: enrollmentId.
 	if err := func() error {
-		param := args[1]
+		param := args[0]
 		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
+			unescaped, err := url.PathUnescape(args[0])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -10064,20 +10029,11 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // EnrollmentsTimelineParams is parameters of Enrollments_timeline operation.
 type EnrollmentsTimelineParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
 	// The id of the Enrollment whose timeline to read.
 	EnrollmentId EntityId
 }
 
 func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params EnrollmentsTimelineParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "automationId",
-			In:   "path",
-		}
-		params.AutomationId = packed[key].(EntityId)
-	}
 	{
 		key := middleware.ParameterKey{
 			Name: "enrollmentId",
@@ -10088,72 +10044,12 @@ func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params Enrol
 	return params
 }
 
-func decodeEnrollmentsTimelineParams(args [2]string, argsEscaped bool, r *http.Request) (params EnrollmentsTimelineParams, _ error) {
-	// Decode path: automationId.
+func decodeEnrollmentsTimelineParams(args [1]string, argsEscaped bool, r *http.Request) (params EnrollmentsTimelineParams, _ error) {
+	// Decode path: enrollmentId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "automationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotAutomationIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotAutomationIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: enrollmentId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -11986,87 +11882,6 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// RulesDryRunParams is parameters of Rules_dryRun operation.
-type RulesDryRunParams struct {
-	// Unique identifier.
-	RuleId EntityId
-}
-
-func unpackRulesDryRunParams(packed middleware.Parameters) (params RulesDryRunParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "ruleId",
-			In:   "path",
-		}
-		params.RuleId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeRulesDryRunParams(args [1]string, argsEscaped bool, r *http.Request) (params RulesDryRunParams, _ error) {
-	// Decode path: ruleId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "ruleId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotRuleIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotRuleIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ruleId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // RulesGetParams is parameters of Rules_get operation.
 type RulesGetParams struct {
 	// Unique identifier.
@@ -12289,6 +12104,87 @@ func decodeRulesListParams(args [0]string, argsEscaped bool, r *http.Request) (p
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RulesPreviewFiringParams is parameters of Rules_previewFiring operation.
+type RulesPreviewFiringParams struct {
+	// The id of the Rule to dry-run.
+	RuleId EntityId
+}
+
+func unpackRulesPreviewFiringParams(packed middleware.Parameters) (params RulesPreviewFiringParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "ruleId",
+			In:   "path",
+		}
+		params.RuleId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeRulesPreviewFiringParams(args [1]string, argsEscaped bool, r *http.Request) (params RulesPreviewFiringParams, _ error) {
+	// Decode path: ruleId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "ruleId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotRuleIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRuleIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.RuleId = EntityId(paramsDotRuleIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.RuleId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ruleId",
+			In:   "path",
 			Err:  err,
 		}
 	}

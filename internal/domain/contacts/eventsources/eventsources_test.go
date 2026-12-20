@@ -41,8 +41,8 @@ func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testin
 	issued, err := sources.AddInput(ctx, s, eventsources.NewInput{Platform: "segment", Name: "Website"})
 	require.NoError(t, err)
 
-	require.NoError(t, sources.RevokeKey(ctx, s, eventsources.Platform("segment"), issued.Source.InputID))
-	require.NoError(t, sources.RevokeKey(ctx, s, eventsources.Platform("segment"), issued.Source.InputID), "revoking a Key that is not held is a no-op")
+	require.NoError(t, sources.RevokeKey(ctx, s, issued.Source.InputID))
+	require.NoError(t, sources.RevokeKey(ctx, s, issued.Source.InputID), "revoking a Key that is not held is a no-op")
 
 	_, err = sources.Resolve(ctx, issued.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid)
@@ -53,7 +53,7 @@ func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testin
 	assert.Equal(t, []*string{nil}, lo.Map(segments, func(row eventsources.InputView, _ int) *string { return row.KeyPrefix }), "a disconnected Event source shows no Key")
 	assert.Equal(t, []*time.Time{nil}, lo.Map(segments, func(row eventsources.InputView, _ int) *time.Time { return row.KeyIssuedAt }))
 
-	again, err := sources.ReissueKey(ctx, s, eventsources.Platform("segment"), issued.Source.InputID)
+	again, err := sources.ReissueKey(ctx, s, issued.Source.InputID)
 	require.NoError(t, err)
 	assert.Equal(t, issued.Source.ID, again.Source.ID)
 	_, err = sources.Resolve(ctx, again.Key)
@@ -65,8 +65,8 @@ func TestAPlatformThatNeverConnectedHasNothingToRevokeOrDeclare(t *testing.T) {
 	sources := testhelper.Module[*eventsources.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	require.ErrorIs(t, sources.RevokeKey(t.Context(), s, eventsources.Platform("segment"), 1), eventsources.ErrNotFound)
-	_, err := sources.SetServerOnly(t.Context(), s, eventsources.SetServerOnlyInput{Platform: "segment", InputID: 1, ServerOnly: true})
+	require.ErrorIs(t, sources.RevokeKey(t.Context(), s, 1), eventsources.ErrNotFound)
+	_, err := sources.Update(t.Context(), s, eventsources.UpdateInput{InputID: 1, Name: "Backend", ServerOnly: true})
 	require.ErrorIs(t, err, eventsources.ErrNotFound)
 }
 

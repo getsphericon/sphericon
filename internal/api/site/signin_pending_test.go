@@ -25,8 +25,8 @@ import (
 // callback keeps a pending sign-up and sends the browser to the screen that asks them.
 
 const (
-	signinPendingPage = "/signin-pending"
-	signinPendingAPI  = "/site/auth/signin-pending"
+	signinPendingPage = "/sign-up/pending"
+	signinPendingAPI  = "/site/pending-sign-up"
 )
 
 // pendingToken is the signed reference of the screen a callback held pending landed on.
@@ -46,7 +46,7 @@ func submitPending(t *testing.T, b *testhelper.RedirectBrowser, token string, an
 	t.Helper()
 	body, err := json.Marshal(siteapi.SiteSigninPendingSubmitInput{Token: token, SignupItems: answers})
 	require.NoError(t, err)
-	return b.PostJSON(t, signinPendingAPI, string(body))
+	return b.PostJSON(t, signinPendingAPI+"/accept", string(body))
 }
 
 func declinePending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
@@ -58,7 +58,7 @@ func declinePending(t *testing.T, b *testhelper.RedirectBrowser, token string) t
 
 func readPending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
 	t.Helper()
-	return b.Get(t, signinPendingAPI+"?"+url.Values{"token": {token}}.Encode())
+	return b.Get(t, signinPendingAPI+"?"+url.Values{"reference": {token}}.Encode())
 }
 
 // providerScreenAnswers is the User's current answers, each as its key, decision and source.

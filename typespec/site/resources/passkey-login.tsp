@@ -38,16 +38,15 @@ model SitePasskeyLoginInput {
   credential: SitePasskeyAssertion;
 }
 
-@route("/auth/passkey")
-@tag("Site Auth")
-namespace SitePasskeyLogin {
+namespace SiteAuth {
   /** Begin a Passkey login: the request options for the browser, with the challenge in a signed,
    * httpOnly cookie. Anonymous and stateless: nothing is written until the login finishes, so
    * the call cannot be used to fill a table (ADR 0052). 404 when the Instance has no host name
    * a Passkey can be bound to. */
   @useAuth(NoAuth)
   @post
-  op begin():
+  @route("/session/passkey-challenge")
+  op sessionPasskeyChallengeCreate():
     | {
         @statusCode statusCode: 200;
 
@@ -67,9 +66,9 @@ namespace SitePasskeyLogin {
    * answer is 429 (ADR 0025). */
   @useAuth(NoAuth)
   @post
-  @route("/finish")
+  @route("/session/passkey")
   @rateLimited("login")
-  op finish(
+  op sessionPasskeyCreate(
     @body body: SitePasskeyLoginInput,
 
     /** The ceremony cookie set by `begin` */

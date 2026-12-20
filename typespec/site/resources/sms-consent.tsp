@@ -115,21 +115,14 @@ namespace SiteContactOptOuts {
 namespace SiteConfirmationRequests {
   /**
    * Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation
-   * request of a contact does: `confirmed` (200) when the address already
-   * holds a Confirmation, 409 `confirmation_email_required` while the confirmation email is not set
+   * request of a contact does: the outcome `alreadyConfirmed` when the address already
+   * holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
    * up, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24
    * hours.
    */
   @post
   @requiresPermissions(#[])
   op create(@path workspaceId: EntityId, @path contactId: EntityId):
-    | {
-        @statusCode statusCode: 202;
-        @body body: ConfirmationRequestResult;
-      }
-    | {
-        @statusCode statusCode: 200;
-        @body body: ConfirmationRequestResult;
-      }
+    | ConfirmationRequestResult
     | Problem;
 }

@@ -9,7 +9,7 @@ import {
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import { Route as loginRoute } from '../routes/login.tsx'
+import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { DashboardShell } from './DashboardShell.tsx'

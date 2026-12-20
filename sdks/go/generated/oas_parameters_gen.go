@@ -29,12 +29,6 @@ type AuditEntriesListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// AuthTokensBootstrapParams is parameters of Auth_tokensBootstrap operation.
-type AuthTokensBootstrapParams struct {
-	// The one-time bootstrap token that authorizes creating the first API token.
-	XBootstrapToken string
-}
-
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -560,16 +554,16 @@ type EmailsSendParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
-// EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
-type EngagementTrackingCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
 // EngagementTrackingGetParams is parameters of EngagementTracking_get operation.
 type EngagementTrackingGetParams struct {
 	// The id of the engagement tracking consent.
 	EngagementTrackingConsentId EntityId
+}
+
+// EngagementTrackingGrantsCreateParams is parameters of EngagementTrackingGrants_create operation.
+type EngagementTrackingGrantsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // EngagementTrackingListParams is parameters of EngagementTracking_list operation.
@@ -580,10 +574,14 @@ type EngagementTrackingListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
+// EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
+type EngagementTrackingRefusalsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // EnrollmentsGetParams is parameters of Enrollments_get operation.
 type EnrollmentsGetParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
 	// The id of the Enrollment to read.
 	EnrollmentId EntityId
 }
@@ -602,8 +600,6 @@ type EnrollmentsListParams struct {
 
 // EnrollmentsTimelineParams is parameters of Enrollments_timeline operation.
 type EnrollmentsTimelineParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
 	// The id of the Enrollment whose timeline to read.
 	EnrollmentId EntityId
 }
@@ -714,12 +710,6 @@ type RulesDeleteParams struct {
 	RuleId EntityId
 }
 
-// RulesDryRunParams is parameters of Rules_dryRun operation.
-type RulesDryRunParams struct {
-	// Unique identifier.
-	RuleId EntityId
-}
-
 // RulesGetParams is parameters of Rules_get operation.
 type RulesGetParams struct {
 	// Unique identifier.
@@ -732,6 +722,12 @@ type RulesListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// RulesPreviewFiringParams is parameters of Rules_previewFiring operation.
+type RulesPreviewFiringParams struct {
+	// The id of the Rule to dry-run.
+	RuleId EntityId
 }
 
 // RulesPublishParams is parameters of Rules_publish operation.

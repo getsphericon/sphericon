@@ -45,10 +45,10 @@ func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T
 	ctx := t.Context()
 	in := &externalapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: entityIDString(fixtures.ContactAliceID)}
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).AutomationsDryRunHttpStep(ctx, in)
+	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).AutomationsPreviewHttpStep(ctx, in)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsDryRunHttpStep(ctx, in)
+	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsPreviewHttpStep(ctx, in)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"name":"Alice"}`, res.Body.Or(""))
 }

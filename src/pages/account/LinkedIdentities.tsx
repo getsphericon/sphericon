@@ -8,7 +8,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthSigninProvidersOptions,
+  siteAuthSignInProvidersListOptions,
   siteIdentitiesLinkMutation,
   siteIdentitiesListOptions,
   siteIdentitiesUnlinkMutation,
@@ -48,7 +48,7 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
-    queries: [siteIdentitiesListOptions(), siteAuthSigninProvidersOptions()],
+    queries: [siteIdentitiesListOptions(), siteAuthSignInProvidersListOptions()],
   })
   const confirm = useConfirmation()
   const unlink = useResourceMutation({

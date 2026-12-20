@@ -35,7 +35,7 @@ var (
 func signUpAnswering(t *testing.T, env *testhelper.TestEnv, email string, answers ...siteapi.SiteSignupItemAnswer) error {
 	t.Helper()
 	// test writes: the sign-up with its item answers is the operation under test: every caller asserts the answers it records or the refusal naming the item
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword), SignupItems: answers,
 	})
 	return err
@@ -67,7 +67,7 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: " ", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword), SignupItems: []siteapi.SiteSignupItemAnswer{newsUnticked},
 	})
 
@@ -120,7 +120,7 @@ func TestASignUpWithoutTheAnswersListIsRefused(t *testing.T) {
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 
 			rec := env.Serve(req)
@@ -169,7 +169,7 @@ func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	// The contract's own encoder leaves an unset optional field out, as a client does.
 	body, err := input.MarshalJSON()
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(string(body)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Forwarded-For", "198.51.100.1, 203.0.113.7")
 	req.Header.Set("User-Agent", "Grace's browser")

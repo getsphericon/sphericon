@@ -261,7 +261,7 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 		"exactly add-suppression and unsubscribe, with their reads and the lift of an API token's opt-out")
 	// Engagement tracking consent is recorded and read, never lifted: a refusal stands until the
 	// person lifts it (ADR 0121).
-	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.Contains(r.path, "/engagement-tracking-consents") })
-	assert.ElementsMatch(t, []string{"post /engagement-tracking-consents", "get /engagement-tracking-consents", "get /engagement-tracking-consents/{engagementTrackingConsentId}"},
+	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.Contains(r.path, "/engagement-tracking-") })
+	assert.ElementsMatch(t, []string{"post /engagement-tracking-grants", "post /engagement-tracking-refusals", "get /engagement-tracking-consents", "get /engagement-tracking-consents/{engagementTrackingConsentId}"},
 		lo.Map(tracking, func(r route, _ int) string { return r.method + " " + r.path }))
 }

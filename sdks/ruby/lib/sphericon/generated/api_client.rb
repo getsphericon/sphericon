@@ -7,7 +7,6 @@ require "microsoft_kiota_serialization_multipart"
 require "microsoft_kiota_serialization_text"
 require_relative "./attention/attention_request_builder"
 require_relative "./audit_entries/audit_entries_request_builder"
-require_relative "./auth/auth_request_builder"
 require_relative "./automations/automations_request_builder"
 require_relative "./brand_kit/brand_kit_request_builder"
 require_relative "./broadcasts/broadcasts_request_builder"
@@ -17,10 +16,17 @@ require_relative "./connections/connections_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
 require_relative "./destination_lookups/destination_lookups_request_builder"
+require_relative "./email_lint_reports/email_lint_reports_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
+require_relative "./engagement_tracking_grants/engagement_tracking_grants_request_builder"
+require_relative "./engagement_tracking_refusals/engagement_tracking_refusals_request_builder"
+require_relative "./enrollments/enrollments_request_builder"
 require_relative "./events/events_request_builder"
+require_relative "./http_step_previews/http_step_previews_request_builder"
+require_relative "./initial_tokens/initial_tokens_request_builder"
 require_relative "./integrations/integrations_request_builder"
+require_relative "./me/me_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./order_events/order_events_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
@@ -34,6 +40,7 @@ require_relative "./sphericon::_generated"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./templates/templates_request_builder"
+require_relative "./tokens/tokens_request_builder"
 require_relative "./topics/topics_request_builder"
 require_relative "./tracking_domains/tracking_domains_request_builder"
 require_relative "./unsubscribe_lifts/unsubscribe_lifts_request_builder"
@@ -54,11 +61,6 @@ module Sphericon
       # The auditEntries property
       def audit_entries
         Sphericon::Generated::AuditEntries::AuditEntriesRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
-      # The auth property
-      def auth
-        Sphericon::Generated::Auth::AuthRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The automations property
@@ -106,6 +108,11 @@ module Sphericon
         Sphericon::Generated::DestinationLookups::DestinationLookupsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The emailLintReports property
+      def email_lint_reports
+        Sphericon::Generated::EmailLintReports::EmailLintReportsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The emails property
       def emails
         Sphericon::Generated::Emails::EmailsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -116,14 +123,44 @@ module Sphericon
         Sphericon::Generated::EngagementTrackingConsents::EngagementTrackingConsentsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The engagementTrackingGrants property
+      def engagement_tracking_grants
+        Sphericon::Generated::EngagementTrackingGrants::EngagementTrackingGrantsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The engagementTrackingRefusals property
+      def engagement_tracking_refusals
+        Sphericon::Generated::EngagementTrackingRefusals::EngagementTrackingRefusalsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The enrollments property
+      def enrollments
+        Sphericon::Generated::Enrollments::EnrollmentsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The events property
       def events
         Sphericon::Generated::Events::EventsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The httpStepPreviews property
+      def http_step_previews
+        Sphericon::Generated::HttpStepPreviews::HttpStepPreviewsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The initialTokens property
+      def initial_tokens
+        Sphericon::Generated::InitialTokens::InitialTokensRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The integrations property
       def integrations
         Sphericon::Generated::Integrations::IntegrationsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The me property
+      def me
+        Sphericon::Generated::Me::MeRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The messages property
@@ -184,6 +221,11 @@ module Sphericon
       # The templates property
       def templates
         Sphericon::Generated::Templates::TemplatesRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The tokens property
+      def tokens
+        Sphericon::Generated::Tokens::TokensRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The topics property

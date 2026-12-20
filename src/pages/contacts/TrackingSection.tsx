@@ -8,12 +8,12 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteContactConsentsGetOptions,
-  siteEngagementTrackingCreateMutation,
+  siteEngagementTrackingGrantsCreateMutation,
+  siteEngagementTrackingRefusalsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   EngagementTrackingChannel,
   EngagementTrackingConsent,
-  EngagementTrackingState,
 } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
@@ -122,20 +122,16 @@ function TrackingActions({
   // A refused observation, the grant's or the refusal's (a grant over a refusal recorded meanwhile),
   // says why; the QueryClient reads the consent again, so the row shows what stands.
   const grant = useResourceMutation({
-    mutation: siteEngagementTrackingCreateMutation(),
+    mutation: siteEngagementTrackingGrantsCreateMutation(),
     successMessage: t(($) => $.contacts.trackingGrantedRecorded),
     errorTitle: t(($) => $.contacts.trackingError),
   })
   const refuse = useResourceMutation({
-    mutation: siteEngagementTrackingCreateMutation(),
+    mutation: siteEngagementTrackingRefusalsCreateMutation(),
     successMessage: t(($) => $.contacts.trackingRefused),
     errorTitle: t(($) => $.contacts.trackingError),
   })
-  const body = (state: EngagementTrackingState) => ({
-    channel: consent.channel,
-    destination: consent.destination,
-    state,
-  })
+  const body = { channel: consent.channel, destination: consent.destination }
   const onRefuse = () =>
     confirmRefusal({
       title: t(($) => $.contacts.trackingRefuseConfirmTitle),
@@ -145,7 +141,7 @@ function TrackingActions({
       confirmLabel: t(($) => $.contacts.trackingRefuse),
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,
-      onConfirm: () => refuse.mutate({ path, body: body('denied') }),
+      onConfirm: () => refuse.mutate({ path, body }),
     })
 
   const denied = consent.state === 'denied'
@@ -168,7 +164,7 @@ function TrackingActions({
           size="xs"
           disabled={denied}
           loading={grant.isPending}
-          onClick={() => grant.mutate({ path, body: body('granted') })}
+          onClick={() => grant.mutate({ path, body })}
         >
           {t(($) => $.contacts.trackingGrant)}
         </Button>

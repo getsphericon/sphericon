@@ -77,7 +77,7 @@ module Sphericon
       autoload :ComparisonStatus, ::File.expand_path("comparison_status", __dir__)
       autoload :ConditionCombinator, ::File.expand_path("condition_combinator", __dir__)
       autoload :ConfirmationProvenance, ::File.expand_path("confirmation_provenance", __dir__)
-      autoload :ConfirmationRequestStatus, ::File.expand_path("confirmation_request_status", __dir__)
+      autoload :ConfirmationRequestOutcome, ::File.expand_path("confirmation_request_outcome", __dir__)
       autoload :ConnectionCheckIssue, ::File.expand_path("connection_check_issue", __dir__)
       autoload :ConnectionCheckState, ::File.expand_path("connection_check_state", __dir__)
       autoload :ConnectionHookState, ::File.expand_path("connection_hook_state", __dir__)

@@ -165,8 +165,8 @@ type Inputs interface {
 	// goverter:map ServerOnly.Value ServerOnly
 	CreateEventSourceInput(source *siteapi.SiteCreateEventSourceInput) eventsources.NewInput
 
-	// goverter:ignore Platform InputID
-	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+	// goverter:ignore InputID
+	EventSourceUpdate(source *siteapi.SiteUpdateEventSourceInput) eventsources.UpdateInput
 
 	// goverter:map NotifyMe Notify
 	// goverter:ignore CreatorID
@@ -302,7 +302,7 @@ type Inputs interface {
 	// The flow and the session holder are the request's cookies, which the handler opens and
 	// assigns.
 	// goverter:ignore Flow Session
-	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
+	SigninCallback(source siteapi.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput
 
 	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).
@@ -328,7 +328,9 @@ type Inputs interface {
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
-	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120).
+	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
+	// state is the operation's, a grant or a refusal, which the handler assigns.
+	// goverter:ignore State
 	EngagementTrackingByMember(source *siteapi.SiteRecordEngagementTrackingInput) engagementtracking.MemberInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source siteapi.EngagementTrackingChannel) channels.Channel

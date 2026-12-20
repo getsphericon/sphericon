@@ -54,7 +54,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 // SiteUserEmailChange requests a change of the login email. It verifies the
 // current password, and emails a confirmation link to the NEW address (or, when that
 // address is Taken, a notice to its owner: the answer is the same) — the change only
-// takes effect once that link is confirmed (SiteAuthConfirmEmailChange). Returns 202.
+// takes effect once that link is confirmed (SiteAuthEmailChangeConfirmationsCreate). Returns 202.
 func (h *Handlers) SiteUserEmailChange(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
 	u := auth.GetSiteAuth(ctx).User
 	return h.Requests.EmailChange(ctx, u, inputs.EmailChange(req))

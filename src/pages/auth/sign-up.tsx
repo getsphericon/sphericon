@@ -14,7 +14,7 @@ import type { SignUpFormProps } from '../../components/SignUpForm.tsx'
 import { signinProvidersOptions } from '../../hooks/signinProvidersOptions.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { requiresEmailVerification } from '../../instance.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 
 export function SignUpPage() {

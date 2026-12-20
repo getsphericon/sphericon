@@ -77,7 +77,7 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 			runSteps(t, env)
 
 			runID := enrollmentOf(t, env, id, fixtures.ContactAliceID)
-			run, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), s, id, runID)
+			run, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), s, runID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, run.ProgressState)
 		})
@@ -128,7 +128,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 
 			runID := enrollmentOf(t, env, tc.id, fixtures.ContactJcSmsTessID)
 			m := testhelper.Module[*automations.Module](env)
-			run, err := m.Enrollment(t.Context(), s, tc.id, runID)
+			run, err := m.Enrollment(t.Context(), s, runID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.state, run.ProgressState)
 			assert.Empty(t, env.CustomerMail.Messages())
@@ -175,7 +175,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 			assert.Equal(t, "pro", plan)
 			for id, reason := range map[int64]*automationstep.SkipReason{covered: tc.coveredReason, shared: tc.sharedReason} {
 				runID := enrollmentOf(t, env, id, fixtures.ContactAliceID)
-				run, err := m.Enrollment(t.Context(), s, id, runID)
+				run, err := m.Enrollment(t.Context(), s, runID)
 				require.NoError(t, err)
 				assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 				records := run.Edges.StepRecords
@@ -232,13 +232,13 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	require.True(t, workedSkip)
 	sent := mailSubjects(env)
 	require.Empty(t, sent)
-	running, err := m.Enrollment(ctx, s, continuing, runningID)
+	running, err := m.Enrollment(ctx, s, runningID)
 	require.NoError(t, err)
 	records := running.Edges.StepRecords
 	reached := recordStepIDs(records)
 	require.Equal(t, []automationstep.ID{earlier, wait}, reached)
 	require.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason)
-	exited, err := m.Enrollment(ctx, s, exiting, endedID)
+	exited, err := m.Enrollment(ctx, s, endedID)
 	require.NoError(t, err)
 	require.Equal(t, runstate.ProgressStateExited, exited.ProgressState)
 
@@ -255,7 +255,7 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	assert.Equal(t, []string{"Later email"}, sent)
 	plan := customFieldOf(t, env, fixtures.ContactAliceID, fixtures.CustomFieldAcmePlanKey)
 	assert.Nil(t, plan, "the exited Enrollment did no later work")
-	running, err = m.Enrollment(ctx, s, continuing, runningID)
+	running, err = m.Enrollment(ctx, s, runningID)
 	require.NoError(t, err)
 	records = running.Edges.StepRecords
 	reached = recordStepIDs(records)

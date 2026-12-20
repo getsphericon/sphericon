@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+      # An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
       class RecordEngagementTrackingInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("occurredAt", value)
         end
 
-        # Whether the person agreed to have their opens and clicks tracked, or refused
-        def state
-          @backing_store.get("state")
-        end
-
-        def state=(value)
-          @backing_store.set("state", value)
-        end
-
         # Instantiates a new RecordEngagementTrackingInput and sets the default values.
         # @return a void
         def initialize
@@ -70,8 +61,7 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingChannel)) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
-            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
-            "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingState)) }
+            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -84,7 +74,6 @@ module Sphericon
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("destination", @backing_store.get("destination"))
           writer.write_object_value("occurredAt", @backing_store.get("occurredAt"))
-          writer.write_enum_value("state", @backing_store.get("state"))
         end
       end
     end

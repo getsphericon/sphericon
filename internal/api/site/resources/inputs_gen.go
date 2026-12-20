@@ -947,7 +947,7 @@ func (c *InputsImpl) EngagementTrackingByMember(source *site.SiteRecordEngagemen
 	if source != nil {
 		engagementtrackingMemberInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingMemberInput.Destination = (*source).Destination
-		engagementtrackingMemberInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingMemberInput.State: ignore
 	}
 	return engagementtrackingMemberInput
 }
@@ -1046,14 +1046,14 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.Policy {
 	}
 	return entrypolicyPolicy
 }
-func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
-	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
+func (c *InputsImpl) EventSourceUpdate(source *site.SiteUpdateEventSourceInput) eventsources.UpdateInput {
+	var eventsourcesUpdateInput eventsources.UpdateInput
 	if source != nil {
-		// eventsourcesSetServerOnlyInput.Platform: ignore
-		// eventsourcesSetServerOnlyInput.InputID: ignore
-		eventsourcesSetServerOnlyInput.ServerOnly = (*source).ServerOnly
+		// eventsourcesUpdateInput.InputID: ignore
+		eventsourcesUpdateInput.Name = string((*source).Name)
+		eventsourcesUpdateInput.ServerOnly = (*source).ServerOnly
 	}
-	return eventsourcesSetServerOnlyInput
+	return eventsourcesUpdateInput
 }
 func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogpage.LogFilter {
 	var eventlogpageLogFilter eventlogpage.LogFilter
@@ -2005,7 +2005,7 @@ func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 	}
 	return signupSignUpInput
 }
-func (c *InputsImpl) SigninCallback(source site.SiteAuthSigninCallbackParams) signup.ProviderSignInInput {
+func (c *InputsImpl) SigninCallback(source site.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput {
 	var signupProviderSignInInput signup.ProviderSignInInput
 	// signupProviderSignInInput.Flow: ignore
 	signupProviderSignInInput.Code = stringIn(source.Code)

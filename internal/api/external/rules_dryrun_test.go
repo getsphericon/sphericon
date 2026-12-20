@@ -16,14 +16,14 @@ import (
 )
 
 // A dry run only reads, so the automations:read scope is enough; it writes no Firing.
-func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) {
+func TestExternalRulesPreviewFiringNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	params := externalapi.RulesDryRunParams{RuleId: entityIDString(fixtures.RuleTagClickedID)}
+	params := externalapi.RulesPreviewFiringParams{RuleId: entityIDString(fixtures.RuleTagClickedID)}
 	body := &externalapi.DryRunRuleInput{EventId: entityIDString(fixtures.EventRuleClickLiamID)}
 
-	res, err := reader.RulesDryRun(ctx, body, params)
+	res, err := reader.RulesPreviewFiring(ctx, body, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleDryRunOutcomeWouldFire, res.Outcome)
@@ -33,6 +33,6 @@ func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) 
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{fixtures.RuleFiringDoneID, fixtures.RuleFiringPendingID}, firings, "the Rule's fixture Firings only")
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).RulesDryRun(ctx, body, params)
+	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).RulesPreviewFiring(ctx, body, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

@@ -53,7 +53,7 @@ func notMeLink(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	subject, body := lastSystemEmail(t, env)
 	require.Contains(t, subject, "provider was linked")
-	require.Contains(t, body, "/signin-not-me?token=")
+	require.Contains(t, body, "/sign-in-not-me?token=")
 	return tokenFromEmail(t, body)
 }
 
@@ -122,7 +122,7 @@ func TestSigninTheNotMeLinkUnlinksTheIdentityAndEndsEverySession(t *testing.T) {
 	signInWith(t, fake, linked, patWithGoogle, "")
 	token := notMeLink(t, env)
 
-	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	require.NoError(t, err)
 	identities := identitiesOf(t, env, pat)
@@ -141,13 +141,13 @@ func TestSigninTheNotMeLinkWorksOnce(t *testing.T) {
 	signInWith(t, fake, env.NewRedirectBrowser(t), patWithGoogle, "")
 	token := notMeLink(t, env)
 	anonymous := env.SiteAnonymous(t)
-	err := anonymous.SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err := anonymous.SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 	require.NoError(t, err)
 	b := env.NewRedirectBrowser(t)
 	signed := signInWith(t, fake, b, patWithGoogle, "")
 	require.Equal(t, "/", signed.Header.Get("Location"))
 
-	err = anonymous.SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err = anonymous.SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	status := meStatus(t, b)
@@ -157,7 +157,7 @@ func TestSigninTheNotMeLinkWorksOnce(t *testing.T) {
 func TestSigninTheNotMeLinkRefusesATokenOfAnotherKind(t *testing.T) {
 	env, _ := signinEnv(t)
 
-	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: "not-a-token"})
+	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: "not-a-token"})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
@@ -201,13 +201,13 @@ func TestSigninTheNotMeLinkOfAnUnprovenTakeoverLeavesNoWayInButTheReset(t *testi
 	signInWith(t, fake, env.NewRedirectBrowser(t), johnWithGoogle, "")
 	token := notMeLink(t, env)
 
-	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	require.NoError(t, err)
-	err = env.SiteAnonymous(t).SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
+	err = env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
-	err = env.SiteAnonymous(t).SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
+	err = env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 	require.NoError(t, err, "the owner takes the account back by resetting the password")
 	login := loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1")
 	assert.Equal(t, http.StatusOK, login)
@@ -347,18 +347,18 @@ func TestTheAddressIsProvenByEveryLinkItIsMailedTo(t *testing.T) {
 		})
 		require.NoError(t, err)
 		_, body := lastSystemEmail(t, env)
-		_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(),
-			&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthConfirmEmailChangeParams{})
+		_, err = env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(),
+			&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 		require.NoError(t, err)
 		user := userByEmail(t, env, "moved@example.com")
 		assert.NotNil(t, user.EmailProvenAt)
 	})
 	t.Run("a reset link", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		err := env.SiteAnonymous(t).SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
+		err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
 		require.NoError(t, err)
 		_, body := lastSystemEmail(t, env)
-		err = env.SiteAnonymous(t).SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
+		err = env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 		require.NoError(t, err)
 		user := userByEmail(t, env, fixtures.OwnerJohnEmail)
 		assert.NotNil(t, user.EmailProvenAt)
@@ -378,7 +378,7 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 	assert.NotContains(t, linkDiff, johnWithGoogle.Subject)
 
 	token := notMeLink(t, env)
-	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 	require.NoError(t, err)
 
 	unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserIdentityUnlink)

@@ -335,7 +335,7 @@ namespace ConfirmationRequests {
    * Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is
    * sent by a job through the Workspace's confirmation email, whose link records a Confirmation with
    * provenance `double_opt_in` when the person presses Confirm. An address that already holds a
-   * Confirmation gets no mail and the answer is `confirmed` (200). 409 `confirmation_email_required`
+   * Confirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`
    * while the Workspace has no confirmation email set up; 409 when the address opted out of
    * everything or is suppressed, naming which: soliciting a person who left is itself a violation,
    * and only the person returns, through a form or the Preference page. 400 when the contact has no
@@ -352,12 +352,6 @@ namespace ConfirmationRequests {
     /** The id of the contact to send the confirmation email to */
     @path contactId: EntityId,
   ):
-    | {
-        ...ApiResponseHeaders;
-        ...IdempotentReplayHeader;
-        @statusCode statusCode: 202;
-        @body body: ConfirmationRequestResult;
-      }
     | {
         ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
@@ -391,11 +385,10 @@ namespace ContactConsents {
   ): RateLimited<ContactConsent> | ApiProblem;
 }
 
-/** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
+/** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to */
 @example(#{
   channel: EngagementTrackingChannel.email,
   destination: "ann@example.com",
-  state: EngagementTrackingState.granted,
 })
 model RecordEngagementTrackingInput {
   /** The Channel the consent is for */
@@ -405,7 +398,8 @@ model RecordEngagementTrackingInput {
   @maxLength(320)
   destination: string;
 
-  ...EngagementTrackingObservationInput;
+  /** When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now */
+  occurredAt?: Timestamp | null;
 }
 
 /** An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's default read */
@@ -454,18 +448,16 @@ model RecordedEngagementTrackingConsent {
 // A refusal of tracking applies from anyone; a grant applies only where no refusal stands, since
 // only the person lifts a refusal (ADR 0121). There is deliberately no operation that lifts a
 // `denied`: do not add one.
+@route("/engagement-tracking-grants")
 @tag("Consent")
-namespace EngagementTracking {
+namespace EngagementTrackingGrants {
   /**
-   * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`
-   * consent collected outside sphericon (a consent banner, an account setting). A `denied` always
-   * applies, and is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted`
-   * is kept in `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
-   * `denied`: only the person can lift a refusal. An observation that occurred before the consent
-   * standing changes nothing and is answered as `superseded`; of two of the same moment the
-   * refusal wins.
+   * Record that a destination agreed to have its opens and clicks tracked, as an `imported`
+   * consent collected outside sphericon (a consent banner, an account setting). It is kept in
+   * `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
+   * refusal: only the person can lift one. An observation that occurred before the consent
+   * standing changes nothing and is answered as `superseded`.
    */
-  @route("/engagement-tracking-consents")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -473,7 +465,29 @@ namespace EngagementTracking {
     ...IdempotencyKeyHeader,
     @body body: RecordEngagementTrackingInput,
   ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
+}
 
+@route("/engagement-tracking-refusals")
+@tag("Consent")
+namespace EngagementTrackingRefusals {
+  /**
+   * Record that a destination refused to have its opens and clicks tracked, as an `imported`
+   * consent collected outside sphericon. A refusal always applies, and is kept in the immutable
+   * `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+   * standing changes nothing and is answered as `superseded`; of two of the same moment the
+   * refusal wins.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.change)
+  op create(
+    ...IdempotencyKeyHeader,
+    @body body: RecordEngagementTrackingInput,
+  ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
+}
+
+@tag("Consent")
+namespace EngagementTracking {
   /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @route("/engagement-tracking-consents")
   @list

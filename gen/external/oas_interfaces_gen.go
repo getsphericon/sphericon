@@ -5,10 +5,6 @@ type BroadcastsTestSendRes interface {
 	broadcastsTestSendRes()
 }
 
-type ConfirmationRequestsCreateRes interface {
-	confirmationRequestsCreateRes()
-}
-
 type ContactDataExportsCreateRes interface {
 	contactDataExportsCreateRes()
 }

@@ -4,7 +4,3 @@ package generated
 type BroadcastsTestSendRes interface {
 	broadcastsTestSendRes()
 }
-
-type ConfirmationRequestsCreateRes interface {
-	confirmationRequestsCreateRes()
-}

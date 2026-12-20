@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleResource;
 use Sphericon\Generated\Models\UpdateRuleInput;
 use Sphericon\Generated\Rules\Item\Deactivate\DeactivateRequestBuilder;
-use Sphericon\Generated\Rules\Item\DryRun\DryRunRequestBuilder;
+use Sphericon\Generated\Rules\Item\FiringPreviews\FiringPreviewsRequestBuilder;
 use Sphericon\Generated\Rules\Item\Firings\FiringsRequestBuilder;
 use Sphericon\Generated\Rules\Item\Publish\PublishRequestBuilder;
 use Sphericon\Generated\Rules\Item\Revert\RevertRequestBuilder;
@@ -31,10 +31,10 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The dryRun property
+     * The firingPreviews property
     */
-    public function dryRun(): DryRunRequestBuilder {
-        return new DryRunRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function firingPreviews(): FiringPreviewsRequestBuilder {
+        return new FiringPreviewsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

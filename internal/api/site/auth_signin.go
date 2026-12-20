@@ -18,10 +18,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
-// SiteAuthSigninProviders lists the Sign-in providers the Instance enabled, for the buttons
+// SiteAuthSignInProvidersList lists the Sign-in providers the Instance enabled, for the buttons
 // of the login and sign up pages (empty when none is configured), and whether sign-up is open
 // (ADR 0237), asked at every request so that a Staff member's closing shows at once.
-func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSigninProviders, error) {
+func (h *Handlers) SiteAuthSignInProvidersList(ctx context.Context) (*siteapi.SiteSigninProviders, error) {
 	signUpOpen, err := h.Instance.SignUpOpen(ctx)
 	if err != nil {
 		return nil, err
@@ -32,10 +32,10 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 	})), nil
 }
 
-// SiteAuthSigninStart begins a provider sign-in (ADR 0048): it draws the flow, keeps it in
+// SiteAuthSignInProviderAuthorizationGet begins a provider sign-in (ADR 0048): it draws the flow, keeps it in
 // the signed flow cookie with the `return_to` that survived validation, and redirects the
 // browser to the provider.
-func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAuthSigninStartParams) (*siteapi.SiteAuthSigninStartFound, error) {
+func (h *Handlers) SiteAuthSignInProviderAuthorizationGet(_ context.Context, params siteapi.SiteAuthSignInProviderAuthorizationGetParams) (*siteapi.SiteAuthSignInProviderAuthorizationGetFound, error) {
 	authURL, flow, err := h.Signin.Start(params.Provider, signinprovider.SafeReturnTo(params.ReturnTo.Or("")))
 	if err != nil {
 		return nil, err
@@ -46,19 +46,19 @@ func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAut
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAuthSigninStartFound{
+	return &siteapi.SiteAuthSignInProviderAuthorizationGetFound{
 		Location:  authURL,
 		SetCookie: h.Sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
 	}, nil
 }
 
-// SiteAuthSigninCallback is where the provider sends the browser back. Whatever happens it
+// SiteAuthSignInProviderCallback is where the provider sends the browser back. Whatever happens it
 // answers with a redirect: to the page the flow began from with the session cookie, or to
 // the login page with the Reason, which the SPA renders. A callback that is not for a flow
 // this browser began (no cookie, another state) is refused before the provider is asked
 // anything. The sign-in itself is the Sign-up module's (signup.Module.SignInWithProvider); what it
 // did becomes the cookie or the redirect here.
-func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.SiteAuthSigninCallbackParams) (*siteapi.SiteAuthSigninCallbackFound, error) {
+func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params siteapi.SiteAuthSignInProviderCallbackParams) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	if !h.Signin.Has(params.Provider) {
 		return h.signinRefused(signinprovider.Flow{}, signinreason.ProviderUnavailable), nil
 	}
@@ -90,14 +90,14 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 		if err != nil {
 			return nil, err
 		}
-		return h.signinHeld(flow, pagelinks.SigninPending(), "token", token), nil
+		return h.signinHeld(flow, pagelinks.SignUpPending(), "token", token), nil
 	case signup.SecondFactorDue:
 		// The login page finishes it through the same second step as after a password.
 		challenge, err := h.UserLogin.Challenge(res.User, res.ChallengeBinding, flow.Provider, res.At)
 		if err != nil {
 			return nil, err
 		}
-		return h.signinHeld(flow, pagelinks.LoginSecondFactor(), "challenge", challenge), nil
+		return h.signinHeld(flow, pagelinks.SignInSecondFactor(), "challenge", challenge), nil
 	case signup.IdentityLinked, signup.SignedIn:
 		current, _ := h.Sessions.SessionOf(session)
 		return h.signinLanded(flow, res.Session(current), res)
@@ -108,12 +108,12 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 // signinLanded is the redirect of a flow that succeeded: the session sess of the User the
 // sign-in landed on, to the page the flow began from, or to the home page (the settings page
 // for a link).
-func (h *Handlers) signinLanded(flow signinprovider.Flow, sess sessions.Session, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSigninCallbackFound, error) {
+func (h *Handlers) signinLanded(flow signinprovider.Flow, sess sessions.Session, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	cookie, err := h.Sessions.Issue(res.User, sess)
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAuthSigninCallbackFound{
+	return &siteapi.SiteAuthSignInProviderCallbackFound{
 		Location:  cmp.Or(flow.ReturnTo, flowPage(flow, false).String()),
 		SetCookie: siteapi.NewOptString(cookie.String()),
 	}, nil
@@ -133,7 +133,7 @@ func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 		// The same for a flow that began on a Join link, which tells the person why they were not let in.
 		return pagelinks.JoinToken(flow.JoinLink)
 	case refused:
-		return pagelinks.Login()
+		return pagelinks.SignIn()
 	}
 	return pagelinks.Home()
 }
@@ -141,8 +141,8 @@ func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 // signinRefused is the redirect of a flow that did not succeed: the login page with the
 // Reason (the settings page for a link), and the flow cookie cleared so a finished flow
 // leaves nothing behind. A refusal before any flow was opened passes the zero Flow.
-func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinreason.Reason) *siteapi.SiteAuthSigninCallbackFound {
-	return &siteapi.SiteAuthSigninCallbackFound{
+func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinreason.Reason) *siteapi.SiteAuthSignInProviderCallbackFound {
+	return &siteapi.SiteAuthSignInProviderCallbackFound{
 		Location:  flowPage(flow, true).With(url.Values{"error": {string(reason)}}).String(),
 		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 	}

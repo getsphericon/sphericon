@@ -13,7 +13,7 @@ import type {
   SiteSecondFactorStatus,
   SiteUserResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'

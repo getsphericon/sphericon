@@ -100,7 +100,7 @@ func (b *RedirectBrowser) AnswerPending(t *testing.T, callback Reply) Reply {
 	}
 	next, err := url.Parse(callback.Header.Get("Location"))
 	require.NoError(t, err)
-	if next.Path != "/signin-pending" {
+	if next.Path != "/sign-up/pending" {
 		return callback
 	}
 	body, err := json.Marshal(map[string]any{
@@ -108,7 +108,7 @@ func (b *RedirectBrowser) AnswerPending(t *testing.T, callback Reply) Reply {
 		"signupItems": RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
-	done := b.PostJSON(t, "/site/auth/signin-pending", string(body))
+	done := b.PostJSON(t, "/site/pending-sign-up/accept", string(body))
 	require.Equal(t, http.StatusNoContent, done.StatusCode, done.Body)
 	location := next.Query().Get("redirect")
 	if location == "" {

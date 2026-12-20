@@ -563,7 +563,7 @@ func (c *InputsImpl) EngagementTracking(source *external.RecordEngagementTrackin
 	if source != nil {
 		engagementtrackingRecordInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingRecordInput.Destination = (*source).Destination
-		engagementtrackingRecordInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingRecordInput.State: ignore
 		// engagementtrackingRecordInput.Provenance: ignore
 		engagementtrackingRecordInput.OccurredAt = timestampIn((*source).OccurredAt)
 	}

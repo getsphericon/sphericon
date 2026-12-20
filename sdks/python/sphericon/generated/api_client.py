@@ -18,7 +18,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .attention.attention_request_builder import AttentionRequestBuilder
     from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
-    from .auth.auth_request_builder import AuthRequestBuilder
     from .automations.automations_request_builder import AutomationsRequestBuilder
     from .brand_kit.brand_kit_request_builder import BrandKitRequestBuilder
     from .broadcasts.broadcasts_request_builder import BroadcastsRequestBuilder
@@ -29,9 +28,16 @@ if TYPE_CHECKING:
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
     from .destination_lookups.destination_lookups_request_builder import DestinationLookupsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
+    from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
+    from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+    from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
+    from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
+    from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+    from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
+    from .me.me_request_builder import MeRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
@@ -44,6 +50,7 @@ if TYPE_CHECKING:
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .templates.templates_request_builder import TemplatesRequestBuilder
+    from .tokens.tokens_request_builder import TokensRequestBuilder
     from .topics.topics_request_builder import TopicsRequestBuilder
     from .tracking_domains.tracking_domains_request_builder import TrackingDomainsRequestBuilder
     from .unsubscribes.unsubscribes_request_builder import UnsubscribesRequestBuilder
@@ -95,15 +102,6 @@ class ApiClient(BaseRequestBuilder):
         from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
 
         return AuditEntriesRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def auth(self) -> AuthRequestBuilder:
-        """
-        The auth property
-        """
-        from .auth.auth_request_builder import AuthRequestBuilder
-
-        return AuthRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def automations(self) -> AutomationsRequestBuilder:
@@ -187,6 +185,15 @@ class ApiClient(BaseRequestBuilder):
         return DestinationLookupsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def email_lint_reports(self) -> EmailLintReportsRequestBuilder:
+        """
+        The emailLintReports property
+        """
+        from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
+
+        return EmailLintReportsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def emails(self) -> EmailsRequestBuilder:
         """
         The emails property
@@ -205,6 +212,33 @@ class ApiClient(BaseRequestBuilder):
         return EngagementTrackingConsentsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def engagement_tracking_grants(self) -> EngagementTrackingGrantsRequestBuilder:
+        """
+        The engagementTrackingGrants property
+        """
+        from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+
+        return EngagementTrackingGrantsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def engagement_tracking_refusals(self) -> EngagementTrackingRefusalsRequestBuilder:
+        """
+        The engagementTrackingRefusals property
+        """
+        from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
+
+        return EngagementTrackingRefusalsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def enrollments(self) -> EnrollmentsRequestBuilder:
+        """
+        The enrollments property
+        """
+        from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
+
+        return EnrollmentsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def events(self) -> EventsRequestBuilder:
         """
         The events property
@@ -214,6 +248,24 @@ class ApiClient(BaseRequestBuilder):
         return EventsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def http_step_previews(self) -> HttpStepPreviewsRequestBuilder:
+        """
+        The httpStepPreviews property
+        """
+        from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+
+        return HttpStepPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def initial_tokens(self) -> InitialTokensRequestBuilder:
+        """
+        The initialTokens property
+        """
+        from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
+
+        return InitialTokensRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def integrations(self) -> IntegrationsRequestBuilder:
         """
         The integrations property
@@ -221,6 +273,15 @@ class ApiClient(BaseRequestBuilder):
         from .integrations.integrations_request_builder import IntegrationsRequestBuilder
 
         return IntegrationsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def me(self) -> MeRequestBuilder:
+        """
+        The me property
+        """
+        from .me.me_request_builder import MeRequestBuilder
+
+        return MeRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def messages(self) -> MessagesRequestBuilder:
@@ -329,6 +390,15 @@ class ApiClient(BaseRequestBuilder):
         from .templates.templates_request_builder import TemplatesRequestBuilder
 
         return TemplatesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def tokens(self) -> TokensRequestBuilder:
+        """
+        The tokens property
+        """
+        from .tokens.tokens_request_builder import TokensRequestBuilder
+
+        return TokensRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def topics(self) -> TopicsRequestBuilder:

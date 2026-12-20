@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthSigninNotMe } from '../../generated/site/msw.gen.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
-import { Route as signinNotMeRoute } from '../../routes/signin-not-me.tsx'
+import { handleSiteAuthLinkedIdentityRevocationsCreate } from '../../generated/site/msw.gen.ts'
+import { Route as signinNotMeRoute } from '../../routes/sign-in-not-me.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -17,7 +17,7 @@ const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('unlinks the provider once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthSigninNotMe(recording(bodies, {})))
+  worker.use(handleSiteAuthLinkedIdentityRevocationsCreate(recording(bodies, {})))
   const { screen } = await renderWithRouter(
     <StrictMode>
       <SigninNotMePage />
@@ -34,7 +34,11 @@ test('unlinks the provider once, under StrictMode too, and links to sign in', as
 })
 
 test('shows the failure state when the link is rejected', async () => {
-  worker.use(handleSiteAuthSigninNotMe(() => problem(400, { code: 'invalid_reference' })))
+  worker.use(
+    handleSiteAuthLinkedIdentityRevocationsCreate(() =>
+      problem(400, { code: 'invalid_reference' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<SigninNotMePage />, MOUNT)
 
   await expect.element(screen.getByText('Link not accepted')).toBeInTheDocument()

@@ -3707,13 +3707,13 @@ func decodeSiteAuditSetRetentionParams(args [1]string, argsEscaped bool, r *http
 	return params, nil
 }
 
-// SiteAuthConfirmEmailChangeParams is parameters of SiteAuth_confirmEmailChange operation.
-type SiteAuthConfirmEmailChangeParams struct {
+// SiteAuthEmailChangeConfirmationsCreateParams is parameters of SiteAuth_emailChangeConfirmationsCreate operation.
+type SiteAuthEmailChangeConfirmationsCreateParams struct {
 	// The confirming browser's session, if any.
 	JWT OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSiteAuthConfirmEmailChangeParams(packed middleware.Parameters) (params SiteAuthConfirmEmailChangeParams) {
+func unpackSiteAuthEmailChangeConfirmationsCreateParams(packed middleware.Parameters) (params SiteAuthEmailChangeConfirmationsCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "JWT",
@@ -3726,7 +3726,7 @@ func unpackSiteAuthConfirmEmailChangeParams(packed middleware.Parameters) (param
 	return params
 }
 
-func decodeSiteAuthConfirmEmailChangeParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthConfirmEmailChangeParams, _ error) {
+func decodeSiteAuthEmailChangeConfirmationsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthEmailChangeConfirmationsCreateParams, _ error) {
 	c := uri.NewCookieDecoder(r)
 	// Decode cookie: JWT.
 	if err := func() error {
@@ -3770,14 +3770,15 @@ func decodeSiteAuthConfirmEmailChangeParams(args [0]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// SiteAuthResendVerificationParams is parameters of SiteAuth_resendVerification operation.
-type SiteAuthResendVerificationParams struct {
-	// The Sign-up browser cookie of the browser asking, if any: the new link binds to whatever cookie the
-	// caller holds and then signs that browser in without a password.
+// SiteAuthEmailVerificationsCreateParams is parameters of SiteAuth_emailVerificationsCreate operation.
+type SiteAuthEmailVerificationsCreateParams struct {
+	// The Sign-up browser cookie of the browser that signed up, if any. Its path is the `/site` prefix
+	// shared with resend, and it is SameSite=Strict: not sent on the cross-site click from the mail, but
+	// sent on the page's own later request.
 	SIGNUPBROWSER OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSiteAuthResendVerificationParams(packed middleware.Parameters) (params SiteAuthResendVerificationParams) {
+func unpackSiteAuthEmailVerificationsCreateParams(packed middleware.Parameters) (params SiteAuthEmailVerificationsCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "SIGN_UP_BROWSER",
@@ -3790,7 +3791,7 @@ func unpackSiteAuthResendVerificationParams(packed middleware.Parameters) (param
 	return params
 }
 
-func decodeSiteAuthResendVerificationParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthResendVerificationParams, _ error) {
+func decodeSiteAuthEmailVerificationsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthEmailVerificationsCreateParams, _ error) {
 	c := uri.NewCookieDecoder(r)
 	// Decode cookie: SIGN_UP_BROWSER.
 	if err := func() error {
@@ -3834,8 +3835,354 @@ func decodeSiteAuthResendVerificationParams(args [0]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// SiteAuthSigninCallbackParams is parameters of SiteAuth_signinCallback operation.
-type SiteAuthSigninCallbackParams struct {
+// SiteAuthPendingSignUpGetParams is parameters of SiteAuth_pendingSignUpGet operation.
+type SiteAuthPendingSignUpGetParams struct {
+	Reference string
+}
+
+func unpackSiteAuthPendingSignUpGetParams(packed middleware.Parameters) (params SiteAuthPendingSignUpGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "reference",
+			In:   "query",
+		}
+		params.Reference = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSiteAuthPendingSignUpGetParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthPendingSignUpGetParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: reference.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "reference",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Reference = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "reference",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteAuthSessionPasskeyCreateParams is parameters of SiteAuth_sessionPasskeyCreate operation.
+type SiteAuthSessionPasskeyCreateParams struct {
+	// The ceremony cookie set by `begin`.
+	PASSKEY OptString `json:",omitempty,omitzero"`
+}
+
+func unpackSiteAuthSessionPasskeyCreateParams(packed middleware.Parameters) (params SiteAuthSessionPasskeyCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "PASSKEY",
+			In:   "cookie",
+		}
+		if v, ok := packed[key]; ok {
+			params.PASSKEY = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeSiteAuthSessionPasskeyCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthSessionPasskeyCreateParams, _ error) {
+	c := uri.NewCookieDecoder(r)
+	// Decode cookie: PASSKEY.
+	if err := func() error {
+		cfg := uri.CookieParameterDecodingConfig{
+			Name:    "PASSKEY",
+			Explode: false,
+		}
+		if err := c.HasParam(cfg); err == nil {
+			if err := c.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPASSKEYVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPASSKEYVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PASSKEY.SetTo(paramsDotPASSKEYVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "PASSKEY",
+			In:   "cookie",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteAuthSignInProviderAuthorizationGetParams is parameters of SiteAuth_signInProviderAuthorizationGet operation.
+type SiteAuthSignInProviderAuthorizationGetParams struct {
+	Provider string
+	// A relative in-app path to land on after signing in.
+	ReturnTo OptString `json:",omitempty,omitzero"`
+	// The token of an Invitation link: the sign-in then accepts that Invitation when the provider's
+	// trusted email is the invited address, and an Invitation opens a closed Sign-up for that address (ADR
+	// 0042). A mismatch creates nothing.
+	Invitation OptString `json:",omitempty,omitzero"`
+	// The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a Join link
+	// opens a closed Sign-up, and an unusable link or a Deactivated member refuses the sign-in
+	// (`join_link_invalid`, `access_removed`).
+	Join OptString `json:",omitempty,omitzero"`
+}
+
+func unpackSiteAuthSignInProviderAuthorizationGetParams(packed middleware.Parameters) (params SiteAuthSignInProviderAuthorizationGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "provider",
+			In:   "path",
+		}
+		params.Provider = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnTo = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "invitation",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Invitation = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "join",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Join = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeSiteAuthSignInProviderAuthorizationGetParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAuthSignInProviderAuthorizationGetParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: provider.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "provider",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Provider = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "provider",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: return_to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnToVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnTo.SetTo(paramsDotReturnToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_to",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: invitation.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "invitation",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotInvitationVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotInvitationVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Invitation.SetTo(paramsDotInvitationVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "invitation",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: join.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "join",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotJoinVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotJoinVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Join.SetTo(paramsDotJoinVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "join",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteAuthSignInProviderCallbackParams is parameters of SiteAuth_signInProviderCallback operation.
+type SiteAuthSignInProviderCallbackParams struct {
 	Provider string
 	// The authorization code.
 	Code OptString `json:",omitempty,omitzero"`
@@ -3850,7 +4197,7 @@ type SiteAuthSigninCallbackParams struct {
 	JWT OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSiteAuthSigninCallbackParams(packed middleware.Parameters) (params SiteAuthSigninCallbackParams) {
+func unpackSiteAuthSignInProviderCallbackParams(packed middleware.Parameters) (params SiteAuthSignInProviderCallbackParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "provider",
@@ -3906,7 +4253,7 @@ func unpackSiteAuthSigninCallbackParams(packed middleware.Parameters) (params Si
 	return params
 }
 
-func decodeSiteAuthSigninCallbackParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAuthSigninCallbackParams, _ error) {
+func decodeSiteAuthSignInProviderCallbackParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAuthSignInProviderCallbackParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	c := uri.NewCookieDecoder(r)
 	// Decode path: provider.
@@ -4158,298 +4505,14 @@ func decodeSiteAuthSigninCallbackParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// SiteAuthSigninPendingParams is parameters of SiteAuth_signinPending operation.
-type SiteAuthSigninPendingParams struct {
-	Token string
-}
-
-func unpackSiteAuthSigninPendingParams(packed middleware.Parameters) (params SiteAuthSigninPendingParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "token",
-			In:   "query",
-		}
-		params.Token = packed[key].(string)
-	}
-	return params
-}
-
-func decodeSiteAuthSigninPendingParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthSigninPendingParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: token.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "token",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Token = c
-				return nil
-			}); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "token",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteAuthSigninStartParams is parameters of SiteAuth_signinStart operation.
-type SiteAuthSigninStartParams struct {
-	Provider string
-	// A relative in-app path to land on after signing in.
-	ReturnTo OptString `json:",omitempty,omitzero"`
-	// The token of an Invitation link: the sign-in then accepts that Invitation when the provider's
-	// trusted email is the invited address, and an Invitation opens a closed Sign-up for that address (ADR
-	// 0042). A mismatch creates nothing.
-	Invitation OptString `json:",omitempty,omitzero"`
-	// The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a Join link
-	// opens a closed Sign-up, and an unusable link or a Deactivated member refuses the sign-in
-	// (`join_link_invalid`, `access_removed`).
-	Join OptString `json:",omitempty,omitzero"`
-}
-
-func unpackSiteAuthSigninStartParams(packed middleware.Parameters) (params SiteAuthSigninStartParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "provider",
-			In:   "path",
-		}
-		params.Provider = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_to",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnTo = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "invitation",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Invitation = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "join",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Join = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeSiteAuthSigninStartParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAuthSigninStartParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode path: provider.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "provider",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Provider = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "provider",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode query: return_to.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_to",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnToVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnToVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnTo.SetTo(paramsDotReturnToVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_to",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: invitation.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "invitation",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotInvitationVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotInvitationVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Invitation.SetTo(paramsDotInvitationVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "invitation",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: join.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "join",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotJoinVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotJoinVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Join.SetTo(paramsDotJoinVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "join",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteAuthVerifyEmailParams is parameters of SiteAuth_verifyEmail operation.
-type SiteAuthVerifyEmailParams struct {
-	// The Sign-up browser cookie of the browser that signed up, if any. Its path is the auth prefix shared
-	// with resend, and it is SameSite=Strict: not sent on the cross-site click from the mail, but sent on
-	// the page's own later request.
+// SiteAuthVerificationEmailsCreateParams is parameters of SiteAuth_verificationEmailsCreate operation.
+type SiteAuthVerificationEmailsCreateParams struct {
+	// The Sign-up browser cookie of the browser asking, if any: the new link binds to whatever cookie the
+	// caller holds and then signs that browser in without a password.
 	SIGNUPBROWSER OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSiteAuthVerifyEmailParams(packed middleware.Parameters) (params SiteAuthVerifyEmailParams) {
+func unpackSiteAuthVerificationEmailsCreateParams(packed middleware.Parameters) (params SiteAuthVerificationEmailsCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "SIGN_UP_BROWSER",
@@ -4462,7 +4525,7 @@ func unpackSiteAuthVerifyEmailParams(packed middleware.Parameters) (params SiteA
 	return params
 }
 
-func decodeSiteAuthVerifyEmailParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthVerifyEmailParams, _ error) {
+func decodeSiteAuthVerificationEmailsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthVerificationEmailsCreateParams, _ error) {
 	c := uri.NewCookieDecoder(r)
 	// Decode cookie: SIGN_UP_BROWSER.
 	if err := func() error {
@@ -5670,6 +5733,86 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
+// SiteAutomationsCheckUnknownPathParams is parameters of SiteAutomations_checkUnknownPath operation.
+type SiteAutomationsCheckUnknownPathParams struct {
+	WorkspaceId EntityId
+}
+
+func unpackSiteAutomationsCheckUnknownPathParams(packed middleware.Parameters) (params SiteAutomationsCheckUnknownPathParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteAutomationsCheckUnknownPathParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsCheckUnknownPathParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteAutomationsCreateParams is parameters of SiteAutomations_create operation.
 type SiteAutomationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -5896,88 +6039,6 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteAutomationsDryRunHttpStepParams is parameters of SiteAutomations_dryRunHttpStep operation.
-type SiteAutomationsDryRunHttpStepParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-}
-
-func unpackSiteAutomationsDryRunHttpStepParams(packed middleware.Parameters) (params SiteAutomationsDryRunHttpStepParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteAutomationsDryRunHttpStepParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsDryRunHttpStepParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
 			In:   "path",
 			Err:  err,
 		}
@@ -6750,6 +6811,86 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
+// SiteAutomationsPreviewHttpStepParams is parameters of SiteAutomations_previewHttpStep operation.
+type SiteAutomationsPreviewHttpStepParams struct {
+	WorkspaceId EntityId
+}
+
+func unpackSiteAutomationsPreviewHttpStepParams(packed middleware.Parameters) (params SiteAutomationsPreviewHttpStepParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteAutomationsPreviewHttpStepParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsPreviewHttpStepParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteAutomationsPublishParams is parameters of SiteAutomations_publish operation.
 type SiteAutomationsPublishParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -7347,88 +7488,6 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteAutomationsUnknownPathParams is parameters of SiteAutomations_unknownPath operation.
-type SiteAutomationsUnknownPathParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-}
-
-func unpackSiteAutomationsUnknownPathParams(packed middleware.Parameters) (params SiteAutomationsUnknownPathParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteAutomationsUnknownPathParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsUnknownPathParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
 			In:   "path",
 			Err:  err,
 		}
@@ -19704,13 +19763,13 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// SiteEngagementTrackingCreateParams is parameters of SiteEngagementTracking_create operation.
-type SiteEngagementTrackingCreateParams struct {
+// SiteEngagementTrackingGrantsCreateParams is parameters of SiteEngagementTrackingGrants_create operation.
+type SiteEngagementTrackingGrantsCreateParams struct {
 	WorkspaceId EntityId
 	ContactId   EntityId
 }
 
-func unpackSiteEngagementTrackingCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingCreateParams) {
+func unpackSiteEngagementTrackingGrantsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingGrantsCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -19728,7 +19787,155 @@ func unpackSiteEngagementTrackingCreateParams(packed middleware.Parameters) (par
 	return params
 }
 
-func decodeSiteEngagementTrackingCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingCreateParams, _ error) {
+func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingGrantsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: contactId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "contactId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotContactIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContactIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "contactId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteEngagementTrackingRefusalsCreateParams is parameters of SiteEngagementTrackingRefusals_create operation.
+type SiteEngagementTrackingRefusalsCreateParams struct {
+	WorkspaceId EntityId
+	ContactId   EntityId
+}
+
+func unpackSiteEngagementTrackingRefusalsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingRefusalsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "contactId",
+			In:   "path",
+		}
+		params.ContactId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingRefusalsCreateParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -19855,7 +20062,6 @@ func decodeSiteEngagementTrackingCreateParams(args [2]string, argsEscaped bool, 
 // SiteEnrollmentsGetParams is parameters of SiteEnrollments_get operation.
 type SiteEnrollmentsGetParams struct {
 	WorkspaceId  EntityId
-	AutomationId EntityId
 	EnrollmentId EntityId
 }
 
@@ -19869,13 +20075,6 @@ func unpackSiteEnrollmentsGetParams(packed middleware.Parameters) (params SiteEn
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "automationId",
-			In:   "path",
-		}
-		params.AutomationId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "enrollmentId",
 			In:   "path",
 		}
@@ -19884,7 +20083,7 @@ func unpackSiteEnrollmentsGetParams(packed middleware.Parameters) (params SiteEn
 	return params
 }
 
-func decodeSiteEnrollmentsGetParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEnrollmentsGetParams, _ error) {
+func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEnrollmentsGetParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -19945,71 +20144,11 @@ func decodeSiteEnrollmentsGetParams(args [3]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode path: automationId.
+	// Decode path: enrollmentId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "automationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotAutomationIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotAutomationIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: enrollmentId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -20687,9 +20826,11 @@ func decodeSiteEventSourcesAddInputParams(args [2]string, argsEscaped bool, r *h
 
 // SiteEventSourcesArchiveParams is parameters of SiteEventSources_archive operation.
 type SiteEventSourcesArchiveParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params SiteEventSourcesArchiveParams) {
@@ -20702,13 +20843,6 @@ func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params S
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -20717,7 +20851,7 @@ func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params S
 	return params
 }
 
-func decodeSiteEventSourcesArchiveParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesArchiveParams, _ error) {
+func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesArchiveParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -20778,56 +20912,11 @@ func decodeSiteEventSourcesArchiveParams(args [3]string, argsEscaped bool, r *ht
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -20888,9 +20977,11 @@ func decodeSiteEventSourcesArchiveParams(args [3]string, argsEscaped bool, r *ht
 
 // SiteEventSourcesDisableParams is parameters of SiteEventSources_disable operation.
 type SiteEventSourcesDisableParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesDisableParams(packed middleware.Parameters) (params SiteEventSourcesDisableParams) {
@@ -20903,13 +20994,6 @@ func unpackSiteEventSourcesDisableParams(packed middleware.Parameters) (params S
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -20918,7 +21002,7 @@ func unpackSiteEventSourcesDisableParams(packed middleware.Parameters) (params S
 	return params
 }
 
-func decodeSiteEventSourcesDisableParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesDisableParams, _ error) {
+func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesDisableParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -20979,56 +21063,11 @@ func decodeSiteEventSourcesDisableParams(args [3]string, argsEscaped bool, r *ht
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -21089,9 +21128,11 @@ func decodeSiteEventSourcesDisableParams(args [3]string, argsEscaped bool, r *ht
 
 // SiteEventSourcesEnableParams is parameters of SiteEventSources_enable operation.
 type SiteEventSourcesEnableParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesEnableParams(packed middleware.Parameters) (params SiteEventSourcesEnableParams) {
@@ -21104,13 +21145,6 @@ func unpackSiteEventSourcesEnableParams(packed middleware.Parameters) (params Si
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -21119,7 +21153,7 @@ func unpackSiteEventSourcesEnableParams(packed middleware.Parameters) (params Si
 	return params
 }
 
-func decodeSiteEventSourcesEnableParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesEnableParams, _ error) {
+func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesEnableParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -21180,7 +21214,7 @@ func decodeSiteEventSourcesEnableParams(args [3]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -21192,24 +21226,39 @@ func decodeSiteEventSourcesEnableParams(args [3]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
+				Param:   "inputId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotInputIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotInputIdVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
+				params.InputId = EntityId(paramsDotInputIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.InputId.Validate(); err != nil {
 					return err
 				}
-
-				params.Platform = c
 				return nil
 			}(); err != nil {
 				return err
@@ -21220,16 +21269,107 @@ func decodeSiteEventSourcesEnableParams(args [3]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
+			Name: "inputId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteEventSourcesIssueKeyParams is parameters of SiteEventSources_issueKey operation.
+type SiteEventSourcesIssueKeyParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceId EntityId
+	// Stable identifier of the input.
+	InputId EntityId
+}
+
+func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params SiteEventSourcesIssueKeyParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "inputId",
+			In:   "path",
+		}
+		params.InputId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesIssueKeyParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
 			In:   "path",
 			Err:  err,
 		}
 	}
 	// Decode path: inputId.
 	if err := func() error {
-		param := args[2]
+		param := args[1]
 		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
+			unescaped, err := url.PathUnescape(args[1])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -21368,27 +21508,22 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
-// SiteEventSourcesReissueKeyParams is parameters of SiteEventSources_reissueKey operation.
-type SiteEventSourcesReissueKeyParams struct {
+// SiteEventSourcesListKeysParams is parameters of SiteEventSources_listKeys operation.
+type SiteEventSourcesListKeysParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
-func unpackSiteEventSourcesReissueKeyParams(packed middleware.Parameters) (params SiteEventSourcesReissueKeyParams) {
+func unpackSiteEventSourcesListKeysParams(packed middleware.Parameters) (params SiteEventSourcesListKeysParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
 			In:   "path",
 		}
 		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -21400,7 +21535,7 @@ func unpackSiteEventSourcesReissueKeyParams(packed middleware.Parameters) (param
 	return params
 }
 
-func decodeSiteEventSourcesReissueKeyParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesReissueKeyParams, _ error) {
+func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesListKeysParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -21461,56 +21596,11 @@ func decodeSiteEventSourcesReissueKeyParams(args [3]string, argsEscaped bool, r 
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -21569,14 +21659,18 @@ func decodeSiteEventSourcesReissueKeyParams(args [3]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// SiteEventSourcesRenameInputParams is parameters of SiteEventSources_renameInput operation.
-type SiteEventSourcesRenameInputParams struct {
+// SiteEventSourcesRetireKeyParams is parameters of SiteEventSources_retireKey operation.
+type SiteEventSourcesRetireKeyParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
+	// Unique identifier.
+	KeyId EntityId
 }
 
-func unpackSiteEventSourcesRenameInputParams(packed middleware.Parameters) (params SiteEventSourcesRenameInputParams) {
+func unpackSiteEventSourcesRetireKeyParams(packed middleware.Parameters) (params SiteEventSourcesRetireKeyParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -21586,22 +21680,22 @@ func unpackSiteEventSourcesRenameInputParams(packed middleware.Parameters) (para
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
 		params.InputId = packed[key].(EntityId)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "keyId",
+			In:   "path",
+		}
+		params.KeyId = packed[key].(EntityId)
+	}
 	return params
 }
 
-func decodeSiteEventSourcesRenameInputParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRenameInputParams, _ error) {
+func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRetireKeyParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -21662,56 +21756,11 @@ func decodeSiteEventSourcesRenameInputParams(args [3]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -21767,30 +21816,85 @@ func decodeSiteEventSourcesRenameInputParams(args [3]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
+	// Decode path: keyId.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "keyId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotKeyIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKeyIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.KeyId = EntityId(paramsDotKeyIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.KeyId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyId",
+			In:   "path",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
-// SiteEventSourcesRetirePreviousKeyParams is parameters of SiteEventSources_retirePreviousKey operation.
-type SiteEventSourcesRetirePreviousKeyParams struct {
+// SiteEventSourcesRevokeKeysParams is parameters of SiteEventSources_revokeKeys operation.
+type SiteEventSourcesRevokeKeysParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
-func unpackSiteEventSourcesRetirePreviousKeyParams(packed middleware.Parameters) (params SiteEventSourcesRetirePreviousKeyParams) {
+func unpackSiteEventSourcesRevokeKeysParams(packed middleware.Parameters) (params SiteEventSourcesRevokeKeysParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
 			In:   "path",
 		}
 		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -21802,7 +21906,7 @@ func unpackSiteEventSourcesRetirePreviousKeyParams(packed middleware.Parameters)
 	return params
 }
 
-func decodeSiteEventSourcesRetirePreviousKeyParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRetirePreviousKeyParams, _ error) {
+func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRevokeKeysParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -21863,257 +21967,11 @@ func decodeSiteEventSourcesRetirePreviousKeyParams(args [3]string, argsEscaped b
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "inputId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotInputIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotInputIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.InputId = EntityId(paramsDotInputIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "inputId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteEventSourcesRevokeKeyParams is parameters of SiteEventSources_revokeKey operation.
-type SiteEventSourcesRevokeKeyParams struct {
-	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
-}
-
-func unpackSiteEventSourcesRevokeKeyParams(packed middleware.Parameters) (params SiteEventSourcesRevokeKeyParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "inputId",
-			In:   "path",
-		}
-		params.InputId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteEventSourcesRevokeKeyParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRevokeKeyParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: platform.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -22174,9 +22032,11 @@ func decodeSiteEventSourcesRevokeKeyParams(args [3]string, argsEscaped bool, r *
 
 // SiteEventSourcesRotateKeyParams is parameters of SiteEventSources_rotateKey operation.
 type SiteEventSourcesRotateKeyParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesRotateKeyParams(packed middleware.Parameters) (params SiteEventSourcesRotateKeyParams) {
@@ -22189,13 +22049,6 @@ func unpackSiteEventSourcesRotateKeyParams(packed middleware.Parameters) (params
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -22204,7 +22057,7 @@ func unpackSiteEventSourcesRotateKeyParams(packed middleware.Parameters) (params
 	return params
 }
 
-func decodeSiteEventSourcesRotateKeyParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRotateKeyParams, _ error) {
+func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRotateKeyParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -22265,56 +22118,11 @@ func decodeSiteEventSourcesRotateKeyParams(args [3]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -22375,9 +22183,11 @@ func decodeSiteEventSourcesRotateKeyParams(args [3]string, argsEscaped bool, r *
 
 // SiteEventSourcesUnarchiveParams is parameters of SiteEventSources_unarchive operation.
 type SiteEventSourcesUnarchiveParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesUnarchiveParams(packed middleware.Parameters) (params SiteEventSourcesUnarchiveParams) {
@@ -22390,13 +22200,6 @@ func unpackSiteEventSourcesUnarchiveParams(packed middleware.Parameters) (params
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -22405,7 +22208,7 @@ func unpackSiteEventSourcesUnarchiveParams(packed middleware.Parameters) (params
 	return params
 }
 
-func decodeSiteEventSourcesUnarchiveParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesUnarchiveParams, _ error) {
+func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesUnarchiveParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -22466,56 +22269,11 @@ func decodeSiteEventSourcesUnarchiveParams(args [3]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -22576,9 +22334,11 @@ func decodeSiteEventSourcesUnarchiveParams(args [3]string, argsEscaped bool, r *
 
 // SiteEventSourcesUpdateParams is parameters of SiteEventSources_update operation.
 type SiteEventSourcesUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
-	Platform    string
-	InputId     EntityId
+	// Stable identifier of the input.
+	InputId EntityId
 }
 
 func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params SiteEventSourcesUpdateParams) {
@@ -22591,13 +22351,6 @@ func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params Si
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "platform",
-			In:   "path",
-		}
-		params.Platform = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
@@ -22606,7 +22359,7 @@ func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params Si
 	return params
 }
 
-func decodeSiteEventSourcesUpdateParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesUpdateParams, _ error) {
+func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesUpdateParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -22667,56 +22420,11 @@ func decodeSiteEventSourcesUpdateParams(args [3]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
-	// Decode path: platform.
+	// Decode path: inputId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "platform",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Platform = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "platform",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: inputId.
-	if err := func() error {
-		param := args[2]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -30091,69 +29799,6 @@ func decodeSiteOptionalConsentsSetParams(args [1]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
-// SitePasskeyLoginFinishParams is parameters of SitePasskeyLogin_finish operation.
-type SitePasskeyLoginFinishParams struct {
-	// The ceremony cookie set by `begin`.
-	PASSKEY OptString `json:",omitempty,omitzero"`
-}
-
-func unpackSitePasskeyLoginFinishParams(packed middleware.Parameters) (params SitePasskeyLoginFinishParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "PASSKEY",
-			In:   "cookie",
-		}
-		if v, ok := packed[key]; ok {
-			params.PASSKEY = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeSitePasskeyLoginFinishParams(args [0]string, argsEscaped bool, r *http.Request) (params SitePasskeyLoginFinishParams, _ error) {
-	c := uri.NewCookieDecoder(r)
-	// Decode cookie: PASSKEY.
-	if err := func() error {
-		cfg := uri.CookieParameterDecodingConfig{
-			Name:    "PASSKEY",
-			Explode: false,
-		}
-		if err := c.HasParam(cfg); err == nil {
-			if err := c.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotPASSKEYVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotPASSKEYVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.PASSKEY.SetTo(paramsDotPASSKEYVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "PASSKEY",
-			In:   "cookie",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // SitePasskeysFinishCheckParams is parameters of SitePasskeys_finishCheck operation.
 type SitePasskeysFinishCheckParams struct {
 	// The ceremony cookie set by `beginCheck`.
@@ -32899,157 +32544,6 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
-// SiteRulesDryRunParams is parameters of SiteRules_dryRun operation.
-type SiteRulesDryRunParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	// Unique identifier.
-	RuleId EntityId
-}
-
-func unpackSiteRulesDryRunParams(packed middleware.Parameters) (params SiteRulesDryRunParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "ruleId",
-			In:   "path",
-		}
-		params.RuleId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteRulesDryRunParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteRulesDryRunParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: ruleId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "ruleId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotRuleIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotRuleIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ruleId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // SiteRulesGetParams is parameters of SiteRules_get operation.
 type SiteRulesGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -33705,6 +33199,154 @@ func decodeSiteRulesListParams(args [1]string, argsEscaped bool, r *http.Request
 		return params, &ogenerrors.DecodeParamError{
 			Name: "direction",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteRulesPreviewFiringParams is parameters of SiteRules_previewFiring operation.
+type SiteRulesPreviewFiringParams struct {
+	WorkspaceId EntityId
+	RuleId      EntityId
+}
+
+func unpackSiteRulesPreviewFiringParams(packed middleware.Parameters) (params SiteRulesPreviewFiringParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "ruleId",
+			In:   "path",
+		}
+		params.RuleId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteRulesPreviewFiringParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: ruleId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "ruleId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotRuleIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRuleIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.RuleId = EntityId(paramsDotRuleIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.RuleId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ruleId",
+			In:   "path",
 			Err:  err,
 		}
 	}
