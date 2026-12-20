@@ -161,14 +161,6 @@ permissions:
     skills: true
   '@tanstack/match-sorter-utils':
     skills: true
-# Where pnpm links the approved packages' skills: the directory mise links its tools' skills into
-# (.claude/skills links to it), and only there. Unset, pnpm links into every `.<name>/skills` of
-# the root and creates the directory of the agent that runs it, so under Claude Code a checkout
-# without the link would get a .claude/skills directory of its own; named, it is created if
-# missing.
-skills:
-  dirs:
-    - .agents/skills
 patchedDependencies:
   # BlockNote's schema constraints exclude its own heading (exact optional properties) and
   # boolean styles (render and extensions can take undefined). Drop when both specs infer without the patch.

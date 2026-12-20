@@ -171,6 +171,13 @@ GOFLAGS = "-trimpath -gcflags=github.com/getsphericon/sphericon/ent/...=-dwarf=f
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the
 # pre-commit hook, check:security) reads it from here.
 BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
+# Where pnpm links the approved packages' skills (`permissions` in pnpm-workspace.yaml): the
+# directory mise links its tools' skills into (.claude/skills links to it), and only there. Unset,
+# pnpm links into every `.<name>/skills` of the root and creates the directory of the agent that
+# runs it, so under Claude Code a worktree, which has no .claude/skills until `mise run skills`,
+# would get one holding only these skills, in place of the primary checkout's. pnpm-workspace.yaml
+# may not name the directories (pnpm 12.30 ignores them there); this variable overrides its default.
+PNPM_CONFIG_SKILLS_DIRS = '[".agents/skills"]'
 # Dev-only secret so a fresh clone authenticates out of the box.
 SPHERICON_JWT_SECRET = "dev-secret-change-in-production"
 # Dev-only Staff member secret (turns the Staff sign-in on, ADR 0063); never the site's.
