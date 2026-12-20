@@ -85,10 +85,10 @@ func TestConsentScreenDescribesTheRequest(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "Fixture Connector", got.ClientName)
-	assert.Equal(t, []siteapi.GrantableScope{"contacts:read"}, got.Scopes)
-	assert.Equal(t, []siteapi.SendScope{"emails:send", "mcp:send"}, got.SendScopes, "send-class scopes await an explicit opt-in, and bring the MCP send lock's key")
-	assert.Equal(t, []siteapi.SetupScope{"sending_domains:write"}, got.SetupScopes, "setup scopes await an opt-in of their own and bring no mcp:send")
-	assert.Equal(t, siteapi.SiteOAuthAuthorizationRequestRequiredPermissions{"sending_domains:write": siteapi.PermissionSendingDomainsManage}, got.RequiredPermissions,
+	assert.Equal(t, []siteapi.GrantableScope{siteapi.GrantableScopeContactsRead}, got.Scopes)
+	assert.Equal(t, []siteapi.SendScope{siteapi.SendScopeEmailsSend, siteapi.SendScopeMcpSend}, got.SendScopes, "send-class scopes await an explicit opt-in, and bring the MCP send lock's key")
+	assert.Equal(t, []siteapi.SetupScope{siteapi.SetupScopeSendingDomainsWrite}, got.SetupScopes, "setup scopes await an opt-in of their own and bring no mcp:send")
+	assert.Equal(t, siteapi.SiteOAuthAuthorizationRequestRequiredPermissions{string(siteapi.SetupScopeSendingDomainsWrite): siteapi.PermissionSendingDomainsManage}, got.RequiredPermissions,
 		"the screen learns which requested scope needs a Permission to grant")
 }
 
@@ -133,7 +133,7 @@ func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 func TestConsentAnAdminMayApprove(t *testing.T) {
 	env := testhelper.Setup(t)
 	admin := fixtures.AdminAliceEmail
-	in := approval("contacts:write", false)
+	in := approval(string(tokenscope.GrantableScopeContactsWrite), false)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, admin).SiteOAuthDecide(t.Context(), &in)
@@ -158,7 +158,7 @@ func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	// It is an Agent connection: a scoped token of the workspace tied to the owner's Membership, and /mcp
 	// accepts it.
 	row := agentConnectionOf(t, env, tok["access_token"].(string))
-	assert.Equal(t, []string{"contacts:read", "segments:read"}, row.Scopes)
+	assert.Equal(t, []string{string(tokenscope.GrantableScopeContactsRead), string(tokenscope.GrantableScopeSegmentsRead)}, row.Scopes)
 	assert.Equal(t, int64(fixtures.AcmeID), row.WorkspaceID)
 	assert.Equal(t, new(int64(fixtures.AcmeOwnerMembershipID)), row.MembershipID)
 	assert.Nil(t, row.RevokedAt)
@@ -173,7 +173,7 @@ func TestSendClassScopesNeedAnExplicitOptIn(t *testing.T) {
 	scope := "contacts:read emails:send broadcasts:send automations:publish"
 
 	for allowSend, want := range map[bool][]string{
-		false: {"contacts:read"},
+		false: {string(tokenscope.GrantableScopeContactsRead)},
 		true: {
 			string(tokenscope.GrantableScopeContactsRead), string(tokenscope.SendScopeEmailsSend),
 			string(tokenscope.SendScopeBroadcastsSend), string(tokenscope.SendScopeAutomationsPublish),
@@ -424,7 +424,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, row.Scopes, "emails:send", "send-class scopes are opt-in")
 	assert.NotContains(t, row.Scopes, "mcp:send", "so is the MCP send lock's key")
-	assert.Contains(t, row.Scopes, "contacts:read")
+	assert.Contains(t, row.Scopes, string(tokenscope.GrantableScopeContactsRead))
 }
 
 // The default grant must cover the authoring tools the shipped prompts use, so a

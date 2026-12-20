@@ -23,7 +23,7 @@ func TestSiteTokensCreateListRevoke(t *testing.T) {
 
 	// Create returns the full secret once.
 	created, err := c.SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "CI", Scopes: []siteapi.ApiTokenScope{"contacts:read"}},
+		&siteapi.SiteCreateTokenInput{Name: "CI", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	resp := created
@@ -75,7 +75,7 @@ func TestSiteTokensNeedAnOwnerOrAdmin(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "sneaky", Scopes: []siteapi.ApiTokenScope{"contacts:write"}},
+		&siteapi.SiteCreateTokenInput{Name: "sneaky", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsWrite}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
@@ -84,7 +84,7 @@ func TestSiteTokensNeedAnOwnerOrAdmin(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = env.SiteActor(t, fixtures.AdminAliceEmail).SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "ci", Scopes: []siteapi.ApiTokenScope{"contacts:read"}},
+		&siteapi.SiteCreateTokenInput{Name: "ci", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
