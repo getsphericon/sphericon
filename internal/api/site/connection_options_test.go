@@ -56,7 +56,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        smsFirstSender("vonage"),
+		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
@@ -79,9 +79,8 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	_, err = create(siteapi.SiteSenderValues{"region": "west", "from": "EastShop"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(problem.Errors))
-	// test writes: save the sender once the account and dependency authorize it.
-	sender, err := create(siteapi.SiteSenderValues{"region": "east", "from": "EastShop"})
-	require.NoError(t, err)
+	// The account was saved with the sender its dependency authorizes.
+	sender := senderOfAccount(t, t.Context(), actor, workspace, account.ID)
 	require.Equal(t, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}, sender.Config.OneOf.SiteGenericConfig.Values)
 }
 
@@ -96,7 +95,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId: "vonage", Name: "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        smsFirstSender("vonage"),
+		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}

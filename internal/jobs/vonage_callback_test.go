@@ -61,6 +61,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				Authorization: siteapi.ConnectionSettings{
 					"apiKey": "fixture-key", "apiSecret": "fixture-secret", "signatureSecret": signatureSecret,
 				},
+				Sender: smsFirstSender("vonage", "Lacuna"),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 			require.NoError(t, err)
 			routeFor := func(from string) *siteapi.SiteIntegrationResource {
@@ -74,7 +75,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				require.NoError(t, err)
 				return route
 			}
-			route := routeFor("Lacuna")
+			route := senderOfAccount(t, t.Context(), actor, workspace, connection.ID)
 			other := routeFor("Other")
 			id := int64(fixtures.BroadcastLacunaSmsLinksID)
 			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {

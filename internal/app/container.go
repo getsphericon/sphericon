@@ -1201,10 +1201,9 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		hooks, ok := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
-		if !ok {
-			return nil, errors.New("the provider executor cannot configure hooks")
-		}
+		// An executor that cannot configure hooks advertises no Provider with hook setup, so none is asked
+		// for one: the same optional capability as the callbacks'.
+		hooks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),

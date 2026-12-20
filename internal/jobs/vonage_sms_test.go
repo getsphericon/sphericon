@@ -326,8 +326,10 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		ProviderId:    "vonage",
 		Name:          "Shared SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage", primary),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
+	first := senderOfAccount(t, t.Context(), actor, workspace, connection.ID)
 	create := func(from string, isDefault bool) *siteapi.SiteIntegrationResource {
 		// test writes: configure the two competing send routes each worker selects from.
 		route, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
@@ -341,7 +343,14 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		assert.Equal(t, from, route.Config.OneOf.SiteGenericConfig.Values["from"])
 		return route
 	}
-	return create(primary, true), create(override, false)
+	if !first.IsDefault {
+		var err error
+		// test writes: the account's first sender is the default route the test selects from.
+		first, err = actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
+		require.NoError(t, err)
+	}
+	return first, create(override, false)
 }
 
 func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace, broadcast, route siteapi.EntityId, disable bool) {

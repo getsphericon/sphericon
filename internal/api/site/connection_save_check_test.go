@@ -66,6 +66,7 @@ func TestSiteConnectionRefusesCredentialsTheProviderRejectsAtCreation(t *testing
 		ProviderId:    "vonage",
 		Name:          "Refused account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
@@ -98,6 +99,7 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 				ProviderId:    "vonage",
 				Name:          "Unconfirmed account",
 				Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+				Sender:        smsFirstSender("vonage"),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			assert.Equal(t, "vonage", created.ProviderId)

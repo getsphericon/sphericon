@@ -343,11 +343,16 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 // smsFirstSender is the first sender of an account of the SMS Provider: an account of a sending
 // Provider is never saved alone.
 func smsFirstSender(provider string) siteapi.OptFirstSenderInput {
+	return smsFirstSenderFrom(provider, "FirstSender")
+}
+
+// smsFirstSenderFrom is the first sender of an account of the SMS Provider, sending from from.
+func smsFirstSenderFrom(provider, from string) siteapi.OptFirstSenderInput {
 	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
 		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
 			siteapi.FirstSenderGenericConfig{
 				Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider,
-				Channel: siteapi.IntegrationChannelSMS, Values: siteapi.SiteSenderValues{"from": "FirstSender"},
+				Channel: siteapi.IntegrationChannelSMS, Values: siteapi.SiteSenderValues{"from": from},
 			},
 		)},
 	})

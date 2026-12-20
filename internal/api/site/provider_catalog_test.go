@@ -64,6 +64,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
@@ -237,6 +238,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Optional capability account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
+		Sender:        smsFirstSender("vonage"),
 	}
 	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -288,7 +290,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
 		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization,
+			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	}
 	// A rule of the whole schema that names no property refuses the settings as a whole.

@@ -25,8 +25,13 @@ const identifyTimeout = 30 * time.Second
 // token: a username typed by hand could name another bot than the one the token opens, so the
 // adapter is asked, whatever the sender's write carries. A sender of any other Channel has none.
 func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
-	if in.Channel != channels.Telegram || !slices.ContainsFunc(slices.Collect(maps.Values(use.Schema.Properties)), func(f providercatalog.Field) bool { return f.ReadOnly }) {
+	if !slices.ContainsFunc(slices.Collect(maps.Values(use.Schema.Properties)), func(f providercatalog.Field) bool { return f.ReadOnly }) {
 		return nil
+	}
+	switch in.Channel {
+	case channels.Email, channels.SMS:
+		return nil
+	case channels.Telegram:
 	}
 	account, err := m.senderAccount(ctx, s, in)
 	if err != nil {

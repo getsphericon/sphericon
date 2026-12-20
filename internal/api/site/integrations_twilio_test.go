@@ -15,7 +15,9 @@ import (
 
 const connectedTwilioNumber = "+12025550191"
 
-func siteTwilioAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, account twiliotest.Account, key twiliotest.APIKey) siteapi.EntityId {
+// siteTwilioAccount saves the account with its first sender, a number or a Messaging service
+// (kind) sending from from, as the Site API takes it, and returns the account's ID.
+func siteTwilioAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, account twiliotest.Account, key twiliotest.APIKey, kind, from string) (siteapi.EntityId, error) {
 	t.Helper()
 	settings := siteapi.ConnectionSettings{"accountSid": account.SID, "authToken": account.AuthToken}
 	if key.SID != "" {
@@ -24,9 +26,12 @@ func siteTwilioAccount(t *testing.T, c *siteapi.Client, workspace siteapi.Entity
 	// test writes: authorize the account against which this test verifies sender setup.
 	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Acme SMS", ProviderId: "twilio", Authorization: settings,
+		Sender: firstSenderOf("twilio", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": from, "senderKind": kind}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-	return row.ID
+	if err != nil {
+		return "", err
+	}
+	return row.ID, nil
 }
 
 func createTwilio(t *testing.T, c *siteapi.Client, workspace, connection siteapi.EntityId, kind, from string) (*siteapi.SiteIntegrationResource, error) {
@@ -56,9 +61,9 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			account := env.Twilio.AddAccount()
 			key := env.Twilio.AddAPIKey(account)
 			from, sid := sender(env.Twilio, account)
-			id := siteTwilioAccount(t, c, workspace, account, key)
-			row, err := createTwilio(t, c, workspace, id, kind, from)
+			id, err := siteTwilioAccount(t, c, workspace, account, key, kind, from)
 			require.NoError(t, err)
+			row := senderOfAccount(t, t.Context(), c, workspace, id)
 			cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, "twilio", row.Provider)
@@ -82,9 +87,9 @@ func TestSiteTwilioLeavesTheAddressToCopyWhenTheKeyMayNotChangeTheNumber(t *test
 	key := env.Twilio.AddAPIKey(account)
 	env.Twilio.Forbid(env.Twilio.AddNumber(account, connectedTwilioNumber))
 
-	id := siteTwilioAccount(t, c, workspace, account, key)
-	row, err := createTwilio(t, c, workspace, id, "number", connectedTwilioNumber)
+	id, err := siteTwilioAccount(t, c, workspace, account, key, "number", connectedTwilioNumber)
 	require.NoError(t, err)
+	row := senderOfAccount(t, t.Context(), c, workspace, id)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.CallbackSetupManual, cfg.CallbackSetup.Or(""))
@@ -96,10 +101,9 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	account := env.Twilio.AddAccount()
-	id := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{})
-	_, err := createTwilio(t, c, workspace, id, "number", "+14155552671")
+	_, err := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{}, "number", "+14155552671")
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"/sender/config/values/from"}, webhookRefusalFields(refusal.Errors))
 }
 
 func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
