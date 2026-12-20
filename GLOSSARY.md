@@ -340,7 +340,8 @@ deletion of a Workspace removes its rows. With the
 Enterprise feature a Workspace sets how long its **Audit log** keeps an Audit entry, which is
 otherwise never deleted. Working rows that record no fact end by age (an unverified User, a Test
 inbox's Captured messages, a receipt of a redelivered fact).
-_Avoid_: TTL, expiry, purge, archive, analytical or evidentiary Event (every Event is kept)
+_Avoid_: TTL, expiry (a Site message's **Expiry** ends it and deletes nothing), purge, archive,
+analytical or evidentiary Event (every Event is kept)
 
 **Condition**:
 A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags, past
@@ -548,19 +549,39 @@ both, and each is measured on its own while the message counts once.
 _Avoid_: Copy, format, placement (a **Placement** is an element the site names)
 
 **Display** (of a Site message):
-The Presentation of a Site message on a page of the customer's site, inline or over the page.
-Closing it leaves the message's Inbox item.
+The Presentation of a Site message on a page of the customer's site, inline or over the page. It
+returns on every visit, on any device, until the person closes it or clicks the message, its
+Display until passes or the message has **Ended**; closing it leaves the message's Inbox item
+(ADR 0322).
 _Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
 
 **Inbox item**:
-The Presentation of a Site message in its Contact's **Inbox**.
-_Avoid_: Card, feed item, notification
+The Presentation of a Site message in its Contact's **Inbox**: unread until the person opens it or
+clicks the message's Display, and marked read or unread by the person at will. Removing it ends the
+message (ADR 0322).
+_Avoid_: Card, feed item, notification; seen, archived, dismissed
+
+**Expiry** (of a Site message):
+When a Site message ends by time, an absolute moment or a period from its send, which every Site
+message has (30 days until set, a year at most). A Display until may end its Display earlier.
+_Avoid_: TTL, retention (a row's), deadline
+
+**End event**:
+An **Event matcher** a Site message names: the Contact's Event matching it, occurred after the
+send, ends the message, read or not.
+_Avoid_: Exit event (an Automation version's), recall, withdrawal trigger
+
+**Ended** (Site message):
+A Site message that shows nowhere any longer, on any device: its Expiry passed, an End event
+matched, the person removed its Inbox item, or a newer one from the same send Step replaced it.
+It never comes back, and the person sees no history of ended ones.
+_Avoid_: Expired, recalled, archived, deleted
 
 **Inbox**:
 The list of one Contact's Site messages on the customer's own website, which the person returns
-to on any device. Only a browser that holds an **Identity token** naming the Contact reads it. Not
-the Workspace's **Test inbox**.
-_Avoid_: Notification center, message center, feed, Test inbox
+to on any device. Only a browser that holds an **Identity token** naming the Contact reads it. Its
+count is the number of its unread items that have not Ended. Not the Workspace's **Test inbox**.
+_Avoid_: Notification center, message center, feed, Test inbox; badge count (say the Inbox's count)
 
 **Suppression**:
 The workspace's authoritative, (channel, destination)-keyed do-not-send registry for hard,
