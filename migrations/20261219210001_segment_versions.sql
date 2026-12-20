@@ -10,8 +10,8 @@ INSERT INTO "segment_versions" ("workspace_id", "segment_id", "number", "conditi
 SELECT "workspace_id", "id", 1, "condition", "created_at", "created_at" FROM "segments";
 -- create index "segment_versions_by_number" to table: "segment_versions"
 CREATE UNIQUE INDEX "segment_versions_by_number" ON "segment_versions" ("segment_id", "number");
--- create index "segmentversion_token_id" to table: "segment_versions"
-CREATE INDEX "segmentversion_token_id" ON "segment_versions" ("token_id");
+-- create index "segmentversion_workspace_id_token_id" to table: "segment_versions"
+CREATE INDEX "segmentversion_workspace_id_token_id" ON "segment_versions" ("workspace_id", "token_id");
 -- create index "segmentversion_user_id" to table: "segment_versions"
 CREATE INDEX "segmentversion_user_id" ON "segment_versions" ("user_id");
 -- create index "segmentversion_workspace_id_segment_id" to table: "segment_versions"
@@ -22,8 +22,8 @@ CREATE INDEX "segmentversion_workspace_id_segment_id" ON "segment_versions" ("wo
 DROP INDEX "segmentversion_workspace_id_segment_id";
 -- reverse: create index "segmentversion_user_id" to table: "segment_versions"
 DROP INDEX "segmentversion_user_id";
--- reverse: create index "segmentversion_token_id" to table: "segment_versions"
-DROP INDEX "segmentversion_token_id";
+-- reverse: create index "segmentversion_workspace_id_token_id" to table: "segment_versions"
+DROP INDEX "segmentversion_workspace_id_token_id";
 -- reverse: create index "segment_versions_by_number" to table: "segment_versions"
 DROP INDEX "segment_versions_by_number";
 -- reverse: create "segment_versions" table

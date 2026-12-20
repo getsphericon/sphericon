@@ -61,6 +61,9 @@ import (
 // eventsPath is the package of the events bus, whose Within… methods open a transaction (opensTx).
 const eventsPath = tier.Module + "internal/infra/events"
 
+// segmentsPath is the package of the segments module, which owns several tables.
+const segmentsPath = "internal/domain/contacts/segments"
+
 // automationsPath is the package of the automations module, which owns several tables.
 const automationsPath = "internal/domain/orchestration/automations"
 
@@ -183,11 +186,11 @@ var owners = map[string]string{
 	"RuleVersionTrigger":            rulesPath,
 	"SchemaState":                   "internal/infra/db",
 	"SecondFactor":                  "internal/domain/identity/secondfactors",
-	"Segment":                       "internal/domain/contacts/segments",
-	"SegmentAuthor":                 "internal/domain/contacts/segments",
-	"SegmentVersion":                "internal/domain/contacts/segments",
-	"SegmentErasure":                "internal/domain/contacts/segments",
-	"SegmentErasureCandidate":       "internal/domain/contacts/segments",
+	"Segment":                       segmentsPath,
+	"SegmentAuthor":                 segmentsPath,
+	"SegmentVersion":                segmentsPath,
+	"SegmentErasure":                segmentsPath,
+	"SegmentErasureCandidate":       segmentsPath,
 	"SendCapLimiter":                "internal/domain/sending/providerlimit",
 	"SendingDomain":                 "internal/domain/sending/sendingdomains",
 	"SendingDomainEnvelope":         "internal/domain/sending/sendingdomains",

@@ -80,6 +80,6 @@ func (SegmentVersion) Indexes() []ent.Index {
 		index.Fields("segment_id", "number").Unique().StorageKey("segment_versions_by_number"),
 		index.Fields(WorkspaceColumn, "segment_id"),
 		index.Fields(AuthorUserColumn),
-		index.Fields(AuthorTokenColumn),
+		index.Fields(WorkspaceColumn, AuthorTokenColumn),
 	}
 }

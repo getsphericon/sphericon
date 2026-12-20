@@ -4946,9 +4946,9 @@ var (
 				Columns: []*schema.Column{SegmentVersionsColumns[11]},
 			},
 			{
-				Name:    "segmentversion_token_id",
+				Name:    "segmentversion_workspace_id_token_id",
 				Unique:  false,
-				Columns: []*schema.Column{SegmentVersionsColumns[12]},
+				Columns: []*schema.Column{SegmentVersionsColumns[13], SegmentVersionsColumns[12]},
 			},
 		},
 	}
