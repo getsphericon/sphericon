@@ -55,7 +55,7 @@ func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
 	require.NoError(t, err)
 	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
 	require.True(t, found)
-	require.Equal(t, providercatalog.SetupSMS, entry.Setup)
+	require.Equal(t, providercatalog.SetupAccountSchema, entry.Setup)
 	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	for from, valid := range map[string]bool{
@@ -81,7 +81,7 @@ func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 			return entry
 		}
 		before := read()
-		require.Equal(t, providercatalog.SetupSMS, before.Setup)
+		require.Equal(t, providercatalog.SetupAccountSchema, before.Setup)
 		remote.stalled = true
 		after := read()
 		require.Equal(t, providercatalog.SetupExecutorUnavailable, after.Setup)
@@ -111,7 +111,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 		providerexecutor.Policy{Routes: map[string]string{ses.ID: "remote"}})
 	require.NoError(t, err)
 	catalog := providercatalog.New(router)
-	read := func() []providers.Provider {
+	read := func() []providers.ID {
 		t.Helper()
 		_, err := router.Refresh(t.Context())
 		require.NoError(t, err)
@@ -121,7 +121,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 	}
 	require.Empty(t, read(), "the remote manifest overrides the embedded opt-in")
 	remote.manifest.PeriodicSendQuota = true
-	require.Equal(t, []providers.Provider{providers.SES}, read())
+	require.Equal(t, []providers.ID{providers.SES.ID()}, read())
 	remote.manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
 	require.Empty(t, read(), "a restricted provider cannot receive background checks")
 }

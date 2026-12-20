@@ -120,19 +120,19 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("inbound", value); }
         }
 #endif
-        /// <summary>The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)</summary>
+        /// <summary>The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.InboundAdapterName?>? InboundAdapters
+        public List<string>? InboundAdapters
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.InboundAdapterName?>?>("inboundAdapters"); }
+            get { return BackingStore?.Get<List<string>?>("inboundAdapters"); }
             set { BackingStore?.Set("inboundAdapters", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.InboundAdapterName?> InboundAdapters
+        public List<string> InboundAdapters
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.InboundAdapterName?>>("inboundAdapters"); }
+            get { return BackingStore?.Get<List<string>>("inboundAdapters"); }
             set { BackingStore?.Set("inboundAdapters", value); }
         }
 #endif
@@ -234,6 +234,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("updatedAt"); }
             set { BackingStore?.Set("updatedAt", value); }
         }
+        /// <summary>What is wrong with this sender&apos;s settings, by code and property; the caller words it. Empty when nothing is.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.SenderWarning>? Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.SenderWarning>?>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.SenderWarning> Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.SenderWarning>>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.IntegrationResource"/> and sets the default values.
         /// </summary>
@@ -268,7 +284,7 @@ namespace Sphericon.Generated.Models
                 { "hookUrl", n => { HookUrl = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundResource>(global::Sphericon.Generated.Models.InboundResource.CreateFromDiscriminatorValue); } },
-                { "inboundAdapters", n => { InboundAdapters = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.InboundAdapterName>()?.AsList(); } },
+                { "inboundAdapters", n => { InboundAdapters = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond.CreateFromDiscriminatorValue); } },
@@ -277,6 +293,7 @@ namespace Sphericon.Generated.Models
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
+                { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>(global::Sphericon.Generated.Models.SenderWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -294,7 +311,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("hookUrl", HookUrl);
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundResource>("inbound", Inbound);
-            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.InboundAdapterName>("inboundAdapters", InboundAdapters);
+            writer.WriteCollectionOfPrimitiveValues<string>("inboundAdapters", InboundAdapters);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
@@ -303,6 +320,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);
             writer.WriteIntValue("revision", Revision);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>

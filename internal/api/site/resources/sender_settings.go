@@ -8,27 +8,27 @@ import (
 // editableSenderSettings uses only the sender fields shared with the save operation.
 //
 // goverter:context canManage
-func editableSenderSettings(view integrations.View, canManage bool) siteapi.OptEditableSenderSettings {
-	if !canManage || view.Row.DiscardedAt != nil || view.Row.ConnectionID == nil {
+func editableSenderSettings(c Converter, view integrations.View, canManage bool) siteapi.OptEditableSenderSettings {
+	if !canManage || view.Row.DiscardedAt != nil {
 		return siteapi.OptEditableSenderSettings{}
 	}
-
-	connectionID := EntityID(*view.Row.ConnectionID)
 	config := view.Config
+	if config.Generic != nil {
+		// A Built-in provider's sender has no Connection and is edited all the same.
+		generic := c.GenericConfigToResource(*config.Generic)
+		return siteapi.NewOptEditableSenderSettings(siteapi.EditableSenderSettings{Config: siteapi.EditableSenderConfig{
+			OneOf: siteapi.NewEditableGenericSenderSettingsEditableSenderConfigSum(siteapi.EditableGenericSenderSettings{
+				Kind: siteapi.EditableGenericSenderSettingsKindGeneric, ProviderId: generic.ProviderId,
+				ConnectionId: generic.ConnectionId, Channel: generic.Channel, Values: generic.Values,
+			}),
+		}})
+	}
+	if view.Row.ConnectionID == nil {
+		return siteapi.OptEditableSenderSettings{}
+	}
+	connectionID := EntityID(*view.Row.ConnectionID)
 	var settings siteapi.EditableSenderConfigSum
 	switch {
-	case config.SMTP != nil:
-		c := config.SMTP
-		settings = siteapi.NewEditableSmtpSenderSettingsEditableSenderConfigSum(siteapi.EditableSmtpSenderSettings{
-			Kind: siteapi.EditableSmtpSenderSettingsKindConnectedSmtp, ConnectionId: connectionID,
-			From: siteapi.EmailAddress(c.From), FromName: c.FromName,
-		})
-	case config.SES != nil:
-		c := config.SES
-		settings = siteapi.NewEditableSesSenderSettingsEditableSenderConfigSum(siteapi.EditableSesSenderSettings{
-			Kind: siteapi.EditableSesSenderSettingsKindConnectedSes, ConnectionId: connectionID,
-			From: siteapi.EmailAddress(c.From), FromName: c.FromName, ConfigurationSet: siteapi.SiteSesConfigurationSet(c.ConfigurationSet),
-		})
 	case config.SMS != nil:
 		c := config.SMS
 		settings = siteapi.NewEditableSmsSenderSettingsEditableSenderConfigSum(siteapi.EditableSmsSenderSettings{
@@ -48,7 +48,7 @@ func editableSenderSettings(view integrations.View, canManage bool) siteapi.OptE
 // senderAttachmentSettings provides initial settings with no implicit choice of Connection.
 //
 // goverter:context canManage
-func senderAttachmentSettings(view integrations.View, canManage bool) siteapi.OptSenderAttachmentSettings {
+func senderAttachmentSettings(c Converter, view integrations.View, canManage bool) siteapi.OptSenderAttachmentSettings {
 	if !canManage || view.Row.DiscardedAt != nil || view.Row.ConnectionID != nil {
 		return siteapi.OptSenderAttachmentSettings{}
 	}
@@ -56,16 +56,11 @@ func senderAttachmentSettings(view integrations.View, canManage bool) siteapi.Op
 	config := view.Config
 	var settings siteapi.SenderAttachmentSettingsSum
 	switch {
-	case config.SMTP != nil:
-		c := config.SMTP
-		settings = siteapi.NewSmtpAttachmentSettingsSenderAttachmentSettingsSum(siteapi.SmtpAttachmentSettings{
-			Kind: siteapi.SmtpAttachmentSettingsKindConnectedSmtp, From: siteapi.EmailAddress(c.From), FromName: c.FromName,
-		})
-	case config.SES != nil:
-		c := config.SES
-		settings = siteapi.NewSesAttachmentSettingsSenderAttachmentSettingsSum(siteapi.SesAttachmentSettings{
-			Kind: siteapi.SesAttachmentSettingsKindConnectedSes, From: siteapi.EmailAddress(c.From), FromName: c.FromName,
-			ConfigurationSet: siteapi.SiteSesConfigurationSet(c.ConfigurationSet),
+	case config.Generic != nil:
+		generic := config.Generic
+		settings = siteapi.NewGenericAttachmentSettingsSenderAttachmentSettingsSum(siteapi.GenericAttachmentSettings{
+			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
+			Values: siteapi.SiteSenderValues(generic.Values),
 		})
 	case config.Telegram != nil:
 		settings = siteapi.NewTelegramAttachmentSettingsSenderAttachmentSettingsSum(siteapi.TelegramAttachmentSettings{

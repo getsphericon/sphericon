@@ -46,17 +46,21 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
 		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
-		Setup: siteapi.ProviderSetupUnsupportedProvider,
+		Setup:      siteapi.ProviderSetupUnsupportedProvider,
+		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany,
+		AccountNoun: "account", AccountNounPlural: "accounts", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
+		SetupKind:  siteapi.ProviderSetupKindUnsupported,
+		SetupSteps: []siteapi.ProviderSetupStep{},
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
 	assert.Empty(t, catalog[1].LogoHash)
 
-	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
@@ -120,7 +124,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme()})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
 
 	offered, instruction, refused := catalog[0], catalog[1], catalog[2]
 	assert.Equal(t, "Fixture Data", offered.DisplayName)
@@ -159,7 +163,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
 	memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(memberCatalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(memberCatalog))
 	assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
 	assert.Equal(t, instruction.SetupSections, memberCatalog[1].SetupSections)
 	assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
@@ -173,7 +177,7 @@ func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	require.NotEmpty(t, catalog[0].LogoHash)
 	params := siteapi.SiteConnectionsLogoParams{WorkspaceId: workspaceID, Hash: catalog[0].LogoHash}
 	result, err := actor.SiteConnectionsLogo(t.Context(), params)
@@ -219,17 +223,17 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
-	assert.Equal(t, siteapi.ProviderSetupSMS, catalog[0].Setup)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
 	assert.Contains(t, catalog[0].AccountSchema, `"default":""`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 
 	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
-	input := siteapi.CreateConnectionInput{
+	input := siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Optional capability account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
@@ -283,7 +287,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
-		return actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization,
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	}
@@ -370,8 +374,12 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 	assert.False(t, present)
 }
 
-func providerCatalogID(entry siteapi.SiteProviderCatalogEntry, _ int) string {
-	return entry.ProviderId
+func providerCatalogIDs(catalog []siteapi.SiteProviderCatalogEntry) []string {
+	ids := make([]string, 0, len(catalog))
+	for i := range catalog {
+		ids = append(ids, catalog[i].ProviderId)
+	}
+	return ids
 }
 
 type catalogExecutor struct {

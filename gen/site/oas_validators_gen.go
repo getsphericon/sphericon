@@ -4404,26 +4404,6 @@ func (s AwaitedSourceKind) Validate() error {
 	}
 }
 
-func (s BasicAuthUser) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     1,
-		MinLengthSet:  true,
-		MaxLength:     0,
-		MaxLengthSet:  false,
-		Email:         false,
-		Hostname:      false,
-		Regex:         nil,
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
-}
-
 func (s *BirthdayDateField) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -6927,6 +6907,34 @@ func (s *ConnectionCheck) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "features",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Warnings == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Warnings {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "warnings",
 			Error: err,
 		})
 	}
@@ -11753,29 +11761,6 @@ func (s CountryCode) Validate() error {
 	return nil
 }
 
-func (s *CreateAccountSetupInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Name.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "name",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *CreateAutomationInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -11907,63 +11892,6 @@ func (s *CreateAutomationInput) Validate() error {
 	return nil
 }
 
-func (s *CreateConnectionInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Name.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "name",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CreateKnownSenderSetupInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Name.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "name",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Sender.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "sender",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *CreateSegmentInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -11989,29 +11917,6 @@ func (s *CreateSegmentInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "condition",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CreateSenderSetupInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Sender.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "sender",
 			Error: err,
 		})
 	}
@@ -13202,6 +13107,67 @@ func (s *DryRunRuleInput) Validate() error {
 	return nil
 }
 
+func (s *EditableGenericSenderSettings) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EditableGenericSenderSettingsKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EditableSenderConfig) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13227,13 +13193,8 @@ func (s *EditableSenderConfig) Validate() error {
 
 func (s EditableSenderConfigSum) Validate() error {
 	switch s.Type {
-	case EditableSmtpSenderSettingsEditableSenderConfigSum:
-		if err := s.EditableSmtpSenderSettings.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case EditableSesSenderSettingsEditableSenderConfigSum:
-		if err := s.EditableSesSenderSettings.Validate(); err != nil {
+	case EditableGenericSenderSettingsEditableSenderConfigSum:
+		if err := s.EditableGenericSenderSettings.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -13275,71 +13236,6 @@ func (s *EditableSenderSettings) Validate() error {
 	return nil
 }
 
-func (s *EditableSesSenderSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EditableSesSenderSettingsKind) Validate() error {
-	switch s {
-	case "connectedSes":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *EditableSmsSenderSettings) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13377,60 +13273,6 @@ func (s *EditableSmsSenderSettings) Validate() error {
 func (s EditableSmsSenderSettingsKind) Validate() error {
 	switch s {
 	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *EditableSmtpSenderSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EditableSmtpSenderSettingsKind) Validate() error {
-	switch s {
-	case "connectedSmtp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -17360,6 +17202,235 @@ func (s FilterPropertyLeafKind) Validate() error {
 	}
 }
 
+func (s *FirstSenderConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s FirstSenderConfigInputSum) Validate() error {
+	switch s.Type {
+	case FirstSenderSmsConfigFirstSenderConfigInputSum:
+		if err := s.FirstSenderSmsConfig.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case FirstSenderTelegramConfigFirstSenderConfigInputSum:
+		if err := s.FirstSenderTelegramConfig.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case FirstSenderGenericConfigFirstSenderConfigInputSum:
+		if err := s.FirstSenderGenericConfig.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *FirstSenderGenericConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s FirstSenderGenericConfigKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *FirstSenderInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Name.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MaxPerSecond.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "maxPerSecond",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MaxPerDay.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "maxPerDay",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Config.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "config",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *FirstSenderSmsConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s FirstSenderSmsConfigKind) Validate() error {
+	switch s {
+	case "connectedSms":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *FirstSenderTelegramConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s FirstSenderTelegramConfigKind) Validate() error {
+	switch s {
+	case "connectedTelegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s FontFamily) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -17592,6 +17663,49 @@ func (s FrequencyCapPeriodMinutes) Validate() error {
 		return errors.Wrap(err, "int")
 	}
 	return nil
+}
+
+func (s *GenericAttachmentSettings) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s GenericAttachmentSettingsKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s GrantableScope) Validate() error {
@@ -17952,35 +18066,31 @@ func (s ImageType) Validate() error {
 	}
 }
 
-func (s InboundAdapterName) Validate() error {
-	switch s {
-	case "ses":
-		return nil
-	case "postmark":
-		return nil
-	case "mailgun":
-		return nil
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *InboxConfig) Validate() error {
+func (s *InboundResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
+		if s.SecretsSet == nil {
+			return errors.New("nil is invalid value")
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "kind",
+			Name:  "secretsSet",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.SecretsRetiring == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "secretsRetiring",
 			Error: err,
 		})
 	}
@@ -17988,47 +18098,6 @@ func (s *InboxConfig) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *InboxConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s InboxConfigInputKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s InboxConfigKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s InstanceActivityAction) Validate() error {
@@ -18245,11 +18314,11 @@ func (s IntegrationProvider) Validate() error {
 		return nil
 	case "ses":
 		return nil
-	case "inbox":
-		return nil
 	case "telegram":
 		return nil
 	case "sms":
+		return nil
+	case "generic":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18307,133 +18376,6 @@ func (s *KeptResponse) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "dropped",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *KnownSenderConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s KnownSenderConfigInputSum) Validate() error {
-	switch s.Type {
-	case SetupSmtpSenderConfigKnownSenderConfigInputSum:
-		if err := s.SetupSmtpSenderConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SetupSesSenderConfigKnownSenderConfigInputSum:
-		if err := s.SetupSesSenderConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SetupSmsSenderConfigKnownSenderConfigInputSum:
-		if err := s.SetupSmsSenderConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SetupTelegramSenderConfigKnownSenderConfigInputSum:
-		if err := s.SetupTelegramSenderConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s *KnownSenderSetupInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.Name.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "name",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerSecond.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerSecond",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerDay.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerDay",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Config.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "config",
 			Error: err,
 		})
 	}
@@ -19269,15 +19211,6 @@ func (s *MailboxProviderFigures) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s MailgunSecret) Validate() error {
-	switch s {
-	case "signingKey":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s MaxPerDay) Validate() error {
@@ -20288,26 +20221,6 @@ func (s Name) Validate() error {
 		MinLengthSet:  false,
 		MaxLength:     100,
 		MaxLengthSet:  true,
-		Email:         false,
-		Hostname:      false,
-		Regex:         nil,
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
-}
-
-func (s NewSecret) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     1,
-		MinLengthSet:  true,
-		MaxLength:     0,
-		MaxLengthSet:  false,
 		Email:         false,
 		Hostname:      false,
 		Regex:         nil,
@@ -23078,15 +22991,6 @@ func (s *PostalAddressFormat) Validate() error {
 	return nil
 }
 
-func (s PostmarkSecret) Validate() error {
-	switch s {
-	case "secret":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s PresenceOperator) Validate() error {
 	switch s {
 	case "set":
@@ -23195,6 +23099,29 @@ func (s PreviewSendVerdict) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *PreviewSenderOptionsInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Lookup.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "lookup",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s PreviewText) Validate() error {
@@ -23752,19 +23679,24 @@ func (s ProviderSchemaProblem) Validate() error {
 	}
 }
 
+func (s ProviderSendersPerAccount) Validate() error {
+	switch s {
+	case "one":
+		return nil
+	case "many":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderSetup) Validate() error {
 	switch s {
 	case "oauth":
 		return nil
 	case "oauthNotConfigured":
 		return nil
-	case "telegram":
-		return nil
-	case "smtp":
-		return nil
-	case "ses":
-		return nil
-	case "sms":
+	case "accountSchema":
 		return nil
 	case "eventSource":
 		return nil
@@ -23787,6 +23719,38 @@ func (s ProviderSetup) Validate() error {
 	case "authorizationRequired":
 		return nil
 	case "settingsIncompatible":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderSetupKind) Validate() error {
+	switch s {
+	case "accountSchema":
+		return nil
+	case "oauth":
+		return nil
+	case "guideOnly":
+		return nil
+	case "eventSource":
+		return nil
+	case "unsupported":
+		return nil
+	case "unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderSetupStep) Validate() error {
+	switch s {
+	case "sendingDomain":
+		return nil
+	case "deliveryNotifications":
+		return nil
+	case "businessDetails":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -26080,13 +26044,8 @@ func (s *SenderAttachmentSettings) Validate() error {
 
 func (s SenderAttachmentSettingsSum) Validate() error {
 	switch s.Type {
-	case SmtpAttachmentSettingsSenderAttachmentSettingsSum:
-		if err := s.SmtpAttachmentSettings.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SesAttachmentSettingsSenderAttachmentSettingsSum:
-		if err := s.SesAttachmentSettings.Validate(); err != nil {
+	case GenericAttachmentSettingsSenderAttachmentSettingsSum:
+		if err := s.GenericAttachmentSettings.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -26105,6 +26064,38 @@ func (s SenderSetupMode) Validate() error {
 	case "known":
 		return nil
 	case "afterAccount":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SenderWarning) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Code.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "code",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SenderWarningCode) Validate() error {
+	switch s {
+	case "settingNotFound":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -26340,506 +26331,6 @@ func (s *SendingDomainResource) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SendingSetupConnected) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SenderId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "senderId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupConnectedState) Validate() error {
-	switch s {
-	case "connected":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupExpired) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupExpiredState) Validate() error {
-	switch s {
-	case "expired":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupMissing) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupMissingState) Validate() error {
-	switch s {
-	case "missing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SendingSetupOperation) Validate() error {
-	switch s {
-	case "account":
-		return nil
-	case "sender":
-		return nil
-	case "knownSender":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupOutcome) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupOutcomeSum) Validate() error {
-	switch s.Type {
-	case SendingSetupMissingSendingSetupOutcomeSum:
-		if err := s.SendingSetupMissing.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupPendingSendingSetupOutcomeSum:
-		if err := s.SendingSetupPending.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupRetryableSendingSetupOutcomeSum:
-		if err := s.SendingSetupRetryable.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupSavedSendingSetupOutcomeSum:
-		if err := s.SendingSetupSaved.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupRejectedSendingSetupOutcomeSum:
-		if err := s.SendingSetupRejected.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupExpiredSendingSetupOutcomeSum:
-		if err := s.SendingSetupExpired.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupConnectedSendingSetupOutcomeSum:
-		if err := s.SendingSetupConnected.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupSenderRequiredSendingSetupOutcomeSum:
-		if err := s.SendingSetupSenderRequired.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SendingSetupUnconfirmedSendingSetupOutcomeSum:
-		if err := s.SendingSetupUnconfirmed.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s *SendingSetupPending) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ConnectionId.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupPendingState) Validate() error {
-	switch s {
-	case "pending":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupRejected) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupRejectedState) Validate() error {
-	switch s {
-	case "rejected":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupRetryable) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ConnectionId.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupRetryableState) Validate() error {
-	switch s {
-	case "retryable":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupSaved) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupSavedState) Validate() error {
-	switch s {
-	case "saved":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupSenderRequired) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Errors.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "errors",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupSenderRequiredErrors) Validate() error {
-	var failures []validate.FieldError
-	for key, elem := range s {
-		if err := func() error {
-			if elem == nil {
-				return errors.New("nil is invalid value")
-			}
-			return nil
-		}(); err != nil {
-			failures = append(failures, validate.FieldError{
-				Name:  key,
-				Error: err,
-			})
-		}
-	}
-
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupSenderRequiredState) Validate() error {
-	switch s {
-	case "senderRequired":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SendingSetupUnconfirmed) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SendingSetupUnconfirmedState) Validate() error {
-	switch s {
-	case "unconfirmed":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SendingSource) Validate() error {
@@ -27390,69 +26881,6 @@ func (s SentByLeafKind) Validate() error {
 	}
 }
 
-func (s *SesAttachmentSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SesAttachmentSettingsKind) Validate() error {
-	switch s {
-	case "connectedSes":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SesEventPublishingSecret) Validate() error {
-	switch s {
-	case "secret":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SetCustomerImportInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -27936,167 +27364,6 @@ func (s SetupScope) Validate() error {
 	case "integrations:write":
 		return nil
 	case "webhooks:write":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SetupSesSenderConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SetupSesSenderConfigKind) Validate() error {
-	switch s {
-	case "connectedSes":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SetupSmsSenderConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SetupSmsSenderConfigKind) Validate() error {
-	switch s {
-	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SetupSmtpSenderConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SetupSmtpSenderConfigKind) Validate() error {
-	switch s {
-	case "connectedSmtp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SetupTelegramSenderConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SetupTelegramSenderConfigKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -31306,244 +30573,6 @@ func (s *SiteConfirmationRequestsCreateOK) Validate() error {
 	return nil
 }
 
-func (s *SiteConnectedSesConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SiteConnectedSesConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteConnectedSesConfigInputKind) Validate() error {
-	switch s {
-	case "connectedSes":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SiteConnectedSesConfigKind) Validate() error {
-	switch s {
-	case "connectedSes":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteConnectedSmtpConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SiteConnectedSmtpConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteConnectedSmtpConfigInputKind) Validate() error {
-	switch s {
-	case "connectedSmtp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SiteConnectedSmtpConfigKind) Validate() error {
-	switch s {
-	case "connectedSmtp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SiteConnectionDependencies) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -32371,6 +31400,47 @@ func (s *SiteControlGroupResource) Validate() error {
 	return nil
 }
 
+func (s *SiteCreateConnectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Name.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Sender.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sender",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteCreateContactInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -32639,56 +31709,6 @@ func (s *SiteCreateEventSourceInput) Validate() error {
 	return nil
 }
 
-func (s *SiteCreateInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreateInboundInputSum) Validate() error {
-	switch s.Type {
-	case SiteCreateSesInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreateSesInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreatePostmarkInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreateMailgunInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteTelegramInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteTelegramInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
 func (s *SiteCreateIntegrationConfigInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -32714,16 +31734,6 @@ func (s *SiteCreateIntegrationConfigInput) Validate() error {
 
 func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 	switch s.Type {
-	case SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.SiteConnectedSmtpConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.InboxConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		if err := s.ConnectedTelegramConfigInput.Validate(); err != nil {
 			return err
@@ -32734,8 +31744,8 @@ func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.SiteConnectedSesConfigInput.Validate(); err != nil {
+	case SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
+		if err := s.SiteGenericConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -32815,24 +31825,6 @@ func (s *SiteCreateIntegrationInput) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if value, ok := s.Inbound.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "inbound",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -32906,49 +31898,6 @@ func (s *SiteCreateInvitationResponse) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SiteCreateMailgunInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SigningKey.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "signingKey",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreateMailgunInboundInputAdapter) Validate() error {
-	switch s {
-	case "mailgun":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteCreatePersonalTokenInput) Validate() error {
@@ -33041,60 +31990,6 @@ func (s *SiteCreatePersonalTokenResponse) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SiteCreatePostmarkInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.User.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "user",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Secret.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secret",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreatePostmarkInboundInputAdapter) Validate() error {
-	switch s {
-	case "postmark":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteCreateRuleInput) Validate() error {
@@ -33204,143 +32099,6 @@ func (s *SiteCreateRuleInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SiteCreateSesEventPublishingFormInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.User.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "user",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Secret.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secret",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreateSesEventPublishingFormInputForm) Validate() error {
-	switch s {
-	case "eventPublishing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteCreateSesFormInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreateSesFormInputSum) Validate() error {
-	switch s.Type {
-	case SiteSesSnsFormInputSiteCreateSesFormInputSum:
-		if err := s.SiteSesSnsFormInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum:
-		if err := s.SiteCreateSesEventPublishingFormInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s *SiteCreateSesInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteCreateSesInboundInputAdapter) Validate() error {
-	switch s {
-	case "ses":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteCreateSmsBroadcastInput) Validate() error {
@@ -35180,6 +33938,128 @@ func (s *SiteForgotPasswordInput) Validate() error {
 	return nil
 }
 
+func (s *SiteGenericConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteGenericConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteGenericConfigInputKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteGenericConfigKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteHeldOptOut) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -35385,106 +34265,6 @@ func (s *SiteImagesListOK) Validate() error {
 	return nil
 }
 
-func (s *SiteInbound) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SiteInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteInboundInputSum) Validate() error {
-	switch s.Type {
-	case SiteSesInboundInputSiteInboundInputSum:
-		if err := s.SiteSesInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SitePostmarkInboundInputSiteInboundInputSum:
-		if err := s.SitePostmarkInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteMailgunInboundInputSiteInboundInputSum:
-		if err := s.SiteMailgunInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteTelegramInboundInputSiteInboundInputSum:
-		if err := s.SiteTelegramInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s SiteInboundSum) Validate() error {
-	switch s.Type {
-	case SiteSesInboundSiteInboundSum:
-		if err := s.SiteSesInbound.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SitePostmarkInboundSiteInboundSum:
-		if err := s.SitePostmarkInbound.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteMailgunInboundSiteInboundSum:
-		if err := s.SiteMailgunInbound.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteTelegramInboundSiteInboundSum:
-		if err := s.SiteTelegramInbound.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
 func (s *SiteIntegrationConfig) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -35533,11 +34313,6 @@ func (s *SiteIntegrationConfigInput) Validate() error {
 
 func (s SiteIntegrationConfigInputSum) Validate() error {
 	switch s.Type {
-	case SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum:
-		if err := s.SiteConnectedSmtpConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		if err := s.ConnectedTelegramConfigInput.Validate(); err != nil {
 			return err
@@ -35548,8 +34323,8 @@ func (s SiteIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteConnectedSesConfigInputSiteIntegrationConfigInputSum:
-		if err := s.SiteConnectedSesConfigInput.Validate(); err != nil {
+	case SiteGenericConfigInputSiteIntegrationConfigInputSum:
+		if err := s.SiteGenericConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -35560,31 +34335,6 @@ func (s SiteIntegrationConfigInputSum) Validate() error {
 
 func (s SiteIntegrationConfigSum) Validate() error {
 	switch s.Type {
-	case SiteConnectedSmtpConfigSiteIntegrationConfigSum:
-		if err := s.SiteConnectedSmtpConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteSmtpConfigSiteIntegrationConfigSum:
-		if err := s.SiteSmtpConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteSesConfigSiteIntegrationConfigSum:
-		if err := s.SiteSesConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteSesCompatibleConfigSiteIntegrationConfigSum:
-		if err := s.SiteSesCompatibleConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case InboxConfigSiteIntegrationConfigSum:
-		if err := s.InboxConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case SiteTelegramConfigSiteIntegrationConfigSum:
 		if err := s.SiteTelegramConfig.Validate(); err != nil {
 			return err
@@ -35600,8 +34350,8 @@ func (s SiteIntegrationConfigSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteConnectedSesConfigSiteIntegrationConfigSum:
-		if err := s.SiteConnectedSesConfig.Validate(); err != nil {
+	case SiteGenericConfigSiteIntegrationConfigSum:
+		if err := s.SiteGenericConfig.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -35657,6 +34407,34 @@ func (s *SiteIntegrationResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "config",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Warnings == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Warnings {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "warnings",
 			Error: err,
 		})
 	}
@@ -35717,23 +34495,6 @@ func (s *SiteIntegrationResource) Validate() error {
 	if err := func() error {
 		if s.InboundAdapters == nil {
 			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.InboundAdapters {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -36168,126 +34929,6 @@ func (s *SiteLoginSecondFactorInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SiteMailgunInbound) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsSet == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsSet {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsSet",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsRetiring == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsRetiring {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsRetiring",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteMailgunInboundAdapter) Validate() error {
-	switch s {
-	case "mailgun":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteMailgunInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteMailgunInboundInputAdapter) Validate() error {
-	switch s {
-	case "mailgun":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteMembershipResource) Validate() error {
@@ -38683,137 +37324,6 @@ func (s *SitePersonalTokenResource) Validate() error {
 	return nil
 }
 
-func (s *SitePostmarkInbound) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsSet == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsSet {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsSet",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsRetiring == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsRetiring {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsRetiring",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SitePostmarkInboundAdapter) Validate() error {
-	switch s {
-	case "postmark":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SitePostmarkInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.User.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "user",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SitePostmarkInboundInputAdapter) Validate() error {
-	switch s {
-	case "postmark":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s SitePreferenceChannel) Validate() error {
 	switch s {
 	case "email":
@@ -39541,6 +38051,67 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "senderSetupMode",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendersPerAccount.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendersPerAccount",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.InboundAdapters == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inboundAdapters",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SetupKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setupKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.SetupSteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.SetupSteps {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setupSteps",
 			Error: err,
 		})
 	}
@@ -41856,506 +40427,6 @@ func (s *SiteSendingWindow) Validate() error {
 	return nil
 }
 
-func (s *SiteSesCompatibleConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesCompatibleConfigKind) Validate() error {
-	switch s {
-	case "sesCompatible":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConfigurationSet.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "configurationSet",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesConfigKind) Validate() error {
-	switch s {
-	case "ses":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SiteSesConfigurationSet) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     0,
-		MinLengthSet:  false,
-		MaxLength:     64,
-		MaxLengthSet:  true,
-		Email:         false,
-		Hostname:      false,
-		Regex:         regexMap["^[A-Za-z0-9_-]*$"],
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
-}
-
-func (s *SiteSesEventPublishingForm) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsSet == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsSet {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsSet",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsRetiring == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsRetiring {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsRetiring",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesEventPublishingFormForm) Validate() error {
-	switch s {
-	case "eventPublishing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesEventPublishingFormInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.User.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "user",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesEventPublishingFormInputForm) Validate() error {
-	switch s {
-	case "eventPublishing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesForm) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SiteSesFormInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesFormInputSum) Validate() error {
-	switch s.Type {
-	case SiteSesSnsFormInputSiteSesFormInputSum:
-		if err := s.SiteSesSnsFormInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteSesEventPublishingFormInputSiteSesFormInputSum:
-		if err := s.SiteSesEventPublishingFormInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s SiteSesFormSum) Validate() error {
-	switch s.Type {
-	case SiteSesSnsFormSiteSesFormSum:
-		if err := s.SiteSesSnsForm.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SiteSesEventPublishingFormSiteSesFormSum:
-		if err := s.SiteSesEventPublishingForm.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s *SiteSesInbound) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesInboundAdapter) Validate() error {
-	switch s {
-	case "ses":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesInboundInputAdapter) Validate() error {
-	switch s {
-	case "ses":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesSnsForm) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesSnsFormForm) Validate() error {
-	switch s {
-	case "sns":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSesSnsFormInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Form.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "form",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Topic.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "topic",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSesSnsFormInputForm) Validate() error {
-	switch s {
-	case "sns":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SiteSetEngagementTrackingDefaultInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -43390,49 +41461,6 @@ func (s *SiteSmsBroadcastResource) Validate() error {
 	return nil
 }
 
-func (s *SiteSmtpConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteSmtpConfigKind) Validate() error {
-	switch s {
-	case "smtp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SiteStartConnectionOAuthInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -44173,70 +42201,6 @@ func (s *SiteTelegramConfig) Validate() error {
 }
 
 func (s SiteTelegramConfigKind) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteTelegramInbound) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteTelegramInboundAdapter) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteTelegramInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteTelegramInboundInputAdapter) Validate() error {
 	switch s {
 	case "telegram":
 		return nil
@@ -45289,24 +43253,6 @@ func (s *SiteUpdateIntegrationInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "maxPerDay",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Inbound.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "inbound",
 			Error: err,
 		})
 	}
@@ -47186,69 +45132,6 @@ func (s SmsUnsubscribedHistoryEventChannel) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
-}
-
-func (s *SmtpAttachmentSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.From.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "from",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmtpAttachmentSettingsKind) Validate() error {
-	switch s {
-	case "connectedSmtp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SnsTopicArn) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     0,
-		MinLengthSet:  false,
-		MaxLength:     0,
-		MaxLengthSet:  false,
-		Email:         false,
-		Hostname:      false,
-		Regex:         regexMap["^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$"],
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
 }
 
 func (s *SoleOwnedWorkspace) Validate() error {

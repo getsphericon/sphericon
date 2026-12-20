@@ -68,7 +68,7 @@ func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, err
 	return secrets.OpenJSON[smsroute.Config](m.cipher, row.ConfigEncrypted)
 }
 
-func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key *string, setup *senderSetup) ([]byte, error) {
+func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
 	var cfg smsroute.Config
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return nil, err
@@ -83,18 +83,12 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
-	if setup != nil && setup.repair && !account.Setup.CallbackSetup {
-		return nil, ErrNotFound
-	}
 	if account.Setup.CallbackSetup {
 		var err error
-		if cfg.CallbackSetup, err = m.prepareSMSCallback(ctx, s, account, cfg, key, setup); err != nil {
-			return nil, err
+		if cfg.CallbackSetup, err = m.configureSMSCallback(ctx, account, cfg, key); err != nil {
+			return nil, smsCallbackRefusal(err, account, cfg.From())
 		}
 	} else {
-		if err := m.beginSenderRemote(ctx, s, nil, smsClaimKey(account.Provider, cfg.From()), *key); err != nil {
-			return nil, err
-		}
 		cfg.CallbackSetup = smsroute.CallbacksManual
 	}
 	return json.Marshal(cfg)

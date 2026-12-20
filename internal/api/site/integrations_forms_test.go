@@ -64,16 +64,15 @@ func TestSiteIntegrationsKeepsHistoricalReadsRedacted(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	relay := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
-	smtp, ok := relay.Config.OneOf.GetSiteSmtpConfig()
+	smtp, ok := relay.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Empty(t, smtp.Password)
+	assert.NotContains(t, smtp.Values, "password", "the credentials stay with the Connection")
 
 	account := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID))
-	ses, ok := account.Config.OneOf.GetSiteSesConfig()
+	ses, ok := account.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Empty(t, ses.AccessKeyId)
-	assert.Empty(t, ses.SecretAccessKey)
-	assert.NotEmpty(t, ses.AccessKeyIdLast4)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@codebasics.dev"}, ses.Values)
+	assert.NotContains(t, ses.Values, "secretAccessKey")
 }
 
 // A new Integration without a name takes one from its provider, and the first of its channel
@@ -86,7 +85,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 		Config: smtpInput(t, c, "smtp.example.com", "pw"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Equal(t, "smtp.example.com", relay.Name)
+	assert.Equal(t, "noreply@acme.test", relay.Name, "a sender without a name is named by the address it is shown by")
 	assert.False(t, relay.IsDefault, "Acme's email already has its default")
 
 	// Globex has no SMS Integration yet.

@@ -48,11 +48,14 @@ model IntegrationResource {
   /** Provider config (secrets redacted) */
   config: IntegrationConfig;
 
+  /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
+  warnings: SenderWarning[];
+
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
   inbound: InboundResource | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
-  inboundAdapters: InboundAdapterName[];
+  /** The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
+  inboundAdapters: string[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
   hookUrl: string;
@@ -118,7 +121,7 @@ const integrationExample: IntegrationResource = #{
   id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
   name: "Primary SMTP",
   channel: IntegrationChannel.email,
-  provider: "smtp",
+  provider: "generic",
   enabled: true,
   isDefault: true,
   maxPerSecond: 10,
@@ -130,17 +133,16 @@ const integrationExample: IntegrationResource = #{
     warnings: #[],
   },
   config: #{
-    kind: "connectedSmtp",
+    kind: "generic",
+    providerId: "smtp",
     connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-    from: "hello@example.com",
-    fromName: "Example",
+    channel: IntegrationChannel.email,
+    values: #{ from: "hello@example.com", fromName: "Example" },
+    address: "hello@example.com",
   },
+  warnings: #[],
   inbound: null,
-  inboundAdapters: #[
-    InboundAdapterName.ses,
-    InboundAdapterName.postmark,
-    InboundAdapterName.mailgun
-  ],
+  inboundAdapters: #[],
   hookUrl: "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
   discardedAt: null,
   revision: 1,

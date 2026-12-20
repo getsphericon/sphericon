@@ -110,7 +110,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 		assert.Equal(t, systemevent.EmailBounced, f.Action)
 		assert.Equal(t, systemevent.BounceKindHard, f.BounceKind)
 		assert.EqualValues(t, fixtures.ContactAliceID, f.ContactID)
-		assert.Equal(t, "ses", f.Provider, "the adapter's name is the provider")
+		assert.Equal(t, "ses", f.Provider, "the Provider the Integration sends through")
 		assert.Equal(t, "codebasics.dev", f.SendingDomain)
 	}
 }
@@ -221,20 +221,15 @@ func updateIntegration(t *testing.T, c *externalapi.Client, id int64, update *ex
 }
 
 func feedbackInput(secret string) externalapi.OptNilInboundInput {
-	form := externalapi.SesEventPublishingFormInput{Form: externalapi.SesEventPublishingFormInputFormEventPublishing, User: "hook", Secret: externalapi.KeptSecret(secret)}
-	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewSesInboundInputInboundInputSum(externalapi.SesInboundInput{
-		Adapter: externalapi.SesInboundInputAdapterSes,
-		Form:    externalapi.SesFormInput{OneOf: externalapi.NewSesEventPublishingFormInputSesFormInputSum(form)},
-	})})
+	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{
+		Adapter: "eventPublishing", Values: externalapi.InboundValues{"user": "hook", "password": secret},
+	})
 }
 
-func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []externalapi.SesEventPublishingSecret {
+func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []string {
 	t.Helper()
-	adapter, ok := r.Inbound.Value.OneOf.GetSesInboundResource()
-	require.True(t, ok)
-	form, ok := adapter.Form.OneOf.GetSesEventPublishingFormResource()
-	require.True(t, ok)
-	return form.SecretsRetiring
+	require.False(t, r.Inbound.Null)
+	return r.Inbound.Value.SecretsRetiring
 }
 
 // Rotating a secret keeps the old value valid until it is retired, then refuses it; no read
@@ -248,7 +243,7 @@ func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 
 	read := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)})
 	retiring := retiringOf(t, read)
-	assert.Equal(t, []externalapi.SesEventPublishingSecret{externalapi.SesEventPublishingSecretSecret}, retiring)
+	assert.Equal(t, []string{"password"}, retiring)
 	raw, err := json.Marshal(read)
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), rotated)
@@ -298,9 +293,7 @@ func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 	id := testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 
 	for name, in := range map[string]externalapi.UpdateIntegrationInput{
-		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTelegramInboundInputInboundInputSum(externalapi.TelegramInboundInput{
-			Adapter: externalapi.TelegramInboundInputAdapterTelegram,
-		})})},
+		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: "telegram", Values: externalapi.InboundValues{}})},
 	} {
 		// test writes: the update the adapter refuses is the operation whose refusal is asserted
 		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
@@ -340,7 +333,7 @@ func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
 	})
 	adapterChanges := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Diff["inbound_adapter"] != nil })
 	diffs := lo.Map(adapterChanges, func(e *events.AuditEntry, _ int) any { return e.Diff["inbound_adapter"] })
-	assert.Equal(t, []any{map[string]any{"from": "ses", "to": nil}, map[string]any{"from": nil, "to": "ses"}}, diffs)
+	assert.Equal(t, []any{map[string]any{"from": "eventPublishing", "to": nil}, map[string]any{"from": nil, "to": "eventPublishing"}}, diffs)
 }
 
 // Rotating a secret is audited, and the secret never reaches the log.
@@ -372,8 +365,7 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
-	_, generic := got.Response.Inbound.Value.OneOf.GetSesInboundResource()
-	assert.True(t, generic, "the Integration reads with SES event publishing")
+	assert.Equal(t, "eventPublishing", got.Response.Inbound.Value.Adapter, "the Integration reads with SES event publishing")
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 	require.NoError(t, err)

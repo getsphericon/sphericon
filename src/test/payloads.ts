@@ -37,7 +37,7 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
-import { InboundAdapterName } from '../generated/site/types.gen.ts'
+import { ProviderSetupStep } from '../generated/site/types.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 import { automationStartSelection } from '../pages/automations/eventSelection.ts'
@@ -45,6 +45,26 @@ import { automationStartSelection } from '../pages/automations/eventSelection.ts
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
 // A Contact's consent read of the Channels given, naming the Automations, Broadcasts and Topics given.
+
+const SCHEMA = '"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"'
+
+// The Inbound adapters a manifest lists, as an Integration reads them (ADR 0319).
+const SNS_ADAPTER = {
+  name: 'sns',
+  signingScheme: 'sns-signature',
+  secretSchema: `{${SCHEMA},"required":["topic"],"properties":{"topic":{"type":"string","title":"SNS topic ARN"}}}`,
+}
+const POSTMARK_ADAPTER = {
+  name: 'postmark',
+  signingScheme: 'basic-auth',
+  secretSchema: `{${SCHEMA},"required":["user","password"],"properties":{"user":{"type":"string","title":"Webhook username"},"password":{"type":"string","title":"Webhook password","writeOnly":true}}}`,
+}
+const MAILGUN_ADAPTER = {
+  name: 'mailgun',
+  signingScheme: 'hmac-sha256',
+  secretSchema: `{${SCHEMA},"required":["signingKey"],"properties":{"signingKey":{"type":"string","title":"Webhook signing key","writeOnly":true}}}`,
+}
+
 export function contactConsent(
   channels: ChannelConsent[],
   names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics'>> = {},
@@ -372,21 +392,75 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
   }
 }
 
-export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+// A catalog entry as the API returns it: the fields every entry carries, with the defaults of a
+// The steps an email Provider with an Inbound adapter takes.
+export const ALL_SETUP_STEPS = Object.values(ProviderSetupStep)
+
+// plain account-schema Provider; a test names only what it asserts on.
+export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProviderCatalogEntry {
+  return {
+    providerId: 'example',
+    displayName: 'Example',
+    description: '',
+    documentationUrl: '',
+    categories: [],
+    capabilities: [],
+    setup: 'accountSchema',
+    accountSchema: '',
+    smsSendSchema: '',
+    useSchemas: {},
+    sendersPerAccount: 'one',
+    accountNoun: 'account',
+    accountNounPlural: 'accounts',
+    builtIn: false,
+    inboundAdapters: [],
+    setupSteps: [],
+    setupKind: 'accountSchema',
+    logoHash: '',
+    ...entry,
+  }
+}
+
+export const SMTP_SETUP_PROVIDER = siteProvider({
   providerId: 'smtp',
   displayName: 'SMTP',
   description: '',
   documentationUrl: '',
   categories: ['email'],
   capabilities: ['emailSend'],
-  setup: 'smtp',
+  setupSteps: ALL_SETUP_STEPS,
+  setup: 'accountSchema',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['host'],
     properties: { host: { type: 'string', title: 'Server host' } },
   }),
   smsSendSchema: '',
+  setupKind: 'accountSchema',
+  useSchemas: {},
+  sendersPerAccount: 'many',
+  accountNoun: 'account',
+  accountNounPlural: 'accounts',
+  builtIn: false,
+  inboundAdapters: [],
   logoHash: '',
+})
+
+// A generic email sender's config as the API returns it: its Provider's use schema values, shown
+// by the address (ADR 0319).
+export function genericEmailConfig(
+  connectionId: string | undefined,
+  from: string,
+  fromName = '',
+): Extract<SiteIntegrationResource['config'], { kind: 'generic' }> {
+  return {
+    kind: 'generic',
+    providerId: 'smtp',
+    channel: 'email',
+    ...(connectionId === undefined ? {} : { connectionId }),
+    values: fromName ? { from, fromName } : { from },
+    address: from,
+  }
 }
 
 // An enabled SMTP Integration of the email Channel, not the default, as the API returns it.
@@ -411,21 +485,17 @@ export function emailIntegration(
       warnings: ['unlimited'],
     },
     config: {
-      kind: 'smtp',
-      host: 'smtp.test',
-      port: 587,
-      from: 'a@acme.com',
-      username: '',
-      password: '',
-      fromName: '',
+      kind: 'generic',
+      providerId: 'smtp',
+      channel: 'email',
+      connectionId: '900',
+      values: { from: 'a@acme.com' },
+      address: 'a@acme.com',
     },
     inbound: null,
     lastDeliveryNoticeAt: null,
-    inboundAdapters: [
-      InboundAdapterName.SES,
-      InboundAdapterName.POSTMARK,
-      InboundAdapterName.MAILGUN,
-    ],
+    warnings: [],
+    inboundAdapters: [SNS_ADAPTER, POSTMARK_ADAPTER, MAILGUN_ADAPTER],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,
     discardedAt: null,
@@ -884,7 +954,7 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
   }
 }
 
-export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   providerId: 'shopify',
   displayName: 'Shopify',
   capabilities: ['commerceSync', 'businessEvents'],
@@ -895,6 +965,13 @@ export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   documentationUrl: '',
   accountSchema: '',
   smsSendSchema: '',
+  setupKind: 'oauth',
+  useSchemas: {},
+  sendersPerAccount: 'many',
+  accountNoun: 'account',
+  accountNounPlural: 'accounts',
+  builtIn: false,
+  inboundAdapters: [],
   logoHash: '',
   maturity: 'stable',
-}
+})

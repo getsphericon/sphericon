@@ -29,6 +29,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  genericEmailConfig,
   attentionItem,
   broadcastSummary,
   emailIntegration,
@@ -36,6 +37,7 @@ import {
   SUMMARY_FIGURES,
   testId,
   workspace,
+  siteProvider,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
@@ -195,12 +197,7 @@ const pending = { completedAt: null, dismissed: false, senders: [pendingSender] 
 
 test('Continue setup on Overview opens the account page of a pending sender', async () => {
   const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: testId(10),
-      from: 'news@acme.com',
-      fromName: '',
-    },
+    config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
@@ -208,6 +205,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
     handleSiteIntegrationsList({ body: [sender] }),
+    handleSiteConnectionsList({ body: [] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -221,7 +219,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
     .toHaveAttribute('aria-valuetext', '0 of 2 complete')
   await expect
     .poll(() => linkTarget(screen.getByRole('link', { name: 'Continue setup' }).element()))
-    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/accounts/10' })
+    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/smtp/accounts/10' })
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
@@ -233,12 +231,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
 
 test('Continue setup links to the account page from its first render', async () => {
   const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: testId(10),
-      from: 'news@acme.com',
-      fromName: '',
-    },
+    config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
@@ -250,6 +243,7 @@ test('Continue setup links to the account page from its first render', async () 
       await delay(300)
       return HttpResponse.json([sender])
     }),
+    handleSiteConnectionsList({ body: [] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -257,12 +251,14 @@ test('Continue setup links to the account page from its first render', async () 
   const link = screen.getByRole('link', { name: 'Continue setup' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toMatchObject({
-    path: '/workspaces/101/settings/sending-providers/accounts/10',
+    path: '/workspaces/101/settings/sending-providers/smtp/accounts/10',
   })
 })
 
-test('a sender with no Connection has no account page: Continue setup opens it in the list', async () => {
-  const bare = emailIntegration(pendingSender.id, pendingSender.name)
+test('a sender with no Connection has no account page: Continue setup opens the Provider page', async () => {
+  const bare = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: genericEmailConfig(undefined, 'news@acme.com'),
+  })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
     handleSiteWorkspacesList({
@@ -278,7 +274,7 @@ test('a sender with no Connection has no account page: Continue setup opens it i
   await expect
     .poll(() => linkTarget(link.element()))
     .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/senders/${pendingSender.id}`,
+      path: '/workspaces/101/settings/sending-providers/smtp',
       search: {},
     })
 })
@@ -539,18 +535,18 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'smtp',
           displayName: 'SMTP',
           description: '',
           documentationUrl: '',
           categories: ['email'],
           capabilities: ['emailSend'],
-          setup: 'smtp',
+          setup: 'accountSchema',
           accountSchema: '',
           smsSendSchema: '',
           logoHash: '',
-        },
+        }),
       ],
     }),
     handleSiteConnectionsList({ body: [] }),
@@ -565,7 +561,7 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
   const smtp = modal.getByRole('link', { name: /^SMTP/ })
   await expect.element(smtp).toBeVisible()
   expect(linkTarget(smtp.element()).path).toBe(
-    '/workspaces/101/settings/sending-providers/connect/smtp',
+    '/workspaces/101/settings/sending-providers/smtp/accounts/new',
   )
 })
 

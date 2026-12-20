@@ -42,9 +42,22 @@ func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externala
 	return externalAccount(t, c, provider, settings)
 }
 
+// genericSender is a generic email sender of the Provider provider, sending through the Connection
+// id with the from address and the extra values (name, value, ...) of the use schema.
+func genericSender(provider string, id externalapi.EntityId, from string, extra ...string) externalapi.GenericConfigInput {
+	values := externalapi.SenderValues{"from": from}
+	for i := 0; i+1 < len(extra); i += 2 {
+		values[extra[i]] = extra[i+1]
+	}
+	return externalapi.GenericConfigInput{
+		Kind: externalapi.GenericConfigInputKindGeneric, ProviderId: provider, Channel: externalapi.IntegrationChannelEmail,
+		ConnectionId: externalapi.NewOptEntityId(id), Values: values,
+	}
+}
+
 func smtpInput(id externalapi.EntityId) externalapi.CreateIntegrationConfigInput {
-	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum(
-		externalapi.ConnectedSmtpConfigInput{ConnectionId: id, From: "sender@acme.test"},
+	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
+		genericSender("smtp", id, "sender@acme.test"),
 	)}
 }
 
@@ -57,8 +70,8 @@ func sesAccount(t *testing.T, c *externalapi.Client, endpoint string) externalap
 	return externalAccount(t, c, "ses", settings)
 }
 
-func sesSender(id externalapi.EntityId) externalapi.ConnectedSesConfigInput {
-	return externalapi.ConnectedSesConfigInput{ConnectionId: id, From: "sender@acme.test"}
+func sesSender(id externalapi.EntityId, extra ...string) externalapi.GenericConfigInput {
+	return genericSender("ses", id, "sender@acme.test", extra...)
 }
 
 // updateParams addresses Integration id with the revision it has now.
@@ -107,13 +120,14 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	created := createSMTP(t, c, "Acme transactional", false)
-	assert.Equal(t, "smtp", created.Provider)
+	assert.Equal(t, "smtp", created.Provider, "a generic sender names its Provider")
 	assert.Equal(t, externalapi.IntegrationChannelEmail, created.Channel)
 	assert.True(t, created.Enabled)
 	assert.False(t, created.IsDefault)
-	smtp, ok := created.Config.OneOf.GetConnectedSmtpConfig()
+	smtp, ok := created.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
 	assert.NotEmpty(t, smtp.ConnectionId)
+	assert.Equal(t, "sender@acme.test", smtp.Address)
 
 	row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
@@ -127,7 +141,6 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 		body, err := json.Marshal(v)
 		require.NoError(t, err)
 		assert.NotContains(t, string(body), smtpSecret, name)
-		assert.NotContains(t, string(body), "password", name)
 		assert.NotContains(t, string(body), row.ConfigEncrypted, name)
 	}
 }
@@ -139,7 +152,7 @@ func TestExternalIntegrationsCreateValidates(t *testing.T) {
 
 	unnamed, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "  ", Config: smtpInput(smtpAccount(t, c, "smtp"))}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, "smtp.example.com", unnamed.Response.Name, "a blank name takes the host")
+	assert.Equal(t, "sender@acme.test", unnamed.Response.Name, "a blank name takes the address")
 
 	_, err = c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "no host", Config: smtpInput(entityIDString(999999))}, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a missing Connection cannot send")
@@ -182,7 +195,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	body := testhelper.JSONOf(t, &res.Response)
 	assert.NotContains(t, body, smtpSecret)
 
-	sesCfg := externalapi.IntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputIntegrationConfigInputSum(
+	sesCfg := externalapi.IntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
 		sesSender(sesAccount(t, c, "")),
 	)}
 	// test writes: a Connection of another provider kind cannot replace the relay's settings.
@@ -228,21 +241,18 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	// test writes: the API can create and read the same Connection-backed sender as the console.
 	route, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: "Newsletter",
-		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(
-			externalapi.ConnectedSesConfigInput{
-				ConnectionId: account.Response.ID, From: "newsletter@example.com",
-				ConfigurationSet: externalapi.NewOptNilSesConfigurationSetName("newsletter"),
-			},
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
+			genericSender("ses", account.Response.ID, "newsletter@example.com", "configurationSet", "newsletter"),
 		)},
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    externalapi.NewOptNilMaxPerDay(100),
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
-	sender, ok := route.Response.Config.OneOf.GetConnectedSesConfig()
+	sender, ok := route.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, account.Response.ID, sender.ConnectionId)
-	assert.Equal(t, externalapi.NewNilSesConfigurationSetName("newsletter"), sender.ConfigurationSet)
-	assert.True(t, sender.Compatible)
+	assert.Equal(t, externalapi.NewOptEntityId(account.Response.ID), sender.ConnectionId)
+	assert.Equal(t, "newsletter", sender.Values["configurationSet"])
+	assert.Equal(t, "newsletter@example.com", sender.Address)
 }
 
 // An unknown SES configuration set saves with a warning on the answer and on later reads.
@@ -252,20 +262,19 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	env.SES.SetConfigurationSetMissing(true)
 
-	marketing := sesSender(sesAccount(t, c, ""))
-	marketing.ConfigurationSet = externalapi.NewOptNilSesConfigurationSetName("marketing")
+	marketing := sesSender(sesAccount(t, c, ""), "configurationSet", "marketing")
 	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name:   externalapi.Name("SES marketing"),
-		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(marketing)},
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(marketing)},
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, "marketing", string(created.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSet.Or("")))
-	assert.True(t, created.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSetMissing)
+	assert.Equal(t, "marketing", created.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
+	assert.Equal(t, []externalapi.SenderWarning{{Code: externalapi.SenderWarningCodeSettingNotFound, Property: "configurationSet"}}, created.Response.Warnings)
 
 	got, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, "marketing", string(got.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSet.Or("")))
-	assert.True(t, got.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSetMissing)
+	assert.Equal(t, "marketing", got.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
+	assert.Equal(t, created.Response.Warnings, got.Response.Warnings)
 }
 
 func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {

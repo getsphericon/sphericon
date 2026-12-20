@@ -53,17 +53,31 @@ func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]Provid
 	return standings, nil
 }
 
-// adapterTaking are the email providers whose Integration reads its callbacks with an Inbound
-// adapter the member chooses (kindOf); the Test inbox has no callbacks.
-var adapterTaking = []providers.Provider{providers.SMTP, providers.SES}
-
 // WithoutInboundAdapter reads the enabled email Integrations of the Workspace that name no Inbound
 // adapter, though their provider takes one: no bounce or complaint of their mail comes back (ADR
-// 0232).
+// 0232). The Test inbox has no callbacks.
 func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
-	return s.Integration().Query().Where(
-		Live(), integration.ChannelEQ(channels.Email), integration.ProviderIn(adapterTaking...), integration.InboundAdapterIsNil(),
+	rows, err := s.Integration().Query().Where(
+		Live(), integration.ChannelEQ(channels.Email), integration.ProviderEQ(providers.Generic), integration.InboundAdapterIsNil(),
 	).Order(ent.Asc(integration.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	takes, err := m.providerCatalog.InboundAdapters(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []*ent.Integration
+	for _, row := range rows {
+		provider, err := m.ProviderOf(ctx, s, row)
+		if err != nil {
+			return nil, err
+		}
+		if len(takes[provider]) > 0 {
+			out = append(out, row)
+		}
+	}
+	return out, nil
 }
 
 // SilentIngestHooks reads enabled email Integrations that report deliveries but received no

@@ -5,26 +5,27 @@ import type * as z from 'zod'
 import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type {
-  zKnownSenderSetupInput,
+  zFirstSenderInput,
   zSiteCreateIntegrationInput,
 } from '../../generated/site/zod.gen.ts'
-import { ConfigFields, FromNameField } from './integrationFields.tsx'
+import { ConfigFields } from './integrationFields.tsx'
+import type { SenderAccount } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { advancedConfigFields } from './providerSetup.ts'
 import type { ConnectTile, SmsSenderSetup } from './providerSetup.ts'
 
 // The new sender as a form holds it.
 export type SenderValues = z.input<typeof zSiteCreateIntegrationInput>
-export type KnownSenderValues = z.input<typeof zKnownSenderSetupInput>
+export type FirstSenderValues = z.input<typeof zFirstSenderInput>
 
-const BLANK_CONFIG: Record<ConnectTile, KnownSenderValues['config']> = {
-  connectedSes: { kind: 'connectedSes', from: '', fromName: '', configurationSet: '' },
-  connectedSmtp: { kind: 'connectedSmtp', from: '', fromName: '' },
+type TypedConfig = Exclude<FirstSenderValues['config'], { kind: 'generic' }>
+
+const BLANK_CONFIG: Record<ConnectTile, TypedConfig> = {
   connectedSms: { kind: 'connectedSms', settings: {} },
   connectedTelegram: { kind: 'connectedTelegram' },
 }
 
-export function blankKnownSender(tile: ConnectTile, smsSchema = ''): KnownSenderValues {
+export function blankFirstSender(tile: ConnectTile, smsSchema = ''): FirstSenderValues {
   const config = { ...BLANK_CONFIG[tile] }
   if (config.kind === 'connectedSms') {
     config.settings = schemaDefaults(smsSchema)
@@ -40,7 +41,7 @@ export function blankKnownSender(tile: ConnectTile, smsSchema = ''): KnownSender
 
 // The sender a form starts from, on an existing account.
 export function blankSender(tile: ConnectTile, connectionId: string, smsSchema = ''): SenderValues {
-  const sender = blankKnownSender(tile, smsSchema)
+  const sender = blankFirstSender(tile, smsSchema)
   return { ...sender, config: { ...sender.config, connectionId } }
 }
 
@@ -73,11 +74,13 @@ const startingProps: {
   tile: ConnectTile
   hasActive: boolean
   includeName?: boolean
+  // The access of an account that is not saved yet, which the sender's options are looked up with.
+  access?: SenderAccount | undefined
   smsSetup: SmsSenderSetup | undefined
 } = {
   workspaceId: '',
   section: 'required',
-  tile: 'connectedSmtp',
+  tile: 'connectedSms',
   hasActive: false,
   smsSetup: undefined,
 }
@@ -85,13 +88,22 @@ const startingProps: {
 // The sender's fields of a setup form: its required ones up front (`section="required"`) and the
 // rest under Advanced settings (`section="advanced"`), which the form places (ADR 0299).
 export const SenderFields = withFieldGroup<
-  SenderValues | KnownSenderValues,
+  SenderValues | FirstSenderValues,
   unknown,
   typeof startingProps
 >({
-  defaultValues: blankSender('connectedSmtp', ''),
+  defaultValues: blankSender('connectedSms', ''),
   props: startingProps,
-  render: function Render({ group, workspaceId, section, tile, hasActive, smsSetup, includeName }) {
+  render: function Render({
+    group,
+    workspaceId,
+    section,
+    tile,
+    hasActive,
+    smsSetup,
+    includeName,
+    access,
+  }) {
     const { t } = useTranslation()
     if (section === 'required') {
       return (
@@ -111,9 +123,9 @@ export const SenderFields = withFieldGroup<
             workspaceId={workspaceId}
             section="required"
             fixedConnection
+            access={access}
             smsSetup={smsSetup}
           />
-          <FromNameField form={group} fields={{ config: 'config' }} section="required" />
         </>
       )
     }
@@ -125,9 +137,9 @@ export const SenderFields = withFieldGroup<
           workspaceId={workspaceId}
           section="advanced"
           fixedConnection
+          access={access}
           smsSetup={smsSetup}
         />
-        <FromNameField form={group} fields={{ config: 'config' }} section="advanced" />
         {(tile !== 'connectedTelegram' || includeName) && (
           <group.AppField name="name">
             {(field) => (
@@ -141,7 +153,6 @@ export const SenderFields = withFieldGroup<
         <ProviderLimitFields
           form={group}
           fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}
-          required={false}
         />
         {hasActive && (
           <group.AppField name="isDefault">

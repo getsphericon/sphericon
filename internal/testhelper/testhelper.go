@@ -872,7 +872,7 @@ type inboxResolver struct {
 }
 
 func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
-	if integ != nil && integ.Provider == providers.Inbox {
+	if integ != nil && providers.BuiltIn(integ.Provider, integ.ConnectionID) {
 		return r.real.EmailSender(ctx, s, integ)
 	}
 	return r.fixed.EmailSender(ctx, s, integ)

@@ -14,7 +14,7 @@ import (
 )
 
 // Integration is a workspace-scoped connection to an external sending provider.
-// It is channel-agnostic on purpose: "email" (smtp/ses/inbox), "telegram" (a bot) and "sms" (Twilio);
+// It is channel-agnostic on purpose: "email" (smtp/ses, a Built-in provider's sender), "telegram" (a bot) and "sms" (Twilio);
 // another Channel plugs in the same way by adding enum values + a catalog descriptor, with
 // no schema reshape. Provider-specific credentials live encrypted in
 // config_encrypted (the cleartext JSON shape is owned by the messaging catalog).
@@ -54,21 +54,15 @@ func (Integration) Fields() []ent.Field {
 			Annotations(Sensitive{}),
 		// The Provider account authorized for this send route.
 		field.Int64("connection_id").Optional().Nillable(),
-		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254); nil
-		// when it names none. The Integration's provider decides which adapters it takes.
-		field.Enum("inbound_adapter").
+		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254), by the
+		// name its Provider's manifest gives it; nil when it names none. The manifest of the
+		// Integration's Provider lists the adapters it takes (ADR 0319).
+		field.String("inbound_adapter").
 			GoType(inboundadapter.Adapter("")).
 			Optional().
 			Nillable(),
-		// The Form of the adapter's callbacks, set with the SES adapter alone (the only one that
-		// reads more than one); nil with every other.
-		field.Enum("inbound_form").
-			GoType(inboundadapter.Form("")).
-			Optional().
-			Nillable(),
-		// Encrypted JSON of the adapter's settings, the typed settings of its adapter (inbound.Settings:
-		// secrets included; a secret that is rotating holds the current and the retiring value),
-		// decoded strictly on every read. Never returned by a read.
+		// Encrypted JSON of the adapter's settings (inbound.Settings): its values, and its secrets, a
+		// secret that is rotating holding the current and the retiring value. Never returned by a read.
 		field.String("inbound_settings_encrypted").
 			Optional().
 			Sensitive().
@@ -136,12 +130,6 @@ func (Integration) Indexes() []ent.Index {
 		// only kept is_default rows are constrained (an archived Integration holds no default).
 		index.Fields("workspace_id", "channel").
 			Annotations(entsql.IndexWhere("is_default AND discarded_at IS NULL")).
-			Unique(),
-		// At most one Test inbox per Workspace (ADR 0058); an archived one frees the place,
-		// so restoring it while another is kept trips this index.
-		index.Fields("workspace_id", "provider").
-			StorageKey("integrations_one_inbox_per_workspace").
-			Annotations(entsql.IndexWhere("provider = 'inbox' AND discarded_at IS NULL")).
 			Unique(),
 	}
 }

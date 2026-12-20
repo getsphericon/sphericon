@@ -163,8 +163,6 @@ const (
 	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeSendingDomains holds the string denoting the sending_domains edge name in mutations.
 	EdgeSendingDomains = "sending_domains"
-	// EdgeSendingSetupSubmissions holds the string denoting the sending_setup_submissions edge name in mutations.
-	EdgeSendingSetupSubmissions = "sending_setup_submissions"
 	// EdgeJoinDomains holds the string denoting the join_domains edge name in mutations.
 	EdgeJoinDomains = "join_domains"
 	// EdgeTrackingDomains holds the string denoting the tracking_domains edge name in mutations.
@@ -523,13 +521,6 @@ const (
 	SendingDomainsInverseTable = "sending_domains"
 	// SendingDomainsColumn is the table column denoting the sending_domains relation/edge.
 	SendingDomainsColumn = "workspace_id"
-	// SendingSetupSubmissionsTable is the table that holds the sending_setup_submissions relation/edge.
-	SendingSetupSubmissionsTable = "sending_setup_submissions"
-	// SendingSetupSubmissionsInverseTable is the table name for the SendingSetupSubmission entity.
-	// It exists in this package in order to avoid circular dependency with the "sendingsetupsubmission" package.
-	SendingSetupSubmissionsInverseTable = "sending_setup_submissions"
-	// SendingSetupSubmissionsColumn is the table column denoting the sending_setup_submissions relation/edge.
-	SendingSetupSubmissionsColumn = "workspace_id"
 	// JoinDomainsTable is the table that holds the join_domains relation/edge.
 	JoinDomainsTable = "join_domains"
 	// JoinDomainsInverseTable is the table name for the JoinDomain entity.
@@ -1782,20 +1773,6 @@ func BySendingDomains(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// BySendingSetupSubmissionsCount orders the results by sending_setup_submissions count.
-func BySendingSetupSubmissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newSendingSetupSubmissionsStep(), opts...)
-	}
-}
-
-// BySendingSetupSubmissions orders the results by sending_setup_submissions terms.
-func BySendingSetupSubmissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSendingSetupSubmissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByJoinDomainsCount orders the results by join_domains count.
 func ByJoinDomainsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2929,13 +2906,6 @@ func newSendingDomainsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SendingDomainsTable, SendingDomainsColumn),
 	)
 }
-func newSendingSetupSubmissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SendingSetupSubmissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, SendingSetupSubmissionsTable, SendingSetupSubmissionsColumn),
-	)
-}
 func newJoinDomainsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3530,10 +3500,6 @@ const (
 	ReadsOf_HasSendingDomainsWith                 = "SendingDomain"
 	ReadsOf_BySendingDomainsCount                 = "SendingDomain"
 	ReadsOf_BySendingDomains                      = "SendingDomain"
-	ReadsOf_HasSendingSetupSubmissions            = "SendingSetupSubmission"
-	ReadsOf_HasSendingSetupSubmissionsWith        = "SendingSetupSubmission"
-	ReadsOf_BySendingSetupSubmissionsCount        = "SendingSetupSubmission"
-	ReadsOf_BySendingSetupSubmissions             = "SendingSetupSubmission"
 	ReadsOf_HasJoinDomains                        = "JoinDomain"
 	ReadsOf_HasJoinDomainsWith                    = "JoinDomain"
 	ReadsOf_ByJoinDomainsCount                    = "JoinDomain"

@@ -30,6 +30,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   DEFAULT_STYLE,
   emailIntegration,
+  genericEmailConfig,
   emailTemplate,
   hex,
   page,
@@ -161,6 +162,7 @@ function serve({
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteTopicsList({ body: page([]) }),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
+    handleSiteConnectionsList({ body: [] }),
   )
   return bodies
 }
@@ -270,12 +272,8 @@ test('the topic chosen for the audience is saved with the broadcast', async () =
 test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {
   const bodies = serve()
   const sender = emailIntegration(testId(30), 'Newsletter', {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: testId(19),
-      from: 'news@example.com',
-      fromName: 'Newsletter',
-    },
+    config: genericEmailConfig(testId(19), 'news@example.com', 'Newsletter'),
+    warnings: [],
     inboundAdapters: [],
   })
   const verified: SendingDomainResource = {
@@ -330,7 +328,7 @@ test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast 
   await expect
     .poll(() => linkTarget(resume.element()))
     .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/accounts/${testId(19)}`,
+      path: `/workspaces/101/settings/sending-providers/smtp/accounts/${testId(19)}`,
     })
   await expect.element(resume).toHaveAttribute('target', '_blank')
   await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')

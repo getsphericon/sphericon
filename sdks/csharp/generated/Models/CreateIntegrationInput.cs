@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+    /// Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationInput : IBackedModel, IParsable
@@ -41,26 +41,26 @@ namespace Sphericon.Generated.Models
         /// <summary>The Inbound adapter to read provider callbacks with, and its settings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateInboundInput? Inbound
+        public global::Sphericon.Generated.Models.InboundInput? Inbound
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateInboundInput?>("inbound"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundInput?>("inbound"); }
             set { BackingStore?.Set("inbound", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateInboundInput Inbound
+        public global::Sphericon.Generated.Models.InboundInput Inbound
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateInboundInput>("inbound"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundInput>("inbound"); }
             set { BackingStore?.Set("inbound", value); }
         }
 #endif
-        /// <summary>Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox</summary>
+        /// <summary>Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox</summary>
         public bool? IsDefault
         {
             get { return BackingStore?.Get<bool?>("isDefault"); }
             set { BackingStore?.Set("isDefault", value); }
         }
-        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it</summary>
+        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.MaxPerDay? MaxPerDay
@@ -76,7 +76,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("maxPerDay", value); }
         }
 #endif
-        /// <summary>Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it</summary>
+        /// <summary>Provider limit: most messages per second (1 to 10 000); omit or null for no limit</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.MaxPerSecond? MaxPerSecond
@@ -135,7 +135,7 @@ namespace Sphericon.Generated.Models
             {
                 { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>(global::Sphericon.Generated.Models.CreateIntegrationConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
-                { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.CreateInboundInput>(global::Sphericon.Generated.Models.CreateInboundInput.CreateFromDiscriminatorValue); } },
+                { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundInput>(global::Sphericon.Generated.Models.InboundInput.CreateFromDiscriminatorValue); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>(global::Sphericon.Generated.Models.MaxPerSecond.CreateFromDiscriminatorValue); } },
@@ -151,7 +151,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateInboundInput>("inbound", Inbound);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundInput>("inbound", Inbound);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond", MaxPerSecond);

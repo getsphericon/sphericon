@@ -387,15 +387,18 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: authorize the relay that the next write uses to recover the held sender.
-	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		Name: "SMTP relay", ProviderId: "smtp",
 		Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	// test writes: attaching the Connection lifts the Hold on the existing sender.
 	_, err = owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
-		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(
-			siteapi.SiteConnectedSmtpConfigInput{ConnectionId: connection.ID, From: "hello@codebasics.dev", FromName: "CodeBasics"},
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
+			siteapi.SiteGenericConfigInput{
+				Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderId: "smtp", Channel: siteapi.IntegrationChannelEmail,
+				ConnectionId: siteapi.NewOptEntityId(connection.ID), Values: siteapi.SiteSenderValues{"from": "hello@codebasics.dev", "fromName": "CodeBasics"},
+			},
 		)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)

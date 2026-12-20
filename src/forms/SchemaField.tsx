@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ExamplesWidget } from './ExamplesWidget.tsx'
 import { OptionsWidget } from './OptionsWidget.tsx'
+import type { OptionsSource } from './OptionsWidget.tsx'
 import {
   extraErrorsOf,
   OPTIONS_WIDGET,
@@ -31,8 +32,9 @@ interface SchemaFieldProps {
   // Whether a refusal of the object as a whole is shown under this part.
   whole?: boolean
   editing?: Editing | undefined
-  // The saved Connection a field with `x-options` lists its values of (the options widget).
-  connection?: { workspaceId: string; connectionId: string } | undefined
+  // Whose access a field with `x-options` lists its values with (the options widget): a saved
+  // Connection, or the access of an account not saved yet (Add account's second step).
+  connection?: OptionsSource | undefined
 }
 
 // Our widgets, by the key `uiSchemaOf` gives a field. Hoisted: RJSF compares its props shallowly.
@@ -117,10 +119,12 @@ function SchemaPart({
   const value = field.state.value
   const shown: Data = names ? pick(value, [...names]) : value
   // What the options widget reads: the Connection and the other fields' values (RJSF's `formContext`).
-  const { workspaceId = '', connectionId = '' } = connection ?? {}
+  const workspaceId = connection?.workspaceId ?? ''
+  const connectionId = connection && 'connectionId' in connection ? connection.connectionId : ''
+  const access = connection && 'access' in connection ? connection.access : undefined
   const formContext = useMemo(
-    () => ({ workspaceId, connectionId, values: value }),
-    [workspaceId, connectionId, value],
+    () => ({ workspaceId, connectionId, access, values: value }),
+    [workspaceId, connectionId, access, value],
   )
   return (
     <Form

@@ -7,13 +7,13 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .inbound_adapter_name import InboundAdapterName
     from .inbound_resource import InboundResource
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
     from .integration_resource_max_per_day import IntegrationResource_maxPerDay
     from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
     from .provider_limit_status import ProviderLimitStatus
+    from .sender_warning import SenderWarning
     from .timestamp import Timestamp
 
 @dataclass
@@ -42,8 +42,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
     inbound: Optional[InboundResource] = None
-    # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
-    inbound_adapters: Optional[list[InboundAdapterName]] = None
+    # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+    inbound_adapters: Optional[list[str]] = None
     # Whether this is the default provider for its channel
     is_default: Optional[bool] = None
     # Provider limit set on the Integration: most messages per rolling 24 hours; null means none
@@ -60,6 +60,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+    warnings: Optional[list[SenderWarning]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationResource:
@@ -77,22 +79,22 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .inbound_adapter_name import InboundAdapterName
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
+        from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
-        from .inbound_adapter_name import InboundAdapterName
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
+        from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -104,7 +106,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "hookUrl": lambda n : setattr(self, 'hook_url', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "inbound": lambda n : setattr(self, 'inbound', n.get_object_value(InboundResource)),
-            "inboundAdapters": lambda n : setattr(self, 'inbound_adapters', n.get_collection_of_enum_values(InboundAdapterName)),
+            "inboundAdapters": lambda n : setattr(self, 'inbound_adapters', n.get_collection_of_primitive_values(str)),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(IntegrationResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(IntegrationResource_maxPerSecond)),
@@ -113,6 +115,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
         return fields
     
@@ -132,7 +135,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("hookUrl", self.hook_url)
         writer.write_str_value("id", self.id)
         writer.write_object_value("inbound", self.inbound)
-        writer.write_collection_of_enum_values("inboundAdapters", self.inbound_adapters)
+        writer.write_collection_of_primitive_values("inboundAdapters", self.inbound_adapters)
         writer.write_bool_value("isDefault", self.is_default)
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
@@ -141,6 +144,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     
 

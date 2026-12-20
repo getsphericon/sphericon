@@ -1,102 +1,96 @@
-import { Badge, Group, Stack, Text } from '@mantine/core'
+import { Badge, Divider, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
-import { deliveryFeedback } from '../../../components/sending-setup/senderSetup.ts'
-import { SenderSetupSections } from '../../../components/sending-setup/SenderSetupSections.tsx'
+import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteIntegrationsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { Route as providersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
-import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
-import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
-import { Route as inboxRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
+import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ProviderIssueBadge, ProviderIssuesModal } from '../ProviderIssues.tsx'
-import { SettingsFrame } from './SettingsFrame.tsx'
-import { SingleSenderSettings } from './SingleSenderSettings.tsx'
+import { SenderEditForm } from './SenderEditForm.tsx'
+import { SenderModalSettings } from './SenderModalSettings.tsx'
 
-export function SendingSenderPage() {
-  const { workspaceId, senderId } = Route.useParams()
+// A sender: a modal over its account's page, at an address of its own (ADR 0319). It shows the
+// sender's status, its form, whether it is the default of its Channel and its Provider limit. A
+// sender of another account, or one that is gone, is not found.
+export function SenderModal() {
   const { t } = useTranslation()
+  const { workspaceId, providerId, accountId, senderId } = Route.useParams()
+  const navigate = Route.useNavigate()
+  const close = () =>
+    void navigate({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
   return (
     <QueryBoundary
-      fallback={<BlockSkeleton />}
+      fallback={null}
       errorTitle={t(($) => $.settings.integrations.loadError)}
       renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
     >
-      <SenderDetails key={senderId} workspaceId={workspaceId} id={senderId} />
+      <SenderDetails
+        key={senderId}
+        workspaceId={workspaceId}
+        accountId={accountId}
+        senderId={senderId}
+        onClose={close}
+      />
     </QueryBoundary>
   )
 }
 
-function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string }) {
+function SenderDetails({
+  workspaceId,
+  accountId,
+  senderId,
+  onClose,
+}: {
+  workspaceId: string
+  accountId: string
+  senderId: string
+  onClose: () => void
+}) {
+  const [{ data: sender }, { data: workspace }] = useSuspenseQueries({
+    queries: [
+      siteIntegrationsGetOptions({ path: { workspaceId, id: senderId } }),
+      workspaceOptions(workspaceId),
+    ],
+  })
   const { t } = useTranslation()
-  const { data: sender } = useSuspenseQuery(
-    siteIntegrationsGetOptions({ path: { workspaceId, id } }),
-  )
   const { config } = sender
-  const openRecord = !sender.discardedAt
-
+  if ('connectionId' in config && config.connectionId !== accountId) {
+    return <NotFoundPage />
+  }
+  const canManage = !sender.discardedAt && can(workspace, 'integrations:manage')
   return (
-    <SettingsFrame workspaceId={workspaceId} title={sender.name}>
-      {(workspace) => {
-        const canManage = openRecord && can(workspace, 'integrations:manage')
-        return (
-          <Stack>
-            <AnchorLink to={providersRoute.to} params={{ workspaceId }}>
-              {t(($) => $.settings.sendingProviders.accounts)}
-            </AnchorLink>
-            <SenderHealth workspaceId={workspaceId} sender={sender} canManage={canManage} />
-            {'from' in config && <Text>{config.from}</Text>}
-            {config.kind === 'connectedSms' && <Text>{config.settings.from}</Text>}
-            {'username' in config && sender.channel === 'telegram' && (
-              <Text>{`@${config.username}`}</Text>
-            )}
-            {'connectionId' in config && (
-              <AnchorLink
-                to={accountRoute.to}
-                params={{ workspaceId, connectionId: config.connectionId }}
-              >
-                {t(($) => $.settings.sendingProviders.account.title)}
-              </AnchorLink>
-            )}
-            {config.kind === 'inbox' && (
-              <AnchorLink to={inboxRoute.to} params={{ workspaceId }}>
-                {t(($) => $.settings.integrations.providers.inbox)}
-              </AnchorLink>
-            )}
-            {canManage && (sender.editableSettings ?? sender.attachmentSettings) && (
-              <ButtonLink
-                to={editSenderRoute.to}
-                params={{ workspaceId, senderId: id }}
-                variant="default"
-                w="fit-content"
-              >
-                {t(($) => $.settings.integrations.credentials.editSender)}
-              </ButtonLink>
-            )}
-            <SingleSenderSettings workspaceId={workspaceId} sender={sender} canManage={canManage} />
-            {canManage &&
-              sender.channel === 'email' &&
-              !('connectionId' in config) &&
-              config.kind !== 'inbox' && (
-                <SenderSetupSections workspace={workspace} senders={[sender]} />
-              )}
-          </Stack>
-        )
-      }}
-    </SettingsFrame>
+    <Modal opened onClose={onClose} size="lg" title={sender.name}>
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.integrations.loadError)}
+      >
+        <Stack>
+          <SenderHealth workspaceId={workspaceId} sender={sender} canManage={canManage} />
+          <Text size="sm" c="dimmed">
+            {senderAddress(sender)}
+          </Text>
+          {canManage && (sender.editableSettings ?? sender.attachmentSettings) && (
+            <SenderEditForm workspaceId={workspaceId} sender={sender} close={onClose} />
+          )}
+          <Divider />
+          <SenderModalSettings workspaceId={workspaceId} sender={sender} canManage={canManage} />
+        </Stack>
+      </QueryBoundary>
+    </Modal>
   )
 }
 
+// The sender's one status: the first thing wrong with it, which opens the list of what is, or
+// whether it is on.
 function SenderHealth({
   workspaceId,
   sender,
@@ -110,30 +104,18 @@ function SenderHealth({
   const [showIssues, issues] = useDisclosure()
   return (
     <>
-      <Group>
-        <ProviderIssueBadge
-          workspaceId={workspaceId}
-          record={sender}
-          onOpen={issues.open}
-          fallback={
-            <Badge color={sender.enabled ? 'green' : 'gray'}>
-              {sender.enabled
-                ? t(($) => $.settings.integrations.senderStatus.enabled)
-                : t(($) => $.settings.integrations.senderStatus.disabled)}
-            </Badge>
-          }
-        />
-        {canManage && deliveryFeedback(sender)?.canSetUp && (
-          <ButtonLink
-            size="compact-xs"
-            variant="subtle"
-            to={noticesRoute.to}
-            params={{ workspaceId, senderId: sender.id }}
-          >
-            {t(($) => $.settings.integrations.feedback.repair)}
-          </ButtonLink>
-        )}
-      </Group>
+      <ProviderIssueBadge
+        workspaceId={workspaceId}
+        record={sender}
+        onOpen={issues.open}
+        fallback={
+          <Badge variant="light" color={sender.enabled ? 'green' : 'gray'} w="fit-content">
+            {sender.enabled
+              ? t(($) => $.settings.integrations.senderStatus.enabled)
+              : t(($) => $.settings.integrations.senderStatus.disabled)}
+          </Badge>
+        }
+      />
       {showIssues && (
         <ProviderIssuesModal
           workspaceId={workspaceId}

@@ -2950,10 +2950,9 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "inbox", "telegram", "sms"}},
+		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "telegram", "sms", "generic"}},
 		{Name: "config_encrypted", Type: field.TypeString},
-		{Name: "inbound_adapter", Type: field.TypeEnum, Nullable: true, Enums: []string{"ses", "postmark", "mailgun", "telegram"}},
-		{Name: "inbound_form", Type: field.TypeEnum, Nullable: true, Enums: []string{"sns", "eventPublishing"}},
+		{Name: "inbound_adapter", Type: field.TypeString, Nullable: true},
 		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "ingest_key", Type: field.TypeString, Unique: true},
 		{Name: "enabled", Type: field.TypeBool},
@@ -2971,13 +2970,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integrations_connections_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[17]},
+				Columns:    []*schema.Column{IntegrationsColumns[16]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "integrations_workspaces_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[18]},
+				Columns:    []*schema.Column{IntegrationsColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2986,27 +2985,19 @@ var (
 			{
 				Name:    "integration_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[17]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[16]},
 			},
 			{
 				Name:    "integration_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[1], IntegrationsColumns[0]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[1], IntegrationsColumns[0]},
 			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[6]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
-				},
-			},
-			{
-				Name:    "integrations_one_inbox_per_workspace",
-				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[7]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "provider = 'inbox' AND discarded_at IS NULL",
 				},
 			},
 		},
@@ -5090,46 +5081,6 @@ var (
 			},
 		},
 	}
-	// SendingSetupSubmissionsColumns holds the columns for the "sending_setup_submissions" table.
-	SendingSetupSubmissionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "caller_id", Type: field.TypeInt64},
-		{Name: "operation", Type: field.TypeEnum, Enums: []string{"account", "sender", "knownSender"}},
-		{Name: "submission_key", Type: field.TypeUUID},
-		{Name: "sealed_fingerprint", Type: field.TypeString},
-		{Name: "generation", Type: field.TypeInt},
-		{Name: "leased_at", Type: field.TypeTime},
-		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "sender_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "remote_target", Type: field.TypeInt64, Nullable: true},
-		{Name: "remote_hook_digest", Type: field.TypeString, Nullable: true},
-		{Name: "sender_errors", Type: field.TypeJSON, Nullable: true},
-		{Name: "setup_state", Type: field.TypeEnum, Enums: []string{"claimed", "accountSaved", "remotePlanned", "connected", "rejected"}},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// SendingSetupSubmissionsTable holds the schema information for the "sending_setup_submissions" table.
-	SendingSetupSubmissionsTable = &schema.Table{
-		Name:       "sending_setup_submissions",
-		Columns:    SendingSetupSubmissionsColumns,
-		PrimaryKey: []*schema.Column{SendingSetupSubmissionsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sending_setup_submissions_workspaces_sending_setup_submissions",
-				Columns:    []*schema.Column{SendingSetupSubmissionsColumns[15]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "sending_setup_submission_identity",
-				Unique:  true,
-				Columns: []*schema.Column{SendingSetupSubmissionsColumns[15], SendingSetupSubmissionsColumns[3], SendingSetupSubmissionsColumns[4], SendingSetupSubmissionsColumns[5]},
-			},
-		},
-	}
 	// SendingWindowsColumns holds the columns for the "sending_windows" table.
 	SendingWindowsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6359,7 +6310,6 @@ var (
 		SendCapLimitersTable,
 		SendingDomainsTable,
 		SendingDomainEnvelopesTable,
-		SendingSetupSubmissionsTable,
 		SendingWindowsTable,
 		ServiceCredentialsTable,
 		SignUpSettingTable,
@@ -6877,7 +6827,6 @@ func init() {
 	SendingDomainEnvelopesTable.Annotation = &entsql.Annotation{
 		Table: "sending_domain_envelopes",
 	}
-	SendingSetupSubmissionsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendingWindowsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendingWindowsTable.Annotation = &entsql.Annotation{
 		Table: "sending_windows",

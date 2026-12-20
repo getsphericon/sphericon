@@ -165,6 +165,8 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
+	IntegrationChannelIn(source externalapi.IntegrationChannel) channels.Channel
+	// goverter:enum:transform value
 	ChannelStateChannelIn(source externalapi.ChannelStateChannel) channels.Channel
 
 	// A Template's content, from which the server renders its body (ADR 0218); a create without a
@@ -1282,22 +1284,13 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(_ Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.ConnectedSesConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
-		}}, nil
-	case externalapi.ConnectedSmtpConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case externalapi.InboxConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
+	case externalapi.GenericConfigInputIntegrationConfigInputSum:
+		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	case externalapi.ConnectedTelegramConfigInputIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
@@ -1306,27 +1299,31 @@ func integrationConfigIn(_ Inputs, in externalapi.IntegrationConfigInput) (integ
 }
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union is a type of its own.
-func integrationCreateConfigIn(_ Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.ConnectedSesConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
-		}}, nil
-	case externalapi.ConnectedSmtpConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
+	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
+		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	case externalapi.ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// genericConfigIn maps a sender of any Provider: its Channel, its Connection if it has one and the
+// values the Provider's use schema checks.
+func genericConfigIn(c Inputs, cfg externalapi.GenericConfigInput) integrations.ConfigInput {
+	var connection *int64
+	if id, ok := cfg.ConnectionId.Get(); ok {
+		connection = new(convert.Key(id))
+	}
+	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
+		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+	}}
 }
 
 func integrationConfigPatch(c Inputs, o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {

@@ -94,9 +94,6 @@
       "name": "Site Connections"
     },
     {
-      "name": "Site Sending Setup"
-    },
-    {
       "name": "Site Data sources"
     },
     {
@@ -10282,6 +10279,80 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connection-previews/sender-options": {
+      "post": {
+        "operationId": "SiteConnections_previewSenderOptions",
+        "description": "Read the sender choices the given access would offer, before any account is saved: nothing is stored.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOptionsPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewSenderOptionsInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/connections": {
       "get": {
         "operationId": "SiteConnections_list",
@@ -10345,7 +10416,7 @@
       },
       "post": {
         "operationId": "SiteConnections_create",
-        "description": "Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.",
+        "description": "Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceParentKey"
@@ -10403,7 +10474,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateConnectionInput"
+                "$ref": "#/components/schemas/SiteCreateConnectionInput"
               }
             }
           }
@@ -11448,138 +11519,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetConnectionPauseInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/connections/{id}/setup-repair": {
-      "get": {
-        "operationId": "SiteSendingSetup_repairStatus",
-        "description": "Find an unresolved sender setup on the exact saved Connection.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupRepairStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "x-required-permissions": ["integrations:manage"]
-      },
-      "post": {
-        "operationId": "SiteSendingSetup_repair",
-        "description": "Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteCreateIntegrationInput"
               }
             }
           }
@@ -21870,308 +21809,6 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
-    "/workspaces/{workspaceId}/sending-setup/account-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createAccount",
-        "description": "Save one account for a sender whose choices require authorization first.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAccountSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/known-sender-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createKnownSender",
-        "description": "Save one account and its known first sender.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateKnownSenderSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/sender-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createSender",
-        "description": "Save a sender on an existing Connection.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSenderSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}": {
-      "get": {
-        "operationId": "SiteSendingSetup_outcome",
-        "description": "Recover the outcome of a sending setup submission made by the current caller.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "operation",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SendingSetupOperation"
-            }
-          },
-          {
-            "name": "submissionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SendingSetupSubmissionID"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
     "/workspaces/{workspaceId}/setup-checklist": {
       "get": {
         "operationId": "SiteSetupChecklist_get",
@@ -29152,11 +28789,6 @@
         "description": "The Event a Wait for event of the Automation arrived on, kept by the Enrollment under the Wait\nfor event's name (ADR 0136), whose properties a property test reads. The Wait for event must be\none that can come before the Step holding the test. Where the Enrollment keeps no copy of it\n(the Wait for event timed out, or its path never passed it), the test fails.",
         "additionalProperties": false
       },
-      "BasicAuthUser": {
-        "type": "string",
-        "minLength": 1,
-        "description": "The user name an HTTP basic auth callback is posted with"
-      },
       "BindingEventProperties": {
         "type": "object",
         "required": ["integrationId"],
@@ -30450,79 +30082,6 @@
         "enum": ["accepted", "confirmed"],
         "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
       },
-      "ConnectedSesConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "connectionId",
-          "from",
-          "fromName",
-          "configurationSet",
-          "configurationSetMissing",
-          "compatible"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "configurationSetMissing": {
-            "type": "boolean"
-          },
-          "compatible": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ConnectedSesConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "description": "Sender settings for an Amazon SES or SES-compatible Connection."
-      },
       "ConnectedSmsConfig": {
         "type": "object",
         "required": ["kind", "connectionId", "settings", "callbackSetup"],
@@ -30560,46 +30119,6 @@
         },
         "description": "The Connection and sender selected for an SMS integration.",
         "additionalProperties": false
-      },
-      "ConnectedSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
-      },
-      "ConnectedSmtpConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
       },
       "ConnectedTelegramConfig": {
         "type": "object",
@@ -30652,7 +30171,7 @@
       },
       "ConnectionCheck": {
         "type": "object",
-        "required": ["access", "permissions", "features"],
+        "required": ["access", "permissions", "features", "warnings"],
         "properties": {
           "access": {
             "$ref": "#/components/schemas/ConnectionCheckState"
@@ -30673,6 +30192,13 @@
               "$ref": "#/components/schemas/ConnectionFeatureCheck"
             }
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderWarning"
+            },
+            "description": "What the check found wrong with a setting, by code and property."
+          },
           "accountBalance": {
             "$ref": "#/components/schemas/ConnectionAccountBalance"
           }
@@ -30682,7 +30208,8 @@
           {
             "access": "available",
             "permissions": [],
-            "features": []
+            "features": [],
+            "warnings": []
           }
         ]
       },
@@ -34189,25 +33716,6 @@
         "pattern": "^[A-Z]{2}$",
         "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
       },
-      "CreateAccountSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "name", "providerId", "authorization"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "name": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "providerId": {
-            "type": "string"
-          },
-          "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
-          }
-        },
-        "additionalProperties": false
-      },
       "CreateAutomationInput": {
         "type": "object",
         "required": ["name", "trigger"],
@@ -34308,8 +33816,7 @@
               "apiSecret": "example-secret"
             }
           }
-        ],
-        "additionalProperties": false
+        ]
       },
       "CreateContactInput": {
         "type": "object",
@@ -34458,44 +33965,11 @@
           }
         ]
       },
-      "CreateInboundInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/CreateSesInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreatePostmarkInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreateMailgunInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/TelegramInboundInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/CreateSesInboundInput",
-            "postmark": "#/components/schemas/CreatePostmarkInboundInput",
-            "mailgun": "#/components/schemas/CreateMailgunInboundInput",
-            "telegram": "#/components/schemas/TelegramInboundInput"
-          }
-        },
-        "description": "The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
-      },
       "CreateIntegrationConfigInput": {
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/InboxConfigInput"
+            "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
@@ -34507,9 +33981,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
-            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
+            "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
@@ -34529,7 +34001,7 @@
           },
           "isDefault": {
             "type": "boolean",
-            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox"
           },
           "maxPerSecond": {
             "anyOf": [
@@ -34540,7 +34012,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
           },
           "maxPerDay": {
             "anyOf": [
@@ -34551,7 +34023,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
           },
           "config": {
             "$ref": "#/components/schemas/CreateIntegrationConfigInput"
@@ -34559,7 +34031,7 @@
           "inbound": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CreateInboundInput"
+                "$ref": "#/components/schemas/InboundInput"
               },
               {
                 "type": "null"
@@ -34568,7 +34040,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Create a Sending integration. Authorize the Provider in a Connection first when the sender\nconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.\nA Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.",
+        "description": "Create a Sending integration. Authorize the Provider in a Connection first when the sender\nconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.\nA Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.",
         "examples": [
           {
             "name": "Primary SMTP",
@@ -34576,69 +34048,17 @@
             "isDefault": true,
             "maxPerSecond": 10,
             "config": {
-              "kind": "connectedSmtp",
+              "kind": "generic",
+              "providerId": "smtp",
               "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-              "from": "hello@example.com",
-              "fromName": "Example"
+              "channel": "email",
+              "values": {
+                "from": "hello@example.com",
+                "fromName": "Example"
+              }
             }
           }
         ]
-      },
-      "CreateKnownSenderSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "name", "providerId", "authorization", "sender"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "name": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "providerId": {
-            "type": "string"
-          },
-          "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
-          },
-          "sender": {
-            "$ref": "#/components/schemas/KnownSenderSetupInput"
-          }
-        },
-        "additionalProperties": false
-      },
-      "CreateMailgunInboundInput": {
-        "type": "object",
-        "required": ["adapter", "signingKey"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "signingKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
-          }
-        },
-        "description": "Mailgun's Inbound adapter as a create writes it"
-      },
-      "CreatePostmarkInboundInput": {
-        "type": "object",
-        "required": ["adapter", "user", "secret"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The basic auth user name set in the webhook URL"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
-          }
-        },
-        "description": "Postmark's Inbound adapter as a create writes it"
       },
       "CreateRuleInput": {
         "type": "object",
@@ -34719,19 +34139,6 @@
         ],
         "additionalProperties": false
       },
-      "CreateSenderSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "sender"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "sender": {
-            "$ref": "#/components/schemas/SiteCreateIntegrationInput"
-          }
-        },
-        "additionalProperties": false
-      },
       "CreateSendingDomainInput": {
         "type": "object",
         "required": ["domain"],
@@ -34764,58 +34171,6 @@
           }
         ],
         "additionalProperties": false
-      },
-      "CreateSesEventPublishingFormInput": {
-        "type": "object",
-        "required": ["form", "user", "secret"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The HTTP basic auth user name the sender posts with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
-          }
-        },
-        "description": "SES's event-publishing form as a create writes it"
-      },
-      "CreateSesFormInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SesSnsFormInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreateSesEventPublishingFormInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SesSnsFormInput",
-            "eventPublishing": "#/components/schemas/CreateSesEventPublishingFormInput"
-          }
-        },
-        "description": "The form SES's callbacks are read in, as a create writes it"
-      },
-      "CreateSesInboundInput": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/CreateSesFormInput"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter as a create writes it"
       },
       "CreateTemplateInput": {
         "type": "object",
@@ -35657,14 +35012,37 @@
         ],
         "additionalProperties": false
       },
+      "EditableGenericSenderSettings": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        }
+      },
       "EditableSenderConfig": {
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/EditableSmtpSenderSettings"
-          },
-          {
-            "$ref": "#/components/schemas/EditableSesSenderSettings"
+            "$ref": "#/components/schemas/EditableGenericSenderSettings"
           },
           {
             "$ref": "#/components/schemas/EditableSmsSenderSettings"
@@ -35676,8 +35054,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/EditableSmtpSenderSettings",
-            "connectedSes": "#/components/schemas/EditableSesSenderSettings",
+            "generic": "#/components/schemas/EditableGenericSenderSettings",
             "connectedSms": "#/components/schemas/EditableSmsSenderSettings",
             "connectedTelegram": "#/components/schemas/EditableTelegramSenderSettings"
           }
@@ -35689,28 +35066,6 @@
         "properties": {
           "config": {
             "$ref": "#/components/schemas/EditableSenderConfig"
-          }
-        }
-      },
-      "EditableSesSenderSettings": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
           }
         }
       },
@@ -35727,25 +35082,6 @@
           },
           "settings": {
             "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        }
-      },
-      "EditableSmtpSenderSettings": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
           }
         }
       },
@@ -38165,6 +37501,125 @@
         "description": "A test of one property of the Event or line a filter is about, its key in a field of its own,\nso a key holding a dot is one key. It names no subject: a filter tests the one object it is\nabout.",
         "additionalProperties": false
       },
+      "FirstSenderConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FirstSenderSmsConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderTelegramConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "connectedSms": "#/components/schemas/FirstSenderSmsConfig",
+            "connectedTelegram": "#/components/schemas/FirstSenderTelegramConfig",
+            "generic": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        },
+        "description": "A sender whose Connection is the one being created with it."
+      },
+      "FirstSenderGenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderInput": {
+        "type": "object",
+        "required": ["config"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether it may be used for sending; true when omitted"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
+          },
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
+          },
+          "config": {
+            "$ref": "#/components/schemas/FirstSenderConfigInput"
+          }
+        },
+        "description": "The first sender of a new account: a sender whose Connection is the account the request creates.",
+        "additionalProperties": false
+      },
+      "FirstSenderSmsConfig": {
+        "type": "object",
+        "required": ["kind", "settings"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderTelegramConfig": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
       "FontFamily": {
         "type": "string",
         "maxLength": 200,
@@ -38334,6 +37789,86 @@
         "minimum": 1,
         "maximum": 10080,
         "description": "A Frequency cap's rolling period in minutes: one minute to seven days"
+      },
+      "GenericAttachmentSettings": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        }
+      },
+      "GenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values", "address"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          },
+          "address": {
+            "type": "string",
+            "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          }
+        },
+        "description": "A sender of any Provider as returned."
+      },
+      "GenericConfigInput": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319)."
       },
       "GrantableScope": {
         "type": "string",
@@ -38693,11 +38228,6 @@
         "pattern": "^https://\\S+$",
         "description": "The https URL of an image"
       },
-      "InboundAdapterName": {
-        "type": "string",
-        "enum": ["ses", "postmark", "mailgun", "telegram"],
-        "description": "The Inbound adapter names, as an Integration's provider lists the ones it takes"
-      },
       "InboundEventProperties": {
         "type": "object",
         "required": ["integrationId", "text"],
@@ -38713,80 +38243,53 @@
       },
       "InboundInput": {
         "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SesInboundInput"
+        "required": ["adapter", "values"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "description": "The adapter's name, as the Provider's manifest in the provider catalog lists it"
           },
-          {
-            "$ref": "#/components/schemas/PostmarkInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/MailgunInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/TelegramInboundInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/SesInboundInput",
-            "postmark": "#/components/schemas/PostmarkInboundInput",
-            "mailgun": "#/components/schemas/MailgunInboundInput",
-            "telegram": "#/components/schemas/TelegramInboundInput"
+          "values": {
+            "$ref": "#/components/schemas/InboundValues"
           }
         },
-        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`"
+        "description": "The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it"
       },
       "InboundResource": {
         "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SesInboundResource"
+        "required": ["adapter", "values", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "description": "The adapter's name, as the Provider's manifest in the provider catalog lists it"
           },
-          {
-            "$ref": "#/components/schemas/PostmarkInboundResource"
+          "values": {
+            "$ref": "#/components/schemas/InboundValues",
+            "description": "The settings that are not secrets, by field name"
           },
-          {
-            "$ref": "#/components/schemas/MailgunInboundResource"
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the secret fields that have a saved value, which no read shows"
           },
-          {
-            "$ref": "#/components/schemas/TelegramInboundResource"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/SesInboundResource",
-            "postmark": "#/components/schemas/PostmarkInboundResource",
-            "mailgun": "#/components/schemas/MailgunInboundResource",
-            "telegram": "#/components/schemas/TelegramInboundResource"
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the secret fields that are rotating: their old value is still accepted"
           }
         },
         "description": "The Inbound adapter an Integration reads its callbacks with, as saved"
       },
-      "InboxConfig": {
+      "InboundValues": {
         "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["inbox"]
-          }
+        "additionalProperties": {
+          "type": "string"
         },
-        "description": "The Test inbox has no settings"
-      },
-      "InboxConfigInput": {
-        "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["inbox"]
-          }
-        },
-        "description": "The Test inbox takes no credentials: a Workspace has at most one",
-        "additionalProperties": false
+        "description": "The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`"
       },
       "InstanceActivityAction": {
         "type": "string",
@@ -38867,22 +38370,7 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ConnectedSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SesCompatibleConfig"
-          },
-          {
-            "$ref": "#/components/schemas/InboxConfig"
+            "$ref": "#/components/schemas/GenericConfig"
           },
           {
             "$ref": "#/components/schemas/TelegramConfig"
@@ -38897,12 +38385,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfig",
-            "connectedSes": "#/components/schemas/ConnectedSesConfig",
-            "smtp": "#/components/schemas/SmtpConfig",
-            "ses": "#/components/schemas/SesConfig",
-            "sesCompatible": "#/components/schemas/SesCompatibleConfig",
-            "inbox": "#/components/schemas/InboxConfig",
+            "generic": "#/components/schemas/GenericConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig"
@@ -38914,13 +38397,7 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/InboxConfigInput"
+            "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
@@ -38932,9 +38409,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
-            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
+            "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
@@ -38950,7 +38425,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "sms"],
+        "enum": ["smtp", "ses", "telegram", "sms", "generic"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -39030,77 +38505,6 @@
       "KeptSecret": {
         "type": "string",
         "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
-      },
-      "KnownSenderConfigInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SetupSmtpSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupSesSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupSmsSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupTelegramSenderConfig"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "connectedSmtp": "#/components/schemas/SetupSmtpSenderConfig",
-            "connectedSes": "#/components/schemas/SetupSesSenderConfig",
-            "connectedSms": "#/components/schemas/SetupSmsSenderConfig",
-            "connectedTelegram": "#/components/schemas/SetupTelegramSenderConfig"
-          }
-        },
-        "description": "A sender whose Connection will be supplied by this submission."
-      },
-      "KnownSenderSetupInput": {
-        "type": "object",
-        "required": ["config"],
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Name",
-            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether it may be used for sending; true when omitted"
-          },
-          "isDefault": {
-            "type": "boolean",
-            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
-          },
-          "maxPerSecond": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerSecond"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
-          },
-          "config": {
-            "$ref": "#/components/schemas/KnownSenderConfigInput"
-          }
-        },
-        "additionalProperties": false
       },
       "LegalDocumentLabel": {
         "type": "string",
@@ -39506,51 +38910,6 @@
           }
         },
         "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
-      },
-      "MailgunInboundInput": {
-        "type": "object",
-        "required": ["adapter", "signingKey"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "signingKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
-          }
-        },
-        "description": "Mailgun's Inbound adapter as an update writes it"
-      },
-      "MailgunInboundResource": {
-        "type": "object",
-        "required": ["adapter", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailgunSecret"
-            },
-            "description": "The secret settings that have a stored value, which no read shows"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailgunSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Mailgun's Inbound adapter as saved"
-      },
-      "MailgunSecret": {
-        "type": "string",
-        "enum": ["signingKey"],
-        "description": "The name of a secret setting of the Mailgun adapter"
       },
       "MaxPerDay": {
         "type": "integer",
@@ -42022,59 +41381,6 @@
         },
         "description": "A region in the country's list. The code is the value saved in the address."
       },
-      "PostmarkInboundInput": {
-        "type": "object",
-        "required": ["adapter", "user", "secret"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The basic auth user name set in the webhook URL"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
-          }
-        },
-        "description": "Postmark's Inbound adapter as an update writes it"
-      },
-      "PostmarkInboundResource": {
-        "type": "object",
-        "required": ["adapter", "user", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "type": "string",
-            "description": "The basic auth user name the webhook is verified with"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PostmarkSecret"
-            },
-            "description": "The secret settings that have a stored value, which no read shows"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PostmarkSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Postmark's Inbound adapter as saved"
-      },
-      "PostmarkSecret": {
-        "type": "string",
-        "enum": ["secret"],
-        "description": "The name of a secret setting of the Postmark adapter"
-      },
       "PresenceOperator": {
         "type": "string",
         "enum": ["set", "notSet"],
@@ -42134,6 +41440,23 @@
       "PreviewSendVerdict": {
         "type": "string",
         "enum": ["sent", "deferred", "skipped"]
+      },
+      "PreviewSenderOptionsInput": {
+        "type": "object",
+        "required": ["providerId", "authorization", "lookup"],
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "lookup": {
+            "$ref": "#/components/schemas/ConnectionOptionsInput"
+          }
+        },
+        "description": "The access of an account that is not saved yet, and what to look up with it.",
+        "additionalProperties": false
       },
       "PreviewText": {
         "type": "string",
@@ -42649,15 +41972,17 @@
         ],
         "description": "Why the app cannot take a Provider's setup schema; the console words each itself."
       },
+      "ProviderSendersPerAccount": {
+        "type": "string",
+        "enum": ["one", "many"],
+        "description": "How many senders one account of a Provider takes."
+      },
       "ProviderSetup": {
         "type": "string",
         "enum": [
           "oauth",
           "oauthNotConfigured",
-          "telegram",
-          "smtp",
-          "ses",
-          "sms",
+          "accountSchema",
           "eventSource",
           "guideOnly",
           "unsupportedProvider",
@@ -42671,6 +41996,23 @@
           "settingsIncompatible"
         ],
         "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
+      },
+      "ProviderSetupKind": {
+        "type": "string",
+        "enum": [
+          "accountSchema",
+          "oauth",
+          "guideOnly",
+          "eventSource",
+          "unsupported",
+          "unavailable"
+        ],
+        "description": "How an account of a Provider is set up, whatever the Provider is."
+      },
+      "ProviderSetupStep": {
+        "type": "string",
+        "enum": ["sendingDomain", "deliveryNotifications", "businessDetails"],
+        "description": "A part of an account's setup that comes after its credentials."
       },
       "ProviderUnsupported": {
         "type": "object",
@@ -44237,10 +43579,7 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SmtpAttachmentSettings"
-          },
-          {
-            "$ref": "#/components/schemas/SesAttachmentSettings"
+            "$ref": "#/components/schemas/GenericAttachmentSettings"
           },
           {
             "$ref": "#/components/schemas/TelegramAttachmentSettings"
@@ -44249,8 +43588,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SmtpAttachmentSettings",
-            "connectedSes": "#/components/schemas/SesAttachmentSettings",
+            "generic": "#/components/schemas/GenericAttachmentSettings",
             "connectedTelegram": "#/components/schemas/TelegramAttachmentSettings"
           }
         }
@@ -44259,6 +43597,32 @@
         "type": "string",
         "enum": ["known", "afterAccount"],
         "description": "When the first sender can be supplied."
+      },
+      "SenderValues": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The values of a sender's fields, by the property names of the Provider's use schema."
+      },
+      "SenderWarning": {
+        "type": "object",
+        "required": ["code", "property"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SenderWarningCode"
+          },
+          "property": {
+            "type": "string",
+            "description": "The property of the Provider's use schema (or account schema) the warning concerns."
+          }
+        },
+        "description": "A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns."
+      },
+      "SenderWarningCode": {
+        "type": "string",
+        "enum": ["settingNotFound"],
+        "description": "What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property."
       },
       "SendingDomainEnvelope": {
         "type": "object",
@@ -44570,192 +43934,6 @@
           }
         ]
       },
-      "SendingSetupConnected": {
-        "type": "object",
-        "required": ["state", "connectionId", "senderId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["connected"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "senderId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupExpired": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["expired"]
-          }
-        }
-      },
-      "SendingSetupMissing": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["missing"]
-          }
-        }
-      },
-      "SendingSetupOperation": {
-        "type": "string",
-        "enum": ["account", "sender", "knownSender"]
-      },
-      "SendingSetupOutcome": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SendingSetupMissing"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupPending"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupRetryable"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupSaved"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupRejected"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupExpired"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupConnected"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupSenderRequired"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupUnconfirmed"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "state",
-          "mapping": {
-            "missing": "#/components/schemas/SendingSetupMissing",
-            "pending": "#/components/schemas/SendingSetupPending",
-            "retryable": "#/components/schemas/SendingSetupRetryable",
-            "saved": "#/components/schemas/SendingSetupSaved",
-            "rejected": "#/components/schemas/SendingSetupRejected",
-            "expired": "#/components/schemas/SendingSetupExpired",
-            "connected": "#/components/schemas/SendingSetupConnected",
-            "senderRequired": "#/components/schemas/SendingSetupSenderRequired",
-            "unconfirmed": "#/components/schemas/SendingSetupUnconfirmed"
-          }
-        }
-      },
-      "SendingSetupPending": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["pending"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupRejected": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["rejected"]
-          }
-        }
-      },
-      "SendingSetupRepairStatus": {
-        "type": "object",
-        "required": ["required"],
-        "properties": {
-          "required": {
-            "type": "boolean",
-            "description": "The Connection has an unresolved sender setup attempt."
-          }
-        }
-      },
-      "SendingSetupRetryable": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["retryable"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupSaved": {
-        "type": "object",
-        "required": ["state", "connectionId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["saved"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupSenderRequired": {
-        "type": "object",
-        "required": ["state", "connectionId", "errors"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["senderRequired"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "description": "Safe field reasons from a refused sender setup."
-          }
-        }
-      },
-      "SendingSetupSubmissionID": {
-        "type": "string",
-        "format": "uuid",
-        "description": "The opaque ID minted by the console for one sending setup submission."
-      },
-      "SendingSetupUnconfirmed": {
-        "type": "object",
-        "required": ["state", "connectionId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["unconfirmed"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
       "SendingSource": {
         "type": "object",
         "required": ["kind"],
@@ -45015,314 +44193,6 @@
         },
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
-      },
-      "SesAttachmentSettings": {
-        "type": "object",
-        "required": ["kind", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        }
-      },
-      "SesCompatibleConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "from",
-          "fromName",
-          "accessKeyIdLast4",
-          "configurationSet",
-          "configurationSetMissing"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "The service's API endpoint"
-          },
-          "region": {
-            "type": "string"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "accessKeyIdLast4": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Last 4 chars of the access key id, for recognition"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
-          }
-        },
-        "description": "An SES-compatible service's config without the secret access key"
-      },
-      "SesConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "from",
-          "fromName",
-          "accessKeyIdLast4",
-          "configurationSet",
-          "configurationSetMissing"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "accessKeyIdLast4": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Last 4 chars of the access key id, for recognition"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
-          }
-        },
-        "description": "Amazon SES config without the secret access key"
-      },
-      "SesConfigurationSetName": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores"
-      },
-      "SesEndpoint": {
-        "type": "string",
-        "maxLength": 2048,
-        "pattern": "^https://\\S+$",
-        "description": "The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)"
-      },
-      "SesEventPublishingFormInput": {
-        "type": "object",
-        "required": ["form", "user", "secret"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The HTTP basic auth user name the sender posts with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
-          }
-        },
-        "description": "SES's event-publishing form as an update writes it"
-      },
-      "SesEventPublishingFormResource": {
-        "type": "object",
-        "required": ["form", "user", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "type": "string",
-            "description": "The HTTP basic auth user name"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SesEventPublishingSecret"
-            },
-            "description": "The secret settings that have a stored value, which no read shows"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SesEventPublishingSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "SES's event-publishing form as saved"
-      },
-      "SesEventPublishingSecret": {
-        "type": "string",
-        "enum": ["secret"],
-        "description": "The name of a secret setting of the SES adapter's event-publishing form"
-      },
-      "SesFormInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SesSnsFormInput"
-          },
-          {
-            "$ref": "#/components/schemas/SesEventPublishingFormInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SesSnsFormInput",
-            "eventPublishing": "#/components/schemas/SesEventPublishingFormInput"
-          }
-        },
-        "description": "The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over"
-      },
-      "SesFormResource": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SesSnsFormResource"
-          },
-          {
-            "$ref": "#/components/schemas/SesEventPublishingFormResource"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SesSnsFormResource",
-            "eventPublishing": "#/components/schemas/SesEventPublishingFormResource"
-          }
-        },
-        "description": "The form SES's callbacks are read in, as saved"
-      },
-      "SesInboundInput": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/SesFormInput"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form`"
-      },
-      "SesInboundResource": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/SesFormResource"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter as saved"
-      },
-      "SesSnsFormInput": {
-        "type": "object",
-        "required": ["form", "topic"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["sns"]
-          },
-          "topic": {
-            "$ref": "#/components/schemas/SnsTopicArn",
-            "description": "The SNS topic your SES events are published to"
-          }
-        },
-        "description": "SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused"
-      },
-      "SesSnsFormResource": {
-        "type": "object",
-        "required": ["form", "topic"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["sns"]
-          },
-          "topic": {
-            "type": "string",
-            "description": "The topic the notifications are read from"
-          }
-        },
-        "description": "SES's SNS form as saved"
       },
       "SetConnectionPauseInput": {
         "type": "object",
@@ -45740,72 +44610,6 @@
             "permission": "webhooks:manage"
           }
         ]
-      },
-      "SetupSesSenderConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupSmsSenderConfig": {
-        "type": "object",
-        "required": ["kind", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupSmtpSenderConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupTelegramSenderConfig": {
-        "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
       },
       "SigningSecret": {
         "type": "string",
@@ -48803,107 +47607,6 @@
         },
         "description": "What the confirmation page of a link shows"
       },
-      "SiteConnectedSesConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "connectionId",
-          "from",
-          "fromName",
-          "configurationSet",
-          "configurationSetMissing",
-          "compatible"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          },
-          "configurationSetMissing": {
-            "type": "boolean"
-          },
-          "compatible": {
-            "type": "boolean"
-          }
-        }
-      },
-      "SiteConnectedSesConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        },
-        "description": "The app-owned settings of a sender using an SES Connection.",
-        "additionalProperties": false
-      },
-      "SiteConnectedSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
-      },
-      "SiteConnectedSmtpConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection.",
-        "additionalProperties": false
-      },
       "SiteConnectionDependencies": {
         "type": "object",
         "required": ["senders", "orderSubscription", "deleteBlockedBy"],
@@ -49836,6 +48539,26 @@
         },
         "description": "The fields every Channel's create takes beside its content (ADR 0210)"
       },
+      "SiteCreateConnectionInput": {
+        "type": "object",
+        "required": ["name", "providerId", "authorization"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/FirstSenderInput"
+          }
+        },
+        "description": "Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.",
+        "additionalProperties": false
+      },
       "SiteCreateContactInput": {
         "type": "object",
         "properties": {
@@ -49989,42 +48712,9 @@
         },
         "additionalProperties": false
       },
-      "SiteCreateInboundInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteCreateSesInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreatePostmarkInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreateMailgunInboundInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteTelegramInboundInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/SiteCreateSesInboundInput",
-            "postmark": "#/components/schemas/SiteCreatePostmarkInboundInput",
-            "mailgun": "#/components/schemas/SiteCreateMailgunInboundInput",
-            "telegram": "#/components/schemas/SiteTelegramInboundInput"
-          }
-        },
-        "description": "An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
-      },
       "SiteCreateIntegrationConfigInput": {
         "type": "object",
         "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/InboxConfigInput"
-          },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
@@ -50032,17 +48722,15 @@
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
+            "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
+            "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
         "description": "The Connection and sender settings used to create an Integration"
@@ -50072,7 +48760,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
           },
           "maxPerDay": {
             "anyOf": [
@@ -50083,7 +48771,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
           },
           "config": {
             "$ref": "#/components/schemas/SiteCreateIntegrationConfigInput"
@@ -50091,7 +48779,7 @@
           "inbound": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SiteCreateInboundInput"
+                "$ref": "#/components/schemas/SiteInboundInput"
               },
               {
                 "type": "null"
@@ -50100,7 +48788,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
+        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
         "additionalProperties": false
       },
       "SiteCreateInvitationInput": {
@@ -50131,24 +48819,6 @@
           }
         },
         "description": "Invite creation result. `inviteUrl` is the one-time accept link — shown so the\nUI can offer \"copy link\"; an email is also sent best-effort."
-      },
-      "SiteCreateMailgunInboundInput": {
-        "type": "object",
-        "required": ["adapter", "signingKey"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "signingKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Mailgun's Inbound adapter as a create writes it: its signing key is required",
-        "additionalProperties": false
       },
       "SiteCreatePersonalTokenInput": {
         "type": "object",
@@ -50192,28 +48862,6 @@
         },
         "description": "Personal token creation result: `token` is the full secret, shown only once"
       },
-      "SiteCreatePostmarkInboundInput": {
-        "type": "object",
-        "required": ["adapter", "user", "secret"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The basic auth user name set in the webhook URL"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Postmark's Inbound adapter as a create writes it: its secret is required",
-        "additionalProperties": false
-      },
       "SiteCreateRuleInput": {
         "type": "object",
         "properties": {
@@ -50245,62 +48893,6 @@
           }
         },
         "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
-        "additionalProperties": false
-      },
-      "SiteCreateSesEventPublishingFormInput": {
-        "type": "object",
-        "required": ["form", "user", "secret"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The HTTP basic auth user name the sender posts with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "SES's event-publishing form as a create writes it: its secret is required",
-        "additionalProperties": false
-      },
-      "SiteCreateSesFormInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteSesSnsFormInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreateSesEventPublishingFormInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SiteSesSnsFormInput",
-            "eventPublishing": "#/components/schemas/SiteCreateSesEventPublishingFormInput"
-          }
-        },
-        "description": "The form SES's callbacks are read in, as a create writes it"
-      },
-      "SiteCreateSesInboundInput": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/SiteCreateSesFormInput"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter as a create writes it",
         "additionalProperties": false
       },
       "SiteCreateSmsBroadcastInput": {
@@ -51736,6 +50328,65 @@
         "description": "Request a password-reset link (every well-formed address is accepted; no account enumeration)",
         "additionalProperties": false
       },
+      "SiteGenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values", "address"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          },
+          "address": {
+            "type": "string",
+            "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          }
+        },
+        "description": "A sender of any Provider as the console reads it."
+      },
+      "SiteGenericConfigInput": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",
+        "additionalProperties": false
+      },
       "SiteHeldOptOut": {
         "type": "object",
         "required": [
@@ -51897,59 +50548,26 @@
         },
         "description": "An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the\npermanent public address it is served at. A message shows it by that address."
       },
-      "SiteInbound": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteSesInbound"
-          },
-          {
-            "$ref": "#/components/schemas/SitePostmarkInbound"
-          },
-          {
-            "$ref": "#/components/schemas/SiteMailgunInbound"
-          },
-          {
-            "$ref": "#/components/schemas/SiteTelegramInbound"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/SiteSesInbound",
-            "postmark": "#/components/schemas/SitePostmarkInbound",
-            "mailgun": "#/components/schemas/SiteMailgunInbound",
-            "telegram": "#/components/schemas/SiteTelegramInbound"
-          }
-        },
-        "description": "An Integration's Inbound adapter as the console reads it, discriminated by `adapter`"
-      },
       "SiteInboundInput": {
         "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteSesInboundInput"
+        "required": ["adapter", "values"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "description": "The adapter's name, as the Provider's manifest in the provider catalog lists it"
           },
-          {
-            "$ref": "#/components/schemas/SitePostmarkInboundInput"
+          "values": {
+            "$ref": "#/components/schemas/InboundValues"
           },
-          {
-            "$ref": "#/components/schemas/SiteMailgunInboundInput"
+          "secretsSet": {
+            "description": "The resource's `secretsSet` as read: taken and ignored"
           },
-          {
-            "$ref": "#/components/schemas/SiteTelegramInboundInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "adapter",
-          "mapping": {
-            "ses": "#/components/schemas/SiteSesInboundInput",
-            "postmark": "#/components/schemas/SitePostmarkInboundInput",
-            "mailgun": "#/components/schemas/SiteMailgunInboundInput",
-            "telegram": "#/components/schemas/SiteTelegramInboundInput"
+          "secretsRetiring": {
+            "description": "The resource's `secretsRetiring` as read: taken and ignored"
           }
         },
-        "description": "An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over"
+        "description": "The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored",
+        "additionalProperties": false
       },
       "SiteInstanceRelease": {
         "type": "object",
@@ -51965,21 +50583,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesCompatibleConfig"
-          },
-          {
-            "$ref": "#/components/schemas/InboxConfig"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramConfig"
           },
           {
@@ -51989,21 +50592,16 @@
             "$ref": "#/components/schemas/ConnectedSmsConfig"
           },
           {
-            "$ref": "#/components/schemas/SiteConnectedSesConfig"
+            "$ref": "#/components/schemas/SiteGenericConfig"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfig",
-            "smtp": "#/components/schemas/SiteSmtpConfig",
-            "ses": "#/components/schemas/SiteSesConfig",
-            "sesCompatible": "#/components/schemas/SiteSesCompatibleConfig",
-            "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfig"
+            "generic": "#/components/schemas/SiteGenericConfig"
           }
         },
         "description": "An Integration's config as the console reads it, discriminated by `kind`"
@@ -52012,25 +50610,21 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
+            "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
+            "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
         "description": "An Integration's config as the console writes it, discriminated by `kind`"
@@ -52048,6 +50642,7 @@
           "maxPerDay",
           "providerLimit",
           "config",
+          "warnings",
           "inbound",
           "inboundAdapters",
           "hookUrl",
@@ -52118,6 +50713,13 @@
             "$ref": "#/components/schemas/SiteIntegrationConfig",
             "description": "Provider config, its secrets blank"
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderWarning"
+            },
+            "description": "What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is."
+          },
           "editableSettings": {
             "$ref": "#/components/schemas/EditableSenderSettings",
             "description": "Current sender settings in the save operation's shape, when this Member may edit them."
@@ -52129,7 +50731,7 @@
           "inbound": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SiteInbound"
+                "$ref": "#/components/schemas/InboundResource"
               },
               {
                 "type": "null"
@@ -52140,9 +50742,9 @@
           "inboundAdapters": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InboundAdapterName"
+              "$ref": "#/components/schemas/SiteProviderInboundAdapter"
             },
-            "description": "The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)"
+            "description": "The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)"
           },
           "hookUrl": {
             "type": "string",
@@ -52422,53 +51024,6 @@
           }
         },
         "description": "The second login step: the challenge from the password step and a code",
-        "additionalProperties": false
-      },
-      "SiteMailgunInbound": {
-        "type": "object",
-        "required": ["adapter", "signingKey", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "signingKey": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailgunSecret"
-            },
-            "description": "The secret settings that have a stored value"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailgunSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Mailgun's Inbound adapter as the console reads it"
-      },
-      "SiteMailgunInboundInput": {
-        "type": "object",
-        "required": ["adapter", "signingKey"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["mailgun"]
-          },
-          "signingKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one",
         "additionalProperties": false
       },
       "SiteMaskedDestination": {
@@ -53903,61 +52458,6 @@
         },
         "description": "The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
       },
-      "SitePostmarkInbound": {
-        "type": "object",
-        "required": ["adapter", "user", "secret", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "type": "string",
-            "description": "The basic auth user name the webhook is verified with"
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PostmarkSecret"
-            },
-            "description": "The secret settings that have a stored value"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PostmarkSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Postmark's Inbound adapter as the console reads it"
-      },
-      "SitePostmarkInboundInput": {
-        "type": "object",
-        "required": ["adapter", "user", "secret"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["postmark"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The basic auth user name set in the webhook URL"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one",
-        "additionalProperties": false
-      },
       "SitePreferenceChannel": {
         "type": "string",
         "enum": ["email", "sms", "telegram"]
@@ -54299,6 +52799,14 @@
           "setup",
           "accountSchema",
           "smsSendSchema",
+          "useSchemas",
+          "sendersPerAccount",
+          "accountNoun",
+          "accountNounPlural",
+          "builtIn",
+          "inboundAdapters",
+          "setupKind",
+          "setupSteps",
           "logoHash"
         ],
         "properties": {
@@ -54358,6 +52866,44 @@
           "senderSetupMode": {
             "$ref": "#/components/schemas/SenderSetupMode"
           },
+          "useSchemas": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability."
+          },
+          "sendersPerAccount": {
+            "$ref": "#/components/schemas/ProviderSendersPerAccount"
+          },
+          "accountNoun": {
+            "type": "string",
+            "description": "The Provider's word for an account, singular."
+          },
+          "accountNounPlural": {
+            "type": "string"
+          },
+          "builtIn": {
+            "type": "boolean",
+            "description": "The app implements the Provider itself: it has no account to connect."
+          },
+          "inboundAdapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteProviderInboundAdapter"
+            }
+          },
+          "setupKind": {
+            "$ref": "#/components/schemas/ProviderSetupKind",
+            "description": "How an account is set up, in place of the per-Provider `setup`."
+          },
+          "setupSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderSetupStep"
+            },
+            "description": "The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id."
+          },
           "logoHash": {
             "type": "string",
             "description": "SHA-256 of the catalog PNG, empty when the adapter has no usable logo."
@@ -54388,6 +52934,23 @@
             }
           }
         }
+      },
+      "SiteProviderInboundAdapter": {
+        "type": "object",
+        "required": ["name", "signingScheme", "secretSchema"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "signingScheme": {
+            "type": "string"
+          },
+          "secretSchema": {
+            "type": "string",
+            "description": "JSON Schema of the adapter's secret fields."
+          }
+        },
+        "description": "An inbound callback adapter a Provider accepts."
       },
       "SiteProviderSetupSection": {
         "type": "object",
@@ -55967,6 +54530,13 @@
         },
         "description": "Segment resource used by the site UI"
       },
+      "SiteSenderValues": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The values of a sender's fields, by the property names of the Provider's use schema."
+      },
       "SiteSendingDomainDetail": {
         "type": "object",
         "required": [
@@ -56200,276 +54770,6 @@
           }
         },
         "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
-      },
-      "SiteSesCompatibleConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "accessKeyIdLast4",
-          "from",
-          "fromName",
-          "configurationSet",
-          "configurationSetMissing"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "type": "string",
-            "description": "Never read back: always `''`; `accessKeyIdLast4` names the stored one"
-          },
-          "secretAccessKey": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "accessKeyIdLast4": {
-            "type": "string",
-            "description": "The last 4 characters of the stored access key ID, for recognition"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
-          }
-        },
-        "description": "An SES-compatible service's settings, at its own endpoint"
-      },
-      "SiteSesConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "accessKeyIdLast4",
-          "from",
-          "fromName",
-          "configurationSet",
-          "configurationSetMissing"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "type": "string",
-            "description": "Never read back: always `''`; `accessKeyIdLast4` names the stored one"
-          },
-          "secretAccessKey": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "accessKeyIdLast4": {
-            "type": "string",
-            "description": "The last 4 characters of the stored access key ID, for recognition"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
-          }
-        },
-        "description": "An Amazon SES account's settings"
-      },
-      "SiteSesConfigurationSet": {
-        "type": "string",
-        "maxLength": 64,
-        "pattern": "^[A-Za-z0-9_-]*$",
-        "description": "An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none"
-      },
-      "SiteSesEventPublishingForm": {
-        "type": "object",
-        "required": ["form", "user", "secret", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "type": "string",
-            "description": "The HTTP basic auth user name"
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SesEventPublishingSecret"
-            },
-            "description": "The secret settings that have a stored value"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SesEventPublishingSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "SES's event-publishing form as the console reads it"
-      },
-      "SiteSesEventPublishingFormInput": {
-        "type": "object",
-        "required": ["form", "user", "secret"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["eventPublishing"]
-          },
-          "user": {
-            "$ref": "#/components/schemas/BasicAuthUser",
-            "description": "The HTTP basic auth user name the sender posts with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "SES's event-publishing form as an update writes it: a blank secret keeps the saved one",
-        "additionalProperties": false
-      },
-      "SiteSesForm": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteSesSnsForm"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesEventPublishingForm"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SiteSesSnsForm",
-            "eventPublishing": "#/components/schemas/SiteSesEventPublishingForm"
-          }
-        },
-        "description": "The form SES's callbacks are read in, as the console reads it"
-      },
-      "SiteSesFormInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SiteSesSnsFormInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesEventPublishingFormInput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "form",
-          "mapping": {
-            "sns": "#/components/schemas/SiteSesSnsFormInput",
-            "eventPublishing": "#/components/schemas/SiteSesEventPublishingFormInput"
-          }
-        },
-        "description": "The form SES's callbacks are read in, as an update writes it"
-      },
-      "SiteSesInbound": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/SiteSesForm"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter as the console reads it"
-      },
-      "SiteSesInboundInput": {
-        "type": "object",
-        "required": ["adapter", "form"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "form": {
-            "$ref": "#/components/schemas/SiteSesFormInput"
-          }
-        },
-        "description": "Amazon SES's Inbound adapter as the console writes it",
-        "additionalProperties": false
-      },
-      "SiteSesSnsForm": {
-        "type": "object",
-        "required": ["form", "topic"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["sns"]
-          },
-          "topic": {
-            "type": "string",
-            "description": "The topic the notifications are read from"
-          }
-        },
-        "description": "SES's SNS form as the console reads it"
-      },
-      "SiteSesSnsFormInput": {
-        "type": "object",
-        "required": ["form", "topic"],
-        "properties": {
-          "form": {
-            "type": "string",
-            "enum": ["sns"]
-          },
-          "topic": {
-            "$ref": "#/components/schemas/SnsTopicArn",
-            "description": "The SNS topic your SES events are published to"
-          }
-        },
-        "description": "SES's SNS form as the console writes it",
-        "additionalProperties": false
       },
       "SiteSetConfirmedOptInInput": {
         "type": "object",
@@ -57673,42 +55973,6 @@
         },
         "description": "The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)"
       },
-      "SiteSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "host", "port", "username", "password", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
-          },
-          "host": {
-            "type": "string",
-            "description": "The server's host name"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The server's port"
-          },
-          "username": {
-            "type": "string",
-            "description": "The user name it signs in with; `''` for a server that takes none"
-          },
-          "password": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          }
-        },
-        "description": "An SMTP server's settings"
-      },
       "SiteStartConnectionOAuthInput": {
         "type": "object",
         "required": ["providerId", "name", "account"],
@@ -58256,29 +56520,6 @@
           }
         },
         "description": "A Telegram bot of the Workspace's own"
-      },
-      "SiteTelegramInbound": {
-        "type": "object",
-        "required": ["adapter"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["telegram"]
-          }
-        },
-        "description": "Telegram's Inbound adapter as the console reads it: it has no setting"
-      },
-      "SiteTelegramInboundInput": {
-        "type": "object",
-        "required": ["adapter"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["telegram"]
-          }
-        },
-        "description": "Telegram's Inbound adapter as the console writes it",
-        "additionalProperties": false
       },
       "SiteTestSendEmailBroadcastInput": {
         "type": "object",
@@ -59014,7 +57255,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep"
           },
           "maxPerDay": {
             "anyOf": [
@@ -59025,7 +57266,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep"
           },
           "retireSecrets": {
             "type": "boolean",
@@ -59059,6 +57300,9 @@
           },
           "config": {
             "description": "The resource's `config` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
           },
           "editableSettings": {
             "description": "The resource's `editableSettings` as read: taken and ignored"
@@ -61009,68 +59253,6 @@
           ]
         }
       },
-      "SmtpAttachmentSettings": {
-        "type": "object",
-        "required": ["kind", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        }
-      },
-      "SmtpConfig": {
-        "type": "object",
-        "required": ["kind", "host", "port", "username", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
-          },
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "description": "SMTP config without the password"
-      },
-      "SnsTopicArn": {
-        "type": "string",
-        "pattern": "^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$",
-        "description": "The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>`"
-      },
       "SoleOwnedWorkspace": {
         "type": "object",
         "required": ["id", "name"],
@@ -62248,28 +60430,6 @@
           ]
         }
       },
-      "TelegramInboundInput": {
-        "type": "object",
-        "required": ["adapter"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["telegram"]
-          }
-        },
-        "description": "Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it"
-      },
-      "TelegramInboundResource": {
-        "type": "object",
-        "required": ["adapter"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["telegram"]
-          }
-        },
-        "description": "Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown"
-      },
       "TelegramOptOutEventProperties": {
         "type": "object",
         "required": ["via", "destination"],
@@ -63205,7 +61365,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep"
           },
           "maxPerDay": {
             "anyOf": [
@@ -63216,7 +61376,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep"
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"

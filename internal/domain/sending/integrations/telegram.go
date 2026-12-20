@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -54,9 +55,15 @@ type RedactedTelegram struct {
 // telegramSettings are the settings of the telegram adapter: the webhook's secret token, which
 // sphericon generates and never shows. rand.Text is base32, within what Telegram takes
 // ([A-Za-z0-9_-]).
-func telegramSettings() inbound.Settings {
-	return inbound.TelegramSettings{Secret: inbound.NewSecret(rand.Text() + rand.Text())}
+func telegramSettings() inbound.Input {
+	return inbound.Input{Adapter: telegramAdapter, Values: map[string]string{telegramSecret: rand.Text() + rand.Text()}}
 }
+
+// telegramAdapter is the one Inbound adapter a Telegram bot's updates are read with.
+const telegramAdapter inboundadapter.Adapter = "telegram"
+
+// telegramSecret is the field of the telegram adapter that holds the webhook's secret token.
+const telegramSecret = "secret"
 
 // holdsWebhook reports whether an Integration in this state holds its bot's webhook: enabled and
 // kept.
@@ -226,7 +233,7 @@ func (m *Module) releaseToken(ctx context.Context, integrationID int64, token, k
 // webhook if the save then fails.
 func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
 	defer func() { err = telegramSenderError(err, true) }()
-	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, c.setup != nil && c.setup.repair)
+	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -235,9 +242,6 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 	}
 	info, err := m.identify(ctx, token)
 	if err != nil {
-		if c.setup != nil {
-			return nil, nil, setupTelegramRefusal(err)
-		}
 		return nil, nil, err
 	}
 	if c.enabled {
@@ -299,9 +303,6 @@ func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integ
 		if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
-		if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), row.IngestKey); err != nil {
-			return configEdit{}, err
-		}
 		if err := m.reconnect(ctx, row, token, row.IngestKey); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
@@ -337,9 +338,6 @@ func (m *Module) repointTelegram(ctx context.Context, s *ent.Scoped, row *ent.In
 		return nil, err
 	}
 	if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
-		return nil, err
-	}
-	if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), key); err != nil {
 		return nil, err
 	}
 	return nil, m.reconnect(ctx, row, token, key)
@@ -394,8 +392,7 @@ func (m *Module) secretOf(row *ent.Integration) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	hook, _ := settings.(inbound.TelegramSettings)
-	return hook.Secret.Current, nil
+	return settings.Secrets[telegramSecret].Current, nil
 }
 
 // reconnect registers a stored Telegram Integration's bot at the hook of key: the webhook of a

@@ -93,7 +93,7 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 
 	all, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.SMS)).Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Generic, providers.Telegram, providers.SMS)).Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	allIDs := lo.Map(all.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	assert.Equal(t, kept, allIDs)
@@ -126,24 +126,7 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 	for _, row := range env.Unscoped.Integration.Query().AllX(ctx) {
 		assert.NotContains(t, string(body), row.ConfigEncrypted, "the sealed config is not echoed")
 	}
-	for _, needle := range []string{"AKIAEXAMPLE", "secretAccessKey", "password"} {
+	for _, needle := range []string{"AKIAEXAMPLE", "secretAccessKey"} {
 		assert.NotContains(t, string(body), needle, "credentials never appear")
 	}
-}
-
-// An SES-compatible service needs both Provider limit values on /api too (ADR 0067).
-func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	// test writes: the SES-compatible sender must carry its local provider limits.
-	_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name:         "Custom SES",
-		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
-		Config: externalapi.CreateIntegrationConfigInput{
-			OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sesSender(sesAccount(t, c, "https://email.example.com"))),
-		},
-	}, externalapi.IntegrationsCreateParams{})
-	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/maxPerDay")
-	assert.NotContains(t, testhelper.FieldDetails(problem.Errors), "/maxPerSecond")
 }

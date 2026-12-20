@@ -1,5 +1,5 @@
-import { Avatar, Badge, Group, Stack, Text, Title } from '@mantine/core'
-import { IconInbox, IconMail, IconPlug } from '@tabler/icons-react'
+import { Badge, Group, Stack, Text, Title } from '@mantine/core'
+import { IconMail, IconPlug } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -101,20 +101,15 @@ export function ProviderAbout({
   )
 }
 
-export function TestInboxLogo() {
-  return (
-    <Avatar aria-hidden size={32} radius="sm" color="gray">
-      <IconInbox size={20} />
-    </Avatar>
-  )
-}
-
 export function SendingProviderLogo({
   provider,
   workspaceId,
+  size,
 }: {
   provider: SiteProviderCatalogEntry
   workspaceId: string
+  // In pixels, less in a table's row than in a header.
+  size?: number
 }) {
   // Without iconUrl: a remote icon loads through a button of its own, which a choice, itself a
   // button, cannot hold.
@@ -123,7 +118,8 @@ export function SendingProviderLogo({
     <ProviderLogo
       entry={{ displayName, logoHash }}
       workspaceId={workspaceId}
-      fallbackIcon={provider.setup === 'smtp' ? IconMail : IconPlug}
+      fallbackIcon={provider.capabilities.includes('emailSend') ? IconMail : IconPlug}
+      {...(size !== undefined && { size })}
     />
   )
 }

@@ -14,12 +14,22 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class InboundResource : IAdditionalDataHolder, IBackedModel, IParsable
     {
-        /// <summary>The adapter property</summary>
-        public global::Sphericon.Generated.Models.InboundResource_adapter? Adapter
+        /// <summary>The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Adapter
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundResource_adapter?>("adapter"); }
+            get { return BackingStore?.Get<string?>("adapter"); }
             set { BackingStore?.Set("adapter", value); }
         }
+#nullable restore
+#else
+        public string Adapter
+        {
+            get { return BackingStore?.Get<string>("adapter"); }
+            set { BackingStore?.Set("adapter", value); }
+        }
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -28,68 +38,52 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The form SES&apos;s callbacks are read in, as saved</summary>
+        /// <summary>The names of the secret fields that are rotating: their old value is still accepted</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SesFormResource? Form
+        public List<string>? SecretsRetiring
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesFormResource?>("form"); }
-            set { BackingStore?.Set("form", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SesFormResource Form
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesFormResource>("form"); }
-            set { BackingStore?.Set("form", value); }
-        }
-#endif
-        /// <summary>The secret settings that are rotating: a retiring value is still accepted beside the current one</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public List<global::Sphericon.Generated.Models.PostmarkSecret?>? SecretsRetiring
-        {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.PostmarkSecret?>?>("secretsRetiring"); }
+            get { return BackingStore?.Get<List<string>?>("secretsRetiring"); }
             set { BackingStore?.Set("secretsRetiring", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.PostmarkSecret?> SecretsRetiring
+        public List<string> SecretsRetiring
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.PostmarkSecret?>>("secretsRetiring"); }
+            get { return BackingStore?.Get<List<string>>("secretsRetiring"); }
             set { BackingStore?.Set("secretsRetiring", value); }
         }
 #endif
-        /// <summary>The secret settings that have a stored value, which no read shows</summary>
+        /// <summary>The names of the secret fields that have a saved value, which no read shows</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.PostmarkSecret?>? SecretsSet
+        public List<string>? SecretsSet
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.PostmarkSecret?>?>("secretsSet"); }
+            get { return BackingStore?.Get<List<string>?>("secretsSet"); }
             set { BackingStore?.Set("secretsSet", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.PostmarkSecret?> SecretsSet
+        public List<string> SecretsSet
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.PostmarkSecret?>>("secretsSet"); }
+            get { return BackingStore?.Get<List<string>>("secretsSet"); }
             set { BackingStore?.Set("secretsSet", value); }
         }
 #endif
-        /// <summary>The basic auth user name the webhook is verified with</summary>
+        /// <summary>The settings that are not secrets, by field name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? User
+        public global::Sphericon.Generated.Models.InboundValues? Values
         {
-            get { return BackingStore?.Get<string?>("user"); }
-            set { BackingStore?.Set("user", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundValues?>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #nullable restore
 #else
-        public string User
+        public global::Sphericon.Generated.Models.InboundValues Values
         {
-            get { return BackingStore?.Get<string>("user"); }
-            set { BackingStore?.Set("user", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundValues>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #endif
         /// <summary>
@@ -118,11 +112,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.InboundResource_adapter>(); } },
-                { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.SesFormResource>(global::Sphericon.Generated.Models.SesFormResource.CreateFromDiscriminatorValue); } },
-                { "secretsRetiring", n => { SecretsRetiring = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>()?.AsList(); } },
-                { "secretsSet", n => { SecretsSet = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>()?.AsList(); } },
-                { "user", n => { User = n.GetStringValue(); } },
+                { "adapter", n => { Adapter = n.GetStringValue(); } },
+                { "secretsRetiring", n => { SecretsRetiring = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "secretsSet", n => { SecretsSet = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "values", n => { Values = n.GetObjectValue<global::Sphericon.Generated.Models.InboundValues>(global::Sphericon.Generated.Models.InboundValues.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -132,11 +125,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.InboundResource_adapter>("adapter", Adapter);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SesFormResource>("form", Form);
-            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>("secretsRetiring", SecretsRetiring);
-            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>("secretsSet", SecretsSet);
-            writer.WriteStringValue("user", User);
+            writer.WriteStringValue("adapter", Adapter);
+            writer.WriteCollectionOfPrimitiveValues<string>("secretsRetiring", SecretsRetiring);
+            writer.WriteCollectionOfPrimitiveValues<string>("secretsSet", SecretsSet);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundValues>("values", Values);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

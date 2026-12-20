@@ -3773,8 +3773,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "addSes": "Connect an SES account",
-        "addSmtp": "Connect an SMTP, Mailgun or Postmark account",
         "addTelegram": "Connect a Telegram bot",
         "addVonage": "Connect an SMS account",
         "back": "Back",
@@ -3801,7 +3799,6 @@ export default interface Resources {
         "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
-        "pendingSenderSetup": "Repair the unresolved sender setup before removing this connection",
         "remove": "Delete connection",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
@@ -4075,29 +4072,19 @@ export default interface Resources {
       "installStatusUnavailable": "Website activity is unavailable",
       "installStatusWaiting": "No accepted website events in the last 24 hours",
       "integrations": {
-        "add": "Add integration",
         "advanced": "Advanced settings",
         "channels": {
           "email": "Email",
           "sms": "SMS",
           "telegram": "Telegram"
         },
-        "configurationSetMissing": {
-          "body": "SES refuses messages until the configuration set “{{set}}” exists. Create the set in SES or correct its name in the provider credentials. Messages already refused are not retried.",
-          "title": "Missing configuration set"
-        },
-        "create": "Connect provider",
         "createError": "Failed to save provider",
         "credentials": {
           "attachAccount": "Choose the account this sender will use.",
           "cancel": "Cancel",
-          "editSender": "Edit sender",
-          "forbidden": "You need permission to manage integrations in this workspace to edit a sender",
-          "repairTitle": "Repair sender credentials",
           "save": "Save sender",
           "saveError": "Failed to save the sender",
           "saved": "Sender saved",
-          "senderTitle": "Sender settings for {{name}}",
           "unavailable": "Credential changes are unavailable for this sender."
         },
         "default": "Default",
@@ -4106,45 +4093,26 @@ export default interface Resources {
         "deleteConsequence": "The provider stops sending and is deleted for good: it cannot be restored. What it already sent keeps its history and reports.",
         "deleteError": "Failed to delete the provider",
         "deleted": "Provider deleted",
-        "empty": "No providers connected yet",
         "feedback": {
           "missing": "Bounces and complaints are not configured",
           "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
           "noAdapterBody": "This sender can send email. It has no way to report bounces or complaints to Sphericon.",
           "repair": "Set up delivery notifications",
-          "save": "Save delivery notifications",
           "skip": "Skip delivery notifications"
         },
         "fields": {
-          "configurationSet": "Configuration set",
-          "configurationSetHint": "Optional: up to 64 letters, digits, hyphens and underscores. The SES configuration set every message names, to send through your dedicated IP pool; empty sends through the account’s default pool.",
           "connection": "Connection",
-          "from": "From address",
-          "fromHint": "The address people see as the sender. Use one on a domain your provider has verified.",
-          "fromName": "From name",
-          "fromNameHint": "The name shown beside the address, such as your company or product.",
           "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
         "inbound": {
           "adapter": "Inbound adapter",
-          "adapterMailgun": "Mailgun",
-          "adapterPostmark": "Postmark",
-          "adapterSes": "Amazon SES",
-          "adapterTelegram": "Telegram",
+          "change": "Change the inbound adapter",
           "description": "Where this provider posts bounces and complaints. Choose how its callbacks are verified and read; the secret is stored encrypted and never shown again.",
           "hookUrl": "Hook URL",
           "lastDeliveryNotice": "Last delivery notice received {{at}}",
-          "mailgunSetup": "Add this URL to the sending domain’s delivered, failed, rejected and complained webhooks.",
-          "mailgunSigningKey": "HTTP webhook signing key",
-          "mailgunSigningKeyHint": "The account-wide key under Settings, API Security (not an API key).",
           "noAdapter": "No inbound adapter",
           "noDeliveryNotice": "No delivery notice has arrived yet",
-          "open": "Inbound",
-          "postmarkSecret": "Basic auth password",
-          "postmarkSetup": "Add this URL to the message stream’s webhook. Set the same HTTP Basic authentication credentials in Postmark and enable the Delivery, Bounce and Spam complaint triggers.",
-          "postmarkUser": "Basic auth user name",
-          "postmarkUserHint": "The user name set in the webhook URL.",
           "regenerate": "Regenerate URL",
           "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
           "regenerateConfirmTitle": "Regenerate the hook URL?",
@@ -4157,24 +4125,10 @@ export default interface Resources {
           "save": "Save",
           "saveError": "Failed to save the inbound settings",
           "saved": "Inbound settings saved",
-          "secretKeep": "Stored. Leave blank to keep it.",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
-          "sesEventPublishingSetup": "Publish delivery, bounce and complaint events from the SES configuration set. Forward them to the hook URL using HTTP Basic authentication.",
-          "sesForm": "How SES delivers its events",
-          "sesFormEventPublishing": "Event publishing, basic auth",
-          "sesFormSns": "SNS notifications",
-          "sesSecret": "Basic auth password",
-          "sesSecretHint": "The password the sender posts with. Stored encrypted, never shown again.",
-          "sesSnsSetup": "Publish SES delivery, bounce and complaint notifications to this SNS topic. Save the topic ARN here, then subscribe the hook URL to the topic over HTTPS.",
-          "sesTopic": "SNS topic ARN",
-          "sesTopicHint": "The one SNS topic your SES events are published to. A signed notification from any other topic is refused.",
-          "sesUser": "Basic auth user name",
-          "sesUserHint": "The user name the sender posts with: your EventBridge API destination's connection, or your own forwarder. Point it at the hook URL above.",
           "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
-          "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one",
-          "title": "Inbound callbacks: {{name}}"
+          "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one"
         },
-        "inboxExplanation": "The Test inbox keeps every message it is given and delivers none. Read them on the Captured messages page. A workspace has one.",
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
@@ -4190,7 +4144,6 @@ export default interface Resources {
           },
           "cancel": "Cancel",
           "description": "Set the limits of your provider account, so a large send does not trip them. Leave a field blank for no limit.",
-          "descriptionRequired": "Set the limits of your provider account, so a large send does not trip them. An SES-compatible service cannot report them, so both are required.",
           "edit": "Provider limit",
           "editTitle": "Provider limit: {{name}}",
           "hint": "Blank means no limit",
@@ -4213,8 +4166,6 @@ export default interface Resources {
           "unlimitedWarning": "Set a limit that matches your provider account. Without a limit, a large send may be throttled or blocked by the provider."
         },
         "providers": {
-          "inbox": "Test inbox",
-          "inboxHint": "Keeps messages instead of sending them. No credentials.",
           "telegram": "Telegram bot"
         },
         "saved": "Provider saved",
@@ -4235,18 +4186,11 @@ export default interface Resources {
           "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
           "title": "Connecting replaces the bot's webhook"
         },
-        "testInbox": {
-          "defaultHint": "Make it the default to capture email that names no provider.",
-          "defaultWarningBody": "Email sent through the default is not delivered. It is captured in the Test inbox.",
-          "defaultWarningTitle": "The Test inbox is the default",
-          "off": "The Test inbox is off. Someone who can manage integrations can turn it on.",
-          "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
-          "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
-          "statusOff": "Off",
-          "statusOffDetail": "Captures no email",
-          "statusOn": "On",
-          "statusOnDetail": "Captures email instead of delivering it",
-          "turnOn": "Turn on"
+        "warnings": {
+          "settingNotFound": {
+            "body": "The provider has nothing that matches the “{{field}}” setting. Create it at the provider or correct the setting. Messages already refused are not retried.",
+            "title": "{{field}} not found"
+          }
         }
       },
       "linkIdentity": {
@@ -4551,53 +4495,38 @@ export default interface Resources {
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
           "actions": "Account actions",
-          "botToken": "Bot token",
-          "changeToken": "Change token",
           "checkAgain": "Check again",
+          "checkDone": "The access check finished.",
           "checking": "Checking access",
           "credentials": "Credentials",
           "editName": "Edit account name",
-          "hookInactive": "Inactive",
-          "hookMismatch": "Telegram is not using this webhook.",
-          "hookUnknown": "Webhook not verified",
-          "hookVerified": "Verified by Telegram",
           "masked": "••••••••",
           "noSenders": "This account has no senders yet.",
+          "pausedDetails": "Nothing sends through this account while it is paused.",
           "sendersHeading": "Senders",
-          "sendingSettings": "Sending settings",
           "title": "Sending account",
-          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders",
-          "viewWebhook": "View webhook"
-        },
-        "accountSubmission": {
-          "checking": "Checking this account submission.",
-          "expired": "This submission has expired. Check your saved accounts before starting over.",
-          "failed": "The account submission could not be checked. Check again.",
-          "inspectAccounts": "Inspect saved accounts",
-          "missing": "This submission has no saved account yet.",
-          "pending": "This account submission is still in progress.",
-          "rejected": "The Provider refused the credentials. Start over with corrected credentials.",
-          "retry": "Retry this submission",
-          "retryable": "This account submission can be retried with the original details.",
-          "saved": "This submission saved an account."
+          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
         },
         "accounts": "Accounts",
+        "addNoun": "Add {{noun}}",
+        "addProvider": "Add provider",
         "addSender": "Add sender",
-        "addSenderTo": "Add sender to {{name}}",
-        "authorization": "Authorization",
         "authorizationConfigured": "Configured",
         "authorizationRefused": "Authorization refused",
+        "builtIn": "Built-in",
         "channel": "Channel",
-        "checkSavedSetup": "Check again",
-        "chooseAccount": "Choose an existing account or connect another one.",
+        "channels": "Channels",
+        "columns": {
+          "provider": "Provider",
+          "status": "Status"
+        },
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-          "bots": "Connected bots",
           "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
           "submit": "Connect"
         },
-        "connectAccount": "Connect a new account",
+        "connected": "Connected",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
         "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
@@ -4612,29 +4541,23 @@ export default interface Resources {
           "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
           "transactionalReady": "Ready for transactional email"
         },
+        "empty": "No sending providers",
+        "howToConnect": "How to connect {{provider}}",
         "messengers": "Messengers",
+        "newAccount": {
+          "access": "Access",
+          "firstSender": "First sender",
+          "next": "Next",
+          "title": "Add account"
+        },
         "noAvailableProviders": "No sending providers are available.",
-        "saveUnconfirmed": "Save unconfirmed",
+        "noNouns": "No {{nouns}}",
+        "noSenders": "No senders",
+        "open": "View",
+        "pausedCount": "{{count, number}} paused" | "{{count, number}} paused",
         "sender": "Sender",
-        "senderSetupRepair": {
-          "action": "Repair {{provider}} sender setup",
-          "confirm": "Enter the original sender settings. This checks the sender at {{provider}}, sets its callback if the sender is unassigned, and saves the sender once the callback is confirmed.",
-          "title": "Sender setup is unconfirmed",
-          "unconfirmed": "{{provider}} could not confirm a usable callback for this sender. Check the sender's incoming message settings at {{provider}} and try again."
-        },
-        "senderSubmission": {
-          "checking": "Checking this sender submission.",
-          "connected": "This submission saved a sender. Check its readiness on the account.",
-          "correct": "Correct sender settings",
-          "expired": "This submission has expired. Inspect the account and its senders before starting over.",
-          "failed": "The sender submission could not be checked. Check again.",
-          "inspect": "Inspect the account and its senders",
-          "missing": "This submission has no saved sender yet.",
-          "pending": "This sender submission is still in progress.",
-          "rejected": "The sender was refused. Correct its settings and submit again.",
-          "retryable": "This sender submission can be retried with the original settings.",
-          "unconfirmed": "The Provider change could not be confirmed. Inspect the account to continue recovery."
-        },
+        "senders": "Senders",
+        "sentLast24h": "Sent (24 h)",
         "setup": {
           "businessDetailsDone": "The postal address and the Consent statement are in place.",
           "businessDetailsTitle": "Business details for marketing email",
@@ -4650,10 +4573,14 @@ export default interface Resources {
           "toDo": "To do",
           "transactionalNotReady": "Not ready for transactional email"
         },
-        "setupRepair": "Repair sender setup",
-        "setupRepairNotRequired": "This account has no unresolved sender setup",
         "setupSender": "Set up sender",
-        "startSetupOver": "Start a new attempt",
+        "status": {
+          "attention": "{{count, number}} needs attention" | "{{count, number}} need attention",
+          "needsAttention": "Needs attention",
+          "off": "Off",
+          "ok": "OK",
+          "on": "On"
+        },
         "title": "Sending providers"
       },
       "sendingRules": {

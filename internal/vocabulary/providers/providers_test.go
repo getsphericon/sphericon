@@ -3,6 +3,7 @@ package providers_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -11,7 +12,9 @@ import (
 
 // Every Provider sends on one Channel, and each Channel lists exactly the Providers that send on it.
 func TestEveryProviderSendsOnOneChannel(t *testing.T) {
-	for _, v := range providers.Provider("").Values() {
+	// A generic sender sends on the Channel its row names, so it has none of its own.
+	assert.Empty(t, providers.Generic.Channel())
+	for _, v := range lo.Without(providers.Provider("").Values(), string(providers.Generic)) {
 		p := providers.Provider(v)
 		ch := p.Channel()
 		assert.NotEmpty(t, ch, "provider %s", p)

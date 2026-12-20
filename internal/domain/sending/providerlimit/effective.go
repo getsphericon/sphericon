@@ -48,9 +48,9 @@ type Effective struct {
 	Enforcement providers.Enforcement
 	Sandbox     bool
 
-	// Inbox is set on a Test inbox, which hands its mail to no provider: nothing throttles it, so
-	// having no ceiling is nothing to warn about.
-	Inbox bool
+	// BuiltIn is set on a Built-in provider's sender, which hands its mail to no outside provider:
+	// nothing throttles it, so having no ceiling is nothing to warn about.
+	BuiltIn bool
 }
 
 // StateOf is what the provider last said about integ (ADR 0168), read through its provider_state
@@ -76,7 +76,7 @@ func EffectiveOf(integ *ent.Integration) Effective {
 		ProviderQuotaUnavailable: state.ProviderQuotaFailedAt != nil,
 		Enforcement:              enforcementOf(state),
 		Sandbox:                  state.ProviderSandbox,
-		Inbox:                    integ.Provider == providers.Inbox,
+		BuiltIn:                  providers.BuiltIn(integ.Provider, integ.ConnectionID),
 	}
 }
 
@@ -125,7 +125,7 @@ func (e Effective) Unlimited() bool { return !e.Limits().Any() }
 type Warning string
 
 const (
-	// WarningUnlimited: no ceiling applies, so sends are not paced (never on a Test inbox).
+	// WarningUnlimited: no ceiling applies, so sends are not paced (never on a Built-in provider).
 	WarningUnlimited Warning = "unlimited"
 	// WarningProviderQuotaUnavailable: the provider's quota could not be read.
 	WarningProviderQuotaUnavailable Warning = "providerQuotaUnavailable"
@@ -140,7 +140,7 @@ const (
 // Warnings lists what is worth flagging about the ceilings, in a stable order; never nil.
 func (e Effective) Warnings() []Warning {
 	out := []Warning{}
-	if e.Unlimited() && !e.Inbox {
+	if e.Unlimited() && !e.BuiltIn {
 		out = append(out, WarningUnlimited)
 	}
 	if e.ProviderQuotaUnavailable {

@@ -10,36 +10,16 @@ const (
 	MaxPerSecondMax = 10000
 )
 
-// SesConfigurationSet is the name of the SES configuration set an SES Integration's sends name.
-// From site SesConfigurationSetName.
-const (
-	SesConfigurationSetMinLength = 1
-	SesConfigurationSetMaxLength = 64
-	SesConfigurationSetPattern   = `^[A-Za-z0-9_-]+$`
-)
-
 // NewSecret is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).
 // From site NewSecret.
 const (
 	NewSecretMinLength = 1
 )
 
-// SesEndpoint is the https URL of an SES-compatible service's API.
-// From site SesEndpoint.
-const (
-	SesEndpointMaxLength = 2048
-	SesEndpointPattern   = `^https://\S+$`
-)
-
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"MaxPerSecondMin":              {"Integration"},
-	"MaxPerSecondMax":              {"Integration"},
-	"SesConfigurationSetMinLength": {"Integration"},
-	"SesConfigurationSetMaxLength": {"Integration"},
-	"SesConfigurationSetPattern":   {"Integration"},
-	"NewSecretMinLength":           {"Integration"},
-	"SesEndpointMaxLength":         {"Integration"},
-	"SesEndpointPattern":           {"Integration"},
+	"MaxPerSecondMin":    {"Integration"},
+	"MaxPerSecondMax":    {"Integration"},
+	"NewSecretMinLength": {"Integration"},
 }

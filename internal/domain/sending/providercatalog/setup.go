@@ -67,11 +67,14 @@ func (u *schemaError) Unwrap() error { return u.cause }
 // checks, and the vendor annotations the server acts on, read from the same document. What the
 // console draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
 type Schema struct {
-	CallbackHeaders []string         `json:"x-callback-headers"`
-	Identity        []string         `json:"x-identity"`
-	Properties      map[string]Field `json:"properties"`
-	Required        []string         `json:"required"`
-	compiled        *jsonschema.Schema
+	CallbackHeaders []string `json:"x-callback-headers"`
+	Identity        []string `json:"x-identity"`
+	// Checked are the properties the Provider can check against the account: a sender that sets
+	// one is checked when it is saved (ADR 0319).
+	Checked    []string         `json:"x-checked"`
+	Properties map[string]Field `json:"properties"`
+	Required   []string         `json:"required"`
+	compiled   *jsonschema.Schema
 }
 
 // Field is the part of a property the server acts on beyond its validation.

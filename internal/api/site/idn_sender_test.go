@@ -88,18 +88,19 @@ func TestSiteAnSMTPIntegrationsFromOnAnInternationalizedDomainIsKeptInASCII(t *t
 	id := siteEmailAccount(t, c, params.WorkspaceId, "smtp",
 		siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"})
 	config := func(from string) siteapi.SiteCreateIntegrationConfigInput {
-		return smtpSenderInput(id, siteapi.EmailAddress(from))
+		return smtpSenderInput(id, from)
 	}
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config("Info@" + idnDomain)}, params)
 	require.NoError(t, err)
-	got, ok := created.Config.OneOf.GetSiteConnectedSmtpConfig()
+	got, ok := created.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, siteapi.EmailAddress("info@"+idnDomainASCII), got.From)
+	assert.Equal(t, "info@"+idnDomainASCII, got.Values["from"])
+	assert.Equal(t, "info@"+idnDomainASCII, got.Address)
 
 	_, err = c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config("info@xn--.example")}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/from")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/values/from")
 }
 
 // The removal check counts a live send whose From was typed in the Unicode form of the domain.

@@ -276,7 +276,8 @@ export function connectionCheckExample() {
   return {
     access: 'available',
     permissions: [],
-    features: []
+    features: [],
+    warnings: []
   };
 }
 
@@ -473,10 +474,14 @@ export function createIntegrationInputExample() {
     isDefault: true,
     maxPerSecond: 10,
     config: {
-      kind: 'connectedSmtp',
+      kind: 'generic',
+      providerId: 'smtp',
       connectionId: 'con_01HZXC1D2E3F4G5H6J7K8M9N0P',
-      from: 'hello@example.com',
-      fromName: 'Example'
+      channel: 'email',
+      values: {
+        from: 'hello@example.com',
+        fromName: 'Example'
+      }
     }
   };
 }

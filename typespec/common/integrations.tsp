@@ -8,12 +8,6 @@ namespace Sphericon;
 @maxValue(10000)
 scalar MaxPerSecond extends int32;
 
-/** The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores */
-@minLength(1)
-@maxLength(64)
-@pattern("^[A-Za-z0-9_-]+$")
-scalar SesConfigurationSetName extends string;
-
 /** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
 @minLength(1)
 scalar NewSecret extends string;
@@ -21,40 +15,33 @@ scalar NewSecret extends string;
 /** A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234) */
 scalar KeptSecret extends string;
 
-/** The sender settings of an SMTP, Mailgun or Postmark Connection. */
-model ConnectedSmtpConfig {
-  kind: "connectedSmtp";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
+/** The values of a sender's fields, by the property names of the Provider's use schema. */
+@openMap
+model SenderValues is Record<string>;
+
+/** A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319). */
+model GenericConfigInput {
+  kind: "generic";
+
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+
+  /** The Connection the sender sends through. */
+  connectionId?: EntityId;
+
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SenderValues;
 }
 
-model ConnectedSmtpConfigInput is ConnectedSmtpConfig;
+/** A sender of any Provider as returned. */
+model GenericConfig {
+  ...GenericConfigInput;
 
-/** Sender settings for an Amazon SES or SES-compatible Connection. */
-model ConnectedSesConfigInput {
-  kind: "connectedSes";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet?: SesConfigurationSetName | null;
-}
-
-model ConnectedSesConfig {
-  ...OmitProperties<ConnectedSesConfigInput, "configurationSet">;
-  configurationSet: SesConfigurationSetName | null;
-  configurationSetMissing: boolean;
-  compatible: boolean;
-}
-
-/** The https URL of an SES-compatible service's API (e.g. a self-hosted gateway) */
-@pattern("^https://\\S+$")
-@maxLength(2048)
-scalar SesEndpoint extends string;
-
-/** The Test inbox takes no credentials: a Workspace has at most one */
-model InboxConfigInput {
-  kind: "inbox";
+  /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
+  address: string;
 }
 
 /** Attach a Telegram Connection to a sending route. */
@@ -73,9 +60,7 @@ model ConnectedTelegramConfig {
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
-  connectedSmtp: ConnectedSmtpConfigInput,
-  connectedSes: ConnectedSesConfigInput,
-  inbox: InboxConfigInput,
+  generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
@@ -83,9 +68,7 @@ union IntegrationConfigInput {
 /** Sender settings submitted on creation, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union CreateIntegrationConfigInput {
-  connectedSmtp: ConnectedSmtpConfigInput,
-  connectedSes: ConnectedSesConfigInput,
-  inbox: InboxConfigInput,
+  generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
@@ -93,7 +76,7 @@ union CreateIntegrationConfigInput {
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
  * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 @example(#{
   name: "Primary SMTP",
@@ -101,10 +84,11 @@ union CreateIntegrationConfigInput {
   isDefault: true,
   maxPerSecond: 10,
   config: #{
-    kind: "connectedSmtp",
+    kind: "generic",
+    providerId: "smtp",
     connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-    from: "hello@example.com",
-    fromName: "Example",
+    channel: IntegrationChannel.email,
+    values: #{ from: "hello@example.com", fromName: "Example" },
   },
 })
 model CreateIntegrationInput {
@@ -113,19 +97,19 @@ model CreateIntegrationInput {
 
   enabled?: boolean;
 
-  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit */
   maxPerDay?: MaxPerDay | null;
 
   config: CreateIntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with, and its settings. */
-  inbound?: CreateInboundInput | null;
+  inbound?: InboundInput | null;
 }
 
 /** Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret. */
@@ -135,10 +119,10 @@ model UpdateIntegrationInput {
   enabled?: boolean;
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
+  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep */
   maxPerDay?: MaxPerDay | null;
 
   config?: IntegrationConfigInput;
@@ -164,14 +148,14 @@ enum IntegrationProvider {
   smtp,
   ses,
 
-  /** The Test inbox: sends nothing outside and keeps each message as a Captured message */
-  inbox,
-
   /** A Telegram bot, through the Bot API */
   telegram,
 
   /** An SMS route through a Connection, whichever provider the Connection is of. */
   sms,
+
+  /** A sender of any Provider, checked by the Provider's use schema (ADR 0319). */
+  generic,
 }
 
 /** Where an effective Provider limit comes from */
@@ -225,59 +209,6 @@ model ProviderLimitStatus {
   warnings: ProviderLimitWarning[];
 }
 
-/** SMTP config without the password */
-model SmtpConfig {
-  kind: "smtp";
-  host: string;
-  port: int32;
-  username: string | null;
-  from: EmailAddress;
-  fromName: string | null;
-}
-
-/** Amazon SES config without the secret access key */
-model SesConfig {
-  kind: "ses";
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-
-  /** Last 4 chars of the access key id, for recognition */
-  accessKeyIdLast4: string | null;
-
-  /** The SES configuration set every send names; empty when sends go through the account's default pool */
-  configurationSet: SesConfigurationSetName | null;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
-}
-
-/** An SES-compatible service's config without the secret access key */
-model SesCompatibleConfig {
-  kind: "sesCompatible";
-
-  /** The service's API endpoint */
-  endpoint: string;
-
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-
-  /** Last 4 chars of the access key id, for recognition */
-  accessKeyIdLast4: string | null;
-
-  /** The SES configuration set every send names; empty when sends go through the account's default pool */
-  configurationSet: SesConfigurationSetName | null;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
-}
-
-/** The Test inbox has no settings */
-model InboxConfig {
-  kind: "inbox";
-}
-
 /** A Telegram bot without its token: who it is, as Telegram said when it was connected */
 model TelegramConfig {
   kind: "telegram";
@@ -292,234 +223,44 @@ model TelegramConfig {
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
-  connectedSmtp: ConnectedSmtpConfig,
-  connectedSes: ConnectedSesConfig,
-  smtp: SmtpConfig,
-  ses: SesConfig,
-  sesCompatible: SesCompatibleConfig,
-  inbox: InboxConfig,
+  generic: GenericConfig,
   telegram: TelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
 }
 
-// --- Inbound adapter (ADR 0254) ---
+// --- Inbound adapter (ADR 0254, ADR 0319) ---
 //
-// An Integration reads its provider's callbacks with a built-in Inbound adapter and that adapter's
-// own typed settings. They are written as an Integration's `config` is: a union on the adapter's
-// name, each arm declaring only its own settings (SES's is itself a union on its `form`), with the
-// secrets generic over `KeptSecret` (an update) and `NewSecret` (a create), ADR 0234. A provider's
-// adapter is one more arm of each union (docs/architecture/inbound-adapters.md).
+// An Integration reads its provider's callbacks with one of the Inbound adapters its Provider's
+// manifest lists, and the adapter's settings are the values of the fields of the adapter's
+// secret schema. The contract names no adapter and no field: the provider catalog carries the list
+// and the schemas (docs/architecture/inbound-adapters.md).
 
-/** The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>` */
-@pattern("^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$")
-scalar SnsTopicArn extends string;
+/** The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly` */
+@openMap
+model InboundValues is Record<string>;
 
-/** The user name an HTTP basic auth callback is posted with */
-@minLength(1)
-scalar BasicAuthUser extends string;
+/** The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+model InboundInput {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
 
-/** The Inbound adapter names, as an Integration's provider lists the ones it takes */
-enum InboundAdapterName {
-  ses,
-  postmark,
-  mailgun,
-  telegram,
-}
-
-/** The name of a secret setting of the SES adapter's event-publishing form */
-enum SesEventPublishingSecret {
-  secret,
-}
-
-/** The name of a secret setting of the Postmark adapter */
-enum PostmarkSecret {
-  secret,
-}
-
-/** The name of a secret setting of the Mailgun adapter */
-enum MailgunSecret {
-  signingKey,
-}
-
-/** SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused */
-model SesSnsFormInput {
-  form: "sns";
-
-  /** The SNS topic your SES events are published to */
-  topic: SnsTopicArn;
-}
-
-/** SES's event-publishing form (`eventPublishing`): the Amazon EventBridge event that carries an SES event, posted to the hook URL by an EventBridge API destination (or by your own forwarder in the same shape: the SES event as `detail`, and an `id` that stays the same on a retry), verified by HTTP basic auth */
-model SesEventPublishingFormInputOf<Secret extends string> {
-  form: "eventPublishing";
-
-  /** The HTTP basic auth user name the sender posts with */
-  user: BasicAuthUser;
-
-  /** The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it */
-  secret: Secret;
-}
-
-/** SES's event-publishing form as an update writes it */
-model SesEventPublishingFormInput is SesEventPublishingFormInputOf<KeptSecret>;
-
-/** SES's event-publishing form as a create writes it */
-model CreateSesEventPublishingFormInput
-  is SesEventPublishingFormInputOf<NewSecret>;
-
-/** The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SesFormInput {
-  sns: SesSnsFormInput,
-  eventPublishing: SesEventPublishingFormInput,
-}
-
-/** The form SES's callbacks are read in, as a create writes it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union CreateSesFormInput {
-  sns: SesSnsFormInput,
-  eventPublishing: CreateSesEventPublishingFormInput,
-}
-
-/** Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form` */
-model SesInboundInput {
-  adapter: "ses";
-  form: SesFormInput;
-}
-
-/** Amazon SES's Inbound adapter as a create writes it */
-model CreateSesInboundInput {
-  adapter: "ses";
-  form: CreateSesFormInput;
-}
-
-/** Postmark's Inbound adapter: the basic auth user name and password its webhook URL carries. Postmark does not sign webhooks, so basic auth is its documented protection */
-model PostmarkInboundInputOf<Secret extends string> {
-  adapter: "postmark";
-
-  /** The basic auth user name set in the webhook URL */
-  user: BasicAuthUser;
-
-  /** The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does */
-  secret: Secret;
-}
-
-/** Postmark's Inbound adapter as an update writes it */
-model PostmarkInboundInput is PostmarkInboundInputOf<KeptSecret>;
-
-/** Postmark's Inbound adapter as a create writes it */
-model CreatePostmarkInboundInput is PostmarkInboundInputOf<NewSecret>;
-
-/** Mailgun's Inbound adapter */
-model MailgunInboundInputOf<Secret extends string> {
-  adapter: "mailgun";
-
-  /** The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does */
-  signingKey: Secret;
-}
-
-/** Mailgun's Inbound adapter as an update writes it */
-model MailgunInboundInput is MailgunInboundInputOf<KeptSecret>;
-
-/** Mailgun's Inbound adapter as a create writes it */
-model CreateMailgunInboundInput is MailgunInboundInputOf<NewSecret>;
-
-/** Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it */
-model TelegramInboundInput {
-  adapter: "telegram";
-}
-
-/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram` */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union InboundInput {
-  ses: SesInboundInput,
-  postmark: PostmarkInboundInput,
-  mailgun: MailgunInboundInput,
-  telegram: TelegramInboundInput,
-}
-
-/** The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union CreateInboundInput {
-  ses: CreateSesInboundInput,
-  postmark: CreatePostmarkInboundInput,
-  mailgun: CreateMailgunInboundInput,
-  telegram: TelegramInboundInput,
-}
-
-/** SES's SNS form as saved */
-model SesSnsFormResource {
-  form: "sns";
-
-  /** The topic the notifications are read from */
-  topic: string;
-}
-
-/** SES's event-publishing form as saved */
-model SesEventPublishingFormResource {
-  form: "eventPublishing";
-
-  /** The HTTP basic auth user name */
-  user: string;
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: SesEventPublishingSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: SesEventPublishingSecret[];
-}
-
-/** The form SES's callbacks are read in, as saved */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SesFormResource {
-  sns: SesSnsFormResource,
-  eventPublishing: SesEventPublishingFormResource,
-}
-
-/** Amazon SES's Inbound adapter as saved */
-model SesInboundResource {
-  adapter: "ses";
-  form: SesFormResource;
-}
-
-/** Postmark's Inbound adapter as saved */
-model PostmarkInboundResource {
-  adapter: "postmark";
-
-  /** The basic auth user name the webhook is verified with */
-  user: string;
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: PostmarkSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: PostmarkSecret[];
-}
-
-/** Mailgun's Inbound adapter as saved */
-model MailgunInboundResource {
-  adapter: "mailgun";
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: MailgunSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: MailgunSecret[];
-}
-
-/** Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown */
-model TelegramInboundResource {
-  adapter: "telegram";
+  values: InboundValues;
 }
 
 /** The Inbound adapter an Integration reads its callbacks with, as saved */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union InboundResource {
-  ses: SesInboundResource,
-  postmark: PostmarkInboundResource,
-  mailgun: MailgunInboundResource,
-  telegram: TelegramInboundResource,
+model InboundResource {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
+
+  /** The settings that are not secrets, by field name */
+  values: InboundValues;
+
+  /** The names of the secret fields that have a saved value, which no read shows */
+  secretsSet: string[];
+
+  /** The names of the secret fields that are rotating: their old value is still accepted */
+  secretsRetiring: string[];
 }
 
 /** An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on). */

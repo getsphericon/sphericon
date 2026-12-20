@@ -2,22 +2,16 @@ package testhelper
 
 import (
 	"cmp"
-	"context"
-	"fmt"
+	"strings"
 	"sync"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// FakeSES stands in for the SES account behind every "ses" Integration the server
-// builds in a test: its send quota, whether it has an Integration's configuration set and the
+// FakeSES stands in for the SES account behind every Integration whose Connection is an SES one: its send quota, whether it has an Integration's configuration set and the
 // custom MAIL FROM of each Sending domain's identity are whatever the test scripts (by default
 // none is reported, the set exists, no identity has a custom MAIL FROM and every lookup
 // succeeds), so no test ever reaches the real SES API.
@@ -46,13 +40,6 @@ func (f *FakeSES) SetQuotaErr(err error) {
 	f.err = err
 }
 
-// SendQuota answers the scripted quota or error.
-func (f *FakeSES) SendQuota(context.Context) (messaging.Quota, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.quota, f.err
-}
-
 // SetConfigurationSetMissing makes the next GetConfigurationSet calls answer that the account has
 // no such set (true) or has it (false), and succeed.
 func (f *FakeSES) SetConfigurationSetMissing(missing bool) {
@@ -67,13 +54,6 @@ func (f *FakeSES) SetConfigurationSetErr(err error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.setErr = err
-}
-
-// ConfigurationSetMissing answers the scripted set lookup.
-func (f *FakeSES) ConfigurationSetMissing(context.Context) (bool, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.setMissing, f.setErr
 }
 
 // SetMailFrom makes the next GetEmailIdentity calls for domain answer mailFrom (the zero MailFrom
@@ -95,49 +75,46 @@ func (f *FakeSES) SetMailFromErr(err error) {
 	f.mailFromErr = err
 }
 
-// MailFrom answers the scripted MAIL FROM of domain, or the scripted error.
-func (f *FakeSES) MailFrom(_ context.Context, domain string) (messaging.MailFrom, error) {
+// Check answers the connection check of an SES account from what the test scripted: the send
+// quota, whether the set a sender names exists and the custom MAIL FROM of the domain asked for.
+func (f *FakeSES) Check(req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	result := f.mailFrom[domain]
-	result.Region = cmp.Or(result.Region, "eu-west-1") // The fixture SES accounts are in eu-west-1.
-	return result, f.mailFromErr
-}
-
-// quotaSender is the real SES sender with its quota, configuration set and MAIL FROM lookups
-// answered by the fake.
-type quotaSender struct {
-	messaging.EmailSender
-
-	fake *FakeSES
-}
-
-func (s quotaSender) SendQuota(ctx context.Context) (messaging.Quota, error) {
-	return s.fake.SendQuota(ctx)
-}
-
-func (s quotaSender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
-	return s.fake.ConfigurationSetMissing(ctx)
-}
-
-func (s quotaSender) MailFrom(ctx context.Context, domain string) (messaging.MailFrom, error) {
-	return s.fake.MailFrom(ctx, domain)
-}
-
-// catalogWith is the built-in catalog with SES's quota lookup answered by fake, and Telegram's
-// bots reached at telegramAPIURL (the fake Bot API of the env).
-func catalogWith(fake *FakeSES, telegramExecutor providerexec.TelegramExecutor) *messaging.Catalog {
-	descriptor := ses.Descriptor()
-	descriptor.Build = func(config []byte, deps messaging.Deps) (any, error) {
-		built, err := ses.Descriptor().Build(config, deps)
-		if err != nil {
-			return nil, err
+	out := &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}
+	switch {
+	case req.GetEmailDomain() != "":
+		if f.mailFromErr != nil {
+			return nil, f.mailFromErr
 		}
-		sender, ok := built.(messaging.EmailSender)
-		if !ok {
-			return nil, fmt.Errorf("the ses descriptor built a %T, not a messaging.EmailSender", built)
+		m := f.mailFrom[req.GetEmailDomain()]
+		out.MailFrom = &integrationv1.MailFromCheck{Region: cmp.Or(m.Region, "eu-west-1"), Domain: m.Domain}
+		if m.Domain != "" {
+			out.MailFrom.Status = strings.ToUpper(string(m.Status))
+			out.MailFrom.MxFailureBehavior = map[providers.MXFailureBehavior]string{
+				providers.MXFailureFallBack: "USE_DEFAULT_VALUE", providers.MXFailureReject: "REJECT_MESSAGE",
+			}[m.OnMXFailure]
 		}
-		return quotaSender{EmailSender: sender, fake: fake}, nil
+	case len(req.GetUseSettings()) > 0:
+		if f.setErr != nil {
+			return nil, f.setErr
+		}
+		if f.setMissing {
+			out.Warnings = []*integrationv1.CheckWarning{{
+				Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "configurationSet",
+			}}
+		}
+	default:
+		if f.err != nil {
+			return nil, f.err
+		}
+		out.SendQuota = &integrationv1.SendQuota{Sandbox: f.quota.Sandbox}
+		if f.quota.PerSecond != nil {
+			out.SendQuota.PerSecond = new(int64(*f.quota.PerSecond))
+		}
+		if f.quota.PerDay != nil {
+			out.SendQuota.PerDay = new(int64(*f.quota.PerDay))
+		}
+		out.SendQuota.Enforcement = strings.ToUpper(string(f.quota.Enforcement))
 	}
-	return messaging.NewCatalog(smtp.Descriptor(), descriptor, inbox.Descriptor(), telegram.Descriptor(telegramExecutor), smsroute.Descriptor())
+	return out, nil
 }

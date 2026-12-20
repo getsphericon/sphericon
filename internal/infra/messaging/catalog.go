@@ -1,6 +1,7 @@
 package messaging
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 
@@ -18,6 +19,11 @@ import (
 type ProviderDescriptor struct {
 	Provider providers.Provider
 
+	// Channel is the Channel a provider's descriptor builds senders of when the provider names none
+	// of its own (providers.Provider.Channel): a Built-in provider's sender, and a Generic
+	// provider's, which sends on its row's Channel (ADR 0319), so each Channel has a descriptor of it.
+	Channel channels.Channel
+
 	// Validate runs semantic checks on a decrypted, structurally-valid config
 	// blob (the typed API union already enforces shape and required fields).
 	Validate func(config []byte) error
@@ -32,6 +38,8 @@ type ProviderDescriptor struct {
 // scoped handle (zero fields when a sender is built outside a send, e.g. for a quota
 // lookup).
 type Deps struct {
+	// Channel is the Channel of a Generic provider's sender (ProviderDescriptor.Channel).
+	Channel        channels.Channel
 	InboundAdapter inboundadapter.Adapter
 	// Capturer keeps the messages of a provider that delivers nowhere outside (the
 	// Test inbox); may be nil, and a provider that delivers outside ignores it.
@@ -74,12 +82,20 @@ type Header struct {
 // Catalog holds the registered provider descriptors keyed by provider.
 type Catalog struct {
 	descriptors map[providers.Provider]ProviderDescriptor
+	generic     map[channels.Channel]ProviderDescriptor
 }
 
 // NewCatalog builds a catalog from the given descriptors.
 func NewCatalog(descriptors ...ProviderDescriptor) *Catalog {
-	c := &Catalog{descriptors: make(map[providers.Provider]ProviderDescriptor, len(descriptors))}
+	c := &Catalog{
+		descriptors: make(map[providers.Provider]ProviderDescriptor, len(descriptors)),
+		generic:     map[channels.Channel]ProviderDescriptor{},
+	}
 	for _, d := range descriptors {
+		if d.Provider == providers.Generic {
+			c.generic[d.Channel] = d
+			continue
+		}
 		c.descriptors[d.Provider] = d
 	}
 	return c
@@ -88,6 +104,13 @@ func NewCatalog(descriptors ...ProviderDescriptor) *Catalog {
 // Descriptor looks up a registered provider; ok is false for an unknown one.
 func (c *Catalog) Descriptor(provider providers.Provider) (ProviderDescriptor, bool) {
 	d, ok := c.descriptors[provider]
+	return d, ok
+}
+
+// GenericDescriptor looks up the descriptor of a generic sender of the Channel; ok is false for a
+// Channel none is registered for.
+func (c *Catalog) GenericDescriptor(channel channels.Channel) (ProviderDescriptor, bool) {
+	d, ok := c.generic[channel]
 	return d, ok
 }
 
@@ -108,10 +131,14 @@ func (c *Catalog) Validate(provider providers.Provider, config []byte) error {
 // adds its descriptors and its entry in instruments.
 func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (any, error) {
 	d, ok := c.Descriptor(provider)
+	channel := cmp.Or(d.Channel, provider.Channel())
+	if provider == providers.Generic {
+		channel = deps.Channel
+		d, ok = c.GenericDescriptor(channel)
+	}
 	if !ok {
 		return nil, fmt.Errorf("unknown provider %q", provider)
 	}
-	channel := provider.Channel()
 	instrument, ok := instruments[channel]
 	if !ok {
 		return nil, fmt.Errorf("no sender of channel %q is built", channel)
@@ -119,6 +146,10 @@ func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (
 	built, err := d.Build(config, deps)
 	if err != nil {
 		return nil, err
+	}
+	if provider == providers.Generic {
+		// A generic sender is counted under the Provider of its account, never as "generic".
+		provider = providers.Provider(deps.SMSAuthorization.Provider)
 	}
 	return instrument(provider, built)
 }

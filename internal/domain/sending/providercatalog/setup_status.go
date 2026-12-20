@@ -7,12 +7,11 @@ import "github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 type SetupStatus string
 
 const (
-	SetupOAuth               SetupStatus = "oauth"
-	SetupOAuthNotConfigured  SetupStatus = "oauthNotConfigured"
-	SetupTelegram            SetupStatus = "telegram"
-	SetupSMTP                SetupStatus = "smtp"
-	SetupSES                 SetupStatus = "ses"
-	SetupSMS                 SetupStatus = "sms"
+	SetupOAuth              SetupStatus = "oauth"
+	SetupOAuthNotConfigured SetupStatus = "oauthNotConfigured"
+	// SetupAccountSchema is a Provider that sends and whose account is the manifest's account
+	// schema: the same flow for every Provider, whatever it sends (ADR 0319).
+	SetupAccountSchema       SetupStatus = "accountSchema"
 	SetupEventSource         SetupStatus = "eventSource"
 	SetupGuideOnly           SetupStatus = "guideOnly"
 	SetupUnsupportedProvider SetupStatus = "unsupportedProvider"
@@ -51,4 +50,34 @@ func setupOf(s providerexecutor.Status) SetupStatus {
 		return SetupSettingsIncompatible
 	}
 	panic("providercatalog: unknown executor status " + string(s))
+}
+
+// SetupKind is how an account of a Provider is set up, whatever the Provider is.
+type SetupKind string
+
+const (
+	KindAccountSchema SetupKind = "accountSchema"
+	KindOAuth         SetupKind = "oauth"
+	KindGuideOnly     SetupKind = "guideOnly"
+	KindEventSource   SetupKind = "eventSource"
+	KindUnsupported   SetupKind = "unsupported"
+	KindUnavailable   SetupKind = "unavailable"
+)
+
+// Kind is the generic setup of the entry: the per-Provider flows share one account schema.
+func (e Entry) Kind() SetupKind {
+	switch {
+	case UsesAccountSettings(e.Setup):
+		return KindAccountSchema
+	case e.Setup == SetupOAuth:
+		return KindOAuth
+	case e.Setup == SetupGuideOnly:
+		return KindGuideOnly
+	case e.Setup == SetupEventSource:
+		return KindEventSource
+	case e.Setup == SetupUnsupportedProvider, e.Setup == SetupUpgradeRequired, e.Setup == SetupSettingsIncompatible:
+		return KindUnsupported
+	default:
+		return KindUnavailable
+	}
 }

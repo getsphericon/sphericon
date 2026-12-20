@@ -8,16 +8,22 @@ import {
   handleSiteIntegrationsSaveCredentials,
 } from '../../generated/site/msw.gen.ts'
 import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
-import { Route as editRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
+import {
+  emailIntegration,
+  genericEmailConfig,
+  testId,
+  workspace,
+  siteProvider,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { EditSenderSettingsPage } from './settings/sender-credentials.tsx'
+import { SenderModal } from './settings/sending-sender.tsx'
 
 function connection(id: string, providerId: string, name: string): ConnectionResource {
   return {
@@ -34,7 +40,6 @@ function connection(id: string, providerId: string, name: string): ConnectionRes
   }
 }
 
-const sesAccount = connection(testId(45), 'ses', 'Email account')
 const botAccount = connection(testId(46), 'telegram', 'News bot account')
 const otherBot = connection(testId(48), 'telegram', 'Other bot account')
 const smsAccount = connection(testId(47), 'twilio', 'SMS account')
@@ -46,42 +51,16 @@ const sender = (over: Partial<SiteIntegrationResource>) =>
 // The sender as the API reads it, with the read-only keys of each kind.
 const senders = {
   smtp: sender({
-    provider: 'postmark',
     editableSettings: {
       config: {
-        kind: 'connectedSmtp',
+        kind: 'generic',
+        providerId: 'smtp',
+        channel: 'email',
         connectionId: relayAccount.id,
-        from: 'a@acme.com',
-        fromName: 'Acme',
+        values: { from: 'a@acme.com', fromName: 'Acme' },
       },
     },
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: relayAccount.id,
-      from: 'a@acme.com',
-      fromName: 'Acme',
-    },
-  }),
-  ses: sender({
-    provider: 'ses',
-    editableSettings: {
-      config: {
-        kind: 'connectedSes',
-        connectionId: sesAccount.id,
-        from: 'a@acme.com',
-        fromName: 'Acme',
-        configurationSet: 'marketing',
-      },
-    },
-    config: {
-      kind: 'connectedSes',
-      connectionId: sesAccount.id,
-      from: 'a@acme.com',
-      fromName: 'Acme',
-      configurationSet: 'marketing',
-      configurationSetMissing: false,
-      compatible: false,
-    },
+    config: genericEmailConfig(relayAccount.id, 'a@acme.com', 'Acme'),
   }),
   telegram: sender({
     channel: 'telegram',
@@ -123,11 +102,34 @@ async function open(
     handleSiteIntegrationsGet({ body: integration }),
     save,
     handleSiteConnectionsList({
-      body: [relayAccount, sesAccount, botAccount, otherBot, smsAccount],
+      body: [relayAccount, botAccount, otherBot, smsAccount],
     }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
+          providerId: 'smtp',
+          displayName: 'SMTP',
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: ['email'],
+          capabilities: ['emailSend'],
+          setup: 'accountSchema',
+          logoHash: '',
+          accountSchema: '',
+          smsSendSchema: '',
+          useSchemas: {
+            emailSend: JSON.stringify({
+              type: 'object',
+              required: ['from'],
+              properties: {
+                from: { type: 'string', title: 'From address', 'x-identity': true },
+                fromName: { type: 'string', title: 'From name' },
+              },
+            }),
+          },
+        }),
+        siteProvider({
           providerId: 'twilio',
           displayName: 'Twilio',
           description: '',
@@ -135,7 +137,7 @@ async function open(
           maturity: 'stable',
           categories: ['sms'],
           capabilities: ['smsSend'],
-          setup: 'sms',
+          setup: 'accountSchema',
           logoHash: '',
           accountSchema: '',
           smsSendSchema: JSON.stringify({
@@ -146,13 +148,18 @@ async function open(
             },
             required: ['from'],
           }),
-        },
+        }),
       ],
     }),
   )
   const { screen } = await renderWithRouter(
-    <EditSenderSettingsPage />,
-    routeMount(editRoute, { workspaceId: ws.id, senderId: integration.id }),
+    <SenderModal />,
+    routeMount(senderRoute, {
+      workspaceId: ws.id,
+      providerId: 'smtp',
+      accountId: 'connectionId' in integration.config ? integration.config.connectionId : 'account',
+      senderId: integration.id,
+    }),
   )
   return { screen, dialog: screen }
 }
@@ -162,35 +169,11 @@ async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
   await screen.getByRole('option', { name }).click()
 }
 
-test('saves an SMTP sender with its From settings as the input has them', async () => {
+test("saves a generic email sender with the values of its Provider's use schema", async () => {
   const bodies: unknown[] = []
   const { dialog } = await open(
     senders.smtp,
     handleSiteIntegrationsSaveCredentials(recording(bodies, senders.smtp)),
-  )
-
-  await dialog.getByLabelText(/^From address/).fill('b@acme.com')
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        config: {
-          kind: 'connectedSmtp',
-          connectionId: relayAccount.id,
-          from: 'b@acme.com',
-          fromName: 'Acme',
-        },
-      },
-    ])
-})
-
-test('saves an SES sender without the keys the API only reads', async () => {
-  const bodies: unknown[] = []
-  const { dialog } = await open(
-    senders.ses,
-    handleSiteIntegrationsSaveCredentials(recording(bodies, senders.ses)),
   )
 
   await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
@@ -203,11 +186,11 @@ test('saves an SES sender without the keys the API only reads', async () => {
     .toEqual([
       {
         config: {
-          kind: 'connectedSes',
-          connectionId: sesAccount.id,
-          from: 'b@acme.com',
-          fromName: 'Acme',
-          configurationSet: 'marketing',
+          kind: 'generic',
+          providerId: 'smtp',
+          channel: 'email',
+          connectionId: relayAccount.id,
+          values: { from: 'b@acme.com', fromName: 'Acme' },
         },
       },
     ])
@@ -292,7 +275,7 @@ test('marks the exact From field when the server refuses the address', async () 
   const { dialog } = await open(
     senders.smtp,
     handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.from': 'Use an address from this account.' } }),
+      problem(400, { errors: { 'config.values.from': 'Use an address from this account.' } }),
     ),
   )
 

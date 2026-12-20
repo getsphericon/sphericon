@@ -110,7 +110,7 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
      * @return MaxPerDay|null
     */
     public function getMaxPerDay(): ?MaxPerDay {
@@ -122,7 +122,7 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
      * @return MaxPerSecond|null
     */
     public function getMaxPerSecond(): ?MaxPerSecond {
@@ -213,7 +213,7 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
      * @param MaxPerDay|null $value Value to set for the maxPerDay property.
     */
     public function setMaxPerDay(?MaxPerDay $value): void {
@@ -221,7 +221,7 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
      * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
     */
     public function setMaxPerSecond(?MaxPerSecond $value): void {

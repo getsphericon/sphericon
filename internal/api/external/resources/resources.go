@@ -83,7 +83,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -424,7 +423,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend maxPerDay
 // goverter:extend workspaceTimezone
 // goverter:extend omitEmpty
-// goverter:extend omitEmptyConfigurationSet
 // goverter:extend providerLimitSource
 // goverter:extend optTimestamp
 // goverter:extend optInt32
@@ -493,6 +491,9 @@ type Converter interface {
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
+	SenderWarningToResource(source connections.CheckWarning) externalapi.SenderWarning
+	// goverter:enum:transform value
+	SenderWarningCodeToResource(source connections.WarningCode) externalapi.SenderWarningCode
 	// goverter:enum:transform value
 	ConnectionCheckIssueToResource(source connections.CheckIssue) externalapi.ConnectionCheckIssue
 	// goverter:enum:transform value
@@ -1082,6 +1083,7 @@ type Converter interface {
 	// goverter:map ProviderID Provider
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
+	// goverter:map InboundAdapters | inboundAdapterNames
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
@@ -1107,21 +1109,6 @@ type Converter interface {
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
-	// The redacted provider configs: the handler only wraps the one that is set in the
-	// contract's oneOf, which goverter cannot express. Empty optional fields are omitted.
-	// goverter:map . Kind | connectedSMTPConfigKind
-	// goverter:map ConnectionID ConnectionId
-	ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) externalapi.ConnectedSmtpConfig
-	// goverter:map . Kind | smtpConfigKind
-	SmtpConfigToResource(source integrations.RedactedSMTP) externalapi.SmtpConfig
-	// goverter:map . Kind | connectedSesConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map ConfigurationSet | connectedSesConfigurationSet
-	ConnectedSesConfigToResource(source integrations.RedactedSES) externalapi.ConnectedSesConfig
-	// goverter:map . Kind | sesConfigKind
-	SesConfigToResource(source integrations.RedactedSES) externalapi.SesConfig
-	// goverter:map . Kind | sesCompatibleConfigKind
-	SesCompatibleConfigToResource(source integrations.RedactedSES) externalapi.SesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	TelegramConfigToResource(source integrations.RedactedTelegram) externalapi.TelegramConfig
@@ -1170,9 +1157,6 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
-	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
-	// goverter:enum:transform value
-	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules
@@ -1580,6 +1564,9 @@ type Converter interface {
 	// goverter:enum:map SkipNotifyCap @panic
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
+	// goverter:map . Kind | genericConfigKind
+	// goverter:map ConnectionID ConnectionId | optEntityID
+	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -2223,27 +2210,6 @@ func omitEmpty(s string) externalapi.NilString {
 	return convert.NilNonZero[externalapi.NilString](s)
 }
 
-// omitEmptyConfigurationSet is an SES Integration's configuration set, absent when it names none.
-func omitEmptyConfigurationSet(s string) externalapi.NilSesConfigurationSetName {
-	return convert.NilNonZero[externalapi.NilSesConfigurationSetName](externalapi.SesConfigurationSetName(s))
-}
-
-func connectedSMTPConfigKind(integrations.RedactedSMTP) externalapi.ConnectedSmtpConfigKind {
-	return externalapi.ConnectedSmtpConfigKindConnectedSmtp
-}
-
-func smtpConfigKind(integrations.RedactedSMTP) externalapi.SmtpConfigKind {
-	return externalapi.SmtpConfigKindSMTP
-}
-
-func sesConfigKind(integrations.RedactedSES) externalapi.SesConfigKind {
-	return externalapi.SesConfigKindSes
-}
-
-func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatibleConfigKind {
-	return externalapi.SesCompatibleConfigKindSesCompatible
-}
-
 func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
 	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
@@ -2768,35 +2734,12 @@ func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }
 // blank is a secret the contract never reads back: it reads blank (ADR 0206).
 func blank() string { return "" }
 
-func connectedSesConfigKind(integrations.RedactedSES) externalapi.ConnectedSesConfigKind {
-	return externalapi.ConnectedSesConfigKindConnectedSes
-}
-
-func connectedSesConfigurationSet(value string) externalapi.NilSesConfigurationSetName {
-	if value == "" {
-		return externalapi.NilSesConfigurationSetName{Null: true}
-	}
-	return externalapi.NewNilSesConfigurationSetName(externalapi.SesConfigurationSetName(value))
-}
-
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
-	if cfg.SES != nil && cfg.SES.ConnectionID != 0 {
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSesConfigIntegrationConfigSum(c.ConnectedSesConfigToResource(*cfg.SES))}, nil
-	}
 	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		if cfg.SMTP.ConnectionID != 0 {
-			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmtpConfigIntegrationConfigSum(c.ConnectedSmtpConfigToResource(*cfg.SMTP))}, nil
-		}
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
-	case integrations.KindSESCompatible:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
-	case integrations.KindSES:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
-	case integrations.KindInbox:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
+	case integrations.KindGeneric:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
@@ -3017,4 +2960,8 @@ func providerIDOut(v providers.ID) string { return string(v) }
 // nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.
 func nilUseChannel(c Converter, v *channels.Channel) externalapi.NilBroadcastChannel {
 	return convert.NilVia[externalapi.NilBroadcastChannel](v, c.BroadcastChannelToResource)
+}
+
+func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKind {
+	return externalapi.GenericConfigKindGeneric
 }

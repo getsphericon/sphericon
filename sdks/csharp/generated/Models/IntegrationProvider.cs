@@ -15,10 +15,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Ses,
         #pragma warning restore CS1591
-        [EnumMember(Value = "inbox")]
-        #pragma warning disable CS1591
-        Inbox,
-        #pragma warning restore CS1591
         [EnumMember(Value = "telegram")]
         #pragma warning disable CS1591
         Telegram,
@@ -26,6 +22,10 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "sms")]
         #pragma warning disable CS1591
         Sms,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "generic")]
+        #pragma warning disable CS1591
+        Generic,
         #pragma warning restore CS1591
     }
 }

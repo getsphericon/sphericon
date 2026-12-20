@@ -77,7 +77,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
@@ -140,7 +139,7 @@ import (
 // goverter:extend inboundPtrIn
 // goverter:extend inboundPatch
 // goverter:extend integrationCreateConfigIn
-// goverter:extend knownSenderConfigIn
+// goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend int32ToInt
@@ -200,22 +199,17 @@ type Inputs interface {
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID
-	ConnectionCreate(input *siteapi.CreateConnectionInput) connections.CreateInput
+	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
-	// goverter:map ProviderId ProviderID
-	AccountSetupCreate(input *siteapi.CreateAccountSetupInput) connections.CreateInput
-
-	// goverter:map . Account
-	KnownSenderSetup(source *siteapi.CreateKnownSenderSetupInput) (integrations.KnownSenderInput, error)
-
-	// goverter:map ProviderId ProviderID
-	KnownSenderAccount(source siteapi.CreateKnownSenderSetupInput) connections.CreateInput
-
+	// The first sender's Inbound adapter is set on the account's page, after the account exists.
 	// goverter:ignore Inbound
-	KnownSenderCreate(source siteapi.KnownSenderSetupInput) (integrations.CreateInput, error)
+	FirstSenderCreate(source siteapi.FirstSenderInput) (integrations.CreateInput, error)
 
-	// goverter:enum:transform value
-	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetup.Operation
+	// goverter:map ProviderId Provider
+	// goverter:map Lookup.Dependencies.Value Dependencies
+	// goverter:map Lookup.Search Search
+	// goverter:map Lookup.PageToken PageToken
+	PreviewSenderOptions(input *siteapi.PreviewSenderOptionsInput) connections.PreviewSenderOptionsInput
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -339,6 +333,8 @@ type Inputs interface {
 	// goverter:ignore ContactID
 	// goverter:map SendingSource Source | requiredSendingSourceIn
 	ContactOptOut(source *siteapi.ContactOptOutInput) (unsubscriberecording.ContactOptOutInput, error)
+	// goverter:enum:transform value
+	IntegrationChannelIn(source siteapi.IntegrationChannel) channels.Channel
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
@@ -1439,74 +1435,68 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of a save of the credentials onto the module's
 // provider-neutral input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.SiteConnectedSesConfigInputSiteIntegrationConfigInputSum:
-		cfg := in.OneOf.SiteConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet),
-		}}, nil
 	case siteapi.ConnectedSmsConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case siteapi.SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum:
-		cfg := in.OneOf.SiteConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
+	case siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum:
+		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn maps sender selection on creation.
-func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.SiteConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet),
-		}}, nil
 	case siteapi.ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case siteapi.SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.SiteConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case siteapi.InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
+	case siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
+		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-// knownSenderConfigIn maps settings supplied before a Connection exists.
-func knownSenderConfigIn(in siteapi.KnownSenderConfigInput) (integrations.ConfigInput, error) {
+// genericConfigIn maps a sender of any Provider: its Channel, its Connection if it has one and the
+// values the Provider's use schema checks.
+func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.ConfigInput {
+	var connection *int64
+	if id, ok := cfg.ConnectionId.Get(); ok {
+		connection = new(convert.Key(id))
+	}
+	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
+		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+	}}
+}
+
+// firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
+func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.SetupSesSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSesSenderConfig
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			From: string(cfg.From), FromName: cfg.FromName, ConfigurationSet: string(cfg.ConfigurationSet),
-		}}, nil
-	case siteapi.SetupSmsSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSmsSenderConfig
+	case siteapi.FirstSenderSmsConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderSmsConfig
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{Settings: cfg.Settings}}, nil
-	case siteapi.SetupSmtpSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSmtpSenderConfig
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case siteapi.SetupTelegramSenderConfigKnownSenderConfigInputSum:
+	case siteapi.FirstSenderTelegramConfigFirstSenderConfigInputSum:
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}}, nil
+	case siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderGenericConfig
+		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationConfigSet is the config a save of the credentials sets.
-func integrationConfigSet(in siteapi.SiteIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
-	cfg, err := integrationConfigIn(in)
+func integrationConfigSet(c Inputs, in siteapi.SiteIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
+	cfg, err := integrationConfigIn(c, in)
 	if err != nil {
 		return patch.Field[integrations.ConfigInput]{}, err
 	}

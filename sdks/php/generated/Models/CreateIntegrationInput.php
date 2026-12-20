@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
 */
 class CreateIntegrationInput implements BackedModel, Parsable 
 {
@@ -76,7 +76,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
         return  [
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([CreateIntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
-            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([CreateInboundInput::class, 'createFromDiscriminatorValue'])),
+            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([InboundInput::class, 'createFromDiscriminatorValue'])),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
@@ -86,18 +86,18 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @return CreateInboundInput|null
+     * @return InboundInput|null
     */
-    public function getInbound(): ?CreateInboundInput {
+    public function getInbound(): ?InboundInput {
         $val = $this->getBackingStore()->get('inbound');
-        if (is_null($val) || $val instanceof CreateInboundInput) {
+        if (is_null($val) || $val instanceof InboundInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'inbound'");
     }
 
     /**
-     * Gets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Gets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
      * @return bool|null
     */
     public function getIsDefault(): ?bool {
@@ -109,7 +109,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
      * @return MaxPerDay|null
     */
     public function getMaxPerDay(): ?MaxPerDay {
@@ -121,7 +121,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
      * @return MaxPerSecond|null
     */
     public function getMaxPerSecond(): ?MaxPerSecond {
@@ -184,14 +184,14 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @param CreateInboundInput|null $value Value to set for the inbound property.
+     * @param InboundInput|null $value Value to set for the inbound property.
     */
-    public function setInbound(?CreateInboundInput $value): void {
+    public function setInbound(?InboundInput $value): void {
         $this->getBackingStore()->set('inbound', $value);
     }
 
     /**
-     * Sets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Sets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
      * @param bool|null $value Value to set for the isDefault property.
     */
     public function setIsDefault(?bool $value): void {
@@ -199,7 +199,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
      * @param MaxPerDay|null $value Value to set for the maxPerDay property.
     */
     public function setMaxPerDay(?MaxPerDay $value): void {
@@ -207,7 +207,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
      * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
     */
     public function setMaxPerSecond(?MaxPerSecond $value): void {

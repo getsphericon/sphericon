@@ -154,10 +154,7 @@ function AffectedUses({
   const entry = useProviderEntry(workspaceId, connection.providerId)
   const storeSync = entry?.capabilities.includes(ProviderCapability.COMMERCE_SYNC) === true
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
-  const noUses =
-    data.deleteBlockedBy === 'senders'
-      ? t(($) => $.settings.connections.pendingSenderSetup)
-      : t(($) => $.settings.connections.unused)
+  const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
       <Text fw={500}>{connection.name}</Text>

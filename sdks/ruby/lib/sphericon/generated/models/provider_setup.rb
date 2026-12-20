@@ -7,10 +7,7 @@ module Sphericon
       ProviderSetup = {
         Oauth: "oauth",
         OauthNotConfigured: "oauthNotConfigured",
-        Telegram: "telegram",
-        Smtp: "smtp",
-        Ses: "ses",
-        Sms: "sms",
+        AccountSchema: "accountSchema",
         EventSource: "eventSource",
         GuideOnly: "guideOnly",
         UnsupportedProvider: "unsupportedProvider",

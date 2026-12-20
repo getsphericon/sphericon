@@ -7,8 +7,7 @@ import {
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
   handleSiteConnectionsUpdate,
-  handleSiteSendingSetupCreateSender,
-  handleSiteSendingSetupRepairStatus,
+  handleSiteIntegrationsCreate,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -30,25 +29,28 @@ import type {
   SiteIntegrationResource,
   SiteSetupSender,
 } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
-import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  genericEmailConfig,
   emailIntegration,
   page,
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
+  siteProvider,
+  ALL_SETUP_STEPS,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
-import { NewSendingAccountSenderPage } from './new-sending-account-sender.tsx'
+import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
+import { SenderModal } from './sending-sender.tsx'
 
 const account: ConnectionResource = {
   id: testId(10),
@@ -65,7 +67,7 @@ const account: ConnectionResource = {
 
 const catalog = handleSiteConnectionsCatalog({
   body: [
-    {
+    siteProvider({
       providerId: 'smtp',
       displayName: 'SMTP',
       description: 'Send through any SMTP server.',
@@ -73,7 +75,16 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'beta',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setupSteps: ALL_SETUP_STEPS,
+      sendersPerAccount: 'many',
+      setup: 'accountSchema',
+      useSchemas: {
+        emailSend: JSON.stringify({
+          type: 'object',
+          required: ['from'],
+          properties: { from: { type: 'string', title: 'From address', 'x-identity': true } },
+        }),
+      },
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -81,8 +92,8 @@ const catalog = handleSiteConnectionsCatalog({
       }),
       smsSendSchema: '',
       logoHash: '',
-    },
-    {
+    }),
+    siteProvider({
       providerId: 'vonage',
       displayName: 'Vonage',
       description: 'Send texts through Vonage.',
@@ -90,17 +101,18 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'stable',
       categories: ['sms'],
       capabilities: ['smsSend'],
-      setup: 'smtp',
+      setupSteps: ['deliveryNotifications'],
+      setup: 'accountSchema',
       accountSchema: '',
       smsSendSchema: '',
       logoHash: '',
-    },
+    }),
   ],
 })
 
 function sender(id: number, name: string, from: string) {
   return emailIntegration(testId(id), name, {
-    config: { kind: 'connectedSmtp', connectionId: account.id, from, fromName: '' },
+    config: genericEmailConfig(account.id, from),
   })
 }
 
@@ -108,6 +120,7 @@ const available: ConnectionCheck = {
   access: 'available',
   permissions: [],
   features: [],
+  warnings: [],
 }
 
 interface MountOptions {
@@ -129,17 +142,18 @@ async function mount(
     handleSiteAuditList(() => problem(402)),
     ...extra,
     catalog,
-    handleSiteSendingSetupRepairStatus(({ params }) =>
-      params.id === record.id ? HttpResponse.json({ required: false }) : problem(404),
-    ),
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
   )
   return renderWithRouter(<SendingAccountPage />, {
-    ...routeMount(Route, { workspaceId: workspace.id, connectionId: record.id }),
+    ...routeMount(Route, {
+      workspaceId: workspace.id,
+      providerId: record.providerId,
+      accountId: record.id,
+    }),
     destinations: [
-      { route: newSenderRoute, ui: <NewSendingAccountSenderPage /> },
-      { route: noticesRoute, ui: <DeliveryNotificationsPage /> },
+      { route: newSenderRoute, ui: <NewSenderModal /> },
+      { route: senderRoute, ui: <SenderModal /> },
     ],
   })
 }
@@ -157,12 +171,7 @@ test('shows the Provider, the working access and the senders of the account', as
           { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
           {
             ...sender(2, 'Elsewhere', 'other@example.com'),
-            config: {
-              kind: 'connectedSmtp',
-              connectionId: testId(99),
-              from: 'other@example.com',
-              fromName: '',
-            },
+            config: genericEmailConfig(testId(99), 'other@example.com'),
           },
         ],
       }),
@@ -193,7 +202,8 @@ const studyBot = emailIntegration(testId(7), 'Study club', {
   channel: 'telegram',
   provider: 'telegram',
   config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
-  inbound: { adapter: 'telegram' },
+  inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
+  warnings: [],
   inboundAdapters: [],
 })
 
@@ -208,14 +218,14 @@ test('replaces the token of the selected bot and checks its access again', async
     [
       handleSiteConnectionsCatalog({
         body: [
-          {
+          siteProvider({
             providerId: 'telegram',
             displayName: 'Telegram',
             description: '',
             documentationUrl: '',
             categories: ['chat'],
             capabilities: ['telegramBot'],
-            setup: 'telegram',
+            setup: 'accountSchema',
             accountSchema: JSON.stringify({
               type: 'object',
               required: ['token'],
@@ -223,7 +233,7 @@ test('replaces the token of the selected bot and checks its access again', async
             }),
             smsSendSchema: '',
             logoHash: '',
-          },
+          }),
         ],
       }),
       handleSiteConnectionsCheck(({ params }) =>
@@ -242,17 +252,19 @@ test('replaces the token of the selected bot and checks its access again', async
     { record: bot },
   )
   await expect.element(screen.getByText('@study_bot')).toBeVisible()
-  await expect.element(screen.getByText('Access refused')).toBeVisible()
-  await screen.getByRole('button', { name: 'Change token' }).click()
+  await expect.element(screen.getByText('Access refused').first()).toBeVisible()
+  await screen.getByRole('button', { name: 'Replace credentials' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await screen.getByRole('button', { name: 'Change token' }).click()
+  await screen.getByRole('button', { name: 'Replace credentials' }).click()
   await expect.element(dialog.getByLabelText(/^Bot token/)).toHaveValue('')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await dialog.getByRole('button', { name: 'Save changes' }).click()
-  await expect.element(screen.getByText('Access works')).toBeVisible()
+  // The check again says its outcome in a toast and in the status.
+  await expect.element(screen.getByText('The access check finished.')).toBeVisible()
+  await expect.element(screen.getByText('Access works').first()).toBeVisible()
   await expectAccessible()
 })
 
@@ -275,14 +287,16 @@ test('checks the webhook independently of token access and updates it on retry',
     ],
     { record: bot },
   )
-  const webhook = screen.getByRole('region', { name: 'Webhook' })
-  await expect.element(screen.getByText('Access works')).toBeVisible()
-  await expect.element(webhook.getByText('Telegram is not using this webhook.')).toBeVisible()
+  // The webhook is a finding of its own, under the access of the account.
+  const access = screen.getByRole('region', { name: 'Access' })
+  await expect
+    .element(access.getByText('The delivery callback is waiting for setup.'))
+    .toBeVisible()
   await screen.getByRole('button', { name: 'Check again' }).click()
-  await expect.element(webhook.getByText('Verified by Telegram')).toBeVisible()
+  await expect.element(access.getByText('The callback is verified.')).toBeVisible()
 })
 
-test('manages the selected bot as a single sender and opens its webhook', async () => {
+test('sets the only sender of a bot account as its default from its row', async () => {
   let isDefault = false
   const { screen } = await mount(
     ['integrations:manage'],
@@ -298,10 +312,12 @@ test('manages the selected bot as a single sender and opens its webhook', async 
     ],
     { record: bot },
   )
-  await screen.getByRole('button', { name: 'Set as default' }).click()
-  await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
-  await screen.getByRole('link', { name: 'View webhook' }).click()
-  await expect.element(screen.getByText(studyBot.hookUrl)).toBeVisible()
+  const row = screen
+    .getByRole('region', { name: 'Senders' })
+    .getByRole('row', { name: /Study club/ })
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Set as default' }).click()
+  await expect.element(row.getByText('Default')).toBeVisible()
   await expectAccessible()
 })
 
@@ -380,16 +396,11 @@ test('says that an account without senders has none and adds a sender on the acc
       handleSiteConnectionsCheck({ body: available }),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
       handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteSendingSetupCreateSender(async ({ request }) => {
-        const { sender: input } = await request.json()
-        bodies.push(input)
+      handleSiteIntegrationsCreate(async ({ request }) => {
+        bodies.push(await request.json())
         const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
         records.push(added)
-        return HttpResponse.json({
-          state: 'connected',
-          connectionId: account.id,
-          senderId: added.id,
-        })
+        return HttpResponse.json(added, { status: 201 })
       }),
     ],
   )
@@ -400,40 +411,16 @@ test('says that an account without senders has none and adds a sender on the acc
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
   expect(bodies).toMatchObject([
-    { config: { kind: 'connectedSmtp', connectionId: account.id, from: 'sales@example.com' } },
+    {
+      config: {
+        kind: 'generic',
+        providerId: 'smtp',
+        channel: 'email',
+        connectionId: account.id,
+        values: { from: 'sales@example.com' },
+      },
+    },
   ])
-})
-
-test('refreshes the access check when returning to the account after adding a sender', async () => {
-  const checked: string[] = []
-  const records: ReturnType<typeof sender>[] = []
-  const { screen } = await mount(
-    ['integrations:manage'],
-    [
-      handleSiteConnectionsCheck(({ params }) => {
-        checked.push(params.id)
-        return HttpResponse.json(available)
-      }),
-      handleSiteIntegrationsList(() => HttpResponse.json(records)),
-      handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteSendingSetupCreateSender(() => {
-        const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
-        records.push(added)
-        return HttpResponse.json({
-          state: 'connected',
-          connectionId: account.id,
-          senderId: added.id,
-        })
-      }),
-    ],
-  )
-  await expect.element(screen.getByText('Access works')).toBeVisible()
-  const senders = screen.getByRole('region', { name: 'Senders' })
-  await senders.getByRole('link', { name: 'Add sender' }).click()
-  await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-  await screen.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
-  await expect.poll(() => checked).toEqual([account.id, account.id])
 })
 
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {
@@ -445,9 +432,10 @@ test('a Member without the permission to manage integrations reads the page and 
       }),
     ],
   )
-  const access = screen.getByRole('region', { name: 'Access' })
+  // Why the account is in its state is the status's popover, read by anyone.
+  await screen.getByRole('button', { name: 'Authorization refused' }).first().click()
   await expect
-    .element(access.getByText('The Provider refused the saved credentials.'))
+    .element(screen.getByText('The Provider refused the saved credentials.'))
     .toBeVisible()
   const senders = screen.getByRole('region', { name: 'Senders' })
   await expect.element(senders.getByRole('row', { name: /Newsletter/ })).toBeVisible()
@@ -493,7 +481,11 @@ test('a Connection that is not in the Workspace is not found', async () => {
   )
   const { screen } = await renderWithRouter(
     <SendingAccountPage />,
-    routeMount(Route, { workspaceId: workspace.id, connectionId: testId(77) }),
+    routeMount(Route, {
+      workspaceId: workspace.id,
+      providerId: 'smtp',
+      accountId: testId(77),
+    }),
   )
   await expect.element(screen.getByText('404')).toBeVisible()
 })
@@ -537,9 +529,9 @@ function checklist(...senders: SiteSetupSender[]) {
 }
 
 const mailgunNotices = {
-  adapter: 'mailgun' as const,
-  signingKey: '',
-  secretsSet: ['signingKey' as const],
+  adapter: 'mailgun',
+  values: {},
+  secretsSet: ['signingKey'],
   secretsRetiring: [],
 }
 
@@ -591,10 +583,11 @@ test('shows every part of the setup together while DNS is pending, and each can 
   await domain.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(domain.getByText(/The DKIM record was not found/)).toBeVisible()
 
-  await notices.getByRole('combobox', { name: 'Inbound adapter' }).click()
-  await screen.getByRole('option', { name: 'Mailgun' }).click()
-  await notices.getByLabelText(/^HTTP webhook signing key/).fill('key-123')
-  await notices.getByRole('button', { name: 'Save delivery notifications' }).click()
+  await notices.getByRole('button', { name: 'Change the inbound adapter' }).click()
+  await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'mailgun' }).click()
+  await screen.getByLabelText(/^Webhook signing key/).fill('key-123')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
   await expect.element(notices.getByText('Done', { exact: true })).toBeVisible()
 
   await business.getByRole('button', { name: 'State that the list agreed' }).click()
@@ -614,6 +607,7 @@ test('a finished section is one line, a verified domain is shared, and a part th
   // Its Provider takes no Inbound adapter and it sends SMS: no domain, but its Callback setup is shown.
   const texts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',
@@ -667,7 +661,8 @@ test('a finished section is one line, a verified domain is shared, and a part th
   await expect.element(readyNow.getByText('Ready for marketing email')).toBeVisible()
   await expect.element(readyNow.getByText('Ready for transactional email')).toBeVisible()
   await readyNow.getByRole('button', { name: 'Send a test email from Newsletter' }).click()
-  await expect.element(readyNow.getByText('Test email sent from news@example.com')).toBeVisible()
+  // The outcome of a test send is a toast.
+  await expect.element(screen.getByText('Test email sent from news@example.com')).toBeVisible()
   expect(requests).toEqual([news.id])
   await expectAccessible()
 })
@@ -676,6 +671,7 @@ function smsTexter(setup: CallbackSetup) {
   return emailIntegration(testId(3), 'Texter', {
     channel: 'sms',
     provider: 'vonage',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',
@@ -725,34 +721,6 @@ test.each([
   await expect.element(section.getByText(texter.hookUrl)).not.toBeInTheDocument()
 })
 
-test('offers the one sender setup repair on an account of any Provider when a setup is unconfirmed', async () => {
-  const { screen } = await mount(
-    ['integrations:manage'],
-    [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [] }),
-      handleSiteSendingSetupRepairStatus({ body: { required: true } }),
-    ],
-  )
-  await expect.element(screen.getByText('Sender setup is unconfirmed')).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Repair SMTP sender setup' })).toBeVisible()
-})
-
-test('names the Provider of the account on its sender setup repair', async () => {
-  const { screen } = await mount(
-    ['integrations:manage'],
-    [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [] }),
-      handleSiteSendingSetupRepairStatus({ body: { required: true } }),
-    ],
-    { record: { ...account, providerId: 'vonage' } },
-  )
-  await expect
-    .element(screen.getByRole('link', { name: 'Repair Vonage sender setup' }))
-    .toBeVisible()
-})
-
 test('a domain whose verification was lost is to do again, and leaving delivery notifications keeps the warning', async () => {
   const news = sender(1, 'Newsletter', 'news@example.com')
   const lost = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
@@ -781,6 +749,7 @@ test('a domain whose verification was lost is to do again, and leaving delivery 
 test('the postal address and the Consent statement are asked for marketing email only', async () => {
   const alerts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',

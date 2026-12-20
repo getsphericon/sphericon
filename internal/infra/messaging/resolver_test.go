@@ -1,11 +1,13 @@
 package messaging_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -31,7 +33,11 @@ func TestResolverEmailSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	resolver := messaging.NewResolver(env.Cipher, registry.Default())
+	// The account's authorization is another module's (ADR 0319): the Resolver takes it as given.
+	authorize := func(context.Context, *ent.Scoped, int64) (messaging.SMSAuthorization, error) {
+		return messaging.SMSAuthorization{Provider: "smtp"}, nil
+	}
+	resolver := messaging.NewResolver(env.Cipher, registry.Default(), messaging.WithProviderExecutor(nil, authorize))
 
 	s := env.DB.Scoped(fixtures.AcmeID)
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)

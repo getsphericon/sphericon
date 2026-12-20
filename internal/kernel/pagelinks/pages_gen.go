@@ -504,49 +504,29 @@ func WorkspacesWorkspaceIdSettingsSendingProviders(workspaceId string) applink.L
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId.
-func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionId(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}").Link(workspaceId, connectionId)
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderId(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}").Link(workspaceId, providerId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNew is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/new.
-func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersNew(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}/senders/new").Link(workspaceId, connectionId)
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountId(workspaceId, providerId, accountId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/{accountId}").Link(workspaceId, providerId, accountId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepair is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId/senders/repair.
-func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionIdSendersRepair(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}/senders/repair").Link(workspaceId, connectionId)
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersNew is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId/senders/new.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersNew(workspaceId, providerId, accountId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/{accountId}/senders/new").Link(workspaceId, providerId, accountId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/connect/$providerId.
-func WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderId(workspaceId, providerId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/connect/{providerId}").Link(workspaceId, providerId)
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersSenderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId/senders/$senderId.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersSenderId(workspaceId, providerId, accountId, senderId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/{accountId}/senders/{senderId}").Link(workspaceId, providerId, accountId, senderId)
 }
 
-// WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId.
-func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderId(workspaceId, senderId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}").Link(workspaceId, senderId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentials is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId/credentials.
-func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdCredentials(workspaceId, senderId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}/credentials").Link(workspaceId, senderId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotifications is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId/delivery-notifications.
-func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotifications(workspaceId, senderId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}/delivery-notifications").Link(workspaceId, senderId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEdit is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit.
-func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEdit(workspaceId, senderId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}/edit").Link(workspaceId, senderId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/test-inbox.
-func WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/test-inbox").Link(workspaceId)
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNew is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/new.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNew(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/new").Link(workspaceId, providerId)
 }
 
 // WorkspacesWorkspaceIdSettingsTeam is the link of the app's page /workspaces/$workspaceId/settings/team.

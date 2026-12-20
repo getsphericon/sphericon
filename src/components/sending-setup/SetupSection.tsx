@@ -12,11 +12,14 @@ export function SetupSection({
   title,
   done,
   doneText,
+  actions,
   children,
 }: {
   title: string
   done?: boolean
   doneText?: string
+  // The section's controls, at the right of its heading (docs/standards/ui.md, "Page header").
+  actions?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation()
@@ -36,7 +39,9 @@ export function SetupSection({
             </Badge>
           )
         }
-      />
+      >
+        {actions}
+      </PageHeader>
       {done && doneText ? <Text size="sm">{doneText}</Text> : children}
     </Stack>
   )

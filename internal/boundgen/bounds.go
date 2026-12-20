@@ -91,10 +91,6 @@ var Bounds = []Bound{
 		Spec: site, Schema: "MaxPerSecond", Owners: []string{"Integration"},
 	},
 	{
-		Name: "SesConfigurationSet", Doc: "is the name of the SES configuration set an SES Integration's sends name.",
-		Spec: site, Schema: "SesConfigurationSetName", Owners: []string{"Integration"},
-	},
-	{
 		Name: "AttributionWindowDays", Doc: "is how many days a Workspace's Attribution window lasts.",
 		Spec: site, Schema: "AttributionWindowDays", Owners: []string{workspaceOwner},
 	},
@@ -497,10 +493,6 @@ var Bounds = []Bound{
 		Name: "NewSecret", Doc: "is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).",
 		Spec: site, Schema: "NewSecret", Owners: []string{integrationsOwner},
 	},
-	{
-		Name: "SesEndpoint", Doc: "is the https URL of an SES-compatible service's API.",
-		Spec: site, Schema: "SesEndpoint", Owners: []string{integrationsOwner},
-	},
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
@@ -513,18 +505,6 @@ var TransportOnly = []TransportBound{
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
-	{
-		Spec: site, Schema: "SiteSesConfigurationSet",
-		Doc: "is the console's SES configuration set, blank naming none: the module checks a name against SesConfigurationSet.",
-	},
-	{
-		Spec: site, Schema: "SnsTopicArn",
-		Doc: "is the form of an SNS topic ARN, which the contract alone refuses a write of: the Inbound adapter's settings carry it as the contract checked it.",
-	},
-	{
-		Spec: site, Schema: "BasicAuthUser",
-		Doc: "is a basic auth user name an Inbound adapter is posted with, never blank, which the contract alone refuses a write of.",
-	},
 	{Spec: external, Operation: "AuditEntries_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: external, Operation: "Contacts_list", Parameter: limit, Doc: "is the size of a page of the Contacts a read returns."},
 	{Spec: external, Operation: "Confirmations_list", Parameter: limit, Doc: "is the size of a page of the Confirmations a read returns."},

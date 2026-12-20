@@ -712,6 +712,20 @@ func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HT
 	automationstepHTTP.Name = string(source.Name)
 	return automationstepHTTP
 }
+func (c *InputsImpl) IntegrationChannelIn(source external.IntegrationChannel) channels.Channel {
+	var channelsChannel channels.Channel
+	switch source {
+	case external.IntegrationChannelEmail:
+		channelsChannel = channels.Email
+	case external.IntegrationChannelSMS:
+		channelsChannel = channels.SMS
+	case external.IntegrationChannelTelegram:
+		channelsChannel = channels.Telegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return channelsChannel
+}
 func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput
 	if source != nil {

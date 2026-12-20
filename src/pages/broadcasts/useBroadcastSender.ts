@@ -14,10 +14,11 @@ function senderIdentity({ config }: SiteIntegrationResource) {
   if ('botId' in config) {
     return config.username ? `@${config.username}` : ''
   }
-  if ('from' in config && 'fromName' in config && config.fromName) {
-    return `${config.fromName} <${config.from}>`
+  if (config.kind === 'generic') {
+    const fromName = config.values.fromName
+    return fromName ? `${fromName} <${config.address}>` : config.address
   }
-  return 'from' in config ? config.from : ''
+  return ''
 }
 
 export function useBroadcastSender(channel: BroadcastChannel, integrationId: string | null) {

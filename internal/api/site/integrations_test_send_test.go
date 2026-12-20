@@ -27,7 +27,7 @@ func TestSiteSenderSetupTestSendsToTheUserThroughTheSelectedIntegration(t *testi
 	sent := env.CustomerMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(sent))
 	assert.Equal(t, "[Test] Sender setup", sent[0].Subject)
-	assert.Equal(t, inboundadapter.SES, sent[0].FeedbackAdapter, "Relay A reads SES callbacks, unlike Acme's default")
+	assert.Equal(t, inboundadapter.EventPublishing, sent[0].FeedbackAdapter, "Relay A reads SES callbacks, unlike Acme's default")
 	assert.Empty(t, env.SystemMail.Messages())
 	checklist := readSetupChecklist(t, c, acme())
 	assert.True(t, checklist.CompletedAt.Null)

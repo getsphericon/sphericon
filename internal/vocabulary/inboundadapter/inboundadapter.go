@@ -1,56 +1,23 @@
-// Package inboundadapter names the Inbound adapters an Integration reads its provider's callbacks
-// with (ADR 0254): the list an Integration stores and the contract's adapter union carries. It is a
-// leaf, so the ent schema types that column with it.
+// Package inboundadapter names the Inbound adapter an Integration reads its provider's callbacks
+// with (ADR 0254): the name its Provider's manifest gives it (ADR 0319). It is a leaf, so the ent
+// schema types that column with it.
 package inboundadapter
 
-import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
-)
-
-// Adapter is the built-in adapter that verifies and parses one provider's callbacks, in one of the
-// shapes it posts them in. A Workspace never supplies one: a new provider is a new constant here and
-// a Go adapter in the repository (docs/architecture/inbound-adapters.md).
-//
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// Adapter is the name of an Inbound adapter as the manifest of the Integration's Provider lists it.
+// The app knows no adapter: the manifest's list is its set, so the type is open, and no switch over
+// it is exhaustive.
 type Adapter string
 
+// The adapters whose name the outbound side of an Email send acts on, to have the provider echo
+// a message's origin in its callbacks (internal/infra/messaging/mime.go). They are names a manifest
+// gives, kept here only until a Provider's own echo moves into its adapter.
 const (
-	// SES is Amazon SES's events, in one of the Forms it publishes them in.
-	SES      Adapter = "ses"
+	// SNS is SES's events in an SNS notification.
+	SNS Adapter = "sns"
+	// EventPublishing is SES's event publishing posted over HTTP.
+	EventPublishing Adapter = "eventPublishing"
+	// Postmark is Postmark's webhook.
 	Postmark Adapter = "postmark"
-	Mailgun  Adapter = "mailgun"
-	Telegram Adapter = "telegram"
+	// Mailgun is Mailgun's webhook.
+	Mailgun Adapter = "mailgun"
 )
-
-var order = closedset.Order[Adapter]{
-	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3,
-}
-
-// Named is the Adapter of the provider the catalog names by id; false when no built-in adapter
-// reads that provider's callbacks.
-func Named(id providers.ID) (Adapter, bool) {
-	return order.Parse(string(id))
-}
-
-// Values is every Adapter as a string, for the ent enum column typed with it.
-func (Adapter) Values() []string { return order.Values() }
-
-// Form is the shape an adapter's provider posts its callbacks in, for an adapter that reads more
-// than one: only SES does. Each Form has its own settings.
-//
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
-type Form string
-
-const (
-	// SNS is SES's events in an SNS notification of one topic, signed by AWS.
-	SNS Form = "sns"
-	// EventPublishing is SES's event-publishing JSON posted straight over HTTP, verified by HTTP
-	// basic auth.
-	EventPublishing Form = "eventPublishing"
-)
-
-var formOrder = closedset.Order[Form]{SNS: 0, EventPublishing: 1}
-
-// Values is every Form as a string, for the ent enum column typed with it.
-func (Form) Values() []string { return formOrder.Values() }

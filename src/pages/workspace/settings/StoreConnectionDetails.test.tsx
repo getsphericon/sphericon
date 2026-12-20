@@ -244,6 +244,7 @@ test('offers to reauthorize the same store when the connection check reports a m
       body: {
         access: 'available',
         features: [],
+        warnings: [],
         permissions: [
           { permission: 'read_customers', availability: 'available' },
           { permission: 'read_orders', availability: 'unavailable' },
@@ -332,7 +333,7 @@ test('a store the catalog declares by capabilities and setup gets the same scree
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
   worker.use(
     handleSiteConnectionsCatalog({
-      body: [{ ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'sms' }],
+      body: [{ ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'accountSchema' }],
     }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsList({ body: [store] }),

@@ -7,9 +7,6 @@ import (
 	"slices"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/providers/ses"
-	"github.com/getsphericon/integrations/providers/smtp"
-	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -50,7 +47,21 @@ const (
 	HookVerified      HookState = "verified"
 )
 
+// WarningCode is what a check or a sender's setting found wrong, from a closed set the console
+// words itself (ADR 0319).
+type WarningCode string
+
+// WarningSettingNotFound says the Provider has no resource of the name the property holds.
+const WarningSettingNotFound WarningCode = "settingNotFound"
+
+// CheckWarning is a code and the use schema property it concerns.
+type CheckWarning struct {
+	Code     WarningCode
+	Property string
+}
+
 type CheckReport struct {
+	Warnings       []CheckWarning
 	Access         CheckState
 	Issue          CheckIssue
 	Permissions    []PermissionCheck
@@ -89,46 +100,45 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckRepor
 }
 
 func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, metadata *ent.Connection) (CheckReport, error) {
-	var settings map[string]string
-	var err error
 	if metadata.ExternalAccount != nil {
 		return m.checkOAuth(ctx, s, id)
 	}
-	provider := metadata.ProviderID
-	switch provider {
-	case smtp.ID, smtp.MailgunID, smtp.PostmarkID:
-		var account SMTPAccount
-		account, err = m.AuthorizeSMTP(ctx, s, id, false)
-		settings = account.Settings
-	case sharedses.ID, telegram.ID:
-		_, settings, err = m.openAccount(ctx, s, id, false, provider)
-	default:
-		auth, err := m.AuthorizeSMS(ctx, s, id, false)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{Credentials: auth.SendCredentials()})
-		return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
-	}
+	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	setup, err := m.catalog.AccountSetup(ctx, provider)
+	hook, err := m.expectedHookURL(ctx, s, id)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	var webhook string
-	if provider == telegram.ID {
-		// Only the enabled sender claims the bot's webhook. A new account has no sender yet.
-		row, err := senders(s, id).Where(integration.Enabled(true)).Select(integration.FieldIngestKey).Only(ctx)
-		if err != nil && !ent.IsNotFound(err) {
-			return CheckReport{}, err
-		}
-		if row != nil {
-			webhook = paths.HookEndpoint.Link(row.IngestKey).On(m.appURL)
-		}
+	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
+		Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
+	})
+	return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
+}
+
+// SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
+// answers what it found wrong, by code and property. It is best effort: an account the Provider
+// cannot check says nothing.
+func (m *Module) SenderWarnings(ctx context.Context, s *ent.Scoped, id int64, use map[string]string) ([]CheckWarning, error) {
+	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
+	if err != nil {
+		return nil, err
 	}
-	return checkReport(m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: settings, ExpectedTelegramWebhookURL: webhook}), false), nil
+	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
+		Credentials: auth.SendCredentials(), UseSettings: use,
+	})
+	return checkReport(report, false).Warnings, nil
+}
+
+// expectedHookURL is the URL the account's callbacks should reach when the account has one enabled
+// sender to claim it; it is blank for an account with none or with several, where no one URL is meant.
+func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+	rows, err := senders(s, id).Where(integration.Enabled(true)).Select(integration.FieldIngestKey).Limit(2).All(ctx)
+	if err != nil || len(rows) != 1 {
+		return "", err
+	}
+	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.appURL), nil
 }
 
 func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigured bool) CheckReport {
@@ -180,6 +190,11 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 				}
 			}
 			result.Features = append(result.Features, status)
+		}
+	}
+	for _, warning := range report.GetWarnings() {
+		if warning.GetCode() == integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND && warning.GetProperty() != "" {
+			result.Warnings = append(result.Warnings, CheckWarning{Code: WarningSettingNotFound, Property: warning.GetProperty()})
 		}
 	}
 	balance := report.GetAccountBalance()

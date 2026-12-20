@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationInput implements BackedModel, Parsable {
@@ -68,7 +68,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(CreateIntegrationConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
-        deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(CreateInboundInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(InboundInput::createFromDiscriminatorValue)); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(MaxPerSecond::createFromDiscriminatorValue)); });
@@ -77,14 +77,14 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @return a {@link CreateInboundInput}
+     * @return a {@link InboundInput}
      */
     @jakarta.annotation.Nullable
-    public CreateInboundInput getInbound() {
+    public InboundInput getInbound() {
         return this.backingStore.get("inbound");
     }
     /**
-     * Gets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Gets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox
      * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
@@ -92,7 +92,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore.get("isDefault");
     }
     /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
      * @return a {@link MaxPerDay}
      */
     @jakarta.annotation.Nullable
@@ -100,7 +100,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore.get("maxPerDay");
     }
     /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
      * @return a {@link MaxPerSecond}
      */
     @jakarta.annotation.Nullable
@@ -155,25 +155,25 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
      * Sets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
      * @param value Value to set for the inbound property.
      */
-    public void setInbound(@jakarta.annotation.Nullable final CreateInboundInput value) {
+    public void setInbound(@jakarta.annotation.Nullable final InboundInput value) {
         this.backingStore.set("inbound", value);
     }
     /**
-     * Sets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Sets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox
      * @param value Value to set for the isDefault property.
      */
     public void setIsDefault(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("isDefault", value);
     }
     /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
      * @param value Value to set for the maxPerDay property.
      */
     public void setMaxPerDay(@jakarta.annotation.Nullable final MaxPerDay value) {
         this.backingStore.set("maxPerDay", value);
     }
     /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
      * @param value Value to set for the maxPerSecond property.
      */
     public void setMaxPerSecond(@jakarta.annotation.Nullable final MaxPerSecond value) {

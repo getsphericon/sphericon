@@ -12,14 +12,11 @@ const noLimits: { maxPerSecond?: number | null; maxPerDay?: number | null } = {
 
 // The two Provider limit inputs (ADR 0023), shared by the connect form and the Provider limit
 // modal; a form renders them with `fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}`.
-// An SES-compatible service needs both values (ADR 0067, `required`): there blank is not offered
-// as "no limit", and the server refuses it.
 export const ProviderLimitFields = withFieldGroup({
   defaultValues: noLimits,
-  props: { required: false },
-  render: function Render({ group, required }) {
+  render: function Render({ group }) {
     const { t } = useTranslation()
-    const hint = required ? undefined : t(($) => $.settings.integrations.providerLimit.hint)
+    const hint = t(($) => $.settings.integrations.providerLimit.hint)
     return (
       <Group grow align="flex-start">
         <group.AppField name="maxPerSecond">
@@ -27,7 +24,6 @@ export const ProviderLimitFields = withFieldGroup({
             <field.NumberField
               label={t(($) => $.settings.integrations.providerLimit.perSecond)}
               description={hint}
-              withAsterisk={required}
               allowDecimal={false}
               allowNegative={false}
               min={PER_SECOND.min}
@@ -40,7 +36,6 @@ export const ProviderLimitFields = withFieldGroup({
             <field.NumberField
               label={t(($) => $.settings.integrations.providerLimit.perDay)}
               description={hint}
-              withAsterisk={required}
               allowDecimal={false}
               allowNegative={false}
               min={PER_DAY.min}

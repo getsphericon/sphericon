@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+      # Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
       class CreateIntegrationInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("inbound", value)
         end
 
-        # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+        # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
         def is_default
           @backing_store.get("isDefault")
         end
@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("isDefault", value)
         end
 
-        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
         def max_per_day
           @backing_store.get("maxPerDay")
         end
@@ -58,7 +58,7 @@ module Sphericon
           @backing_store.set("maxPerDay", value)
         end
 
-        # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+        # Provider limit: most messages per second (1 to 10 000); omit or null for no limit
         def max_per_second
           @backing_store.get("maxPerSecond")
         end
@@ -97,7 +97,7 @@ module Sphericon
           {
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
-            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateInboundInput.create_from_discriminator_value(pn) })) },
+            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundInput.create_from_discriminator_value(pn) })) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },

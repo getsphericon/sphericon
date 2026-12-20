@@ -6,7 +6,7 @@ import type * as z from 'zod'
 import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type {
-  zKnownSenderConfigInput,
+  zFirstSenderConfigInput,
   zSiteIntegrationConfigInput,
 } from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
@@ -17,7 +17,7 @@ import { SenderConnections } from './SenderConnections.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
 
 // An Integration's sender configuration as the form holds it.
-type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zKnownSenderConfigInput>
+type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zFirstSenderConfigInput>
 
 const initialConfig: { config: ConfigValues } = { config: { kind: 'connectedTelegram' } }
 
@@ -36,11 +36,19 @@ function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   )
 }
 
+// The access of an account that is not saved yet, which a sender's options are looked up with.
+export interface SenderAccount {
+  providerId: string
+  authorization: Record<string, string>
+}
+
 const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspaceId'> & {
   smsSetup: SmsSenderSetup | undefined
+  access: SenderAccount | undefined
 } = {
   workspaceId: '',
   smsSetup: undefined,
+  access: undefined,
 }
 
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
@@ -51,12 +59,16 @@ export const ConfigFields = withFieldGroup({
     ...startingProps,
     fixedConnection: false,
   },
-  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup }) {
+  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup, access }) {
     const { t } = useTranslation()
     const currentConfig: ConfigValues & { connectionId?: string } = useSelector(
       group.store,
       (state) => state.values.config,
     )
+    if (currentConfig.kind === 'generic') {
+      // A generic sender is drawn from its Provider's use schema (GenericSenderForm), not here.
+      return null
+    }
     const { kind, connectionId } = currentConfig
     const shows = (name: string) => inSection(section, kind, name)
 
@@ -77,7 +89,13 @@ export const ConfigFields = withFieldGroup({
               {(options) => (
                 <group.AppField
                   name="config.connectionId"
-                  listeners={{ onChange: ({ value }) => onChange?.(value) }}
+                  listeners={{
+                    onChange: ({ value }) => {
+                      if (value !== undefined) {
+                        onChange?.(value)
+                      }
+                    },
+                  }}
                 >
                   {(field) => (
                     <field.SelectField
@@ -120,7 +138,11 @@ export const ConfigFields = withFieldGroup({
                   <field.SchemaField
                     schema={schema}
                     parts={smsSetup.parts}
-                    connection={connectionId ? { workspaceId, connectionId } : undefined}
+                    connection={
+                      connectionId
+                        ? { workspaceId, connectionId }
+                        : access && { workspaceId, access }
+                    }
                   />
                 )}
               </group.AppField>
@@ -128,81 +150,7 @@ export const ConfigFields = withFieldGroup({
           </>
         )
       }
-      case 'connectedSes':
-        return (
-          <>
-            {connection()}
-            {shows('from') && (
-              <group.AppField name="config.from">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.integrations.fields.from)}
-                    description={t(($) => $.settings.integrations.fields.fromHint)}
-                    required
-                  />
-                )}
-              </group.AppField>
-            )}
-            {shows('configurationSet') && (
-              <group.AppField name="config.configurationSet">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.integrations.fields.configurationSet)}
-                    description={t(($) => $.settings.integrations.fields.configurationSetHint)}
-                  />
-                )}
-              </group.AppField>
-            )}
-          </>
-        )
-      case 'connectedSmtp':
-        return (
-          <>
-            {connection()}
-            {shows('from') && (
-              <group.AppField name="config.from">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.integrations.fields.from)}
-                    description={t(($) => $.settings.integrations.fields.fromHint)}
-                    withAsterisk
-                  />
-                )}
-              </group.AppField>
-            )}
-          </>
-        )
     }
     return null
-  },
-})
-
-const HAS_FROM_NAME: Record<ConnectTile, boolean> = {
-  connectedSmtp: true,
-  connectedSes: true,
-  connectedSms: false,
-  connectedTelegram: false,
-}
-
-// FromNameField renders the From name of an email sender.
-export const FromNameField = withFieldGroup({
-  defaultValues: initialConfig,
-  props: startingProps,
-  render: function Render({ group, section }) {
-    const { t } = useTranslation()
-    const hasFromName = useSelector(group.store, (state) => {
-      const { kind } = state.values.config
-      return HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
-    })
-    return hasFromName ? (
-      <group.AppField name="config.fromName">
-        {(field) => (
-          <field.TextField
-            label={t(($) => $.settings.integrations.fields.fromName)}
-            description={t(($) => $.settings.integrations.fields.fromNameHint)}
-          />
-        )}
-      </group.AppField>
-    ) : null
   },
 })

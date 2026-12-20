@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -40,8 +39,6 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldInboundAdapter holds the string denoting the inbound_adapter field in the database.
 	FieldInboundAdapter = "inbound_adapter"
-	// FieldInboundForm holds the string denoting the inbound_form field in the database.
-	FieldInboundForm = "inbound_form"
 	// FieldInboundSettingsEncrypted holds the string denoting the inbound_settings_encrypted field in the database.
 	FieldInboundSettingsEncrypted = "inbound_settings_encrypted"
 	// FieldIngestKey holds the string denoting the ingest_key field in the database.
@@ -153,7 +150,6 @@ var Columns = []string{
 	FieldConfigEncrypted,
 	FieldConnectionID,
 	FieldInboundAdapter,
-	FieldInboundForm,
 	FieldInboundSettingsEncrypted,
 	FieldIngestKey,
 	FieldEnabled,
@@ -208,30 +204,10 @@ func ChannelValidator(c channels.Channel) error {
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr providers.Provider) error {
 	switch pr {
-	case "smtp", "ses", "inbox", "telegram", "sms":
+	case "smtp", "ses", "telegram", "sms", "generic":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)
-	}
-}
-
-// InboundAdapterValidator is a validator for the "inbound_adapter" field enum values. It is called by the builders before save.
-func InboundAdapterValidator(ia inboundadapter.Adapter) error {
-	switch ia {
-	case "ses", "postmark", "mailgun", "telegram":
-		return nil
-	default:
-		return fmt.Errorf("integration: invalid enum value for inbound_adapter field: %q", ia)
-	}
-}
-
-// InboundFormValidator is a validator for the "inbound_form" field enum values. It is called by the builders before save.
-func InboundFormValidator(_if inboundadapter.Form) error {
-	switch _if {
-	case "sns", "eventPublishing":
-		return nil
-	default:
-		return fmt.Errorf("integration: invalid enum value for inbound_form field: %q", _if)
 	}
 }
 
@@ -296,11 +272,6 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByInboundAdapter orders the results by the inbound_adapter field.
 func ByInboundAdapter(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInboundAdapter, opts...).ToFunc()
-}
-
-// ByInboundForm orders the results by the inbound_form field.
-func ByInboundForm(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldInboundForm, opts...).ToFunc()
 }
 
 // ByInboundSettingsEncrypted orders the results by the inbound_settings_encrypted field.

@@ -96,7 +96,7 @@ module Sphericon
           @backing_store.set("inbound", value)
         end
 
-        # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+        # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
         def inbound_adapters
           @backing_store.get("inboundAdapters")
         end
@@ -177,6 +177,15 @@ module Sphericon
           @backing_store.set("updatedAt", value)
         end
 
+        # What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+        def warnings
+          @backing_store.get("warnings")
+        end
+
+        def warnings=(value)
+          @backing_store.set("warnings", value)
+        end
+
         # Instantiates a new IntegrationResource and sets the default values.
         # @return a void
         def initialize
@@ -205,7 +214,7 @@ module Sphericon
             "hookUrl" => ->(n) { @backing_store.set("hookUrl", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundResource.create_from_discriminator_value(pn) })) },
-            "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_enum_values(Sphericon::Generated::Models::InboundAdapterName)) },
+            "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_primitive_values(String)) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
@@ -213,7 +222,8 @@ module Sphericon
             "provider" => ->(n) { @backing_store.set("provider", n.get_string_value) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
+            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) },
+            "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SenderWarning.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -231,7 +241,7 @@ module Sphericon
           writer.write_string_value("hookUrl", @backing_store.get("hookUrl"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_object_value("inbound", @backing_store.get("inbound"))
-          writer.write_collection_of_enum_values("inboundAdapters", @backing_store.get("inboundAdapters"))
+          writer.write_collection_of_primitive_values("inboundAdapters", @backing_store.get("inboundAdapters"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
@@ -240,6 +250,7 @@ module Sphericon
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
+          writer.write_collection_of_object_values("warnings", @backing_store.get("warnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

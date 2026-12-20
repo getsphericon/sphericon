@@ -114,7 +114,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -444,10 +443,6 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
-	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
-	// goverter:enum:transform value
-	// goverter:useEmptyOnNil:slice
-	InboundAdapterNameToResource(source inboundadapter.Adapter) siteapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) siteapi.SiteSendingRulesResource
@@ -916,9 +911,6 @@ type Converter interface {
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
 
-	// goverter:map . OneOf | sendingSetupOutcome
-	SendingSetupOutcomeToResource(source connections.SetupOutcome) (*siteapi.SendingSetupOutcome, error)
-
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
@@ -934,6 +926,9 @@ type Converter interface {
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
+	SenderWarningToResource(source connections.CheckWarning) siteapi.SenderWarning
+	// goverter:enum:transform value
+	SenderWarningCodeToResource(source connections.WarningCode) siteapi.SenderWarningCode
 	// goverter:enum:transform value
 	ConnectionCheckIssueToResource(source connections.CheckIssue) siteapi.ConnectionCheckIssue
 	// goverter:enum:transform value
@@ -942,6 +937,13 @@ type Converter interface {
 	ProviderCapabilityToResource(source providercatalog.Capability) siteapi.ProviderCapability
 	// goverter:enum:transform value
 	ProviderSetupToResource(source providercatalog.SetupStatus) siteapi.ProviderSetup
+	// goverter:enum:transform value
+	ProviderSendersPerAccountToResource(source providercatalog.SendersPerAccount) siteapi.ProviderSendersPerAccount
+	// goverter:enum:transform value
+	ProviderSetupKindToResource(source providercatalog.SetupKind) siteapi.ProviderSetupKind
+	// goverter:enum:transform value
+	ProviderSetupStepToResource(source providercatalog.SetupStep) siteapi.ProviderSetupStep
+	ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) siteapi.SiteProviderInboundAdapter
 	// goverter:enum:transform value
 	ProviderMaturityToResource(source providercatalog.Maturity) siteapi.ProviderMaturity
 	// goverter:enum:transform value
@@ -984,6 +986,8 @@ type Converter interface {
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
 	// goverter:map StoreProvider StoreProvider | optTrue
+	// goverter:map UseSchemas | useSchemasOut
+	// goverter:map . SetupKind | setupKindOut
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
@@ -1015,31 +1019,6 @@ type Converter interface {
 	IntegrationToResource(source integrations.View, canManage bool) (siteapi.SiteIntegrationResource, error)
 	// goverter:context canManage
 	IntegrationsToResources(source []integrations.View, canManage bool) ([]siteapi.SiteIntegrationResource, error)
-	// The redacted provider configs: the handler only wraps the one that is set in the
-	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
-	// as a write that keeps it sends it (ADR 0206).
-	// goverter:map . Kind | connectedSMTPConfigKind
-	// goverter:map ConnectionID ConnectionId
-	ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfig
-	// goverter:map . Kind | smtpConfigKind
-	// goverter:map Password | blank
-	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteSmtpConfig
-	// goverter:map . Kind | sesConfigKind
-	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map AccessKeyId | blank
-	// goverter:map SecretAccessKey | blank
-	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
-	// goverter:map . Kind | connectedSesConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	ConnectedSesConfigToResource(source integrations.RedactedSES) siteapi.SiteConnectedSesConfig
-	// goverter:map . Kind | sesCompatibleConfigKind
-	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map AccessKeyId | blank
-	// goverter:map SecretAccessKey | blank
-	SesCompatibleConfigToResource(source integrations.RedactedSES) siteapi.SiteSesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	// goverter:map Token | blank
@@ -1756,6 +1735,9 @@ type Converter interface {
 	// goverter:enum:map SkipNotifyCap @panic
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
+	// goverter:map . Kind | genericConfigKind
+	// goverter:map ConnectionID ConnectionId | optEntityID
+	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -1948,6 +1930,18 @@ func count(n int) int32 { return narrow.Int32(n) }
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
 
+func useSchemasOut(schemas map[providercatalog.Capability]string) siteapi.SiteProviderCatalogEntryUseSchemas {
+	out := make(siteapi.SiteProviderCatalogEntryUseSchemas, len(schemas))
+	for capability, schema := range schemas {
+		out[string(capability)] = schema
+	}
+	return out
+}
+
+func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
+	return c.ProviderSetupKindToResource(entry.Kind())
+}
+
 func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
 	if !providercatalog.UsesAccountSettings(entry.Setup) {
 		return siteapi.OptSenderSetupMode{}
@@ -1956,6 +1950,10 @@ func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
 		return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount)
 	}
 	return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeKnown)
+}
+
+func genericConfigKind(integrations.RedactedGeneric) siteapi.SiteGenericConfigKind {
+	return siteapi.SiteGenericConfigKindGeneric
 }
 
 // textOf is a text a form edits: ” for one not set (ADR 0206).
@@ -2203,36 +2201,6 @@ func optStepID(v *automationstep.ID) siteapi.OptStepId {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilStepId {
 	return siteapi.NewNilStepIdFromPtr((*siteapi.StepId)(v))
-}
-
-func sendingSetupOutcome(source connections.SetupOutcome) (siteapi.SendingSetupOutcomeSum, error) {
-	connectionID := optEntityID(source.ConnectionID)
-	switch source.State {
-	case connections.SetupMissing:
-		return siteapi.NewSendingSetupMissingSendingSetupOutcomeSum(siteapi.SendingSetupMissing{State: siteapi.SendingSetupMissingStateMissing}), nil
-	case connections.SetupPending:
-		return siteapi.NewSendingSetupPendingSendingSetupOutcomeSum(siteapi.SendingSetupPending{State: siteapi.SendingSetupPendingStatePending, ConnectionId: connectionID}), nil
-	case connections.SetupRetryable:
-		return siteapi.NewSendingSetupRetryableSendingSetupOutcomeSum(siteapi.SendingSetupRetryable{State: siteapi.SendingSetupRetryableStateRetryable, ConnectionId: connectionID}), nil
-	case connections.SetupSaved:
-		return siteapi.NewSendingSetupSavedSendingSetupOutcomeSum(siteapi.SendingSetupSaved{State: siteapi.SendingSetupSavedStateSaved, ConnectionId: connectionID.Value}), nil
-	case connections.SetupRejected:
-		return siteapi.NewSendingSetupRejectedSendingSetupOutcomeSum(siteapi.SendingSetupRejected{State: siteapi.SendingSetupRejectedStateRejected}), nil
-	case connections.SetupExpired:
-		return siteapi.NewSendingSetupExpiredSendingSetupOutcomeSum(siteapi.SendingSetupExpired{State: siteapi.SendingSetupExpiredStateExpired}), nil
-	case connections.SetupConnected:
-		return siteapi.NewSendingSetupConnectedSendingSetupOutcomeSum(siteapi.SendingSetupConnected{
-			State: siteapi.SendingSetupConnectedStateConnected, ConnectionId: connectionID.Value, SenderId: optEntityID(source.SenderID).Value,
-		}), nil
-	case connections.SetupSenderRequired:
-		return siteapi.NewSendingSetupSenderRequiredSendingSetupOutcomeSum(siteapi.SendingSetupSenderRequired{
-			State: siteapi.SendingSetupSenderRequiredStateSenderRequired, ConnectionId: connectionID.Value, Errors: source.Errors,
-		}), nil
-	case connections.SetupUnconfirmed:
-		return siteapi.NewSendingSetupUnconfirmedSendingSetupOutcomeSum(siteapi.SendingSetupUnconfirmed{State: siteapi.SendingSetupUnconfirmedStateUnconfirmed, ConnectionId: connectionID.Value}), nil
-	default:
-		return siteapi.SendingSetupOutcomeSum{}, fmt.Errorf("unknown sender setup outcome %q", source.State)
-	}
 }
 
 // optEntityID is an id absent when there is none.
@@ -2919,31 +2887,6 @@ func omitEmpty(s string) siteapi.NilString {
 	return convert.NilNonZero[siteapi.NilString](s)
 }
 
-func connectedSMTPConfigKind(integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfigKind {
-	return siteapi.SiteConnectedSmtpConfigKindConnectedSmtp
-}
-
-func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
-	return siteapi.SiteSmtpConfigKindSMTP
-}
-
-func connectedSesConfigKind(integrations.RedactedSES) siteapi.SiteConnectedSesConfigKind {
-	return siteapi.SiteConnectedSesConfigKindConnectedSes
-}
-
-func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
-	return siteapi.SiteSesConfigKindSes
-}
-
-func sesCompatibleConfigKind(integrations.RedactedSES) siteapi.SiteSesCompatibleConfigKind {
-	return siteapi.SiteSesCompatibleConfigKindSesCompatible
-}
-
-// siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.
-func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
-	return siteapi.SiteSesConfigurationSet(s)
-}
-
 func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
@@ -3475,21 +3418,7 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
-	if cfg.SES != nil && cfg.SES.ConnectionID != 0 {
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSesConfigSiteIntegrationConfigSum(c.ConnectedSesConfigToResource(*cfg.SES))}, nil
-	}
 	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		if cfg.SMTP.ConnectionID != 0 {
-			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSmtpConfigSiteIntegrationConfigSum(c.ConnectedSmtpConfigToResource(*cfg.SMTP))}, nil
-		}
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
-	case integrations.KindSESCompatible:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
-	case integrations.KindSES:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
-	case integrations.KindInbox:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
@@ -3497,6 +3426,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
+	case integrations.KindGeneric:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteGenericConfigSiteIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 	}
 	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

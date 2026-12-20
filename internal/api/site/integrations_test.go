@@ -18,7 +18,7 @@ import (
 func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, provider string, settings siteapi.ConnectionSettings) siteapi.EntityId {
 	t.Helper()
 	// test writes: authorize the Connection used by the sender under test.
-	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: siteapi.Name(provider), ProviderId: provider, Authorization: settings,
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
@@ -28,7 +28,7 @@ func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityI
 func smtpInputAt(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, provider, host, password string) siteapi.SiteCreateIntegrationConfigInput {
 	t.Helper()
 	id := siteEmailAccount(t, c, workspace, provider, smtpAccountSettings(provider, host, password))
-	return smtpSenderInput(id, "noreply@acme.test")
+	return emailSenderInput(provider, id, "noreply@acme.test")
 }
 
 // smtpAccountSettings names the relay as the provider's own form does: only plain SMTP takes a host.
@@ -45,10 +45,27 @@ func smtpAccountSettings(provider, host, password string) siteapi.ConnectionSett
 	return settings
 }
 
-func smtpSenderInput(id siteapi.EntityId, from siteapi.EmailAddress) siteapi.SiteCreateIntegrationConfigInput {
-	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum(
-		siteapi.SiteConnectedSmtpConfigInput{ConnectionId: id, From: from},
+// genericEmailSender is a generic email sender of the Provider provider, sending through the
+// Connection id with the from address and the extra values (name, value, ...) of the use schema.
+func genericEmailSender(provider string, id siteapi.EntityId, from string, extra ...string) siteapi.SiteGenericConfigInput {
+	values := siteapi.SiteSenderValues{"from": from}
+	for i := 0; i+1 < len(extra); i += 2 {
+		values[extra[i]] = extra[i+1]
+	}
+	return siteapi.SiteGenericConfigInput{
+		Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderId: provider, Channel: siteapi.IntegrationChannelEmail,
+		ConnectionId: siteapi.NewOptEntityId(id), Values: values,
+	}
+}
+
+func emailSenderInput(provider string, id siteapi.EntityId, from string, extra ...string) siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+		genericEmailSender(provider, id, from, extra...),
 	)}
+}
+
+func smtpSenderInput(id siteapi.EntityId, from string) siteapi.SiteCreateIntegrationConfigInput {
+	return emailSenderInput("smtp", id, from)
 }
 
 func smtpInput(t *testing.T, c *siteapi.Client, host, password string) siteapi.SiteCreateIntegrationConfigInput {
@@ -63,56 +80,15 @@ func sesInput(t *testing.T, c *siteapi.Client, endpoint string) siteapi.SiteCrea
 		settings["endpoint"] = endpoint
 	}
 	id := siteEmailAccount(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "ses", settings)
-	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum(
-		siteapi.SiteConnectedSesConfigInput{ConnectionId: id, From: "noreply@acme.test"},
-	)}
+	return emailSenderInput("ses", id, "noreply@acme.test")
 }
 
-func saveSMTPSettings(id siteapi.EntityId, from siteapi.EmailAddress) siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(
-		siteapi.SiteConnectedSmtpConfigInput{ConnectionId: id, From: from},
-	)}
+func saveSMTPSettings(id siteapi.EntityId, from string) siteapi.SiteIntegrationConfigInput {
+	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(genericEmailSender("smtp", id, from))}
 }
 
 func saveEmailInput(input siteapi.SiteCreateIntegrationConfigInput) siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSesConfigInputSiteIntegrationConfigInputSum(
-		input.OneOf.SiteConnectedSesConfigInput,
-	)}
-}
-
-func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-
-	// SES integration targeting an SES-compatible endpoint (e.g. a self-hosted gateway), which
-	// takes its Provider limit.
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name:         siteapi.NewOptName("Custom SES"),
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: sesInput(t, c, "https://email.example.com").OneOf,
-		},
-	}, params)
-	require.NoError(t, err)
-	res := created
-
-	// The sender reports a compatible endpoint without copying the account settings.
-	sesOut, ok := res.Config.OneOf.GetSiteConnectedSesConfig()
-	require.Truef(t, ok, "config is sesCompatible")
-	assert.True(t, sesOut.Compatible)
-
-	// An Amazon SES Connection uses the default endpoint.
-	plain, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name:   siteapi.NewOptName("AWS"),
-		Config: sesInput(t, c, ""),
-	}, params)
-	require.NoError(t, err)
-	plainSes, ok := plain.Config.OneOf.GetSiteConnectedSesConfig()
-	require.Truef(t, ok, "config is ses")
-	assert.False(t, plainSes.Compatible)
+	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(input.OneOf.SiteGenericConfigInput)}
 }
 
 func TestSiteIntegrationsCRUD(t *testing.T) {
@@ -127,13 +103,15 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	}, params)
 	require.NoError(t, err)
 	res := created
-	assert.Equal(t, "smtp", res.Provider)
+	assert.Equal(t, "smtp", res.Provider, "a generic sender names its Provider")
 	assert.Equal(t, siteapi.IntegrationChannelEmail, res.Channel)
 	assert.True(t, res.Enabled)
 
-	smtpOut, ok := res.Config.OneOf.GetSiteConnectedSmtpConfig()
+	smtpOut, ok := res.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
+	assert.Equal(t, "smtp", smtpOut.ProviderId)
 	assert.NotEmpty(t, smtpOut.ConnectionId)
+	assert.Equal(t, "noreply@acme.test", smtpOut.Address, "a sender is shown by the field its use schema names")
 
 	// Stored config must be ciphertext, never the plaintext password.
 	rowID := testhelper.Key(res.ID)
@@ -154,15 +132,11 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed SMTP", updated.Name)
-	saved, err := saveCredentials(t, c, res.ID, new(siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(siteapi.SiteConnectedSmtpConfigInput{
-			ConnectionId: smtpOut.ConnectionId, From: "sender@example.com",
-		}),
-	}))
+	saved, err := saveCredentials(t, c, res.ID, new(saveSMTPSettings(smtpOut.ConnectionId.Value, "sender@example.com")))
 	require.NoError(t, err)
-	savedSMTP, ok := saved.Config.OneOf.GetSiteConnectedSmtpConfig()
+	savedSMTP, ok := saved.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, siteapi.EmailAddress("sender@example.com"), savedSMTP.From)
+	assert.Equal(t, "sender@example.com", savedSMTP.Address)
 	assert.Equal(t, "Renamed SMTP", saved.Name)
 
 	// Delete takes it out of the list for good; the row is discarded, not removed (ADR 0049).
@@ -176,8 +150,8 @@ func TestSiteIntegrationsRejectsWrongProviderOnUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	// Swapping an SMTP relay's config to a different provider kind is rejected.
-	_, err := saveCredentials(t, c, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeGenericAID), new(saveEmailInput(sesInput(t, c, ""))))
+	// Moving a sender to another Provider is rejected: the Provider is set when it is created.
+	_, err := saveCredentials(t, c, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeGenericAID), new(saveEmailInput(smtpInput(t, c, "smtp.example.com", "pw"))))
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -272,7 +246,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: an insecure endpoint must be refused at the Connection boundary.
-	_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "SES", ProviderId: "ses",
 		Authorization: siteapi.ConnectionSettings{
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
@@ -289,7 +263,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "SES account", ProviderId: "ses",
 		Authorization: siteapi.ConnectionSettings{
 			"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": t.Name(),
@@ -299,12 +273,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 	require.NoError(t, err)
 
 	input := &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewSiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteConnectedSesConfigInput{
-				Kind: siteapi.SiteConnectedSesConfigInputKindConnectedSes, ConnectionId: connection.ID,
-				From: "news@acme.test", ConfigurationSet: "newsletter",
-			}),
-		},
+		Config:       emailSenderInput("ses", connection.ID, "news@acme.test", "configurationSet", "newsletter"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(100),
 	}
@@ -313,16 +282,15 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 
 	created, err := owner.SiteIntegrationsCreate(t.Context(), input, siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
-	sender, ok := created.Config.OneOf.GetSiteConnectedSesConfig()
+	sender, ok := created.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, connection.ID, sender.ConnectionId)
-	assert.Equal(t, siteapi.SiteSesConfigurationSet("newsletter"), sender.ConfigurationSet)
-	assert.True(t, sender.Compatible)
+	assert.Equal(t, siteapi.NewOptEntityId(connection.ID), sender.ConnectionId)
+	assert.Equal(t, "newsletter", sender.Values["configurationSet"])
 }
 
 func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
-	for provider, adapters := range map[string][]siteapi.InboundAdapterName{
-		"smtp": nil, "mailgun": {siteapi.InboundAdapterNameMailgun}, "postmark": {siteapi.InboundAdapterNamePostmark},
+	for provider, adapters := range map[string][]string{
+		"smtp": {"sns", "eventPublishing", "postmark", "mailgun"}, "mailgun": {"mailgun"}, "postmark": {"postmark"},
 	} {
 		t.Run(provider, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -337,27 +305,20 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			})
 			require.True(t, ok)
 			assert.NotEmpty(t, entry.AccountSchema)
-			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 				Name: siteapi.Name(provider), ProviderId: provider,
 				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
-			input := &siteapi.SiteCreateIntegrationInput{
-				Config: siteapi.SiteCreateIntegrationConfigInput{
-					OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteConnectedSmtpConfigInput{
-						Kind: siteapi.SiteConnectedSmtpConfigInputKindConnectedSmtp, ConnectionId: connection.ID,
-						From: "news@acme.test",
-					}),
-				},
-			}
+			input := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput(provider, connection.ID, "news@acme.test")}
 			_, err = other.SiteIntegrationsCreate(t.Context(), input, siteapi.SiteIntegrationsCreateParams{WorkspaceId: globex})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			created, err := owner.SiteIntegrationsCreate(t.Context(), input, siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
-			sender, ok := created.Config.OneOf.GetSiteConnectedSmtpConfig()
+			sender, ok := created.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
-			assert.Equal(t, connection.ID, sender.ConnectionId)
-			assert.ElementsMatch(t, adapters, created.InboundAdapters)
+			assert.Equal(t, siteapi.NewOptEntityId(connection.ID), sender.ConnectionId)
+			assert.ElementsMatch(t, adapters, lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
 		})
 	}
 }

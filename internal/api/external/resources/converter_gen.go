@@ -73,7 +73,6 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -1586,25 +1585,6 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
-func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) external.ConnectedSesConfig {
-	var externalapiConnectedSesConfig external.ConnectedSesConfig
-	externalapiConnectedSesConfig.Kind = connectedSesConfigKind(source)
-	externalapiConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSesConfig.From = external.EmailAddress(source.From)
-	externalapiConnectedSesConfig.FromName = source.FromName
-	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
-	externalapiConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	externalapiConnectedSesConfig.Compatible = source.Compatible()
-	return externalapiConnectedSesConfig
-}
-func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) external.ConnectedSmtpConfig {
-	var externalapiConnectedSmtpConfig external.ConnectedSmtpConfig
-	externalapiConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
-	externalapiConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmtpConfig.From = external.EmailAddress(source.From)
-	externalapiConnectedSmtpConfig.FromName = source.FromName
-	return externalapiConnectedSmtpConfig
-}
 func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) external.ConnectedTelegramConfig {
 	var externalapiConnectedTelegramConfig external.ConnectedTelegramConfig
 	externalapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
@@ -1645,6 +1625,12 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 		externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
 			externalapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
+		}
+	}
+	if source.Warnings != nil {
+		externalapiConnectionCheck.Warnings = make([]external.SenderWarning, len(source.Warnings))
+		for k := 0; k < len(source.Warnings); k++ {
+			externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 		}
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
@@ -2642,6 +2628,16 @@ func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) exte
 	externalapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return externalapiFrequencyCap
 }
+func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGeneric) external.GenericConfig {
+	var externalapiGenericConfig external.GenericConfig
+	externalapiGenericConfig.Kind = genericConfigKind(source)
+	externalapiGenericConfig.ProviderId = providerIDOut(source.ProviderID)
+	externalapiGenericConfig.ConnectionId = optEntityID(source.ConnectionID)
+	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
+	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
+	externalapiGenericConfig.Address = source.Address
+	return externalapiGenericConfig
+}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
@@ -2699,22 +2695,6 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHttpStep.HasSecret = source.HasSecret
 	return externalapiHttpStep
 }
-func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) external.InboundAdapterName {
-	var externalapiInboundAdapterName external.InboundAdapterName
-	switch source {
-	case inboundadapter.Mailgun:
-		externalapiInboundAdapterName = external.InboundAdapterNameMailgun
-	case inboundadapter.Postmark:
-		externalapiInboundAdapterName = external.InboundAdapterNamePostmark
-	case inboundadapter.SES:
-		externalapiInboundAdapterName = external.InboundAdapterNameSes
-	case inboundadapter.Telegram:
-		externalapiInboundAdapterName = external.InboundAdapterNameTelegram
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiInboundAdapterName
-}
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) external.IntegrationChannel {
 	var externalapiIntegrationChannel external.IntegrationChannel
 	switch source {
@@ -2758,8 +2738,8 @@ func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[integration
 func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) external.IntegrationProvider {
 	var externalapiIntegrationProvider external.IntegrationProvider
 	switch source {
-	case providers.Inbox:
-		externalapiIntegrationProvider = external.IntegrationProviderInbox
+	case providers.Generic:
+		externalapiIntegrationProvider = external.IntegrationProviderGeneric
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
 	case providers.SMS:
@@ -2827,13 +2807,14 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		return externalapiIntegrationResource, err
 	}
 	externalapiIntegrationResource.Config = externalapiIntegrationConfig
-	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
-	if source.InboundAdapters != nil {
-		externalapiIntegrationResource.InboundAdapters = make([]external.InboundAdapterName, len(source.InboundAdapters))
-		for i := 0; i < len(source.InboundAdapters); i++ {
-			externalapiIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
+	if source.Warnings != nil {
+		externalapiIntegrationResource.Warnings = make([]external.SenderWarning, len(source.Warnings))
+		for i := 0; i < len(source.Warnings); i++ {
+			externalapiIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
 		}
 	}
+	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
+	externalapiIntegrationResource.InboundAdapters = inboundAdapterNames(source.InboundAdapters)
 	externalapiIntegrationResource.HookUrl = source.HookURL
 	var pTimeTime *time.Time
 	if source.Row != nil {
@@ -3571,6 +3552,8 @@ func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.S
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) external.ProviderSetup {
 	var externalapiProviderSetup external.ProviderSetup
 	switch source {
+	case providercatalog.SetupAccountSchema:
+		externalapiProviderSetup = external.ProviderSetupAccountSchema
 	case providercatalog.SetupAuthorizationRequired:
 		externalapiProviderSetup = external.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
@@ -3589,16 +3572,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		externalapiProviderSetup = external.ProviderSetupRetired
-	case providercatalog.SetupSES:
-		externalapiProviderSetup = external.ProviderSetupSes
-	case providercatalog.SetupSMS:
-		externalapiProviderSetup = external.ProviderSetupSMS
-	case providercatalog.SetupSMTP:
-		externalapiProviderSetup = external.ProviderSetupSMTP
 	case providercatalog.SetupSettingsIncompatible:
 		externalapiProviderSetup = external.ProviderSetupSettingsIncompatible
-	case providercatalog.SetupTelegram:
-		externalapiProviderSetup = external.ProviderSetupTelegram
 	case providercatalog.SetupUnavailable:
 		externalapiProviderSetup = external.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:
@@ -4042,6 +4017,22 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) ex
 	externalapiSendCap.SentLast24h = count(source.Sent24h)
 	return externalapiSendCap
 }
+func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCode) external.SenderWarningCode {
+	var externalapiSenderWarningCode external.SenderWarningCode
+	switch source {
+	case connections.WarningSettingNotFound:
+		externalapiSenderWarningCode = external.SenderWarningCodeSettingNotFound
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSenderWarningCode
+}
+func (c *ConverterImpl) SenderWarningToResource(source connections.CheckWarning) external.SenderWarning {
+	var externalapiSenderWarning external.SenderWarning
+	externalapiSenderWarning.Code = c.SenderWarningCodeToResource(source.Code)
+	externalapiSenderWarning.Property = source.Property
+	return externalapiSenderWarning
+}
 func (c *ConverterImpl) SendingDomainCreated(source external.SendingDomainResource) external.SendingDomainResourceHeaders {
 	var externalapiSendingDomainResourceHeaders external.SendingDomainResourceHeaders
 	externalapiSendingDomainResourceHeaders.Location = sendingDomainLocation(source.ID)
@@ -4261,29 +4252,6 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) ex
 	}
 	return externalapiSendingWindow
 }
-func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) external.SesCompatibleConfig {
-	var externalapiSesCompatibleConfig external.SesCompatibleConfig
-	externalapiSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
-	externalapiSesCompatibleConfig.Endpoint = source.Endpoint
-	externalapiSesCompatibleConfig.Region = source.Region
-	externalapiSesCompatibleConfig.From = external.EmailAddress(source.From)
-	externalapiSesCompatibleConfig.FromName = omitEmpty(source.FromName)
-	externalapiSesCompatibleConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
-	externalapiSesCompatibleConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	externalapiSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	return externalapiSesCompatibleConfig
-}
-func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) external.SesConfig {
-	var externalapiSesConfig external.SesConfig
-	externalapiSesConfig.Kind = sesConfigKind(source)
-	externalapiSesConfig.Region = source.Region
-	externalapiSesConfig.From = external.EmailAddress(source.From)
-	externalapiSesConfig.FromName = omitEmpty(source.FromName)
-	externalapiSesConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
-	externalapiSesConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	externalapiSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	return externalapiSesConfig
-}
 func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *external.SkippedEntryList {
 	var externalapiSkippedEntryList external.SkippedEntryList
 	externalapiSkippedEntryList.Items = make([]external.SkippedEntryResource, len(source.Items))
@@ -4439,16 +4407,6 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.S
 	externalapiSmsStep.LinkTracking = source.LinkTracking
 	externalapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiSmsStep
-}
-func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) external.SmtpConfig {
-	var externalapiSmtpConfig external.SmtpConfig
-	externalapiSmtpConfig.Kind = smtpConfigKind(source)
-	externalapiSmtpConfig.Host = source.Host
-	externalapiSmtpConfig.Port = count(source.Port)
-	externalapiSmtpConfig.Username = omitEmpty(source.Username)
-	externalapiSmtpConfig.From = external.EmailAddress(source.From)
-	externalapiSmtpConfig.FromName = omitEmpty(source.FromName)
-	return externalapiSmtpConfig
 }
 func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) external.SplitPathStepSum {
 	var externalapiSplitPathStepSum external.SplitPathStepSum
@@ -5718,6 +5676,16 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[string]string) external.SenderValues {
+	var externalapiSenderValues external.SenderValues
+	if source != nil {
+		externalapiSenderValues = make(external.SenderValues, len(source))
+		for key, value := range source {
+			externalapiSenderValues[key] = value
+		}
+	}
+	return externalapiSenderValues
 }
 func (c *ConverterImpl) mapStringStringToExternalapiSmsSenderSettings(source map[string]string) external.SmsSenderSettings {
 	var externalapiSmsSenderSettings external.SmsSenderSettings

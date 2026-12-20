@@ -10,7 +10,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -119,30 +118,15 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if status != "" {
 		return status
 	}
-	if check.setup.ValidateAccount(account) != nil || (check.kind == providercatalog.SetupSES && !sharedses.ValidEndpoint(account["endpoint"])) {
+	if check.setup.ValidateAccount(account) != nil {
 		return providerexecutor.AuthorizationRequired
 	}
 	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
 		return providerexecutor.SettingsIncompatible
 	}
 	for _, use := range row.Edges.Integrations {
-		switch use.Provider {
-		case providers.SMS:
-			if status := c.checkSMSUse(ctx, scope, check, from, use); status != "" {
-				return status
-			}
-		case providers.SES, providers.SMTP:
-			// Email routes store their settings in fixed app-owned formats.
-			if routeSetup(use.Provider) != check.kind || from != check.setup.Version ||
-				(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
-				return providerexecutor.SettingsIncompatible
-			}
-		case providers.Telegram:
-			if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
-				return providerexecutor.SettingsIncompatible
-			}
-		case providers.Inbox:
-			return providerexecutor.SettingsIncompatible
+		if status := c.checkUse(ctx, scope, check, from, use); status != "" {
+			return status
 		}
 	}
 	if from == check.setup.Version {
@@ -160,20 +144,28 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	return ""
 }
 
-// routeSetup is the setup flow whose fixed-format settings an email or bot route of the provider
-// stores, empty for any other: an SMS route is checked against its use schema (checkSMSUse).
-func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
-	switch provider {
-	case providers.SES:
-		return providercatalog.SetupSES
-	case providers.SMTP:
-		return providercatalog.SetupSMTP
+// checkUse is whether one Integration that sends through the Connection still fits the candidate
+// settings.
+func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
+	switch use.Provider {
+	case providers.SMS:
+		return c.checkSMSUse(ctx, scope, check, from, use)
+	case providers.SES, providers.SMTP:
+		// No sender is stored under these: an email sender is a generic one.
 	case providers.Telegram:
-		return providercatalog.SetupTelegram
-	case providers.SMS, providers.Inbox:
-		return ""
+		if !check.sends(v1.Capability_CAPABILITY_TELEGRAM_BOT) || from != check.setup.Version {
+			return providerexecutor.SettingsIncompatible
+		}
+	case providers.Generic:
+		// A generic sender keeps no setting of the account's, only its own values.
 	}
 	return ""
+}
+
+// sends is whether the candidate offers the Capability a typed route needs: the route's Channel
+// is what it must fit, not the Provider that offers it.
+func (c candidateSettings) sends(capability v1.Capability) bool {
+	return slices.Contains(c.manifest.GetCapabilities(), capability)
 }
 
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {

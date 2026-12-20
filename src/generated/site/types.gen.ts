@@ -2282,11 +2282,6 @@ export type AwaitedSourceInput = {
   name: StepName;
 };
 
-/**
- * The user name an HTTP basic auth callback is posted with
- */
-export type BasicAuthUser = string;
-
 export type BindingEventProperties = {
   integrationId: number;
 };
@@ -3241,27 +3236,6 @@ export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'con
  */
 export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
-export type ConnectedSesConfig = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SesConfigurationSetName | null;
-  configurationSetMissing: boolean;
-  compatible: boolean;
-};
-
-/**
- * Sender settings for an Amazon SES or SES-compatible Connection.
- */
-export type ConnectedSesConfigInput = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet?: SesConfigurationSetName | null;
-};
-
 /**
  * The settings and callback setup outcome for a Connection-backed SMS sender.
  */
@@ -3279,26 +3253,6 @@ export type ConnectedSmsConfigInput = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type ConnectedSmtpConfig = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type ConnectedSmtpConfigInput = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
 };
 
 /**
@@ -3335,6 +3289,10 @@ export type ConnectionCheck = {
   issue?: ConnectionCheckIssue;
   permissions: Array<ConnectionPermissionCheck>;
   features: Array<ConnectionFeatureCheck>;
+  /**
+   * What the check found wrong with a setting, by code and property.
+   */
+  warnings: Array<SenderWarning>;
   accountBalance?: ConnectionAccountBalance;
 };
 
@@ -5407,13 +5365,6 @@ export type CountSystemEventSelectionInput = {
  */
 export type CountryCode = string;
 
-export type CreateAccountSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  name: Name;
-  providerId: string;
-  authorization: ConnectionSettings;
-};
-
 /**
  * Request body for creating an automation (always created inactive)
  */
@@ -5516,28 +5467,11 @@ export type CreateContactInput = {
 };
 
 /**
- * The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
- */
-export type CreateInboundInput = ({
-  adapter: 'ses';
-} & CreateSesInboundInput) | ({
-  adapter: 'postmark';
-} & CreatePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & CreateMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & TelegramInboundInput);
-
-/**
  * Sender settings submitted on creation, discriminated by `kind`.
  */
 export type CreateIntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfigInput) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
+  kind: 'generic';
+} & GenericConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
@@ -5546,7 +5480,7 @@ export type CreateIntegrationConfigInput = ({
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
  * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 export type CreateIntegrationInput = {
   /**
@@ -5555,56 +5489,22 @@ export type CreateIntegrationInput = {
   name: Name;
   enabled?: boolean;
   /**
-   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
    */
   maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  inbound?: CreateInboundInput | null;
-};
-
-export type CreateKnownSenderSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  name: Name;
-  providerId: string;
-  authorization: ConnectionSettings;
-  sender: KnownSenderSetupInput;
-};
-
-/**
- * Mailgun's Inbound adapter as a create writes it
- */
-export type CreateMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: NewSecret;
-};
-
-/**
- * Postmark's Inbound adapter as a create writes it
- */
-export type CreatePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
+  inbound?: InboundInput | null;
 };
 
 /**
@@ -5637,11 +5537,6 @@ export type CreateSegmentInput = {
   condition: SegmentConditionInput;
 };
 
-export type CreateSenderSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  sender: SiteCreateIntegrationInput;
-};
-
 /**
  * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
  */
@@ -5658,38 +5553,6 @@ export type CreateSendingDomainInput = {
    * The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
    */
   defaultReplyTo?: EmailAddress | null;
-};
-
-/**
- * SES's event-publishing form as a create writes it
- */
-export type CreateSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: NewSecret;
-};
-
-/**
- * The form SES's callbacks are read in, as a create writes it
- */
-export type CreateSesFormInput = ({
-  form: 'sns';
-} & SesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & CreateSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as a create writes it
- */
-export type CreateSesInboundInput = {
-  adapter: 'ses';
-  form: CreateSesFormInput;
 };
 
 /**
@@ -6281,11 +6144,29 @@ export type DryRunRuleInput = {
   eventId: EntityId;
 };
 
+export type EditableGenericSenderSettings = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
 export type EditableSenderConfig = ({
-  kind: 'connectedSmtp';
-} & EditableSmtpSenderSettings) | ({
-  kind: 'connectedSes';
-} & EditableSesSenderSettings) | ({
+  kind: 'generic';
+} & EditableGenericSenderSettings) | ({
   kind: 'connectedSms';
 } & EditableSmsSenderSettings) | ({
   kind: 'connectedTelegram';
@@ -6295,25 +6176,10 @@ export type EditableSenderSettings = {
   config: EditableSenderConfig;
 };
 
-export type EditableSesSenderSettings = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-};
-
 export type EditableSmsSenderSettings = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-};
-
-export type EditableSmtpSenderSettings = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
 };
 
 export type EditableTelegramSenderSettings = {
@@ -7842,6 +7708,78 @@ export type FilterPropertyLeafInput = {
 };
 
 /**
+ * A sender whose Connection is the one being created with it.
+ */
+export type FirstSenderConfigInput = ({
+  kind: 'connectedSms';
+} & FirstSenderSmsConfig) | ({
+  kind: 'connectedTelegram';
+} & FirstSenderTelegramConfig) | ({
+  kind: 'generic';
+} & FirstSenderGenericConfig);
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderGenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
+/**
+ * The first sender of a new account: a sender whose Connection is the account the request creates.
+ */
+export type FirstSenderInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
+  name?: Name;
+  /**
+   * Whether it may be used for sending; true when omitted
+   */
+  enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   */
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
+   */
+  maxPerDay?: MaxPerDay | null;
+  config: FirstSenderConfigInput;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderSmsConfig = {
+  kind: 'connectedSms';
+  settings: SmsSenderSettings;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderTelegramConfig = {
+  kind: 'connectedTelegram';
+};
+
+/**
  * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
  */
 export type FontFamily = string;
@@ -7950,6 +7888,72 @@ export type FrequencyCapMaxMessages = number;
  * A Frequency cap's rolling period in minutes: one minute to seven days
  */
 export type FrequencyCapPeriodMinutes = number;
+
+export type GenericAttachmentSettings = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
+/**
+ * A sender of any Provider as returned.
+ */
+export type GenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SenderValues;
+  /**
+   * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+   */
+  address: string;
+};
+
+/**
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export type GenericConfigInput = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SenderValues;
+};
 
 /**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
@@ -8246,64 +8250,49 @@ export type ImageType = typeof ImageType[keyof typeof ImageType];
  */
 export type ImageUrl = string;
 
-/**
- * The Inbound adapter names, as an Integration's provider lists the ones it takes
- */
-export const InboundAdapterName = {
-  SES: 'ses',
-  POSTMARK: 'postmark',
-  MAILGUN: 'mailgun',
-  TELEGRAM: 'telegram'
-} as const;
-
-/**
- * The Inbound adapter names, as an Integration's provider lists the ones it takes
- */
-export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
-
 export type InboundEventProperties = {
   integrationId: number;
   text: string;
 };
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+ * The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
  */
-export type InboundInput = ({
-  adapter: 'ses';
-} & SesInboundInput) | ({
-  adapter: 'postmark';
-} & PostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & MailgunInboundInput) | ({
-  adapter: 'telegram';
-} & TelegramInboundInput);
+export type InboundInput = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  values: InboundValues;
+};
 
 /**
  * The Inbound adapter an Integration reads its callbacks with, as saved
  */
-export type InboundResource = ({
-  adapter: 'ses';
-} & SesInboundResource) | ({
-  adapter: 'postmark';
-} & PostmarkInboundResource) | ({
-  adapter: 'mailgun';
-} & MailgunInboundResource) | ({
-  adapter: 'telegram';
-} & TelegramInboundResource);
-
-/**
- * The Test inbox has no settings
- */
-export type InboxConfig = {
-  kind: 'inbox';
+export type InboundResource = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  /**
+   * The settings that are not secrets, by field name
+   */
+  values: InboundValues;
+  /**
+   * The names of the secret fields that have a saved value, which no read shows
+   */
+  secretsSet: Array<string>;
+  /**
+   * The names of the secret fields that are rotating: their old value is still accepted
+   */
+  secretsRetiring: Array<string>;
 };
 
 /**
- * The Test inbox takes no credentials: a Workspace has at most one
+ * The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
  */
-export type InboxConfigInput = {
-  kind: 'inbox';
+export type InboundValues = {
+  [key: string]: string;
 };
 
 /**
@@ -8373,18 +8362,8 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
 export type IntegrationConfig = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfig) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfig) | ({
-  kind: 'smtp';
-} & SmtpConfig) | ({
-  kind: 'ses';
-} & SesConfig) | ({
-  kind: 'sesCompatible';
-} & SesCompatibleConfig) | ({
-  kind: 'inbox';
-} & InboxConfig) | ({
+  kind: 'generic';
+} & GenericConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
@@ -8396,12 +8375,8 @@ export type IntegrationConfig = ({
  * Provider config submitted by the caller, discriminated by `kind`.
  */
 export type IntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfigInput) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
+  kind: 'generic';
+} & GenericConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
@@ -8420,9 +8395,9 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  SMS: 'sms'
+  SMS: 'sms',
+  GENERIC: 'generic'
 } as const;
 
 /**
@@ -8494,43 +8469,6 @@ export type KeptResponse = {
  * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
  */
 export type KeptSecret = string;
-
-/**
- * A sender whose Connection will be supplied by this submission.
- */
-export type KnownSenderConfigInput = ({
-  kind: 'connectedSmtp';
-} & SetupSmtpSenderConfig) | ({
-  kind: 'connectedSes';
-} & SetupSesSenderConfig) | ({
-  kind: 'connectedSms';
-} & SetupSmsSenderConfig) | ({
-  kind: 'connectedTelegram';
-} & SetupTelegramSenderConfig);
-
-export type KnownSenderSetupInput = {
-  /**
-   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
-   */
-  name?: Name;
-  /**
-   * Whether it may be used for sending; true when omitted
-   */
-  enabled?: boolean;
-  /**
-   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
-   */
-  isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
-   */
-  maxPerDay?: MaxPerDay | null;
-  config: KnownSenderConfigInput;
-};
 
 /**
  * The label a Staff member gives a published Legal document version, unique per item
@@ -8887,42 +8825,6 @@ export type MailboxProviderFigures = {
    */
   complaintRate: RateTriple | null;
 };
-
-/**
- * Mailgun's Inbound adapter as an update writes it
- */
-export type MailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: KeptSecret;
-};
-
-/**
- * Mailgun's Inbound adapter as saved
- */
-export type MailgunInboundResource = {
-  adapter: 'mailgun';
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<MailgunSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<MailgunSecret>;
-};
-
-/**
- * The name of a secret setting of the Mailgun adapter
- */
-export const MailgunSecret = { SIGNING_KEY: 'signingKey' } as const;
-
-/**
- * The name of a secret setting of the Mailgun adapter
- */
-export type MailgunSecret = typeof MailgunSecret[keyof typeof MailgunSecret];
 
 /**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
@@ -10321,50 +10223,6 @@ export type PostalAddressRegion = {
 };
 
 /**
- * Postmark's Inbound adapter as an update writes it
- */
-export type PostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-};
-
-/**
- * Postmark's Inbound adapter as saved
- */
-export type PostmarkInboundResource = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name the webhook is verified with
-   */
-  user: string;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<PostmarkSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<PostmarkSecret>;
-};
-
-/**
- * The name of a secret setting of the Postmark adapter
- */
-export const PostmarkSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the Postmark adapter
- */
-export type PostmarkSecret = typeof PostmarkSecret[keyof typeof PostmarkSecret];
-
-/**
  * Whether a value is set
  */
 export const PresenceOperator = { SET: 'set', NOT_SET: 'notSet' } as const;
@@ -10412,6 +10270,15 @@ export const PreviewSendVerdict = {
 } as const;
 
 export type PreviewSendVerdict = typeof PreviewSendVerdict[keyof typeof PreviewSendVerdict];
+
+/**
+ * The access of an account that is not saved yet, and what to look up with it.
+ */
+export type PreviewSenderOptionsInput = {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: ConnectionOptionsInput;
+};
 
 /**
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
@@ -10761,15 +10628,22 @@ export const ProviderSchemaProblem = {
 export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
 
 /**
+ * How many senders one account of a Provider takes.
+ */
+export const ProviderSendersPerAccount = { ONE: 'one', MANY: 'many' } as const;
+
+/**
+ * How many senders one account of a Provider takes.
+ */
+export type ProviderSendersPerAccount = typeof ProviderSendersPerAccount[keyof typeof ProviderSendersPerAccount];
+
+/**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export const ProviderSetup = {
   OAUTH: 'oauth',
   OAUTH_NOT_CONFIGURED: 'oauthNotConfigured',
-  TELEGRAM: 'telegram',
-  SMTP: 'smtp',
-  SES: 'ses',
-  SMS: 'sms',
+  ACCOUNT_SCHEMA: 'accountSchema',
   EVENT_SOURCE: 'eventSource',
   GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
@@ -10787,6 +10661,37 @@ export const ProviderSetup = {
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export type ProviderSetup = typeof ProviderSetup[keyof typeof ProviderSetup];
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export const ProviderSetupKind = {
+  ACCOUNT_SCHEMA: 'accountSchema',
+  OAUTH: 'oauth',
+  GUIDE_ONLY: 'guideOnly',
+  EVENT_SOURCE: 'eventSource',
+  UNSUPPORTED: 'unsupported',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export type ProviderSetupKind = typeof ProviderSetupKind[keyof typeof ProviderSetupKind];
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export const ProviderSetupStep = {
+  SENDING_DOMAIN: 'sendingDomain',
+  DELIVERY_NOTIFICATIONS: 'deliveryNotifications',
+  BUSINESS_DETAILS: 'businessDetails'
+} as const;
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export type ProviderSetupStep = typeof ProviderSetupStep[keyof typeof ProviderSetupStep];
 
 /**
  * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
@@ -11848,10 +11753,8 @@ export const SendScope = {
 export type SendScope = typeof SendScope[keyof typeof SendScope];
 
 export type SenderAttachmentSettings = ({
-  kind: 'connectedSmtp';
-} & SmtpAttachmentSettings) | ({
-  kind: 'connectedSes';
-} & SesAttachmentSettings) | ({
+  kind: 'generic';
+} & GenericAttachmentSettings) | ({
   kind: 'connectedTelegram';
 } & TelegramAttachmentSettings);
 
@@ -11864,6 +11767,34 @@ export const SenderSetupMode = { KNOWN: 'known', AFTER_ACCOUNT: 'afterAccount' }
  * When the first sender can be supplied.
  */
 export type SenderSetupMode = typeof SenderSetupMode[keyof typeof SenderSetupMode];
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export type SenderValues = {
+  [key: string]: string;
+};
+
+/**
+ * A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns.
+ */
+export type SenderWarning = {
+  code: SenderWarningCode;
+  /**
+   * The property of the Provider's use schema (or account schema) the warning concerns.
+   */
+  property: string;
+};
+
+/**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export const SenderWarningCode = { SETTING_NOT_FOUND: 'settingNotFound' } as const;
+
+/**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarningCode];
 
 /**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
@@ -12033,95 +11964,6 @@ export type SendingRules = {
    * The Sending windows
    */
   sendingWindows: Array<SendingWindow>;
-};
-
-export type SendingSetupConnected = {
-  state: 'connected';
-  connectionId: EntityId;
-  senderId: EntityId;
-};
-
-export type SendingSetupExpired = {
-  state: 'expired';
-};
-
-export type SendingSetupMissing = {
-  state: 'missing';
-};
-
-export const SendingSetupOperation = {
-  ACCOUNT: 'account',
-  SENDER: 'sender',
-  KNOWN_SENDER: 'knownSender'
-} as const;
-
-export type SendingSetupOperation = typeof SendingSetupOperation[keyof typeof SendingSetupOperation];
-
-export type SendingSetupOutcome = ({
-  state: 'missing';
-} & SendingSetupMissing) | ({
-  state: 'pending';
-} & SendingSetupPending) | ({
-  state: 'retryable';
-} & SendingSetupRetryable) | ({
-  state: 'saved';
-} & SendingSetupSaved) | ({
-  state: 'rejected';
-} & SendingSetupRejected) | ({
-  state: 'expired';
-} & SendingSetupExpired) | ({
-  state: 'connected';
-} & SendingSetupConnected) | ({
-  state: 'senderRequired';
-} & SendingSetupSenderRequired) | ({
-  state: 'unconfirmed';
-} & SendingSetupUnconfirmed);
-
-export type SendingSetupPending = {
-  state: 'pending';
-  connectionId?: EntityId;
-};
-
-export type SendingSetupRejected = {
-  state: 'rejected';
-};
-
-export type SendingSetupRepairStatus = {
-  /**
-   * The Connection has an unresolved sender setup attempt.
-   */
-  required: boolean;
-};
-
-export type SendingSetupRetryable = {
-  state: 'retryable';
-  connectionId?: EntityId;
-};
-
-export type SendingSetupSaved = {
-  state: 'saved';
-  connectionId: EntityId;
-};
-
-export type SendingSetupSenderRequired = {
-  state: 'senderRequired';
-  connectionId: EntityId;
-  /**
-   * Safe field reasons from a refused sender setup.
-   */
-  errors: {
-    [key: string]: Array<string>;
-  };
-};
-
-/**
- * The opaque ID minted by the console for one sending setup submission.
- */
-export type SendingSetupSubmissionId = string;
-
-export type SendingSetupUnconfirmed = {
-  state: 'unconfirmed';
-  connectionId: EntityId;
 };
 
 /**
@@ -12339,171 +12181,6 @@ export type SentByLeafInput = {
    * The Broadcast's or the Automation's id
    */
   id: EntityId;
-};
-
-export type SesAttachmentSettings = {
-  kind: 'connectedSes';
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-};
-
-/**
- * An SES-compatible service's config without the secret access key
- */
-export type SesCompatibleConfig = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint
-   */
-  endpoint: string;
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-  /**
-   * Last 4 chars of the access key id, for recognition
-   */
-  accessKeyIdLast4: string | null;
-  /**
-   * The SES configuration set every send names; empty when sends go through the account's default pool
-   */
-  configurationSet: SesConfigurationSetName | null;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
-};
-
-/**
- * Amazon SES config without the secret access key
- */
-export type SesConfig = {
-  kind: 'ses';
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-  /**
-   * Last 4 chars of the access key id, for recognition
-   */
-  accessKeyIdLast4: string | null;
-  /**
-   * The SES configuration set every send names; empty when sends go through the account's default pool
-   */
-  configurationSet: SesConfigurationSetName | null;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
-};
-
-/**
- * The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores
- */
-export type SesConfigurationSetName = string;
-
-/**
- * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
- */
-export type SesEndpoint = string;
-
-/**
- * SES's event-publishing form as an update writes it
- */
-export type SesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: KeptSecret;
-};
-
-/**
- * SES's event-publishing form as saved
- */
-export type SesEventPublishingFormResource = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name
-   */
-  user: string;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<SesEventPublishingSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<SesEventPublishingSecret>;
-};
-
-/**
- * The name of a secret setting of the SES adapter's event-publishing form
- */
-export const SesEventPublishingSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the SES adapter's event-publishing form
- */
-export type SesEventPublishingSecret = typeof SesEventPublishingSecret[keyof typeof SesEventPublishingSecret];
-
-/**
- * The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
- */
-export type SesFormInput = ({
-  form: 'sns';
-} & SesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SesEventPublishingFormInput);
-
-/**
- * The form SES's callbacks are read in, as saved
- */
-export type SesFormResource = ({
-  form: 'sns';
-} & SesSnsFormResource) | ({
-  form: 'eventPublishing';
-} & SesEventPublishingFormResource);
-
-/**
- * Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form`
- */
-export type SesInboundInput = {
-  adapter: 'ses';
-  form: SesFormInput;
-};
-
-/**
- * Amazon SES's Inbound adapter as saved
- */
-export type SesInboundResource = {
-  adapter: 'ses';
-  form: SesFormResource;
-};
-
-/**
- * SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused
- */
-export type SesSnsFormInput = {
-  form: 'sns';
-  /**
-   * The SNS topic your SES events are published to
-   */
-  topic: SnsTopicArn;
-};
-
-/**
- * SES's SNS form as saved
- */
-export type SesSnsFormResource = {
-  form: 'sns';
-  /**
-   * The topic the notifications are read from
-   */
-  topic: string;
 };
 
 /**
@@ -12792,40 +12469,6 @@ export const SetupScope = {
  * apart from the send class: they are no send-class scope and bring no mcp:send.
  */
 export type SetupScope = typeof SetupScope[keyof typeof SetupScope];
-
-/**
- * The template for omitting properties.
- */
-export type SetupSesSenderConfig = {
-  kind: 'connectedSes';
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupSmsSenderConfig = {
-  kind: 'connectedSms';
-  settings: SmsSenderSettings;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupSmtpSenderConfig = {
-  kind: 'connectedSmtp';
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupTelegramSenderConfig = {
-  kind: 'connectedTelegram';
-};
 
 /**
  * A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as
@@ -15012,47 +14655,6 @@ export type SiteConfirmationPage = {
   brand: SitePublicBrand;
 };
 
-export type SiteConnectedSesConfig = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-  configurationSetMissing: boolean;
-  compatible: boolean;
-};
-
-/**
- * The app-owned settings of a sender using an SES Connection.
- */
-export type SiteConnectedSesConfigInput = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type SiteConnectedSmtpConfig = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type SiteConnectedSmtpConfigInput = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-};
-
 export type SiteConnectionDependencies = {
   senders: Array<ConnectionSender>;
   /**
@@ -15580,6 +15182,16 @@ export type SiteCreateBroadcastFields = {
 };
 
 /**
+ * Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.
+ */
+export type SiteCreateConnectionInput = {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+  sender?: FirstSenderInput;
+};
+
+/**
  * Site request body for creating a contact: the fields the console edits, each from its default
  * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
  * own operations. A field left out takes its default.
@@ -15667,35 +15279,18 @@ export type SiteCreateEventSourceInput = {
 };
 
 /**
- * An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
- */
-export type SiteCreateInboundInput = ({
-  adapter: 'ses';
-} & SiteCreateSesInboundInput) | ({
-  adapter: 'postmark';
-} & SiteCreatePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & SiteCreateMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & SiteTelegramInboundInput);
-
-/**
  * The Connection and sender settings used to create an Integration
  */
 export type SiteCreateIntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & SiteConnectedSmtpConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
-  kind: 'connectedSes';
-} & SiteConnectedSesConfigInput);
+  kind: 'generic';
+} & SiteGenericConfigInput);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
  */
 export type SiteCreateIntegrationInput = {
   /**
@@ -15711,18 +15306,18 @@ export type SiteCreateIntegrationInput = {
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
    */
   maxPerDay?: MaxPerDay | null;
   config: SiteCreateIntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  inbound?: SiteCreateInboundInput | null;
+  inbound?: SiteInboundInput | null;
 };
 
 /**
@@ -15744,19 +15339,6 @@ export type SiteCreateInvitationInput = {
 export type SiteCreateInvitationResponse = {
   inviteUrl: string;
   resource: SiteInvitationResource;
-};
-
-/**
- * Mailgun's Inbound adapter as a create writes it: its signing key is required
- */
-export type SiteCreateMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 /**
@@ -15784,23 +15366,6 @@ export type SiteCreatePersonalTokenResponse = {
 };
 
 /**
- * Postmark's Inbound adapter as a create writes it: its secret is required
- */
-export type SiteCreatePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
  * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
  */
 export type SiteCreateRuleInput = {
@@ -15820,40 +15385,6 @@ export type SiteCreateRuleInput = {
    * The Actions to run, in order
    */
   actions?: Array<SiteRuleActionInput>;
-};
-
-/**
- * SES's event-publishing form as a create writes it: its secret is required
- */
-export type SiteCreateSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
- * The form SES's callbacks are read in, as a create writes it
- */
-export type SiteCreateSesFormInput = ({
-  form: 'sns';
-} & SiteSesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SiteCreateSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as a create writes it
- */
-export type SiteCreateSesInboundInput = {
-  adapter: 'ses';
-  form: SiteCreateSesFormInput;
 };
 
 /**
@@ -16754,6 +16285,56 @@ export type SiteForgotPasswordInput = {
 };
 
 /**
+ * A sender of any Provider as the console reads it.
+ */
+export type SiteGenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+  /**
+   * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+   */
+  address: string;
+};
+
+/**
+ * A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export type SiteGenericConfigInput = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
+/**
  * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
  */
 export type SiteHeldOptOut = {
@@ -16886,30 +16467,23 @@ export type SiteImage = {
 };
 
 /**
- * An Integration's Inbound adapter as the console reads it, discriminated by `adapter`
+ * The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
  */
-export type SiteInbound = ({
-  adapter: 'ses';
-} & SiteSesInbound) | ({
-  adapter: 'postmark';
-} & SitePostmarkInbound) | ({
-  adapter: 'mailgun';
-} & SiteMailgunInbound) | ({
-  adapter: 'telegram';
-} & SiteTelegramInbound);
-
-/**
- * An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over
- */
-export type SiteInboundInput = ({
-  adapter: 'ses';
-} & SiteSesInboundInput) | ({
-  adapter: 'postmark';
-} & SitePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & SiteMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & SiteTelegramInboundInput);
+export type SiteInboundInput = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  values: InboundValues;
+  /**
+   * The resource's `secretsSet` as read: taken and ignored
+   */
+  secretsSet?: unknown;
+  /**
+   * The resource's `secretsRetiring` as read: taken and ignored
+   */
+  secretsRetiring?: unknown;
+};
 
 /**
  * What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
@@ -16928,37 +16502,25 @@ export type SiteInstanceRelease = {
  * An Integration's config as the console reads it, discriminated by `kind`
  */
 export type SiteIntegrationConfig = ({
-  kind: 'connectedSmtp';
-} & SiteConnectedSmtpConfig) | ({
-  kind: 'smtp';
-} & SiteSmtpConfig) | ({
-  kind: 'ses';
-} & SiteSesConfig) | ({
-  kind: 'sesCompatible';
-} & SiteSesCompatibleConfig) | ({
-  kind: 'inbox';
-} & InboxConfig) | ({
   kind: 'telegram';
 } & SiteTelegramConfig) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig) | ({
-  kind: 'connectedSes';
-} & SiteConnectedSesConfig);
+  kind: 'generic';
+} & SiteGenericConfig);
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
  */
 export type SiteIntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & SiteConnectedSmtpConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
-  kind: 'connectedSes';
-} & SiteConnectedSesConfigInput);
+  kind: 'generic';
+} & SiteGenericConfigInput);
 
 /**
  * A workspace sending-provider integration
@@ -17009,6 +16571,10 @@ export type SiteIntegrationResource = {
    */
   config: SiteIntegrationConfig;
   /**
+   * What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+   */
+  warnings: Array<SenderWarning>;
+  /**
    * Current sender settings in the save operation's shape, when this Member may edit them.
    */
   editableSettings?: EditableSenderSettings;
@@ -17019,11 +16585,11 @@ export type SiteIntegrationResource = {
   /**
    * The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none
    */
-  inbound: SiteInbound | null;
+  inbound: InboundResource | null;
   /**
-   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+   * The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
    */
-  inboundAdapters: Array<InboundAdapterName>;
+  inboundAdapters: Array<SiteProviderInboundAdapter>;
   /**
    * Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
    */
@@ -17247,38 +16813,6 @@ export type SiteLoginSecondFactorInput = {
    * A current TOTP code from the authenticator app, or an unused Recovery code
    */
   code: string;
-};
-
-/**
- * Mailgun's Inbound adapter as the console reads it
- */
-export type SiteMailgunInbound = {
-  adapter: 'mailgun';
-  /**
-   * Never read back: always `''`
-   */
-  signingKey: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<MailgunSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<MailgunSecret>;
-};
-
-/**
- * Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one
- */
-export type SiteMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 /**
@@ -18330,46 +17864,6 @@ export type SitePostalAddress = {
   postalCode: string;
 };
 
-/**
- * Postmark's Inbound adapter as the console reads it
- */
-export type SitePostmarkInbound = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name the webhook is verified with
-   */
-  user: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<PostmarkSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<PostmarkSecret>;
-};
-
-/**
- * Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one
- */
-export type SitePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
 export const SitePreferenceChannel = {
   EMAIL: 'email',
   SMS: 'sms',
@@ -18648,6 +18142,31 @@ export type SiteProviderCatalogEntry = {
   smsSendSchema: string;
   senderSetupMode?: SenderSetupMode;
   /**
+   * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
+   */
+  useSchemas: {
+    [key: string]: string;
+  };
+  sendersPerAccount: ProviderSendersPerAccount;
+  /**
+   * The Provider's word for an account, singular.
+   */
+  accountNoun: string;
+  accountNounPlural: string;
+  /**
+   * The app implements the Provider itself: it has no account to connect.
+   */
+  builtIn: boolean;
+  inboundAdapters: Array<SiteProviderInboundAdapter>;
+  /**
+   * How an account is set up, in place of the per-Provider `setup`.
+   */
+  setupKind: ProviderSetupKind;
+  /**
+   * The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id.
+   */
+  setupSteps: Array<ProviderSetupStep>;
+  /**
    * SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
    */
   logoHash: string;
@@ -18669,6 +18188,18 @@ export type SiteProviderCatalogEntry = {
    */
   canAuthorizeAccount?: boolean;
   setupSections?: Array<SiteProviderSetupSection>;
+};
+
+/**
+ * An inbound callback adapter a Provider accepts.
+ */
+export type SiteProviderInboundAdapter = {
+  name: string;
+  signingScheme: string;
+  /**
+   * JSON Schema of the adapter's secret fields.
+   */
+  secretSchema: string;
 };
 
 /**
@@ -19859,6 +19390,13 @@ export type SiteSegmentResource = {
 };
 
 /**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export type SiteSenderValues = {
+  [key: string]: string;
+};
+
+/**
  * A Sending domain and guidance based on its recent email traffic.
  */
 export type SiteSendingDomainDetail = {
@@ -20006,189 +19544,6 @@ export type SiteSendingWindow = {
    * The days of the week; it opens on at least one
    */
   days: SendingWindowWeek;
-};
-
-/**
- * An SES-compatible service's settings, at its own endpoint
- */
-export type SiteSesCompatibleConfig = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: string;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * Never read back: always `''`; `accessKeyIdLast4` names the stored one
-   */
-  accessKeyId: string;
-  /**
-   * Never read back: always `''`
-   */
-  secretAccessKey: string;
-  /**
-   * The last 4 characters of the stored access key ID, for recognition
-   */
-  accessKeyIdLast4: string;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; `''` while none is set
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names; `''` when sends go through the account's default pool
-   */
-  configurationSet: SiteSesConfigurationSet;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
-};
-
-/**
- * An Amazon SES account's settings
- */
-export type SiteSesConfig = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * Never read back: always `''`; `accessKeyIdLast4` names the stored one
-   */
-  accessKeyId: string;
-  /**
-   * Never read back: always `''`
-   */
-  secretAccessKey: string;
-  /**
-   * The last 4 characters of the stored access key ID, for recognition
-   */
-  accessKeyIdLast4: string;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; `''` while none is set
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names; `''` when sends go through the account's default pool
-   */
-  configurationSet: SiteSesConfigurationSet;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
-};
-
-/**
- * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
- */
-export type SiteSesConfigurationSet = string;
-
-/**
- * SES's event-publishing form as the console reads it
- */
-export type SiteSesEventPublishingForm = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name
-   */
-  user: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<SesEventPublishingSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<SesEventPublishingSecret>;
-};
-
-/**
- * SES's event-publishing form as an update writes it: a blank secret keeps the saved one
- */
-export type SiteSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
- * The form SES's callbacks are read in, as the console reads it
- */
-export type SiteSesForm = ({
-  form: 'sns';
-} & SiteSesSnsForm) | ({
-  form: 'eventPublishing';
-} & SiteSesEventPublishingForm);
-
-/**
- * The form SES's callbacks are read in, as an update writes it
- */
-export type SiteSesFormInput = ({
-  form: 'sns';
-} & SiteSesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SiteSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as the console reads it
- */
-export type SiteSesInbound = {
-  adapter: 'ses';
-  form: SiteSesForm;
-};
-
-/**
- * Amazon SES's Inbound adapter as the console writes it
- */
-export type SiteSesInboundInput = {
-  adapter: 'ses';
-  form: SiteSesFormInput;
-};
-
-/**
- * SES's SNS form as the console reads it
- */
-export type SiteSesSnsForm = {
-  form: 'sns';
-  /**
-   * The topic the notifications are read from
-   */
-  topic: string;
-};
-
-/**
- * SES's SNS form as the console writes it
- */
-export type SiteSesSnsFormInput = {
-  form: 'sns';
-  /**
-   * The SNS topic your SES events are published to
-   */
-  topic: SnsTopicArn;
 };
 
 /**
@@ -21311,37 +20666,6 @@ export type SiteSmsLengthLimit = {
 };
 
 /**
- * An SMTP server's settings
- */
-export type SiteSmtpConfig = {
-  kind: 'smtp';
-  /**
-   * The server's host name
-   */
-  host: string;
-  /**
-   * The server's port
-   */
-  port: number;
-  /**
-   * The user name it signs in with; `''` for a server that takes none
-   */
-  username: string;
-  /**
-   * Never read back: always `''`
-   */
-  password: string;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; `''` while none is set
-   */
-  fromName: string;
-};
-
-/**
  * Start a new Provider authorization or reauthorize a Connection.
  */
 export type SiteStartConnectionOAuthInput = {
@@ -21667,20 +20991,6 @@ export type SiteTelegramConfig = {
    * The bot's username, as Telegram names it, without its leading at sign
    */
   username: string;
-};
-
-/**
- * Telegram's Inbound adapter as the console reads it: it has no setting
- */
-export type SiteTelegramInbound = {
-  adapter: 'telegram';
-};
-
-/**
- * Telegram's Inbound adapter as the console writes it
- */
-export type SiteTelegramInboundInput = {
-  adapter: 'telegram';
 };
 
 /**
@@ -22275,11 +21585,11 @@ export type SiteUpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
    */
   maxPerDay?: MaxPerDay | null;
   /**
@@ -22314,6 +21624,10 @@ export type SiteUpdateIntegrationInput = {
    * The resource's `config` as read: taken and ignored
    */
   config?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
   /**
    * The resource's `editableSettings` as read: taken and ignored
    */
@@ -23945,29 +23259,6 @@ export type SmsUnsubscribedHistoryEvent = {
   redacted?: boolean;
 };
 
-export type SmtpAttachmentSettings = {
-  kind: 'connectedSmtp';
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * SMTP config without the password
- */
-export type SmtpConfig = {
-  kind: 'smtp';
-  host: string;
-  port: number;
-  username: string | null;
-  from: EmailAddress;
-  fromName: string | null;
-};
-
-/**
- * The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>`
- */
-export type SnsTopicArn = string;
-
 /**
  * A Workspace the User is the only Owner of, which blocks User deletion
  */
@@ -24769,20 +24060,6 @@ export type TelegramEngagementTrackingGrantedHistoryEvent = {
   redacted?: boolean;
 };
 
-/**
- * Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it
- */
-export type TelegramInboundInput = {
-  adapter: 'telegram';
-};
-
-/**
- * Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown
- */
-export type TelegramInboundResource = {
-  adapter: 'telegram';
-};
-
 export type TelegramOptOutEventProperties = {
   broadcastId?: number;
   automationId?: number;
@@ -25298,11 +24575,11 @@ export type UpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
    */
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;
@@ -31740,6 +31017,38 @@ export type SiteConnectionsStartOAuthResponses = {
 
 export type SiteConnectionsStartOAuthResponse = SiteConnectionsStartOAuthResponses[keyof SiteConnectionsStartOAuthResponses];
 
+export type SiteConnectionsPreviewSenderOptionsData = {
+  body: PreviewSenderOptionsInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connection-previews/sender-options';
+};
+
+export type SiteConnectionsPreviewSenderOptionsErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsPreviewSenderOptionsError = SiteConnectionsPreviewSenderOptionsErrors[keyof SiteConnectionsPreviewSenderOptionsErrors];
+
+export type SiteConnectionsPreviewSenderOptionsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionOptionsPage;
+};
+
+export type SiteConnectionsPreviewSenderOptionsResponse = SiteConnectionsPreviewSenderOptionsResponses[keyof SiteConnectionsPreviewSenderOptionsResponses];
+
 export type SiteConnectionsListData = {
   body?: never;
   path: {
@@ -31777,7 +31086,7 @@ export type SiteConnectionsListResponses = {
 export type SiteConnectionsListResponse = SiteConnectionsListResponses[keyof SiteConnectionsListResponses];
 
 export type SiteConnectionsCreateData = {
-  body: CreateConnectionInput;
+  body: SiteCreateConnectionInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -32406,80 +31715,6 @@ export type SiteConnectionsSetPauseResponses = {
 };
 
 export type SiteConnectionsSetPauseResponse = SiteConnectionsSetPauseResponses[keyof SiteConnectionsSetPauseResponses];
-
-export type SiteSendingSetupRepairStatusData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
-};
-
-export type SiteSendingSetupRepairStatusErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupRepairStatusError = SiteSendingSetupRepairStatusErrors[keyof SiteSendingSetupRepairStatusErrors];
-
-export type SiteSendingSetupRepairStatusResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupRepairStatus;
-};
-
-export type SiteSendingSetupRepairStatusResponse = SiteSendingSetupRepairStatusResponses[keyof SiteSendingSetupRepairStatusResponses];
-
-export type SiteSendingSetupRepairData = {
-  body: SiteCreateIntegrationInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
-};
-
-export type SiteSendingSetupRepairErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupRepairError = SiteSendingSetupRepairErrors[keyof SiteSendingSetupRepairErrors];
-
-export type SiteSendingSetupRepairResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupRepairResponse = SiteSendingSetupRepairResponses[keyof SiteSendingSetupRepairResponses];
 
 export type SiteWorkspacesStateConsentData = {
   body?: never;
@@ -37952,136 +37187,6 @@ export type SiteWorkspacesReplaceSendingRulesResponses = {
 };
 
 export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSendingRulesResponses[keyof SiteWorkspacesReplaceSendingRulesResponses];
-
-export type SiteSendingSetupCreateAccountData = {
-  body: CreateAccountSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/account-submissions';
-};
-
-export type SiteSendingSetupCreateAccountErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateAccountError = SiteSendingSetupCreateAccountErrors[keyof SiteSendingSetupCreateAccountErrors];
-
-export type SiteSendingSetupCreateAccountResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateAccountResponse = SiteSendingSetupCreateAccountResponses[keyof SiteSendingSetupCreateAccountResponses];
-
-export type SiteSendingSetupCreateKnownSenderData = {
-  body: CreateKnownSenderSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/known-sender-submissions';
-};
-
-export type SiteSendingSetupCreateKnownSenderErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateKnownSenderError = SiteSendingSetupCreateKnownSenderErrors[keyof SiteSendingSetupCreateKnownSenderErrors];
-
-export type SiteSendingSetupCreateKnownSenderResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateKnownSenderResponse = SiteSendingSetupCreateKnownSenderResponses[keyof SiteSendingSetupCreateKnownSenderResponses];
-
-export type SiteSendingSetupCreateSenderData = {
-  body: CreateSenderSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/sender-submissions';
-};
-
-export type SiteSendingSetupCreateSenderErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateSenderError = SiteSendingSetupCreateSenderErrors[keyof SiteSendingSetupCreateSenderErrors];
-
-export type SiteSendingSetupCreateSenderResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateSenderResponse = SiteSendingSetupCreateSenderResponses[keyof SiteSendingSetupCreateSenderResponses];
-
-export type SiteSendingSetupOutcomeData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    operation: SendingSetupOperation;
-    submissionId: SendingSetupSubmissionId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}';
-};
-
-export type SiteSendingSetupOutcomeErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupOutcomeError = SiteSendingSetupOutcomeErrors[keyof SiteSendingSetupOutcomeErrors];
-
-export type SiteSendingSetupOutcomeResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupOutcomeResponse = SiteSendingSetupOutcomeResponses[keyof SiteSendingSetupOutcomeResponses];
 
 export type SiteSetupChecklistGetData = {
   body?: never;

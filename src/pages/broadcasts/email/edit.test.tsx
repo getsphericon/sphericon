@@ -46,6 +46,7 @@ import {
   broadcastSummary,
   DEFAULT_STYLE,
   emailIntegration,
+  genericEmailConfig,
   page,
   paragraphBlocks,
   testId,
@@ -157,6 +158,7 @@ function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.
     handleSiteTemplatesList(empty),
     domainReads(domains),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    handleSiteConnectionsList({ body: [] }),
     ...broadcastReads(),
   )
   return { bodies }
@@ -461,7 +463,19 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
       return HttpResponse.json(page([]))
     }),
     handleSiteIntegrationsList({
-      body: [...INTEGRATIONS, emailIntegration(testId(40), 'Inbox', { provider: 'inbox' })],
+      body: [
+        ...INTEGRATIONS,
+        emailIntegration(testId(40), 'Inbox', {
+          provider: 'generic',
+          config: {
+            kind: 'generic',
+            providerId: 'inbox',
+            channel: 'email',
+            values: {},
+            address: '',
+          },
+        }),
+      ],
     }),
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
@@ -486,7 +500,19 @@ test('a Broadcast naming no Integration shows no hint when the Channel default i
   serve('draft', [])
   worker.use(
     handleSiteIntegrationsList({
-      body: [emailIntegration(testId(40), 'Inbox', { provider: 'inbox', isDefault: true })],
+      body: [
+        emailIntegration(testId(40), 'Inbox', {
+          provider: 'generic',
+          isDefault: true,
+          config: {
+            kind: 'generic',
+            providerId: 'inbox',
+            channel: 'email',
+            values: {},
+            address: '',
+          },
+        }),
+      ],
     }),
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
@@ -547,12 +573,11 @@ test('identical senders can be distinguished by account, including a paused acco
     orderSubscriptionState: 'inactive' as const,
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
-  const config = { kind: 'connectedSmtp' as const, from: 'a@acme.com', fromName: '' }
   const newsletters = emailIntegration(testId(61), 'Acme', {
-    config: { ...config, connectionId: account.id },
+    config: genericEmailConfig(account.id, 'a@acme.com'),
   })
   const announcements = emailIntegration(testId(62), 'Acme', {
-    config: { ...config, connectionId: paused.id },
+    config: genericEmailConfig(paused.id, 'a@acme.com'),
   })
   worker.use(
     handleSiteConnectionsList({ body: [account, paused] }),

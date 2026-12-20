@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
@@ -78,7 +77,10 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if row.InboundAdapter == nil {
 		return Answer{}, ErrNoHook
 	}
-	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)
+	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
+	// docs/architecture/workspace-scoping.md, Workspace scoping).
+	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
+	from, res, err := m.readByAdapter(ctx, s, row, in)
 	if err != nil {
 		return Answer{}, err
 	}
@@ -95,30 +97,24 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 		}
 	}
 
-	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
-	// docs/architecture/workspace-scoping.md, Workspace scoping).
-	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	if err := m.interpret(ctx, s, row, adapter, res, receivedAt, 0); err != nil {
+	if err := m.interpret(ctx, s, row, from, res, receivedAt, 0); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}
 	return answer, nil
 }
 
-// readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
-// the facts it read.
-func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (inboundadapter.Adapter, inboundfacts.Result, error) {
-	adapter := *row.InboundAdapter
-	settings, err := m.integ.InboundSettings(row)
+// readByAdapter hands the request to the Integration's Inbound adapter and returns where the facts
+// come from with the facts it read.
+func (m *Module) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (source, inboundfacts.Result, error) {
+	from := source{adapter: *row.InboundAdapter}
+	provider, err := m.integ.ProviderOf(ctx, s, row)
 	if err != nil {
-		slog.ErrorContext(ctx, "ingest hook: open the Integration's inbound settings failed", "integration_id", row.ID, "err", err)
-		return adapter, inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
+		return from, inboundfacts.Result{}, fmt.Errorf("find the provider of integration %d: %w", row.ID, err)
 	}
-	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
-		Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body},
-		Now:     receivedAt,
-	}, settings)
-	return adapter, res, m.refused(ctx, row, adapter, err)
+	from.provider = provider
+	res, err := m.integ.Handle(ctx, row, integrations.HandleInput{Provider: provider, Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body}})
+	return from, res, m.refused(ctx, row, from.adapter, err)
 }
 
 // refused logs what a refused request is and returns err as it is: the refusals are the hook's to

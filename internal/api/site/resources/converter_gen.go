@@ -98,7 +98,6 @@ import (
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
-	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	membershipsource "github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
@@ -1925,25 +1924,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 	}
 	return siteapiContactExportConfirmation
 }
-func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) site.SiteConnectedSesConfig {
-	var siteapiSiteConnectedSesConfig site.SiteConnectedSesConfig
-	siteapiSiteConnectedSesConfig.Kind = connectedSesConfigKind(source)
-	siteapiSiteConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiSiteConnectedSesConfig.From = site.EmailAddress(source.From)
-	siteapiSiteConnectedSesConfig.FromName = source.FromName
-	siteapiSiteConnectedSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	siteapiSiteConnectedSesConfig.Compatible = source.Compatible()
-	return siteapiSiteConnectedSesConfig
-}
-func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) site.SiteConnectedSmtpConfig {
-	var siteapiSiteConnectedSmtpConfig site.SiteConnectedSmtpConfig
-	siteapiSiteConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
-	siteapiSiteConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiSiteConnectedSmtpConfig.From = site.EmailAddress(source.From)
-	siteapiSiteConnectedSmtpConfig.FromName = source.FromName
-	return siteapiSiteConnectedSmtpConfig
-}
 func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) site.ConnectedTelegramConfig {
 	var siteapiConnectedTelegramConfig site.ConnectedTelegramConfig
 	siteapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
@@ -1984,6 +1964,12 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 		siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
 			siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
+		}
+	}
+	if source.Warnings != nil {
+		siteapiConnectionCheck.Warnings = make([]site.SenderWarning, len(source.Warnings))
+		for k := 0; k < len(source.Warnings); k++ {
+			siteapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 		}
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
@@ -3861,6 +3847,16 @@ func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) site
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
+func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGeneric) site.SiteGenericConfig {
+	var siteapiSiteGenericConfig site.SiteGenericConfig
+	siteapiSiteGenericConfig.Kind = genericConfigKind(source)
+	siteapiSiteGenericConfig.ProviderId = providerIDOut(source.ProviderID)
+	siteapiSiteGenericConfig.ConnectionId = optEntityID(source.ConnectionID)
+	siteapiSiteGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
+	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
+	siteapiSiteGenericConfig.Address = source.Address
+	return siteapiSiteGenericConfig
+}
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
 	var siteapiSiteHeldOptOut site.SiteHeldOptOut
 	if source != nil {
@@ -4062,22 +4058,6 @@ func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site
 	siteapiSiteImagesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteImagesListOK
 }
-func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) site.InboundAdapterName {
-	var siteapiInboundAdapterName site.InboundAdapterName
-	switch source {
-	case inboundadapter.Mailgun:
-		siteapiInboundAdapterName = site.InboundAdapterNameMailgun
-	case inboundadapter.Postmark:
-		siteapiInboundAdapterName = site.InboundAdapterNamePostmark
-	case inboundadapter.SES:
-		siteapiInboundAdapterName = site.InboundAdapterNameSes
-	case inboundadapter.Telegram:
-		siteapiInboundAdapterName = site.InboundAdapterNameTelegram
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiInboundAdapterName
-}
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease
 	siteapiSiteInstanceRelease.LatestRelease = site.NewOptStringFromPtr(source.LatestRelease)
@@ -4100,8 +4080,8 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) si
 func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) site.IntegrationProvider {
 	var siteapiIntegrationProvider site.IntegrationProvider
 	switch source {
-	case providers.Inbox:
-		siteapiIntegrationProvider = site.IntegrationProviderInbox
+	case providers.Generic:
+		siteapiIntegrationProvider = site.IntegrationProviderGeneric
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
 	case providers.SMS:
@@ -4170,13 +4150,19 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 		return siteapiSiteIntegrationResource, err
 	}
 	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
-	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(source, context)
-	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
+	if source.Warnings != nil {
+		siteapiSiteIntegrationResource.Warnings = make([]site.SenderWarning, len(source.Warnings))
+		for i := 0; i < len(source.Warnings); i++ {
+			siteapiSiteIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
+		}
+	}
+	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(c, source, context)
+	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(c, source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
-		siteapiSiteIntegrationResource.InboundAdapters = make([]site.InboundAdapterName, len(source.InboundAdapters))
-		for i := 0; i < len(source.InboundAdapters); i++ {
-			siteapiSiteIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
+		siteapiSiteIntegrationResource.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
+		for j := 0; j < len(source.InboundAdapters); j++ {
+			siteapiSiteIntegrationResource.InboundAdapters[j] = c.ProviderInboundAdapterToResource(source.InboundAdapters[j])
 		}
 	}
 	siteapiSiteIntegrationResource.HookUrl = source.HookURL
@@ -5653,6 +5639,24 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
+	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
+	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
+	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
+	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural
+	siteapiSiteProviderCatalogEntry.BuiltIn = source.BuiltIn
+	if source.InboundAdapters != nil {
+		siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
+		for k := 0; k < len(source.InboundAdapters); k++ {
+			siteapiSiteProviderCatalogEntry.InboundAdapters[k] = c.ProviderInboundAdapterToResource(source.InboundAdapters[k])
+		}
+	}
+	siteapiSiteProviderCatalogEntry.SetupKind = setupKindOut(c, source)
+	if source.SetupSteps != nil {
+		siteapiSiteProviderCatalogEntry.SetupSteps = make([]site.ProviderSetupStep, len(source.SetupSteps))
+		for l := 0; l < len(source.SetupSteps); l++ {
+			siteapiSiteProviderCatalogEntry.SetupSteps[l] = c.ProviderSetupStepToResource(source.SetupSteps[l])
+		}
+	}
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
@@ -5661,8 +5665,8 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	if source.SetupSections != nil {
 		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
-		for k := 0; k < len(source.SetupSections); k++ {
-			siteapiSiteProviderCatalogEntry.SetupSections[k] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[k])
+		for m := 0; m < len(source.SetupSections); m++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[m] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[m])
 		}
 	}
 	return siteapiSiteProviderCatalogEntry
@@ -5696,6 +5700,13 @@ func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Catego
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderCategory
+}
+func (c *ConverterImpl) ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) site.SiteProviderInboundAdapter {
+	var siteapiSiteProviderInboundAdapter site.SiteProviderInboundAdapter
+	siteapiSiteProviderInboundAdapter.Name = source.Name
+	siteapiSiteProviderInboundAdapter.SigningScheme = source.SigningScheme
+	siteapiSiteProviderInboundAdapter.SecretSchema = source.SecretSchema
+	return siteapiSiteProviderInboundAdapter
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -5778,9 +5789,57 @@ func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.S
 	}
 	return siteapiProviderSchemaProblem
 }
+func (c *ConverterImpl) ProviderSendersPerAccountToResource(source providercatalog.SendersPerAccount) site.ProviderSendersPerAccount {
+	var siteapiProviderSendersPerAccount site.ProviderSendersPerAccount
+	switch source {
+	case providercatalog.SendersMany:
+		siteapiProviderSendersPerAccount = site.ProviderSendersPerAccountMany
+	case providercatalog.SendersOne:
+		siteapiProviderSendersPerAccount = site.ProviderSendersPerAccountOne
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSendersPerAccount
+}
+func (c *ConverterImpl) ProviderSetupKindToResource(source providercatalog.SetupKind) site.ProviderSetupKind {
+	var siteapiProviderSetupKind site.ProviderSetupKind
+	switch source {
+	case providercatalog.KindAccountSchema:
+		siteapiProviderSetupKind = site.ProviderSetupKindAccountSchema
+	case providercatalog.KindEventSource:
+		siteapiProviderSetupKind = site.ProviderSetupKindEventSource
+	case providercatalog.KindGuideOnly:
+		siteapiProviderSetupKind = site.ProviderSetupKindGuideOnly
+	case providercatalog.KindOAuth:
+		siteapiProviderSetupKind = site.ProviderSetupKindOAuth
+	case providercatalog.KindUnavailable:
+		siteapiProviderSetupKind = site.ProviderSetupKindUnavailable
+	case providercatalog.KindUnsupported:
+		siteapiProviderSetupKind = site.ProviderSetupKindUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSetupKind
+}
+func (c *ConverterImpl) ProviderSetupStepToResource(source providercatalog.SetupStep) site.ProviderSetupStep {
+	var siteapiProviderSetupStep site.ProviderSetupStep
+	switch source {
+	case providercatalog.StepBusinessDetails:
+		siteapiProviderSetupStep = site.ProviderSetupStepBusinessDetails
+	case providercatalog.StepDeliveryNotifications:
+		siteapiProviderSetupStep = site.ProviderSetupStepDeliveryNotifications
+	case providercatalog.StepSendingDomain:
+		siteapiProviderSetupStep = site.ProviderSetupStepSendingDomain
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSetupStep
+}
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
 	var siteapiProviderSetup site.ProviderSetup
 	switch source {
+	case providercatalog.SetupAccountSchema:
+		siteapiProviderSetup = site.ProviderSetupAccountSchema
 	case providercatalog.SetupAuthorizationRequired:
 		siteapiProviderSetup = site.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
@@ -5799,16 +5858,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		siteapiProviderSetup = site.ProviderSetupRetired
-	case providercatalog.SetupSES:
-		siteapiProviderSetup = site.ProviderSetupSes
-	case providercatalog.SetupSMS:
-		siteapiProviderSetup = site.ProviderSetupSMS
-	case providercatalog.SetupSMTP:
-		siteapiProviderSetup = site.ProviderSetupSMTP
 	case providercatalog.SetupSettingsIncompatible:
 		siteapiProviderSetup = site.ProviderSetupSettingsIncompatible
-	case providercatalog.SetupTelegram:
-		siteapiProviderSetup = site.ProviderSetupTelegram
 	case providercatalog.SetupUnavailable:
 		siteapiProviderSetup = site.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:
@@ -6550,6 +6601,22 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) si
 	siteapiSendCap.SentLast24h = count(source.Sent24h)
 	return siteapiSendCap
 }
+func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCode) site.SenderWarningCode {
+	var siteapiSenderWarningCode site.SenderWarningCode
+	switch source {
+	case connections.WarningSettingNotFound:
+		siteapiSenderWarningCode = site.SenderWarningCodeSettingNotFound
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSenderWarningCode
+}
+func (c *ConverterImpl) SenderWarningToResource(source connections.CheckWarning) site.SenderWarning {
+	var siteapiSenderWarning site.SenderWarning
+	siteapiSenderWarning.Code = c.SenderWarningCodeToResource(source.Code)
+	siteapiSenderWarning.Property = source.Property
+	return siteapiSenderWarning
+}
 func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomains.EnvelopeState) site.SendingDomainEnvelopeState {
 	var siteapiSendingDomainEnvelopeState site.SendingDomainEnvelopeState
 	switch source {
@@ -6764,15 +6831,6 @@ func (c *ConverterImpl) SendingRulesToResource(source sendingrules.Rules) site.S
 	siteapiSiteSendingRulesResource.Revision = revision(source.Revision)
 	return siteapiSiteSendingRulesResource
 }
-func (c *ConverterImpl) SendingSetupOutcomeToResource(source connections.SetupOutcome) (*site.SendingSetupOutcome, error) {
-	var siteapiSendingSetupOutcome site.SendingSetupOutcome
-	siteapiSendingSetupOutcomeSum, err := sendingSetupOutcome(source)
-	if err != nil {
-		return nil, err
-	}
-	siteapiSendingSetupOutcome.OneOf = siteapiSendingSetupOutcomeSum
-	return &siteapiSendingSetupOutcome, nil
-}
 func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) site.SendingSourceKind {
 	var siteapiSendingSourceKind site.SendingSourceKind
 	switch source {
@@ -6809,33 +6867,6 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) si
 	siteapiSiteSendingWindow.Country = nilCountryCode(source.Country)
 	siteapiSiteSendingWindow.Days = c.sendingwindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
-}
-func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) site.SiteSesCompatibleConfig {
-	var siteapiSiteSesCompatibleConfig site.SiteSesCompatibleConfig
-	siteapiSiteSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
-	siteapiSiteSesCompatibleConfig.Endpoint = source.Endpoint
-	siteapiSiteSesCompatibleConfig.Region = source.Region
-	siteapiSiteSesCompatibleConfig.AccessKeyId = blank()
-	siteapiSiteSesCompatibleConfig.SecretAccessKey = blank()
-	siteapiSiteSesCompatibleConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
-	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSesCompatibleConfig.FromName = source.FromName
-	siteapiSiteSesCompatibleConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	return siteapiSiteSesCompatibleConfig
-}
-func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
-	var siteapiSiteSesConfig site.SiteSesConfig
-	siteapiSiteSesConfig.Kind = sesConfigKind(source)
-	siteapiSiteSesConfig.Region = source.Region
-	siteapiSiteSesConfig.AccessKeyId = blank()
-	siteapiSiteSesConfig.SecretAccessKey = blank()
-	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
-	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSesConfig.FromName = source.FromName
-	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	return siteapiSiteSesConfig
 }
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress
@@ -7238,17 +7269,6 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) site.SmsSt
 	siteapiSmsStep.LinkTracking = source.LinkTracking
 	siteapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiSmsStep
-}
-func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) site.SiteSmtpConfig {
-	var siteapiSiteSmtpConfig site.SiteSmtpConfig
-	siteapiSiteSmtpConfig.Kind = smtpConfigKind(source)
-	siteapiSiteSmtpConfig.Host = source.Host
-	siteapiSiteSmtpConfig.Port = count(source.Port)
-	siteapiSiteSmtpConfig.Username = source.Username
-	siteapiSiteSmtpConfig.Password = blank()
-	siteapiSiteSmtpConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSmtpConfig.FromName = source.FromName
-	return siteapiSiteSmtpConfig
 }
 func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.SplitPathStepSum {
 	var siteapiSplitPathStepSum site.SplitPathStepSum
@@ -8921,6 +8941,16 @@ func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clic
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[string]string) site.SiteSenderValues {
+	var siteapiSiteSenderValues site.SiteSenderValues
+	if source != nil {
+		siteapiSiteSenderValues = make(site.SiteSenderValues, len(source))
+		for key, value := range source {
+			siteapiSiteSenderValues[key] = value
+		}
+	}
+	return siteapiSiteSenderValues
 }
 func (c *ConverterImpl) mapStringStringToSiteapiSmsSenderSettings(source map[string]string) site.SmsSenderSettings {
 	var siteapiSmsSenderSettings site.SmsSenderSettings

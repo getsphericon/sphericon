@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -12,6 +13,7 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	accountrow "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -40,10 +42,11 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, l
 	if len(periodic) == 0 {
 		return nil, nil
 	}
+	accounts := accountrow.ProviderIDIn(periodic...)
 	// The moment of the last check is the Integration's provider state (ADR 0168): the read orders
 	// the states and names each one's Integration.
 	states, err := client.IntegrationProviderState.Query().
-		Where(integrationproviderstate.HasIntegrationWith(integration.ProviderIn(periodic...), integration.DiscardedAtIsNil())).
+		Where(integrationproviderstate.HasIntegrationWith(integration.ProviderEQ(providers.Generic), integration.HasConnectionWith(accounts), integration.DiscardedAtIsNil())).
 		Order(integrationproviderstate.ByProviderQuotaCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst()), integrationproviderstate.ByID()).
 		Limit(limit).
 		Select(integrationproviderstate.FieldIntegrationID, integrationproviderstate.FieldWorkspaceID).
@@ -108,33 +111,48 @@ func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) erro
 }
 
 // quotaReader is the sender of the Integration's provider when it can say what it allows (a
-// messaging.QuotaReader); ok is false for a provider that cannot. An error is a stored config that
-// cannot be read or built from.
+// messaging.QuotaReader); ok is false for a provider that cannot. A generic sender can when its
+// account's Provider opts in to periodic checks (the manifest's periodic_send_quota); a nil s asks
+// that alone and builds nothing. An error is a stored config that cannot be read or built from.
 func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
 	switch integ.Channel {
 	case channels.Email:
-		config, err := m.cipher.Decrypt(integ.ConfigEncrypted)
-		if err != nil {
-			return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
-		}
-		if s != nil {
-			config, err = m.AuthorizeEmail(ctx, s, integ, config)
-			if errors.Is(err, messaging.ErrNoProvider) {
-				return nil, false, nil
-			}
-			if err != nil {
-				return nil, false, err
-			}
-		}
-		built, err := m.catalog.BuildEmail(integ.Provider, config, messaging.Deps{})
-		if err != nil {
-			return nil, false, err
-		}
-		reader, ok = messaging.AsQuotaReader(built)
-		return reader, ok, nil
-	case channels.SMS, channels.Telegram: // These integrations have no email quota reader.
+	case channels.SMS, channels.Telegram:
+		return nil, false, nil // These Channels have no email quota reader.
 	}
-	return nil, false, nil
+	if integ.Provider != providers.Generic {
+		return nil, false, nil // Every email sender is a generic one (ADR 0319).
+	}
+	if providers.BuiltIn(integ.Provider, integ.ConnectionID) {
+		// A Built-in provider's sender reports its own ceiling, built from its stored config alone.
+		return m.builtInQuotaReader(integ)
+	}
+	if m.providerCatalog == nil {
+		return nil, false, nil
+	}
+	account, err := m.accountProvider(integ)
+	if err != nil {
+		return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
+	}
+	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	if !slices.Contains(periodic, account) {
+		return nil, false, nil
+	}
+	if s == nil {
+		return nil, true, nil
+	}
+	built, err := m.emailSender(ctx, s, integ)
+	if errors.Is(err, messaging.ErrNoProvider) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	reader, ok = messaging.AsQuotaReader(built)
+	return reader, ok, nil
 }
 
 // recordQuotaUnavailable stores that the lookup for the Integration id failed: the moment it was
@@ -313,4 +331,22 @@ func refusalMachine(storage lifecycle.Storage[refusal]) *stateless.StateMachine 
 		Permit(triggerRenew, refusalAccepted).
 		Ignore(triggerRefuse)
 	return m
+}
+
+// builtInQuotaReader is the quota reader of a Built-in provider's sender (the Test inbox).
+func (m *Module) builtInQuotaReader(integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
+	config, err := m.cipher.Decrypt(integ.ConfigEncrypted)
+	if err != nil {
+		return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
+	}
+	provider, err := messaging.CatalogProvider(integ, config)
+	if err != nil {
+		return nil, false, err
+	}
+	built, err := m.catalog.BuildEmail(provider, config, messaging.Deps{})
+	if err != nil {
+		return nil, false, err
+	}
+	reader, ok = messaging.AsQuotaReader(built)
+	return reader, ok, nil
 }

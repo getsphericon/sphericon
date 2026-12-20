@@ -135,7 +135,14 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'hookUrl' => fn(ParseNode $n) => $o->setHookUrl($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([InboundResource::class, 'createFromDiscriminatorValue'])),
-            'inboundAdapters' => fn(ParseNode $n) => $o->setInboundAdapters($n->getCollectionOfEnumValues(InboundAdapterName::class)),
+            'inboundAdapters' => function (ParseNode $n) {
+                $val = $n->getCollectionOfPrimitiveValues();
+                if (is_array($val)) {
+                    TypeUtils::validateCollectionValues($val, 'string');
+                }
+                /** @var array<string>|null $val */
+                $this->setInboundAdapters($val);
+            },
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([IntegrationResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([IntegrationResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
@@ -144,6 +151,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
+            'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([SenderWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -184,14 +192,14 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
-     * @return array<InboundAdapterName>|null
+     * Gets the inboundAdapters property value. The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+     * @return array<string>|null
     */
     public function getInboundAdapters(): ?array {
         $val = $this->getBackingStore()->get('inboundAdapters');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, InboundAdapterName::class);
-            /** @var array<InboundAdapterName>|null $val */
+            TypeUtils::validateCollectionValues($val, 'string');
+            /** @var array<string>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'inboundAdapters'");
@@ -294,6 +302,20 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the warnings property value. What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+     * @return array<SenderWarning>|null
+    */
+    public function getWarnings(): ?array {
+        $val = $this->getBackingStore()->get('warnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, SenderWarning::class);
+            /** @var array<SenderWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'warnings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -306,7 +328,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('hookUrl', $this->getHookUrl());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('inbound', $this->getInbound());
-        $writer->writeCollectionOfEnumValues('inboundAdapters', $this->getInboundAdapters());
+        $writer->writeCollectionOfPrimitiveValues('inboundAdapters', $this->getInboundAdapters());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
@@ -315,6 +337,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -399,8 +422,8 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
-     * @param array<InboundAdapterName>|null $value Value to set for the inboundAdapters property.
+     * Sets the inboundAdapters property value. The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+     * @param array<string>|null $value Value to set for the inboundAdapters property.
     */
     public function setInboundAdapters(?array $value): void {
         $this->getBackingStore()->set('inboundAdapters', $value);
@@ -468,6 +491,14 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setUpdatedAt(?DateTime $value): void {
         $this->getBackingStore()->set('updatedAt', $value);
+    }
+
+    /**
+     * Sets the warnings property value. What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+     * @param array<SenderWarning>|null $value Value to set for the warnings property.
+    */
+    public function setWarnings(?array $value): void {
+        $this->getBackingStore()->set('warnings', $value);
     }
 
 }

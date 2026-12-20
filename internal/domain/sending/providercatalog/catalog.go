@@ -13,7 +13,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/tidwall/sjson"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -44,17 +43,25 @@ func New(executor providerexec.Executor) *Module {
 
 // PeriodicQuotaProviders uses the selected adapters' current snapshot. A cached
 // manifest remains visible during an outage, but cannot authorize background work.
-func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provider, error) {
+func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, error) {
+	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetPeriodicSendQuota() })
+}
+
+// MailFromProviders are the Providers whose accounts keep a Sending domain's envelope (the
+// manifest's reads_mail_from), on the same current snapshot.
+func (m *Module) MailFromProviders(ctx context.Context) ([]providers.ID, error) {
+	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetReadsMailFrom() })
+}
+
+func (m *Module) providersWhere(ctx context.Context, opted func(*integrationv1.ProviderManifest) bool) ([]providers.ID, error) {
 	observations, err := m.observations(ctx, false)
 	if err != nil {
 		return nil, errCatalogUnavailable
 	}
-	var result []providers.Provider
+	var result []providers.ID
 	for _, item := range observations {
-		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
-			if provider, ok := ManifestID(item.Manifest).Named(); ok {
-				result = append(result, provider)
-			}
+		if item.Status == "" && opted(item.Manifest) {
+			result = append(result, ManifestID(item.Manifest))
 		}
 	}
 	return result, nil
@@ -89,12 +96,109 @@ type Entry struct {
 	Unsupported   *Unsupported
 	AccountSchema string
 	SmsSendSchema string
-	settings      Setup
+	// UseSchemas are the sender schemas of the sending Capabilities, keyed by Capability.
+	UseSchemas        map[Capability]string
+	SendersPerAccount SendersPerAccount
+	AccountNoun       string
+	AccountNounPlural string
+	BuiltIn           bool
+	InboundAdapters   []InboundAdapter
+	// SetupSteps are the parts of an account's setup after its credentials, in the order the page
+	// shows them.
+	SetupSteps []SetupStep
+	settings   Setup
+}
+
+// SetupStep is a part of an account's setup that follows its credentials.
+type SetupStep string
+
+const (
+	StepSendingDomain         SetupStep = "sendingDomain"
+	StepDeliveryNotifications SetupStep = "deliveryNotifications"
+	StepBusinessDetails       SetupStep = "businessDetails"
+)
+
+// setupSteps are the steps of an account of the Provider: a Sending domain and business details
+// for what sends email, delivery notifications when the Provider takes callbacks. They come from
+// the Channel, the Capabilities and the Inbound adapters, never from the Provider's id (ADR 0319).
+// A Built-in provider sends nothing outside, so it has none.
+func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
+	if manifest.GetBuiltIn() {
+		return []SetupStep{}
+	}
+	capabilities := manifest.GetCapabilities()
+	email := slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_EMAIL_SEND)
+	steps := []SetupStep{}
+	if email {
+		steps = append(steps, StepSendingDomain)
+	}
+	if len(manifest.GetInboundAdapters()) > 0 || slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP) {
+		steps = append(steps, StepDeliveryNotifications)
+	}
+	if email {
+		steps = append(steps, StepBusinessDetails)
+	}
+	return steps
+}
+
+// SendersPerAccount is how many senders one account of a Provider takes.
+type SendersPerAccount string
+
+const (
+	SendersOne  SendersPerAccount = "one"
+	SendersMany SendersPerAccount = "many"
+)
+
+// InboundAdapter is an inbound callback adapter a Provider accepts.
+type InboundAdapter struct {
+	Name          string
+	SigningScheme string
+	SecretSchema  string
+}
+
+// sendingCapabilities are the Capabilities whose use schema is a sender's fields.
+var sendingCapabilities = []integrationv1.Capability{
+	integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+	integrationv1.Capability_CAPABILITY_SMS_SEND,
+	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT,
+}
+
+func useSchemas(manifest *integrationv1.ProviderManifest) map[Capability]string {
+	schemas := make(map[Capability]string)
+	for _, capability := range sendingCapabilities {
+		if schema := manifest.GetUseSchemasJson()[capability.String()]; schema != "" {
+			schemas[capabilityNames[capability]] = schema
+		}
+	}
+	return schemas
+}
+
+func inboundAdapters(manifest *integrationv1.ProviderManifest) []InboundAdapter {
+	adapters := make([]InboundAdapter, 0, len(manifest.GetInboundAdapters()))
+	for _, adapter := range manifest.GetInboundAdapters() {
+		adapters = append(adapters, InboundAdapter{
+			Name: adapter.GetName(), SigningScheme: adapter.GetSigningScheme(), SecretSchema: adapter.GetSecretSchemaJson(),
+		})
+	}
+	return adapters
+}
+
+// accountNouns are the Provider's words for an account, "account" and "accounts" when it names none.
+func accountNouns(manifest *integrationv1.ProviderManifest) (singular, plural string) {
+	singular = cmp.Or(manifest.GetAccountNoun(), "account")
+	plural = manifest.GetAccountNounPlural()
+	if plural == "" {
+		plural = singular + "s"
+		if manifest.GetAccountNoun() == "" {
+			plural = "accounts"
+		}
+	}
+	return singular, plural
 }
 
 // SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
 func (e Entry) SenderOptionsRequired() bool {
-	return e.Setup == SetupSMS && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
+	return e.settings.SMS != nil && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
 }
 
 // Entries reads only the chosen executor. It never falls back to embedded metadata for
@@ -141,80 +245,15 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	seen := make(map[providers.ID]struct{}, len(observations))
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
-		manifest := observation.Manifest
-		isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
-		id := ManifestID(manifest)
-		if id == "" || manifest.GetDisplayName() == "" {
+		id := ManifestID(observation.Manifest)
+		if id == "" || observation.Manifest.GetDisplayName() == "" {
 			return nil, errCatalogUnavailable
 		}
 		if _, duplicate := seen[id]; duplicate {
 			return nil, errCatalogUnavailable
 		}
 		seen[id] = struct{}{}
-		accountJSON := manifest.GetAccountSchemaJson()
-		smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
-		reading := readManifest(manifest)
-		settings, status := reading.settings, reading.status
-		var unsupported *Unsupported
-		if status == SetupUnsupportedProvider {
-			if cause, ok := errors.AsType[*schemaError](reading.problem); ok {
-				unsupported = &cause.reason
-			}
-		}
-		if reading.problem != nil && refresh {
-			// The contract carries the reason; the log keeps the validator's own text for the operator.
-			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
-		}
-		if status == SetupOAuth {
-			if !m.oauthApps[id].ready() {
-				status = SetupOAuthNotConfigured
-			}
-		} else if !UsesAccountSettings(status) {
-			accountJSON, smsJSON = "", ""
-		}
-		var eventSetup *SetupStatus
-		if isEventSource {
-			eventStatus := eventSourceSetup(manifest)
-			if observation.Status != "" {
-				eventStatus = setupOf(observation.Status)
-			}
-			eventSetup = &eventStatus
-		}
-		if observation.Status != "" {
-			status = setupOf(observation.Status)
-		}
-		var hash string
-		if refresh {
-			hash = logoHash(manifest.GetLogoPng())
-			if hash != "" {
-				logos[hash] = manifest.GetLogoPng()
-			}
-		}
-		categories := knownNames(manifest.GetCategories(), categoryNames)
-		if isEventSource {
-			categories = append(categories, CategoryEventSources)
-		}
-		entries = append(entries, Entry{
-			LogoHash:             hash,
-			ProviderID:           id,
-			DisplayName:          manifest.GetDisplayName(),
-			Description:          manifest.GetDescription(),
-			DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
-			Maturity:             maturityOf(manifest.GetMaturity()),
-			Categories:           categories,
-			IconURL:              documentationURL(manifest.GetIconUrl()),
-			SetupInstructions:    manifest.GetSetupInstructions(),
-			EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
-			EventSourceSetup:     eventSetup,
-			StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
-			SetupSections:        setupSections(manifest),
-			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
-			Setup:                status,
-			Unsupported:          unsupported,
-			AccountSchema:        accountJSON,
-			SmsSendSchema:        smsJSON,
-			settings:             settings,
-		})
+		entries = append(entries, m.entry(ctx, observation, refresh, logos))
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
 		return cmp.Compare(a.ProviderID, b.ProviderID)
@@ -223,6 +262,94 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		m.logos.Store(&logos)
 	}
 	return entries, nil
+}
+
+// entry describes one observed Provider; the caller has already checked its identity.
+func (m *Module) entry(ctx context.Context, observation providerexecutor.Observation, refresh bool, logos map[string][]byte) Entry {
+	manifest := observation.Manifest
+	isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
+	id := ManifestID(manifest)
+	accountJSON := manifest.GetAccountSchemaJson()
+	smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
+	reading := readManifest(manifest)
+	settings, status := reading.settings, reading.status
+	var unsupported *Unsupported
+	if status == SetupUnsupportedProvider {
+		if cause, ok := errors.AsType[*schemaError](reading.problem); ok {
+			unsupported = &cause.reason
+		}
+	}
+	if reading.problem != nil && refresh {
+		// The contract carries the reason; the log keeps the validator's own text for the operator.
+		slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
+	}
+	if status == SetupOAuth {
+		if !m.oauthApps[id].ready() {
+			status = SetupOAuthNotConfigured
+		}
+	} else if !UsesAccountSettings(status) {
+		accountJSON, smsJSON = "", ""
+	}
+	uses := useSchemas(manifest)
+	if status != SetupOAuth && !UsesAccountSettings(status) && !manifest.GetBuiltIn() {
+		// A Built-in provider has no account, and its use schemas are what its senders take.
+		uses = map[Capability]string{}
+	}
+	sendersPerAccount := SendersMany
+	if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
+		sendersPerAccount = SendersOne
+	}
+	noun, nounPlural := accountNouns(manifest)
+	var eventSetup *SetupStatus
+	if isEventSource {
+		eventStatus := eventSourceSetup(manifest)
+		if observation.Status != "" {
+			eventStatus = setupOf(observation.Status)
+		}
+		eventSetup = &eventStatus
+	}
+	if observation.Status != "" {
+		status = setupOf(observation.Status)
+	}
+	var hash string
+	if refresh {
+		hash = logoHash(manifest.GetLogoPng())
+		if hash != "" {
+			logos[hash] = manifest.GetLogoPng()
+		}
+	}
+	categories := knownNames(manifest.GetCategories(), categoryNames)
+	if isEventSource {
+		categories = append(categories, CategoryEventSources)
+	}
+	return Entry{
+		LogoHash:             hash,
+		ProviderID:           id,
+		DisplayName:          manifest.GetDisplayName(),
+		Description:          manifest.GetDescription(),
+		DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
+		Maturity:             maturityOf(manifest.GetMaturity()),
+		Categories:           categories,
+		IconURL:              documentationURL(manifest.GetIconUrl()),
+		SetupInstructions:    manifest.GetSetupInstructions(),
+		EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
+		EventSourceSetup:     eventSetup,
+		StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
+		SetupSections:        setupSections(manifest),
+		Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
+		Setup:                status,
+		Unsupported:          unsupported,
+		AccountSchema:        accountJSON,
+		SmsSendSchema:        smsJSON,
+		UseSchemas:           uses,
+		SendersPerAccount:    sendersPerAccount,
+		AccountNoun:          noun,
+		AccountNounPlural:    nounPlural,
+		BuiltIn:              manifest.GetBuiltIn(),
+		InboundAdapters:      inboundAdapters(manifest),
+		SetupSteps:           setupSteps(manifest),
+		settings:             settings,
+	}
 }
 
 func setupSections(manifest *integrationv1.ProviderManifest) []SetupSection {
@@ -293,8 +420,16 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 	return errEventSourceUnknown
 }
 
+// SMSSetup is the setup of an account whose Provider describes SMS senders.
 func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, error) {
-	return m.accountSetup(ctx, provider, SetupSMS)
+	setup, err := m.accountSetup(ctx, provider, SetupAccountSchema)
+	if err != nil {
+		return Setup{}, err
+	}
+	if setup.SMS == nil {
+		return Setup{}, errSetupUnsupported
+	}
+	return setup, nil
 }
 
 // UsesAccountSettings identifies setup flows whose credentials follow the manifest schema.
@@ -302,7 +437,7 @@ func UsesAccountSettings(kind SetupStatus) bool {
 	return slices.Contains(accountKinds, kind)
 }
 
-var accountKinds = []SetupStatus{SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
+var accountKinds = []SetupStatus{SetupAccountSchema}
 
 func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup, error) {
 	return m.accountSetup(ctx, provider, accountKinds...)
@@ -426,6 +561,16 @@ type manifestReading struct {
 func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	account, accountErr := parseSchema(manifest.GetAccountSchemaJson())
 	sms, smsErr := parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()])
+	var useErrs []error
+	for _, capability := range sendingCapabilities {
+		if capability == integrationv1.Capability_CAPABILITY_SMS_SEND {
+			continue
+		}
+		if _, err := parseSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
+			useErrs = append(useErrs, err)
+		}
+	}
+	smsErr = errors.Join(append(useErrs, smsErr)...)
 	settings := Setup{
 		ProviderID:        ManifestID(manifest),
 		Account:           account,
@@ -448,8 +593,8 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	if status == SetupOAuth && !oauthAccountSupported(settings.Account) {
 		return manifestReading{settings: settings, status: SetupUnsupportedProvider}
 	}
-	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
-		(status == SetupSMS && !settings.compatibleSMS()) {
+	if status == SetupAccountSchema && (settings.Account == nil ||
+		(slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && !settings.compatibleSMS())) {
 		return manifestReading{settings: settings, status: SetupUpgradeRequired}
 	}
 	return manifestReading{settings: settings, status: status}
@@ -501,25 +646,15 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		}
 		return SetupUnsupportedProvider
 	}
-	if ManifestID(manifest) == providers.Telegram.ID() {
-		if manifest.GetSettingsVersion() != 1 ||
-			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
+	if sends(manifest) {
+		if manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+			return SetupAccountSchema
+		}
+		// A Provider that sends email or messages through a bot has an account schema of its own.
+		if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_EMAIL_SEND) ||
+			slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
 			return SetupUpgradeRequired
 		}
-		return SetupTelegram
-	}
-	if id := ManifestID(manifest); id == smtp.ID || id == smtp.PostmarkID || id == smtp.MailgunID || id == providers.SES.ID() {
-		if manifest.GetSettingsVersion() != 1 ||
-			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EMAIL_SEND) {
-			return SetupUpgradeRequired
-		}
-		if id == providers.SES.ID() {
-			return SetupSES
-		}
-		return SetupSMTP
-	}
-	if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
-		return SetupSMS
 	}
 	if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
 		return eventSourceSetup(manifest)
@@ -528,6 +663,13 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupGuideOnly
 	}
 	return SetupUnsupportedProvider
+}
+
+// sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
+func sends(manifest *integrationv1.ProviderManifest) bool {
+	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
+		return slices.Contains(manifest.GetCapabilities(), capability)
+	})
 }
 
 func documentationURL(raw string) string {
@@ -539,8 +681,11 @@ func documentationURL(raw string) string {
 }
 
 type CheckAccountInput struct {
-	Credentials                map[string]string
-	ExpectedTelegramWebhookURL string
+	Credentials map[string]string
+	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
+	ExpectedHookURL string
+	// UseSettings are the values of the sender use the account is checked for, blank for the account alone.
+	UseSettings map[string]string
 }
 
 // CheckAccount inspects the selected implementation for this account.
@@ -551,7 +696,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 	}
 	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(setup.ProviderID), SettingsVersion: setup.Version, Credentials: input.Credentials,
-		ExpectedTelegramWebhookUrl: input.ExpectedTelegramWebhookURL,
+		ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
 	})
 	if err != nil || report == nil {
 		report = &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}

@@ -10,9 +10,10 @@ import (
 	accountrow "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -27,11 +28,13 @@ type View struct {
 	AuthorizationRefused bool
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
+	// Warnings are what is wrong with the Integration's settings, by code and property.
+	Warnings []connections.CheckWarning
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
 	Inbound *InboundView
 	// InboundAdapters are the Inbound adapters the Integration's provider lets a caller choose
 	// among: none where its adapter is fixed or it takes none.
-	InboundAdapters []inboundadapter.Adapter
+	InboundAdapters []providercatalog.InboundAdapter
 	// HookURL is where the provider posts the Integration's callbacks.
 	HookURL string
 	// LastDeliveryNoticeAt is the receipt time of the latest accepted Delivery notice, if any.
@@ -50,9 +53,10 @@ func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error
 	return m.viewOf(ctx, s, row)
 }
 
-// externalIntegrations selects kept senders for real messages, excluding the Test inbox.
+// externalIntegrations selects kept senders for real messages, excluding those of a Built-in
+// provider (a generic sender with no Connection).
 func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
-	return s.Integration().Query().Where(integration.ProviderNEQ(providers.Inbox)).
+	return s.Integration().Query().Where(integration.Not(integration.And(integration.ProviderEQ(providers.Generic), integration.ConnectionIDIsNil()))).
 		Order(ent.Asc(integration.FieldID))
 }
 
@@ -117,7 +121,11 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	if err != nil {
 		return nil, err
 	}
-	providerIDs, err := smsProviderIDs(ctx, s, rows)
+	providerIDs, err := connectionProviderIDs(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
+	takes, err := m.providerCatalog.InboundAdapters(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -135,17 +143,21 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
-		adapters := kind.adapters.choices()
-		if cfg.SMTP != nil && cfg.SMTP.ConnectionID != 0 {
-			adapters = slices.DeleteFunc(slices.Clone(adapters), func(adapter inboundadapter.Adapter) bool {
-				return string(adapter) != string(cfg.SMTP.ExecutorProvider)
-			})
-		}
 		providerID := row.Provider.ID()
 		if row.Provider == providers.SMS && row.ConnectionID != nil {
 			providerID = providerIDs[*row.ConnectionID]
 		}
+		if cfg.Generic != nil {
+			providerID = cfg.Generic.ProviderID
+		}
+		// The Provider whose manifest lists the adapters: the Connection's, whatever the kind.
+		manifestProvider := providerID
+		if row.ConnectionID != nil && cfg.Generic == nil {
+			manifestProvider = providerIDs[*row.ConnectionID]
+		}
+		adapters := kind.adapters.choices(takes[manifestProvider])
 		out[i] = View{
+			Warnings:             warningsOf(cfg),
 			ProviderID:           providerID,
 			AuthorizationRefused: providerlimit.Refused(row) != nil,
 			Row:                  row,
@@ -186,10 +198,11 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 	return nil
 }
 
-func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]providers.ID, error) {
+// connectionProviderIDs are the Providers of the Connections the rows send through.
+func connectionProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]providers.ID, error) {
 	var ids []int64
 	for _, row := range rows {
-		if row.Provider == providers.SMS && row.ConnectionID != nil {
+		if row.ConnectionID != nil {
 			ids = append(ids, *row.ConnectionID)
 		}
 	}
@@ -206,4 +219,13 @@ func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration)
 		providerIDs[account.ID] = account.ProviderID
 	}
 	return providerIDs, nil
+}
+
+// warningsOf is what a save found wrong with the config, as the closed codes say it: the Provider's
+// answer about the settings it checks, recorded when the sender was saved.
+func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
+	if cfg.Generic == nil {
+		return nil
+	}
+	return cfg.Generic.Warnings
 }

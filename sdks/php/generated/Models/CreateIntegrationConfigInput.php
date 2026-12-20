@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, InboxConfigInput
+ * Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,16 +37,12 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('connectedSes' === $mappingValue) {
-                $result->setConnectedSesConfigInput(new ConnectedSesConfigInput());
-            } else if ('connectedSms' === $mappingValue) {
+            if ('connectedSms' === $mappingValue) {
                 $result->setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
-            } else if ('connectedSmtp' === $mappingValue) {
-                $result->setConnectedSmtpConfigInput(new ConnectedSmtpConfigInput());
             } else if ('connectedTelegram' === $mappingValue) {
                 $result->setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
-            } else if ('inbox' === $mappingValue) {
-                $result->setInboxConfigInput(new InboxConfigInput());
+            } else if ('generic' === $mappingValue) {
+                $result->setGenericConfigInput(new GenericConfigInput());
             }
         }
         return $result;
@@ -61,18 +57,6 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Gets the ConnectedSesConfigInput property value. Composed type representation for type ConnectedSesConfigInput
-     * @return ConnectedSesConfigInput|null
-    */
-    public function getConnectedSesConfigInput(): ?ConnectedSesConfigInput {
-        $val = $this->getBackingStore()->get('connectedSesConfigInput');
-        if (is_null($val) || $val instanceof ConnectedSesConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSesConfigInput'");
-    }
-
-    /**
      * Gets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
      * @return ConnectedSmsConfigInput|null
     */
@@ -82,18 +66,6 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfigInput'");
-    }
-
-    /**
-     * Gets the ConnectedSmtpConfigInput property value. Composed type representation for type ConnectedSmtpConfigInput
-     * @return ConnectedSmtpConfigInput|null
-    */
-    public function getConnectedSmtpConfigInput(): ?ConnectedSmtpConfigInput {
-        $val = $this->getBackingStore()->get('connectedSmtpConfigInput');
-        if (is_null($val) || $val instanceof ConnectedSmtpConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmtpConfigInput'");
     }
 
     /**
@@ -113,30 +85,26 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getConnectedSesConfigInput() !== null) {
-            return $this->getConnectedSesConfigInput()->getFieldDeserializers();
-        } else if ($this->getConnectedSmsConfigInput() !== null) {
+        if ($this->getConnectedSmsConfigInput() !== null) {
             return $this->getConnectedSmsConfigInput()->getFieldDeserializers();
-        } else if ($this->getConnectedSmtpConfigInput() !== null) {
-            return $this->getConnectedSmtpConfigInput()->getFieldDeserializers();
         } else if ($this->getConnectedTelegramConfigInput() !== null) {
             return $this->getConnectedTelegramConfigInput()->getFieldDeserializers();
-        } else if ($this->getInboxConfigInput() !== null) {
-            return $this->getInboxConfigInput()->getFieldDeserializers();
+        } else if ($this->getGenericConfigInput() !== null) {
+            return $this->getGenericConfigInput()->getFieldDeserializers();
         }
         return [];
     }
 
     /**
-     * Gets the InboxConfigInput property value. Composed type representation for type InboxConfigInput
-     * @return InboxConfigInput|null
+     * Gets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
+     * @return GenericConfigInput|null
     */
-    public function getInboxConfigInput(): ?InboxConfigInput {
-        $val = $this->getBackingStore()->get('inboxConfigInput');
-        if (is_null($val) || $val instanceof InboxConfigInput) {
+    public function getGenericConfigInput(): ?GenericConfigInput {
+        $val = $this->getBackingStore()->get('genericConfigInput');
+        if (is_null($val) || $val instanceof GenericConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'inboxConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'genericConfigInput'");
     }
 
     /**
@@ -144,16 +112,12 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getConnectedSesConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedSesConfigInput());
-        } else if ($this->getConnectedSmsConfigInput() !== null) {
+        if ($this->getConnectedSmsConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedSmsConfigInput());
-        } else if ($this->getConnectedSmtpConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedSmtpConfigInput());
         } else if ($this->getConnectedTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedTelegramConfigInput());
-        } else if ($this->getInboxConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getInboxConfigInput());
+        } else if ($this->getGenericConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getGenericConfigInput());
         }
     }
 
@@ -166,27 +130,11 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the ConnectedSesConfigInput property value. Composed type representation for type ConnectedSesConfigInput
-     * @param ConnectedSesConfigInput|null $value Value to set for the ConnectedSesConfigInput property.
-    */
-    public function setConnectedSesConfigInput(?ConnectedSesConfigInput $value): void {
-        $this->getBackingStore()->set('connectedSesConfigInput', $value);
-    }
-
-    /**
      * Sets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
      * @param ConnectedSmsConfigInput|null $value Value to set for the ConnectedSmsConfigInput property.
     */
     public function setConnectedSmsConfigInput(?ConnectedSmsConfigInput $value): void {
         $this->getBackingStore()->set('connectedSmsConfigInput', $value);
-    }
-
-    /**
-     * Sets the ConnectedSmtpConfigInput property value. Composed type representation for type ConnectedSmtpConfigInput
-     * @param ConnectedSmtpConfigInput|null $value Value to set for the ConnectedSmtpConfigInput property.
-    */
-    public function setConnectedSmtpConfigInput(?ConnectedSmtpConfigInput $value): void {
-        $this->getBackingStore()->set('connectedSmtpConfigInput', $value);
     }
 
     /**
@@ -198,11 +146,11 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the InboxConfigInput property value. Composed type representation for type InboxConfigInput
-     * @param InboxConfigInput|null $value Value to set for the InboxConfigInput property.
+     * Sets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
+     * @param GenericConfigInput|null $value Value to set for the GenericConfigInput property.
     */
-    public function setInboxConfigInput(?InboxConfigInput $value): void {
-        $this->getBackingStore()->set('inboxConfigInput', $value);
+    public function setGenericConfigInput(?GenericConfigInput $value): void {
+        $this->getBackingStore()->set('genericConfigInput', $value);
     }
 
 }

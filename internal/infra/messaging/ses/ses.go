@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -214,23 +215,20 @@ func (s *sender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
 	if s.cfg.ConfigurationSet == "" {
 		return false, nil
 	}
-	out, err := s.check(ctx, &v1.CheckConnectionRequest{
-		EmailInspection: &v1.CheckConnectionRequest_ConfigurationSet{ConfigurationSet: s.cfg.ConfigurationSet},
-	})
+	out, err := s.check(ctx, &v1.CheckConnectionRequest{UseSettings: map[string]string{"configurationSet": s.cfg.ConfigurationSet}})
 	if err != nil {
 		return false, fmt.Errorf("ses: get configuration set: %w", err)
 	}
-	if out.ConfigurationSetExists == nil {
-		return false, errors.New("ses: get configuration set: the check carried no answer")
-	}
-	return !out.GetConfigurationSetExists(), nil
+	return slices.ContainsFunc(out.GetWarnings(), func(w *v1.CheckWarning) bool {
+		return w.GetCode() == v1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND && w.GetProperty() == "configurationSet"
+	}), nil
 }
 
 const MailFromPermission = "ses:GetEmailIdentity"
 
 func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFrom, error) {
 	out, err := s.check(ctx, &v1.CheckConnectionRequest{
-		EmailInspection: &v1.CheckConnectionRequest_EmailDomain{EmailDomain: domain},
+		EmailDomain: domain,
 	})
 	if err != nil {
 		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: %w", err)

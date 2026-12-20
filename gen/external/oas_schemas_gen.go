@@ -11014,8 +11014,6 @@ func (s *AwaitedSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-type BasicAuthUser string
-
 type BearerAuth struct {
 	Token string
 	Roles []string
@@ -16426,215 +16424,6 @@ func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
-// Ref: #/components/schemas/ConnectedSesConfig
-type ConnectedSesConfig struct {
-	Kind                    ConnectedSesConfigKind     `json:"kind"`
-	ConnectionId            EntityId                   `json:"connectionId"`
-	From                    EmailAddress               `json:"from"`
-	FromName                string                     `json:"fromName"`
-	ConfigurationSet        NilSesConfigurationSetName `json:"configurationSet"`
-	ConfigurationSetMissing bool                       `json:"configurationSetMissing"`
-	Compatible              bool                       `json:"compatible"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSesConfig) GetKind() ConnectedSesConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSesConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSesConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *ConnectedSesConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *ConnectedSesConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
-}
-
-// GetCompatible returns the value of Compatible.
-func (s *ConnectedSesConfig) GetCompatible() bool {
-	return s.Compatible
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSesConfig) SetKind(val ConnectedSesConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSesConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSesConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *ConnectedSesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *ConnectedSesConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
-}
-
-// SetCompatible sets the value of Compatible.
-func (s *ConnectedSesConfig) SetCompatible(val bool) {
-	s.Compatible = val
-}
-
-// Sender settings for an Amazon SES or SES-compatible Connection.
-// Ref: #/components/schemas/ConnectedSesConfigInput
-type ConnectedSesConfigInput struct {
-	Kind             ConnectedSesConfigInputKind   `json:"kind"`
-	ConnectionId     EntityId                      `json:"connectionId"`
-	From             EmailAddress                  `json:"from"`
-	FromName         string                        `json:"fromName"`
-	ConfigurationSet OptNilSesConfigurationSetName `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSesConfigInput) GetKind() ConnectedSesConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSesConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSesConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSesConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *ConnectedSesConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSesConfigInput) SetKind(val ConnectedSesConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSesConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSesConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSesConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *ConnectedSesConfigInput) SetConfigurationSet(val OptNilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-type ConnectedSesConfigInputKind string
-
-const (
-	ConnectedSesConfigInputKindConnectedSes ConnectedSesConfigInputKind = "connectedSes"
-)
-
-// AllValues returns all ConnectedSesConfigInputKind values.
-func (ConnectedSesConfigInputKind) AllValues() []ConnectedSesConfigInputKind {
-	return []ConnectedSesConfigInputKind{
-		ConnectedSesConfigInputKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSesConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSesConfigInputKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSesConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedSesConfigInputKind(data) {
-	case ConnectedSesConfigInputKindConnectedSes:
-		*s = ConnectedSesConfigInputKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedSesConfigKind string
-
-const (
-	ConnectedSesConfigKindConnectedSes ConnectedSesConfigKind = "connectedSes"
-)
-
-// AllValues returns all ConnectedSesConfigKind values.
-func (ConnectedSesConfigKind) AllValues() []ConnectedSesConfigKind {
-	return []ConnectedSesConfigKind{
-		ConnectedSesConfigKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSesConfigKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSesConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedSesConfigKind(data) {
-	case ConnectedSesConfigKindConnectedSes:
-		*s = ConnectedSesConfigKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The settings and callback setup outcome for a Connection-backed SMS sender.
 // Ref: #/components/schemas/ConnectedSmsConfig
 type ConnectedSmsConfig struct {
@@ -16784,172 +16573,6 @@ func (s *ConnectedSmsConfigKind) UnmarshalText(data []byte) error {
 	switch ConnectedSmsConfigKind(data) {
 	case ConnectedSmsConfigKindConnectedSms:
 		*s = ConnectedSmsConfigKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/ConnectedSmtpConfig
-type ConnectedSmtpConfig struct {
-	Kind         ConnectedSmtpConfigKind `json:"kind"`
-	ConnectionId EntityId                `json:"connectionId"`
-	From         EmailAddress            `json:"from"`
-	FromName     string                  `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmtpConfig) GetKind() ConnectedSmtpConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmtpConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSmtpConfig) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmtpConfig) SetKind(val ConnectedSmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmtpConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSmtpConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/ConnectedSmtpConfigInput
-type ConnectedSmtpConfigInput struct {
-	Kind         ConnectedSmtpConfigInputKind `json:"kind"`
-	ConnectionId EntityId                     `json:"connectionId"`
-	From         EmailAddress                 `json:"from"`
-	FromName     string                       `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmtpConfigInput) GetKind() ConnectedSmtpConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmtpConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSmtpConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSmtpConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmtpConfigInput) SetKind(val ConnectedSmtpConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmtpConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSmtpConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSmtpConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-type ConnectedSmtpConfigInputKind string
-
-const (
-	ConnectedSmtpConfigInputKindConnectedSmtp ConnectedSmtpConfigInputKind = "connectedSmtp"
-)
-
-// AllValues returns all ConnectedSmtpConfigInputKind values.
-func (ConnectedSmtpConfigInputKind) AllValues() []ConnectedSmtpConfigInputKind {
-	return []ConnectedSmtpConfigInputKind{
-		ConnectedSmtpConfigInputKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmtpConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmtpConfigInputKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmtpConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmtpConfigInputKind(data) {
-	case ConnectedSmtpConfigInputKindConnectedSmtp:
-		*s = ConnectedSmtpConfigInputKindConnectedSmtp
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedSmtpConfigKind string
-
-const (
-	ConnectedSmtpConfigKindConnectedSmtp ConnectedSmtpConfigKind = "connectedSmtp"
-)
-
-// AllValues returns all ConnectedSmtpConfigKind values.
-func (ConnectedSmtpConfigKind) AllValues() []ConnectedSmtpConfigKind {
-	return []ConnectedSmtpConfigKind{
-		ConnectedSmtpConfigKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmtpConfigKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmtpConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmtpConfigKind(data) {
-	case ConnectedSmtpConfigKindConnectedSmtp:
-		*s = ConnectedSmtpConfigKindConnectedSmtp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -17131,9 +16754,11 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 type ConnectionCheck struct {
 	Access ConnectionCheckState `json:"access"`
 	// Absent when the check found nothing in the account's way.
-	Issue          OptConnectionCheckIssue     `json:"issue"`
-	Permissions    []ConnectionPermissionCheck `json:"permissions"`
-	Features       []ConnectionFeatureCheck    `json:"features"`
+	Issue       OptConnectionCheckIssue     `json:"issue"`
+	Permissions []ConnectionPermissionCheck `json:"permissions"`
+	Features    []ConnectionFeatureCheck    `json:"features"`
+	// What the check found wrong with a setting, by code and property.
+	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
 }
 
@@ -17155,6 +16780,11 @@ func (s *ConnectionCheck) GetPermissions() []ConnectionPermissionCheck {
 // GetFeatures returns the value of Features.
 func (s *ConnectionCheck) GetFeatures() []ConnectionFeatureCheck {
 	return s.Features
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *ConnectionCheck) GetWarnings() []SenderWarning {
+	return s.Warnings
 }
 
 // GetAccountBalance returns the value of AccountBalance.
@@ -17180,6 +16810,11 @@ func (s *ConnectionCheck) SetPermissions(val []ConnectionPermissionCheck) {
 // SetFeatures sets the value of Features.
 func (s *ConnectionCheck) SetFeatures(val []ConnectionFeatureCheck) {
 	s.Features = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *ConnectionCheck) SetWarnings(val []SenderWarning) {
+	s.Warnings = val
 }
 
 // SetAccountBalance sets the value of AccountBalance.
@@ -21832,148 +21467,6 @@ func (s *CreateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets
-// a create has no stored one of required (ADR 0234).
-// Ref: #/components/schemas/CreateInboundInput
-type CreateInboundInput struct {
-	OneOf CreateInboundInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *CreateInboundInput) GetOneOf() CreateInboundInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *CreateInboundInput) SetOneOf(val CreateInboundInputSum) {
-	s.OneOf = val
-}
-
-// CreateInboundInputSum represents sum type.
-type CreateInboundInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                       CreateInboundInputSumType
-	CreateSesInboundInput      CreateSesInboundInput
-	CreatePostmarkInboundInput CreatePostmarkInboundInput
-	CreateMailgunInboundInput  CreateMailgunInboundInput
-	TelegramInboundInput       TelegramInboundInput
-}
-
-// CreateInboundInputSumType is oneOf type of CreateInboundInputSum.
-type CreateInboundInputSumType string
-
-// Possible values for CreateInboundInputSumType.
-const (
-	CreateSesInboundInputCreateInboundInputSum      CreateInboundInputSumType = "ses"
-	CreatePostmarkInboundInputCreateInboundInputSum CreateInboundInputSumType = "postmark"
-	CreateMailgunInboundInputCreateInboundInputSum  CreateInboundInputSumType = "mailgun"
-	TelegramInboundInputCreateInboundInputSum       CreateInboundInputSumType = "telegram"
-)
-
-// IsCreateSesInboundInput reports whether CreateInboundInputSum is CreateSesInboundInput.
-func (s CreateInboundInputSum) IsCreateSesInboundInput() bool {
-	return s.Type == CreateSesInboundInputCreateInboundInputSum
-}
-
-// IsCreatePostmarkInboundInput reports whether CreateInboundInputSum is CreatePostmarkInboundInput.
-func (s CreateInboundInputSum) IsCreatePostmarkInboundInput() bool {
-	return s.Type == CreatePostmarkInboundInputCreateInboundInputSum
-}
-
-// IsCreateMailgunInboundInput reports whether CreateInboundInputSum is CreateMailgunInboundInput.
-func (s CreateInboundInputSum) IsCreateMailgunInboundInput() bool {
-	return s.Type == CreateMailgunInboundInputCreateInboundInputSum
-}
-
-// IsTelegramInboundInput reports whether CreateInboundInputSum is TelegramInboundInput.
-func (s CreateInboundInputSum) IsTelegramInboundInput() bool {
-	return s.Type == TelegramInboundInputCreateInboundInputSum
-}
-
-// SetCreateSesInboundInput sets CreateInboundInputSum to CreateSesInboundInput.
-func (s *CreateInboundInputSum) SetCreateSesInboundInput(v CreateSesInboundInput) {
-	s.Type = CreateSesInboundInputCreateInboundInputSum
-	s.CreateSesInboundInput = v
-}
-
-// GetCreateSesInboundInput returns CreateSesInboundInput and true boolean if CreateInboundInputSum is CreateSesInboundInput.
-func (s CreateInboundInputSum) GetCreateSesInboundInput() (v CreateSesInboundInput, ok bool) {
-	if !s.IsCreateSesInboundInput() {
-		return v, false
-	}
-	return s.CreateSesInboundInput, true
-}
-
-// NewCreateSesInboundInputCreateInboundInputSum returns new CreateInboundInputSum from CreateSesInboundInput.
-func NewCreateSesInboundInputCreateInboundInputSum(v CreateSesInboundInput) CreateInboundInputSum {
-	var s CreateInboundInputSum
-	s.SetCreateSesInboundInput(v)
-	return s
-}
-
-// SetCreatePostmarkInboundInput sets CreateInboundInputSum to CreatePostmarkInboundInput.
-func (s *CreateInboundInputSum) SetCreatePostmarkInboundInput(v CreatePostmarkInboundInput) {
-	s.Type = CreatePostmarkInboundInputCreateInboundInputSum
-	s.CreatePostmarkInboundInput = v
-}
-
-// GetCreatePostmarkInboundInput returns CreatePostmarkInboundInput and true boolean if CreateInboundInputSum is CreatePostmarkInboundInput.
-func (s CreateInboundInputSum) GetCreatePostmarkInboundInput() (v CreatePostmarkInboundInput, ok bool) {
-	if !s.IsCreatePostmarkInboundInput() {
-		return v, false
-	}
-	return s.CreatePostmarkInboundInput, true
-}
-
-// NewCreatePostmarkInboundInputCreateInboundInputSum returns new CreateInboundInputSum from CreatePostmarkInboundInput.
-func NewCreatePostmarkInboundInputCreateInboundInputSum(v CreatePostmarkInboundInput) CreateInboundInputSum {
-	var s CreateInboundInputSum
-	s.SetCreatePostmarkInboundInput(v)
-	return s
-}
-
-// SetCreateMailgunInboundInput sets CreateInboundInputSum to CreateMailgunInboundInput.
-func (s *CreateInboundInputSum) SetCreateMailgunInboundInput(v CreateMailgunInboundInput) {
-	s.Type = CreateMailgunInboundInputCreateInboundInputSum
-	s.CreateMailgunInboundInput = v
-}
-
-// GetCreateMailgunInboundInput returns CreateMailgunInboundInput and true boolean if CreateInboundInputSum is CreateMailgunInboundInput.
-func (s CreateInboundInputSum) GetCreateMailgunInboundInput() (v CreateMailgunInboundInput, ok bool) {
-	if !s.IsCreateMailgunInboundInput() {
-		return v, false
-	}
-	return s.CreateMailgunInboundInput, true
-}
-
-// NewCreateMailgunInboundInputCreateInboundInputSum returns new CreateInboundInputSum from CreateMailgunInboundInput.
-func NewCreateMailgunInboundInputCreateInboundInputSum(v CreateMailgunInboundInput) CreateInboundInputSum {
-	var s CreateInboundInputSum
-	s.SetCreateMailgunInboundInput(v)
-	return s
-}
-
-// SetTelegramInboundInput sets CreateInboundInputSum to TelegramInboundInput.
-func (s *CreateInboundInputSum) SetTelegramInboundInput(v TelegramInboundInput) {
-	s.Type = TelegramInboundInputCreateInboundInputSum
-	s.TelegramInboundInput = v
-}
-
-// GetTelegramInboundInput returns TelegramInboundInput and true boolean if CreateInboundInputSum is TelegramInboundInput.
-func (s CreateInboundInputSum) GetTelegramInboundInput() (v TelegramInboundInput, ok bool) {
-	if !s.IsTelegramInboundInput() {
-		return v, false
-	}
-	return s.TelegramInboundInput, true
-}
-
-// NewTelegramInboundInputCreateInboundInputSum returns new CreateInboundInputSum from TelegramInboundInput.
-func NewTelegramInboundInputCreateInboundInputSum(v TelegramInboundInput) CreateInboundInputSum {
-	var s CreateInboundInputSum
-	s.SetTelegramInboundInput(v)
-	return s
-}
-
 // Sender settings submitted on creation, discriminated by `kind`.
 // Ref: #/components/schemas/CreateIntegrationConfigInput
 type CreateIntegrationConfigInput struct {
@@ -21994,9 +21487,7 @@ func (s *CreateIntegrationConfigInput) SetOneOf(val CreateIntegrationConfigInput
 type CreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         CreateIntegrationConfigInputSumType
-	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
-	ConnectedSesConfigInput      ConnectedSesConfigInput
-	InboxConfigInput             InboxConfigInput
+	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 }
@@ -22006,26 +21497,14 @@ type CreateIntegrationConfigInputSumType string
 
 // Possible values for CreateIntegrationConfigInputSumType.
 const (
-	ConnectedSmtpConfigInputCreateIntegrationConfigInputSum     CreateIntegrationConfigInputSumType = "connectedSmtp"
-	ConnectedSesConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSes"
-	InboxConfigInputCreateIntegrationConfigInputSum             CreateIntegrationConfigInputSumType = "inbox"
+	GenericConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSms"
 )
 
-// IsConnectedSmtpConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedSmtpConfigInput() bool {
-	return s.Type == ConnectedSmtpConfigInputCreateIntegrationConfigInputSum
-}
-
-// IsConnectedSesConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
-	return s.Type == ConnectedSesConfigInputCreateIntegrationConfigInputSum
-}
-
-// IsInboxConfigInput reports whether CreateIntegrationConfigInputSum is InboxConfigInput.
-func (s CreateIntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputCreateIntegrationConfigInputSum
+// IsGenericConfigInput reports whether CreateIntegrationConfigInputSum is GenericConfigInput.
+func (s CreateIntegrationConfigInputSum) IsGenericConfigInput() bool {
+	return s.Type == GenericConfigInputCreateIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -22038,66 +21517,24 @@ func (s CreateIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputCreateIntegrationConfigInputSum
 }
 
-// SetConnectedSmtpConfigInput sets CreateIntegrationConfigInputSum to ConnectedSmtpConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedSmtpConfigInput(v ConnectedSmtpConfigInput) {
-	s.Type = ConnectedSmtpConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedSmtpConfigInput = v
+// SetGenericConfigInput sets CreateIntegrationConfigInputSum to GenericConfigInput.
+func (s *CreateIntegrationConfigInputSum) SetGenericConfigInput(v GenericConfigInput) {
+	s.Type = GenericConfigInputCreateIntegrationConfigInputSum
+	s.GenericConfigInput = v
 }
 
-// GetConnectedSmtpConfigInput returns ConnectedSmtpConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedSmtpConfigInput() (v ConnectedSmtpConfigInput, ok bool) {
-	if !s.IsConnectedSmtpConfigInput() {
+// GetGenericConfigInput returns GenericConfigInput and true boolean if CreateIntegrationConfigInputSum is GenericConfigInput.
+func (s CreateIntegrationConfigInputSum) GetGenericConfigInput() (v GenericConfigInput, ok bool) {
+	if !s.IsGenericConfigInput() {
 		return v, false
 	}
-	return s.ConnectedSmtpConfigInput, true
+	return s.GenericConfigInput, true
 }
 
-// NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedSmtpConfigInput.
-func NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum(v ConnectedSmtpConfigInput) CreateIntegrationConfigInputSum {
+// NewGenericConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from GenericConfigInput.
+func NewGenericConfigInputCreateIntegrationConfigInputSum(v GenericConfigInput) CreateIntegrationConfigInputSum {
 	var s CreateIntegrationConfigInputSum
-	s.SetConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetConnectedSesConfigInput sets CreateIntegrationConfigInputSum to ConnectedSesConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedSesConfigInput(v ConnectedSesConfigInput) {
-	s.Type = ConnectedSesConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedSesConfigInput = v
-}
-
-// GetConnectedSesConfigInput returns ConnectedSesConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedSesConfigInput() (v ConnectedSesConfigInput, ok bool) {
-	if !s.IsConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSesConfigInput, true
-}
-
-// NewConnectedSesConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedSesConfigInput.
-func NewConnectedSesConfigInputCreateIntegrationConfigInputSum(v ConnectedSesConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetConnectedSesConfigInput(v)
-	return s
-}
-
-// SetInboxConfigInput sets CreateIntegrationConfigInputSum to InboxConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputCreateIntegrationConfigInputSum
-	s.InboxConfigInput = v
-}
-
-// GetInboxConfigInput returns InboxConfigInput and true boolean if CreateIntegrationConfigInputSum is InboxConfigInput.
-func (s CreateIntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
-		return v, false
-	}
-	return s.InboxConfigInput, true
-}
-
-// NewInboxConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputCreateIntegrationConfigInputSum(v InboxConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
+	s.SetGenericConfigInput(v)
 	return s
 }
 
@@ -22145,24 +21582,22 @@ func NewConnectedSmsConfigInputCreateIntegrationConfigInputSum(v ConnectedSmsCon
 
 // Create a Sending integration. Authorize the Provider in a Connection first when the sender
 // configuration takes a `connectionId`. The configuration kind determines the Channel and Provider. A
-// Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+// Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
 // Ref: #/components/schemas/CreateIntegrationInput
 type CreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
 	Name    Name    `json:"name"`
 	Enabled OptBool `json:"enabled"`
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
-	// this says, except a Test inbox.
+	// this says, except a Built-in provider's sender such as the Test inbox.
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
-	// SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
-	// except on an SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
 	MaxPerDay OptNilMaxPerDay              `json:"maxPerDay"`
 	Config    CreateIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with, and its settings.
-	Inbound OptNilCreateInboundInput `json:"inbound"`
+	Inbound OptNilInboundInput `json:"inbound"`
 }
 
 // GetName returns the value of Name.
@@ -22196,7 +21631,7 @@ func (s *CreateIntegrationInput) GetConfig() CreateIntegrationConfigInput {
 }
 
 // GetInbound returns the value of Inbound.
-func (s *CreateIntegrationInput) GetInbound() OptNilCreateInboundInput {
+func (s *CreateIntegrationInput) GetInbound() OptNilInboundInput {
 	return s.Inbound
 }
 
@@ -22231,146 +21666,8 @@ func (s *CreateIntegrationInput) SetConfig(val CreateIntegrationConfigInput) {
 }
 
 // SetInbound sets the value of Inbound.
-func (s *CreateIntegrationInput) SetInbound(val OptNilCreateInboundInput) {
+func (s *CreateIntegrationInput) SetInbound(val OptNilInboundInput) {
 	s.Inbound = val
-}
-
-// Mailgun's Inbound adapter as a create writes it.
-// Ref: #/components/schemas/CreateMailgunInboundInput
-type CreateMailgunInboundInput struct {
-	Adapter CreateMailgunInboundInputAdapter `json:"adapter"`
-	// The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key).
-	// Rotates as `secret` of SES's event-publishing form does.
-	SigningKey NewSecret `json:"signingKey"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *CreateMailgunInboundInput) GetAdapter() CreateMailgunInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetSigningKey returns the value of SigningKey.
-func (s *CreateMailgunInboundInput) GetSigningKey() NewSecret {
-	return s.SigningKey
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *CreateMailgunInboundInput) SetAdapter(val CreateMailgunInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetSigningKey sets the value of SigningKey.
-func (s *CreateMailgunInboundInput) SetSigningKey(val NewSecret) {
-	s.SigningKey = val
-}
-
-type CreateMailgunInboundInputAdapter string
-
-const (
-	CreateMailgunInboundInputAdapterMailgun CreateMailgunInboundInputAdapter = "mailgun"
-)
-
-// AllValues returns all CreateMailgunInboundInputAdapter values.
-func (CreateMailgunInboundInputAdapter) AllValues() []CreateMailgunInboundInputAdapter {
-	return []CreateMailgunInboundInputAdapter{
-		CreateMailgunInboundInputAdapterMailgun,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateMailgunInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateMailgunInboundInputAdapterMailgun:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateMailgunInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch CreateMailgunInboundInputAdapter(data) {
-	case CreateMailgunInboundInputAdapterMailgun:
-		*s = CreateMailgunInboundInputAdapterMailgun
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Postmark's Inbound adapter as a create writes it.
-// Ref: #/components/schemas/CreatePostmarkInboundInput
-type CreatePostmarkInboundInput struct {
-	Adapter CreatePostmarkInboundInputAdapter `json:"adapter"`
-	// The basic auth user name set in the webhook URL.
-	User BasicAuthUser `json:"user"`
-	// The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form
-	// does.
-	Secret NewSecret `json:"secret"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *CreatePostmarkInboundInput) GetAdapter() CreatePostmarkInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetUser returns the value of User.
-func (s *CreatePostmarkInboundInput) GetUser() BasicAuthUser {
-	return s.User
-}
-
-// GetSecret returns the value of Secret.
-func (s *CreatePostmarkInboundInput) GetSecret() NewSecret {
-	return s.Secret
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *CreatePostmarkInboundInput) SetAdapter(val CreatePostmarkInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetUser sets the value of User.
-func (s *CreatePostmarkInboundInput) SetUser(val BasicAuthUser) {
-	s.User = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *CreatePostmarkInboundInput) SetSecret(val NewSecret) {
-	s.Secret = val
-}
-
-type CreatePostmarkInboundInputAdapter string
-
-const (
-	CreatePostmarkInboundInputAdapterPostmark CreatePostmarkInboundInputAdapter = "postmark"
-)
-
-// AllValues returns all CreatePostmarkInboundInputAdapter values.
-func (CreatePostmarkInboundInputAdapter) AllValues() []CreatePostmarkInboundInputAdapter {
-	return []CreatePostmarkInboundInputAdapter{
-		CreatePostmarkInboundInputAdapterPostmark,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreatePostmarkInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case CreatePostmarkInboundInputAdapterPostmark:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreatePostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch CreatePostmarkInboundInputAdapter(data) {
-	case CreatePostmarkInboundInputAdapterPostmark:
-		*s = CreatePostmarkInboundInputAdapterPostmark
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for a link to a person's Preference page: the address travels in the body, never in a
@@ -22511,228 +21808,6 @@ func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 // SetDefaultReplyTo sets the value of DefaultReplyTo.
 func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 	s.DefaultReplyTo = val
-}
-
-// SES's event-publishing form as a create writes it.
-// Ref: #/components/schemas/CreateSesEventPublishingFormInput
-type CreateSesEventPublishingFormInput struct {
-	Form CreateSesEventPublishingFormInputForm `json:"form"`
-	// The HTTP basic auth user name the sender posts with.
-	User BasicAuthUser `json:"user"`
-	// The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update
-	// blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the
-	// old one stays accepted until it is retired. A create requires it.
-	Secret NewSecret `json:"secret"`
-}
-
-// GetForm returns the value of Form.
-func (s *CreateSesEventPublishingFormInput) GetForm() CreateSesEventPublishingFormInputForm {
-	return s.Form
-}
-
-// GetUser returns the value of User.
-func (s *CreateSesEventPublishingFormInput) GetUser() BasicAuthUser {
-	return s.User
-}
-
-// GetSecret returns the value of Secret.
-func (s *CreateSesEventPublishingFormInput) GetSecret() NewSecret {
-	return s.Secret
-}
-
-// SetForm sets the value of Form.
-func (s *CreateSesEventPublishingFormInput) SetForm(val CreateSesEventPublishingFormInputForm) {
-	s.Form = val
-}
-
-// SetUser sets the value of User.
-func (s *CreateSesEventPublishingFormInput) SetUser(val BasicAuthUser) {
-	s.User = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *CreateSesEventPublishingFormInput) SetSecret(val NewSecret) {
-	s.Secret = val
-}
-
-type CreateSesEventPublishingFormInputForm string
-
-const (
-	CreateSesEventPublishingFormInputFormEventPublishing CreateSesEventPublishingFormInputForm = "eventPublishing"
-)
-
-// AllValues returns all CreateSesEventPublishingFormInputForm values.
-func (CreateSesEventPublishingFormInputForm) AllValues() []CreateSesEventPublishingFormInputForm {
-	return []CreateSesEventPublishingFormInputForm{
-		CreateSesEventPublishingFormInputFormEventPublishing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateSesEventPublishingFormInputForm) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateSesEventPublishingFormInputFormEventPublishing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateSesEventPublishingFormInputForm) UnmarshalText(data []byte) error {
-	switch CreateSesEventPublishingFormInputForm(data) {
-	case CreateSesEventPublishingFormInputFormEventPublishing:
-		*s = CreateSesEventPublishingFormInputFormEventPublishing
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The form SES's callbacks are read in, as a create writes it.
-// Ref: #/components/schemas/CreateSesFormInput
-type CreateSesFormInput struct {
-	OneOf CreateSesFormInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *CreateSesFormInput) GetOneOf() CreateSesFormInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *CreateSesFormInput) SetOneOf(val CreateSesFormInputSum) {
-	s.OneOf = val
-}
-
-// CreateSesFormInputSum represents sum type.
-type CreateSesFormInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                              CreateSesFormInputSumType
-	SesSnsFormInput                   SesSnsFormInput
-	CreateSesEventPublishingFormInput CreateSesEventPublishingFormInput
-}
-
-// CreateSesFormInputSumType is oneOf type of CreateSesFormInputSum.
-type CreateSesFormInputSumType string
-
-// Possible values for CreateSesFormInputSumType.
-const (
-	SesSnsFormInputCreateSesFormInputSum                   CreateSesFormInputSumType = "sns"
-	CreateSesEventPublishingFormInputCreateSesFormInputSum CreateSesFormInputSumType = "eventPublishing"
-)
-
-// IsSesSnsFormInput reports whether CreateSesFormInputSum is SesSnsFormInput.
-func (s CreateSesFormInputSum) IsSesSnsFormInput() bool {
-	return s.Type == SesSnsFormInputCreateSesFormInputSum
-}
-
-// IsCreateSesEventPublishingFormInput reports whether CreateSesFormInputSum is CreateSesEventPublishingFormInput.
-func (s CreateSesFormInputSum) IsCreateSesEventPublishingFormInput() bool {
-	return s.Type == CreateSesEventPublishingFormInputCreateSesFormInputSum
-}
-
-// SetSesSnsFormInput sets CreateSesFormInputSum to SesSnsFormInput.
-func (s *CreateSesFormInputSum) SetSesSnsFormInput(v SesSnsFormInput) {
-	s.Type = SesSnsFormInputCreateSesFormInputSum
-	s.SesSnsFormInput = v
-}
-
-// GetSesSnsFormInput returns SesSnsFormInput and true boolean if CreateSesFormInputSum is SesSnsFormInput.
-func (s CreateSesFormInputSum) GetSesSnsFormInput() (v SesSnsFormInput, ok bool) {
-	if !s.IsSesSnsFormInput() {
-		return v, false
-	}
-	return s.SesSnsFormInput, true
-}
-
-// NewSesSnsFormInputCreateSesFormInputSum returns new CreateSesFormInputSum from SesSnsFormInput.
-func NewSesSnsFormInputCreateSesFormInputSum(v SesSnsFormInput) CreateSesFormInputSum {
-	var s CreateSesFormInputSum
-	s.SetSesSnsFormInput(v)
-	return s
-}
-
-// SetCreateSesEventPublishingFormInput sets CreateSesFormInputSum to CreateSesEventPublishingFormInput.
-func (s *CreateSesFormInputSum) SetCreateSesEventPublishingFormInput(v CreateSesEventPublishingFormInput) {
-	s.Type = CreateSesEventPublishingFormInputCreateSesFormInputSum
-	s.CreateSesEventPublishingFormInput = v
-}
-
-// GetCreateSesEventPublishingFormInput returns CreateSesEventPublishingFormInput and true boolean if CreateSesFormInputSum is CreateSesEventPublishingFormInput.
-func (s CreateSesFormInputSum) GetCreateSesEventPublishingFormInput() (v CreateSesEventPublishingFormInput, ok bool) {
-	if !s.IsCreateSesEventPublishingFormInput() {
-		return v, false
-	}
-	return s.CreateSesEventPublishingFormInput, true
-}
-
-// NewCreateSesEventPublishingFormInputCreateSesFormInputSum returns new CreateSesFormInputSum from CreateSesEventPublishingFormInput.
-func NewCreateSesEventPublishingFormInputCreateSesFormInputSum(v CreateSesEventPublishingFormInput) CreateSesFormInputSum {
-	var s CreateSesFormInputSum
-	s.SetCreateSesEventPublishingFormInput(v)
-	return s
-}
-
-// Amazon SES's Inbound adapter as a create writes it.
-// Ref: #/components/schemas/CreateSesInboundInput
-type CreateSesInboundInput struct {
-	Adapter CreateSesInboundInputAdapter `json:"adapter"`
-	Form    CreateSesFormInput           `json:"form"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *CreateSesInboundInput) GetAdapter() CreateSesInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetForm returns the value of Form.
-func (s *CreateSesInboundInput) GetForm() CreateSesFormInput {
-	return s.Form
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *CreateSesInboundInput) SetAdapter(val CreateSesInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetForm sets the value of Form.
-func (s *CreateSesInboundInput) SetForm(val CreateSesFormInput) {
-	s.Form = val
-}
-
-type CreateSesInboundInputAdapter string
-
-const (
-	CreateSesInboundInputAdapterSes CreateSesInboundInputAdapter = "ses"
-)
-
-// AllValues returns all CreateSesInboundInputAdapter values.
-func (CreateSesInboundInputAdapter) AllValues() []CreateSesInboundInputAdapter {
-	return []CreateSesInboundInputAdapter{
-		CreateSesInboundInputAdapterSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateSesInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateSesInboundInputAdapterSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateSesInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch CreateSesInboundInputAdapter(data) {
-	case CreateSesInboundInputAdapterSes:
-		*s = CreateSesInboundInputAdapterSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
@@ -31299,6 +30374,217 @@ type FrequencyCapMaxMessages int32
 
 type FrequencyCapPeriodMinutes int32
 
+// A sender of any Provider as returned.
+// Ref: #/components/schemas/GenericConfig
+type GenericConfig struct {
+	Kind GenericConfigKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SenderValues `json:"values"`
+	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+	Address string `json:"address"`
+}
+
+// GetKind returns the value of Kind.
+func (s *GenericConfig) GetKind() GenericConfigKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *GenericConfig) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *GenericConfig) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *GenericConfig) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *GenericConfig) GetValues() SenderValues {
+	return s.Values
+}
+
+// GetAddress returns the value of Address.
+func (s *GenericConfig) GetAddress() string {
+	return s.Address
+}
+
+// SetKind sets the value of Kind.
+func (s *GenericConfig) SetKind(val GenericConfigKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *GenericConfig) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *GenericConfig) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *GenericConfig) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *GenericConfig) SetValues(val SenderValues) {
+	s.Values = val
+}
+
+// SetAddress sets the value of Address.
+func (s *GenericConfig) SetAddress(val string) {
+	s.Address = val
+}
+
+// A sender of any Provider: the Channel, the Connection it sends through and string values checked
+// against the Provider's use schema for the Channel's Capability (ADR 0319).
+// Ref: #/components/schemas/GenericConfigInput
+type GenericConfigInput struct {
+	Kind GenericConfigInputKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *GenericConfigInput) GetKind() GenericConfigInputKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *GenericConfigInput) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *GenericConfigInput) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *GenericConfigInput) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *GenericConfigInput) GetValues() SenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *GenericConfigInput) SetKind(val GenericConfigInputKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *GenericConfigInput) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *GenericConfigInput) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *GenericConfigInput) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *GenericConfigInput) SetValues(val SenderValues) {
+	s.Values = val
+}
+
+type GenericConfigInputKind string
+
+const (
+	GenericConfigInputKindGeneric GenericConfigInputKind = "generic"
+)
+
+// AllValues returns all GenericConfigInputKind values.
+func (GenericConfigInputKind) AllValues() []GenericConfigInputKind {
+	return []GenericConfigInputKind{
+		GenericConfigInputKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericConfigInputKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericConfigInputKind) UnmarshalText(data []byte) error {
+	switch GenericConfigInputKind(data) {
+	case GenericConfigInputKindGeneric:
+		*s = GenericConfigInputKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type GenericConfigKind string
+
+const (
+	GenericConfigKindGeneric GenericConfigKind = "generic"
+)
+
+// AllValues returns all GenericConfigKind values.
+func (GenericConfigKind) AllValues() []GenericConfigKind {
+	return []GenericConfigKind{
+		GenericConfigKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericConfigKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericConfigKind) UnmarshalText(data []byte) error {
+	switch GenericConfigKind(data) {
+	case GenericConfigKindGeneric:
+		*s = GenericConfigKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a Contact has a Tag.
 // Ref: #/components/schemas/HasOperator
 type HasOperator string
@@ -32228,444 +31514,100 @@ func (s *ImportedConsentEvidence) SetOccurredAt(val OptNilTimestamp) {
 	s.OccurredAt = val
 }
 
-// The Inbound adapter names, as an Integration's provider lists the ones it takes.
-// Ref: #/components/schemas/InboundAdapterName
-type InboundAdapterName string
-
-const (
-	InboundAdapterNameSes      InboundAdapterName = "ses"
-	InboundAdapterNamePostmark InboundAdapterName = "postmark"
-	InboundAdapterNameMailgun  InboundAdapterName = "mailgun"
-	InboundAdapterNameTelegram InboundAdapterName = "telegram"
-)
-
-// AllValues returns all InboundAdapterName values.
-func (InboundAdapterName) AllValues() []InboundAdapterName {
-	return []InboundAdapterName{
-		InboundAdapterNameSes,
-		InboundAdapterNamePostmark,
-		InboundAdapterNameMailgun,
-		InboundAdapterNameTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboundAdapterName) MarshalText() ([]byte, error) {
-	switch s {
-	case InboundAdapterNameSes:
-		return []byte(s), nil
-	case InboundAdapterNamePostmark:
-		return []byte(s), nil
-	case InboundAdapterNameMailgun:
-		return []byte(s), nil
-	case InboundAdapterNameTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboundAdapterName) UnmarshalText(data []byte) error {
-	switch InboundAdapterName(data) {
-	case InboundAdapterNameSes:
-		*s = InboundAdapterNameSes
-		return nil
-	case InboundAdapterNamePostmark:
-		*s = InboundAdapterNamePostmark
-		return nil
-	case InboundAdapterNameMailgun:
-		*s = InboundAdapterNameMailgun
-		return nil
-	case InboundAdapterNameTelegram:
-		*s = InboundAdapterNameTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an
-// update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no
-// secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take
-// `postmark` or `mailgun`; a Telegram integration always reads with `telegram`.
+// The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires
+// its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it.
 // Ref: #/components/schemas/InboundInput
 type InboundInput struct {
-	OneOf InboundInputSum
+	// The adapter's name, as the Provider's manifest in the provider catalog lists it.
+	Adapter string        `json:"adapter"`
+	Values  InboundValues `json:"values"`
 }
 
-// GetOneOf returns the value of OneOf.
-func (s *InboundInput) GetOneOf() InboundInputSum {
-	return s.OneOf
+// GetAdapter returns the value of Adapter.
+func (s *InboundInput) GetAdapter() string {
+	return s.Adapter
 }
 
-// SetOneOf sets the value of OneOf.
-func (s *InboundInput) SetOneOf(val InboundInputSum) {
-	s.OneOf = val
+// GetValues returns the value of Values.
+func (s *InboundInput) GetValues() InboundValues {
+	return s.Values
 }
 
-// InboundInputSum represents sum type.
-type InboundInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                 InboundInputSumType
-	SesInboundInput      SesInboundInput
-	PostmarkInboundInput PostmarkInboundInput
-	MailgunInboundInput  MailgunInboundInput
-	TelegramInboundInput TelegramInboundInput
+// SetAdapter sets the value of Adapter.
+func (s *InboundInput) SetAdapter(val string) {
+	s.Adapter = val
 }
 
-// InboundInputSumType is oneOf type of InboundInputSum.
-type InboundInputSumType string
-
-// Possible values for InboundInputSumType.
-const (
-	SesInboundInputInboundInputSum      InboundInputSumType = "ses"
-	PostmarkInboundInputInboundInputSum InboundInputSumType = "postmark"
-	MailgunInboundInputInboundInputSum  InboundInputSumType = "mailgun"
-	TelegramInboundInputInboundInputSum InboundInputSumType = "telegram"
-)
-
-// IsSesInboundInput reports whether InboundInputSum is SesInboundInput.
-func (s InboundInputSum) IsSesInboundInput() bool { return s.Type == SesInboundInputInboundInputSum }
-
-// IsPostmarkInboundInput reports whether InboundInputSum is PostmarkInboundInput.
-func (s InboundInputSum) IsPostmarkInboundInput() bool {
-	return s.Type == PostmarkInboundInputInboundInputSum
-}
-
-// IsMailgunInboundInput reports whether InboundInputSum is MailgunInboundInput.
-func (s InboundInputSum) IsMailgunInboundInput() bool {
-	return s.Type == MailgunInboundInputInboundInputSum
-}
-
-// IsTelegramInboundInput reports whether InboundInputSum is TelegramInboundInput.
-func (s InboundInputSum) IsTelegramInboundInput() bool {
-	return s.Type == TelegramInboundInputInboundInputSum
-}
-
-// SetSesInboundInput sets InboundInputSum to SesInboundInput.
-func (s *InboundInputSum) SetSesInboundInput(v SesInboundInput) {
-	s.Type = SesInboundInputInboundInputSum
-	s.SesInboundInput = v
-}
-
-// GetSesInboundInput returns SesInboundInput and true boolean if InboundInputSum is SesInboundInput.
-func (s InboundInputSum) GetSesInboundInput() (v SesInboundInput, ok bool) {
-	if !s.IsSesInboundInput() {
-		return v, false
-	}
-	return s.SesInboundInput, true
-}
-
-// NewSesInboundInputInboundInputSum returns new InboundInputSum from SesInboundInput.
-func NewSesInboundInputInboundInputSum(v SesInboundInput) InboundInputSum {
-	var s InboundInputSum
-	s.SetSesInboundInput(v)
-	return s
-}
-
-// SetPostmarkInboundInput sets InboundInputSum to PostmarkInboundInput.
-func (s *InboundInputSum) SetPostmarkInboundInput(v PostmarkInboundInput) {
-	s.Type = PostmarkInboundInputInboundInputSum
-	s.PostmarkInboundInput = v
-}
-
-// GetPostmarkInboundInput returns PostmarkInboundInput and true boolean if InboundInputSum is PostmarkInboundInput.
-func (s InboundInputSum) GetPostmarkInboundInput() (v PostmarkInboundInput, ok bool) {
-	if !s.IsPostmarkInboundInput() {
-		return v, false
-	}
-	return s.PostmarkInboundInput, true
-}
-
-// NewPostmarkInboundInputInboundInputSum returns new InboundInputSum from PostmarkInboundInput.
-func NewPostmarkInboundInputInboundInputSum(v PostmarkInboundInput) InboundInputSum {
-	var s InboundInputSum
-	s.SetPostmarkInboundInput(v)
-	return s
-}
-
-// SetMailgunInboundInput sets InboundInputSum to MailgunInboundInput.
-func (s *InboundInputSum) SetMailgunInboundInput(v MailgunInboundInput) {
-	s.Type = MailgunInboundInputInboundInputSum
-	s.MailgunInboundInput = v
-}
-
-// GetMailgunInboundInput returns MailgunInboundInput and true boolean if InboundInputSum is MailgunInboundInput.
-func (s InboundInputSum) GetMailgunInboundInput() (v MailgunInboundInput, ok bool) {
-	if !s.IsMailgunInboundInput() {
-		return v, false
-	}
-	return s.MailgunInboundInput, true
-}
-
-// NewMailgunInboundInputInboundInputSum returns new InboundInputSum from MailgunInboundInput.
-func NewMailgunInboundInputInboundInputSum(v MailgunInboundInput) InboundInputSum {
-	var s InboundInputSum
-	s.SetMailgunInboundInput(v)
-	return s
-}
-
-// SetTelegramInboundInput sets InboundInputSum to TelegramInboundInput.
-func (s *InboundInputSum) SetTelegramInboundInput(v TelegramInboundInput) {
-	s.Type = TelegramInboundInputInboundInputSum
-	s.TelegramInboundInput = v
-}
-
-// GetTelegramInboundInput returns TelegramInboundInput and true boolean if InboundInputSum is TelegramInboundInput.
-func (s InboundInputSum) GetTelegramInboundInput() (v TelegramInboundInput, ok bool) {
-	if !s.IsTelegramInboundInput() {
-		return v, false
-	}
-	return s.TelegramInboundInput, true
-}
-
-// NewTelegramInboundInputInboundInputSum returns new InboundInputSum from TelegramInboundInput.
-func NewTelegramInboundInputInboundInputSum(v TelegramInboundInput) InboundInputSum {
-	var s InboundInputSum
-	s.SetTelegramInboundInput(v)
-	return s
+// SetValues sets the value of Values.
+func (s *InboundInput) SetValues(val InboundValues) {
+	s.Values = val
 }
 
 // The Inbound adapter an Integration reads its callbacks with, as saved.
 // Ref: #/components/schemas/InboundResource
 type InboundResource struct {
-	OneOf InboundResourceSum
+	// The adapter's name, as the Provider's manifest in the provider catalog lists it.
+	Adapter string `json:"adapter"`
+	// The settings that are not secrets, by field name.
+	Values InboundValues `json:"values"`
+	// The names of the secret fields that have a saved value, which no read shows.
+	SecretsSet []string `json:"secretsSet"`
+	// The names of the secret fields that are rotating: their old value is still accepted.
+	SecretsRetiring []string `json:"secretsRetiring"`
 }
 
-// GetOneOf returns the value of OneOf.
-func (s *InboundResource) GetOneOf() InboundResourceSum {
-	return s.OneOf
+// GetAdapter returns the value of Adapter.
+func (s *InboundResource) GetAdapter() string {
+	return s.Adapter
 }
 
-// SetOneOf sets the value of OneOf.
-func (s *InboundResource) SetOneOf(val InboundResourceSum) {
-	s.OneOf = val
+// GetValues returns the value of Values.
+func (s *InboundResource) GetValues() InboundValues {
+	return s.Values
 }
 
-// InboundResourceSum represents sum type.
-type InboundResourceSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                    InboundResourceSumType
-	SesInboundResource      SesInboundResource
-	PostmarkInboundResource PostmarkInboundResource
-	MailgunInboundResource  MailgunInboundResource
-	TelegramInboundResource TelegramInboundResource
+// GetSecretsSet returns the value of SecretsSet.
+func (s *InboundResource) GetSecretsSet() []string {
+	return s.SecretsSet
 }
 
-// InboundResourceSumType is oneOf type of InboundResourceSum.
-type InboundResourceSumType string
-
-// Possible values for InboundResourceSumType.
-const (
-	SesInboundResourceInboundResourceSum      InboundResourceSumType = "ses"
-	PostmarkInboundResourceInboundResourceSum InboundResourceSumType = "postmark"
-	MailgunInboundResourceInboundResourceSum  InboundResourceSumType = "mailgun"
-	TelegramInboundResourceInboundResourceSum InboundResourceSumType = "telegram"
-)
-
-// IsSesInboundResource reports whether InboundResourceSum is SesInboundResource.
-func (s InboundResourceSum) IsSesInboundResource() bool {
-	return s.Type == SesInboundResourceInboundResourceSum
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *InboundResource) GetSecretsRetiring() []string {
+	return s.SecretsRetiring
 }
 
-// IsPostmarkInboundResource reports whether InboundResourceSum is PostmarkInboundResource.
-func (s InboundResourceSum) IsPostmarkInboundResource() bool {
-	return s.Type == PostmarkInboundResourceInboundResourceSum
+// SetAdapter sets the value of Adapter.
+func (s *InboundResource) SetAdapter(val string) {
+	s.Adapter = val
 }
 
-// IsMailgunInboundResource reports whether InboundResourceSum is MailgunInboundResource.
-func (s InboundResourceSum) IsMailgunInboundResource() bool {
-	return s.Type == MailgunInboundResourceInboundResourceSum
+// SetValues sets the value of Values.
+func (s *InboundResource) SetValues(val InboundValues) {
+	s.Values = val
 }
 
-// IsTelegramInboundResource reports whether InboundResourceSum is TelegramInboundResource.
-func (s InboundResourceSum) IsTelegramInboundResource() bool {
-	return s.Type == TelegramInboundResourceInboundResourceSum
+// SetSecretsSet sets the value of SecretsSet.
+func (s *InboundResource) SetSecretsSet(val []string) {
+	s.SecretsSet = val
 }
 
-// SetSesInboundResource sets InboundResourceSum to SesInboundResource.
-func (s *InboundResourceSum) SetSesInboundResource(v SesInboundResource) {
-	s.Type = SesInboundResourceInboundResourceSum
-	s.SesInboundResource = v
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *InboundResource) SetSecretsRetiring(val []string) {
+	s.SecretsRetiring = val
 }
 
-// GetSesInboundResource returns SesInboundResource and true boolean if InboundResourceSum is SesInboundResource.
-func (s InboundResourceSum) GetSesInboundResource() (v SesInboundResource, ok bool) {
-	if !s.IsSesInboundResource() {
-		return v, false
+// The value of each field of an Inbound adapter, by the property names of the adapter's schema in the
+// provider catalog; a secret is a field the schema marks `writeOnly`.
+// Ref: #/components/schemas/InboundValues
+type InboundValues map[string]string
+
+func (s *InboundValues) init() InboundValues {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
 	}
-	return s.SesInboundResource, true
-}
-
-// NewSesInboundResourceInboundResourceSum returns new InboundResourceSum from SesInboundResource.
-func NewSesInboundResourceInboundResourceSum(v SesInboundResource) InboundResourceSum {
-	var s InboundResourceSum
-	s.SetSesInboundResource(v)
-	return s
-}
-
-// SetPostmarkInboundResource sets InboundResourceSum to PostmarkInboundResource.
-func (s *InboundResourceSum) SetPostmarkInboundResource(v PostmarkInboundResource) {
-	s.Type = PostmarkInboundResourceInboundResourceSum
-	s.PostmarkInboundResource = v
-}
-
-// GetPostmarkInboundResource returns PostmarkInboundResource and true boolean if InboundResourceSum is PostmarkInboundResource.
-func (s InboundResourceSum) GetPostmarkInboundResource() (v PostmarkInboundResource, ok bool) {
-	if !s.IsPostmarkInboundResource() {
-		return v, false
-	}
-	return s.PostmarkInboundResource, true
-}
-
-// NewPostmarkInboundResourceInboundResourceSum returns new InboundResourceSum from PostmarkInboundResource.
-func NewPostmarkInboundResourceInboundResourceSum(v PostmarkInboundResource) InboundResourceSum {
-	var s InboundResourceSum
-	s.SetPostmarkInboundResource(v)
-	return s
-}
-
-// SetMailgunInboundResource sets InboundResourceSum to MailgunInboundResource.
-func (s *InboundResourceSum) SetMailgunInboundResource(v MailgunInboundResource) {
-	s.Type = MailgunInboundResourceInboundResourceSum
-	s.MailgunInboundResource = v
-}
-
-// GetMailgunInboundResource returns MailgunInboundResource and true boolean if InboundResourceSum is MailgunInboundResource.
-func (s InboundResourceSum) GetMailgunInboundResource() (v MailgunInboundResource, ok bool) {
-	if !s.IsMailgunInboundResource() {
-		return v, false
-	}
-	return s.MailgunInboundResource, true
-}
-
-// NewMailgunInboundResourceInboundResourceSum returns new InboundResourceSum from MailgunInboundResource.
-func NewMailgunInboundResourceInboundResourceSum(v MailgunInboundResource) InboundResourceSum {
-	var s InboundResourceSum
-	s.SetMailgunInboundResource(v)
-	return s
-}
-
-// SetTelegramInboundResource sets InboundResourceSum to TelegramInboundResource.
-func (s *InboundResourceSum) SetTelegramInboundResource(v TelegramInboundResource) {
-	s.Type = TelegramInboundResourceInboundResourceSum
-	s.TelegramInboundResource = v
-}
-
-// GetTelegramInboundResource returns TelegramInboundResource and true boolean if InboundResourceSum is TelegramInboundResource.
-func (s InboundResourceSum) GetTelegramInboundResource() (v TelegramInboundResource, ok bool) {
-	if !s.IsTelegramInboundResource() {
-		return v, false
-	}
-	return s.TelegramInboundResource, true
-}
-
-// NewTelegramInboundResourceInboundResourceSum returns new InboundResourceSum from TelegramInboundResource.
-func NewTelegramInboundResourceInboundResourceSum(v TelegramInboundResource) InboundResourceSum {
-	var s InboundResourceSum
-	s.SetTelegramInboundResource(v)
-	return s
-}
-
-// The Test inbox has no settings.
-// Ref: #/components/schemas/InboxConfig
-type InboxConfig struct {
-	Kind InboxConfigKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfig) GetKind() InboxConfigKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfig) SetKind(val InboxConfigKind) {
-	s.Kind = val
-}
-
-// The Test inbox takes no credentials: a Workspace has at most one.
-// Ref: #/components/schemas/InboxConfigInput
-type InboxConfigInput struct {
-	Kind InboxConfigInputKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfigInput) GetKind() InboxConfigInputKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfigInput) SetKind(val InboxConfigInputKind) {
-	s.Kind = val
-}
-
-type InboxConfigInputKind string
-
-const (
-	InboxConfigInputKindInbox InboxConfigInputKind = "inbox"
-)
-
-// AllValues returns all InboxConfigInputKind values.
-func (InboxConfigInputKind) AllValues() []InboxConfigInputKind {
-	return []InboxConfigInputKind{
-		InboxConfigInputKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigInputKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigInputKind) UnmarshalText(data []byte) error {
-	switch InboxConfigInputKind(data) {
-	case InboxConfigInputKindInbox:
-		*s = InboxConfigInputKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type InboxConfigKind string
-
-const (
-	InboxConfigKindInbox InboxConfigKind = "inbox"
-)
-
-// AllValues returns all InboxConfigKind values.
-func (InboxConfigKind) AllValues() []InboxConfigKind {
-	return []InboxConfigKind{
-		InboxConfigKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigKind) UnmarshalText(data []byte) error {
-	switch InboxConfigKind(data) {
-	case InboxConfigKindInbox:
-		*s = InboxConfigKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+	return m
 }
 
 // Instance activity actions recorded in the Workspace selected by Staff. Only the Instance can write
@@ -33083,9 +32025,7 @@ func (s *IntegrationConfigInput) SetOneOf(val IntegrationConfigInputSum) {
 type IntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         IntegrationConfigInputSumType
-	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
-	ConnectedSesConfigInput      ConnectedSesConfigInput
-	InboxConfigInput             InboxConfigInput
+	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 }
@@ -33095,26 +32035,14 @@ type IntegrationConfigInputSumType string
 
 // Possible values for IntegrationConfigInputSumType.
 const (
-	ConnectedSmtpConfigInputIntegrationConfigInputSum     IntegrationConfigInputSumType = "connectedSmtp"
-	ConnectedSesConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSes"
-	InboxConfigInputIntegrationConfigInputSum             IntegrationConfigInputSumType = "inbox"
+	GenericConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSms"
 )
 
-// IsConnectedSmtpConfigInput reports whether IntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedSmtpConfigInput() bool {
-	return s.Type == ConnectedSmtpConfigInputIntegrationConfigInputSum
-}
-
-// IsConnectedSesConfigInput reports whether IntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
-	return s.Type == ConnectedSesConfigInputIntegrationConfigInputSum
-}
-
-// IsInboxConfigInput reports whether IntegrationConfigInputSum is InboxConfigInput.
-func (s IntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputIntegrationConfigInputSum
+// IsGenericConfigInput reports whether IntegrationConfigInputSum is GenericConfigInput.
+func (s IntegrationConfigInputSum) IsGenericConfigInput() bool {
+	return s.Type == GenericConfigInputIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether IntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -33127,66 +32055,24 @@ func (s IntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputIntegrationConfigInputSum
 }
 
-// SetConnectedSmtpConfigInput sets IntegrationConfigInputSum to ConnectedSmtpConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedSmtpConfigInput(v ConnectedSmtpConfigInput) {
-	s.Type = ConnectedSmtpConfigInputIntegrationConfigInputSum
-	s.ConnectedSmtpConfigInput = v
+// SetGenericConfigInput sets IntegrationConfigInputSum to GenericConfigInput.
+func (s *IntegrationConfigInputSum) SetGenericConfigInput(v GenericConfigInput) {
+	s.Type = GenericConfigInputIntegrationConfigInputSum
+	s.GenericConfigInput = v
 }
 
-// GetConnectedSmtpConfigInput returns ConnectedSmtpConfigInput and true boolean if IntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedSmtpConfigInput() (v ConnectedSmtpConfigInput, ok bool) {
-	if !s.IsConnectedSmtpConfigInput() {
+// GetGenericConfigInput returns GenericConfigInput and true boolean if IntegrationConfigInputSum is GenericConfigInput.
+func (s IntegrationConfigInputSum) GetGenericConfigInput() (v GenericConfigInput, ok bool) {
+	if !s.IsGenericConfigInput() {
 		return v, false
 	}
-	return s.ConnectedSmtpConfigInput, true
+	return s.GenericConfigInput, true
 }
 
-// NewConnectedSmtpConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedSmtpConfigInput.
-func NewConnectedSmtpConfigInputIntegrationConfigInputSum(v ConnectedSmtpConfigInput) IntegrationConfigInputSum {
+// NewGenericConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from GenericConfigInput.
+func NewGenericConfigInputIntegrationConfigInputSum(v GenericConfigInput) IntegrationConfigInputSum {
 	var s IntegrationConfigInputSum
-	s.SetConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetConnectedSesConfigInput sets IntegrationConfigInputSum to ConnectedSesConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedSesConfigInput(v ConnectedSesConfigInput) {
-	s.Type = ConnectedSesConfigInputIntegrationConfigInputSum
-	s.ConnectedSesConfigInput = v
-}
-
-// GetConnectedSesConfigInput returns ConnectedSesConfigInput and true boolean if IntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedSesConfigInput() (v ConnectedSesConfigInput, ok bool) {
-	if !s.IsConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSesConfigInput, true
-}
-
-// NewConnectedSesConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedSesConfigInput.
-func NewConnectedSesConfigInputIntegrationConfigInputSum(v ConnectedSesConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetConnectedSesConfigInput(v)
-	return s
-}
-
-// SetInboxConfigInput sets IntegrationConfigInputSum to InboxConfigInput.
-func (s *IntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputIntegrationConfigInputSum
-	s.InboxConfigInput = v
-}
-
-// GetInboxConfigInput returns InboxConfigInput and true boolean if IntegrationConfigInputSum is InboxConfigInput.
-func (s IntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
-		return v, false
-	}
-	return s.InboxConfigInput, true
-}
-
-// NewInboxConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputIntegrationConfigInputSum(v InboxConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
+	s.SetGenericConfigInput(v)
 	return s
 }
 
@@ -33236,12 +32122,7 @@ func NewConnectedSmsConfigInputIntegrationConfigInputSum(v ConnectedSmsConfigInp
 type IntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                    IntegrationConfigSumType
-	ConnectedSmtpConfig     ConnectedSmtpConfig
-	ConnectedSesConfig      ConnectedSesConfig
-	SmtpConfig              SmtpConfig
-	SesConfig               SesConfig
-	SesCompatibleConfig     SesCompatibleConfig
-	InboxConfig             InboxConfig
+	GenericConfig           GenericConfig
 	TelegramConfig          TelegramConfig
 	ConnectedTelegramConfig ConnectedTelegramConfig
 	ConnectedSmsConfig      ConnectedSmsConfig
@@ -33252,40 +32133,16 @@ type IntegrationConfigSumType string
 
 // Possible values for IntegrationConfigSumType.
 const (
-	ConnectedSmtpConfigIntegrationConfigSum     IntegrationConfigSumType = "connectedSmtp"
-	ConnectedSesConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSes"
-	SmtpConfigIntegrationConfigSum              IntegrationConfigSumType = "smtp"
-	SesConfigIntegrationConfigSum               IntegrationConfigSumType = "ses"
-	SesCompatibleConfigIntegrationConfigSum     IntegrationConfigSumType = "sesCompatible"
-	InboxConfigIntegrationConfigSum             IntegrationConfigSumType = "inbox"
+	GenericConfigIntegrationConfigSum           IntegrationConfigSumType = "generic"
 	TelegramConfigIntegrationConfigSum          IntegrationConfigSumType = "telegram"
 	ConnectedTelegramConfigIntegrationConfigSum IntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSms"
 )
 
-// IsConnectedSmtpConfig reports whether IntegrationConfigSum is ConnectedSmtpConfig.
-func (s IntegrationConfigSum) IsConnectedSmtpConfig() bool {
-	return s.Type == ConnectedSmtpConfigIntegrationConfigSum
+// IsGenericConfig reports whether IntegrationConfigSum is GenericConfig.
+func (s IntegrationConfigSum) IsGenericConfig() bool {
+	return s.Type == GenericConfigIntegrationConfigSum
 }
-
-// IsConnectedSesConfig reports whether IntegrationConfigSum is ConnectedSesConfig.
-func (s IntegrationConfigSum) IsConnectedSesConfig() bool {
-	return s.Type == ConnectedSesConfigIntegrationConfigSum
-}
-
-// IsSmtpConfig reports whether IntegrationConfigSum is SmtpConfig.
-func (s IntegrationConfigSum) IsSmtpConfig() bool { return s.Type == SmtpConfigIntegrationConfigSum }
-
-// IsSesConfig reports whether IntegrationConfigSum is SesConfig.
-func (s IntegrationConfigSum) IsSesConfig() bool { return s.Type == SesConfigIntegrationConfigSum }
-
-// IsSesCompatibleConfig reports whether IntegrationConfigSum is SesCompatibleConfig.
-func (s IntegrationConfigSum) IsSesCompatibleConfig() bool {
-	return s.Type == SesCompatibleConfigIntegrationConfigSum
-}
-
-// IsInboxConfig reports whether IntegrationConfigSum is InboxConfig.
-func (s IntegrationConfigSum) IsInboxConfig() bool { return s.Type == InboxConfigIntegrationConfigSum }
 
 // IsTelegramConfig reports whether IntegrationConfigSum is TelegramConfig.
 func (s IntegrationConfigSum) IsTelegramConfig() bool {
@@ -33302,129 +32159,24 @@ func (s IntegrationConfigSum) IsConnectedSmsConfig() bool {
 	return s.Type == ConnectedSmsConfigIntegrationConfigSum
 }
 
-// SetConnectedSmtpConfig sets IntegrationConfigSum to ConnectedSmtpConfig.
-func (s *IntegrationConfigSum) SetConnectedSmtpConfig(v ConnectedSmtpConfig) {
-	s.Type = ConnectedSmtpConfigIntegrationConfigSum
-	s.ConnectedSmtpConfig = v
+// SetGenericConfig sets IntegrationConfigSum to GenericConfig.
+func (s *IntegrationConfigSum) SetGenericConfig(v GenericConfig) {
+	s.Type = GenericConfigIntegrationConfigSum
+	s.GenericConfig = v
 }
 
-// GetConnectedSmtpConfig returns ConnectedSmtpConfig and true boolean if IntegrationConfigSum is ConnectedSmtpConfig.
-func (s IntegrationConfigSum) GetConnectedSmtpConfig() (v ConnectedSmtpConfig, ok bool) {
-	if !s.IsConnectedSmtpConfig() {
+// GetGenericConfig returns GenericConfig and true boolean if IntegrationConfigSum is GenericConfig.
+func (s IntegrationConfigSum) GetGenericConfig() (v GenericConfig, ok bool) {
+	if !s.IsGenericConfig() {
 		return v, false
 	}
-	return s.ConnectedSmtpConfig, true
+	return s.GenericConfig, true
 }
 
-// NewConnectedSmtpConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedSmtpConfig.
-func NewConnectedSmtpConfigIntegrationConfigSum(v ConnectedSmtpConfig) IntegrationConfigSum {
+// NewGenericConfigIntegrationConfigSum returns new IntegrationConfigSum from GenericConfig.
+func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum {
 	var s IntegrationConfigSum
-	s.SetConnectedSmtpConfig(v)
-	return s
-}
-
-// SetConnectedSesConfig sets IntegrationConfigSum to ConnectedSesConfig.
-func (s *IntegrationConfigSum) SetConnectedSesConfig(v ConnectedSesConfig) {
-	s.Type = ConnectedSesConfigIntegrationConfigSum
-	s.ConnectedSesConfig = v
-}
-
-// GetConnectedSesConfig returns ConnectedSesConfig and true boolean if IntegrationConfigSum is ConnectedSesConfig.
-func (s IntegrationConfigSum) GetConnectedSesConfig() (v ConnectedSesConfig, ok bool) {
-	if !s.IsConnectedSesConfig() {
-		return v, false
-	}
-	return s.ConnectedSesConfig, true
-}
-
-// NewConnectedSesConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedSesConfig.
-func NewConnectedSesConfigIntegrationConfigSum(v ConnectedSesConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetConnectedSesConfig(v)
-	return s
-}
-
-// SetSmtpConfig sets IntegrationConfigSum to SmtpConfig.
-func (s *IntegrationConfigSum) SetSmtpConfig(v SmtpConfig) {
-	s.Type = SmtpConfigIntegrationConfigSum
-	s.SmtpConfig = v
-}
-
-// GetSmtpConfig returns SmtpConfig and true boolean if IntegrationConfigSum is SmtpConfig.
-func (s IntegrationConfigSum) GetSmtpConfig() (v SmtpConfig, ok bool) {
-	if !s.IsSmtpConfig() {
-		return v, false
-	}
-	return s.SmtpConfig, true
-}
-
-// NewSmtpConfigIntegrationConfigSum returns new IntegrationConfigSum from SmtpConfig.
-func NewSmtpConfigIntegrationConfigSum(v SmtpConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSmtpConfig(v)
-	return s
-}
-
-// SetSesConfig sets IntegrationConfigSum to SesConfig.
-func (s *IntegrationConfigSum) SetSesConfig(v SesConfig) {
-	s.Type = SesConfigIntegrationConfigSum
-	s.SesConfig = v
-}
-
-// GetSesConfig returns SesConfig and true boolean if IntegrationConfigSum is SesConfig.
-func (s IntegrationConfigSum) GetSesConfig() (v SesConfig, ok bool) {
-	if !s.IsSesConfig() {
-		return v, false
-	}
-	return s.SesConfig, true
-}
-
-// NewSesConfigIntegrationConfigSum returns new IntegrationConfigSum from SesConfig.
-func NewSesConfigIntegrationConfigSum(v SesConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSesConfig(v)
-	return s
-}
-
-// SetSesCompatibleConfig sets IntegrationConfigSum to SesCompatibleConfig.
-func (s *IntegrationConfigSum) SetSesCompatibleConfig(v SesCompatibleConfig) {
-	s.Type = SesCompatibleConfigIntegrationConfigSum
-	s.SesCompatibleConfig = v
-}
-
-// GetSesCompatibleConfig returns SesCompatibleConfig and true boolean if IntegrationConfigSum is SesCompatibleConfig.
-func (s IntegrationConfigSum) GetSesCompatibleConfig() (v SesCompatibleConfig, ok bool) {
-	if !s.IsSesCompatibleConfig() {
-		return v, false
-	}
-	return s.SesCompatibleConfig, true
-}
-
-// NewSesCompatibleConfigIntegrationConfigSum returns new IntegrationConfigSum from SesCompatibleConfig.
-func NewSesCompatibleConfigIntegrationConfigSum(v SesCompatibleConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSesCompatibleConfig(v)
-	return s
-}
-
-// SetInboxConfig sets IntegrationConfigSum to InboxConfig.
-func (s *IntegrationConfigSum) SetInboxConfig(v InboxConfig) {
-	s.Type = InboxConfigIntegrationConfigSum
-	s.InboxConfig = v
-}
-
-// GetInboxConfig returns InboxConfig and true boolean if IntegrationConfigSum is InboxConfig.
-func (s IntegrationConfigSum) GetInboxConfig() (v InboxConfig, ok bool) {
-	if !s.IsInboxConfig() {
-		return v, false
-	}
-	return s.InboxConfig, true
-}
-
-// NewInboxConfigIntegrationConfigSum returns new IntegrationConfigSum from InboxConfig.
-func NewInboxConfigIntegrationConfigSum(v InboxConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetInboxConfig(v)
+	s.SetGenericConfig(v)
 	return s
 }
 
@@ -33540,9 +32292,9 @@ type IntegrationProvider string
 const (
 	IntegrationProviderSMTP     IntegrationProvider = "smtp"
 	IntegrationProviderSes      IntegrationProvider = "ses"
-	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderSMS      IntegrationProvider = "sms"
+	IntegrationProviderGeneric  IntegrationProvider = "generic"
 )
 
 // AllValues returns all IntegrationProvider values.
@@ -33550,9 +32302,9 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 	return []IntegrationProvider{
 		IntegrationProviderSMTP,
 		IntegrationProviderSes,
-		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderSMS,
+		IntegrationProviderGeneric,
 	}
 }
 
@@ -33563,11 +32315,11 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case IntegrationProviderSes:
 		return []byte(s), nil
-	case IntegrationProviderInbox:
-		return []byte(s), nil
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
 	case IntegrationProviderSMS:
+		return []byte(s), nil
+	case IntegrationProviderGeneric:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -33583,14 +32335,14 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
 		return nil
-	case IntegrationProviderInbox:
-		*s = IntegrationProviderInbox
-		return nil
 	case IntegrationProviderTelegram:
 		*s = IntegrationProviderTelegram
 		return nil
 	case IntegrationProviderSMS:
 		*s = IntegrationProviderSMS
+		return nil
+	case IntegrationProviderGeneric:
+		*s = IntegrationProviderGeneric
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -33620,12 +32372,16 @@ type IntegrationResource struct {
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
 	// Provider config (secrets redacted).
 	Config IntegrationConfig `json:"config"`
+	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
+	// nothing is.
+	Warnings []SenderWarning `json:"warnings"`
 	// The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets
 	// are never returned); null when it names none.
 	Inbound NilInboundResource `json:"inbound"`
-	// The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter
-	// is fixed (a Telegram bot's) or it takes none (the Test inbox).
-	InboundAdapters []InboundAdapterName `json:"inboundAdapters"`
+	// The names of the Inbound adapters this Integration's provider lets a caller choose among, as its
+	// Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none
+	// (the Test inbox).
+	InboundAdapters []string `json:"inboundAdapters"`
 	// Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is
 	// an address, not the authentication (the adapter's signature or secret is).
 	HookUrl string `json:"hookUrl"`
@@ -33694,13 +32450,18 @@ func (s *IntegrationResource) GetConfig() IntegrationConfig {
 	return s.Config
 }
 
+// GetWarnings returns the value of Warnings.
+func (s *IntegrationResource) GetWarnings() []SenderWarning {
+	return s.Warnings
+}
+
 // GetInbound returns the value of Inbound.
 func (s *IntegrationResource) GetInbound() NilInboundResource {
 	return s.Inbound
 }
 
 // GetInboundAdapters returns the value of InboundAdapters.
-func (s *IntegrationResource) GetInboundAdapters() []InboundAdapterName {
+func (s *IntegrationResource) GetInboundAdapters() []string {
 	return s.InboundAdapters
 }
 
@@ -33779,13 +32540,18 @@ func (s *IntegrationResource) SetConfig(val IntegrationConfig) {
 	s.Config = val
 }
 
+// SetWarnings sets the value of Warnings.
+func (s *IntegrationResource) SetWarnings(val []SenderWarning) {
+	s.Warnings = val
+}
+
 // SetInbound sets the value of Inbound.
 func (s *IntegrationResource) SetInbound(val NilInboundResource) {
 	s.Inbound = val
 }
 
 // SetInboundAdapters sets the value of InboundAdapters.
-func (s *IntegrationResource) SetInboundAdapters(val []InboundAdapterName) {
+func (s *IntegrationResource) SetInboundAdapters(val []string) {
 	s.InboundAdapters = val
 }
 
@@ -34009,8 +32775,6 @@ func (s *KeptResponse) SetBody(val OptJsonObject) {
 func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 	s.Dropped = val
 }
-
-type KeptSecret string
 
 // The answer of a lift of an opt-out (ADR 0270).
 // Ref: #/components/schemas/LiftUnsubscribeResult
@@ -35563,179 +34327,6 @@ func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
 	s.ComplaintRate = val
 }
 
-// Mailgun's Inbound adapter as an update writes it.
-// Ref: #/components/schemas/MailgunInboundInput
-type MailgunInboundInput struct {
-	Adapter MailgunInboundInputAdapter `json:"adapter"`
-	// The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key).
-	// Rotates as `secret` of SES's event-publishing form does.
-	SigningKey KeptSecret `json:"signingKey"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *MailgunInboundInput) GetAdapter() MailgunInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetSigningKey returns the value of SigningKey.
-func (s *MailgunInboundInput) GetSigningKey() KeptSecret {
-	return s.SigningKey
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *MailgunInboundInput) SetAdapter(val MailgunInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetSigningKey sets the value of SigningKey.
-func (s *MailgunInboundInput) SetSigningKey(val KeptSecret) {
-	s.SigningKey = val
-}
-
-type MailgunInboundInputAdapter string
-
-const (
-	MailgunInboundInputAdapterMailgun MailgunInboundInputAdapter = "mailgun"
-)
-
-// AllValues returns all MailgunInboundInputAdapter values.
-func (MailgunInboundInputAdapter) AllValues() []MailgunInboundInputAdapter {
-	return []MailgunInboundInputAdapter{
-		MailgunInboundInputAdapterMailgun,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s MailgunInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case MailgunInboundInputAdapterMailgun:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *MailgunInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch MailgunInboundInputAdapter(data) {
-	case MailgunInboundInputAdapterMailgun:
-		*s = MailgunInboundInputAdapterMailgun
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Mailgun's Inbound adapter as saved.
-// Ref: #/components/schemas/MailgunInboundResource
-type MailgunInboundResource struct {
-	Adapter MailgunInboundResourceAdapter `json:"adapter"`
-	// The secret settings that have a stored value, which no read shows.
-	SecretsSet []MailgunSecret `json:"secretsSet"`
-	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
-	SecretsRetiring []MailgunSecret `json:"secretsRetiring"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *MailgunInboundResource) GetAdapter() MailgunInboundResourceAdapter {
-	return s.Adapter
-}
-
-// GetSecretsSet returns the value of SecretsSet.
-func (s *MailgunInboundResource) GetSecretsSet() []MailgunSecret {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *MailgunInboundResource) GetSecretsRetiring() []MailgunSecret {
-	return s.SecretsRetiring
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *MailgunInboundResource) SetAdapter(val MailgunInboundResourceAdapter) {
-	s.Adapter = val
-}
-
-// SetSecretsSet sets the value of SecretsSet.
-func (s *MailgunInboundResource) SetSecretsSet(val []MailgunSecret) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *MailgunInboundResource) SetSecretsRetiring(val []MailgunSecret) {
-	s.SecretsRetiring = val
-}
-
-type MailgunInboundResourceAdapter string
-
-const (
-	MailgunInboundResourceAdapterMailgun MailgunInboundResourceAdapter = "mailgun"
-)
-
-// AllValues returns all MailgunInboundResourceAdapter values.
-func (MailgunInboundResourceAdapter) AllValues() []MailgunInboundResourceAdapter {
-	return []MailgunInboundResourceAdapter{
-		MailgunInboundResourceAdapterMailgun,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s MailgunInboundResourceAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case MailgunInboundResourceAdapterMailgun:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *MailgunInboundResourceAdapter) UnmarshalText(data []byte) error {
-	switch MailgunInboundResourceAdapter(data) {
-	case MailgunInboundResourceAdapterMailgun:
-		*s = MailgunInboundResourceAdapterMailgun
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The name of a secret setting of the Mailgun adapter.
-// Ref: #/components/schemas/MailgunSecret
-type MailgunSecret string
-
-const (
-	MailgunSecretSigningKey MailgunSecret = "signingKey"
-)
-
-// AllValues returns all MailgunSecret values.
-func (MailgunSecret) AllValues() []MailgunSecret {
-	return []MailgunSecret{
-		MailgunSecretSigningKey,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s MailgunSecret) MarshalText() ([]byte, error) {
-	switch s {
-	case MailgunSecretSigningKey:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *MailgunSecret) UnmarshalText(data []byte) error {
-	switch MailgunSecret(data) {
-	case MailgunSecretSigningKey:
-		*s = MailgunSecretSigningKey
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 type MaxPerDay int32
 
 type MaxPerSecond int32
@@ -36643,8 +35234,6 @@ func (s *MxFailureBehavior) UnmarshalText(data []byte) error {
 }
 
 type Name string
-
-type NewSecret string
 
 // NewNilAbuseWarning returns new NilAbuseWarning with value set to v.
 func NewNilAbuseWarning(v AbuseWarning) NilAbuseWarning {
@@ -39741,72 +38330,6 @@ func NewNilSendingSourceFromPtr(v *SendingSource) NilSendingSource {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSendingSource) Ptr() *SendingSource {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSesConfigurationSetName returns new NilSesConfigurationSetName with value set to v.
-func NewNilSesConfigurationSetName(v SesConfigurationSetName) NilSesConfigurationSetName {
-	return NilSesConfigurationSetName{
-		Value: v,
-	}
-}
-
-// NilSesConfigurationSetName is nullable SesConfigurationSetName.
-type NilSesConfigurationSetName struct {
-	Value SesConfigurationSetName
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSesConfigurationSetName) SetTo(v SesConfigurationSetName) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSesConfigurationSetName) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSesConfigurationSetName) SetToNull() {
-	o.Null = true
-	var v SesConfigurationSetName
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSesConfigurationSetName) Get() (v SesConfigurationSetName, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurationSetName {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSesConfigurationSetNameFromPtr returns new NilSesConfigurationSetName with value set to *v.
-//
-// A nil v is null.
-func NewNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) NilSesConfigurationSetName {
-	if v == nil {
-		return NilSesConfigurationSetName{
-			Null: true,
-		}
-	}
-	return NewNilSesConfigurationSetName(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -44833,97 +43356,6 @@ func (o OptNilCountryCode) Ptr() *CountryCode {
 	return &v
 }
 
-// NewOptNilCreateInboundInput returns new OptNilCreateInboundInput with value set to v.
-func NewOptNilCreateInboundInput(v CreateInboundInput) OptNilCreateInboundInput {
-	return OptNilCreateInboundInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilCreateInboundInput is optional nullable CreateInboundInput.
-type OptNilCreateInboundInput struct {
-	Value CreateInboundInput
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilCreateInboundInput was set.
-func (o OptNilCreateInboundInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilCreateInboundInput) Reset() {
-	var v CreateInboundInput
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilCreateInboundInput) SetTo(v CreateInboundInput) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilCreateInboundInput) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilCreateInboundInput) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v CreateInboundInput
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilCreateInboundInput) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilCreateInboundInput) Get() (v CreateInboundInput, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilCreateInboundInput) Or(d CreateInboundInput) CreateInboundInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilCreateInboundInputFromPtr returns new OptNilCreateInboundInput with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilCreateInboundInput for a value omitted from the payload.
-func NewOptNilCreateInboundInputFromPtr(v *CreateInboundInput) OptNilCreateInboundInput {
-	if v == nil {
-		return OptNilCreateInboundInput{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilCreateInboundInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilCreateInboundInput) Ptr() *CreateInboundInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptNilDate returns new OptNilDate with value set to v.
 func NewOptNilDate(v time.Time) OptNilDate {
 	return OptNilDate{
@@ -46009,97 +44441,6 @@ func NewOptNilNameFromPtr(v *Name) OptNilName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilName) Ptr() *Name {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptNilSesConfigurationSetName returns new OptNilSesConfigurationSetName with value set to v.
-func NewOptNilSesConfigurationSetName(v SesConfigurationSetName) OptNilSesConfigurationSetName {
-	return OptNilSesConfigurationSetName{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSesConfigurationSetName is optional nullable SesConfigurationSetName.
-type OptNilSesConfigurationSetName struct {
-	Value SesConfigurationSetName
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSesConfigurationSetName was set.
-func (o OptNilSesConfigurationSetName) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSesConfigurationSetName) Reset() {
-	var v SesConfigurationSetName
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSesConfigurationSetName) SetTo(v SesConfigurationSetName) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSesConfigurationSetName) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSesConfigurationSetName) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SesConfigurationSetName
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSesConfigurationSetName) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSesConfigurationSetName) Get() (v SesConfigurationSetName, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurationSetName {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSesConfigurationSetNameFromPtr returns new OptNilSesConfigurationSetName with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilSesConfigurationSetName for a value omitted from the payload.
-func NewOptNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) OptNilSesConfigurationSetName {
-	if v == nil {
-		return OptNilSesConfigurationSetName{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilSesConfigurationSetName(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -51308,203 +49649,6 @@ func (s *PostalAddress) SetPostalCode(val OptString) {
 	s.PostalCode = val
 }
 
-// Postmark's Inbound adapter as an update writes it.
-// Ref: #/components/schemas/PostmarkInboundInput
-type PostmarkInboundInput struct {
-	Adapter PostmarkInboundInputAdapter `json:"adapter"`
-	// The basic auth user name set in the webhook URL.
-	User BasicAuthUser `json:"user"`
-	// The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form
-	// does.
-	Secret KeptSecret `json:"secret"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *PostmarkInboundInput) GetAdapter() PostmarkInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetUser returns the value of User.
-func (s *PostmarkInboundInput) GetUser() BasicAuthUser {
-	return s.User
-}
-
-// GetSecret returns the value of Secret.
-func (s *PostmarkInboundInput) GetSecret() KeptSecret {
-	return s.Secret
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *PostmarkInboundInput) SetAdapter(val PostmarkInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetUser sets the value of User.
-func (s *PostmarkInboundInput) SetUser(val BasicAuthUser) {
-	s.User = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *PostmarkInboundInput) SetSecret(val KeptSecret) {
-	s.Secret = val
-}
-
-type PostmarkInboundInputAdapter string
-
-const (
-	PostmarkInboundInputAdapterPostmark PostmarkInboundInputAdapter = "postmark"
-)
-
-// AllValues returns all PostmarkInboundInputAdapter values.
-func (PostmarkInboundInputAdapter) AllValues() []PostmarkInboundInputAdapter {
-	return []PostmarkInboundInputAdapter{
-		PostmarkInboundInputAdapterPostmark,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PostmarkInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case PostmarkInboundInputAdapterPostmark:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch PostmarkInboundInputAdapter(data) {
-	case PostmarkInboundInputAdapterPostmark:
-		*s = PostmarkInboundInputAdapterPostmark
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Postmark's Inbound adapter as saved.
-// Ref: #/components/schemas/PostmarkInboundResource
-type PostmarkInboundResource struct {
-	Adapter PostmarkInboundResourceAdapter `json:"adapter"`
-	// The basic auth user name the webhook is verified with.
-	User string `json:"user"`
-	// The secret settings that have a stored value, which no read shows.
-	SecretsSet []PostmarkSecret `json:"secretsSet"`
-	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
-	SecretsRetiring []PostmarkSecret `json:"secretsRetiring"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *PostmarkInboundResource) GetAdapter() PostmarkInboundResourceAdapter {
-	return s.Adapter
-}
-
-// GetUser returns the value of User.
-func (s *PostmarkInboundResource) GetUser() string {
-	return s.User
-}
-
-// GetSecretsSet returns the value of SecretsSet.
-func (s *PostmarkInboundResource) GetSecretsSet() []PostmarkSecret {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *PostmarkInboundResource) GetSecretsRetiring() []PostmarkSecret {
-	return s.SecretsRetiring
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *PostmarkInboundResource) SetAdapter(val PostmarkInboundResourceAdapter) {
-	s.Adapter = val
-}
-
-// SetUser sets the value of User.
-func (s *PostmarkInboundResource) SetUser(val string) {
-	s.User = val
-}
-
-// SetSecretsSet sets the value of SecretsSet.
-func (s *PostmarkInboundResource) SetSecretsSet(val []PostmarkSecret) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *PostmarkInboundResource) SetSecretsRetiring(val []PostmarkSecret) {
-	s.SecretsRetiring = val
-}
-
-type PostmarkInboundResourceAdapter string
-
-const (
-	PostmarkInboundResourceAdapterPostmark PostmarkInboundResourceAdapter = "postmark"
-)
-
-// AllValues returns all PostmarkInboundResourceAdapter values.
-func (PostmarkInboundResourceAdapter) AllValues() []PostmarkInboundResourceAdapter {
-	return []PostmarkInboundResourceAdapter{
-		PostmarkInboundResourceAdapterPostmark,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PostmarkInboundResourceAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case PostmarkInboundResourceAdapterPostmark:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PostmarkInboundResourceAdapter) UnmarshalText(data []byte) error {
-	switch PostmarkInboundResourceAdapter(data) {
-	case PostmarkInboundResourceAdapterPostmark:
-		*s = PostmarkInboundResourceAdapterPostmark
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The name of a secret setting of the Postmark adapter.
-// Ref: #/components/schemas/PostmarkSecret
-type PostmarkSecret string
-
-const (
-	PostmarkSecretSecret PostmarkSecret = "secret"
-)
-
-// AllValues returns all PostmarkSecret values.
-func (PostmarkSecret) AllValues() []PostmarkSecret {
-	return []PostmarkSecret{
-		PostmarkSecretSecret,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PostmarkSecret) MarshalText() ([]byte, error) {
-	switch s {
-	case PostmarkSecretSecret:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PostmarkSecret) UnmarshalText(data []byte) error {
-	switch PostmarkSecret(data) {
-	case PostmarkSecretSecret:
-		*s = PostmarkSecretSecret
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A link to one email address's Preference page, for a button in your own product.
 // Ref: #/components/schemas/PreferenceLinkResource
 type PreferenceLinkResource struct {
@@ -53441,10 +51585,7 @@ type ProviderSetup string
 const (
 	ProviderSetupOAuth                 ProviderSetup = "oauth"
 	ProviderSetupOauthNotConfigured    ProviderSetup = "oauthNotConfigured"
-	ProviderSetupTelegram              ProviderSetup = "telegram"
-	ProviderSetupSMTP                  ProviderSetup = "smtp"
-	ProviderSetupSes                   ProviderSetup = "ses"
-	ProviderSetupSMS                   ProviderSetup = "sms"
+	ProviderSetupAccountSchema         ProviderSetup = "accountSchema"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
 	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
@@ -53463,10 +51604,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 	return []ProviderSetup{
 		ProviderSetupOAuth,
 		ProviderSetupOauthNotConfigured,
-		ProviderSetupTelegram,
-		ProviderSetupSMTP,
-		ProviderSetupSes,
-		ProviderSetupSMS,
+		ProviderSetupAccountSchema,
 		ProviderSetupEventSource,
 		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
@@ -53488,13 +51626,7 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderSetupOauthNotConfigured:
 		return []byte(s), nil
-	case ProviderSetupTelegram:
-		return []byte(s), nil
-	case ProviderSetupSMTP:
-		return []byte(s), nil
-	case ProviderSetupSes:
-		return []byte(s), nil
-	case ProviderSetupSMS:
+	case ProviderSetupAccountSchema:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
 		return []byte(s), nil
@@ -53532,17 +51664,8 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 	case ProviderSetupOauthNotConfigured:
 		*s = ProviderSetupOauthNotConfigured
 		return nil
-	case ProviderSetupTelegram:
-		*s = ProviderSetupTelegram
-		return nil
-	case ProviderSetupSMTP:
-		*s = ProviderSetupSMTP
-		return nil
-	case ProviderSetupSes:
-		*s = ProviderSetupSes
-		return nil
-	case ProviderSetupSMS:
-		*s = ProviderSetupSMS
+	case ProviderSetupAccountSchema:
+		*s = ProviderSetupAccountSchema
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
@@ -59286,6 +57409,85 @@ func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
 }
 
+// The values of a sender's fields, by the property names of the Provider's use schema.
+// Ref: #/components/schemas/SenderValues
+type SenderValues map[string]string
+
+func (s *SenderValues) init() SenderValues {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// A warning about one setting: a code from a closed set and the property of the Provider's schema it
+// concerns.
+// Ref: #/components/schemas/SenderWarning
+type SenderWarning struct {
+	Code SenderWarningCode `json:"code"`
+	// The property of the Provider's use schema (or account schema) the warning concerns.
+	Property string `json:"property"`
+}
+
+// GetCode returns the value of Code.
+func (s *SenderWarning) GetCode() SenderWarningCode {
+	return s.Code
+}
+
+// GetProperty returns the value of Property.
+func (s *SenderWarning) GetProperty() string {
+	return s.Property
+}
+
+// SetCode sets the value of Code.
+func (s *SenderWarning) SetCode(val SenderWarningCode) {
+	s.Code = val
+}
+
+// SetProperty sets the value of Property.
+func (s *SenderWarning) SetProperty(val string) {
+	s.Property = val
+}
+
+// What a check or a sender's setting found wrong, from a closed set the console words itself from the
+// code and the title of the property.
+// Ref: #/components/schemas/SenderWarningCode
+type SenderWarningCode string
+
+const (
+	SenderWarningCodeSettingNotFound SenderWarningCode = "settingNotFound"
+)
+
+// AllValues returns all SenderWarningCode values.
+func (SenderWarningCode) AllValues() []SenderWarningCode {
+	return []SenderWarningCode{
+		SenderWarningCodeSettingNotFound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SenderWarningCode) MarshalText() ([]byte, error) {
+	switch s {
+	case SenderWarningCodeSettingNotFound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SenderWarningCode) UnmarshalText(data []byte) error {
+	switch SenderWarningCode(data) {
+	case SenderWarningCodeSettingNotFound:
+		*s = SenderWarningCodeSettingNotFound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The envelope one email Integration of the Workspace sends the Sending domain's mail with (ADR 0184),
 // read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by the person,
 // never by the app.
@@ -60308,877 +58510,6 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	switch SentByLeafKind(data) {
 	case SentByLeafKindSentBy:
 		*s = SentByLeafKindSentBy
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// An SES-compatible service's config without the secret access key.
-// Ref: #/components/schemas/SesCompatibleConfig
-type SesCompatibleConfig struct {
-	Kind SesCompatibleConfigKind `json:"kind"`
-	// The service's API endpoint.
-	Endpoint string       `json:"endpoint"`
-	Region   string       `json:"region"`
-	From     EmailAddress `json:"from"`
-	FromName NilString    `json:"fromName"`
-	// Last 4 chars of the access key id, for recognition.
-	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
-	// The SES configuration set every send names; empty when sends go through the account's default pool.
-	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
-	// every message that names it, and a refused message is not sent again, until the set exists. False
-	// when no set is named or SES did not answer.
-	ConfigurationSetMissing bool `json:"configurationSetMissing"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SesCompatibleConfig) GetKind() SesCompatibleConfigKind {
-	return s.Kind
-}
-
-// GetEndpoint returns the value of Endpoint.
-func (s *SesCompatibleConfig) GetEndpoint() string {
-	return s.Endpoint
-}
-
-// GetRegion returns the value of Region.
-func (s *SesCompatibleConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetFrom returns the value of From.
-func (s *SesCompatibleConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SesCompatibleConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SesCompatibleConfig) GetAccessKeyIdLast4() NilString {
-	return s.AccessKeyIdLast4
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesCompatibleConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *SesCompatibleConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
-}
-
-// SetKind sets the value of Kind.
-func (s *SesCompatibleConfig) SetKind(val SesCompatibleConfigKind) {
-	s.Kind = val
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *SesCompatibleConfig) SetEndpoint(val string) {
-	s.Endpoint = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SesCompatibleConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetFrom sets the value of From.
-func (s *SesCompatibleConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SesCompatibleConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SesCompatibleConfig) SetAccessKeyIdLast4(val NilString) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesCompatibleConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *SesCompatibleConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
-}
-
-type SesCompatibleConfigKind string
-
-const (
-	SesCompatibleConfigKindSesCompatible SesCompatibleConfigKind = "sesCompatible"
-)
-
-// AllValues returns all SesCompatibleConfigKind values.
-func (SesCompatibleConfigKind) AllValues() []SesCompatibleConfigKind {
-	return []SesCompatibleConfigKind{
-		SesCompatibleConfigKindSesCompatible,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesCompatibleConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SesCompatibleConfigKindSesCompatible:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesCompatibleConfigKind) UnmarshalText(data []byte) error {
-	switch SesCompatibleConfigKind(data) {
-	case SesCompatibleConfigKindSesCompatible:
-		*s = SesCompatibleConfigKindSesCompatible
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Amazon SES config without the secret access key.
-// Ref: #/components/schemas/SesConfig
-type SesConfig struct {
-	Kind     SesConfigKind `json:"kind"`
-	Region   string        `json:"region"`
-	From     EmailAddress  `json:"from"`
-	FromName NilString     `json:"fromName"`
-	// Last 4 chars of the access key id, for recognition.
-	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
-	// The SES configuration set every send names; empty when sends go through the account's default pool.
-	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
-	// every message that names it, and a refused message is not sent again, until the set exists. False
-	// when no set is named or SES did not answer.
-	ConfigurationSetMissing bool `json:"configurationSetMissing"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SesConfig) GetKind() SesConfigKind {
-	return s.Kind
-}
-
-// GetRegion returns the value of Region.
-func (s *SesConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetFrom returns the value of From.
-func (s *SesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SesConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SesConfig) GetAccessKeyIdLast4() NilString {
-	return s.AccessKeyIdLast4
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *SesConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
-}
-
-// SetKind sets the value of Kind.
-func (s *SesConfig) SetKind(val SesConfigKind) {
-	s.Kind = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SesConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetFrom sets the value of From.
-func (s *SesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SesConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SesConfig) SetAccessKeyIdLast4(val NilString) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *SesConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
-}
-
-type SesConfigKind string
-
-const (
-	SesConfigKindSes SesConfigKind = "ses"
-)
-
-// AllValues returns all SesConfigKind values.
-func (SesConfigKind) AllValues() []SesConfigKind {
-	return []SesConfigKind{
-		SesConfigKindSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SesConfigKindSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesConfigKind) UnmarshalText(data []byte) error {
-	switch SesConfigKind(data) {
-	case SesConfigKindSes:
-		*s = SesConfigKindSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SesConfigurationSetName string
-
-// SES's event-publishing form as an update writes it.
-// Ref: #/components/schemas/SesEventPublishingFormInput
-type SesEventPublishingFormInput struct {
-	Form SesEventPublishingFormInputForm `json:"form"`
-	// The HTTP basic auth user name the sender posts with.
-	User BasicAuthUser `json:"user"`
-	// The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update
-	// blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the
-	// old one stays accepted until it is retired. A create requires it.
-	Secret KeptSecret `json:"secret"`
-}
-
-// GetForm returns the value of Form.
-func (s *SesEventPublishingFormInput) GetForm() SesEventPublishingFormInputForm {
-	return s.Form
-}
-
-// GetUser returns the value of User.
-func (s *SesEventPublishingFormInput) GetUser() BasicAuthUser {
-	return s.User
-}
-
-// GetSecret returns the value of Secret.
-func (s *SesEventPublishingFormInput) GetSecret() KeptSecret {
-	return s.Secret
-}
-
-// SetForm sets the value of Form.
-func (s *SesEventPublishingFormInput) SetForm(val SesEventPublishingFormInputForm) {
-	s.Form = val
-}
-
-// SetUser sets the value of User.
-func (s *SesEventPublishingFormInput) SetUser(val BasicAuthUser) {
-	s.User = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *SesEventPublishingFormInput) SetSecret(val KeptSecret) {
-	s.Secret = val
-}
-
-type SesEventPublishingFormInputForm string
-
-const (
-	SesEventPublishingFormInputFormEventPublishing SesEventPublishingFormInputForm = "eventPublishing"
-)
-
-// AllValues returns all SesEventPublishingFormInputForm values.
-func (SesEventPublishingFormInputForm) AllValues() []SesEventPublishingFormInputForm {
-	return []SesEventPublishingFormInputForm{
-		SesEventPublishingFormInputFormEventPublishing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesEventPublishingFormInputForm) MarshalText() ([]byte, error) {
-	switch s {
-	case SesEventPublishingFormInputFormEventPublishing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesEventPublishingFormInputForm) UnmarshalText(data []byte) error {
-	switch SesEventPublishingFormInputForm(data) {
-	case SesEventPublishingFormInputFormEventPublishing:
-		*s = SesEventPublishingFormInputFormEventPublishing
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SES's event-publishing form as saved.
-// Ref: #/components/schemas/SesEventPublishingFormResource
-type SesEventPublishingFormResource struct {
-	Form SesEventPublishingFormResourceForm `json:"form"`
-	// The HTTP basic auth user name.
-	User string `json:"user"`
-	// The secret settings that have a stored value, which no read shows.
-	SecretsSet []SesEventPublishingSecret `json:"secretsSet"`
-	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
-	SecretsRetiring []SesEventPublishingSecret `json:"secretsRetiring"`
-}
-
-// GetForm returns the value of Form.
-func (s *SesEventPublishingFormResource) GetForm() SesEventPublishingFormResourceForm {
-	return s.Form
-}
-
-// GetUser returns the value of User.
-func (s *SesEventPublishingFormResource) GetUser() string {
-	return s.User
-}
-
-// GetSecretsSet returns the value of SecretsSet.
-func (s *SesEventPublishingFormResource) GetSecretsSet() []SesEventPublishingSecret {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *SesEventPublishingFormResource) GetSecretsRetiring() []SesEventPublishingSecret {
-	return s.SecretsRetiring
-}
-
-// SetForm sets the value of Form.
-func (s *SesEventPublishingFormResource) SetForm(val SesEventPublishingFormResourceForm) {
-	s.Form = val
-}
-
-// SetUser sets the value of User.
-func (s *SesEventPublishingFormResource) SetUser(val string) {
-	s.User = val
-}
-
-// SetSecretsSet sets the value of SecretsSet.
-func (s *SesEventPublishingFormResource) SetSecretsSet(val []SesEventPublishingSecret) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *SesEventPublishingFormResource) SetSecretsRetiring(val []SesEventPublishingSecret) {
-	s.SecretsRetiring = val
-}
-
-type SesEventPublishingFormResourceForm string
-
-const (
-	SesEventPublishingFormResourceFormEventPublishing SesEventPublishingFormResourceForm = "eventPublishing"
-)
-
-// AllValues returns all SesEventPublishingFormResourceForm values.
-func (SesEventPublishingFormResourceForm) AllValues() []SesEventPublishingFormResourceForm {
-	return []SesEventPublishingFormResourceForm{
-		SesEventPublishingFormResourceFormEventPublishing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesEventPublishingFormResourceForm) MarshalText() ([]byte, error) {
-	switch s {
-	case SesEventPublishingFormResourceFormEventPublishing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesEventPublishingFormResourceForm) UnmarshalText(data []byte) error {
-	switch SesEventPublishingFormResourceForm(data) {
-	case SesEventPublishingFormResourceFormEventPublishing:
-		*s = SesEventPublishingFormResourceFormEventPublishing
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The name of a secret setting of the SES adapter's event-publishing form.
-// Ref: #/components/schemas/SesEventPublishingSecret
-type SesEventPublishingSecret string
-
-const (
-	SesEventPublishingSecretSecret SesEventPublishingSecret = "secret"
-)
-
-// AllValues returns all SesEventPublishingSecret values.
-func (SesEventPublishingSecret) AllValues() []SesEventPublishingSecret {
-	return []SesEventPublishingSecret{
-		SesEventPublishingSecretSecret,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesEventPublishingSecret) MarshalText() ([]byte, error) {
-	switch s {
-	case SesEventPublishingSecretSecret:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesEventPublishingSecret) UnmarshalText(data []byte) error {
-	switch SesEventPublishingSecret(data) {
-	case SesEventPublishingSecretSecret:
-		*s = SesEventPublishingSecretSecret
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form
-// requires the new form's settings in full: no secret carries over.
-// Ref: #/components/schemas/SesFormInput
-type SesFormInput struct {
-	OneOf SesFormInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *SesFormInput) GetOneOf() SesFormInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *SesFormInput) SetOneOf(val SesFormInputSum) {
-	s.OneOf = val
-}
-
-// SesFormInputSum represents sum type.
-type SesFormInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                        SesFormInputSumType
-	SesSnsFormInput             SesSnsFormInput
-	SesEventPublishingFormInput SesEventPublishingFormInput
-}
-
-// SesFormInputSumType is oneOf type of SesFormInputSum.
-type SesFormInputSumType string
-
-// Possible values for SesFormInputSumType.
-const (
-	SesSnsFormInputSesFormInputSum             SesFormInputSumType = "sns"
-	SesEventPublishingFormInputSesFormInputSum SesFormInputSumType = "eventPublishing"
-)
-
-// IsSesSnsFormInput reports whether SesFormInputSum is SesSnsFormInput.
-func (s SesFormInputSum) IsSesSnsFormInput() bool { return s.Type == SesSnsFormInputSesFormInputSum }
-
-// IsSesEventPublishingFormInput reports whether SesFormInputSum is SesEventPublishingFormInput.
-func (s SesFormInputSum) IsSesEventPublishingFormInput() bool {
-	return s.Type == SesEventPublishingFormInputSesFormInputSum
-}
-
-// SetSesSnsFormInput sets SesFormInputSum to SesSnsFormInput.
-func (s *SesFormInputSum) SetSesSnsFormInput(v SesSnsFormInput) {
-	s.Type = SesSnsFormInputSesFormInputSum
-	s.SesSnsFormInput = v
-}
-
-// GetSesSnsFormInput returns SesSnsFormInput and true boolean if SesFormInputSum is SesSnsFormInput.
-func (s SesFormInputSum) GetSesSnsFormInput() (v SesSnsFormInput, ok bool) {
-	if !s.IsSesSnsFormInput() {
-		return v, false
-	}
-	return s.SesSnsFormInput, true
-}
-
-// NewSesSnsFormInputSesFormInputSum returns new SesFormInputSum from SesSnsFormInput.
-func NewSesSnsFormInputSesFormInputSum(v SesSnsFormInput) SesFormInputSum {
-	var s SesFormInputSum
-	s.SetSesSnsFormInput(v)
-	return s
-}
-
-// SetSesEventPublishingFormInput sets SesFormInputSum to SesEventPublishingFormInput.
-func (s *SesFormInputSum) SetSesEventPublishingFormInput(v SesEventPublishingFormInput) {
-	s.Type = SesEventPublishingFormInputSesFormInputSum
-	s.SesEventPublishingFormInput = v
-}
-
-// GetSesEventPublishingFormInput returns SesEventPublishingFormInput and true boolean if SesFormInputSum is SesEventPublishingFormInput.
-func (s SesFormInputSum) GetSesEventPublishingFormInput() (v SesEventPublishingFormInput, ok bool) {
-	if !s.IsSesEventPublishingFormInput() {
-		return v, false
-	}
-	return s.SesEventPublishingFormInput, true
-}
-
-// NewSesEventPublishingFormInputSesFormInputSum returns new SesFormInputSum from SesEventPublishingFormInput.
-func NewSesEventPublishingFormInputSesFormInputSum(v SesEventPublishingFormInput) SesFormInputSum {
-	var s SesFormInputSum
-	s.SetSesEventPublishingFormInput(v)
-	return s
-}
-
-// The form SES's callbacks are read in, as saved.
-// Ref: #/components/schemas/SesFormResource
-type SesFormResource struct {
-	OneOf SesFormResourceSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *SesFormResource) GetOneOf() SesFormResourceSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *SesFormResource) SetOneOf(val SesFormResourceSum) {
-	s.OneOf = val
-}
-
-// SesFormResourceSum represents sum type.
-type SesFormResourceSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                           SesFormResourceSumType
-	SesSnsFormResource             SesSnsFormResource
-	SesEventPublishingFormResource SesEventPublishingFormResource
-}
-
-// SesFormResourceSumType is oneOf type of SesFormResourceSum.
-type SesFormResourceSumType string
-
-// Possible values for SesFormResourceSumType.
-const (
-	SesSnsFormResourceSesFormResourceSum             SesFormResourceSumType = "sns"
-	SesEventPublishingFormResourceSesFormResourceSum SesFormResourceSumType = "eventPublishing"
-)
-
-// IsSesSnsFormResource reports whether SesFormResourceSum is SesSnsFormResource.
-func (s SesFormResourceSum) IsSesSnsFormResource() bool {
-	return s.Type == SesSnsFormResourceSesFormResourceSum
-}
-
-// IsSesEventPublishingFormResource reports whether SesFormResourceSum is SesEventPublishingFormResource.
-func (s SesFormResourceSum) IsSesEventPublishingFormResource() bool {
-	return s.Type == SesEventPublishingFormResourceSesFormResourceSum
-}
-
-// SetSesSnsFormResource sets SesFormResourceSum to SesSnsFormResource.
-func (s *SesFormResourceSum) SetSesSnsFormResource(v SesSnsFormResource) {
-	s.Type = SesSnsFormResourceSesFormResourceSum
-	s.SesSnsFormResource = v
-}
-
-// GetSesSnsFormResource returns SesSnsFormResource and true boolean if SesFormResourceSum is SesSnsFormResource.
-func (s SesFormResourceSum) GetSesSnsFormResource() (v SesSnsFormResource, ok bool) {
-	if !s.IsSesSnsFormResource() {
-		return v, false
-	}
-	return s.SesSnsFormResource, true
-}
-
-// NewSesSnsFormResourceSesFormResourceSum returns new SesFormResourceSum from SesSnsFormResource.
-func NewSesSnsFormResourceSesFormResourceSum(v SesSnsFormResource) SesFormResourceSum {
-	var s SesFormResourceSum
-	s.SetSesSnsFormResource(v)
-	return s
-}
-
-// SetSesEventPublishingFormResource sets SesFormResourceSum to SesEventPublishingFormResource.
-func (s *SesFormResourceSum) SetSesEventPublishingFormResource(v SesEventPublishingFormResource) {
-	s.Type = SesEventPublishingFormResourceSesFormResourceSum
-	s.SesEventPublishingFormResource = v
-}
-
-// GetSesEventPublishingFormResource returns SesEventPublishingFormResource and true boolean if SesFormResourceSum is SesEventPublishingFormResource.
-func (s SesFormResourceSum) GetSesEventPublishingFormResource() (v SesEventPublishingFormResource, ok bool) {
-	if !s.IsSesEventPublishingFormResource() {
-		return v, false
-	}
-	return s.SesEventPublishingFormResource, true
-}
-
-// NewSesEventPublishingFormResourceSesFormResourceSum returns new SesFormResourceSum from SesEventPublishingFormResource.
-func NewSesEventPublishingFormResourceSesFormResourceSum(v SesEventPublishingFormResource) SesFormResourceSum {
-	var s SesFormResourceSum
-	s.SetSesEventPublishingFormResource(v)
-	return s
-}
-
-// Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or
-// posted as they are, the `form`.
-// Ref: #/components/schemas/SesInboundInput
-type SesInboundInput struct {
-	Adapter SesInboundInputAdapter `json:"adapter"`
-	Form    SesFormInput           `json:"form"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *SesInboundInput) GetAdapter() SesInboundInputAdapter {
-	return s.Adapter
-}
-
-// GetForm returns the value of Form.
-func (s *SesInboundInput) GetForm() SesFormInput {
-	return s.Form
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *SesInboundInput) SetAdapter(val SesInboundInputAdapter) {
-	s.Adapter = val
-}
-
-// SetForm sets the value of Form.
-func (s *SesInboundInput) SetForm(val SesFormInput) {
-	s.Form = val
-}
-
-type SesInboundInputAdapter string
-
-const (
-	SesInboundInputAdapterSes SesInboundInputAdapter = "ses"
-)
-
-// AllValues returns all SesInboundInputAdapter values.
-func (SesInboundInputAdapter) AllValues() []SesInboundInputAdapter {
-	return []SesInboundInputAdapter{
-		SesInboundInputAdapterSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case SesInboundInputAdapterSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch SesInboundInputAdapter(data) {
-	case SesInboundInputAdapterSes:
-		*s = SesInboundInputAdapterSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Amazon SES's Inbound adapter as saved.
-// Ref: #/components/schemas/SesInboundResource
-type SesInboundResource struct {
-	Adapter SesInboundResourceAdapter `json:"adapter"`
-	Form    SesFormResource           `json:"form"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *SesInboundResource) GetAdapter() SesInboundResourceAdapter {
-	return s.Adapter
-}
-
-// GetForm returns the value of Form.
-func (s *SesInboundResource) GetForm() SesFormResource {
-	return s.Form
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *SesInboundResource) SetAdapter(val SesInboundResourceAdapter) {
-	s.Adapter = val
-}
-
-// SetForm sets the value of Form.
-func (s *SesInboundResource) SetForm(val SesFormResource) {
-	s.Form = val
-}
-
-type SesInboundResourceAdapter string
-
-const (
-	SesInboundResourceAdapterSes SesInboundResourceAdapter = "ses"
-)
-
-// AllValues returns all SesInboundResourceAdapter values.
-func (SesInboundResourceAdapter) AllValues() []SesInboundResourceAdapter {
-	return []SesInboundResourceAdapter{
-		SesInboundResourceAdapterSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesInboundResourceAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case SesInboundResourceAdapterSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesInboundResourceAdapter) UnmarshalText(data []byte) error {
-	switch SesInboundResourceAdapter(data) {
-	case SesInboundResourceAdapterSes:
-		*s = SesInboundResourceAdapterSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A
-// signed notification from any other topic is refused.
-// Ref: #/components/schemas/SesSnsFormInput
-type SesSnsFormInput struct {
-	Form SesSnsFormInputForm `json:"form"`
-	// The SNS topic your SES events are published to.
-	Topic SnsTopicArn `json:"topic"`
-}
-
-// GetForm returns the value of Form.
-func (s *SesSnsFormInput) GetForm() SesSnsFormInputForm {
-	return s.Form
-}
-
-// GetTopic returns the value of Topic.
-func (s *SesSnsFormInput) GetTopic() SnsTopicArn {
-	return s.Topic
-}
-
-// SetForm sets the value of Form.
-func (s *SesSnsFormInput) SetForm(val SesSnsFormInputForm) {
-	s.Form = val
-}
-
-// SetTopic sets the value of Topic.
-func (s *SesSnsFormInput) SetTopic(val SnsTopicArn) {
-	s.Topic = val
-}
-
-type SesSnsFormInputForm string
-
-const (
-	SesSnsFormInputFormSns SesSnsFormInputForm = "sns"
-)
-
-// AllValues returns all SesSnsFormInputForm values.
-func (SesSnsFormInputForm) AllValues() []SesSnsFormInputForm {
-	return []SesSnsFormInputForm{
-		SesSnsFormInputFormSns,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesSnsFormInputForm) MarshalText() ([]byte, error) {
-	switch s {
-	case SesSnsFormInputFormSns:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesSnsFormInputForm) UnmarshalText(data []byte) error {
-	switch SesSnsFormInputForm(data) {
-	case SesSnsFormInputFormSns:
-		*s = SesSnsFormInputFormSns
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SES's SNS form as saved.
-// Ref: #/components/schemas/SesSnsFormResource
-type SesSnsFormResource struct {
-	Form SesSnsFormResourceForm `json:"form"`
-	// The topic the notifications are read from.
-	Topic string `json:"topic"`
-}
-
-// GetForm returns the value of Form.
-func (s *SesSnsFormResource) GetForm() SesSnsFormResourceForm {
-	return s.Form
-}
-
-// GetTopic returns the value of Topic.
-func (s *SesSnsFormResource) GetTopic() string {
-	return s.Topic
-}
-
-// SetForm sets the value of Form.
-func (s *SesSnsFormResource) SetForm(val SesSnsFormResourceForm) {
-	s.Form = val
-}
-
-// SetTopic sets the value of Topic.
-func (s *SesSnsFormResource) SetTopic(val string) {
-	s.Topic = val
-}
-
-type SesSnsFormResourceForm string
-
-const (
-	SesSnsFormResourceFormSns SesSnsFormResourceForm = "sns"
-)
-
-// AllValues returns all SesSnsFormResourceForm values.
-func (SesSnsFormResourceForm) AllValues() []SesSnsFormResourceForm {
-	return []SesSnsFormResourceForm{
-		SesSnsFormResourceFormSns,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesSnsFormResourceForm) MarshalText() ([]byte, error) {
-	switch s {
-	case SesSnsFormResourceFormSns:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesSnsFormResourceForm) UnmarshalText(data []byte) error {
-	switch SesSnsFormResourceForm(data) {
-	case SesSnsFormResourceFormSns:
-		*s = SesSnsFormResourceFormSns
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -63544,113 +60875,6 @@ func (s *SmsStepType) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-// SMTP config without the password.
-// Ref: #/components/schemas/SmtpConfig
-type SmtpConfig struct {
-	Kind     SmtpConfigKind `json:"kind"`
-	Host     string         `json:"host"`
-	Port     int32          `json:"port"`
-	Username NilString      `json:"username"`
-	From     EmailAddress   `json:"from"`
-	FromName NilString      `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmtpConfig) GetKind() SmtpConfigKind {
-	return s.Kind
-}
-
-// GetHost returns the value of Host.
-func (s *SmtpConfig) GetHost() string {
-	return s.Host
-}
-
-// GetPort returns the value of Port.
-func (s *SmtpConfig) GetPort() int32 {
-	return s.Port
-}
-
-// GetUsername returns the value of Username.
-func (s *SmtpConfig) GetUsername() NilString {
-	return s.Username
-}
-
-// GetFrom returns the value of From.
-func (s *SmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SmtpConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SmtpConfig) SetKind(val SmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetHost sets the value of Host.
-func (s *SmtpConfig) SetHost(val string) {
-	s.Host = val
-}
-
-// SetPort sets the value of Port.
-func (s *SmtpConfig) SetPort(val int32) {
-	s.Port = val
-}
-
-// SetUsername sets the value of Username.
-func (s *SmtpConfig) SetUsername(val NilString) {
-	s.Username = val
-}
-
-// SetFrom sets the value of From.
-func (s *SmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SmtpConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-type SmtpConfigKind string
-
-const (
-	SmtpConfigKindSMTP SmtpConfigKind = "smtp"
-)
-
-// AllValues returns all SmtpConfigKind values.
-func (SmtpConfigKind) AllValues() []SmtpConfigKind {
-	return []SmtpConfigKind{
-		SmtpConfigKindSMTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmtpConfigKindSMTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
-	switch SmtpConfigKind(data) {
-	case SmtpConfigKindSMTP:
-		*s = SmtpConfigKindSMTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SnsTopicArn string
 
 // A Workspace the User is the only Owner of, which blocks User deletion.
 // Ref: #/components/schemas/SoleOwnedWorkspace
@@ -67344,109 +64568,6 @@ func (s *TelegramConfigKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token
-// and registers it with the bot. A Telegram integration always reads with it: a write may name it, as
-// read, to leave it as it is, and cannot remove it.
-// Ref: #/components/schemas/TelegramInboundInput
-type TelegramInboundInput struct {
-	Adapter TelegramInboundInputAdapter `json:"adapter"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *TelegramInboundInput) GetAdapter() TelegramInboundInputAdapter {
-	return s.Adapter
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *TelegramInboundInput) SetAdapter(val TelegramInboundInputAdapter) {
-	s.Adapter = val
-}
-
-type TelegramInboundInputAdapter string
-
-const (
-	TelegramInboundInputAdapterTelegram TelegramInboundInputAdapter = "telegram"
-)
-
-// AllValues returns all TelegramInboundInputAdapter values.
-func (TelegramInboundInputAdapter) AllValues() []TelegramInboundInputAdapter {
-	return []TelegramInboundInputAdapter{
-		TelegramInboundInputAdapterTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramInboundInputAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramInboundInputAdapterTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramInboundInputAdapter) UnmarshalText(data []byte) error {
-	switch TelegramInboundInputAdapter(data) {
-	case TelegramInboundInputAdapterTelegram:
-		*s = TelegramInboundInputAdapterTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never
-// shown.
-// Ref: #/components/schemas/TelegramInboundResource
-type TelegramInboundResource struct {
-	Adapter TelegramInboundResourceAdapter `json:"adapter"`
-}
-
-// GetAdapter returns the value of Adapter.
-func (s *TelegramInboundResource) GetAdapter() TelegramInboundResourceAdapter {
-	return s.Adapter
-}
-
-// SetAdapter sets the value of Adapter.
-func (s *TelegramInboundResource) SetAdapter(val TelegramInboundResourceAdapter) {
-	s.Adapter = val
-}
-
-type TelegramInboundResourceAdapter string
-
-const (
-	TelegramInboundResourceAdapterTelegram TelegramInboundResourceAdapter = "telegram"
-)
-
-// AllValues returns all TelegramInboundResourceAdapter values.
-func (TelegramInboundResourceAdapter) AllValues() []TelegramInboundResourceAdapter {
-	return []TelegramInboundResourceAdapter{
-		TelegramInboundResourceAdapterTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramInboundResourceAdapter) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramInboundResourceAdapterTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramInboundResourceAdapter) UnmarshalText(data []byte) error {
-	switch TelegramInboundResourceAdapter(data) {
-	case TelegramInboundResourceAdapterTelegram:
-		*s = TelegramInboundResourceAdapterTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
 // was issued for. The link works once.
 // Ref: #/components/schemas/TelegramStartLinkResource
@@ -69854,11 +66975,10 @@ type UpdateIntegrationInput struct {
 	Name      OptName `json:"name"`
 	Enabled   OptBool `json:"enabled"`
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An
-	// SES-compatible service (`sesCompatible`) cannot be left without it.
+	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep. An SES-compatible service (`sesCompatible`) cannot be left without it.
+	// to keep.
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the

@@ -146,6 +146,20 @@ enum ConnectionCheckIssue {
   temporarilyUnavailable,
 }
 
+/** What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property. */
+enum SenderWarningCode {
+  /** The Provider has no resource of the name the property holds. */
+  settingNotFound,
+}
+
+/** A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns. */
+model SenderWarning {
+  code: SenderWarningCode;
+
+  /** The property of the Provider's use schema (or account schema) the warning concerns. */
+  property: string;
+}
+
 /** Whether the provider's delivery callbacks are set up to reach the app. */
 enum ConnectionHookState {
   setupRequired,
@@ -188,10 +202,10 @@ enum ProviderCapability {
 enum ProviderSetup {
   oauth,
   oauthNotConfigured,
-  telegram,
-  smtp,
-  ses,
-  sms,
+
+  /** The Provider sends and its account is described by `accountSchema`, whatever it sends. */
+  accountSchema,
+
   eventSource,
   guideOnly,
   unsupportedProvider,
@@ -213,6 +227,7 @@ enum ProviderSetup {
   access: ConnectionCheckState.available,
   permissions: #[],
   features: #[],
+  warnings: #[],
 })
 model ConnectionCheck {
   access: ConnectionCheckState;
@@ -222,6 +237,10 @@ model ConnectionCheck {
 
   permissions: ConnectionPermissionCheck[];
   features: ConnectionFeatureCheck[];
+
+  /** What the check found wrong with a setting, by code and property. */
+  warnings: SenderWarning[];
+
   accountBalance?: ConnectionAccountBalance;
 }
 

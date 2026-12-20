@@ -4,6 +4,8 @@ package smscallback
 
 import (
 	"context"
+	"maps"
+	"net/http"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -38,24 +40,38 @@ func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (i
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: p.ID, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
-	// Forward the headers the adapter can read and keep browser and proxy credentials local.
-	for _, name := range append(slices.Clone(p.Headers), "Content-Type") {
-		if !allowedHeader(name) {
-			continue
-		}
-		if values := in.Header.Values(name); len(values) != 0 {
-			header := &v1.CallbackHeader{Name: name}
-			for _, value := range values {
-				header.Values = append(header.Values, []byte(value))
-			}
-			req.Headers = append(req.Headers, header)
-		}
-	}
+	req.Headers = Headers(in.Header, p.Headers)
 	reply, err := emailcallback.New(h.executor).Verify(ctx, req)
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
 	return Read(reply)
+}
+
+// Headers are the headers of a callback the adapter can read: the named ones and the media type,
+// but only of those that carry a signature or a secret token, never a browser's or a proxy's credentials.
+func Headers(from http.Header, names []string) []*v1.CallbackHeader {
+	var headers []*v1.CallbackHeader
+	for _, name := range append(slices.Clone(names), "Content-Type") {
+		if !allowedHeader(name) {
+			continue
+		}
+		if values := from.Values(name); len(values) != 0 {
+			header := &v1.CallbackHeader{Name: name}
+			for _, value := range values {
+				header.Values = append(header.Values, []byte(value))
+			}
+			headers = append(headers, header)
+		}
+	}
+	return headers
+}
+
+// SignedHeaders are every header of a callback that carries a signature, a secret token or the
+// sender's authorization, and the media type: what an adapter that names no headers can read.
+func SignedHeaders(from http.Header) []*v1.CallbackHeader {
+	names := slices.DeleteFunc(slices.Sorted(maps.Keys(from)), func(name string) bool { return strings.EqualFold(name, "Content-Type") })
+	return Headers(from, names)
 }
 
 // Read turns a verified reply into facts and the answer to the provider.
@@ -162,11 +178,11 @@ func validID(id string) bool {
 	return id != "" && len(id) <= 128 && !strings.ContainsFunc(id, func(r rune) bool { return r <= ' ' || r >= 127 })
 }
 
-// Only signature headers and the media type cross the executor boundary.
+// Only signature headers, a secret token and the media type cross the executor boundary.
 func allowedHeader(name string) bool {
 	name = strings.ToLower(name)
 	return name == "authorization" || name == "content-type" ||
-		(strings.HasPrefix(name, "x-") && (strings.Contains(name, "signature") || strings.HasSuffix(name, "-nonce")))
+		(strings.HasPrefix(name, "x-") && (strings.Contains(name, "signature") || strings.HasSuffix(name, "-nonce") || strings.HasSuffix(name, "-secret-token")))
 }
 
 // failureKindOf maps the provider's failure kind to the one the Delivery notice policy reads.

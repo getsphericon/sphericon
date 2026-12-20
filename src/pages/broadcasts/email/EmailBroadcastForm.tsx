@@ -6,9 +6,9 @@ import type * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
 import { MarketingEmailNotices } from '../../../components/MarketingEmailNotices.tsx'
+import { isBuiltIn } from '../../../components/sending-setup/senderSetup.ts'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
-import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
@@ -87,9 +87,10 @@ export const EmailBroadcastForm = withForm({
     const sender = useBroadcastSender('email', integrationId)
     const config = sender.selected?.config
     // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233).
-    const throughInbox = sender.selected?.provider === IntegrationProvider.INBOX
-    const effectiveEmail = fromEmail || (config && 'from' in config ? config.from : '')
-    const effectiveName = fromName || (config && 'fromName' in config ? config.fromName : '')
+    const throughInbox = sender.selected !== undefined && isBuiltIn(sender.selected)
+    const senderFrom = config?.kind === 'generic' ? config : undefined
+    const effectiveEmail = fromEmail || (senderFrom?.address ?? '')
+    const effectiveName = fromName || (senderFrom?.values.fromName ?? '')
 
     const verification = useEmailSendingDomains(
       workspaceId,
