@@ -24,10 +24,7 @@ const BLANK_CONFIG: Record<ConnectTile, TypedConfig> = {
 }
 
 export function blankFirstSender(tile: ConnectTile, smsSchema = ''): FirstSenderValues {
-  const config = { ...BLANK_CONFIG[tile] }
-  if (config.kind === 'connectedSms') {
-    config.settings = schemaDefaults(smsSchema)
-  }
+  const config = { ...BLANK_CONFIG[tile], settings: schemaDefaults(smsSchema) }
   return {
     name: '',
     isDefault: false,
@@ -95,17 +92,15 @@ export const SenderFields = withFieldGroup<
     const { t } = useTranslation()
     if (section === 'required') {
       return (
-        <>
-          <ConfigFields
-            form={group}
-            fields={{ config: 'config' }}
-            workspaceId={workspaceId}
-            section="required"
-            fixedConnection
-            access={access}
-            smsSetup={smsSetup}
-          />
-        </>
+        <ConfigFields
+          form={group}
+          fields={{ config: 'config' }}
+          workspaceId={workspaceId}
+          section="required"
+          fixedConnection
+          access={access}
+          smsSetup={smsSetup}
+        />
       )
     }
     return (
@@ -119,16 +114,14 @@ export const SenderFields = withFieldGroup<
           access={access}
           smsSetup={smsSetup}
         />
-        {
-          <group.AppField name="name">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.settings.integrations.nameLabel)}
-                description={t(($) => $.settings.integrations.nameHint)}
-              />
-            )}
-          </group.AppField>
-        }
+        <group.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.integrations.nameLabel)}
+              description={t(($) => $.settings.integrations.nameHint)}
+            />
+          )}
+        </group.AppField>
         <ProviderLimitFields
           form={group}
           fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}

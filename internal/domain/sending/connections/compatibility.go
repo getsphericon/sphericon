@@ -158,12 +158,6 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 	return ""
 }
 
-// sends is whether the candidate offers the Capability a typed route needs: the route's Channel
-// is what it must fit, not the Provider that offers it.
-func (c candidateSettings) sends(capability v1.Capability) bool {
-	return slices.Contains(c.manifest.GetCapabilities(), capability)
-}
-
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
 	source := target
 	if previous.GetSettingsVersion() == from {

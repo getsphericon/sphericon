@@ -12,7 +12,6 @@ import {
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
   handleSiteIntegrationsList,
-  handleSiteIntegrationsSaveCredentials,
   handleSiteIntegrationsUpdate,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
@@ -127,11 +126,6 @@ function senderConnection(id: string, providerId: string, name: string): Connect
   }
 }
 
-async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
-  await dialog.getByRole('combobox', { name: 'Connection' }).click()
-  await screen.getByRole('option', { name }).click()
-}
-
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
   ((listed = items[0]), handleSiteIntegrationsList({ body: items })),
@@ -167,21 +161,6 @@ beforeEach(() => {
     handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
   )
 })
-
-const limited: SiteIntegrationResource = {
-  ...smtp,
-  maxPerSecond: 14,
-  maxPerDay: 50000,
-  providerLimit: {
-    perSecond: { limit: 14, source: 'manual' },
-    perDay: { limit: 50000, source: 'manual' },
-    sentLast24h: 1200,
-    warnings: [],
-  },
-}
-
-const saveCredentials = (bodies: unknown[]) =>
-  handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
 // An SMTP provider that reads its callbacks with Postmark, its secret rotating.
 const withPostmark: SiteIntegrationResource = {

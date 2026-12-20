@@ -4392,24 +4392,6 @@ export type ConnectedSmsConfigInput = {
   settings: SmsSenderSettings;
 };
 
-/**
- * The bot's public profile and its Connection.
- */
-export type ConnectedTelegramConfig = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-  botId: number;
-  username: string;
-};
-
-/**
- * Attach a Telegram Connection to a sending route.
- */
-export type ConnectedTelegramConfigInput = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-};
-
 export type ConnectionAccountBalance = {
   amount: number;
   currency: string;
@@ -6398,8 +6380,6 @@ export type CreateEmailBroadcastInput = {
 export type CreateIntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput);
 
@@ -10295,10 +10275,6 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 export type IntegrationConfig = ({
   kind: 'generic';
 } & GenericConfig) | ({
-  kind: 'telegram';
-} & TelegramConfig) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig);
 
@@ -10308,8 +10284,6 @@ export type IntegrationConfig = ({
 export type IntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput);
 
@@ -10337,7 +10311,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  TELEGRAM: 'telegram',
   SMS: 'sms',
   GENERIC: 'generic'
 } as const;
@@ -10400,7 +10373,7 @@ export type IntegrationResource = {
    */
   inbound: InboundResource | null;
   /**
-   * The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+   * The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
    */
   inboundAdapters: Array<string>;
   /**
@@ -16715,21 +16688,6 @@ export type TelegramButtonInput = {
    * The URL it opens: absolute, http or https
    */
   url: string;
-};
-
-/**
- * A Telegram bot without its token: who it is, as Telegram said when it was connected
- */
-export type TelegramConfig = {
-  kind: 'telegram';
-  /**
-   * The bot's numeric Telegram id
-   */
-  botId: number;
-  /**
-   * The bot's
-   */
-  username: string;
 };
 
 /**

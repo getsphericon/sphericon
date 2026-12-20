@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSmsConfig}, {@link ConnectedTelegramConfig}, {@link GenericConfig}, {@link TelegramConfig}
+ * Composed type wrapper for classes {@link ConnectedSmsConfig}, {@link GenericConfig}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -40,12 +40,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
             final String mappingValue = mappingValueNode.getStringValue();
             if ("connectedSms".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedSmsConfig(new ConnectedSmsConfig());
-            } else if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedTelegramConfig(new ConnectedTelegramConfig());
             } else if ("generic".equalsIgnoreCase(mappingValue)) {
                 result.setGenericConfig(new GenericConfig());
-            } else if ("telegram".equalsIgnoreCase(mappingValue)) {
-                result.setTelegramConfig(new TelegramConfig());
             }
         }
         return result;
@@ -67,14 +63,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         return this.backingStore.get("connectedSmsConfig");
     }
     /**
-     * Gets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}
-     * @return a {@link ConnectedTelegramConfig}
-     */
-    @jakarta.annotation.Nullable
-    public ConnectedTelegramConfig getConnectedTelegramConfig() {
-        return this.backingStore.get("connectedTelegramConfig");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
@@ -82,12 +70,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         if (this.getConnectedSmsConfig() != null) {
             return this.getConnectedSmsConfig().getFieldDeserializers();
-        } else if (this.getConnectedTelegramConfig() != null) {
-            return this.getConnectedTelegramConfig().getFieldDeserializers();
         } else if (this.getGenericConfig() != null) {
             return this.getGenericConfig().getFieldDeserializers();
-        } else if (this.getTelegramConfig() != null) {
-            return this.getTelegramConfig().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
@@ -100,14 +84,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         return this.backingStore.get("genericConfig");
     }
     /**
-     * Gets the TelegramConfig property value. Composed type representation for type {@link TelegramConfig}
-     * @return a {@link TelegramConfig}
-     */
-    @jakarta.annotation.Nullable
-    public TelegramConfig getTelegramConfig() {
-        return this.backingStore.get("telegramConfig");
-    }
-    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -115,12 +91,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         Objects.requireNonNull(writer);
         if (this.getConnectedSmsConfig() != null) {
             writer.writeObjectValue(null, this.getConnectedSmsConfig());
-        } else if (this.getConnectedTelegramConfig() != null) {
-            writer.writeObjectValue(null, this.getConnectedTelegramConfig());
         } else if (this.getGenericConfig() != null) {
             writer.writeObjectValue(null, this.getGenericConfig());
-        } else if (this.getTelegramConfig() != null) {
-            writer.writeObjectValue(null, this.getTelegramConfig());
         }
     }
     /**
@@ -139,24 +111,10 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         this.backingStore.set("connectedSmsConfig", value);
     }
     /**
-     * Sets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}
-     * @param value Value to set for the ConnectedTelegramConfig property.
-     */
-    public void setConnectedTelegramConfig(@jakarta.annotation.Nullable final ConnectedTelegramConfig value) {
-        this.backingStore.set("connectedTelegramConfig", value);
-    }
-    /**
      * Sets the GenericConfig property value. Composed type representation for type {@link GenericConfig}
      * @param value Value to set for the GenericConfig property.
      */
     public void setGenericConfig(@jakarta.annotation.Nullable final GenericConfig value) {
         this.backingStore.set("genericConfig", value);
-    }
-    /**
-     * Sets the TelegramConfig property value. Composed type representation for type {@link TelegramConfig}
-     * @param value Value to set for the TelegramConfig property.
-     */
-    public void setTelegramConfig(@jakarta.annotation.Nullable final TelegramConfig value) {
-        this.backingStore.set("telegramConfig", value);
     }
 }

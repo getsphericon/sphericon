@@ -1585,14 +1585,6 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
-func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) external.ConnectedTelegramConfig {
-	var externalapiConnectedTelegramConfig external.ConnectedTelegramConfig
-	externalapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
-	externalapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedTelegramConfig.BotId = source.BotID
-	externalapiConnectedTelegramConfig.Username = source.Username
-	return externalapiConnectedTelegramConfig
-}
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) external.ConnectionCheckIssue {
 	var externalapiConnectionCheckIssue external.ConnectionCheckIssue
 	switch source {
@@ -2746,8 +2738,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderSMS
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
-	case providers.Telegram:
-		externalapiIntegrationProvider = external.IntegrationProviderTelegram
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4784,13 +4774,6 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) externa
 	externalapiTelegramButton.Label = source.Label
 	externalapiTelegramButton.URL = source.URL
 	return externalapiTelegramButton
-}
-func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) external.TelegramConfig {
-	var externalapiTelegramConfig external.TelegramConfig
-	externalapiTelegramConfig.Kind = telegramConfigKind(source)
-	externalapiTelegramConfig.BotId = source.BotID
-	externalapiTelegramConfig.Username = source.Username
-	return externalapiTelegramConfig
 }
 func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) external.TelegramStep {
 	var externalapiTelegramStep external.TelegramStep

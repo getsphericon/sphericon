@@ -7,21 +7,18 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .connected_sms_config_input import ConnectedSmsConfigInput
-    from .connected_telegram_config_input import ConnectedTelegramConfigInput
     from .generic_config_input import GenericConfigInput
 
 @dataclass
 class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
+    Composed type wrapper for classes ConnectedSmsConfigInput, GenericConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Composed type representation for type ConnectedSmsConfigInput
     connected_sms_config_input: Optional[ConnectedSmsConfigInput] = None
-    # Composed type representation for type ConnectedTelegramConfigInput
-    connected_telegram_config_input: Optional[ConnectedTelegramConfigInput] = None
     # Composed type representation for type GenericConfigInput
     generic_config_input: Optional[GenericConfigInput] = None
     
@@ -44,10 +41,6 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .connected_sms_config_input import ConnectedSmsConfigInput
 
             result.connected_sms_config_input = ConnectedSmsConfigInput()
-        elif mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
-            from .connected_telegram_config_input import ConnectedTelegramConfigInput
-
-            result.connected_telegram_config_input = ConnectedTelegramConfigInput()
         elif mapping_value and mapping_value.casefold() == "generic".casefold():
             from .generic_config_input import GenericConfigInput
 
@@ -60,13 +53,10 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .connected_sms_config_input import ConnectedSmsConfigInput
-        from .connected_telegram_config_input import ConnectedTelegramConfigInput
         from .generic_config_input import GenericConfigInput
 
         if self.connected_sms_config_input:
             return self.connected_sms_config_input.get_field_deserializers()
-        if self.connected_telegram_config_input:
-            return self.connected_telegram_config_input.get_field_deserializers()
         if self.generic_config_input:
             return self.generic_config_input.get_field_deserializers()
         return {}
@@ -81,8 +71,6 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             raise TypeError("writer cannot be null.")
         if self.connected_sms_config_input is not None:
             writer.write_object_value(None, self.connected_sms_config_input)
-        elif self.connected_telegram_config_input is not None:
-            writer.write_object_value(None, self.connected_telegram_config_input)
         elif self.generic_config_input is not None:
             writer.write_object_value(None, self.generic_config_input)
     

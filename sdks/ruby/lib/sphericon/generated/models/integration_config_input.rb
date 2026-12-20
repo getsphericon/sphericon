@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
+      # Composed type wrapper for classes ConnectedSmsConfigInput, GenericConfigInput
       class IntegrationConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -20,15 +20,6 @@ module Sphericon
 
         def connected_sms_config_input=(value)
           @backing_store.set("ConnectedSmsConfigInput", value)
-        end
-
-        # Composed type representation for type ConnectedTelegramConfigInput
-        def connected_telegram_config_input
-          @backing_store.get("ConnectedTelegramConfigInput")
-        end
-
-        def connected_telegram_config_input=(value)
-          @backing_store.set("ConnectedTelegramConfigInput", value)
         end
 
         # Composed type representation for type GenericConfigInput
@@ -56,13 +47,10 @@ module Sphericon
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
           if mapping_value&.downcase == "connectedSms".downcase
             result.connected_sms_config_input = Sphericon::Generated::Models::ConnectedSmsConfigInput.new
-          elsif mapping_value&.downcase == "connectedTelegram".downcase
-            result.connected_telegram_config_input = Sphericon::Generated::Models::ConnectedTelegramConfigInput.new
           elsif mapping_value&.downcase == "generic".downcase
             result.generic_config_input = Sphericon::Generated::Models::GenericConfigInput.new
           else
             result.connected_sms_config_input = Sphericon::Generated::Models::ConnectedSmsConfigInput.new
-            result.connected_telegram_config_input = Sphericon::Generated::Models::ConnectedTelegramConfigInput.new
             result.generic_config_input = Sphericon::Generated::Models::GenericConfigInput.new
           end
           result
@@ -71,7 +59,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("ConnectedTelegramConfigInput"), @backing_store.get("GenericConfigInput")) if @backing_store.get("ConnectedSmsConfigInput") || @backing_store.get("ConnectedTelegramConfigInput") || @backing_store.get("GenericConfigInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("GenericConfigInput")) if @backing_store.get("ConnectedSmsConfigInput") || @backing_store.get("GenericConfigInput")
 
           {}
         end
@@ -82,7 +70,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("ConnectedTelegramConfigInput"), @backing_store.get("GenericConfigInput")].compact
+          composed_values = [@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("GenericConfigInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

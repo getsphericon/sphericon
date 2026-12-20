@@ -69,13 +69,9 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 		return testhelper.FixtureHookCall{Action: action, URL: url, Secret: secret, APIKey: "hooked-key", Username: "acme_sms", Discard: discard}
 	}
 	// the first connect clears what was pending
-	expected := []testhelper.FixtureHookCall{call(register, row.HookUrl, true)}
+	expected := make([]testhelper.FixtureHookCall, 0, 4)
+	expected = append(expected, call(register, row.HookUrl, true))
 	assert.Equal(t, expected, received)
-
-	// test writes: a second sender on an account that takes one is refused.
-	_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Config: hookedSender(connection, "acme_sms_2")},
-		siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// test writes: regenerating the key moves the hook and keeps the secret.
 	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: row.ID})

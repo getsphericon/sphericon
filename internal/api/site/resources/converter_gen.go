@@ -1925,14 +1925,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 	}
 	return siteapiContactExportConfirmation
 }
-func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) site.ConnectedTelegramConfig {
-	var siteapiConnectedTelegramConfig site.ConnectedTelegramConfig
-	siteapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
-	siteapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedTelegramConfig.BotId = source.BotID
-	siteapiConnectedTelegramConfig.Username = source.Username
-	return siteapiConnectedTelegramConfig
-}
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) site.ConnectionCheckIssue {
 	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
 	switch source {
@@ -4090,8 +4082,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderSMS
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
-	case providers.Telegram:
-		siteapiIntegrationProvider = site.IntegrationProviderTelegram
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -7831,14 +7821,6 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) site.Te
 	siteapiTelegramButton.Label = source.Label
 	siteapiTelegramButton.URL = source.URL
 	return siteapiTelegramButton
-}
-func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) site.SiteTelegramConfig {
-	var siteapiSiteTelegramConfig site.SiteTelegramConfig
-	siteapiSiteTelegramConfig.Kind = telegramConfigKind(source)
-	siteapiSiteTelegramConfig.Token = blank()
-	siteapiSiteTelegramConfig.BotId = source.BotID
-	siteapiSiteTelegramConfig.Username = source.Username
-	return siteapiSiteTelegramConfig
 }
 func (c *ConverterImpl) TelegramPreviewToResult(source outboundmessages.TelegramPreview) site.SitePreviewTelegramResult {
 	var siteapiSitePreviewTelegramResult site.SitePreviewTelegramResult

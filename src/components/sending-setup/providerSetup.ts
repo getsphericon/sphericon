@@ -13,10 +13,7 @@ import type {
   ProviderSetup,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
-import {
-  zConnectedSmsConfigInput,
-  zIntegrationChannel,
-} from '../../generated/site/zod.gen.ts'
+import { zConnectedSmsConfigInput, zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
 // The senders the app draws a form of its own for; every other sender is a generic one, drawn from
@@ -30,8 +27,7 @@ export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> =
 // The typed sender kind a Provider's senders still use, and the Capability it needs. An SMS sender
 // is typed for every Provider that offers the Capability until #3319 moves it. The catalog's `setup`
 // no longer says which: it is `accountSchema` for every Provider that sends (ADR 0319).
-const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([
-])
+const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([])
 
 // The Providers whose Connections a sender of each typed kind takes, null for every Provider that
 // describes its SMS senders.

@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -174,21 +173,4 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
 	return nil
-}
-
-// refuseSecondSender refuses a sender for an account whose Provider takes one sender per account
-// when the account has one already: an account of such a Provider is the sender itself.
-func (m *Module) refuseSecondSender(ctx context.Context, s *ent.Scoped, in GenericConfig) error {
-	if in.ConnectionID == nil {
-		return nil
-	}
-	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
-	if err != nil || use.Setup.SendersPerAccount != providercatalog.SendersOne {
-		return err
-	}
-	taken, err := s.Integration().Query().Where(integration.ConnectionIDEQ(*in.ConnectionID)).Exist(ctx)
-	if err != nil || !taken {
-		return err
-	}
-	return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationOneSenderPerAccount, nil)
 }

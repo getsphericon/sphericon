@@ -12,9 +12,6 @@ export const DEFAULT_SENDER = 'workspace-default'
 
 function senderIdentity({ config }: SiteIntegrationResource) {
   if (config.kind === 'generic') {
-    return config.address
-  }
-  if (config.kind === 'generic') {
     const fromName = config.values.fromName
     return fromName ? `${fromName} <${config.address}>` : config.address
   }

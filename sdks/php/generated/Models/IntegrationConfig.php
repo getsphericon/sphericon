@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSmsConfig, ConnectedTelegramConfig, GenericConfig, TelegramConfig
+ * Composed type wrapper for classes ConnectedSmsConfig, GenericConfig
 */
 class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -39,12 +39,8 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             $mappingValue = $mappingValueNode->getStringValue();
             if ('connectedSms' === $mappingValue) {
                 $result->setConnectedSmsConfig(new ConnectedSmsConfig());
-            } else if ('connectedTelegram' === $mappingValue) {
-                $result->setConnectedTelegramConfig(new ConnectedTelegramConfig());
             } else if ('generic' === $mappingValue) {
                 $result->setGenericConfig(new GenericConfig());
-            } else if ('telegram' === $mappingValue) {
-                $result->setTelegramConfig(new TelegramConfig());
             }
         }
         return $result;
@@ -71,30 +67,14 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Gets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
-     * @return ConnectedTelegramConfig|null
-    */
-    public function getConnectedTelegramConfig(): ?ConnectedTelegramConfig {
-        $val = $this->getBackingStore()->get('connectedTelegramConfig');
-        if (is_null($val) || $val instanceof ConnectedTelegramConfig) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedTelegramConfig'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         if ($this->getConnectedSmsConfig() !== null) {
             return $this->getConnectedSmsConfig()->getFieldDeserializers();
-        } else if ($this->getConnectedTelegramConfig() !== null) {
-            return $this->getConnectedTelegramConfig()->getFieldDeserializers();
         } else if ($this->getGenericConfig() !== null) {
             return $this->getGenericConfig()->getFieldDeserializers();
-        } else if ($this->getTelegramConfig() !== null) {
-            return $this->getTelegramConfig()->getFieldDeserializers();
         }
         return [];
     }
@@ -112,30 +92,14 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Gets the TelegramConfig property value. Composed type representation for type TelegramConfig
-     * @return TelegramConfig|null
-    */
-    public function getTelegramConfig(): ?TelegramConfig {
-        $val = $this->getBackingStore()->get('telegramConfig');
-        if (is_null($val) || $val instanceof TelegramConfig) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'telegramConfig'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         if ($this->getConnectedSmsConfig() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedSmsConfig());
-        } else if ($this->getConnectedTelegramConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedTelegramConfig());
         } else if ($this->getGenericConfig() !== null) {
             $writer->writeObjectValue(null, $this->getGenericConfig());
-        } else if ($this->getTelegramConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getTelegramConfig());
         }
     }
 
@@ -156,27 +120,11 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Sets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
-     * @param ConnectedTelegramConfig|null $value Value to set for the ConnectedTelegramConfig property.
-    */
-    public function setConnectedTelegramConfig(?ConnectedTelegramConfig $value): void {
-        $this->getBackingStore()->set('connectedTelegramConfig', $value);
-    }
-
-    /**
      * Sets the GenericConfig property value. Composed type representation for type GenericConfig
      * @param GenericConfig|null $value Value to set for the GenericConfig property.
     */
     public function setGenericConfig(?GenericConfig $value): void {
         $this->getBackingStore()->set('genericConfig', $value);
-    }
-
-    /**
-     * Sets the TelegramConfig property value. Composed type representation for type TelegramConfig
-     * @param TelegramConfig|null $value Value to set for the TelegramConfig property.
-    */
-    public function setTelegramConfig(?TelegramConfig $value): void {
-        $this->getBackingStore()->set('telegramConfig', $value);
     }
 
 }

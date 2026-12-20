@@ -27756,334 +27756,6 @@ func (s *ConnectedSmsConfigKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *ConnectedTelegramConfig) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedTelegramConfig) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("connectionId")
-		s.ConnectionId.Encode(e)
-	}
-	{
-		e.FieldStart("botId")
-		e.Int64(s.BotId)
-	}
-	{
-		e.FieldStart("username")
-		e.Str(s.Username)
-	}
-}
-
-var jsonFieldsNameOfConnectedTelegramConfig = [4]string{
-	0: "kind",
-	1: "connectionId",
-	2: "botId",
-	3: "username",
-}
-
-// Decode decodes ConnectedTelegramConfig from json.
-func (s *ConnectedTelegramConfig) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedTelegramConfig to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "connectionId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ConnectionId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"connectionId\"")
-			}
-		case "botId":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Int64()
-				s.BotId = int64(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"botId\"")
-			}
-		case "username":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.Username = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"username\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedTelegramConfig")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedTelegramConfig) {
-					name = jsonFieldsNameOfConnectedTelegramConfig[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedTelegramConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedTelegramConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ConnectedTelegramConfigInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedTelegramConfigInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("connectionId")
-		s.ConnectionId.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfConnectedTelegramConfigInput = [2]string{
-	0: "kind",
-	1: "connectionId",
-}
-
-// Decode decodes ConnectedTelegramConfigInput from json.
-func (s *ConnectedTelegramConfigInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedTelegramConfigInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "connectionId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ConnectionId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"connectionId\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedTelegramConfigInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedTelegramConfigInput) {
-					name = jsonFieldsNameOfConnectedTelegramConfigInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedTelegramConfigInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedTelegramConfigInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ConnectedTelegramConfigInputKind as json.
-func (s ConnectedTelegramConfigInputKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ConnectedTelegramConfigInputKind from json.
-func (s *ConnectedTelegramConfigInputKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedTelegramConfigInputKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ConnectedTelegramConfigInputKind(v) {
-	case ConnectedTelegramConfigInputKindConnectedTelegram:
-		*s = ConnectedTelegramConfigInputKindConnectedTelegram
-	default:
-		*s = ConnectedTelegramConfigInputKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ConnectedTelegramConfigInputKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedTelegramConfigInputKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ConnectedTelegramConfigKind as json.
-func (s ConnectedTelegramConfigKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ConnectedTelegramConfigKind from json.
-func (s *ConnectedTelegramConfigKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedTelegramConfigKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ConnectedTelegramConfigKind(v) {
-	case ConnectedTelegramConfigKindConnectedTelegram:
-		*s = ConnectedTelegramConfigKindConnectedTelegram
-	default:
-		*s = ConnectedTelegramConfigKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ConnectedTelegramConfigKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedTelegramConfigKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *ConnectionAccountBalance) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -37063,16 +36735,6 @@ func (s CreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				s.Values.Encode(e)
 			}
 		}
-	case ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
-		e.FieldStart("kind")
-		e.Str("connectedTelegram")
-		{
-			s := s.ConnectedTelegramConfigInput
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-		}
 	case ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
 		e.FieldStart("kind")
 		e.Str("connectedSms")
@@ -37116,9 +36778,6 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "generic":
 					s.Type = GenericConfigInputCreateIntegrationConfigInputSum
 					found = true
-				case "connectedTelegram":
-					s.Type = ConnectedTelegramConfigInputCreateIntegrationConfigInputSum
-					found = true
 				case "connectedSms":
 					s.Type = ConnectedSmsConfigInputCreateIntegrationConfigInputSum
 					found = true
@@ -37138,10 +36797,6 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case GenericConfigInputCreateIntegrationConfigInputSum:
 		if err := s.GenericConfigInput.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
-		if err := s.ConnectedTelegramConfigInput.Decode(d); err != nil {
 			return err
 		}
 	case ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
@@ -58299,16 +57954,6 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				s.Values.Encode(e)
 			}
 		}
-	case ConnectedTelegramConfigInputIntegrationConfigInputSum:
-		e.FieldStart("kind")
-		e.Str("connectedTelegram")
-		{
-			s := s.ConnectedTelegramConfigInput
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-		}
 	case ConnectedSmsConfigInputIntegrationConfigInputSum:
 		e.FieldStart("kind")
 		e.Str("connectedSms")
@@ -58352,9 +57997,6 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "generic":
 					s.Type = GenericConfigInputIntegrationConfigInputSum
 					found = true
-				case "connectedTelegram":
-					s.Type = ConnectedTelegramConfigInputIntegrationConfigInputSum
-					found = true
 				case "connectedSms":
 					s.Type = ConnectedSmsConfigInputIntegrationConfigInputSum
 					found = true
@@ -58374,10 +58016,6 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case GenericConfigInputIntegrationConfigInputSum:
 		if err := s.GenericConfigInput.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedTelegramConfigInputIntegrationConfigInputSum:
-		if err := s.ConnectedTelegramConfigInput.Decode(d); err != nil {
 			return err
 		}
 	case ConnectedSmsConfigInputIntegrationConfigInputSum:
@@ -58440,38 +58078,6 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Address)
 			}
 		}
-	case TelegramConfigIntegrationConfigSum:
-		e.FieldStart("kind")
-		e.Str("telegram")
-		{
-			s := s.TelegramConfig
-			{
-				e.FieldStart("botId")
-				e.Int64(s.BotId)
-			}
-			{
-				e.FieldStart("username")
-				e.Str(s.Username)
-			}
-		}
-	case ConnectedTelegramConfigIntegrationConfigSum:
-		e.FieldStart("kind")
-		e.Str("connectedTelegram")
-		{
-			s := s.ConnectedTelegramConfig
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-			{
-				e.FieldStart("botId")
-				e.Int64(s.BotId)
-			}
-			{
-				e.FieldStart("username")
-				e.Str(s.Username)
-			}
-		}
 	case ConnectedSmsConfigIntegrationConfigSum:
 		e.FieldStart("kind")
 		e.Str("connectedSms")
@@ -58519,12 +58125,6 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 				case "generic":
 					s.Type = GenericConfigIntegrationConfigSum
 					found = true
-				case "telegram":
-					s.Type = TelegramConfigIntegrationConfigSum
-					found = true
-				case "connectedTelegram":
-					s.Type = ConnectedTelegramConfigIntegrationConfigSum
-					found = true
 				case "connectedSms":
 					s.Type = ConnectedSmsConfigIntegrationConfigSum
 					found = true
@@ -58544,14 +58144,6 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case GenericConfigIntegrationConfigSum:
 		if err := s.GenericConfig.Decode(d); err != nil {
-			return err
-		}
-	case TelegramConfigIntegrationConfigSum:
-		if err := s.TelegramConfig.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedTelegramConfigIntegrationConfigSum:
-		if err := s.ConnectedTelegramConfig.Decode(d); err != nil {
 			return err
 		}
 	case ConnectedSmsConfigIntegrationConfigSum:
@@ -58774,8 +58366,6 @@ func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
 		*s = IntegrationProviderSMTP
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
-	case IntegrationProviderTelegram:
-		*s = IntegrationProviderTelegram
 	case IntegrationProviderSMS:
 		*s = IntegrationProviderSMS
 	case IntegrationProviderGeneric:
@@ -104802,172 +104392,6 @@ func (s *TelegramButtonInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TelegramButtonInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *TelegramConfig) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *TelegramConfig) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("botId")
-		e.Int64(s.BotId)
-	}
-	{
-		e.FieldStart("username")
-		e.Str(s.Username)
-	}
-}
-
-var jsonFieldsNameOfTelegramConfig = [3]string{
-	0: "kind",
-	1: "botId",
-	2: "username",
-}
-
-// Decode decodes TelegramConfig from json.
-func (s *TelegramConfig) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TelegramConfig to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "botId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Int64()
-				s.BotId = int64(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"botId\"")
-			}
-		case "username":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Username = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"username\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode TelegramConfig")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfTelegramConfig) {
-					name = jsonFieldsNameOfTelegramConfig[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *TelegramConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TelegramConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TelegramConfigKind as json.
-func (s TelegramConfigKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TelegramConfigKind from json.
-func (s *TelegramConfigKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TelegramConfigKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TelegramConfigKind(v) {
-	case TelegramConfigKindTelegram:
-		*s = TelegramConfigKindTelegram
-	default:
-		*s = TelegramConfigKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TelegramConfigKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TelegramConfigKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSmsConfigInput}, {@link ConnectedTelegramConfigInput}, {@link GenericConfigInput}
+ * Composed type wrapper for classes {@link ConnectedSmsConfigInput}, {@link GenericConfigInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -40,8 +40,6 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
             final String mappingValue = mappingValueNode.getStringValue();
             if ("connectedSms".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
-            } else if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
             } else if ("generic".equalsIgnoreCase(mappingValue)) {
                 result.setGenericConfigInput(new GenericConfigInput());
             }
@@ -65,14 +63,6 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         return this.backingStore.get("connectedSmsConfigInput");
     }
     /**
-     * Gets the ConnectedTelegramConfigInput property value. Composed type representation for type {@link ConnectedTelegramConfigInput}
-     * @return a {@link ConnectedTelegramConfigInput}
-     */
-    @jakarta.annotation.Nullable
-    public ConnectedTelegramConfigInput getConnectedTelegramConfigInput() {
-        return this.backingStore.get("connectedTelegramConfigInput");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
@@ -80,8 +70,6 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         if (this.getConnectedSmsConfigInput() != null) {
             return this.getConnectedSmsConfigInput().getFieldDeserializers();
-        } else if (this.getConnectedTelegramConfigInput() != null) {
-            return this.getConnectedTelegramConfigInput().getFieldDeserializers();
         } else if (this.getGenericConfigInput() != null) {
             return this.getGenericConfigInput().getFieldDeserializers();
         }
@@ -103,8 +91,6 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         Objects.requireNonNull(writer);
         if (this.getConnectedSmsConfigInput() != null) {
             writer.writeObjectValue(null, this.getConnectedSmsConfigInput());
-        } else if (this.getConnectedTelegramConfigInput() != null) {
-            writer.writeObjectValue(null, this.getConnectedTelegramConfigInput());
         } else if (this.getGenericConfigInput() != null) {
             writer.writeObjectValue(null, this.getGenericConfigInput());
         }
@@ -123,13 +109,6 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     public void setConnectedSmsConfigInput(@jakarta.annotation.Nullable final ConnectedSmsConfigInput value) {
         this.backingStore.set("connectedSmsConfigInput", value);
-    }
-    /**
-     * Sets the ConnectedTelegramConfigInput property value. Composed type representation for type {@link ConnectedTelegramConfigInput}
-     * @param value Value to set for the ConnectedTelegramConfigInput property.
-     */
-    public void setConnectedTelegramConfigInput(@jakarta.annotation.Nullable final ConnectedTelegramConfigInput value) {
-        this.backingStore.set("connectedTelegramConfigInput", value);
     }
     /**
      * Sets the GenericConfigInput property value. Composed type representation for type {@link GenericConfigInput}

@@ -218,9 +218,6 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return View{}, err
 	}
 	if in.Config.Generic != nil {
-		if err := m.refuseSecondSender(ctx, s, *in.Config.Generic); err != nil {
-			return View{}, err
-		}
 		kind = m.genericKind(ctx, in.Config.Generic.ProviderID, channel)
 	}
 	config, err := kind.redact(plaintext)
@@ -720,8 +717,6 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	cfg, err := kind.redact(plaintext)
-	if row.ConnectionID != nil {
-	}
 	if cfg.Generic != nil {
 		cfg.Generic.ConnectionID = row.ConnectionID
 	}

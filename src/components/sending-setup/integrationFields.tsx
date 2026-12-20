@@ -19,9 +19,7 @@ import { SenderGuideLink } from './SetupGuideLink.tsx'
 // An Integration's sender configuration as the form holds it.
 type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zFirstSenderConfigInput>
 
-const initialConfig: { config: ConfigValues } = {
-  config: { kind: 'connectedSmtp', from: '', fromName: '' },
-}
+const initialConfig: { config: ConfigValues } = { config: { kind: 'connectedSms', settings: {} } }
 
 // Which of a sender's fields a form draws: the required ones, with no default, up front, the rest
 // under Advanced settings (ADR 0299), or all of them where a form has no such split.
@@ -115,42 +113,35 @@ export const ConfigFields = withFieldGroup({
         </>
       )
 
-    switch (kind) {
-      case 'connectedSms': {
-        // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
-        // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider
-        // has its own.
-        const schema = smsSetup?.schemaFor(connectionId ?? '')
-        if (!shows('settings')) {
-          return null
-        }
-        return (
-          <>
-            {connection((nextConnectionId) =>
-              group.setFieldValue(
-                'config.settings',
-                schemaDefaults(smsSetup?.schemaFor(nextConnectionId) ?? ''),
-              ),
-            )}
-            {smsSetup && schema && (
-              <group.AppField name="config.settings" validators={smsSetup.validators}>
-                {(field) => (
-                  <field.SchemaField
-                    schema={schema}
-                    parts={smsSetup.parts}
-                    connection={
-                      connectionId
-                        ? { workspaceId, connectionId }
-                        : access && { workspaceId, access }
-                    }
-                  />
-                )}
-              </group.AppField>
-            )}
-          </>
-        )
-      }
+    // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
+    // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider
+    // has its own.
+    const schema = smsSetup?.schemaFor(connectionId ?? '')
+    if (!shows('settings')) {
+      return null
     }
-    return null
+    return (
+      <>
+        {connection((nextConnectionId) =>
+          group.setFieldValue(
+            'config.settings',
+            schemaDefaults(smsSetup?.schemaFor(nextConnectionId) ?? ''),
+          ),
+        )}
+        {smsSetup && schema && (
+          <group.AppField name="config.settings" validators={smsSetup.validators}>
+            {(field) => (
+              <field.SchemaField
+                schema={schema}
+                parts={smsSetup.parts}
+                connection={
+                  connectionId ? { workspaceId, connectionId } : access && { workspaceId, access }
+                }
+              />
+            )}
+          </group.AppField>
+        )}
+      </>
+    )
   },
 })

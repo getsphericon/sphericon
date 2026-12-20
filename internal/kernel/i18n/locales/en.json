@@ -473,7 +473,6 @@
   "errors.integration_hook_unreachable": "{{.Provider}} could not be reached to set up where it sends callbacks",
   "errors.integration_hook_error_code": "{{.Provider}} refused the callback URL (error {{.Code}}). It must be a public HTTPS address the provider accepts",
   "errors.integration_hook_refused": "{{.Provider}} refused the callback URL. It must be a public HTTPS address the provider accepts",
-  "errors.integration_one_sender_per_account": "This account takes one sender, and it has one.",
   "errors.integration_sms_credentials_refused": "{{.Provider}} does not accept the credentials of this Connection: check them there, or replace them",
   "errors.integration_sms_sender_not_found": "the {{.Provider}} account has no {{.From}}: send from a sender it has",
   "errors.integration_sms_error": "{{.Provider}} refused the callback setup",

@@ -6720,92 +6720,6 @@ func (s ConnectedSmsConfigKind) Validate() error {
 	}
 }
 
-func (s *ConnectedTelegramConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *ConnectedTelegramConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s ConnectedTelegramConfigInputKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s ConnectedTelegramConfigKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *ConnectionAccountBalance) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13213,11 +13127,6 @@ func (s EditableSenderConfigSum) Validate() error {
 			return err
 		}
 		return nil
-	case EditableTelegramSenderSettingsEditableSenderConfigSum:
-		if err := s.EditableTelegramSenderSettings.Validate(); err != nil {
-			return err
-		}
-		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -13283,49 +13192,6 @@ func (s *EditableSmsSenderSettings) Validate() error {
 func (s EditableSmsSenderSettingsKind) Validate() error {
 	switch s {
 	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *EditableTelegramSenderSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ConnectionId.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "connectionId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EditableTelegramSenderSettingsKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -17242,11 +17108,6 @@ func (s FirstSenderConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case FirstSenderTelegramConfigFirstSenderConfigInputSum:
-		if err := s.FirstSenderTelegramConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case FirstSenderGenericConfigFirstSenderConfigInputSum:
 		if err := s.FirstSenderGenericConfig.Validate(); err != nil {
 			return err
@@ -17403,38 +17264,6 @@ func (s *FirstSenderSmsConfig) Validate() error {
 func (s FirstSenderSmsConfigKind) Validate() error {
 	switch s {
 	case "connectedSms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *FirstSenderTelegramConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s FirstSenderTelegramConfigKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18323,8 +18152,6 @@ func (s IntegrationProvider) Validate() error {
 	case "smtp":
 		return nil
 	case "ses":
-		return nil
-	case "telegram":
 		return nil
 	case "sms":
 		return nil
@@ -26059,11 +25886,6 @@ func (s SenderAttachmentSettingsSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramAttachmentSettingsSenderAttachmentSettingsSum:
-		if err := s.TelegramAttachmentSettings.Validate(); err != nil {
-			return err
-		}
-		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -31744,11 +31566,6 @@ func (s *SiteCreateIntegrationConfigInput) Validate() error {
 
 func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 	switch s.Type {
-	case ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.ConnectedTelegramConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum:
 		if err := s.ConnectedSmsConfigInput.Validate(); err != nil {
 			return err
@@ -34381,11 +34198,6 @@ func (s *SiteIntegrationConfigInput) Validate() error {
 
 func (s SiteIntegrationConfigInputSum) Validate() error {
 	switch s.Type {
-	case ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
-		if err := s.ConnectedTelegramConfigInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedSmsConfigInputSiteIntegrationConfigInputSum:
 		if err := s.ConnectedSmsConfigInput.Validate(); err != nil {
 			return err
@@ -34403,16 +34215,6 @@ func (s SiteIntegrationConfigInputSum) Validate() error {
 
 func (s SiteIntegrationConfigSum) Validate() error {
 	switch s.Type {
-	case SiteTelegramConfigSiteIntegrationConfigSum:
-		if err := s.SiteTelegramConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case ConnectedTelegramConfigSiteIntegrationConfigSum:
-		if err := s.ConnectedTelegramConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedSmsConfigSiteIntegrationConfigSum:
 		if err := s.ConnectedSmsConfig.Validate(); err != nil {
 			return err
@@ -42358,38 +42160,6 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 	return nil
 }
 
-func (s *SiteTelegramConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SiteTelegramConfigKind) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SiteTemplatesListOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -46905,38 +46675,6 @@ func (s TagLeafInputKind) Validate() error {
 func (s TagLeafKind) Validate() error {
 	switch s {
 	case "tag":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TelegramAttachmentSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TelegramAttachmentSettingsKind) Validate() error {
-	switch s {
-	case "connectedTelegram":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

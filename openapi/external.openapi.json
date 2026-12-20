@@ -10610,7 +10610,7 @@
       },
       "delete": {
         "operationId": "Integrations_delete",
-        "description": "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort.",
+        "description": "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IntegrationResourceKey"
@@ -10700,7 +10700,7 @@
     "/integrations/{id}/regenerate-key": {
       "post": {
         "operationId": "Integrations_regenerateKey",
-        "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
+        "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -25388,42 +25388,6 @@
         "description": "The Connection and sender selected for an SMS integration.",
         "additionalProperties": false
       },
-      "ConnectedTelegramConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "botId", "username"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "botId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "username": {
-            "type": "string"
-          }
-        },
-        "description": "The bot's public profile and its Connection."
-      },
-      "ConnectedTelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        },
-        "description": "Attach a Telegram Connection to a sending route.",
-        "additionalProperties": false
-      },
       "ConnectionAccountBalance": {
         "type": "object",
         "required": ["amount", "currency"],
@@ -29293,9 +29257,6 @@
             "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
-            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
@@ -29303,7 +29264,6 @@
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
         },
@@ -35820,12 +35780,6 @@
             "$ref": "#/components/schemas/GenericConfig"
           },
           {
-            "$ref": "#/components/schemas/TelegramConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedTelegramConfig"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedSmsConfig"
           }
         ],
@@ -35833,8 +35787,6 @@
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/GenericConfig",
-            "telegram": "#/components/schemas/TelegramConfig",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig"
           }
         },
@@ -35847,9 +35799,6 @@
             "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
-            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
@@ -35857,7 +35806,6 @@
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
         },
@@ -35944,7 +35892,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "telegram", "sms", "generic"],
+        "enum": ["smtp", "ses", "sms", "generic"],
         "description": "Concrete sending provider"
       },
       "IntegrationResource": {
@@ -36050,7 +35998,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)"
+            "description": "The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)"
           },
           "hookUrl": {
             "type": "string",
@@ -46738,26 +46686,6 @@
         },
         "description": "A link button under a Telegram message: an inline URL button on a row of its own",
         "additionalProperties": false
-      },
-      "TelegramConfig": {
-        "type": "object",
-        "required": ["kind", "botId", "username"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "botId": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The bot's numeric Telegram id"
-          },
-          "username": {
-            "type": "string",
-            "description": "The bot's"
-          }
-        },
-        "description": "A Telegram bot without its token: who it is, as Telegram said when it was connected"
       },
       "TelegramEngagementTrackingDeniedHistoryEvent": {
         "type": "object",

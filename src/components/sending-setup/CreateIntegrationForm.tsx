@@ -72,7 +72,7 @@ export function CreateIntegrationForm({
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
-  if (tile === 'connectedSms' && !smsSendSchema) {
+  if (!smsSendSchema) {
     return <Alert>{t(($) => $.settings.providerCatalog.setupUnavailable)}</Alert>
   }
 

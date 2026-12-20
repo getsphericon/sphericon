@@ -7,26 +7,20 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .connected_sms_config import ConnectedSmsConfig
-    from .connected_telegram_config import ConnectedTelegramConfig
     from .generic_config import GenericConfig
-    from .telegram_config import TelegramConfig
 
 @dataclass
 class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ConnectedSmsConfig, ConnectedTelegramConfig, GenericConfig, TelegramConfig
+    Composed type wrapper for classes ConnectedSmsConfig, GenericConfig
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Composed type representation for type ConnectedSmsConfig
     connected_sms_config: Optional[ConnectedSmsConfig] = None
-    # Composed type representation for type ConnectedTelegramConfig
-    connected_telegram_config: Optional[ConnectedTelegramConfig] = None
     # Composed type representation for type GenericConfig
     generic_config: Optional[GenericConfig] = None
-    # Composed type representation for type TelegramConfig
-    telegram_config: Optional[TelegramConfig] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationConfig:
@@ -47,18 +41,10 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             from .connected_sms_config import ConnectedSmsConfig
 
             result.connected_sms_config = ConnectedSmsConfig()
-        elif mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
-            from .connected_telegram_config import ConnectedTelegramConfig
-
-            result.connected_telegram_config = ConnectedTelegramConfig()
         elif mapping_value and mapping_value.casefold() == "generic".casefold():
             from .generic_config import GenericConfig
 
             result.generic_config = GenericConfig()
-        elif mapping_value and mapping_value.casefold() == "telegram".casefold():
-            from .telegram_config import TelegramConfig
-
-            result.telegram_config = TelegramConfig()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -67,18 +53,12 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .connected_sms_config import ConnectedSmsConfig
-        from .connected_telegram_config import ConnectedTelegramConfig
         from .generic_config import GenericConfig
-        from .telegram_config import TelegramConfig
 
         if self.connected_sms_config:
             return self.connected_sms_config.get_field_deserializers()
-        if self.connected_telegram_config:
-            return self.connected_telegram_config.get_field_deserializers()
         if self.generic_config:
             return self.generic_config.get_field_deserializers()
-        if self.telegram_config:
-            return self.telegram_config.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -91,11 +71,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             raise TypeError("writer cannot be null.")
         if self.connected_sms_config is not None:
             writer.write_object_value(None, self.connected_sms_config)
-        elif self.connected_telegram_config is not None:
-            writer.write_object_value(None, self.connected_telegram_config)
         elif self.generic_config is not None:
             writer.write_object_value(None, self.generic_config)
-        elif self.telegram_config is not None:
-            writer.write_object_value(None, self.telegram_config)
     
 

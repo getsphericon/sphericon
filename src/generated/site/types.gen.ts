@@ -3260,24 +3260,6 @@ export type ConnectedSmsConfigInput = {
   settings: SmsSenderSettings;
 };
 
-/**
- * The bot's public profile and its Connection.
- */
-export type ConnectedTelegramConfig = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-  botId: number;
-  username: string;
-};
-
-/**
- * Attach a Telegram Connection to a sending route.
- */
-export type ConnectedTelegramConfigInput = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-};
-
 export type ConnectionAccountBalance = {
   amount: number;
   currency: string;
@@ -5477,8 +5459,6 @@ export type CreateContactInput = {
 export type CreateIntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput);
 
@@ -6173,9 +6153,7 @@ export type EditableSenderConfig = ({
   kind: 'generic';
 } & EditableGenericSenderSettings) | ({
   kind: 'connectedSms';
-} & EditableSmsSenderSettings) | ({
-  kind: 'connectedTelegram';
-} & EditableTelegramSenderSettings);
+} & EditableSmsSenderSettings);
 
 export type EditableSenderSettings = {
   config: EditableSenderConfig;
@@ -6185,11 +6163,6 @@ export type EditableSmsSenderSettings = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-};
-
-export type EditableTelegramSenderSettings = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
 };
 
 /**
@@ -7718,8 +7691,6 @@ export type FilterPropertyLeafInput = {
 export type FirstSenderConfigInput = ({
   kind: 'connectedSms';
 } & FirstSenderSmsConfig) | ({
-  kind: 'connectedTelegram';
-} & FirstSenderTelegramConfig) | ({
   kind: 'generic';
 } & FirstSenderGenericConfig);
 
@@ -7775,13 +7746,6 @@ export type FirstSenderInput = {
 export type FirstSenderSmsConfig = {
   kind: 'connectedSms';
   settings: SmsSenderSettings;
-};
-
-/**
- * The template for omitting properties.
- */
-export type FirstSenderTelegramConfig = {
-  kind: 'connectedTelegram';
 };
 
 /**
@@ -8369,10 +8333,6 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 export type IntegrationConfig = ({
   kind: 'generic';
 } & GenericConfig) | ({
-  kind: 'telegram';
-} & TelegramConfig) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig);
 
@@ -8382,8 +8342,6 @@ export type IntegrationConfig = ({
 export type IntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput);
 
@@ -8400,7 +8358,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  TELEGRAM: 'telegram',
   SMS: 'sms',
   GENERIC: 'generic'
 } as const;
@@ -11747,11 +11704,7 @@ export const SendScope = {
  */
 export type SendScope = typeof SendScope[keyof typeof SendScope];
 
-export type SenderAttachmentSettings = ({
-  kind: 'generic';
-} & GenericAttachmentSettings) | ({
-  kind: 'connectedTelegram';
-} & TelegramAttachmentSettings);
+export type SenderAttachmentSettings = GenericAttachmentSettings;
 
 /**
  * When the first sender can be supplied.
@@ -15277,15 +15230,13 @@ export type SiteCreateEventSourceInput = {
  * The Connection and sender settings used to create an Integration
  */
 export type SiteCreateIntegrationConfigInput = ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
   kind: 'generic';
 } & SiteGenericConfigInput);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
  */
 export type SiteCreateIntegrationInput = {
   /**
@@ -16513,10 +16464,6 @@ export type SiteInstanceRelease = {
  * An Integration's config as the console reads it, discriminated by `kind`
  */
 export type SiteIntegrationConfig = ({
-  kind: 'telegram';
-} & SiteTelegramConfig) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig) | ({
   kind: 'generic';
@@ -16526,8 +16473,6 @@ export type SiteIntegrationConfig = ({
  * An Integration's config as the console writes it, discriminated by `kind`
  */
 export type SiteIntegrationConfigInput = ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
   kind: 'generic';
@@ -16598,7 +16543,7 @@ export type SiteIntegrationResource = {
    */
   inbound: InboundResource | null;
   /**
-   * The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+   * The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
    */
   inboundAdapters: Array<SiteProviderInboundAdapter>;
   /**
@@ -16610,7 +16555,7 @@ export type SiteIntegrationResource = {
    */
   lastDeliveryNoticeAt: Timestamp | null;
   /**
-   * When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none).
+   * When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a hook URL registered at the Provider is released, so it sends none).
    */
   discardedAt: Timestamp | null;
   /**
@@ -21081,25 +21026,6 @@ export type SiteTelegramBroadcastResource = {
 };
 
 /**
- * A Telegram bot of the Workspace's own
- */
-export type SiteTelegramConfig = {
-  kind: 'telegram';
-  /**
-   * Never read back: always `''`
-   */
-  token: string;
-  /**
-   * The bot's numeric Telegram id
-   */
-  botId: number;
-  /**
-   * The bot's username, as Telegram names it, without its leading at sign
-   */
-  username: string;
-};
-
-/**
  * Request body for the Test send of an email broadcast
  */
 export type SiteTestSendEmailBroadcastInput = {
@@ -24022,10 +23948,6 @@ export type TagLeafInput = {
   operator: HasOperator;
 };
 
-export type TelegramAttachmentSettings = {
-  kind: 'connectedTelegram';
-};
-
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
@@ -24127,21 +24049,6 @@ export type TelegramButtonInput = {
    * The URL it opens: absolute, http or https
    */
   url: string;
-};
-
-/**
- * A Telegram bot without its token: who it is, as Telegram said when it was connected
- */
-export type TelegramConfig = {
-  kind: 'telegram';
-  /**
-   * The bot's numeric Telegram id
-   */
-  botId: number;
-  /**
-   * The bot's
-   */
-  username: string;
 };
 
 /**
