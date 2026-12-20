@@ -40,7 +40,9 @@ type Handler interface {
 	FormPreviewRead(ctx context.Context, req *FormPreviewInput) (*FormPreviewContent, error)
 	// FormSubmitCreate implements formSubmitCreate operation.
 	//
-	// Accept answers against the displayed version once per filling or offer an email suggestion.
+	// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
+	// the email as typed with a field error (an address new to the Workspace at a domain that cannot
+	// receive mail).
 	//
 	// POST /submit
 	FormSubmitCreate(ctx context.Context, req *FormSubmitInput) (FormSubmitCreateRes, error)

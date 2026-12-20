@@ -245,6 +245,62 @@ test('shows a final message when the displayed version is closed', async () => {
   await dialog.getByRole('button', { name: 'Close' }).click()
 })
 
+test('shows a refused email inline and submits the same filling once the address is fixed', async () => {
+  const sent: FormSubmitInput[] = []
+  const detail =
+    'the domain of this email address does not accept mail; check the address for a typo or use another one'
+  const replies = inTurn(
+    () =>
+      HttpResponse.json(
+        {
+          code: 'invalid_request',
+          status: 400,
+          errors: [{ pointer: '/email', code: 'invalid_value', detail }],
+        },
+        { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    () => new HttpResponse(null, { status: 204 }),
+  )
+  worker.use(
+    http.get('/forms/challenge', formChallenge),
+    http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
+      sent.push(await request.json())
+      return replies()
+    }),
+  )
+  const onComplete = vi.fn<() => void>()
+  const mount = document.createElement('div')
+  document.body.append(mount)
+  onTestFinished(() => mount.remove())
+  renderForm(
+    formTestDocument('Sign up', [
+      { type: 'Email', props: { id: 'email', label: 'Email' } },
+      { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Submit' } },
+    ]),
+    { format: 'popup', mount },
+    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82', onComplete },
+  )
+  const dialog = page.getByRole('dialog', { name: 'Sign up' })
+  const email = dialog.getByLabelText('Email')
+  await email.fill('visitor@nowhere.example')
+  await dialog.getByRole('button', { name: 'Submit' }).click()
+  await expect.element(email).toHaveAccessibleDescription(detail)
+  await expect.element(email).toHaveValue('visitor@nowhere.example')
+  expect(onComplete).not.toHaveBeenCalled()
+
+  await email.fill('visitor@example.org')
+  await expect.element(dialog.getByText(detail)).not.toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Submit' }).click()
+  await expect.element(dialog.getByText('Thank you.')).toBeVisible()
+  expect(onComplete.mock.calls).toEqual([[]])
+  const submissionId = sent[0]?.submissionId
+  expect(submissionId).toEqual(expect.any(String))
+  expect(sent).toEqual([
+    expect.objectContaining({ email: 'visitor@nowhere.example', submissionId }),
+    expect.objectContaining({ email: 'visitor@example.org', submissionId }),
+  ])
+})
+
 test('styles the form in the customer document under a restrictive style policy', async () => {
   const frame = document.createElement('iframe')
   frame.srcdoc = `

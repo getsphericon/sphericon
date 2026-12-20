@@ -1,6 +1,7 @@
 /* @jsxImportSource preact */
 
 import type { ComponentChildren } from 'preact'
+import { useId } from 'preact/hooks'
 
 import { formBlockURL } from './formDocument.ts'
 import type { FormBlock } from './formDocument.ts'
@@ -11,16 +12,19 @@ export type { FormBlock, FormDocument } from './formDocument.ts'
 export function FormBlockView({
   block,
   disabled,
+  emailError,
   emailWarning,
   onClose,
   onClick,
 }: {
   block: FormBlock
   disabled?: boolean
+  emailError?: string | undefined
   emailWarning?: ComponentChildren
   onClose?: () => void
   onClick?: () => void
 }) {
+  const emailErrorId = useId()
   switch (block.type) {
     case 'Heading':
       return <h2>{block.props.text}</h2>
@@ -55,8 +59,16 @@ export function FormBlockView({
         <>
           <label>
             {block.props.label}
-            <input name="email" type="email" autocomplete="email" required />
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? emailErrorId : undefined}
+            />
           </label>
+          {emailError && <p id={emailErrorId}>{emailError}</p>}
           {emailWarning}
         </>
       )

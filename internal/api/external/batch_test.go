@@ -86,7 +86,7 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	require.Equal(t, []int32{0, 1, 2}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[0].Status)
-	assert.Equal(t, "the domain of this email address does not accept mail", ok.Results[0].Error.Value.Detail.Or(""))
+	assert.Equal(t, "the domain of this email address does not accept mail; check the address for a typo or use another one", ok.Results[0].Error.Value.Detail.Or(""))
 	assert.Empty(t, ok.Results[0].Warnings)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[1].Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{

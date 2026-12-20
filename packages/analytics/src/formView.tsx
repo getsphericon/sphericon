@@ -4,7 +4,7 @@ import { useRef, useState } from 'preact/hooks'
 
 import { FormBlockView } from './formBlocks.tsx'
 import type { FormDocument } from './formBlocks.tsx'
-import { FormClosedError, submitForm } from './formSubmit.ts'
+import { FormClosedError, FormEmailRefusedError, submitForm } from './formSubmit.ts'
 import type { FormSubmission } from './formSubmit.ts'
 
 export function FormView({
@@ -19,6 +19,7 @@ export function FormView({
   const fillingRef = useRef<string>(undefined)
   const reviewedEmailRef = useRef<string>(undefined)
   const [warning, setWarning] = useState<{ email: string; suggestion: string }>()
+  const [refusal, setRefusal] = useState<{ email: string; detail: string }>()
   const [status, setStatus] = useState<'ready' | 'sending' | 'failed' | 'closed' | 'complete'>(
     'ready',
   )
@@ -27,6 +28,9 @@ export function FormView({
     const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value
     if (warning && email !== warning.email) {
       setWarning(undefined)
+    }
+    if (refusal && email !== refusal.email) {
+      setRefusal(undefined)
     }
     if (email !== reviewedEmailRef.current) {
       reviewedEmailRef.current = undefined
@@ -78,6 +82,11 @@ export function FormView({
       setStatus('complete')
       submission.onComplete?.()
     } catch (error) {
+      if (error instanceof FormEmailRefusedError && typeof email === 'string') {
+        setRefusal({ email, detail: error.message })
+        setStatus('ready')
+        return
+      }
       setStatus(error instanceof FormClosedError ? 'closed' : 'failed')
     }
   }
@@ -121,6 +130,7 @@ export function FormView({
               key={block.props.id}
               block={block}
               disabled={status === 'sending' || status === 'closed' || warning !== undefined}
+              emailError={refusal?.detail}
               emailWarning={emailWarning}
               onClose={close}
               onClick={() => observeClick?.('capture')}

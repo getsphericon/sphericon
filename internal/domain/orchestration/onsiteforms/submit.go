@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/onsiteformsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -36,6 +37,8 @@ const completionWindow = time.Hour
 var (
 	ErrAnswers          = errors.New("onsiteforms: answers do not fit the displayed version")
 	ErrSubmissionClosed = errors.New("onsiteforms: the displayed version is closed to submissions")
+	// ErrEmailDomainNoMail is an address new to the Workspace whose domain cannot receive mail (ADR 0117).
+	ErrEmailDomainNoMail = validation.RefuseField(fieldname.Email, "onsiteforms: the email's domain does not accept mail", i18n.ErrorsEmailDomainNoMail)
 )
 
 // EmailTypoError asks the visitor to review the address before the filling is accepted.
@@ -80,6 +83,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	if !m.verifyProof(s, in.Filling, in.Proof) {
 		return ErrProof
 	}
+	admission := m.contacts.EmailAdmission(ctx, in.Email)
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
@@ -102,7 +106,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 			}
 			var figures Figures
 			figures.Submits = 1
-			if err := m.recordFillingIn(ctx, l.Scope(), version.Content, in, ev, &figures); err != nil {
+			if err := m.recordFillingIn(ctx, l.Scope(), version.Content, in, admission, ev, &figures); err != nil {
 				return false, err
 			}
 			if ev.VisitorID != "" {
@@ -116,7 +120,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	})
 }
 
-func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, admission contacts.EmailAdmission, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
 	answers, err := content.Answers()
 	if err != nil {
 		return err
@@ -159,6 +163,14 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 			// Returning an error rolls back the receipt reservation so the same filling can retry.
 			return &EmailTypoError{SuggestedEmail: suggestion}
 		}
+	}
+	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
+	err = m.contacts.AdmitEmailIn(ctx, s, admission)
+	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
+		return ErrEmailDomainNoMail
+	}
+	if err != nil {
+		return err
 	}
 	input := contacts.UpsertInput{Email: new(email.String()), Claimed: true}
 	if firstName != "" {

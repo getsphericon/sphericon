@@ -5,6 +5,7 @@ import type {
   FormEmailTypo,
   FormResponseContext,
   FormSubmitInput,
+  ProblemDetails,
   SiteOnsiteFormDevice,
 } from './generated/forms/types.gen.ts'
 
@@ -24,6 +25,9 @@ interface LiveFormSubmission {
 export type FormSubmission = LiveFormSubmission | { preview: true }
 
 export class FormClosedError extends Error {}
+
+// The server refused the email as typed; the message says why, for the visitor to fix it.
+export class FormEmailRefusedError extends Error {}
 
 const requestOptions = { credentials: 'omit', referrerPolicy: 'no-referrer' } as const
 
@@ -72,6 +76,13 @@ export async function submitForm(
   })
   if (response.status === 410) {
     throw new FormClosedError('This form is no longer accepting submissions.')
+  }
+  if (response.status === 400) {
+    const problem: ProblemDetails = await response.json()
+    const refusal = problem.errors?.find((error) => error.pointer === '/email')
+    if (refusal) {
+      throw new FormEmailRefusedError(refusal.detail)
+    }
   }
   if (response.status === 200) {
     const warning: FormEmailTypo = await response.json()
