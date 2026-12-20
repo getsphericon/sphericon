@@ -4157,7 +4157,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 		}
 	}
 	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(c, source, context)
-	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
+	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(c, source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
 		siteapiSiteIntegrationResource.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))

@@ -48,7 +48,7 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 // senderAttachmentSettings provides initial settings with no implicit choice of Connection.
 //
 // goverter:context canManage
-func senderAttachmentSettings(view integrations.View, canManage bool) siteapi.OptSenderAttachmentSettings {
+func senderAttachmentSettings(c Converter, view integrations.View, canManage bool) siteapi.OptSenderAttachmentSettings {
 	if !canManage || view.Row.DiscardedAt != nil || view.Row.ConnectionID != nil {
 		return siteapi.OptSenderAttachmentSettings{}
 	}
@@ -59,7 +59,7 @@ func senderAttachmentSettings(view integrations.View, canManage bool) siteapi.Op
 	case config.Generic != nil:
 		generic := config.Generic
 		settings = siteapi.NewGenericAttachmentSettingsSenderAttachmentSettingsSum(siteapi.GenericAttachmentSettings{
-			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: siteapi.IntegrationChannel(generic.Channel),
+			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
 			Values: siteapi.SiteSenderValues(generic.Values),
 		})
 	case config.Telegram != nil:

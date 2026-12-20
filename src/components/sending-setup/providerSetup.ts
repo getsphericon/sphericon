@@ -95,22 +95,6 @@ export function usesConnectionSettings(setup: ProviderSetup) {
   return setup === 'accountSchema'
 }
 
-// Whether the app sets the Provider up with senders it draws from the Provider's use schemas: its
-// account has the manifest's fields and no typed kind serves a Channel of it.
-export function connectsGenerically(provider: SiteProviderCatalogEntry) {
-  return (
-    sendingProviderTile(provider) === undefined &&
-    usesConnectionSettings(provider.setup) &&
-    genericSenderChannels(provider).length > 0
-  )
-}
-
-// Whether an account of the Provider takes a sender of the app's own: a typed kind's, or one drawn
-// from a use schema.
-export function takesSenders(provider: SiteProviderCatalogEntry) {
-  return sendingProviderTile(provider) !== undefined || genericSenderChannels(provider).length > 0
-}
-
 export function sendingProviderTile(provider: SiteProviderCatalogEntry): ConnectTile | undefined {
   if (!usesConnectionSettings(provider.setup)) {
     return undefined

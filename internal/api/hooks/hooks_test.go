@@ -110,7 +110,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 		assert.Equal(t, systemevent.EmailBounced, f.Action)
 		assert.Equal(t, systemevent.BounceKindHard, f.BounceKind)
 		assert.EqualValues(t, fixtures.ContactAliceID, f.ContactID)
-		assert.Equal(t, "smtp", f.Provider, "the Provider the Integration sends through")
+		assert.Equal(t, "ses", f.Provider, "the Provider the Integration sends through")
 		assert.Equal(t, "codebasics.dev", f.SendingDomain)
 	}
 }
@@ -205,7 +205,7 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 	addressSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
 	assert.True(t, addressSuppressed)
 	scrape := metricstest.ScrapeMetrics(t)
-	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "smtp", "status": "bounce"})
+	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
 	assert.InDelta(t, 1, bounces, 0)
 }
 
