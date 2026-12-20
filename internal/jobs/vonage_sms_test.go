@@ -347,7 +347,7 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		var err error
 		// test writes: the account's first sender is the default route the test selects from.
 		first, err = actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
 		require.NoError(t, err)
 	}
 	return first, create(override, false)

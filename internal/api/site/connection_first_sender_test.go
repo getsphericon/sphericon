@@ -193,7 +193,7 @@ func TestSiteSenderAndAccountReportWhatNeedsAttention(t *testing.T) {
 	assert.False(t, attention(siteapi.IntegrationChannelTelegram), "a sender with nothing left to set up")
 
 	details := func(id siteapi.EntityId) bool {
-		got, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: id})
+		got, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: id})
 		require.NoError(t, err)
 		return got.NeedsAttention
 	}

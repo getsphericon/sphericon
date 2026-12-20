@@ -144,7 +144,7 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 		t.Helper()
 		// test writes: the enabled flag is the operation under test.
 		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(enabled)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: row.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: row.ID})
 		require.NoError(t, err)
 	}
 	toggle(false)
@@ -154,7 +154,7 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 	}
 
 	// test writes: a new key moves the callback through the same operation.
-	moved, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: row.ID})
+	moved, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, IntegrationId: row.ID})
 	require.NoError(t, err)
 	last := hooks.Received()[len(hooks.Received())-1]
 	assert.Equal(t, integrationv1.HookAction_HOOK_ACTION_REGISTER, last.Action)

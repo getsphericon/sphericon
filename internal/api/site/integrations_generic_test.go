@@ -126,7 +126,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	// test writes: the Inbound adapter is set on the account's own sender.
 	created, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
 
 	require.NoError(t, err)
 	require.False(t, created.Inbound.Null)

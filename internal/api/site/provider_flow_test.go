@@ -139,7 +139,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 		sender := senderOfAccount(ctx, t, owner, workspace, hookedAccount.ID)
 		hooked, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: sender.ID})
+		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: sender.ID})
 		require.NoError(t, err)
 		hookPath := strings.TrimPrefix(hooked.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(hooked.HookUrl, "https://"), "/", 2)[0])
 		post := func(signature string) int {
