@@ -101,7 +101,7 @@
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 10}}'
 # A slide-in for everyone, once half of /forms/guide is scrolled.
-- id: 20002
+- id: 20002 # fixture: OnsiteFormBrightpathGuide
   name: 'Free study guide'
   format: slide-in
   revision: 2

@@ -13179,6 +13179,10 @@ const (
 	OnsiteFormAcmeGraceID = 985010
 	// OnsiteFormAcmeGraceName is from fixtures/onsite_forms.
 	OnsiteFormAcmeGraceName = "Form under test"
+	// OnsiteFormBrightpathGuideID is from fixtures/onsite_forms.
+	OnsiteFormBrightpathGuideID = 20002
+	// OnsiteFormBrightpathGuideName is from fixtures/onsite_forms.
+	OnsiteFormBrightpathGuideName = "Free study guide"
 	// OnsiteFormSqConfirmerAnonymousID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerAnonymousID = 974034
 	// OnsiteFormSqConfirmerAnonymousName is from fixtures/onsite_forms.
