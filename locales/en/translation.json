@@ -1200,7 +1200,7 @@
       "placeholder": "Choose a segment",
       "retryLookup": "Retry loading selected segment",
       "search": "Search segments",
-      "segment": "Audience: segment {{name}}",
+      "segment": "Audience: segment <segmentLink>{{name}}</segmentLink>",
       "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email and Telegram: an SMS broadcast is stopped by leaving SMS, not by a topic.",
       "topicLabel": "Topic",
       "topicPlaceholder": "No topic",

@@ -1,6 +1,6 @@
 import { Badge, Group, Text } from '@mantine/core'
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import {
   siteSegmentVersionsGetOptions,
@@ -9,6 +9,8 @@ import {
 import type { EntityId } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { AnchorLink } from '../RouterLink.tsx'
 import { conditionText } from './conditionText.ts'
 import { isBehind } from './pinnedVersion.ts'
 
@@ -55,7 +57,21 @@ export function SegmentAudience({
   return (
     <>
       <Group gap="xs">
-        <Text size="sm">{t(($) => $.broadcasts.audience.segment, { name: segment.name })}</Text>
+        <Text size="sm">
+          <Trans
+            t={t}
+            i18nKey={($) => $.broadcasts.audience.segment}
+            values={{ name: segment.name }}
+            components={{
+              segmentLink: (
+                <AnchorLink
+                  to={segmentsDetailRoute.to}
+                  params={{ workspaceId, segmentId: segment.id }}
+                />
+              ),
+            }}
+          />
+        </Text>
         {segment.archivedAt && (
           <Badge color="gray" variant="light" size="sm">
             {t(($) => $.archive.archived)}
