@@ -18,7 +18,7 @@ namespace Sphericon;
 @@mcp(Integrations.regenerateKey, #{ hidden: true });
 
 // An agent only narrows consent: it has no tool that lifts an opt-out (ADR 0270).
-@@mcp(Unsubscribes.lift, #{ hidden: true });
+@@mcp(UnsubscribeLifts.create, #{ hidden: true });
 
 // The link to a person's Preference page goes through the customer's server only (ADR 0278).
 @@mcp(PreferenceLinks.create, #{ hidden: true });

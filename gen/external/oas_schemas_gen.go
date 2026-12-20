@@ -17935,6 +17935,48 @@ func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
 }
 
+type ContactDataExportsCreateOKApplicationOctetStream struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ContactDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// ContactDataExportsCreateOKApplicationOctetStreamHeaders wraps ContactDataExportsCreateOKApplicationOctetStream with response headers.
+type ContactDataExportsCreateOKApplicationOctetStreamHeaders struct {
+	ContentDisposition string
+	Response           ContactDataExportsCreateOKApplicationOctetStream
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactDataExportsCreateOKApplicationOctetStream {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactDataExportsCreateOKApplicationOctetStream) {
+	s.Response = val
+}
+
+func (*ContactDataExportsCreateOKApplicationOctetStreamHeaders) contactDataExportsCreateRes() {}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -17963,63 +18005,6 @@ func (s *ContactEngagementTrackingInput) SetEmail(val OptEngagementTrackingObser
 func (s *ContactEngagementTrackingInput) SetSMS(val OptEngagementTrackingObservationInput) {
 	s.SMS = val
 }
-
-// The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
-// Ref: #/components/schemas/ContactErasureInput
-type ContactErasureInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The email address to erase (also anonymizes delivery records to an address that never had a contact).
-	Email OptEmailAddress `json:"email"`
-	// The anonymous visitor id to erase: an anonymous visitor and its events.
-	VisitorId OptString `json:"visitorId"`
-	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
-	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
-	VisitorNamespace OptString `json:"visitorNamespace"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactErasureInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactErasureInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// GetVisitorId returns the value of VisitorId.
-func (s *ContactErasureInput) GetVisitorId() OptString {
-	return s.VisitorId
-}
-
-// GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactErasureInput) GetVisitorNamespace() OptString {
-	return s.VisitorNamespace
-}
-
-// SetID sets the value of ID.
-func (s *ContactErasureInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactErasureInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
-}
-
-// SetVisitorId sets the value of VisitorId.
-func (s *ContactErasureInput) SetVisitorId(val OptString) {
-	s.VisitorId = val
-}
-
-// SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactErasureInput) SetVisitorNamespace(val OptString) {
-	s.VisitorNamespace = val
-}
-
-// ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
-type ContactErasuresCreateNoContent struct{}
 
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
 // clicked, is in `outboundMessages`).
@@ -18513,7 +18498,8 @@ func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
 
-func (*ContactExportDocumentHeaders) contactExportsCreateRes() {}
+func (*ContactExportDocumentHeaders) contactDataExportsCreateRes() {}
+func (*ContactExportDocumentHeaders) privacyDataExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -18662,35 +18648,6 @@ func (s *ContactExportEvent) SetBackfill(val bool) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportEvent) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// The Contact a Data export names: exactly one of `id` or `email`.
-// Ref: #/components/schemas/ContactExportInput
-type ContactExportInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The contact's email address.
-	Email OptEmailAddress `json:"email"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactExportInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactExportInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// SetID sets the value of ID.
-func (s *ContactExportInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactExportInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
 }
 
 // Delivery metadata of one outbound message; the rendered message is not included.
@@ -19414,48 +19371,6 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
-
-type ContactExportsCreateOKApplicationOctetStream struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
-type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
-	ContentDisposition string
-	Response           ContactExportsCreateOKApplicationOctetStream
-}
-
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactExportsCreateOKApplicationOctetStream {
-	return s.Response
-}
-
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactExportsCreateOKApplicationOctetStream) {
-	s.Response = val
-}
-
-func (*ContactExportsCreateOKApplicationOctetStreamHeaders) contactExportsCreateRes() {}
 
 // A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
 // no total: follow `nextCursor` until it is null.
@@ -49616,6 +49531,69 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 	return m
 }
 
+type PrivacyDataExportsCreateOKApplicationOctetStream struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s PrivacyDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// PrivacyDataExportsCreateOKApplicationOctetStreamHeaders wraps PrivacyDataExportsCreateOKApplicationOctetStream with response headers.
+type PrivacyDataExportsCreateOKApplicationOctetStreamHeaders struct {
+	ContentDisposition string
+	Response           PrivacyDataExportsCreateOKApplicationOctetStream
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetResponse returns the value of Response.
+func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() PrivacyDataExportsCreateOKApplicationOctetStream {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val PrivacyDataExportsCreateOKApplicationOctetStream) {
+	s.Response = val
+}
+
+func (*PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) privacyDataExportsCreateRes() {}
+
+// PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
+type PrivacyErasuresCreateNoContent struct{}
+
+// The email address a Privacy request names. It travels in the body: no address is ever put in a URL
+// (ADR 0222, ADR 0330).
+// Ref: #/components/schemas/PrivacyRequestInput
+type PrivacyRequestInput struct {
+	// The email address, as typed.
+	Email EmailAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *PrivacyRequestInput) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *PrivacyRequestInput) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API
 // version the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -67344,6 +67322,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 }
 
 type VersionNumber int
+
+// VisitorsDeleteNoContent is response for VisitorsDelete operation.
+type VisitorsDeleteNoContent struct{}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher

@@ -5109,28 +5109,6 @@ export type ContactErasedWebhookEvent = {
   data: ContactErasedWebhookData;
 };
 
-/**
- * The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
- */
-export type ContactErasureInput = {
-  /**
-   * The contact's id
-   */
-  id?: EntityId;
-  /**
-   * The email address to erase (also anonymizes delivery records to an address that never had a contact)
-   */
-  email?: EmailAddress;
-  /**
-   * The anonymous visitor id to erase: an anonymous visitor and its events
-   */
-  visitorId?: string;
-  /**
-   * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
-   */
-  visitorNamespace?: string;
-};
-
 export const ContactEventFieldKind = { CORE: 'core', CUSTOM: 'custom' } as const;
 
 export type ContactEventFieldKind = typeof ContactEventFieldKind[keyof typeof ContactEventFieldKind];
@@ -5310,10 +5288,10 @@ export type ContactExportDocument = {
 };
 
 /**
- * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
+ * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
  */
 export type ContactExportDownload = {
-  body: string;
+  body: ContactExportDocument;
 };
 
 /**
@@ -5368,20 +5346,6 @@ export type ContactExportEvent = {
    * Creation timestamp
    */
   createdAt: Timestamp;
-};
-
-/**
- * The Contact a Data export names: exactly one of `id` or `email`.
- */
-export type ContactExportInput = {
-  /**
-   * The contact's id
-   */
-  id?: EntityId;
-  /**
-   * The contact's email address
-   */
-  email?: EmailAddress;
 };
 
 /**
@@ -5583,13 +5547,6 @@ export type ContactExportTag = {
    * Creation timestamp
    */
   createdAt: Timestamp;
-};
-
-/**
- * The same download described by its document type, for typed clients
- */
-export type ContactExportTypedDownload = {
-  body: ContactExportDocument;
 };
 
 /**
@@ -12705,6 +12662,16 @@ export type PreviewWaitOutcome = typeof PreviewWaitOutcome[keyof typeof PreviewW
 
 export type PreviewWaitOutcomes = {
   [key: string]: PreviewWaitOutcome;
+};
+
+/**
+ * The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+ */
+export type PrivacyRequestInput = {
+  /**
+   * The email address, as typed
+   */
+  email: EmailAddress;
 };
 
 /**
@@ -21461,64 +21428,6 @@ export type ContactsBatchUpsertResponses = {
 
 export type ContactsBatchUpsertResponse = ContactsBatchUpsertResponses[keyof ContactsBatchUpsertResponses];
 
-export type ContactErasuresCreateData = {
-  body: ContactErasureInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/contacts/erasures';
-};
-
-export type ContactErasuresCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ContactErasuresCreateError = ContactErasuresCreateErrors[keyof ContactErasuresCreateErrors];
-
-export type ContactErasuresCreateResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type ContactErasuresCreateResponse = ContactErasuresCreateResponses[keyof ContactErasuresCreateResponses];
-
-export type ContactExportsCreateData = {
-  body: ContactExportInput;
-  path?: never;
-  query?: never;
-  url: '/contacts/exports';
-};
-
-export type ContactExportsCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ContactExportsCreateError = ContactExportsCreateErrors[keyof ContactExportsCreateErrors];
-
-export type ContactExportsCreateResponses = {
-  /**
-   * The download of `ContactExportDownload` with the rate limit headers
-   */
-  200: ContactExportDocument;
-};
-
-export type ContactExportsCreateResponse = ContactExportsCreateResponses[keyof ContactExportsCreateResponses];
-
 export type ContactsDeleteData = {
   body?: never;
   path: {
@@ -21693,6 +21602,37 @@ export type ContactConsentsGetResponses = {
 };
 
 export type ContactConsentsGetResponse = ContactConsentsGetResponses[keyof ContactConsentsGetResponses];
+
+export type ContactDataExportsCreateData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the contact
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/contacts/{contactId}/data-exports';
+};
+
+export type ContactDataExportsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ContactDataExportsCreateError = ContactDataExportsCreateErrors[keyof ContactDataExportsCreateErrors];
+
+export type ContactDataExportsCreateResponses = {
+  /**
+   * The download of `ContactExportDownload` with the rate limit headers
+   */
+  200: ContactExportDocument;
+};
+
+export type ContactDataExportsCreateResponse = ContactDataExportsCreateResponses[keyof ContactDataExportsCreateResponses];
 
 export type TagsListForContactData = {
   body?: never;
@@ -21986,14 +21926,14 @@ export type CustomFieldsUnreadCountResponses = {
 
 export type CustomFieldsUnreadCountResponse = CustomFieldsUnreadCountResponses[keyof CustomFieldsUnreadCountResponses];
 
-export type DestinationsLookupData = {
+export type DestinationLookupsCreateData = {
   body: LookupDestinationInput;
   path?: never;
   query?: never;
-  url: '/destinations/lookup';
+  url: '/destination-lookups';
 };
 
-export type DestinationsLookupErrors = {
+export type DestinationLookupsCreateErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -22001,16 +21941,16 @@ export type DestinationsLookupErrors = {
   default: ProblemDetails;
 };
 
-export type DestinationsLookupError = DestinationsLookupErrors[keyof DestinationsLookupErrors];
+export type DestinationLookupsCreateError = DestinationLookupsCreateErrors[keyof DestinationLookupsCreateErrors];
 
-export type DestinationsLookupResponses = {
+export type DestinationLookupsCreateResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: DestinationState;
 };
 
-export type DestinationsLookupResponse = DestinationsLookupResponses[keyof DestinationsLookupResponses];
+export type DestinationLookupsCreateResponse = DestinationLookupsCreateResponses[keyof DestinationLookupsCreateResponses];
 
 export type EmailsSendData = {
   body: SendTransactionalEmailInput;
@@ -22532,6 +22472,64 @@ export type PreferenceLinksCreateResponses = {
 };
 
 export type PreferenceLinksCreateResponse = PreferenceLinksCreateResponses[keyof PreferenceLinksCreateResponses];
+
+export type PrivacyDataExportsCreateData = {
+  body: PrivacyRequestInput;
+  path?: never;
+  query?: never;
+  url: '/privacy-data-exports';
+};
+
+export type PrivacyDataExportsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type PrivacyDataExportsCreateError = PrivacyDataExportsCreateErrors[keyof PrivacyDataExportsCreateErrors];
+
+export type PrivacyDataExportsCreateResponses = {
+  /**
+   * The download of `ContactExportDownload` with the rate limit headers
+   */
+  200: ContactExportDocument;
+};
+
+export type PrivacyDataExportsCreateResponse = PrivacyDataExportsCreateResponses[keyof PrivacyDataExportsCreateResponses];
+
+export type PrivacyErasuresCreateData = {
+  body: PrivacyRequestInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/privacy-erasures';
+};
+
+export type PrivacyErasuresCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type PrivacyErasuresCreateError = PrivacyErasuresCreateErrors[keyof PrivacyErasuresCreateErrors];
+
+export type PrivacyErasuresCreateResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type PrivacyErasuresCreateResponse = PrivacyErasuresCreateResponses[keyof PrivacyErasuresCreateResponses];
 
 export type ConnectionsCatalogData = {
   body?: never;
@@ -24254,6 +24252,38 @@ export type TrackingDomainsVerifyResponses = {
 
 export type TrackingDomainsVerifyResponse = TrackingDomainsVerifyResponses[keyof TrackingDomainsVerifyResponses];
 
+export type UnsubscribeLiftsCreateData = {
+  body: CreateUnsubscribeInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/unsubscribe-lifts';
+};
+
+export type UnsubscribeLiftsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type UnsubscribeLiftsCreateError = UnsubscribeLiftsCreateErrors[keyof UnsubscribeLiftsCreateErrors];
+
+export type UnsubscribeLiftsCreateResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: LiftUnsubscribeResult;
+};
+
+export type UnsubscribeLiftsCreateResponse = UnsubscribeLiftsCreateResponses[keyof UnsubscribeLiftsCreateResponses];
+
 export type UnsubscribesListData = {
   body?: never;
   path?: never;
@@ -24321,38 +24351,6 @@ export type UnsubscribesCreateResponses = {
 
 export type UnsubscribesCreateResponse = UnsubscribesCreateResponses[keyof UnsubscribesCreateResponses];
 
-export type UnsubscribesLiftData = {
-  body: CreateUnsubscribeInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/unsubscribes/lift';
-};
-
-export type UnsubscribesLiftErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type UnsubscribesLiftError = UnsubscribesLiftErrors[keyof UnsubscribesLiftErrors];
-
-export type UnsubscribesLiftResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: LiftUnsubscribeResult;
-};
-
-export type UnsubscribesLiftResponse = UnsubscribesLiftResponses[keyof UnsubscribesLiftResponses];
-
 export type UnsubscribesGetData = {
   body?: never;
   path: {
@@ -24383,6 +24381,42 @@ export type UnsubscribesGetResponses = {
 };
 
 export type UnsubscribesGetResponse = UnsubscribesGetResponses[keyof UnsubscribesGetResponses];
+
+export type VisitorsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The anonymous visitor id
+     */
+    visitorId: string;
+  };
+  query?: {
+    /**
+     * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+     */
+    visitorNamespace?: string;
+  };
+  url: '/visitors/{visitorId}';
+};
+
+export type VisitorsDeleteErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type VisitorsDeleteError = VisitorsDeleteErrors[keyof VisitorsDeleteErrors];
+
+export type VisitorsDeleteResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type VisitorsDeleteResponse = VisitorsDeleteResponses[keyof VisitorsDeleteResponses];
 
 export type WebhooksListData = {
   body?: never;

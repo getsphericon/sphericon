@@ -58,7 +58,7 @@ model SiteContactCsvExportFile {
   @body body: bytes;
 }
 
-@route("/workspaces/{workspaceId}/contact-exports")
+@route("/workspaces/{workspaceId}/csv-exports")
 @tag("Site Contacts")
 namespace SiteContactCsvExports {
   /**

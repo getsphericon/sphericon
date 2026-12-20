@@ -1024,6 +1024,48 @@ func encodeSitePersonalTokensCreateRequest(
 	return nil
 }
 
+func encodeSitePrivacyDataExportsCreateRequest(
+	req *SitePrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePrivacyErasuresCreateRequest(
+	req *SitePrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePrivacyLookupsCreateRequest(
+	req *SitePrivacyLookupInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSitePublicInvitationsAcceptRequest(
 	req *SiteAcceptInvitationInput,
 	r *http.Request,

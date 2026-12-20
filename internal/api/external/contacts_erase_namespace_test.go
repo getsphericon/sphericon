@@ -25,9 +25,12 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	rudder := int64(fixtures.EventSourceVisitorNamespacesRudderStackID)
 	const sameID = fixtures.EventVisitorNamespacesPlatformViewedVisitorID
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
-	erase := func(in externalapi.ContactErasureInput) error {
-		err := client.ContactErasuresCreate(ctx, &in, externalapi.ContactErasuresCreateParams{})
-		return err
+	erase := func(namespace string) error {
+		params := externalapi.VisitorsDeleteParams{VisitorId: sameID}
+		if namespace != "" {
+			params.VisitorNamespace = externalapi.NewOptString(namespace)
+		}
+		return client.VisitorsDelete(ctx, params)
 	}
 	namespacesLeft := func() []*int64 {
 		rows, err := scoped.Visitor().Query().Where(visitor.VisitorID(sameID)).All(ctx)
@@ -35,19 +38,17 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 		return lo.Map(rows, func(v *ent.Visitor, _ int) *int64 { return v.EventSourceID })
 	}
 
-	segment := erase(externalapi.ContactErasureInput{
-		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptString("segment")})
+	segment := erase("segment")
 	testhelper.ExternalRefusal(t, segment, http.StatusNotFound)
 	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing found, nothing erased")
 
-	require.NoError(t, erase(externalapi.ContactErasureInput{
-		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptString("rudderstack")}))
+	require.NoError(t, erase("rudderstack"))
 	assert.Equal(t, []*int64{nil}, namespacesLeft(), "only the RudderStack Visitor is erased")
 	actions, err := scoped.Event().Query().Select("action").Strings(ctx)
 	require.NoError(t, err)
 	assert.Contains(t, actions, "Tracker Viewed")
 	assert.NotContains(t, actions, "Platform Viewed")
 
-	require.NoError(t, erase(externalapi.ContactErasureInput{VisitorId: externalapi.NewOptString(sameID)}), "the namespace defaults to the tracker's")
+	require.NoError(t, erase(""), "the namespace defaults to the tracker's")
 	assert.Empty(t, namespacesLeft())
 }

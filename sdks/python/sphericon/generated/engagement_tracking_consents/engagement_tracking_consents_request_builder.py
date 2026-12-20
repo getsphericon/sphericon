@@ -49,7 +49,7 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]] = None) -> Optional[EngagementTrackingConsentList]:
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[EngagementTrackingConsentList]
         """
@@ -92,7 +92,7 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +129,7 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class EngagementTrackingConsentsRequestBuilderGetQueryParameters():
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

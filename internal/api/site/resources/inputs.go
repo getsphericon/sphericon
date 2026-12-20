@@ -36,7 +36,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
-	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -119,7 +118,6 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend stringIn
 // goverter:extend stringPtrIn
-// goverter:extend emailPtrIn
 // goverter:extend entityIDPtrIn
 // goverter:extend nilStringPtrIn
 // goverter:extend nilEmailPtrIn
@@ -488,8 +486,6 @@ type Inputs interface {
 	// goverter:map AutomationId AutomationID
 	// goverter:map ContactId ContactID | entityIDIn
 	SkippedEntriesFilter(source siteapi.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter
-	// The Contact a Data export names by its id or its email.
-	ContactExport(source siteapi.SiteContactsExportParams) dataexport.OpenInput
 	// The page of a Segment's Contacts a list reads after its cursor (ADR 0138).
 	// goverter:map SegmentId SegmentID
 	// goverter:map Cursor | stringIn
@@ -812,7 +808,6 @@ func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return c
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
-func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
 func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.KeyPtr[siteapi.EntityId](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
 func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string]  { return convert.StringPatch(o) }

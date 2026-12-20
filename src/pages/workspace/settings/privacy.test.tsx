@@ -2,9 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteContactsErase,
-  handleSiteContactsExport,
-  handleSiteContactsLookup,
+  handleSitePrivacyErasuresCreate,
+  handleSitePrivacyDataExportsCreate,
+  handleSitePrivacyLookupsCreate,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
@@ -67,8 +67,8 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('address'))
+    handleSitePrivacyLookupsCreate(async ({ request }) => {
+      asked.push((await request.json()).address)
       return Response.json(held)
     }),
   )
@@ -89,7 +89,7 @@ test('contacts:erase looks up an address and sees what is held as counts', async
 test('the lookup opens in a modal, and closing it drops the address and its result', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: held }),
+    handleSitePrivacyLookupsCreate({ body: held }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -112,7 +112,7 @@ test('the lookup opens in a modal, and closing it drops the address and its resu
 test('an address nothing holds says nothing is held', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: holdings() }),
+    handleSitePrivacyLookupsCreate({ body: holdings() }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -125,8 +125,8 @@ test('a blank address is required, and nothing is looked up', async () => {
   const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('address'))
+    handleSitePrivacyLookupsCreate(async ({ request }) => {
+      asked.push((await request.json()).address)
       return Response.json(held)
     }),
   )
@@ -144,7 +144,7 @@ test('a blank address is required, and nothing is looked up', async () => {
 test('an address the server refuses shows its refusal under the field', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() =>
+    handleSitePrivacyLookupsCreate(() =>
       problem(400, { errors: { address: ['not a valid email address or phone number'] } }),
     ),
   )
@@ -161,7 +161,7 @@ test('an address the server refuses shows its refusal under the field', async ()
 test('a failed lookup that names no field says why in a toast', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() =>
+    handleSitePrivacyLookupsCreate(() =>
       problem(403, { code: 'permission_required', detail: 'your role may not look up contacts' }),
     ),
   )
@@ -178,9 +178,9 @@ test('a found Contact can be exported by the looked-up address', async () => {
   const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: held }),
-    handleSiteContactsExport(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('email'))
+    handleSitePrivacyLookupsCreate({ body: held }),
+    handleSitePrivacyDataExportsCreate(async ({ request }) => {
+      asked.push((await request.json()).email)
       return HttpResponse.json(
         { id: testId(9) },
         { headers: { 'Content-Disposition': 'attachment; filename="alice.json"' } },
@@ -199,7 +199,7 @@ test('a found Contact can be exported by the looked-up address', async () => {
 test('Export is disabled when the address has no Contact', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: holdings({ events: 4 }) }),
+    handleSitePrivacyLookupsCreate({ body: holdings({ events: 4 }) }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -234,9 +234,9 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => Response.json(current)),
-    handleSiteContactsErase(({ request }) => {
-      erased.push(new URL(request.url).searchParams.get('email'))
+    handleSitePrivacyLookupsCreate(() => Response.json(current)),
+    handleSitePrivacyErasuresCreate(async ({ request }) => {
+      erased.push((await request.json()).email)
       current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
       return new Response(null, { status: 204 })
     }),
@@ -264,8 +264,8 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
   let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => Response.json(current)),
-    handleSiteContactsErase(() => {
+    handleSitePrivacyLookupsCreate(() => Response.json(current)),
+    handleSitePrivacyErasuresCreate(() => {
       current = holdings({ unsubscribes: 1, suppressions: 2 })
       return new Response(null, { status: 204 })
     }),
@@ -292,8 +292,8 @@ test('Erase is enabled for delivery records alone and disabled when only opt-out
   ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(({ request }) =>
-      Response.json(answerOf(lookups, new URL(request.url).searchParams.get('address'))),
+    handleSitePrivacyLookupsCreate(async ({ request }) =>
+      Response.json(answerOf(lookups, (await request.json()).address)),
     ),
   )
 
@@ -309,7 +309,7 @@ test('Erase is enabled for delivery records alone and disabled when only opt-out
 test('Erase is enabled for captured messages alone, shown as a count', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: holdings({ capturedMessages: 2 }) }),
+    handleSitePrivacyLookupsCreate({ body: holdings({ capturedMessages: 2 }) }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -323,10 +323,10 @@ test('a not-found answer says nothing was found and refreshes the lookup', async
   let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => Response.json(current)),
+    handleSitePrivacyLookupsCreate(() => Response.json(current)),
     // The address was erased elsewhere after the lookup: the Erase finds nothing, and the
     // lookup it refreshes finds the address gone.
-    handleSiteContactsErase(() => {
+    handleSitePrivacyErasuresCreate(() => {
       current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
       return problem(404, { detail: 'nothing found for the address' })
     }),
@@ -344,7 +344,7 @@ test('a not-found answer says nothing was found and refreshes the lookup', async
 test('the lookup lists the refusals that stand, each by what it refuses, how and since when', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({
+    handleSitePrivacyLookupsCreate({
       body: {
         ...held,
         contactHeld: false,
@@ -399,7 +399,7 @@ test('an address no refusal stands for shows the empty list', async () => {
   // Only a lifted Suppression is held: it is counted, and refuses nothing any more.
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({
+    handleSitePrivacyLookupsCreate({
       body: holdings({
         contactHeld: true,
         events: 12,
@@ -421,8 +421,8 @@ test('a phone number shows its refusals without the counts and actions of an add
   const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('address'))
+    handleSitePrivacyLookupsCreate(async ({ request }) => {
+      asked.push((await request.json()).address)
       return Response.json(
         holdings({
           addressKind: 'phone_number',

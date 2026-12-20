@@ -19,9 +19,7 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
-	}, externalapi.ContactErasuresCreateParams{})
+	err := initechClient(t, env, "contacts:erase").PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
@@ -29,33 +27,18 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	assert.False(t, gone)
 }
 
-func TestExternalContactsEraseByNeedsExactlyOneKnownIdentifier(t *testing.T) {
+func TestExternalPrivacyErasureNeedsAKnownAddressAndTheScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := initechClient(t, env, "contacts:erase")
 
-	err := c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{}, externalapi.ContactErasuresCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-
-	err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		Email:     externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
-		VisitorId: externalapi.NewOptString("vis-anonymous-301"),
-	}, externalapi.ContactErasuresCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-
-	err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		Email: externalapi.NewOptEmailAddress("nobody@initech.test"),
-	}, externalapi.ContactErasuresCreateParams{})
+	err := c.PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("nobody@initech.test")}, externalapi.PrivacyErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = initechClient(t, env, "contacts:write").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
-	}, externalapi.ContactErasuresCreateParams{})
+	err = initechClient(t, env, "contacts:write").PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
-	}, externalapi.ContactErasuresCreateParams{})
+	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -64,9 +47,7 @@ func TestExternalContactsEraseByVisitorOfAContactErasesTheContact(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		VisitorId: externalapi.NewOptString("vis-erasable-laptop"),
-	}, externalapi.ContactErasuresCreateParams{})
+	err := initechClient(t, env, "contacts:erase").VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorId: "vis-erasable-laptop"})
 	require.NoError(t, err)
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
@@ -78,9 +59,7 @@ func TestExternalContactErasuresByIDErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactErasableID)),
-	}, externalapi.ContactErasuresCreateParams{})
+	err := initechClient(t, env, "contacts:erase").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)

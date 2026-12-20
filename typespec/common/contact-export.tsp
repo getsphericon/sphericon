@@ -396,15 +396,8 @@ model ContactExportDocument {
   broadcastRecipients: ContactExportBroadcastRecipient[];
 }
 
-/** Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed */
+/** Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021). */
 model ContactExportDownload {
-  @header contentType: "application/octet-stream";
-  @header("Content-Disposition") contentDisposition: string;
-  @body body: bytes;
-}
-
-/** The same download described by its document type, for typed clients */
-model ContactExportTypedDownload {
   @header contentType: "application/json";
   @header("Content-Disposition") contentDisposition: string;
   @body body: ContactExportDocument;

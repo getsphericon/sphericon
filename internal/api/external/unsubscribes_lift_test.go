@@ -98,7 +98,7 @@ func TestTheServerLiftsTheOptOutItRecorded(t *testing.T) {
 	vias := consentVias(t, c)
 	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAPI)}, vias)
 
-	lifted, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	lifted, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	assert.True(t, lifted.Lifted)
 
@@ -118,7 +118,7 @@ func TestTheServerLiftRecordsTheTopicReturnedTo(t *testing.T) {
 	optOutByAPI(t, c, topic)
 	optOutByAPI(t, c, sendingsource.Topic(fixtures.TopicProductUpdatesID))
 
-	lifted, err := c.UnsubscribesLift(t.Context(), liftBody(topic), externalapi.UnsubscribesLiftParams{})
+	lifted, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(topic), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	require.True(t, lifted.Lifted)
 
@@ -148,9 +148,9 @@ func TestALiftIsAuditedWithoutTheAddress(t *testing.T) {
 	optOutByAPI(t, c, sendingsource.Broadcasts())
 	standing := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).OnlyX(t.Context())
 
-	_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	_, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	_, err = c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 
 	type audited struct {
@@ -181,7 +181,7 @@ func TestALiftOfOneSourceLeavesTheOthersAndASuppression(t *testing.T) {
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
 
-	lifted, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	lifted, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	assert.True(t, lifted.Lifted)
 
@@ -189,7 +189,7 @@ func TestALiftOfOneSourceLeavesTheOthersAndASuppression(t *testing.T) {
 	assert.Equal(t, map[string]string{"everything": "api"}, standing)
 	d := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible, "an opt-out of everything stands under the lifted source")
-	_, err = c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Everything()), externalapi.UnsubscribesLiftParams{})
+	_, err = c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Everything()), externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	afterBoth := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.Equal(t, skipreason.Suppressed, afterBoth.Reason, "a Suppression still protects the address")
@@ -236,7 +236,7 @@ func TestALiftOfAnOptOutMadeAnotherWayIsRefusedWithItsVia(t *testing.T) {
 			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 			aliceOptsOutBy(t, env, via)
 
-			_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+			_, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 			assert.Equal(t, externalapi.ProblemCode(validation.CodeUnsubscribeNotLiftable), refused.Code)
 			assert.Equal(t, via, refused.Via.Value, "the answer says how the person stopped")
@@ -261,7 +261,7 @@ func TestALaterOptOutTakesOverAnAPIOneAndNeverTheOtherWay(t *testing.T) {
 		assert.Equal(t, map[string]string{"broadcasts": "link"}, standing)
 		unsubscribed := unsubscribedVias(t, env)
 		assert.Equal(t, []string{events.UnsubscribedByAPI}, unsubscribed, "a takeover counts no second unsubscribe")
-		_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+		_, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 		assert.Equal(t, events.UnsubscribedByLink, refused.Via.Value)
 	})
@@ -273,7 +273,7 @@ func TestALaterOptOutTakesOverAnAPIOneAndNeverTheOtherWay(t *testing.T) {
 
 		standing := aliceOptOutVias(t, env)
 		assert.Equal(t, map[string]string{"broadcasts": "manual"}, standing)
-		_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+		_, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 		assert.Equal(t, events.UnsubscribedByManual, refused.Via.Value)
 	})
@@ -286,7 +286,7 @@ func TestALiftWithNothingToLiftSucceedsAndPublishesNothing(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
 	for range 2 {
-		answer, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+		answer, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 		require.NoError(t, err)
 		assert.False(t, answer.Lifted)
 	}
@@ -294,10 +294,10 @@ func TestALiftWithNothingToLiftSucceedsAndPublishesNothing(t *testing.T) {
 	assert.Equal(t, []string{}, nothingReturned)
 
 	optOutByAPI(t, c, sendingsource.Broadcasts())
-	params := externalapi.UnsubscribesLiftParams{IdempotencyKey: externalapi.NewOptString("lift-1")}
-	first, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), params)
+	params := externalapi.UnsubscribeLiftsCreateParams{IdempotencyKey: externalapi.NewOptString("lift-1")}
+	first, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), params)
 	require.NoError(t, err)
-	again, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), params)
+	again, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), params)
 	require.NoError(t, err)
 	assert.True(t, first.Lifted)
 	assert.Equal(t, first, again, "a repeat answers what the first answered")
@@ -314,9 +314,9 @@ func TestALiftOnAnotherChannelIsRefused(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
-	_, err = c.UnsubscribesLift(t.Context(), &externalapi.CreateUnsubscribeInput{
+	_, err = c.UnsubscribeLiftsCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel: externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS), Destination: fixtures.ContactTexterPhone,
-	}, externalapi.UnsubscribesLiftParams{})
+	}, externalapi.UnsubscribeLiftsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	standing, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS)).Select(unsubscribe.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
@@ -327,7 +327,7 @@ func TestALiftOnAnotherChannelIsRefused(t *testing.T) {
 // nothing lifts.
 func TestTheLiftNeedsTheWriteScopeAndAnAgentsOptOutIsManual(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	// Mel's Agent connection in Vehement, which holds contacts:write.
@@ -340,7 +340,7 @@ func TestTheLiftNeedsTheWriteScopeAndAnAgentsOptOutIsManual(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{events.UnsubscribedByManual}, vias)
 
-	_, err = agent.UnsubscribesLift(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactVehementVicEmail}, externalapi.UnsubscribesLiftParams{})
+	_, err = agent.UnsubscribeLiftsCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactVehementVicEmail}, externalapi.UnsubscribeLiftsCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, events.UnsubscribedByManual, refused.Via.Value)
 }
@@ -367,7 +367,7 @@ func TestAnAPIOptOutCarriedToANewAddressIsLiftedThere(t *testing.T) {
 	optOutByAPI(t, c, sendingsource.Broadcasts())
 	moved := moveAlice(t, c)
 
-	answer, err := c.UnsubscribesLift(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: moved}, externalapi.UnsubscribesLiftParams{})
+	answer, err := c.UnsubscribeLiftsCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: moved}, externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	assert.True(t, answer.Lifted)
 }
@@ -379,7 +379,7 @@ func TestAManualOptOutCarriedToANewAddressIsNotLiftedThere(t *testing.T) {
 	aliceOptsOutBy(t, env, events.UnsubscribedByManual)
 	moved := moveAlice(t, c)
 
-	_, err := c.UnsubscribesLift(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: moved}, externalapi.UnsubscribesLiftParams{})
+	_, err := c.UnsubscribeLiftsCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: moved}, externalapi.UnsubscribeLiftsCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, events.UnsubscribedByManual, refused.Via.Value)
 }
@@ -423,7 +423,7 @@ func TestAMembersAndAMailboxProvidersOptOutTakeOverAnAPIOne(t *testing.T) {
 
 			standing := aliceOptOutVias(t, env)
 			assert.Equal(t, map[string]string{"broadcasts": via}, standing)
-			_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+			_, err := c.UnsubscribeLiftsCreate(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribeLiftsCreateParams{})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 			assert.Equal(t, via, refused.Via.Value)
 		})

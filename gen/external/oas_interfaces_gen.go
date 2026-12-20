@@ -9,6 +9,10 @@ type ConfirmationRequestsCreateRes interface {
 	confirmationRequestsCreateRes()
 }
 
-type ContactExportsCreateRes interface {
-	contactExportsCreateRes()
+type ContactDataExportsCreateRes interface {
+	contactDataExportsCreateRes()
+}
+
+type PrivacyDataExportsCreateRes interface {
+	privacyDataExportsCreateRes()
 }

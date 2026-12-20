@@ -4,7 +4,6 @@ package generated
 
 import (
 	"fmt"
-	"io"
 	"time"
 	"uuid"
 
@@ -19915,108 +19914,6 @@ func (s *ContactEngagementTrackingInput) SetSMS(val OptEngagementTrackingObserva
 	s.SMS = val
 }
 
-// The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
-// Ref: #/components/schemas/ContactErasureInput
-type ContactErasureInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The email address to erase (also anonymizes delivery records to an address that never had a contact).
-	Email OptEmailAddress `json:"email"`
-	// The anonymous visitor id to erase: an anonymous visitor and its events.
-	VisitorId OptString `json:"visitorId"`
-	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
-	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
-	VisitorNamespace OptString `json:"visitorNamespace"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactErasureInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactErasureInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// GetVisitorId returns the value of VisitorId.
-func (s *ContactErasureInput) GetVisitorId() OptString {
-	return s.VisitorId
-}
-
-// GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactErasureInput) GetVisitorNamespace() OptString {
-	return s.VisitorNamespace
-}
-
-// SetID sets the value of ID.
-func (s *ContactErasureInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactErasureInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
-}
-
-// SetVisitorId sets the value of VisitorId.
-func (s *ContactErasureInput) SetVisitorId(val OptString) {
-	s.VisitorId = val
-}
-
-// SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactErasureInput) SetVisitorNamespace(val OptString) {
-	s.VisitorNamespace = val
-}
-
-// ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
-type ContactErasuresCreateNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
 // clicked, is in `outboundMessages`).
 // Ref: #/components/schemas/ContactExportBroadcastRecipient
@@ -20542,8 +20439,6 @@ func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
 
-func (*ContactExportDocumentHeaders) contactExportsCreateRes() {}
-
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
 type ContactExportEvent struct {
@@ -20691,35 +20586,6 @@ func (s *ContactExportEvent) SetBackfill(val bool) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportEvent) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// The Contact a Data export names: exactly one of `id` or `email`.
-// Ref: #/components/schemas/ContactExportInput
-type ContactExportInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The contact's email address.
-	Email OptEmailAddress `json:"email"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactExportInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactExportInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// SetID sets the value of ID.
-func (s *ContactExportInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactExportInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
 }
 
 // Delivery metadata of one outbound message; the rendered message is not included.
@@ -21443,81 +21309,6 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
-
-type ContactExportsCreateOKApplicationOctetStream struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
-type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
-	ContentDisposition string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactExportsCreateOKApplicationOctetStream
-}
-
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactExportsCreateOKApplicationOctetStream {
-	return s.Response
-}
-
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactExportsCreateOKApplicationOctetStream) {
-	s.Response = val
-}
-
-func (*ContactExportsCreateOKApplicationOctetStreamHeaders) contactExportsCreateRes() {}
 
 // A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
 // no total: follow `nextCursor` until it is null.
@@ -53454,6 +53245,72 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 	return m
 }
 
+// PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
+type PrivacyErasuresCreateNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *PrivacyErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PrivacyErasuresCreateNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PrivacyErasuresCreateNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *PrivacyErasuresCreateNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *PrivacyErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PrivacyErasuresCreateNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PrivacyErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *PrivacyErasuresCreateNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// The email address a Privacy request names. It travels in the body: no address is ever put in a URL
+// (ADR 0222, ADR 0330).
+// Ref: #/components/schemas/PrivacyRequestInput
+type PrivacyRequestInput struct {
+	// The email address, as typed.
+	Email EmailAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *PrivacyRequestInput) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *PrivacyRequestInput) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API
 // version the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -73768,6 +73625,54 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 }
 
 type VersionNumber int
+
+// VisitorsDeleteNoContent is response for VisitorsDelete operation.
+type VisitorsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *VisitorsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *VisitorsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *VisitorsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *VisitorsDeleteNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *VisitorsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *VisitorsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *VisitorsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *VisitorsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher

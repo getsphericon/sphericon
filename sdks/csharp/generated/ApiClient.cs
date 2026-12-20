@@ -18,13 +18,15 @@ using Sphericon.Generated.Confirmations;
 using Sphericon.Generated.Connections;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
-using Sphericon.Generated.Destinations;
+using Sphericon.Generated.DestinationLookups;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
 using Sphericon.Generated.Events;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
 using Sphericon.Generated.PreferenceLinks;
+using Sphericon.Generated.PrivacyDataExports;
+using Sphericon.Generated.PrivacyErasures;
 using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
@@ -34,7 +36,9 @@ using Sphericon.Generated.Tags;
 using Sphericon.Generated.Templates;
 using Sphericon.Generated.Topics;
 using Sphericon.Generated.TrackingDomains;
+using Sphericon.Generated.UnsubscribeLifts;
 using Sphericon.Generated.Unsubscribes;
+using Sphericon.Generated.Visitors;
 using Sphericon.Generated.Webhooks;
 using Sphericon.Generated.Workspace;
 using System.Collections.Generic;
@@ -104,10 +108,10 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The destinations property</summary>
-        public global::Sphericon.Generated.Destinations.DestinationsRequestBuilder Destinations
+        /// <summary>The destinationLookups property</summary>
+        public global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder DestinationLookups
         {
-            get => new global::Sphericon.Generated.Destinations.DestinationsRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The emails property</summary>
         public global::Sphericon.Generated.Emails.EmailsRequestBuilder Emails
@@ -138,6 +142,16 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks
         {
             get => new global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The privacyDataExports property</summary>
+        public global::Sphericon.Generated.PrivacyDataExports.PrivacyDataExportsRequestBuilder PrivacyDataExports
+        {
+            get => new global::Sphericon.Generated.PrivacyDataExports.PrivacyDataExportsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The privacyErasures property</summary>
+        public global::Sphericon.Generated.PrivacyErasures.PrivacyErasuresRequestBuilder PrivacyErasures
+        {
+            get => new global::Sphericon.Generated.PrivacyErasures.PrivacyErasuresRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The providerCatalog property</summary>
         public global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder ProviderCatalog
@@ -184,10 +198,20 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.TrackingDomains.TrackingDomainsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The unsubscribeLifts property</summary>
+        public global::Sphericon.Generated.UnsubscribeLifts.UnsubscribeLiftsRequestBuilder UnsubscribeLifts
+        {
+            get => new global::Sphericon.Generated.UnsubscribeLifts.UnsubscribeLiftsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The unsubscribes property</summary>
         public global::Sphericon.Generated.Unsubscribes.UnsubscribesRequestBuilder Unsubscribes
         {
             get => new global::Sphericon.Generated.Unsubscribes.UnsubscribesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The visitors property</summary>
+        public global::Sphericon.Generated.Visitors.VisitorsRequestBuilder Visitors
+        {
+            get => new global::Sphericon.Generated.Visitors.VisitorsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The webhooks property</summary>
         public global::Sphericon.Generated.Webhooks.WebhooksRequestBuilder Webhooks

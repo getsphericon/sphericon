@@ -49,7 +49,7 @@ class SuppressionsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SuppressionsRequestBuilderGetQueryParameters]] = None) -> Optional[SuppressionList]:
         """
-        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SuppressionList]
         """
@@ -92,7 +92,7 @@ class SuppressionsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SuppressionsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +129,7 @@ class SuppressionsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class SuppressionsRequestBuilderGetQueryParameters():
         """
-        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

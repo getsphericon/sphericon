@@ -81,7 +81,7 @@ func TestMCPLooksUpTheStateOfAnAddressNoContactHolds(t *testing.T) {
 	suppressed := call(t, writer, "suppressions_create", map[string]any{"destination": "stranger@example.com"})
 	require.False(t, suppressed.IsError, suppressed.Text)
 
-	res := call(t, reader, "destinations_lookup", map[string]any{"destination": "Stranger@example.com"})
+	res := call(t, reader, "destination_lookups_create", map[string]any{"destination": "Stranger@example.com"})
 
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"destination":"stranger@example.com"`)

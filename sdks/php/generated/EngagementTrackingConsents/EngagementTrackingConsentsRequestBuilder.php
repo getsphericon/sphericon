@@ -45,7 +45,7 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param EngagementTrackingConsentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<EngagementTrackingConsentList|null>
      * @throws Exception
@@ -74,7 +74,7 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param EngagementTrackingConsentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

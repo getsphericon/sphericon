@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
-	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -34,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -53,7 +51,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -100,7 +97,6 @@ import (
 // goverter:extend emailIn
 // goverter:extend signingSecretIn
 // goverter:extend stringPtrIn
-// goverter:extend emailPtrIn
 // goverter:extend entityIDPtrIn
 // goverter:extend nilStringPtrIn
 // goverter:extend nilEmailPtrIn
@@ -249,11 +245,6 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
-	// An Erasure names exactly one identifier, which the use case checks.
-	// goverter:map ID ContactID
-	// goverter:map VisitorNamespace | visitorNamespaceIn
-	// goverter:ignore UserID
-	ContactErasureIdentifier(source *externalapi.ContactErasureInput) contacterasure.Identifier
 	// goverter:map TemplateId TemplateID
 	// goverter:map Variables | transactionalVariablesIn
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
@@ -275,8 +266,6 @@ type Inputs interface {
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
 	// A page of the Contact list, read newest first after its cursor (ADR 0222).
 	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
-	// The Contact a Data export names by its id or its email.
-	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
 	// goverter:ignore AuthorizeSuppressions Guard
@@ -573,7 +562,6 @@ func limitIn(o externalapi.OptInt32) int                          { return int(o
 func emailIn(o externalapi.OptEmailAddress) string                { return string(o.Or("")) }
 func signingSecretIn(o externalapi.OptSigningSecret) string       { return string(o.Or("")) }
 func stringPtrIn(o externalapi.OptString) *string                 { return o.Ptr() }
-func emailPtrIn(o externalapi.OptEmailAddress) *string            { return (*string)(o.Ptr()) }
 func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return convert.KeyPtr[externalapi.EntityId](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
 func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }
@@ -1264,12 +1252,6 @@ func broadcastChannelPtrIn(c Inputs, o externalapi.OptBroadcastChannel) *channel
 }
 
 // broadcastChannelsIn is the Channels a list is narrowed to: none for every Channel.
-// visitorNamespaceIn is whose id an Erasure's visitor id is: empty when the request names none, which
-// the use case reads as the tracker's.
-func visitorNamespaceIn(o externalapi.OptString) visitornamespace.Namespace {
-	return visitornamespace.Namespace(o.Or(""))
-}
-
 func broadcastChannelsIn(c Inputs, o externalapi.OptBroadcastChannel) []channels.Channel {
 	v, ok := o.Get()
 	if !ok {

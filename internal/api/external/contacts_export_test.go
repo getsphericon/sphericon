@@ -34,15 +34,22 @@ import (
 // readExport reads the streamed body to the end and decodes it as the contract's
 // ContactExportDocument, so a missing member or a malformed value fails here. It
 // also returns the raw body for the checks a typed decode cannot make.
-func readExport(t *testing.T, res externalapi.ContactExportsCreateRes) (doc externalapi.ContactExportDocument, raw []byte, contentType string) {
+func readExport(t *testing.T, res any) (doc externalapi.ContactExportDocument, raw []byte, contentType string) {
 	t.Helper()
-	ok, isOK := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
-	require.Truef(t, isOK, "got %T", res)
-	raw, err := io.ReadAll(ok.Response)
+	var body io.Reader
+	switch ok := res.(type) {
+	case *externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders:
+		body, contentType = ok.Response, ok.ContentDisposition
+	case *externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders:
+		body, contentType = ok.Response, ok.ContentDisposition
+	default:
+		require.Failf(t, "not a Data export", "got %T", res)
+	}
+	raw, err := io.ReadAll(body)
 	require.NoError(t, err)
 	require.NoError(t, doc.Decode(jx.DecodeBytes(raw)), string(raw))
 	require.NoError(t, doc.Validate())
-	return doc, raw, ok.ContentDisposition
+	return doc, raw, contentType
 }
 
 func jsonOf(t *testing.T, v any) string {
@@ -65,9 +72,7 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 	doc, _, disposition := readExport(t, res)
 
@@ -192,9 +197,7 @@ func TestExternalContactsExportLeaksNoInternals(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 	_, raw, _ := readExport(t, res)
 
@@ -207,9 +210,7 @@ func TestExternalContactsExportByEmailMatchesByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		Email: externalapi.NewOptEmailAddress("Export.Subject@Example.com"),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := c.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("Export.Subject@Example.com")}, externalapi.PrivacyDataExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 
@@ -222,9 +223,7 @@ func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactBobID)),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	doc, raw, _ := readExport(t, res)
 	assert.Empty(t, doc.Visitors)
@@ -245,9 +244,7 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	require.NoError(t, err)
 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	res, err := c.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportHeavyID)),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := c.ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactExportHeavyID)})
 	require.NoError(t, err)
 
 	// The document stays one valid JSON value across the keyset pages and holds
@@ -262,9 +259,7 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 func TestExternalContactsExportNeedsTheExportScope(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
-	}, externalapi.ContactExportsCreateParams{})
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactExportSubjectID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, "the API token lacks a scope this operation needs: contacts:export", refused.Detail.Value)
 }
@@ -274,30 +269,11 @@ func TestExternalContactsExportIsWorkspaceScoped(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 	ctx := t.Context()
 
-	_, err := c.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactGlobexID)),
-	}, externalapi.ContactExportsCreateParams{})
+	_, err := c.ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		Email: externalapi.NewOptEmailAddress(fixtures.ContactGlobexEmail),
-	}, externalapi.ContactExportsCreateParams{})
+	_, err = c.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactGlobexEmail)}, externalapi.PrivacyDataExportsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-}
-
-func TestExternalContactsExportNeedsExactlyOneIdentifier(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	ctx := t.Context()
-
-	_, err := c.ContactExportsCreate(ctx, &externalapi.ContactExportInput{}, externalapi.ContactExportsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-
-	_, err = c.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		ID:    externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
-		Email: externalapi.NewOptEmailAddress(fixtures.ContactExportSubjectEmail),
-	}, externalapi.ContactExportsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // An export through a token is audited as contact.export, naming the Contact (ADR 0022).
@@ -305,9 +281,7 @@ func TestExternalContactsExportIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	_, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
-	}, externalapi.ContactExportsCreateParams{})
+	_, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 		return e.Action == events.ActionContactExport

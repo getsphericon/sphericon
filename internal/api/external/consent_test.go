@@ -257,7 +257,7 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 		assert.Containsf(t, []string{"get", "post"}, r.method, "%s %s: consent routes only narrow (create) and read", r.method, r.path)
 	}
 	consentPaths := lo.Uniq(lo.Map(consent, func(r route, _ int) string { return r.path }))
-	assert.ElementsMatch(t, []string{"/suppressions", "/suppressions/{suppressionId}", "/unsubscribes", "/unsubscribes/lift", "/unsubscribes/{unsubscribeId}"}, consentPaths,
+	assert.ElementsMatch(t, []string{"/suppressions", "/suppressions/{suppressionId}", "/unsubscribes", "/unsubscribe-lifts", "/unsubscribes/{unsubscribeId}"}, consentPaths,
 		"exactly add-suppression and unsubscribe, with their reads and the lift of an API token's opt-out")
 	// Engagement tracking consent is recorded and read, never lifted: a refusal stands until the
 	// person lifts it (ADR 0121).

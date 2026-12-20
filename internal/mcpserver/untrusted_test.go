@@ -73,7 +73,7 @@ func TestMCPWrapsAContactsExportLikeItsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.BabelID, apitokens.ScopeContactsExport))
 
-	res := call(t, s, "contact_exports_create", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
+	res := call(t, s, "contact_data_exports_create", map[string]any{"contactId": testhelper.ID(fixtures.ContactHostileMalloryID)})
 
 	require.False(t, res.IsError, res.Text)
 	contact := object(t, decode(t, res.Text), "contact")

@@ -9,8 +9,6 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Batch\BatchRequestBuilder;
-use Sphericon\Generated\Contacts\Erasures\ErasuresRequestBuilder;
-use Sphericon\Generated\Contacts\Exports\ExportsRequestBuilder;
 use Sphericon\Generated\Contacts\Item\WithContactItemRequestBuilder;
 use Sphericon\Generated\Models\ContactList;
 use Sphericon\Generated\Models\ContactResource;
@@ -27,20 +25,6 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     */
     public function batch(): BatchRequestBuilder {
         return new BatchRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The erasures property
-    */
-    public function erasures(): ErasuresRequestBuilder {
-        return new ErasuresRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The exports property
-    */
-    public function exports(): ExportsRequestBuilder {
-        return new ExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

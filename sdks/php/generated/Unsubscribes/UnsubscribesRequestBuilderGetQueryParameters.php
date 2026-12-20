@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Unsubscribes;
 
 /**
- * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
 */
 class UnsubscribesRequestBuilderGetQueryParameters 
 {

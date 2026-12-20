@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from ...models.update_contact_input import UpdateContactInput
     from .confirmation_requests.confirmation_requests_request_builder import ConfirmationRequestsRequestBuilder
     from .consent.consent_request_builder import ConsentRequestBuilder
+    from .data_exports.data_exports_request_builder import DataExportsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_start_links.telegram_start_links_request_builder import TelegramStartLinksRequestBuilder
 
@@ -160,6 +161,15 @@ class WithContactItemRequestBuilder(BaseRequestBuilder):
         from .consent.consent_request_builder import ConsentRequestBuilder
 
         return ConsentRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def data_exports(self) -> DataExportsRequestBuilder:
+        """
+        The dataExports property
+        """
+        from .data_exports.data_exports_request_builder import DataExportsRequestBuilder
+
+        return DataExportsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def tags(self) -> TagsRequestBuilder:

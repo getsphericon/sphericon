@@ -279,33 +279,22 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "nothing to erase for an address", want: "nothing found for this email address or visitor id",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site erase of an unknown address is refused with "nothing found for this email address or visitor id"
-				return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: ws, Email: "nobody.at.all@example.com"})
+				return c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: "nobody.at.all@example.com"}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceId: ws})
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API erase of an unknown address is refused with "nothing found for this email address or visitor id"
-				return c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{})
-			},
-		},
-		{
-			name: "export names no contact", want: "pass exactly one of id or email",
-			site: func(c *siteapi.Client) error {
-				// test writes: the site export with no id and no email is refused with "pass exactly one of id or email"
-				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws}))
-			},
-			ext: func(c *externalapi.Client) error {
-				// test writes: the API export with no id and no email is refused with "pass exactly one of id or email"
-				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{}, externalapi.ContactExportsCreateParams{}))
+				return c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: "nobody.at.all@example.com"}, externalapi.PrivacyErasuresCreateParams{})
 			},
 		},
 		{
 			name: "export contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site export of an unknown contact is refused with "contact not found"
-				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws, ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](missing))}))
+				return refusalOf(c.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API export of an unknown contact is refused with "contact not found"
-				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](missing))}, externalapi.ContactExportsCreateParams{}))
+				return refusalOf(c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{

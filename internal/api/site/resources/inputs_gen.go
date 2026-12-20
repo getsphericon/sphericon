@@ -31,7 +31,6 @@ import (
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
-	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -600,12 +599,6 @@ func (c *InputsImpl) ContactCsvExportFollow(source site.SiteContactCsvExportsDow
 	contactsexportOpenInput.Token = source.Token
 	// contactsexportOpenInput.Session: ignore
 	return contactsexportOpenInput
-}
-func (c *InputsImpl) ContactExport(source site.SiteContactsExportParams) dataexport.OpenInput {
-	var dataexportOpenInput dataexport.OpenInput
-	dataexportOpenInput.ID = entityIDPtrIn(source.ID)
-	dataexportOpenInput.Email = emailPtrIn(source.Email)
-	return dataexportOpenInput
 }
 func (c *InputsImpl) ContactImportConsentChannelIn(source site.ContactImportConsentChannel) channels.Channel {
 	var channelsChannel channels.Channel

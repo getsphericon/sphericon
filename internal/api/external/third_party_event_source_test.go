@@ -99,9 +99,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"same-id","type":"track","anonymousId":"same-visitor","event":"Segment viewed"}`, http.StatusOK)
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"bind","type":"identify","anonymousId":"same-visitor","userId":"example-cdp-person","traits":{"email":"example-cdp-person@example.com"}}`, http.StatusOK)
 	exporter := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	export, err := exporter.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		Email: externalapi.NewOptEmailAddress("example-cdp-person@example.com"),
-	}, externalapi.ContactExportsCreateParams{})
+	export, err := exporter.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("example-cdp-person@example.com")}, externalapi.PrivacyDataExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, export)
 	assert.ElementsMatch(t, []string{"segment", examplecdp.ID}, lo.Map(doc.Visitors, func(visitor externalapi.ContactExportVisitor, _ int) string {
@@ -114,9 +112,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"anonymous","type":"track","anonymousId":"anonymous","event":"Segment viewed"}`, http.StatusOK)
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
 	erase := func(namespace string) error {
-		return eraser.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-			VisitorId: externalapi.NewOptString("anonymous"), VisitorNamespace: externalapi.NewOptString(namespace),
-		}, externalapi.ContactErasuresCreateParams{})
+		return eraser.VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorId: "anonymous", VisitorNamespace: externalapi.NewOptString(namespace)})
 	}
 	require.NoError(t, erase(examplecdp.ID))
 	testhelper.ExternalRefusal(t, erase(examplecdp.ID), http.StatusNotFound)

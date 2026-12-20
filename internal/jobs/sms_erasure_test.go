@@ -311,10 +311,10 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	id := int64(fixtures.ContactErasedReturnerExportID)
 
 	// test writes: the export of the reimported Contact is the operation under test: it must list the refusals its number's hash keeps
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 
-	exported, ok := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
+	exported, ok := res.(*externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders)
 	require.Truef(t, ok, "got %T", res)
 	raw, err := io.ReadAll(exported.Response)
 	require.NoError(t, err)

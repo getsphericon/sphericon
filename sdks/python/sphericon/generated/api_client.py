@@ -27,13 +27,15 @@ if TYPE_CHECKING:
     from .connections.connections_request_builder import ConnectionsRequestBuilder
     from .contacts.contacts_request_builder import ContactsRequestBuilder
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
-    from .destinations.destinations_request_builder import DestinationsRequestBuilder
+    from .destination_lookups.destination_lookups_request_builder import DestinationLookupsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
+    from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
+    from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
     from .provider_catalog.provider_catalog_request_builder import ProviderCatalogRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
@@ -44,6 +46,8 @@ if TYPE_CHECKING:
     from .topics.topics_request_builder import TopicsRequestBuilder
     from .tracking_domains.tracking_domains_request_builder import TrackingDomainsRequestBuilder
     from .unsubscribes.unsubscribes_request_builder import UnsubscribesRequestBuilder
+    from .unsubscribe_lifts.unsubscribe_lifts_request_builder import UnsubscribeLiftsRequestBuilder
+    from .visitors.visitors_request_builder import VisitorsRequestBuilder
     from .webhooks.webhooks_request_builder import WebhooksRequestBuilder
     from .workspace.workspace_request_builder import WorkspaceRequestBuilder
 
@@ -173,13 +177,13 @@ class ApiClient(BaseRequestBuilder):
         return CustomFieldsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def destinations(self) -> DestinationsRequestBuilder:
+    def destination_lookups(self) -> DestinationLookupsRequestBuilder:
         """
-        The destinations property
+        The destinationLookups property
         """
-        from .destinations.destinations_request_builder import DestinationsRequestBuilder
+        from .destination_lookups.destination_lookups_request_builder import DestinationLookupsRequestBuilder
 
-        return DestinationsRequestBuilder(self.request_adapter, self.path_parameters)
+        return DestinationLookupsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def emails(self) -> EmailsRequestBuilder:
@@ -234,6 +238,24 @@ class ApiClient(BaseRequestBuilder):
         from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
 
         return PreferenceLinksRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def privacy_data_exports(self) -> PrivacyDataExportsRequestBuilder:
+        """
+        The privacyDataExports property
+        """
+        from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
+
+        return PrivacyDataExportsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def privacy_erasures(self) -> PrivacyErasuresRequestBuilder:
+        """
+        The privacyErasures property
+        """
+        from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
+
+        return PrivacyErasuresRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def provider_catalog(self) -> ProviderCatalogRequestBuilder:
@@ -317,6 +339,15 @@ class ApiClient(BaseRequestBuilder):
         return TrackingDomainsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def unsubscribe_lifts(self) -> UnsubscribeLiftsRequestBuilder:
+        """
+        The unsubscribeLifts property
+        """
+        from .unsubscribe_lifts.unsubscribe_lifts_request_builder import UnsubscribeLiftsRequestBuilder
+
+        return UnsubscribeLiftsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def unsubscribes(self) -> UnsubscribesRequestBuilder:
         """
         The unsubscribes property
@@ -324,6 +355,15 @@ class ApiClient(BaseRequestBuilder):
         from .unsubscribes.unsubscribes_request_builder import UnsubscribesRequestBuilder
 
         return UnsubscribesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def visitors(self) -> VisitorsRequestBuilder:
+        """
+        The visitors property
+        """
+        from .visitors.visitors_request_builder import VisitorsRequestBuilder
+
+        return VisitorsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def webhooks(self) -> WebhooksRequestBuilder:

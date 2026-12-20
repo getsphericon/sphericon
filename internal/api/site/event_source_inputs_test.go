@@ -119,10 +119,7 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
 	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
 
-	res, err := admin.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{
-		WorkspaceId: acme(),
-		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),
-	})
+	res, err := admin.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	tracks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool {

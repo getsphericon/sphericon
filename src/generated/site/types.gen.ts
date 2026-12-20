@@ -18066,6 +18066,30 @@ export type SitePreviewTelegramResult = {
   text: string;
 };
 
+/**
+ * The email address or phone number a Privacy request lookup names
+ */
+export type SitePrivacyLookupInput = {
+  /**
+   * The email address or the phone number, as typed. The schema checks no format: the server
+   * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+   * phone number with its country code, and refuses it (400) unless it is a single plain address
+   * or a valid number.
+   */
+  address: string;
+};
+
+/**
+ * The email address a Privacy request names. It travels in the body, never in a URL (ADR 0330).
+ */
+export type SitePrivacyRequestInput = {
+  /**
+   * The email address, as typed. The schema checks no format: the server trims and lowercases it,
+   * and refuses it (400) unless it is a single plain address.
+   */
+  email: string;
+};
+
 export type SiteProviderCatalogEntry = {
   iconUrl?: string;
   setupInstructions?: string;
@@ -30704,6 +30728,38 @@ export type SiteBroadcastsUnarchiveResponses = {
 
 export type SiteBroadcastsUnarchiveResponse = SiteBroadcastsUnarchiveResponses[keyof SiteBroadcastsUnarchiveResponses];
 
+export type SiteCapturedMessagesDeleteAllData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/captured-messages';
+};
+
+export type SiteCapturedMessagesDeleteAllErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteCapturedMessagesDeleteAllError = SiteCapturedMessagesDeleteAllErrors[keyof SiteCapturedMessagesDeleteAllErrors];
+
+export type SiteCapturedMessagesDeleteAllResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteCapturedMessagesDeleteAllResponse = SiteCapturedMessagesDeleteAllResponses[keyof SiteCapturedMessagesDeleteAllResponses];
+
 export type SiteCapturedMessagesListData = {
   body?: never;
   path: {
@@ -30773,42 +30829,6 @@ export type SiteCapturedMessagesListResponses = {
 };
 
 export type SiteCapturedMessagesListResponse = SiteCapturedMessagesListResponses[keyof SiteCapturedMessagesListResponses];
-
-export type SiteCapturedMessagesDeleteAllData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/captured-messages/all';
-};
-
-export type SiteCapturedMessagesDeleteAllErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteCapturedMessagesDeleteAllError = SiteCapturedMessagesDeleteAllErrors[keyof SiteCapturedMessagesDeleteAllErrors];
-
-export type SiteCapturedMessagesDeleteAllResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteCapturedMessagesDeleteAllResponse = SiteCapturedMessagesDeleteAllResponses[keyof SiteCapturedMessagesDeleteAllResponses];
 
 export type SiteCapturedMessagesDeleteData = {
   body?: never;
@@ -31781,103 +31801,6 @@ export type SiteWorkspacesStateConsentResponses = {
 
 export type SiteWorkspacesStateConsentResponse = SiteWorkspacesStateConsentResponses[keyof SiteWorkspacesStateConsentResponses];
 
-export type SiteContactCsvExportsCreateData = {
-  body: SiteContactCsvExportInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: {
-    /**
-     * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
-     */
-    search?: string;
-    /**
-     * Keeps the contacts that carry any of these Tags, by exact name
-     */
-    tags?: Array<string>;
-    /**
-     * Keeps the contacts in any of these countries
-     */
-    country?: Array<CountryCode>;
-    /**
-     * Keeps the contacts whose `emailState` is one of these; every state when absent
-     */
-    emailState?: Array<ChannelState>;
-    /**
-     * Keeps the contacts whose `smsState` is one of these; every state when absent
-     */
-    smsState?: Array<ChannelState>;
-    /**
-     * Keeps the contacts whose `telegramState` is one of these; every state when absent
-     */
-    telegramState?: Array<ChannelState>;
-    /**
-     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
-     */
-    leftTopic?: Array<EntityId>;
-  };
-  url: '/workspaces/{workspaceId}/contact-exports';
-};
-
-export type SiteContactCsvExportsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactCsvExportsCreateError = SiteContactCsvExportsCreateErrors[keyof SiteContactCsvExportsCreateErrors];
-
-export type SiteContactCsvExportsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteContactCsvExportLink;
-};
-
-export type SiteContactCsvExportsCreateResponse = SiteContactCsvExportsCreateResponses[keyof SiteContactCsvExportsCreateResponses];
-
-export type SiteContactCsvExportsDownloadData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    /**
-     * The token of the link
-     */
-    token: string;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contact-exports/{token}';
-};
-
-export type SiteContactCsvExportsDownloadErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactCsvExportsDownloadError = SiteContactCsvExportsDownloadErrors[keyof SiteContactCsvExportsDownloadErrors];
-
-export type SiteContactCsvExportsDownloadResponses = {
-  /**
-   * The CSV file of the export, streamed as it is read
-   */
-  200: Blob | File;
-};
-
-export type SiteContactCsvExportsDownloadResponse = SiteContactCsvExportsDownloadResponses[keyof SiteContactCsvExportsDownloadResponses];
-
 export type SiteContactImportsUploadData = {
   body: Blob | File;
   path: {
@@ -32272,137 +32195,6 @@ export type SiteContactsCreateResponses = {
 
 export type SiteContactsCreateResponse = SiteContactsCreateResponses[keyof SiteContactsCreateResponses];
 
-export type SiteContactsEraseData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query: {
-    /**
-     * The email address to erase, as typed. The schema checks no format: the server trims and
-     * lowercases it, and refuses it (400) unless it is a single plain address.
-     */
-    email: string;
-  };
-  url: '/workspaces/{workspaceId}/contacts/erase';
-};
-
-export type SiteContactsEraseErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsEraseError = SiteContactsEraseErrors[keyof SiteContactsEraseErrors];
-
-export type SiteContactsEraseResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteContactsEraseResponse = SiteContactsEraseResponses[keyof SiteContactsEraseResponses];
-
-export type SiteContactsExportData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: {
-    /**
-     * The contact's id
-     */
-    id?: EntityId;
-    /**
-     * The contact's email address
-     */
-    email?: EmailAddress;
-  };
-  url: '/workspaces/{workspaceId}/contacts/export';
-};
-
-export type SiteContactsExportErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsExportError = SiteContactsExportErrors[keyof SiteContactsExportErrors];
-
-export type SiteContactsExportResponses = {
-  /**
-   * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
-   */
-  200: ContactExportDocument;
-};
-
-export type SiteContactsExportResponse = SiteContactsExportResponses[keyof SiteContactsExportResponses];
-
-export type SiteContactsLookupData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query: {
-    /**
-     * The email address or the phone number, as typed. The schema checks no format: the server
-     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
-     * phone number with its country code, and refuses it (400) unless it is a single plain address
-     * or a valid number.
-     */
-    address: string;
-  };
-  url: '/workspaces/{workspaceId}/contacts/lookup';
-};
-
-export type SiteContactsLookupErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteContactsLookupError = SiteContactsLookupErrors[keyof SiteContactsLookupErrors];
-
-export type SiteContactsLookupResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteContactHoldings;
-};
-
-export type SiteContactsLookupResponse = SiteContactsLookupResponses[keyof SiteContactsLookupResponses];
-
 export type SiteContactsDeleteData = {
   body?: never;
   path: {
@@ -32625,6 +32417,42 @@ export type SiteContactConsentsGetResponses = {
 };
 
 export type SiteContactConsentsGetResponse = SiteContactConsentsGetResponses[keyof SiteContactConsentsGetResponses];
+
+export type SiteContactDataExportsCreateData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    /**
+     * The id of the contact
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/data-exports';
+};
+
+export type SiteContactDataExportsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactDataExportsCreateError = SiteContactDataExportsCreateErrors[keyof SiteContactDataExportsCreateErrors];
+
+export type SiteContactDataExportsCreateResponses = {
+  /**
+   * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
+   */
+  200: ContactExportDocument;
+};
+
+export type SiteContactDataExportsCreateResponse = SiteContactDataExportsCreateResponses[keyof SiteContactDataExportsCreateResponses];
 
 export type SiteEngagementTrackingCreateData = {
   body: SiteRecordEngagementTrackingInput;
@@ -32888,6 +32716,44 @@ export type SiteTelegramIssueStartLinkResponses = {
 
 export type SiteTelegramIssueStartLinkResponse = SiteTelegramIssueStartLinkResponses[keyof SiteTelegramIssueStartLinkResponses];
 
+export type SiteContactTimelinesGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    /**
+     * The id of the contact
+     */
+    contactId: EntityId;
+  };
+  query?: {
+    includeMachine?: boolean;
+  };
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/timeline';
+};
+
+export type SiteContactTimelinesGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactTimelinesGetError = SiteContactTimelinesGetErrors[keyof SiteContactTimelinesGetErrors];
+
+export type SiteContactTimelinesGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteContactTimeline;
+};
+
+export type SiteContactTimelinesGetResponse = SiteContactTimelinesGetResponses[keyof SiteContactTimelinesGetResponses];
+
 export type SiteWorkspacesGetControlGroupData = {
   body?: never;
   path: {
@@ -32983,6 +32849,103 @@ export type SiteWorkspacesGetControlGroupReportResponses = {
 };
 
 export type SiteWorkspacesGetControlGroupReportResponse = SiteWorkspacesGetControlGroupReportResponses[keyof SiteWorkspacesGetControlGroupReportResponses];
+
+export type SiteContactCsvExportsCreateData = {
+  body: SiteContactCsvExportInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
+     */
+    search?: string;
+    /**
+     * Keeps the contacts that carry any of these Tags, by exact name
+     */
+    tags?: Array<string>;
+    /**
+     * Keeps the contacts in any of these countries
+     */
+    country?: Array<CountryCode>;
+    /**
+     * Keeps the contacts whose `emailState` is one of these; every state when absent
+     */
+    emailState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `smsState` is one of these; every state when absent
+     */
+    smsState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `telegramState` is one of these; every state when absent
+     */
+    telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+     */
+    leftTopic?: Array<EntityId>;
+  };
+  url: '/workspaces/{workspaceId}/csv-exports';
+};
+
+export type SiteContactCsvExportsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactCsvExportsCreateError = SiteContactCsvExportsCreateErrors[keyof SiteContactCsvExportsCreateErrors];
+
+export type SiteContactCsvExportsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteContactCsvExportLink;
+};
+
+export type SiteContactCsvExportsCreateResponse = SiteContactCsvExportsCreateResponses[keyof SiteContactCsvExportsCreateResponses];
+
+export type SiteContactCsvExportsDownloadData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    /**
+     * The token of the link
+     */
+    token: string;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/csv-exports/{token}';
+};
+
+export type SiteContactCsvExportsDownloadErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactCsvExportsDownloadError = SiteContactCsvExportsDownloadErrors[keyof SiteContactCsvExportsDownloadErrors];
+
+export type SiteContactCsvExportsDownloadResponses = {
+  /**
+   * The CSV file of the export, streamed as it is read
+   */
+  200: Blob | File;
+};
+
+export type SiteContactCsvExportsDownloadResponse = SiteContactCsvExportsDownloadResponses[keyof SiteContactCsvExportsDownloadResponses];
 
 export type SiteCustomFieldsListData = {
   body?: never;
@@ -33889,45 +33852,6 @@ export type SiteEventsActionsResponses = {
 };
 
 export type SiteEventsActionsResponse = SiteEventsActionsResponses[keyof SiteEventsActionsResponses];
-
-export type SiteEventsContactTimelineData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query: {
-    contactId: EntityId;
-    includeMachine?: boolean;
-  };
-  url: '/workspaces/{workspaceId}/events/contact-timeline';
-};
-
-export type SiteEventsContactTimelineErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventsContactTimelineError = SiteEventsContactTimelineErrors[keyof SiteEventsContactTimelineErrors];
-
-export type SiteEventsContactTimelineResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteContactTimeline;
-};
-
-export type SiteEventsContactTimelineResponse = SiteEventsContactTimelineResponses[keyof SiteEventsContactTimelineResponses];
 
 export type SiteEventsPropertyKeysData = {
   body?: never;
@@ -35808,6 +35732,102 @@ export type SitePersonalTokensDeleteResponses = {
 };
 
 export type SitePersonalTokensDeleteResponse = SitePersonalTokensDeleteResponses[keyof SitePersonalTokensDeleteResponses];
+
+export type SitePrivacyDataExportsCreateData = {
+  body: SitePrivacyRequestInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/privacy-data-exports';
+};
+
+export type SitePrivacyDataExportsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePrivacyDataExportsCreateError = SitePrivacyDataExportsCreateErrors[keyof SitePrivacyDataExportsCreateErrors];
+
+export type SitePrivacyDataExportsCreateResponses = {
+  /**
+   * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
+   */
+  200: ContactExportDocument;
+};
+
+export type SitePrivacyDataExportsCreateResponse = SitePrivacyDataExportsCreateResponses[keyof SitePrivacyDataExportsCreateResponses];
+
+export type SitePrivacyErasuresCreateData = {
+  body: SitePrivacyRequestInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/privacy-erasures';
+};
+
+export type SitePrivacyErasuresCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePrivacyErasuresCreateError = SitePrivacyErasuresCreateErrors[keyof SitePrivacyErasuresCreateErrors];
+
+export type SitePrivacyErasuresCreateResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SitePrivacyErasuresCreateResponse = SitePrivacyErasuresCreateResponses[keyof SitePrivacyErasuresCreateResponses];
+
+export type SitePrivacyLookupsCreateData = {
+  body: SitePrivacyLookupInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/privacy-lookups';
+};
+
+export type SitePrivacyLookupsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePrivacyLookupsCreateError = SitePrivacyLookupsCreateErrors[keyof SitePrivacyLookupsCreateErrors];
+
+export type SitePrivacyLookupsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteContactHoldings;
+};
+
+export type SitePrivacyLookupsCreateResponse = SitePrivacyLookupsCreateResponses[keyof SitePrivacyLookupsCreateResponses];
 
 export type SiteConnectionsCatalogData = {
   body?: never;

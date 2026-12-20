@@ -403,9 +403,7 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
 	// test writes: the erasure is the operation whose forgetting of the receipt the test asserts
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{
-		Email: externalapi.NewOptEmailAddress("preview@example.com"),
-	}, externalapi.ContactErasuresCreateParams{})
+	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("preview@example.com")}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
 	require.Equal(t, http.StatusOK, rec.Code)

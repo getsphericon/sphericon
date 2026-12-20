@@ -25,13 +25,15 @@ import com.sphericon.generated.confirmations.ConfirmationsRequestBuilder;
 import com.sphericon.generated.connections.ConnectionsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
-import com.sphericon.generated.destinations.DestinationsRequestBuilder;
+import com.sphericon.generated.destinationlookups.DestinationLookupsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
+import com.sphericon.generated.privacydataexports.PrivacyDataExportsRequestBuilder;
+import com.sphericon.generated.privacyerasures.PrivacyErasuresRequestBuilder;
 import com.sphericon.generated.providercatalog.ProviderCatalogRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
@@ -41,7 +43,9 @@ import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.templates.TemplatesRequestBuilder;
 import com.sphericon.generated.topics.TopicsRequestBuilder;
 import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
+import com.sphericon.generated.unsubscribelifts.UnsubscribeLiftsRequestBuilder;
 import com.sphericon.generated.unsubscribes.UnsubscribesRequestBuilder;
+import com.sphericon.generated.visitors.VisitorsRequestBuilder;
 import com.sphericon.generated.webhooks.WebhooksRequestBuilder;
 import com.sphericon.generated.workspace.WorkspaceRequestBuilder;
 import java.util.HashMap;
@@ -140,12 +144,12 @@ public class ApiClient extends BaseRequestBuilder {
         return new CustomFieldsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The destinations property
-     * @return a {@link DestinationsRequestBuilder}
+     * The destinationLookups property
+     * @return a {@link DestinationLookupsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public DestinationsRequestBuilder destinations() {
-        return new DestinationsRequestBuilder(pathParameters, requestAdapter);
+    public DestinationLookupsRequestBuilder destinationLookups() {
+        return new DestinationLookupsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The emails property
@@ -194,6 +198,22 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public PreferenceLinksRequestBuilder preferenceLinks() {
         return new PreferenceLinksRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The privacyDataExports property
+     * @return a {@link PrivacyDataExportsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public PrivacyDataExportsRequestBuilder privacyDataExports() {
+        return new PrivacyDataExportsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The privacyErasures property
+     * @return a {@link PrivacyErasuresRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public PrivacyErasuresRequestBuilder privacyErasures() {
+        return new PrivacyErasuresRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The providerCatalog property
@@ -268,12 +288,28 @@ public class ApiClient extends BaseRequestBuilder {
         return new TrackingDomainsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The unsubscribeLifts property
+     * @return a {@link UnsubscribeLiftsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnsubscribeLiftsRequestBuilder unsubscribeLifts() {
+        return new UnsubscribeLiftsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The unsubscribes property
      * @return a {@link UnsubscribesRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public UnsubscribesRequestBuilder unsubscribes() {
         return new UnsubscribesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The visitors property
+     * @return a {@link VisitorsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public VisitorsRequestBuilder visitors() {
+        return new VisitorsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The webhooks property

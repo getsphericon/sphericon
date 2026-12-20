@@ -16,9 +16,7 @@ import (
 func TestExternalContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeContactsExport)).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactGothamEventSourceID)),
-	}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactGothamEventSourceID)})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 
@@ -32,8 +30,7 @@ func TestExternalContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *t
 	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
 	const sameID = "same-anonymous-id"
 
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactSqExportSourceSubjectID))}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactSqExportSourceSubjectID)})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })

@@ -148,9 +148,9 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
 			// test writes: the export through the Agent connection is the operation under test
-			exported, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactBobEmail)}, externalapi.ContactExportsCreateParams{})
+			exported, err := api.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactBobEmail)}, externalapi.PrivacyDataExportsCreateParams{})
 			require.NoError(t, err)
-			assert.IsType(t, &externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders{}, exported)
+			assert.IsType(t, &externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders{}, exported)
 
 			// test writes: the suppression through the Agent connection is the operation under test
 			_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
@@ -168,7 +168,7 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	api := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret))
 
 	// test writes: the export through the Agent connection is the operation under test
-	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})
+	_, err := api.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID)})
 	refusedExport := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedExport.Code)
 

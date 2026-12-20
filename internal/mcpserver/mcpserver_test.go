@@ -84,7 +84,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
+		"automations_dry_run_http_step", "contact_data_exports_create", "destination_lookups_create", "email_lint", "rules_dry_run", "segments_preview", "privacy_data_exports_create",
 	}
 	createTools = []string{
 		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
@@ -93,7 +93,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
 		"connections_revoke_oauth", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import", "connections_set_customer_import", "connections_set_order_subscription", "connections_set_pause",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
@@ -105,7 +105,7 @@ var (
 	}
 	removeTools = []string{
 		"captured_messages_delete", "connections_delete", "contacts_delete", "integrations_delete", "rules_delete",
-		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
+		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools, []string{"connections_update"})
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
@@ -642,7 +642,7 @@ func TestMCPContactDeleteNeedsTheEraseScope(t *testing.T) {
 	id := testhelper.ID(fixtures.ContactAliceID)
 	res := call(t, s, "contacts_delete", map[string]any{"contactId": id})
 	assert.True(t, res.IsError, "contacts:write is not contacts:erase")
-	res = call(t, s, "contact_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
+	res = call(t, s, "privacy_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.True(t, res.IsError)
 
 	res = call(t, s, "contacts_get", map[string]any{"contactId": id})

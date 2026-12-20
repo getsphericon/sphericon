@@ -222,9 +222,9 @@ func ContactConsentsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/consent").Link(workspaceId, contactId)
 }
 
-// ContactCsvExportsDownload is the link of GET /site/workspaces/{workspaceId}/contact-exports/{token} (SiteContactCsvExports_download).
+// ContactCsvExportsDownload is the link of GET /site/workspaces/{workspaceId}/csv-exports/{token} (SiteContactCsvExports_download).
 func ContactCsvExportsDownload(workspaceId, token string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-exports/{token}").Link(workspaceId, token)
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/csv-exports/{token}").Link(workspaceId, token)
 }
 
 // ContactImportsGet is the link of GET /site/workspaces/{workspaceId}/contact-imports/{importId} (SiteContactImports_get).
@@ -242,6 +242,11 @@ func ContactImportsReport(workspaceId, importId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-imports/{importId}/report/{token}").Link(workspaceId, importId, token)
 }
 
+// ContactTimelinesGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/timeline (SiteContactTimelines_get).
+func ContactTimelinesGet(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/timeline").Link(workspaceId, contactId)
+}
+
 // ContactsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId} (SiteContacts_get).
 func ContactsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}").Link(workspaceId, contactId)
@@ -250,11 +255,6 @@ func ContactsGet(workspaceId, contactId string) applink.Link {
 // ContactsList is the link of GET /site/workspaces/{workspaceId}/contacts (SiteContacts_list).
 func ContactsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/contacts").Link(workspaceId)
-}
-
-// ContactsLookup is the link of GET /site/workspaces/{workspaceId}/contacts/lookup (SiteContacts_lookup).
-func ContactsLookup(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/contacts/lookup").Link(workspaceId)
 }
 
 // CustomFieldsGet is the link of GET /site/workspaces/{workspaceId}/custom-fields/{customFieldId} (SiteCustomFields_get).
@@ -305,11 +305,6 @@ func EventSourcesList(workspaceId string) applink.Link {
 // EventsActions is the link of GET /site/workspaces/{workspaceId}/events/actions (SiteEvents_actions).
 func EventsActions(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/actions").Link(workspaceId)
-}
-
-// EventsContactTimeline is the link of GET /site/workspaces/{workspaceId}/events/contact-timeline (SiteEvents_contactTimeline).
-func EventsContactTimeline(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/contact-timeline").Link(workspaceId)
 }
 
 // EventsList is the link of GET /site/workspaces/{workspaceId}/events (SiteEvents_list).

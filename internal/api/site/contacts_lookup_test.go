@@ -16,10 +16,7 @@ import (
 
 func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, address string) *siteapi.SiteContactHoldings {
 	t.Helper()
-	res, err := c.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
-		WorkspaceId: workspaceID,
-		Address:     address,
-	})
+	res, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: address}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return inUTC(*res)
 }
@@ -108,10 +105,7 @@ func TestSiteContactsLookupIsOwnerAndAdminOnly(t *testing.T) {
 	lookup(t, admin, testhelper.EID[siteapi.EntityId](fixtures.InitechID), fixtures.ContactErasableEmail)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err := member.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Address:     fixtures.ContactExportSubjectEmail,
-	})
+	_, err := member.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: fixtures.ContactExportSubjectEmail}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
@@ -120,10 +114,7 @@ func TestSiteContactsLookupRejectsAnInvalidAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Address:     "not an address",
-	})
+	_, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: "not an address"}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

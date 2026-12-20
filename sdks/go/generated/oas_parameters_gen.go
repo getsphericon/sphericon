@@ -2,10 +2,6 @@
 
 package generated
 
-import (
-	ht "github.com/ogen-go/ogen/http"
-)
-
 // AuditEntriesListParams is parameters of AuditEntries_list operation.
 type AuditEntriesListParams struct {
 	// Only entries at or after this time.
@@ -460,16 +456,10 @@ type ContactConsentsGetParams struct {
 	ContactId EntityId
 }
 
-// ContactErasuresCreateParams is parameters of ContactErasures_create operation.
-type ContactErasuresCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
-// ContactExportsCreateParams is parameters of ContactExports_create operation.
-type ContactExportsCreateParams struct {
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
+// ContactDataExportsCreateParams is parameters of ContactDataExports_create operation.
+type ContactDataExportsCreateParams struct {
+	// The id of the contact.
+	ContactId EntityId
 }
 
 // ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
@@ -666,6 +656,12 @@ type MessagesGetParams struct {
 
 // PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
 type PreferenceLinksCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// PrivacyErasuresCreateParams is parameters of PrivacyErasures_create operation.
+type PrivacyErasuresCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
@@ -1070,6 +1066,12 @@ type TrackingDomainsVerifyParams struct {
 	TrackingDomainId EntityId
 }
 
+// UnsubscribeLiftsCreateParams is parameters of UnsubscribeLifts_create operation.
+type UnsubscribeLiftsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
 type UnsubscribesCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -1082,18 +1084,21 @@ type UnsubscribesGetParams struct {
 	UnsubscribeId EntityId
 }
 
-// UnsubscribesLiftParams is parameters of Unsubscribes_lift operation.
-type UnsubscribesLiftParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
 // UnsubscribesListParams is parameters of Unsubscribes_list operation.
 type UnsubscribesListParams struct {
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// VisitorsDeleteParams is parameters of Visitors_delete operation.
+type VisitorsDeleteParams struct {
+	// The anonymous visitor id.
+	VisitorId string
+	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
+	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
+	VisitorNamespace OptString `json:",omitempty,omitzero"`
 }
 
 // WebhooksCreateParams is parameters of Webhooks_create operation.

@@ -8,7 +8,3 @@ type BroadcastsTestSendRes interface {
 type ConfirmationRequestsCreateRes interface {
 	confirmationRequestsCreateRes()
 }
-
-type ContactExportsCreateRes interface {
-	contactExportsCreateRes()
-}

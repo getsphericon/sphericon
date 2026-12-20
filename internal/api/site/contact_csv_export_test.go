@@ -33,7 +33,7 @@ func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExp
 	// test writes: starting the CSV export is the operation under test: every caller asserts the link, its use, its lapse, its audit entry or the file it serves
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Equal(t, "/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-exports", path.Dir(link.URL), "the link is a path of /site")
+	assert.Equal(t, "/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/csv-exports", path.Dir(link.URL), "the link is a path of /site")
 	return path.Base(link.URL)
 }
 
@@ -260,10 +260,7 @@ func exportEntries(t *testing.T, env *testhelper.TestEnv) []*events.AuditEntry {
 func TestSiteContactsExportIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)),
-	})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 	entries := exportEntries(t, env)
 

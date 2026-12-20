@@ -294,30 +294,11 @@ namespace ContactsBatch {
   "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope."
 );
 
-/** The Contact a Data export names: exactly one of `id` or `email`. */
+/** The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330). */
 @example(#{ email: "ann@example.com" })
-model ContactExportInput {
-  /** The contact's id */
-  id?: EntityId;
-
-  /** The contact's email address */
-  email?: EmailAddress;
-}
-
-/** The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`. */
-@example(#{ email: "ann@example.com" })
-model ContactErasureInput {
-  /** The contact's id */
-  id?: EntityId;
-
-  /** The email address to erase (also anonymizes delivery records to an address that never had a contact) */
-  email?: EmailAddress;
-
-  /** The anonymous visitor id to erase: an anonymous visitor and its events */
-  visitorId?: string;
-
-  /** Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing */
-  visitorNamespace?: VisitorNamespace;
+model PrivacyRequestInput {
+  /** The email address, as typed */
+  email: EmailAddress;
 }
 
 /** The download of `ContactExportDownload` with the rate limit headers */
@@ -326,21 +307,32 @@ model ContactExportAttachment {
   ...ApiResponseHeaders;
 }
 
-/** The download of `ContactExportTypedDownload` with the rate limit headers */
-model ContactExportTypedAttachment {
-  ...ContactExportTypedDownload;
-  ...ApiResponseHeaders;
-}
-
-@route("/contacts/exports")
+@route("/contacts/{contactId}/data-exports")
 @tag("Contacts")
-namespace ContactExports {
+namespace ContactDataExports {
   /**
    * Export everything held about one contact as a streamed JSON download: the
    * contact, its custom fields, tags, visitors, all events, its opt-outs
    * (unsubscribes, suppressions, confirmations) and delivery metadata. Rendered
-   * message bodies are not included. The body names the contact by exactly one of
-   * `id` or `email`: no address is ever put in a URL (ADR 0222).
+   * message bodies are not included. The download is `application/json`, a
+   * `ContactExportDocument`.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsExport])
+  @effect(Effect.read)
+  op create(
+    /** The id of the contact */
+    @path contactId: EntityId,
+  ): ContactExportAttachment | ApiProblem;
+}
+
+@route("/privacy-data-exports")
+@tag("Contacts")
+namespace PrivacyDataExports {
+  /**
+   * Export everything held about the contact that holds one email address (a Privacy request), as
+   * `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no
+   * personal data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
    */
   // The contacts:export scope needs the contacts:export Permission to be granted, and an
   // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
@@ -349,25 +341,42 @@ namespace ContactExports {
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @requiresPermissions(#[Permission.contactsErase])
   @effect(Effect.read)
-  op create(@body body: ContactExportInput):
+  op create(@body body: PrivacyRequestInput):
     | ContactExportAttachment
-    | ContactExportTypedAttachment
     | ApiProblem;
 }
 
-@route("/contacts/erasures")
+@route("/privacy-erasures")
 @tag("Contacts")
-namespace ContactErasures {
+namespace PrivacyErasures {
   /**
-   * Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that
-   * never had a contact) or by `visitorId` (an anonymous visitor and its events), exactly one of
-   * the three, named in the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id
-   * apply. Requires the contacts:erase scope.
+   * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
+   * contact that holds it, and it also anonymizes delivery records to an address that never had a
+   * contact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsErase])
   @effect(Effect.remove)
-  op create(...IdempotencyKeyHeader, @body body: ContactErasureInput):
+  op create(...IdempotencyKeyHeader, @body body: PrivacyRequestInput):
     | NoContentRateLimited
     | ApiProblem;
+}
+
+@route("/visitors/{visitorId}")
+@tag("Contacts")
+namespace Visitors {
+  /**
+   * Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a
+   * customer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+   */
+  @delete
+  @requiresScopes(#[ApiTokenScope.contactsErase])
+  @effect(Effect.remove)
+  op delete(
+    /** The anonymous visitor id */
+    @path visitorId: string,
+
+    /** Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing */
+    @query visitorNamespace?: VisitorNamespace,
+  ): NoContentRateLimited | ApiProblem;
 }

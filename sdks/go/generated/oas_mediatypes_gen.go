@@ -3,6 +3,5 @@
 package generated
 
 const (
-	MediaTypeApplicationJSON        string = "application/json"
-	MediaTypeApplicationOctetStream string = "application/octet-stream"
+	MediaTypeApplicationJSON string = "application/json"
 )

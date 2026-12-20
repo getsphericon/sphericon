@@ -485,7 +485,7 @@ func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params Confirm
 // ConfirmationsList implements Confirmations_list operation.
 //
 // List the Confirmations, a page at a time. The list has no address filter: an address is looked up
-// with `POST /destinations/lookup`.
+// with `POST /destination-lookups`.
 //
 // GET /confirmations
 func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationList, _ error) {
@@ -686,27 +686,15 @@ func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params Conta
 	return r, ht.ErrNotImplemented
 }
 
-// ContactErasuresCreate implements ContactErasures_create operation.
-//
-// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
-// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
-// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
-// contacts:erase scope.
-//
-// POST /contacts/erasures
-func (UnimplementedHandler) ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ContactExportsCreate implements ContactExports_create operation.
+// ContactDataExportsCreate implements ContactDataExports_create operation.
 //
 // Export everything held about one contact as a streamed JSON download: the contact, its custom
 // fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
-// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+// delivery metadata. Rendered message bodies are not included. The download is `application/json`, a
+// `ContactExportDocument`.
 //
-// POST /contacts/exports
-func (UnimplementedHandler) ContactExportsCreate(ctx context.Context, req *ContactExportInput, params ContactExportsCreateParams) (r ContactExportsCreateRes, _ error) {
+// POST /contacts/{contactId}/data-exports
+func (UnimplementedHandler) ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (r ContactDataExportsCreateRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -809,7 +797,7 @@ func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateC
 	return r, ht.ErrNotImplemented
 }
 
-// DestinationsLookup implements Destinations_lookup operation.
+// DestinationLookupsCreate implements DestinationLookups_create operation.
 //
 // Look up the state of a Destination by its address, which travels in the body so that no personal
 // data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
@@ -817,8 +805,8 @@ func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateC
 // person signed up, and it answers the rows the send path reads. It only reads and takes no
 // `Idempotency-Key`.
 //
-// POST /destinations/lookup
-func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (r *DestinationState, _ error) {
+// POST /destination-lookups
+func (UnimplementedHandler) DestinationLookupsCreate(ctx context.Context, req *LookupDestinationInput) (r *DestinationState, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -896,7 +884,7 @@ func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params En
 // EngagementTrackingList implements EngagementTracking_list operation.
 //
 // List the Engagement tracking consents that are recorded, a page at a time. The list has no address
-// filter: an address is looked up with `POST /destinations/lookup`.
+// filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /engagement-tracking-consents
 func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentList, _ error) {
@@ -1033,6 +1021,28 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 // POST /preference-links
 func (UnimplementedHandler) PreferenceLinksCreate(ctx context.Context, req *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (r *PreferenceLinkResource, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// PrivacyDataExportsCreate implements PrivacyDataExports_create operation.
+//
+// Export everything held about the contact that holds one email address (a Privacy request), as
+// `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no personal
+// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
+//
+// POST /privacy-data-exports
+func (UnimplementedHandler) PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (r PrivacyDataExportsCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PrivacyErasuresCreate implements PrivacyErasures_create operation.
+//
+// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
+// that holds it, and it also anonymizes delivery records to an address that never had a contact. The
+// address travels in the body (ADR 0222). Requires the contacts:erase scope.
+//
+// POST /privacy-erasures
+func (UnimplementedHandler) PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) error {
+	return ht.ErrNotImplemented
 }
 
 // RuleFiringsList implements RuleFirings_list operation.
@@ -1344,7 +1354,7 @@ func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params Suppress
 // SuppressionsList implements Suppressions_list operation.
 //
 // List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
-// address filter: an address is looked up with `POST /destinations/lookup`.
+// address filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /suppressions
 func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionList, _ error) {
@@ -1564,13 +1574,31 @@ func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params Tr
 	return r, ht.ErrNotImplemented
 }
 
+// UnsubscribeLiftsCreate implements UnsubscribeLifts_create operation.
+//
+// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
+// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
+// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
+// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
+// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
+// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
+// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
+// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
+// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
+// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+//
+// POST /unsubscribe-lifts
+func (UnimplementedHandler) UnsubscribeLiftsCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (r *LiftUnsubscribeResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UnsubscribesCreate implements Unsubscribes_create operation.
 //
 // Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
 // route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
 // Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
 // out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
-// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
+// `POST /unsubscribe-lifts` can lift; one an Agent connection records is `manual`. A later opt-out by
 // any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
 // a Suppression is not available through the API.
 //
@@ -1588,32 +1616,24 @@ func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params Unsubscr
 	return r, ht.ErrNotImplemented
 }
 
-// UnsubscribesLift implements Unsubscribes_lift operation.
-//
-// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
-// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
-// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
-// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
-// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
-// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
-//
-// POST /unsubscribes/lift
-func (UnimplementedHandler) UnsubscribesLift(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesLiftParams) (r *LiftUnsubscribeResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // UnsubscribesList implements Unsubscribes_list operation.
 //
 // List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
-// looked up with `POST /destinations/lookup`.
+// looked up with `POST /destination-lookups`.
 //
 // GET /unsubscribes
 func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeList, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// VisitorsDelete implements Visitors_delete operation.
+//
+// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
+// data platform gave it. It needs no contact. Requires the contacts:erase scope.
+//
+// DELETE /visitors/{visitorId}
+func (UnimplementedHandler) VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // WebhooksCreate implements Webhooks_create operation.

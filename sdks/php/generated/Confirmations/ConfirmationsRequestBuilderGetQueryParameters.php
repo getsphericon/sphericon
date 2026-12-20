@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Confirmations;
 
 /**
- * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
 */
 class ConfirmationsRequestBuilderGetQueryParameters 
 {

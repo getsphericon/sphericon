@@ -366,8 +366,8 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	_, err = owner.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{ // contact.export
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
+	_, err = owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{ // contact.export
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 
 	server := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -377,7 +377,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	// test writes: the lift is the operation under test: it is the explicit path that writes the entry
-	_, err = server.UnsubscribesLift(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesLiftParams{}) // unsubscribe.lift
+	_, err = server.UnsubscribeLiftsCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribeLiftsCreateParams{}) // unsubscribe.lift
 	require.NoError(t, err)
 
 	connectionWorkspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)

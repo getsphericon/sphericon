@@ -562,7 +562,7 @@ type Handler interface {
 	//
 	// Delete every Captured message of the workspace. Every member may delete.
 	//
-	// DELETE /workspaces/{workspaceId}/captured-messages/all
+	// DELETE /workspaces/{workspaceId}/captured-messages
 	SiteCapturedMessagesDeleteAll(ctx context.Context, params SiteCapturedMessagesDeleteAllParams) error
 	// SiteCapturedMessagesGet implements SiteCapturedMessages_get operation.
 	//
@@ -740,7 +740,7 @@ type Handler interface {
 	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
 	// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/contact-exports
+	// POST /workspaces/{workspaceId}/csv-exports
 	SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)
 	// SiteContactCsvExportsDownload implements SiteContactCsvExports_download operation.
 	//
@@ -748,8 +748,14 @@ type Handler interface {
 	// it, within a minute of being issued; any other is a 400. The export is recorded in the Audit log as
 	// it starts. Owners and admins only.
 	//
-	// GET /workspaces/{workspaceId}/contact-exports/{token}
+	// GET /workspaces/{workspaceId}/csv-exports/{token}
 	SiteContactCsvExportsDownload(ctx context.Context, params SiteContactCsvExportsDownloadParams) (*SiteContactCsvExportsDownloadOKHeaders, error)
+	// SiteContactDataExportsCreate implements SiteContactDataExports_create operation.
+	//
+	// Export everything held about one contact as a streamed JSON download. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/data-exports
+	SiteContactDataExportsCreate(ctx context.Context, params SiteContactDataExportsCreateParams) (SiteContactDataExportsCreateRes, error)
 	// SiteContactImportsCancel implements SiteContactImports_cancel operation.
 	//
 	// Stop a running import: its job stops after the batch it is writing and it ends `cancelled`, keeping
@@ -826,6 +832,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
+	// SiteContactTimelinesGet implements SiteContactTimelines_get operation.
+	//
+	// The last 30 report days of one Contact's events, by occurrence and action.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/timeline
+	SiteContactTimelinesGet(ctx context.Context, params SiteContactTimelinesGetParams) (*SiteContactTimeline, error)
 	// SiteContactsCreate implements SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
@@ -839,22 +851,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsDelete(ctx context.Context, params SiteContactsDeleteParams) error
-	// SiteContactsErase implements SiteContacts_erase operation.
-	//
-	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-	// personal data is removed, delivery records to the address are anonymized (also when no contact holds
-	// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
-	// Owner or admin only.
-	//
-	// DELETE /workspaces/{workspaceId}/contacts/erase
-	SiteContactsErase(ctx context.Context, params SiteContactsEraseParams) error
-	// SiteContactsExport implements SiteContacts_export operation.
-	//
-	// Export everything held about one contact as a streamed JSON download. Identify the contact by
-	// exactly one of `id` or `email`. Owners and admins only.
-	//
-	// POST /workspaces/{workspaceId}/contacts/export
-	SiteContactsExport(ctx context.Context, params SiteContactsExportParams) (SiteContactsExportRes, error)
 	// SiteContactsGet implements SiteContacts_get operation.
 	//
 	// Get a resource by ID for the site UI.
@@ -867,14 +863,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/contacts
 	SiteContactsList(ctx context.Context, params SiteContactsListParams) (*SiteContactsListOK, error)
-	// SiteContactsLookup implements SiteContacts_lookup operation.
-	//
-	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
-	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
-	// holds answers with zeros and empty lists, not 404. Owner or admin only.
-	//
-	// GET /workspaces/{workspaceId}/contacts/lookup
-	SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (*SiteContactHoldings, error)
 	// SiteContactsUpdate implements SiteContacts_update operation.
 	//
 	// Update a resource from the site UI.
@@ -1069,12 +1057,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/events/actions
 	SiteEventsActions(ctx context.Context, params SiteEventsActionsParams) (*SiteEventActionsResult, error)
-	// SiteEventsContactTimeline implements SiteEvents_contactTimeline operation.
-	//
-	// The last 30 report days of one Contact's events, by occurrence and action.
-	//
-	// GET /workspaces/{workspaceId}/events/contact-timeline
-	SiteEventsContactTimeline(ctx context.Context, params SiteEventsContactTimelineParams) (*SiteContactTimeline, error)
 	// SiteEventsList implements SiteEvents_list operation.
 	//
 	// List events for the site UI (most recent first).
@@ -1574,6 +1556,31 @@ type Handler interface {
 	//
 	// GET /postal-address-formats
 	SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error)
+	// SitePrivacyDataExportsCreate implements SitePrivacyDataExports_create operation.
+	//
+	// Export everything held about the contact that holds one email address (a Privacy request) as a
+	// streamed JSON download, as the export of a contact by id does. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-data-exports
+	SitePrivacyDataExportsCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyDataExportsCreateParams) (SitePrivacyDataExportsCreateRes, error)
+	// SitePrivacyErasuresCreate implements SitePrivacyErasures_create operation.
+	//
+	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
+	// personal data is removed, delivery records to the address are anonymized (also when no contact holds
+	// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
+	// Owner or admin only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-erasures
+	SitePrivacyErasuresCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams) error
+	// SitePrivacyLookupsCreate implements SitePrivacyLookups_create operation.
+	//
+	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+	// holds answers with zeros and empty lists, not 404. The address travels in the body, so that no
+	// personal data is in a URL. It reads and stores nothing. Owner or admin only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-lookups
+	SitePrivacyLookupsCreate(ctx context.Context, req *SitePrivacyLookupInput, params SitePrivacyLookupsCreateParams) (*SiteContactHoldings, error)
 	// SitePublicConfirmationsPerform implements SitePublicConfirmations_perform operation.
 	//
 	// Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation
