@@ -2,7 +2,7 @@
 
 namespace Sphericon\Generated\Models;
 
-use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -11,9 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
+ * Sender settings submitted on creation, discriminated by `kind`.
 */
-class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
+class CreateIntegrationConfigInput implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -25,6 +25,7 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
     }
 
     /**
@@ -33,19 +34,20 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return CreateIntegrationConfigInput
     */
     public static function createFromDiscriminatorValue(ParseNode $parseNode): CreateIntegrationConfigInput {
-        $result = new CreateIntegrationConfigInput();
-        $mappingValueNode = $parseNode->getChildNode("kind");
-        if ($mappingValueNode !== null) {
-            $mappingValue = $mappingValueNode->getStringValue();
-            if ('connectedSms' === $mappingValue) {
-                $result->setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
-            } else if ('connectedTelegram' === $mappingValue) {
-                $result->setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
-            } else if ('generic' === $mappingValue) {
-                $result->setGenericConfigInput(new GenericConfigInput());
-            }
+        return new CreateIntegrationConfigInput();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
         }
-        return $result;
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
     }
 
     /**
@@ -57,27 +59,27 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Gets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
-     * @return ConnectedSmsConfigInput|null
+     * Gets the channel property value. The Channel the sender sends on.
+     * @return IntegrationChannel|null
     */
-    public function getConnectedSmsConfigInput(): ?ConnectedSmsConfigInput {
-        $val = $this->getBackingStore()->get('connectedSmsConfigInput');
-        if (is_null($val) || $val instanceof ConnectedSmsConfigInput) {
+    public function getChannel(): ?IntegrationChannel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof IntegrationChannel) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
     }
 
     /**
-     * Gets the ConnectedTelegramConfigInput property value. Composed type representation for type ConnectedTelegramConfigInput
-     * @return ConnectedTelegramConfigInput|null
+     * Gets the connectionId property value. The Connection the sender sends through.
+     * @return string|null
     */
-    public function getConnectedTelegramConfigInput(): ?ConnectedTelegramConfigInput {
-        $val = $this->getBackingStore()->get('connectedTelegramConfigInput');
-        if (is_null($val) || $val instanceof ConnectedTelegramConfigInput) {
+    public function getConnectionId(): ?string {
+        $val = $this->getBackingStore()->get('connectionId');
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedTelegramConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectionId'");
     }
 
     /**
@@ -85,26 +87,50 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getConnectedSmsConfigInput() !== null) {
-            return $this->getConnectedSmsConfigInput()->getFieldDeserializers();
-        } else if ($this->getConnectedTelegramConfigInput() !== null) {
-            return $this->getConnectedTelegramConfigInput()->getFieldDeserializers();
-        } else if ($this->getGenericConfigInput() !== null) {
-            return $this->getGenericConfigInput()->getFieldDeserializers();
-        }
-        return [];
+        $o = $this;
+        return  [
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
+            'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(CreateIntegrationConfigInput_kind::class)),
+            'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
+            'values' => fn(ParseNode $n) => $o->setValues($n->getObjectValue([SenderValues::class, 'createFromDiscriminatorValue'])),
+        ];
     }
 
     /**
-     * Gets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
-     * @return GenericConfigInput|null
+     * Gets the kind property value. The kind property
+     * @return CreateIntegrationConfigInput_kind|null
     */
-    public function getGenericConfigInput(): ?GenericConfigInput {
-        $val = $this->getBackingStore()->get('genericConfigInput');
-        if (is_null($val) || $val instanceof GenericConfigInput) {
+    public function getKind(): ?CreateIntegrationConfigInput_kind {
+        $val = $this->getBackingStore()->get('kind');
+        if (is_null($val) || $val instanceof CreateIntegrationConfigInput_kind) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'genericConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the providerId property value. The Provider's id, as the provider catalog names it.
+     * @return string|null
+    */
+    public function getProviderId(): ?string {
+        $val = $this->getBackingStore()->get('providerId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'providerId'");
+    }
+
+    /**
+     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * @return SenderValues|null
+    */
+    public function getValues(): ?SenderValues {
+        $val = $this->getBackingStore()->get('values');
+        if (is_null($val) || $val instanceof SenderValues) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'values'");
     }
 
     /**
@@ -112,13 +138,20 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getConnectedSmsConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedSmsConfigInput());
-        } else if ($this->getConnectedTelegramConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedTelegramConfigInput());
-        } else if ($this->getGenericConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getGenericConfigInput());
-        }
+        $writer->writeEnumValue('channel', $this->getChannel());
+        $writer->writeStringValue('connectionId', $this->getConnectionId());
+        $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeStringValue('providerId', $this->getProviderId());
+        $writer->writeObjectValue('values', $this->getValues());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
     }
 
     /**
@@ -130,27 +163,43 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
-     * @param ConnectedSmsConfigInput|null $value Value to set for the ConnectedSmsConfigInput property.
+     * Sets the channel property value. The Channel the sender sends on.
+     * @param IntegrationChannel|null $value Value to set for the channel property.
     */
-    public function setConnectedSmsConfigInput(?ConnectedSmsConfigInput $value): void {
-        $this->getBackingStore()->set('connectedSmsConfigInput', $value);
+    public function setChannel(?IntegrationChannel $value): void {
+        $this->getBackingStore()->set('channel', $value);
     }
 
     /**
-     * Sets the ConnectedTelegramConfigInput property value. Composed type representation for type ConnectedTelegramConfigInput
-     * @param ConnectedTelegramConfigInput|null $value Value to set for the ConnectedTelegramConfigInput property.
+     * Sets the connectionId property value. The Connection the sender sends through.
+     * @param string|null $value Value to set for the connectionId property.
     */
-    public function setConnectedTelegramConfigInput(?ConnectedTelegramConfigInput $value): void {
-        $this->getBackingStore()->set('connectedTelegramConfigInput', $value);
+    public function setConnectionId(?string $value): void {
+        $this->getBackingStore()->set('connectionId', $value);
     }
 
     /**
-     * Sets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
-     * @param GenericConfigInput|null $value Value to set for the GenericConfigInput property.
+     * Sets the kind property value. The kind property
+     * @param CreateIntegrationConfigInput_kind|null $value Value to set for the kind property.
     */
-    public function setGenericConfigInput(?GenericConfigInput $value): void {
-        $this->getBackingStore()->set('genericConfigInput', $value);
+    public function setKind(?CreateIntegrationConfigInput_kind $value): void {
+        $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the providerId property value. The Provider's id, as the provider catalog names it.
+     * @param string|null $value Value to set for the providerId property.
+    */
+    public function setProviderId(?string $value): void {
+        $this->getBackingStore()->set('providerId', $value);
+    }
+
+    /**
+     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * @param SenderValues|null $value Value to set for the values property.
+    */
+    public function setValues(?SenderValues $value): void {
+        $this->getBackingStore()->set('values', $value);
     }
 
 }

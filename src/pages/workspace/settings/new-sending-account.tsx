@@ -11,21 +11,16 @@ import {
   ProviderAbout,
   SendingProviderLogo,
 } from '../../../components/sending-setup/ProviderHeader.tsx'
-import {
-  genericSenderChannels,
-  sendingProviderTile,
-} from '../../../components/sending-setup/providerSetup.ts'
+import { genericSenderChannels } from '../../../components/sending-setup/providerSetup.ts'
 import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
-  siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { hasDefaultSender } from './accountSenders.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // Add account (ADR 0319): the access, then the first sender, saved together; it lands on the
@@ -49,19 +44,14 @@ function NewSendingAccount() {
   const unsupportedMessage = useUnsupportedMessage()
   const kind = useResourceKind('sendingProvider')
   const path = { workspaceId }
-  const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
-    queries: [
-      siteConnectionsCatalogOptions({ path }),
-      siteConnectionsListOptions({ path }),
-      siteIntegrationsListOptions({ path }),
-    ],
+  const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
+    queries: [siteConnectionsCatalogOptions({ path }), siteConnectionsListOptions({ path })],
   })
   const provider = catalog.find((entry) => entry.providerId === providerId)
   if (!provider || provider.builtIn) {
     return <NotFoundPage />
   }
-  const tile = sendingProviderTile(provider)
-  const canSend = tile !== undefined || genericSenderChannels(provider).length > 0
+  const canSend = genericSenderChannels(provider).length > 0
   return (
     <SettingsFrame
       workspaceId={workspaceId}
@@ -89,9 +79,7 @@ function NewSendingAccount() {
               key={providerId}
               workspaceId={workspaceId}
               provider={provider}
-              tile={tile}
               accountNames={connections.map(({ name }) => name)}
-              hasActive={tile !== undefined && hasDefaultSender(senders, tile)}
               onSaved={(connectionId) =>
                 void navigate({
                   to: accountRoute.to,

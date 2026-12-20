@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -25,6 +26,9 @@ type GenericConfig struct {
 	ConnectionID *int64
 	Channel      channels.Channel
 	Values       map[string]string
+	// accountPending is a sender written with the account it sends through, which the same
+	// transaction inserts: it has no Connection to look up yet (ProvisionManagedVonage).
+	accountPending bool
 }
 
 // RedactedGeneric is a generic sender as a read shows it. Address is the value of the use schema's
@@ -39,6 +43,8 @@ type RedactedGeneric struct {
 	Warnings []connections.CheckWarning
 	// DisplayName is the Provider's name, which names a sender with no address.
 	DisplayName string
+	// CallbackSetup is how an SMS sender's callbacks reach the hook; empty for a sender of another Channel.
+	CallbackSetup smsroute.CallbackSetup
 }
 
 // genericStored is the sealed config of a generic sender. The address is kept beside the values
@@ -52,6 +58,12 @@ type genericStored struct {
 	// DisplayName is the Provider's name when the sender was saved, for the same reason as Address.
 	DisplayName string          `json:"displayName,omitempty"`
 	Warnings    []storedWarning `json:"warnings,omitempty"`
+	// CallbackSetup is how an SMS sender's callbacks reach the hook (ADR 0308); empty on any other
+	// Channel. It is read by a send (smsroute.Config) and by a callback.
+	CallbackSetup smsroute.CallbackSetup `json:"callbackSetup,omitempty"`
+	// Claimed is an SMS sender that holds an exclusive resource of its Provider (a number): no other
+	// sender may hold it (claimSMS).
+	Claimed bool `json:"claimed,omitempty"`
 }
 
 // storedWarning is a warning of the save, as it is kept.
@@ -71,7 +83,8 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
-		Warnings: warnings,
+		CallbackSetup: stored.CallbackSetup,
+		Warnings:      warnings,
 	}}, nil
 }
 
@@ -82,8 +95,10 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	if err != nil {
 		return "", "", nil, err
 	}
+	// A sender whose account is inserted with it (accountPending) needs no Connection yet: its
+	// Provider checked the sender already.
 	if in.ConnectionID == nil {
-		if !use.BuiltIn {
+		if !use.BuiltIn && !in.accountPending {
 			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationFieldRequired, nil)
 		}
 	} else {
@@ -99,10 +114,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	for name, value := range in.Values {
 		values[name] = strings.TrimSpace(value)
 	}
-	if err := use.Schema.Validate(values); err != nil {
-		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return "", "", nil, form.Under(fieldname.Values).Under(fieldname.Config)
-		}
+	if err := m.validateValues(ctx, s, in, use, values); err != nil {
 		return "", "", nil, err
 	}
 	switch in.Channel {
@@ -173,4 +185,19 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
 	return nil
+}
+
+// validateValues checks the values against the Provider's use schema. An SMS sender of a Connection
+// is checked with the account too: a sender the Provider lists for it must be one it offers.
+func (m *Module) validateValues(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
+	var err error
+	if in.Channel.SetsUpSMSAccount() && in.ConnectionID != nil {
+		err = m.accounts.ValidateSender(ctx, s, *in.ConnectionID, connections.SMSSenderOptions{Settings: values})
+	} else {
+		err = use.Schema.Validate(values)
+		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return form.Under(fieldname.Values).Under(fieldname.Config)
+		}
+	}
+	return err
 }

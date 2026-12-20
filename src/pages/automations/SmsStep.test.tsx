@@ -43,15 +43,24 @@ const INTEGRATIONS = [
   emailIntegration(testId(31), 'Acme bot', {
     channel: 'telegram',
     provider: 'telegram',
-    config: { kind: 'telegram', token: '', botId: 7001, username: 'acme_bot' },
+    config: {
+      kind: 'generic',
+      providerId: 'telegram',
+      channel: 'telegram',
+      values: { username: 'acme_bot' },
+      address: 'acme_bot',
+    },
   }),
   emailIntegration(testId(41), 'Acme Twilio', {
     channel: 'sms',
     provider: 'twilio',
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: testId(5),
-      settings: { from: '+15017250604' },
+      channel: 'sms',
+      values: { from: '+15017250604' },
+      address: '+15017250604',
       callbackSetup: 'registered' as const,
     },
   }),

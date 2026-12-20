@@ -15,7 +15,6 @@ func TestRedactedConfigKind(t *testing.T) {
 		want   integrations.ConfigKind
 	}{
 		"a generic sender": {integrations.RedactedConfig{Generic: &integrations.RedactedGeneric{}}, integrations.KindGeneric},
-		"a Telegram bot":   {integrations.RedactedConfig{Telegram: &integrations.RedactedTelegram{}}, integrations.KindTelegram},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

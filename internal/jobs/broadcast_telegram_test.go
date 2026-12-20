@@ -90,7 +90,7 @@ func telegramBroadcastReachesBindings(t *testing.T, opts ...testhelper.Option) {
 	token := env.Telegram.Rotate(bot.ID)
 	owner := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	// test writes: rotating the credentials must preserve the original bot's Bindings and route
-	_, err := testhelper.LinkTelegramSender(t, owner, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, token)
+	_, err := testhelper.SaveTelegramToken(t, owner, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, token)
 	require.NoError(t, err)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 
@@ -382,7 +382,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderRefused), shown.HoldReason, "the Broadcast shows why it waits")
 
 	// test writes: the Owner saving the bot again is the change under test: it lifts the Hold the provider refusal put on it.
-	_, err = testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, rotated)
+	_, err = testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, rotated)
 	require.NoError(t, err)
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))

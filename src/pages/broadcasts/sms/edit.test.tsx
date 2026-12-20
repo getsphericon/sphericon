@@ -45,9 +45,12 @@ const SMS_INTEGRATION = {
   channel: 'sms' as const,
   provider: 'twilio' as const,
   config: {
-    kind: 'connectedSms' as const,
+    kind: 'generic' as const,
+    providerId: 'twilio',
     connectionId: testId(5),
-    settings: { from: '+15017250604' },
+    channel: 'sms' as const,
+    values: { from: '+15017250604' },
+    address: '+15017250604',
     callbackSetup: 'registered' as const,
   },
 }
@@ -77,7 +80,7 @@ test('an SMS broadcast is written as a plain text and saved through its own endp
 
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Sender' }).click()
-  await screen.getByRole('option', { name: 'Acme Twilio' }).click()
+  await screen.getByRole('option', { name: '+15017250604 · Acme Twilio' }).click()
   await screen.getByRole('textbox', { name: /^Message/ }).fill('Hi {{ first_name }}, 20% off')
   // A brace is a GSM-7 extension character, counted twice.
   await expect.element(screen.getByText('32 characters · GSM-7 · 1 segment')).toBeVisible()

@@ -17832,305 +17832,6 @@ func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
-// The settings and callback setup outcome for a Connection-backed SMS sender.
-// Ref: #/components/schemas/ConnectedSmsConfig
-type ConnectedSmsConfig struct {
-	Kind          ConnectedSmsConfigKind `json:"kind"`
-	ConnectionId  EntityId               `json:"connectionId"`
-	Settings      SmsSenderSettings      `json:"settings"`
-	CallbackSetup CallbackSetup          `json:"callbackSetup"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmsConfig) GetKind() ConnectedSmsConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmsConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetSettings returns the value of Settings.
-func (s *ConnectedSmsConfig) GetSettings() SmsSenderSettings {
-	return s.Settings
-}
-
-// GetCallbackSetup returns the value of CallbackSetup.
-func (s *ConnectedSmsConfig) GetCallbackSetup() CallbackSetup {
-	return s.CallbackSetup
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmsConfig) SetKind(val ConnectedSmsConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmsConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetSettings sets the value of Settings.
-func (s *ConnectedSmsConfig) SetSettings(val SmsSenderSettings) {
-	s.Settings = val
-}
-
-// SetCallbackSetup sets the value of CallbackSetup.
-func (s *ConnectedSmsConfig) SetCallbackSetup(val CallbackSetup) {
-	s.CallbackSetup = val
-}
-
-// The Connection and sender selected for an SMS integration.
-// Ref: #/components/schemas/ConnectedSmsConfigInput
-type ConnectedSmsConfigInput struct {
-	Kind         ConnectedSmsConfigInputKind `json:"kind"`
-	ConnectionId EntityId                    `json:"connectionId"`
-	Settings     SmsSenderSettings           `json:"settings"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmsConfigInput) GetKind() ConnectedSmsConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmsConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetSettings returns the value of Settings.
-func (s *ConnectedSmsConfigInput) GetSettings() SmsSenderSettings {
-	return s.Settings
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmsConfigInput) SetKind(val ConnectedSmsConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmsConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetSettings sets the value of Settings.
-func (s *ConnectedSmsConfigInput) SetSettings(val SmsSenderSettings) {
-	s.Settings = val
-}
-
-type ConnectedSmsConfigInputKind string
-
-const (
-	ConnectedSmsConfigInputKindConnectedSms ConnectedSmsConfigInputKind = "connectedSms"
-)
-
-// AllValues returns all ConnectedSmsConfigInputKind values.
-func (ConnectedSmsConfigInputKind) AllValues() []ConnectedSmsConfigInputKind {
-	return []ConnectedSmsConfigInputKind{
-		ConnectedSmsConfigInputKindConnectedSms,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmsConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmsConfigInputKindConnectedSms:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmsConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmsConfigInputKind(data) {
-	case ConnectedSmsConfigInputKindConnectedSms:
-		*s = ConnectedSmsConfigInputKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedSmsConfigKind string
-
-const (
-	ConnectedSmsConfigKindConnectedSms ConnectedSmsConfigKind = "connectedSms"
-)
-
-// AllValues returns all ConnectedSmsConfigKind values.
-func (ConnectedSmsConfigKind) AllValues() []ConnectedSmsConfigKind {
-	return []ConnectedSmsConfigKind{
-		ConnectedSmsConfigKindConnectedSms,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmsConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmsConfigKindConnectedSms:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmsConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmsConfigKind(data) {
-	case ConnectedSmsConfigKindConnectedSms:
-		*s = ConnectedSmsConfigKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The bot's public profile and its Connection.
-// Ref: #/components/schemas/ConnectedTelegramConfig
-type ConnectedTelegramConfig struct {
-	Kind         ConnectedTelegramConfigKind `json:"kind"`
-	ConnectionId EntityId                    `json:"connectionId"`
-	BotId        int64                       `json:"botId"`
-	Username     string                      `json:"username"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedTelegramConfig) GetKind() ConnectedTelegramConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedTelegramConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetBotId returns the value of BotId.
-func (s *ConnectedTelegramConfig) GetBotId() int64 {
-	return s.BotId
-}
-
-// GetUsername returns the value of Username.
-func (s *ConnectedTelegramConfig) GetUsername() string {
-	return s.Username
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedTelegramConfig) SetKind(val ConnectedTelegramConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedTelegramConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetBotId sets the value of BotId.
-func (s *ConnectedTelegramConfig) SetBotId(val int64) {
-	s.BotId = val
-}
-
-// SetUsername sets the value of Username.
-func (s *ConnectedTelegramConfig) SetUsername(val string) {
-	s.Username = val
-}
-
-// Attach a Telegram Connection to a sending route.
-// Ref: #/components/schemas/ConnectedTelegramConfigInput
-type ConnectedTelegramConfigInput struct {
-	Kind         ConnectedTelegramConfigInputKind `json:"kind"`
-	ConnectionId EntityId                         `json:"connectionId"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedTelegramConfigInput) GetKind() ConnectedTelegramConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedTelegramConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedTelegramConfigInput) SetKind(val ConnectedTelegramConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedTelegramConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-type ConnectedTelegramConfigInputKind string
-
-const (
-	ConnectedTelegramConfigInputKindConnectedTelegram ConnectedTelegramConfigInputKind = "connectedTelegram"
-)
-
-// AllValues returns all ConnectedTelegramConfigInputKind values.
-func (ConnectedTelegramConfigInputKind) AllValues() []ConnectedTelegramConfigInputKind {
-	return []ConnectedTelegramConfigInputKind{
-		ConnectedTelegramConfigInputKindConnectedTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedTelegramConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedTelegramConfigInputKindConnectedTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedTelegramConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedTelegramConfigInputKind(data) {
-	case ConnectedTelegramConfigInputKindConnectedTelegram:
-		*s = ConnectedTelegramConfigInputKindConnectedTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedTelegramConfigKind string
-
-const (
-	ConnectedTelegramConfigKindConnectedTelegram ConnectedTelegramConfigKind = "connectedTelegram"
-)
-
-// AllValues returns all ConnectedTelegramConfigKind values.
-func (ConnectedTelegramConfigKind) AllValues() []ConnectedTelegramConfigKind {
-	return []ConnectedTelegramConfigKind{
-		ConnectedTelegramConfigKindConnectedTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedTelegramConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedTelegramConfigKindConnectedTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedTelegramConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedTelegramConfigKind(data) {
-	case ConnectedTelegramConfigKindConnectedTelegram:
-		*s = ConnectedTelegramConfigKindConnectedTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/ConnectionAccountBalance
 type ConnectionAccountBalance struct {
 	Amount   float64 `json:"amount"`
@@ -23878,10 +23579,8 @@ func (s *CreateIntegrationConfigInput) SetOneOf(val CreateIntegrationConfigInput
 // CreateIntegrationConfigInputSum represents sum type.
 type CreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                         CreateIntegrationConfigInputSumType
-	GenericConfigInput           GenericConfigInput
-	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
-	ConnectedSmsConfigInput      ConnectedSmsConfigInput
+	Type               CreateIntegrationConfigInputSumType
+	GenericConfigInput GenericConfigInput
 }
 
 // CreateIntegrationConfigInputSumType is oneOf type of CreateIntegrationConfigInputSum.
@@ -23889,24 +23588,12 @@ type CreateIntegrationConfigInputSumType string
 
 // Possible values for CreateIntegrationConfigInputSumType.
 const (
-	GenericConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "generic"
-	ConnectedTelegramConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "connectedTelegram"
-	ConnectedSmsConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSms"
+	GenericConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "generic"
 )
 
 // IsGenericConfigInput reports whether CreateIntegrationConfigInputSum is GenericConfigInput.
 func (s CreateIntegrationConfigInputSum) IsGenericConfigInput() bool {
 	return s.Type == GenericConfigInputCreateIntegrationConfigInputSum
-}
-
-// IsConnectedTelegramConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
-	return s.Type == ConnectedTelegramConfigInputCreateIntegrationConfigInputSum
-}
-
-// IsConnectedSmsConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSmsConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
-	return s.Type == ConnectedSmsConfigInputCreateIntegrationConfigInputSum
 }
 
 // SetGenericConfigInput sets CreateIntegrationConfigInputSum to GenericConfigInput.
@@ -23927,48 +23614,6 @@ func (s CreateIntegrationConfigInputSum) GetGenericConfigInput() (v GenericConfi
 func NewGenericConfigInputCreateIntegrationConfigInputSum(v GenericConfigInput) CreateIntegrationConfigInputSum {
 	var s CreateIntegrationConfigInputSum
 	s.SetGenericConfigInput(v)
-	return s
-}
-
-// SetConnectedTelegramConfigInput sets CreateIntegrationConfigInputSum to ConnectedTelegramConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedTelegramConfigInput(v ConnectedTelegramConfigInput) {
-	s.Type = ConnectedTelegramConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedTelegramConfigInput = v
-}
-
-// GetConnectedTelegramConfigInput returns ConnectedTelegramConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedTelegramConfigInput() (v ConnectedTelegramConfigInput, ok bool) {
-	if !s.IsConnectedTelegramConfigInput() {
-		return v, false
-	}
-	return s.ConnectedTelegramConfigInput, true
-}
-
-// NewConnectedTelegramConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedTelegramConfigInput.
-func NewConnectedTelegramConfigInputCreateIntegrationConfigInputSum(v ConnectedTelegramConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetConnectedTelegramConfigInput(v)
-	return s
-}
-
-// SetConnectedSmsConfigInput sets CreateIntegrationConfigInputSum to ConnectedSmsConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedSmsConfigInput(v ConnectedSmsConfigInput) {
-	s.Type = ConnectedSmsConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedSmsConfigInput = v
-}
-
-// GetConnectedSmsConfigInput returns ConnectedSmsConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedSmsConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedSmsConfigInput() (v ConnectedSmsConfigInput, ok bool) {
-	if !s.IsConnectedSmsConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSmsConfigInput, true
-}
-
-// NewConnectedSmsConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedSmsConfigInput.
-func NewConnectedSmsConfigInputCreateIntegrationConfigInputSum(v ConnectedSmsConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetConnectedSmsConfigInput(v)
 	return s
 }
 
@@ -33592,6 +33237,8 @@ type GenericConfig struct {
 	Values SenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
+	// How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+	CallbackSetup OptCallbackSetup `json:"callbackSetup"`
 }
 
 // GetKind returns the value of Kind.
@@ -33624,6 +33271,11 @@ func (s *GenericConfig) GetAddress() string {
 	return s.Address
 }
 
+// GetCallbackSetup returns the value of CallbackSetup.
+func (s *GenericConfig) GetCallbackSetup() OptCallbackSetup {
+	return s.CallbackSetup
+}
+
 // SetKind sets the value of Kind.
 func (s *GenericConfig) SetKind(val GenericConfigKind) {
 	s.Kind = val
@@ -33652,6 +33304,11 @@ func (s *GenericConfig) SetValues(val SenderValues) {
 // SetAddress sets the value of Address.
 func (s *GenericConfig) SetAddress(val string) {
 	s.Address = val
+}
+
+// SetCallbackSetup sets the value of CallbackSetup.
+func (s *GenericConfig) SetCallbackSetup(val OptCallbackSetup) {
+	s.CallbackSetup = val
 }
 
 // A sender of any Provider: the Channel, the Connection it sends through and string values checked
@@ -35227,10 +34884,8 @@ func (s *IntegrationConfigInput) SetOneOf(val IntegrationConfigInputSum) {
 // IntegrationConfigInputSum represents sum type.
 type IntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                         IntegrationConfigInputSumType
-	GenericConfigInput           GenericConfigInput
-	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
-	ConnectedSmsConfigInput      ConnectedSmsConfigInput
+	Type               IntegrationConfigInputSumType
+	GenericConfigInput GenericConfigInput
 }
 
 // IntegrationConfigInputSumType is oneOf type of IntegrationConfigInputSum.
@@ -35238,24 +34893,12 @@ type IntegrationConfigInputSumType string
 
 // Possible values for IntegrationConfigInputSumType.
 const (
-	GenericConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "generic"
-	ConnectedTelegramConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "connectedTelegram"
-	ConnectedSmsConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSms"
+	GenericConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "generic"
 )
 
 // IsGenericConfigInput reports whether IntegrationConfigInputSum is GenericConfigInput.
 func (s IntegrationConfigInputSum) IsGenericConfigInput() bool {
 	return s.Type == GenericConfigInputIntegrationConfigInputSum
-}
-
-// IsConnectedTelegramConfigInput reports whether IntegrationConfigInputSum is ConnectedTelegramConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
-	return s.Type == ConnectedTelegramConfigInputIntegrationConfigInputSum
-}
-
-// IsConnectedSmsConfigInput reports whether IntegrationConfigInputSum is ConnectedSmsConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
-	return s.Type == ConnectedSmsConfigInputIntegrationConfigInputSum
 }
 
 // SetGenericConfigInput sets IntegrationConfigInputSum to GenericConfigInput.
@@ -35279,56 +34922,11 @@ func NewGenericConfigInputIntegrationConfigInputSum(v GenericConfigInput) Integr
 	return s
 }
 
-// SetConnectedTelegramConfigInput sets IntegrationConfigInputSum to ConnectedTelegramConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedTelegramConfigInput(v ConnectedTelegramConfigInput) {
-	s.Type = ConnectedTelegramConfigInputIntegrationConfigInputSum
-	s.ConnectedTelegramConfigInput = v
-}
-
-// GetConnectedTelegramConfigInput returns ConnectedTelegramConfigInput and true boolean if IntegrationConfigInputSum is ConnectedTelegramConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedTelegramConfigInput() (v ConnectedTelegramConfigInput, ok bool) {
-	if !s.IsConnectedTelegramConfigInput() {
-		return v, false
-	}
-	return s.ConnectedTelegramConfigInput, true
-}
-
-// NewConnectedTelegramConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedTelegramConfigInput.
-func NewConnectedTelegramConfigInputIntegrationConfigInputSum(v ConnectedTelegramConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetConnectedTelegramConfigInput(v)
-	return s
-}
-
-// SetConnectedSmsConfigInput sets IntegrationConfigInputSum to ConnectedSmsConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedSmsConfigInput(v ConnectedSmsConfigInput) {
-	s.Type = ConnectedSmsConfigInputIntegrationConfigInputSum
-	s.ConnectedSmsConfigInput = v
-}
-
-// GetConnectedSmsConfigInput returns ConnectedSmsConfigInput and true boolean if IntegrationConfigInputSum is ConnectedSmsConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedSmsConfigInput() (v ConnectedSmsConfigInput, ok bool) {
-	if !s.IsConnectedSmsConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSmsConfigInput, true
-}
-
-// NewConnectedSmsConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedSmsConfigInput.
-func NewConnectedSmsConfigInputIntegrationConfigInputSum(v ConnectedSmsConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetConnectedSmsConfigInput(v)
-	return s
-}
-
 // IntegrationConfigSum represents sum type.
 type IntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                    IntegrationConfigSumType
-	GenericConfig           GenericConfig
-	TelegramConfig          TelegramConfig
-	ConnectedTelegramConfig ConnectedTelegramConfig
-	ConnectedSmsConfig      ConnectedSmsConfig
+	Type          IntegrationConfigSumType
+	GenericConfig GenericConfig
 }
 
 // IntegrationConfigSumType is oneOf type of IntegrationConfigSum.
@@ -35336,30 +34934,12 @@ type IntegrationConfigSumType string
 
 // Possible values for IntegrationConfigSumType.
 const (
-	GenericConfigIntegrationConfigSum           IntegrationConfigSumType = "generic"
-	TelegramConfigIntegrationConfigSum          IntegrationConfigSumType = "telegram"
-	ConnectedTelegramConfigIntegrationConfigSum IntegrationConfigSumType = "connectedTelegram"
-	ConnectedSmsConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSms"
+	GenericConfigIntegrationConfigSum IntegrationConfigSumType = "generic"
 )
 
 // IsGenericConfig reports whether IntegrationConfigSum is GenericConfig.
 func (s IntegrationConfigSum) IsGenericConfig() bool {
 	return s.Type == GenericConfigIntegrationConfigSum
-}
-
-// IsTelegramConfig reports whether IntegrationConfigSum is TelegramConfig.
-func (s IntegrationConfigSum) IsTelegramConfig() bool {
-	return s.Type == TelegramConfigIntegrationConfigSum
-}
-
-// IsConnectedTelegramConfig reports whether IntegrationConfigSum is ConnectedTelegramConfig.
-func (s IntegrationConfigSum) IsConnectedTelegramConfig() bool {
-	return s.Type == ConnectedTelegramConfigIntegrationConfigSum
-}
-
-// IsConnectedSmsConfig reports whether IntegrationConfigSum is ConnectedSmsConfig.
-func (s IntegrationConfigSum) IsConnectedSmsConfig() bool {
-	return s.Type == ConnectedSmsConfigIntegrationConfigSum
 }
 
 // SetGenericConfig sets IntegrationConfigSum to GenericConfig.
@@ -35380,69 +34960,6 @@ func (s IntegrationConfigSum) GetGenericConfig() (v GenericConfig, ok bool) {
 func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum {
 	var s IntegrationConfigSum
 	s.SetGenericConfig(v)
-	return s
-}
-
-// SetTelegramConfig sets IntegrationConfigSum to TelegramConfig.
-func (s *IntegrationConfigSum) SetTelegramConfig(v TelegramConfig) {
-	s.Type = TelegramConfigIntegrationConfigSum
-	s.TelegramConfig = v
-}
-
-// GetTelegramConfig returns TelegramConfig and true boolean if IntegrationConfigSum is TelegramConfig.
-func (s IntegrationConfigSum) GetTelegramConfig() (v TelegramConfig, ok bool) {
-	if !s.IsTelegramConfig() {
-		return v, false
-	}
-	return s.TelegramConfig, true
-}
-
-// NewTelegramConfigIntegrationConfigSum returns new IntegrationConfigSum from TelegramConfig.
-func NewTelegramConfigIntegrationConfigSum(v TelegramConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetTelegramConfig(v)
-	return s
-}
-
-// SetConnectedTelegramConfig sets IntegrationConfigSum to ConnectedTelegramConfig.
-func (s *IntegrationConfigSum) SetConnectedTelegramConfig(v ConnectedTelegramConfig) {
-	s.Type = ConnectedTelegramConfigIntegrationConfigSum
-	s.ConnectedTelegramConfig = v
-}
-
-// GetConnectedTelegramConfig returns ConnectedTelegramConfig and true boolean if IntegrationConfigSum is ConnectedTelegramConfig.
-func (s IntegrationConfigSum) GetConnectedTelegramConfig() (v ConnectedTelegramConfig, ok bool) {
-	if !s.IsConnectedTelegramConfig() {
-		return v, false
-	}
-	return s.ConnectedTelegramConfig, true
-}
-
-// NewConnectedTelegramConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedTelegramConfig.
-func NewConnectedTelegramConfigIntegrationConfigSum(v ConnectedTelegramConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetConnectedTelegramConfig(v)
-	return s
-}
-
-// SetConnectedSmsConfig sets IntegrationConfigSum to ConnectedSmsConfig.
-func (s *IntegrationConfigSum) SetConnectedSmsConfig(v ConnectedSmsConfig) {
-	s.Type = ConnectedSmsConfigIntegrationConfigSum
-	s.ConnectedSmsConfig = v
-}
-
-// GetConnectedSmsConfig returns ConnectedSmsConfig and true boolean if IntegrationConfigSum is ConnectedSmsConfig.
-func (s IntegrationConfigSum) GetConnectedSmsConfig() (v ConnectedSmsConfig, ok bool) {
-	if !s.IsConnectedSmsConfig() {
-		return v, false
-	}
-	return s.ConnectedSmsConfig, true
-}
-
-// NewConnectedSmsConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedSmsConfig.
-func NewConnectedSmsConfigIntegrationConfigSum(v ConnectedSmsConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetConnectedSmsConfig(v)
 	return s
 }
 
@@ -35552,11 +35069,9 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 type IntegrationProvider string
 
 const (
-	IntegrationProviderSMTP     IntegrationProvider = "smtp"
-	IntegrationProviderSes      IntegrationProvider = "ses"
-	IntegrationProviderTelegram IntegrationProvider = "telegram"
-	IntegrationProviderSMS      IntegrationProvider = "sms"
-	IntegrationProviderGeneric  IntegrationProvider = "generic"
+	IntegrationProviderSMTP    IntegrationProvider = "smtp"
+	IntegrationProviderSes     IntegrationProvider = "ses"
+	IntegrationProviderGeneric IntegrationProvider = "generic"
 )
 
 // AllValues returns all IntegrationProvider values.
@@ -35564,8 +35079,6 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 	return []IntegrationProvider{
 		IntegrationProviderSMTP,
 		IntegrationProviderSes,
-		IntegrationProviderTelegram,
-		IntegrationProviderSMS,
 		IntegrationProviderGeneric,
 	}
 }
@@ -35576,10 +35089,6 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderSMTP:
 		return []byte(s), nil
 	case IntegrationProviderSes:
-		return []byte(s), nil
-	case IntegrationProviderTelegram:
-		return []byte(s), nil
-	case IntegrationProviderSMS:
 		return []byte(s), nil
 	case IntegrationProviderGeneric:
 		return []byte(s), nil
@@ -35596,12 +35105,6 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
-		return nil
-	case IntegrationProviderTelegram:
-		*s = IntegrationProviderTelegram
-		return nil
-	case IntegrationProviderSMS:
-		*s = IntegrationProviderSMS
 		return nil
 	case IntegrationProviderGeneric:
 		*s = IntegrationProviderGeneric
@@ -35641,7 +35144,7 @@ type IntegrationResource struct {
 	// are never returned); null when it names none.
 	Inbound NilInboundResource `json:"inbound"`
 	// The names of the Inbound adapters this Integration's provider lets a caller choose among, as its
-	// Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none
+	// Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none
 	// (the Test inbox).
 	InboundAdapters []string `json:"inboundAdapters"`
 	// Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is
@@ -44308,6 +43811,71 @@ func NewOptBroadcastChannelFromPtr(v *BroadcastChannel) OptBroadcastChannel {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptBroadcastChannel) Ptr() *BroadcastChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptCallbackSetup returns new OptCallbackSetup with value set to v.
+func NewOptCallbackSetup(v CallbackSetup) OptCallbackSetup {
+	return OptCallbackSetup{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCallbackSetup is optional CallbackSetup.
+type OptCallbackSetup struct {
+	Value CallbackSetup
+	Set   bool
+}
+
+// IsSet returns true if OptCallbackSetup was set.
+func (o OptCallbackSetup) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCallbackSetup) Reset() {
+	var v CallbackSetup
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCallbackSetup) SetTo(v CallbackSetup) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCallbackSetup) Get() (v CallbackSetup, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCallbackSetup) Or(d CallbackSetup) CallbackSetup {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCallbackSetupFromPtr returns new OptCallbackSetup with value set to *v.
+//
+// A nil v is not set.
+func NewOptCallbackSetupFromPtr(v *CallbackSetup) OptCallbackSetup {
+	if v == nil {
+		return OptCallbackSetup{}
+	}
+	return NewOptCallbackSetup(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCallbackSetup) Ptr() *CallbackSetup {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -54927,7 +54495,6 @@ type ProviderCatalogEntry struct {
 	// Present when `setup` is `unsupportedProvider` because of a setup schema.
 	Unsupported   OptProviderUnsupported `json:"unsupported"`
 	AccountSchema string                 `json:"accountSchema"`
-	SmsSendSchema string                 `json:"smsSendSchema"`
 }
 
 // GetIconUrl returns the value of IconUrl.
@@ -54995,11 +54562,6 @@ func (s *ProviderCatalogEntry) GetAccountSchema() string {
 	return s.AccountSchema
 }
 
-// GetSmsSendSchema returns the value of SmsSendSchema.
-func (s *ProviderCatalogEntry) GetSmsSendSchema() string {
-	return s.SmsSendSchema
-}
-
 // SetIconUrl sets the value of IconUrl.
 func (s *ProviderCatalogEntry) SetIconUrl(val OptString) {
 	s.IconUrl = val
@@ -55063,11 +54625,6 @@ func (s *ProviderCatalogEntry) SetUnsupported(val OptProviderUnsupported) {
 // SetAccountSchema sets the value of AccountSchema.
 func (s *ProviderCatalogEntry) SetAccountSchema(val string) {
 	s.AccountSchema = val
-}
-
-// SetSmsSendSchema sets the value of SmsSendSchema.
-func (s *ProviderCatalogEntry) SetSmsSendSchema(val string) {
-	s.SmsSendSchema = val
 }
 
 // The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per Sending
@@ -65806,20 +65363,6 @@ func (s *SmsBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields
-// it depends on).
-// Ref: #/components/schemas/SmsSenderSettings
-type SmsSenderSettings map[string]string
-
-func (s *SmsSenderSettings) init() SmsSenderSettings {
-	m := *s
-	if m == nil {
-		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
 type SmsStep struct {
@@ -70066,80 +69609,6 @@ func (s *TelegramButtonInput) SetLabel(val string) {
 // SetURL sets the value of URL.
 func (s *TelegramButtonInput) SetURL(val string) {
 	s.URL = val
-}
-
-// A Telegram bot without its token: who it is, as Telegram said when it was connected.
-// Ref: #/components/schemas/TelegramConfig
-type TelegramConfig struct {
-	Kind TelegramConfigKind `json:"kind"`
-	// The bot's numeric Telegram id.
-	BotId int64 `json:"botId"`
-	// The bot's.
-	Username string `json:"username"`
-}
-
-// GetKind returns the value of Kind.
-func (s *TelegramConfig) GetKind() TelegramConfigKind {
-	return s.Kind
-}
-
-// GetBotId returns the value of BotId.
-func (s *TelegramConfig) GetBotId() int64 {
-	return s.BotId
-}
-
-// GetUsername returns the value of Username.
-func (s *TelegramConfig) GetUsername() string {
-	return s.Username
-}
-
-// SetKind sets the value of Kind.
-func (s *TelegramConfig) SetKind(val TelegramConfigKind) {
-	s.Kind = val
-}
-
-// SetBotId sets the value of BotId.
-func (s *TelegramConfig) SetBotId(val int64) {
-	s.BotId = val
-}
-
-// SetUsername sets the value of Username.
-func (s *TelegramConfig) SetUsername(val string) {
-	s.Username = val
-}
-
-type TelegramConfigKind string
-
-const (
-	TelegramConfigKindTelegram TelegramConfigKind = "telegram"
-)
-
-// AllValues returns all TelegramConfigKind values.
-func (TelegramConfigKind) AllValues() []TelegramConfigKind {
-	return []TelegramConfigKind{
-		TelegramConfigKindTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramConfigKindTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramConfigKind) UnmarshalText(data []byte) error {
-	switch TelegramConfigKind(data) {
-	case TelegramConfigKindTelegram:
-		*s = TelegramConfigKindTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it

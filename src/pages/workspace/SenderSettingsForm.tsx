@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -6,8 +6,8 @@ import type * as z from 'zod'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { ConfigFields } from '../../components/sending-setup/integrationFields.tsx'
-import { senderUseSchema, useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
+import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
+import { isConnectedSms } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -39,10 +39,9 @@ export function SenderSettingsForm({
 }) {
   const { t } = useTranslation()
   const path = { workspaceId, id: sender.id }
-  const senderSetup = useSmsSenderSetup(workspaceId, values.config.kind === 'connectedSms')
   // A generic sender's fields are the ones of its Provider's use schema for its Channel (ADR 0319).
-  const generic = values.config.kind === 'generic' ? values.config : undefined
-  const entry = useProviderCatalogEntry(workspaceId, generic?.providerId ?? '')
+  const generic = values.config
+  const entry = useProviderCatalogEntry(workspaceId, generic.providerId)
   const schemaParts = useSchemaParts()
   const form = useAppForm({
     defaultValues: values,
@@ -69,9 +68,6 @@ export function SenderSettingsForm({
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const config = useSelector(form.store, (state) => state.values.config)
-  const missingSmsSchema =
-    config.kind === 'connectedSms' && !senderSetup.schemaFor(config.connectionId)
   const confirm = useConfirmation()
   const regenerate = useResourceMutation({
     mutation: siteIntegrationsRegenerateKeyMutation(),
@@ -87,24 +83,11 @@ export function SenderSettingsForm({
     })
   }
 
-  if (senderSetup.failed) {
-    return <Alert color="red">{t(($) => $.settings.providerCatalog.loadError)}</Alert>
-  }
-
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <ConfigFields
-            form={form}
-            fields={{ config: 'config' }}
-            workspaceId={workspaceId}
-            section="all"
-            fixedConnection={false}
-            access={undefined}
-            smsSetup={senderSetup}
-          />
-          {generic && entry && (
+          {entry && (
             <form.AppField name="config.values" validators={schemaParts.validators}>
               {(field) => (
                 <field.SchemaField
@@ -119,20 +102,17 @@ export function SenderSettingsForm({
               )}
             </form.AppField>
           )}
-          {missingSmsSchema && !senderSetup.loading && (
-            <Alert>{t(($) => $.settings.providerCatalog.setupUnavailable)}</Alert>
-          )}
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>
               {t(($) => $.settings.integrations.credentials.cancel)}
             </Button>
-            <Button type="submit" loading={mutation.isPending} disabled={missingSmsSchema}>
+            <Button type="submit" loading={mutation.isPending}>
               {t(($) => $.settings.integrations.credentials.save)}
             </Button>
           </Group>
         </Stack>
       </SaveForm>
-      {config.kind === 'connectedSms' && (
+      {isConnectedSms(sender) && (
         <Stack gap={4} mt="md">
           <Text size="sm" fw={500}>
             {t(($) => $.settings.integrations.inbound.hookUrl)}

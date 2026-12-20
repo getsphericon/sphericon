@@ -96,7 +96,7 @@ module Sphericon
           @backing_store.set("inbound", value)
         end
 
-        # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+        # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
         def inbound_adapters
           @backing_store.get("inboundAdapters")
         end

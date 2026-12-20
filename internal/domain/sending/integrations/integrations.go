@@ -13,7 +13,6 @@ package integrations
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -35,8 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -96,8 +93,8 @@ type RefreshQuotaArgs struct {
 // Kind is the job's kind in the queue.
 func (RefreshQuotaArgs) Kind() string { return "integration_quota_refresh" }
 
-// ReleaseWebhookArgs is the job that lets the bot of a deleted Telegram Integration go of its
-// webhook (ReleaseWebhook), queued in the deletion's transaction (ADR 0145) so that it runs iff
+// ReleaseWebhookArgs is the job that lets the Provider of a deleted Integration go of its hook URL
+// (ReleaseWebhook), queued in the deletion's transaction (ADR 0145) so that it runs iff
 // the deletion commits; the job runner works it (internal/jobs).
 type ReleaseWebhookArgs struct {
 	jobkind.Workspace
@@ -110,13 +107,14 @@ func (ReleaseWebhookArgs) Kind() string { return "integration_webhook_release" }
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	bus              *events.Bus
-	cipher           *secrets.Cipher
-	catalog          *messaging.Catalog
-	providerCatalog  *providercatalog.Module
-	accounts         *connections.Module
-	smsCallbacks     providerexec.SMSCallbackConfigurer
-	telegramWebhooks *telegram.Webhooks
+	bus             *events.Bus
+	cipher          *secrets.Cipher
+	catalog         *messaging.Catalog
+	providerCatalog *providercatalog.Module
+	accounts        *connections.Module
+	smsCallbacks    providerexec.SMSCallbackConfigurer
+	// hooks registers and releases a sender's hook URL at its Provider (ConfigureHook).
+	hooks providerexec.HookConfigurer
 	// handler passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
 	handler *handler.Handler
 	appURL  origin.Origin
@@ -130,10 +128,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, telegramWebhooks: telegramWebhooks,
+		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, hooks: hooks,
 	}
 }
 
@@ -162,9 +160,7 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 
 // ConfigInput carries exactly one provider's settings.
 type ConfigInput struct {
-	Telegram *TelegramConfig
-	SMS      *SMSConfig
-	Generic  *GenericConfig
+	Generic *GenericConfig
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
@@ -218,15 +214,15 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err != nil {
 		return View{}, err
 	}
+	if in.Config.Generic != nil {
+		kind = m.genericKind(ctx, in.Config.Generic.ProviderID, channel)
+	}
 	config, err := kind.redact(plaintext)
 	if err != nil {
 		return View{}, err
 	}
 	name, err := validation.Name(cmp.Or(strings.TrimSpace(in.Name), defaultName(config)))
 	if err != nil {
-		return View{}, err
-	}
-	if err := m.validateNewSender(ctx, s, in.Config, managed); err != nil {
 		return View{}, err
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
@@ -280,7 +276,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil,
+		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil && managed == nil,
 		managed: managed,
 	}, insert)
 	if err != nil {
@@ -314,7 +310,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 				if err != nil {
 					return err
 				}
-				plan.input.Config.SMS.ConnectionID = account.ID
+				plan.input.Config.Generic.ConnectionID = &account.ID
 			}
 			return insert(wl.Scope(), q, func() (bool, error) {
 				return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
@@ -335,7 +331,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return View{}, err
 	}
-	kind, err := kindOf(row.Provider)
+	kind, err := m.kindOfRow(ctx, row)
 	if err != nil {
 		return View{}, err
 	}
@@ -526,12 +522,6 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if provider != row.Provider {
 		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
-	if route := cfg.SMS; route != nil {
-		// The sender's own refusal names its field, so it comes before the general check.
-		if err := m.accounts.ValidateSender(ctx, scope, route.ConnectionID, connections.SMSSenderOptions{Settings: route.Settings}); err != nil {
-			return nil, err
-		}
-	}
 	if cfg.Generic != nil {
 		if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
 			return nil, err
@@ -567,36 +557,6 @@ func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed
 	in.MaxPerSecond.Apply(upd.SetMaxPerSecond, upd.ClearMaxPerSecond)
 	in.MaxPerDay.Apply(upd.SetMaxPerDay, upd.ClearMaxPerDay)
 	in.IsDefault.ApplySet(upd.SetIsDefault)
-}
-
-// HoldsWebhook reports whether the Integration holds its provider's side of its hook, which its
-// deletion lets go of: a Telegram bot's webhook, held by a kept one that is enabled. Deleting one
-// queues the release of the webhook (ReleaseWebhookArgs).
-func HoldsWebhook(row *ent.Integration) bool {
-	held := heldOf(row.Provider)
-	return held != nil && held.holds(row)
-}
-
-// ReleaseWebhook lets the bot of a deleted Telegram Integration go of its webhook, best effort: a
-// refusal of Telegram is logged and not retried, as the release on disabling a bot is. It is the
-// work of the job ReleaseWebhookArgs, queued by the deletion; id is the Integration the job names,
-// read here in s (one erased since is nothing to release), and a kept one or one of another provider holds what it holds, so nothing is released.
-// Nor is a bot connected again since, which a kept Integration of any Workspace now holds: deleting
-// its webhook would take the new Integration's (ADR 0145). An error checking the claim is
-// returned for the job to retry.
-func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, id int64) error {
-	row, err := m.Get(ctx, s, id)
-	if errors.Is(err, ErrNotFound) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	held := heldOf(row.Provider)
-	if held == nil || row.DiscardedAt == nil {
-		return nil
-	}
-	return held.release(m, ctx, s, row)
 }
 
 // limitLabels words the Provider limit fields for a person: a refusal of both names them so.
@@ -661,7 +621,7 @@ func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (pro
 	if err != nil {
 		return "", "", nil, err
 	}
-	if in.Telegram == nil && in.Generic == nil {
+	if in.Generic == nil {
 		if err := m.validate(provider, plaintext); err != nil {
 			return "", "", nil, err
 		}
@@ -671,15 +631,9 @@ func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (pro
 
 // marshal derives the provider and channel of a config and returns its cleartext JSON, its text
 // trimmed. An email config carries its Connection's credentials, for validate and senderConfig to
-// check it with; a Telegram one is empty, as its bot is read when it connects.
+// check it with.
 func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	switch {
-	case in.SMS != nil:
-		plaintext, err := json.Marshal(smsroute.Config{Settings: connections.SMSSenderOptions{Settings: in.SMS.Settings}.Trimmed()})
-		return providers.SMS, providers.SMS.Channel(), plaintext, err
-	case in.Telegram != nil:
-		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
-	case in.Generic != nil:
+	if in.Generic != nil {
 		return m.marshalGeneric(ctx, s, *in.Generic)
 	}
 	return "", "", nil, configError(errUnknownProvider)
@@ -699,12 +653,7 @@ func (m *Module) validate(provider providers.Provider, plaintext []byte) error {
 
 // defaultName is what an Integration created without a name is called: after where it sends from.
 func defaultName(c RedactedConfig) string {
-	switch {
-	case c.Telegram != nil:
-		return "Telegram bot"
-	case c.SMS != nil:
-		return "SMS (" + c.SMS.Settings[providers.SMSSenderSetting] + ")"
-	case c.Generic != nil:
+	if c.Generic != nil {
 		return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
 	}
 	return ""
@@ -734,9 +683,7 @@ func configError(err error) error {
 
 // RedactedConfig is the read-side provider config: no password, no secret key.
 type RedactedConfig struct {
-	Telegram *RedactedTelegram
-	SMS      *SMSConfig
-	Generic  *RedactedGeneric
+	Generic *RedactedGeneric
 }
 
 // Redact opens the stored config and returns it without secrets.
@@ -750,19 +697,8 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	cfg, err := kind.redact(plaintext)
-	if row.ConnectionID != nil {
-		if cfg.Telegram != nil {
-			cfg.Telegram.ConnectionID = *row.ConnectionID
-		}
-	}
 	if cfg.Generic != nil {
 		cfg.Generic.ConnectionID = row.ConnectionID
-	}
-	if err == nil && cfg.SMS != nil {
-		if row.ConnectionID == nil {
-			return RedactedConfig{}, messaging.ErrUnusableConfig
-		}
-		cfg.SMS.ConnectionID = *row.ConnectionID
 	}
 	return cfg, err
 }
@@ -779,10 +715,6 @@ func senderConnection(in *ConfigInput) *int64 {
 	switch {
 	case in == nil:
 		return nil
-	case in.SMS != nil:
-		return &in.SMS.ConnectionID
-	case in.Telegram != nil:
-		return &in.Telegram.ConnectionID
 	case in.Generic != nil:
 		return in.Generic.ConnectionID
 	}
@@ -793,10 +725,11 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if hook != nil {
 		return hook.connect(m, ctx, ts, c)
 	}
-	if config.SMS == nil {
+	generic := config.Generic
+	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, ts, config.SMS.ConnectionID, false)
+	account, err := m.accounts.AuthorizeSMS(ctx, ts, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -806,7 +739,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, edit *configEdit) (*int64, error) {
 	connectionID := senderConnection(cfg)
-	if cfg != nil && cfg.SMS != nil {
+	if cfg != nil && cfg.Generic != nil && cfg.Generic.Channel.SetsUpSMSAccount() && connectionID != nil {
 		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
 			return nil, err
 		}
@@ -836,14 +769,6 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 		edit.sealed = &value
 	}
 	return nil
-}
-
-func (m *Module) validateNewSender(ctx context.Context, s *ent.Scoped, config ConfigInput, managed *connections.PreparedManagedVonage) error {
-	cfg := config.SMS
-	if cfg == nil || managed != nil {
-		return nil
-	}
-	return m.accounts.ValidateSender(ctx, s, cfg.ConnectionID, connections.SMSSenderOptions{Settings: cfg.Settings})
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {

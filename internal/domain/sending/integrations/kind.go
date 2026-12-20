@@ -44,7 +44,7 @@ type hookLink struct {
 }
 
 // heldHook is what an Integration holds of its provider while it lives: holds reports whether a
-// deletion of it must let go (HoldsWebhook), and release lets go once the deletion committed
+// deletion of it must let go (Module.HoldsWebhook), and release lets go once the deletion committed
 // (ReleaseWebhook).
 type heldHook struct {
 	holds   func(row *ent.Integration) bool
@@ -74,23 +74,9 @@ type configEdit struct {
 // kindOf is the provider's kind; a value that names no provider is errUnknownProvider.
 func kindOf(p providers.Provider) (providerKind, error) {
 	switch p {
-	case providers.Telegram:
-		return providerKind{
-			// A Telegram Integration always reads its bot's updates with its one adapter, its webhook
-			// secret generated here (ADR 0254).
-			adapters:  adapterRule{fixed: telegramAdapter, generate: telegramSettings},
-			perSecond: new(telegramPerSecond),
-			redact:    redactTelegram,
-			hook: &hookLink{
-				connect: (*Module).connectTelegram, edit: (*Module).editTelegram,
-			},
-			repoint: (*Module).repointTelegram,
-			held:    &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
-		}, nil
-	case providers.SMS:
-		return providerKind{redact: redactSMS, repoint: (*Module).repointSMSCallback}, nil
 	case providers.Generic:
-		return providerKind{redact: redactGeneric}, nil
+		// A generic sender of the SMS Channel points its Provider's callbacks at the hook (ADR 0308).
+		return providerKind{redact: redactGeneric, repoint: (*Module).repointGeneric}, nil
 	case providers.SMTP, providers.SES:
 		// Their senders are generic ones now (ADR 0319); none is stored under these providers.
 		return providerKind{}, errUnknownProvider
@@ -98,34 +84,17 @@ func kindOf(p providers.Provider) (providerKind, error) {
 	return providerKind{}, errUnknownProvider
 }
 
-// heldOf is what an Integration of the provider holds of it while it lives: nil when nothing, or
-// for a value that names no provider.
-func heldOf(p providers.Provider) *heldHook {
-	kind, err := kindOf(p)
-	if err != nil {
-		return nil
-	}
-	return kind.held
-}
-
 // ConfigKind names what a stored config is.
 type ConfigKind string
 
 // The kinds a config reads as, named as the contract names them.
 const (
-	KindTelegram ConfigKind = "telegram"
-	KindSMS      ConfigKind = "connectedSms"
-	KindGeneric  ConfigKind = "generic"
+	KindGeneric ConfigKind = "generic"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
 func (c RedactedConfig) Kind() ConfigKind {
-	switch {
-	case c.Telegram != nil:
-		return KindTelegram
-	case c.SMS != nil:
-		return KindSMS
-	case c.Generic != nil:
+	if c.Generic != nil {
 		return KindGeneric
 	}
 	return ""

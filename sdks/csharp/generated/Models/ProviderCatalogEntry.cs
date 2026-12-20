@@ -184,22 +184,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("setupInstructions", value); }
         }
 #endif
-        /// <summary>The smsSendSchema property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? SmsSendSchema
-        {
-            get { return BackingStore?.Get<string?>("smsSendSchema"); }
-            set { BackingStore?.Set("smsSendSchema", value); }
-        }
-#nullable restore
-#else
-        public string SmsSendSchema
-        {
-            get { return BackingStore?.Get<string>("smsSendSchema"); }
-            set { BackingStore?.Set("smsSendSchema", value); }
-        }
-#endif
         /// <summary>Present when `setup` is `unsupportedProvider` because of a setup schema.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -254,7 +238,6 @@ namespace Sphericon.Generated.Models
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "setup", n => { Setup = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderSetup>(); } },
                 { "setupInstructions", n => { SetupInstructions = n.GetStringValue(); } },
-                { "smsSendSchema", n => { SmsSendSchema = n.GetStringValue(); } },
                 { "unsupported", n => { Unsupported = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderUnsupported>(global::Sphericon.Generated.Models.ProviderUnsupported.CreateFromDiscriminatorValue); } },
             };
         }
@@ -277,7 +260,6 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderSetup>("setup", Setup);
             writer.WriteStringValue("setupInstructions", SetupInstructions);
-            writer.WriteStringValue("smsSendSchema", SmsSendSchema);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderUnsupported>("unsupported", Unsupported);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -84,6 +84,10 @@ type Field struct {
 	CallbackOnly bool          `json:"x-callback-only"`
 	WriteOnly    bool          `json:"writeOnly"`
 	Options      *OptionSource `json:"x-options"`
+	// IdentityUntil, on a field the schema's `x-identity` names, makes the part of the value before
+	// its first occurrence the field's identity: a bot token's id before the colon names the bot,
+	// whatever secret follows it.
+	IdentityUntil string `json:"x-identity-until"`
 }
 
 type OptionSource struct {
@@ -103,6 +107,12 @@ type Setup struct {
 	// CallbackSetup is the adapter's capability to point a sender's callbacks at a URL and read
 	// where they point (ADR 0308).
 	CallbackSetup bool
+	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and
+	// release it (ADR 0319): its own hook setup, or the callback setup of an SMS Provider.
+	HookSetup bool
+	// SendersPerAccount is how many senders one account takes: an account of a Provider that takes one
+	// is the sender itself, so no other account of the Provider, in any Workspace, has its identity.
+	SendersPerAccount SendersPerAccount
 }
 
 func (s Setup) compatibleSMS() bool {
@@ -168,7 +178,13 @@ func (noLoader) Load(url string) (any, error) {
 // narrower than JSON Schema where storage and the executors need it: the root is an object that
 // takes no property it does not declare, and every property is a string, since settings travel as
 // strings. An empty raw is no schema (nil, nil).
-func parseSchema(raw string) (*Schema, error) {
+func parseSchema(raw string) (*Schema, error) { return parseSchemaOf(raw, false) }
+
+// parseUseSchema is parseSchema for the schema of a sender, which may describe no field: a sender
+// that takes nothing beyond its account.
+func parseUseSchema(raw string) (*Schema, error) { return parseSchemaOf(raw, true) }
+
+func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if raw == "" {
 		return nil, nil
 	}
@@ -191,7 +207,7 @@ func parseSchema(raw string) (*Schema, error) {
 	if err != nil {
 		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
-	if err := checkAppRules(compiled); err != nil {
+	if err := checkAppRules(compiled, noFields); err != nil {
 		return nil, err
 	}
 	schema := Schema{compiled: compiled}
@@ -201,8 +217,8 @@ func parseSchema(raw string) (*Schema, error) {
 	return &schema, nil
 }
 
-func checkAppRules(root *jsonschema.Schema) error {
-	if root.Types == nil || !slices.Equal(root.Types.ToStrings(), []string{"object"}) || len(root.Properties) == 0 {
+func checkAppRules(root *jsonschema.Schema, noFields bool) error {
+	if root.Types == nil || !slices.Equal(root.Types.ToStrings(), []string{"object"}) || (len(root.Properties) == 0 && !noFields) {
 		return schemaProblem(ProblemRootNotObject, "", nil)
 	}
 	if open, _ := root.AdditionalProperties.(bool); open {

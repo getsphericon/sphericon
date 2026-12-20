@@ -9,75 +9,99 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfig"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfig"/>, <see cref="global::Sphericon.Generated.Models.GenericConfig"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfig"/>
+    /// Provider config as returned, discriminated by `kind`. Secrets are omitted.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class IntegrationConfig : IBackedModel, IComposedTypeWrapper, IParsable
+    public partial class IntegrationConfig : IAdditionalDataHolder, IBackedModel, IParsable
     {
+        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
+        public IDictionary<string, object> AdditionalData
+        {
+            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
+            set { BackingStore.Set("AdditionalData", value); }
+        }
+        /// <summary>The address the sender is shown by: the value of the use schema&apos;s field annotated `x-identity`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Address
+        {
+            get { return BackingStore?.Get<string?>("address"); }
+            set { BackingStore?.Set("address", value); }
+        }
+#nullable restore
+#else
+        public string Address
+        {
+            get { return BackingStore?.Get<string>("address"); }
+            set { BackingStore?.Set("address", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfig"/></summary>
+        /// <summary>How an SMS sender&apos;s callbacks reach the Integration&apos;s hook; absent for a sender of another Channel.</summary>
+        public global::Sphericon.Generated.Models.CallbackSetup? CallbackSetup
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CallbackSetup?>("callbackSetup"); }
+            set { BackingStore?.Set("callbackSetup", value); }
+        }
+        /// <summary>The Channel the sender sends on.</summary>
+        public global::Sphericon.Generated.Models.IntegrationChannel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationChannel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
+        /// <summary>The Connection the sender sends through.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConnectedSmsConfig? ConnectedSmsConfig
+        public string? ConnectionId
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfig?>("ConnectedSmsConfig"); }
-            set { BackingStore?.Set("ConnectedSmsConfig", value); }
+            get { return BackingStore?.Get<string?>("connectionId"); }
+            set { BackingStore?.Set("connectionId", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConnectedSmsConfig ConnectedSmsConfig
+        public string ConnectionId
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfig>("ConnectedSmsConfig"); }
-            set { BackingStore?.Set("ConnectedSmsConfig", value); }
+            get { return BackingStore?.Get<string>("connectionId"); }
+            set { BackingStore?.Set("connectionId", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfig"/></summary>
+        /// <summary>The kind property</summary>
+        public global::Sphericon.Generated.Models.IntegrationConfig_kind? Kind
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationConfig_kind?>("kind"); }
+            set { BackingStore?.Set("kind", value); }
+        }
+        /// <summary>The Provider&apos;s id, as the provider catalog names it.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConnectedTelegramConfig? ConnectedTelegramConfig
+        public string? ProviderId
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedTelegramConfig?>("ConnectedTelegramConfig"); }
-            set { BackingStore?.Set("ConnectedTelegramConfig", value); }
+            get { return BackingStore?.Get<string?>("providerId"); }
+            set { BackingStore?.Set("providerId", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConnectedTelegramConfig ConnectedTelegramConfig
+        public string ProviderId
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedTelegramConfig>("ConnectedTelegramConfig"); }
-            set { BackingStore?.Set("ConnectedTelegramConfig", value); }
+            get { return BackingStore?.Get<string>("providerId"); }
+            set { BackingStore?.Set("providerId", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.GenericConfig"/></summary>
+        /// <summary>The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.GenericConfig? GenericConfig
+        public global::Sphericon.Generated.Models.SenderValues? Values
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.GenericConfig?>("GenericConfig"); }
-            set { BackingStore?.Set("GenericConfig", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SenderValues?>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.GenericConfig GenericConfig
+        public global::Sphericon.Generated.Models.SenderValues Values
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.GenericConfig>("GenericConfig"); }
-            set { BackingStore?.Set("GenericConfig", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TelegramConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.TelegramConfig? TelegramConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramConfig?>("TelegramConfig"); }
-            set { BackingStore?.Set("TelegramConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.TelegramConfig TelegramConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramConfig>("TelegramConfig"); }
-            set { BackingStore?.Set("TelegramConfig", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SenderValues>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #endif
         /// <summary>
@@ -86,6 +110,7 @@ namespace Sphericon.Generated.Models
         public IntegrationConfig()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -95,25 +120,7 @@ namespace Sphericon.Generated.Models
         public static global::Sphericon.Generated.Models.IntegrationConfig CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
-            var result = new global::Sphericon.Generated.Models.IntegrationConfig();
-            if("connectedSms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.ConnectedSmsConfig = new global::Sphericon.Generated.Models.ConnectedSmsConfig();
-            }
-            else if("connectedTelegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.ConnectedTelegramConfig = new global::Sphericon.Generated.Models.ConnectedTelegramConfig();
-            }
-            else if("generic".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.GenericConfig = new global::Sphericon.Generated.Models.GenericConfig();
-            }
-            else if("telegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.TelegramConfig = new global::Sphericon.Generated.Models.TelegramConfig();
-            }
-            return result;
+            return new global::Sphericon.Generated.Models.IntegrationConfig();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -121,23 +128,16 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(ConnectedSmsConfig != null)
+            return new Dictionary<string, Action<IParseNode>>
             {
-                return ConnectedSmsConfig.GetFieldDeserializers();
-            }
-            else if(ConnectedTelegramConfig != null)
-            {
-                return ConnectedTelegramConfig.GetFieldDeserializers();
-            }
-            else if(GenericConfig != null)
-            {
-                return GenericConfig.GetFieldDeserializers();
-            }
-            else if(TelegramConfig != null)
-            {
-                return TelegramConfig.GetFieldDeserializers();
-            }
-            return new Dictionary<string, Action<IParseNode>>();
+                { "address", n => { Address = n.GetStringValue(); } },
+                { "callbackSetup", n => { CallbackSetup = n.GetEnumValue<global::Sphericon.Generated.Models.CallbackSetup>(); } },
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>(); } },
+                { "connectionId", n => { ConnectionId = n.GetStringValue(); } },
+                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationConfig_kind>(); } },
+                { "providerId", n => { ProviderId = n.GetStringValue(); } },
+                { "values", n => { Values = n.GetObjectValue<global::Sphericon.Generated.Models.SenderValues>(global::Sphericon.Generated.Models.SenderValues.CreateFromDiscriminatorValue); } },
+            };
         }
         /// <summary>
         /// Serializes information the current object
@@ -146,22 +146,14 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(ConnectedSmsConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmsConfig>(null, ConnectedSmsConfig);
-            }
-            else if(ConnectedTelegramConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedTelegramConfig>(null, ConnectedTelegramConfig);
-            }
-            else if(GenericConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.GenericConfig>(null, GenericConfig);
-            }
-            else if(TelegramConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramConfig>(null, TelegramConfig);
-            }
+            writer.WriteStringValue("address", Address);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.CallbackSetup>("callbackSetup", CallbackSetup);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>("channel", Channel);
+            writer.WriteStringValue("connectionId", ConnectionId);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationConfig_kind>("kind", Kind);
+            writer.WriteStringValue("providerId", ProviderId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SenderValues>("values", Values);
+            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

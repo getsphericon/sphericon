@@ -54,7 +54,7 @@ model IntegrationResource {
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
   inbound: InboundResource | null;
 
-  /** The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
+  /** The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox) */
   inboundAdapters: string[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
@@ -93,7 +93,7 @@ interface Integrations
       {},
       IntegrationList
     > {
-  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
+  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
   @action("regenerate-key")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -113,7 +113,7 @@ interface Integrations
 );
 @@doc(
   Integrations.delete,
-  "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort."
+  "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort."
 );
 
 /** A Sending integration using a shared SMTP Connection. */

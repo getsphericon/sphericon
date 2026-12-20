@@ -4639,7 +4639,7 @@ export const siteIntegrationsCreate = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A Telegram integration's webhook is removed, best effort. Owners and admins only.
+ * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only.
  */
 export const siteIntegrationsDelete = <ThrowOnError extends boolean = false>(options: Options<SiteIntegrationsDeleteData, ThrowOnError>): RequestResult<SiteIntegrationsDeleteResponses, SiteIntegrationsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<SiteIntegrationsDeleteResponses, SiteIntegrationsDeleteErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -4719,7 +4719,7 @@ export const siteIntegrationsSaveCredentials = <ThrowOnError extends boolean = f
 });
 
 /**
- * Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only.
+ * Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.
  */
 export const siteIntegrationsRegenerateKey = <ThrowOnError extends boolean = false>(options: Options<SiteIntegrationsRegenerateKeyData, ThrowOnError>): RequestResult<SiteIntegrationsRegenerateKeyResponses, SiteIntegrationsRegenerateKeyErrors, ThrowOnError> => (options.client ?? client).post<SiteIntegrationsRegenerateKeyResponses, SiteIntegrationsRegenerateKeyErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

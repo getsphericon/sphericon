@@ -136,7 +136,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -1197,8 +1196,9 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		smsCallbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.SMSCallbackConfigurer)
+		hooks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i), telegram.NewWebhooks(cfg.TelegramBotAPIURL)), nil
+			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.
@@ -1401,7 +1401,7 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
-		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
+		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
 		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[providerexec.Executor](i)), nil

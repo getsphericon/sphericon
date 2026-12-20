@@ -17,23 +17,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// LinkTelegramSender authorizes a bot and attaches the Connection to an existing sender.
-func LinkTelegramSender(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.SiteIntegrationResource, error) {
+// SaveTelegramToken saves a bot token on the Connection the sender sends through, as an Owner does to
+// recover a bot or to rotate its token. A bot is one account of the whole Instance, so the token
+// replaces the one of the sender's own account and never opens a second one.
+func SaveTelegramToken(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.ConnectionResource, error) {
 	t.Helper()
-	// test writes: the sender uses newly authorized credentials.
-	connection, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: "Telegram bot", ProviderId: "telegram",
-		Authorization: siteapi.ConnectionSettings{"token": token},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
-	if err != nil {
-		return nil, err
-	}
-	// test writes: attaching the Connection is the recovery or migration under test.
-	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
-		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewConnectedTelegramConfigInputSiteIntegrationConfigInputSum(
-			siteapi.ConnectedTelegramConfigInput{ConnectionId: connection.ID},
-		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: sender})
+	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: sender})
+	require.NoError(t, err)
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, ok)
+	// test writes: the sender uses the newly saved credentials.
+	return c.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+		Name: siteapi.Name(row.Name), Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": token}),
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ID: cfg.ConnectionId.Value})
 }
 
 // TelegramBot is a fixture Telegram Integration and its bot, as the fake Bot API

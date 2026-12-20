@@ -10546,7 +10546,7 @@ const (
 	// IntegrationAcmeSecondTelegramName is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramName = "Acme second bot"
 	// IntegrationAcmeSecondTelegramProvider is from fixtures/integrations.
-	IntegrationAcmeSecondTelegramProvider = "telegram"
+	IntegrationAcmeSecondTelegramProvider = "generic"
 	// IntegrationAcmeSesEventPublishingID is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingID = 946610
 	// IntegrationAcmeSesEventPublishingIngestKey is from fixtures/integrations.
@@ -10594,7 +10594,7 @@ const (
 	// IntegrationAcmeSmsName is from fixtures/integrations.
 	IntegrationAcmeSmsName = "Acme Twilio"
 	// IntegrationAcmeSmsProvider is from fixtures/integrations.
-	IntegrationAcmeSmsProvider = "sms"
+	IntegrationAcmeSmsProvider = "generic"
 	// IntegrationAcmeSmtpLoginID is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginID = 7300
 	// IntegrationAcmeSmtpLoginIngestKey is from fixtures/integrations.
@@ -10610,7 +10610,7 @@ const (
 	// IntegrationAcmeTelegramName is from fixtures/integrations.
 	IntegrationAcmeTelegramName = "Acme bot"
 	// IntegrationAcmeTelegramProvider is from fixtures/integrations.
-	IntegrationAcmeTelegramProvider = "telegram"
+	IntegrationAcmeTelegramProvider = "generic"
 	// IntegrationAllowanceDefaultID is from fixtures/integrations.
 	IntegrationAllowanceDefaultID = 946401
 	// IntegrationAllowanceDefaultIngestKey is from fixtures/integrations.
@@ -10906,7 +10906,7 @@ const (
 	// IntegrationBenchedBotName is from fixtures/integrations.
 	IntegrationBenchedBotName = "Benched bot"
 	// IntegrationBenchedBotProvider is from fixtures/integrations.
-	IntegrationBenchedBotProvider = "telegram"
+	IntegrationBenchedBotProvider = "generic"
 	// IntegrationBenchedDisabledBotID is from fixtures/integrations.
 	IntegrationBenchedDisabledBotID = 980080
 	// IntegrationBenchedDisabledBotIngestKey is from fixtures/integrations.
@@ -10914,7 +10914,7 @@ const (
 	// IntegrationBenchedDisabledBotName is from fixtures/integrations.
 	IntegrationBenchedDisabledBotName = "Benched disabled bot"
 	// IntegrationBenchedDisabledBotProvider is from fixtures/integrations.
-	IntegrationBenchedDisabledBotProvider = "telegram"
+	IntegrationBenchedDisabledBotProvider = "generic"
 	// IntegrationBouncedDefaultID is from fixtures/integrations.
 	IntegrationBouncedDefaultID = 903500
 	// IntegrationBouncedDefaultIngestKey is from fixtures/integrations.
@@ -10986,7 +10986,7 @@ const (
 	// IntegrationChatsTelegramName is from fixtures/integrations.
 	IntegrationChatsTelegramName = "Chats bot"
 	// IntegrationChatsTelegramProvider is from fixtures/integrations.
-	IntegrationChatsTelegramProvider = "telegram"
+	IntegrationChatsTelegramProvider = "generic"
 	// IntegrationControlledDefaultID is from fixtures/integrations.
 	IntegrationControlledDefaultID = 904100
 	// IntegrationControlledDefaultIngestKey is from fixtures/integrations.
@@ -11002,7 +11002,7 @@ const (
 	// IntegrationControlledTelegramName is from fixtures/integrations.
 	IntegrationControlledTelegramName = "Controlled bot"
 	// IntegrationControlledTelegramProvider is from fixtures/integrations.
-	IntegrationControlledTelegramProvider = "telegram"
+	IntegrationControlledTelegramProvider = "generic"
 	// IntegrationCrackedDefaultID is from fixtures/integrations.
 	IntegrationCrackedDefaultID = 947100
 	// IntegrationCrackedDefaultIngestKey is from fixtures/integrations.
@@ -11066,7 +11066,7 @@ const (
 	// IntegrationDeclaredSMSName is from fixtures/integrations.
 	IntegrationDeclaredSMSName = "Declared Twilio"
 	// IntegrationDeclaredSMSProvider is from fixtures/integrations.
-	IntegrationDeclaredSMSProvider = "sms"
+	IntegrationDeclaredSMSProvider = "generic"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
@@ -11106,7 +11106,7 @@ const (
 	// IntegrationDmTexterSmsDay1Name is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1Name = "DmTexter Twilio, one text a day"
 	// IntegrationDmTexterSmsDay1Provider is from fixtures/integrations.
-	IntegrationDmTexterSmsDay1Provider = "sms"
+	IntegrationDmTexterSmsDay1Provider = "generic"
 	// IntegrationDmTexterSmsID is from fixtures/integrations.
 	IntegrationDmTexterSmsID = 955100
 	// IntegrationDmTexterSmsIngestKey is from fixtures/integrations.
@@ -11114,7 +11114,7 @@ const (
 	// IntegrationDmTexterSmsName is from fixtures/integrations.
 	IntegrationDmTexterSmsName = "DmTexter Twilio"
 	// IntegrationDmTexterSmsProvider is from fixtures/integrations.
-	IntegrationDmTexterSmsProvider = "sms"
+	IntegrationDmTexterSmsProvider = "generic"
 	// IntegrationDomCap1Day2ID is from fixtures/integrations.
 	IntegrationDomCap1Day2ID = 950064
 	// IntegrationDomCap1Day2IngestKey is from fixtures/integrations.
@@ -11138,7 +11138,7 @@ const (
 	// IntegrationDomCap1SmsName is from fixtures/integrations.
 	IntegrationDomCap1SmsName = "Twilio"
 	// IntegrationDomCap1SmsProvider is from fixtures/integrations.
-	IntegrationDomCap1SmsProvider = "sms"
+	IntegrationDomCap1SmsProvider = "generic"
 	// IntegrationDomCap2ID is from fixtures/integrations.
 	IntegrationDomCap2ID = 950063
 	// IntegrationDomCap2IngestKey is from fixtures/integrations.
@@ -11202,7 +11202,7 @@ const (
 	// IntegrationDomTelegramBotName is from fixtures/integrations.
 	IntegrationDomTelegramBotName = "Bot"
 	// IntegrationDomTelegramBotProvider is from fixtures/integrations.
-	IntegrationDomTelegramBotProvider = "telegram"
+	IntegrationDomTelegramBotProvider = "generic"
 	// IntegrationDomTelegramID is from fixtures/integrations.
 	IntegrationDomTelegramID = 950093
 	// IntegrationDomTelegramIngestKey is from fixtures/integrations.
@@ -11226,7 +11226,7 @@ const (
 	// IntegrationDomWindow820SmsName is from fixtures/integrations.
 	IntegrationDomWindow820SmsName = "Twilio"
 	// IntegrationDomWindow820SmsProvider is from fixtures/integrations.
-	IntegrationDomWindow820SmsProvider = "sms"
+	IntegrationDomWindow820SmsProvider = "generic"
 	// IntegrationDomWindowLateID is from fixtures/integrations.
 	IntegrationDomWindowLateID = 950092
 	// IntegrationDomWindowLateIngestKey is from fixtures/integrations.
@@ -11242,7 +11242,7 @@ const (
 	// IntegrationDomWindowLateSmsName is from fixtures/integrations.
 	IntegrationDomWindowLateSmsName = "Twilio"
 	// IntegrationDomWindowLateSmsProvider is from fixtures/integrations.
-	IntegrationDomWindowLateSmsProvider = "sms"
+	IntegrationDomWindowLateSmsProvider = "generic"
 	// IntegrationDoomedDefaultID is from fixtures/integrations.
 	IntegrationDoomedDefaultID = 902100
 	// IntegrationDoomedDefaultIngestKey is from fixtures/integrations.
@@ -11266,7 +11266,7 @@ const (
 	// IntegrationDuffTelegramName is from fixtures/integrations.
 	IntegrationDuffTelegramName = "Duff bot"
 	// IntegrationDuffTelegramProvider is from fixtures/integrations.
-	IntegrationDuffTelegramProvider = "telegram"
+	IntegrationDuffTelegramProvider = "generic"
 	// IntegrationEnvelopeBrokenSesID is from fixtures/integrations.
 	IntegrationEnvelopeBrokenSesID = 1040001
 	// IntegrationEnvelopeBrokenSesIngestKey is from fixtures/integrations.
@@ -11322,7 +11322,7 @@ const (
 	// IntegrationGlobexTelegramName is from fixtures/integrations.
 	IntegrationGlobexTelegramName = "Globex bot"
 	// IntegrationGlobexTelegramProvider is from fixtures/integrations.
-	IntegrationGlobexTelegramProvider = "telegram"
+	IntegrationGlobexTelegramProvider = "generic"
 	// IntegrationGoneDefaultID is from fixtures/integrations.
 	IntegrationGoneDefaultID = 910400
 	// IntegrationGoneDefaultIngestKey is from fixtures/integrations.
@@ -11362,7 +11362,7 @@ const (
 	// IntegrationGoneTelegramName is from fixtures/integrations.
 	IntegrationGoneTelegramName = "Gone bot"
 	// IntegrationGoneTelegramProvider is from fixtures/integrations.
-	IntegrationGoneTelegramProvider = "telegram"
+	IntegrationGoneTelegramProvider = "generic"
 	// IntegrationGrantingSmsID is from fixtures/integrations.
 	IntegrationGrantingSmsID = 1050000
 	// IntegrationGrantingSmsIngestKey is from fixtures/integrations.
@@ -11474,7 +11474,7 @@ const (
 	// IntegrationJcCapNumberName is from fixtures/integrations.
 	IntegrationJcCapNumberName = "Jc cap Twilio"
 	// IntegrationJcCapNumberProvider is from fixtures/integrations.
-	IntegrationJcCapNumberProvider = "sms"
+	IntegrationJcCapNumberProvider = "generic"
 	// IntegrationJcDrainedDefaultID is from fixtures/integrations.
 	IntegrationJcDrainedDefaultID = 928010
 	// IntegrationJcDrainedDefaultIngestKey is from fixtures/integrations.
@@ -11514,7 +11514,7 @@ const (
 	// IntegrationJcSmsKeyName is from fixtures/integrations.
 	IntegrationJcSmsKeyName = "Jc sms Twilio key"
 	// IntegrationJcSmsKeyProvider is from fixtures/integrations.
-	IntegrationJcSmsKeyProvider = "sms"
+	IntegrationJcSmsKeyProvider = "generic"
 	// IntegrationJcSmsNumberID is from fixtures/integrations.
 	IntegrationJcSmsNumberID = 928020
 	// IntegrationJcSmsNumberIngestKey is from fixtures/integrations.
@@ -11522,7 +11522,7 @@ const (
 	// IntegrationJcSmsNumberName is from fixtures/integrations.
 	IntegrationJcSmsNumberName = "Jc sms Twilio"
 	// IntegrationJcSmsNumberProvider is from fixtures/integrations.
-	IntegrationJcSmsNumberProvider = "sms"
+	IntegrationJcSmsNumberProvider = "generic"
 	// IntegrationJcSmsServiceID is from fixtures/integrations.
 	IntegrationJcSmsServiceID = 928021
 	// IntegrationJcSmsServiceIngestKey is from fixtures/integrations.
@@ -11530,7 +11530,7 @@ const (
 	// IntegrationJcSmsServiceName is from fixtures/integrations.
 	IntegrationJcSmsServiceName = "Jc sms Twilio service"
 	// IntegrationJcSmsServiceProvider is from fixtures/integrations.
-	IntegrationJcSmsServiceProvider = "sms"
+	IntegrationJcSmsServiceProvider = "generic"
 	// IntegrationJcStatementObservedDefaultID is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultID = 928001
 	// IntegrationJcStatementObservedDefaultIngestKey is from fixtures/integrations.
@@ -11554,7 +11554,7 @@ const (
 	// IntegrationJcWindowAutoSmsName is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsName = "Jc window auto Twilio"
 	// IntegrationJcWindowAutoSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowAutoSmsProvider = "sms"
+	IntegrationJcWindowAutoSmsProvider = "generic"
 	// IntegrationJcWindowSmsID is from fixtures/integrations.
 	IntegrationJcWindowSmsID = 928030
 	// IntegrationJcWindowSmsIngestKey is from fixtures/integrations.
@@ -11562,7 +11562,7 @@ const (
 	// IntegrationJcWindowSmsName is from fixtures/integrations.
 	IntegrationJcWindowSmsName = "Jc window Twilio"
 	// IntegrationJcWindowSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowSmsProvider = "sms"
+	IntegrationJcWindowSmsProvider = "generic"
 	// IntegrationJeBerlinDefaultID is from fixtures/integrations.
 	IntegrationJeBerlinDefaultID = 913040
 	// IntegrationJeBerlinDefaultIngestKey is from fixtures/integrations.
@@ -11610,7 +11610,7 @@ const (
 	// IntegrationJlTgBobBotAName is from fixtures/integrations.
 	IntegrationJlTgBobBotAName = "Jl bot 922101"
 	// IntegrationJlTgBobBotAProvider is from fixtures/integrations.
-	IntegrationJlTgBobBotAProvider = "telegram"
+	IntegrationJlTgBobBotAProvider = "generic"
 	// IntegrationJlTgBobBotBID is from fixtures/integrations.
 	IntegrationJlTgBobBotBID = 922102
 	// IntegrationJlTgBobBotBIngestKey is from fixtures/integrations.
@@ -11618,7 +11618,7 @@ const (
 	// IntegrationJlTgBobBotBName is from fixtures/integrations.
 	IntegrationJlTgBobBotBName = "Jl bot 922102"
 	// IntegrationJlTgBobBotBProvider is from fixtures/integrations.
-	IntegrationJlTgBobBotBProvider = "telegram"
+	IntegrationJlTgBobBotBProvider = "generic"
 	// IntegrationJlTgBobMailID is from fixtures/integrations.
 	IntegrationJlTgBobMailID = 922103
 	// IntegrationJlTgBobMailIngestKey is from fixtures/integrations.
@@ -11634,7 +11634,7 @@ const (
 	// IntegrationJlTgBothBotsBotAName is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotAName = "Jl bot 922110"
 	// IntegrationJlTgBothBotsBotAProvider is from fixtures/integrations.
-	IntegrationJlTgBothBotsBotAProvider = "telegram"
+	IntegrationJlTgBothBotsBotAProvider = "generic"
 	// IntegrationJlTgBothBotsBotBID is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotBID = 922111
 	// IntegrationJlTgBothBotsBotBIngestKey is from fixtures/integrations.
@@ -11642,7 +11642,7 @@ const (
 	// IntegrationJlTgBothBotsBotBName is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotBName = "Jl bot 922111"
 	// IntegrationJlTgBothBotsBotBProvider is from fixtures/integrations.
-	IntegrationJlTgBothBotsBotBProvider = "telegram"
+	IntegrationJlTgBothBotsBotBProvider = "generic"
 	// IntegrationJlTgCarolBotAID is from fixtures/integrations.
 	IntegrationJlTgCarolBotAID = 922120
 	// IntegrationJlTgCarolBotAIngestKey is from fixtures/integrations.
@@ -11650,7 +11650,7 @@ const (
 	// IntegrationJlTgCarolBotAName is from fixtures/integrations.
 	IntegrationJlTgCarolBotAName = "Jl bot 922120"
 	// IntegrationJlTgCarolBotAProvider is from fixtures/integrations.
-	IntegrationJlTgCarolBotAProvider = "telegram"
+	IntegrationJlTgCarolBotAProvider = "generic"
 	// IntegrationJlTgCarolBotBID is from fixtures/integrations.
 	IntegrationJlTgCarolBotBID = 922121
 	// IntegrationJlTgCarolBotBIngestKey is from fixtures/integrations.
@@ -11658,7 +11658,7 @@ const (
 	// IntegrationJlTgCarolBotBName is from fixtures/integrations.
 	IntegrationJlTgCarolBotBName = "Jl bot 922121"
 	// IntegrationJlTgCarolBotBProvider is from fixtures/integrations.
-	IntegrationJlTgCarolBotBProvider = "telegram"
+	IntegrationJlTgCarolBotBProvider = "generic"
 	// IntegrationJlTgTwoChatsBotID is from fixtures/integrations.
 	IntegrationJlTgTwoChatsBotID = 922130
 	// IntegrationJlTgTwoChatsBotIngestKey is from fixtures/integrations.
@@ -11666,7 +11666,7 @@ const (
 	// IntegrationJlTgTwoChatsBotName is from fixtures/integrations.
 	IntegrationJlTgTwoChatsBotName = "Jl bot 922130"
 	// IntegrationJlTgTwoChatsBotProvider is from fixtures/integrations.
-	IntegrationJlTgTwoChatsBotProvider = "telegram"
+	IntegrationJlTgTwoChatsBotProvider = "generic"
 	// IntegrationJlTgVisitorBotID is from fixtures/integrations.
 	IntegrationJlTgVisitorBotID = 922140
 	// IntegrationJlTgVisitorBotIngestKey is from fixtures/integrations.
@@ -11674,7 +11674,7 @@ const (
 	// IntegrationJlTgVisitorBotName is from fixtures/integrations.
 	IntegrationJlTgVisitorBotName = "Jl bot 922140"
 	// IntegrationJlTgVisitorBotProvider is from fixtures/integrations.
-	IntegrationJlTgVisitorBotProvider = "telegram"
+	IntegrationJlTgVisitorBotProvider = "generic"
 	// IntegrationJlWaitUntilDefaultID is from fixtures/integrations.
 	IntegrationJlWaitUntilDefaultID = 922000
 	// IntegrationJlWaitUntilDefaultIngestKey is from fixtures/integrations.
@@ -11698,7 +11698,7 @@ const (
 	// IntegrationJtTelegramBotAName is from fixtures/integrations.
 	IntegrationJtTelegramBotAName = "JtTelegram bot A"
 	// IntegrationJtTelegramBotAProvider is from fixtures/integrations.
-	IntegrationJtTelegramBotAProvider = "telegram"
+	IntegrationJtTelegramBotAProvider = "generic"
 	// IntegrationJtTelegramBotBID is from fixtures/integrations.
 	IntegrationJtTelegramBotBID = 919401
 	// IntegrationJtTelegramBotBIngestKey is from fixtures/integrations.
@@ -11706,7 +11706,7 @@ const (
 	// IntegrationJtTelegramBotBName is from fixtures/integrations.
 	IntegrationJtTelegramBotBName = "JtTelegram bot B"
 	// IntegrationJtTelegramBotBProvider is from fixtures/integrations.
-	IntegrationJtTelegramBotBProvider = "telegram"
+	IntegrationJtTelegramBotBProvider = "generic"
 	// IntegrationJtTelegramMailID is from fixtures/integrations.
 	IntegrationJtTelegramMailID = 919402
 	// IntegrationJtTelegramMailIngestKey is from fixtures/integrations.
@@ -11730,7 +11730,7 @@ const (
 	// IntegrationKrustySmsName is from fixtures/integrations.
 	IntegrationKrustySmsName = "Krusty Twilio"
 	// IntegrationKrustySmsProvider is from fixtures/integrations.
-	IntegrationKrustySmsProvider = "sms"
+	IntegrationKrustySmsProvider = "generic"
 	// IntegrationLacunaOtherTelegramID is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramID = 7742
 	// IntegrationLacunaOtherTelegramIngestKey is from fixtures/integrations.
@@ -11738,7 +11738,7 @@ const (
 	// IntegrationLacunaOtherTelegramName is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramName = "Lacuna other bot"
 	// IntegrationLacunaOtherTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaOtherTelegramProvider = "telegram"
+	IntegrationLacunaOtherTelegramProvider = "generic"
 	// IntegrationLacunaSmsID is from fixtures/integrations.
 	IntegrationLacunaSmsID = 7740
 	// IntegrationLacunaSmsIngestKey is from fixtures/integrations.
@@ -11746,7 +11746,7 @@ const (
 	// IntegrationLacunaSmsName is from fixtures/integrations.
 	IntegrationLacunaSmsName = "Lacuna Twilio"
 	// IntegrationLacunaSmsProvider is from fixtures/integrations.
-	IntegrationLacunaSmsProvider = "sms"
+	IntegrationLacunaSmsProvider = "generic"
 	// IntegrationLacunaTelegramID is from fixtures/integrations.
 	IntegrationLacunaTelegramID = 7741
 	// IntegrationLacunaTelegramIngestKey is from fixtures/integrations.
@@ -11754,7 +11754,7 @@ const (
 	// IntegrationLacunaTelegramName is from fixtures/integrations.
 	IntegrationLacunaTelegramName = "Lacuna bot"
 	// IntegrationLacunaTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaTelegramProvider = "telegram"
+	IntegrationLacunaTelegramProvider = "generic"
 	// IntegrationLacunaThirdTelegramID is from fixtures/integrations.
 	IntegrationLacunaThirdTelegramID = 7743
 	// IntegrationLacunaThirdTelegramIngestKey is from fixtures/integrations.
@@ -11762,7 +11762,7 @@ const (
 	// IntegrationLacunaThirdTelegramName is from fixtures/integrations.
 	IntegrationLacunaThirdTelegramName = "Lacuna third bot"
 	// IntegrationLacunaThirdTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaThirdTelegramProvider = "telegram"
+	IntegrationLacunaThirdTelegramProvider = "generic"
 	// IntegrationLapsedDefaultID is from fixtures/integrations.
 	IntegrationLapsedDefaultID = 900400
 	// IntegrationLapsedDefaultIngestKey is from fixtures/integrations.
@@ -11890,7 +11890,7 @@ const (
 	// IntegrationMeridianTelegramName is from fixtures/integrations.
 	IntegrationMeridianTelegramName = "Meridian bot"
 	// IntegrationMeridianTelegramProvider is from fixtures/integrations.
-	IntegrationMeridianTelegramProvider = "telegram"
+	IntegrationMeridianTelegramProvider = "generic"
 	// IntegrationMeteredDefaultID is from fixtures/integrations.
 	IntegrationMeteredDefaultID = 946501
 	// IntegrationMeteredDefaultIngestKey is from fixtures/integrations.
@@ -11938,7 +11938,7 @@ const (
 	// IntegrationNobotTelegramName is from fixtures/integrations.
 	IntegrationNobotTelegramName = "Nobot bot"
 	// IntegrationNobotTelegramProvider is from fixtures/integrations.
-	IntegrationNobotTelegramProvider = "telegram"
+	IntegrationNobotTelegramProvider = "generic"
 	// IntegrationOddregionDefaultID is from fixtures/integrations.
 	IntegrationOddregionDefaultID = 946900
 	// IntegrationOddregionDefaultIngestKey is from fixtures/integrations.
@@ -11978,7 +11978,7 @@ const (
 	// IntegrationOrScenariosSmsName is from fixtures/integrations.
 	IntegrationOrScenariosSmsName = "OrScenarios Twilio"
 	// IntegrationOrScenariosSmsProvider is from fixtures/integrations.
-	IntegrationOrScenariosSmsProvider = "sms"
+	IntegrationOrScenariosSmsProvider = "generic"
 	// IntegrationOrScenariosTelegramID is from fixtures/integrations.
 	IntegrationOrScenariosTelegramID = 938203
 	// IntegrationOrScenariosTelegramIngestKey is from fixtures/integrations.
@@ -11986,7 +11986,7 @@ const (
 	// IntegrationOrScenariosTelegramName is from fixtures/integrations.
 	IntegrationOrScenariosTelegramName = "OrScenarios bot"
 	// IntegrationOrScenariosTelegramProvider is from fixtures/integrations.
-	IntegrationOrScenariosTelegramProvider = "telegram"
+	IntegrationOrScenariosTelegramProvider = "generic"
 	// IntegrationOrSmsTwilioID is from fixtures/integrations.
 	IntegrationOrSmsTwilioID = 938081
 	// IntegrationOrSmsTwilioIngestKey is from fixtures/integrations.
@@ -11994,7 +11994,7 @@ const (
 	// IntegrationOrSmsTwilioName is from fixtures/integrations.
 	IntegrationOrSmsTwilioName = "OrSms Twilio"
 	// IntegrationOrSmsTwilioProvider is from fixtures/integrations.
-	IntegrationOrSmsTwilioProvider = "sms"
+	IntegrationOrSmsTwilioProvider = "generic"
 	// IntegrationOvercapDefaultID is from fixtures/integrations.
 	IntegrationOvercapDefaultID = 946300
 	// IntegrationOvercapDefaultIngestKey is from fixtures/integrations.
@@ -12042,7 +12042,7 @@ const (
 	// IntegrationPacerFreeTelegramName is from fixtures/integrations.
 	IntegrationPacerFreeTelegramName = "Pacer free bot"
 	// IntegrationPacerFreeTelegramProvider is from fixtures/integrations.
-	IntegrationPacerFreeTelegramProvider = "telegram"
+	IntegrationPacerFreeTelegramProvider = "generic"
 	// IntegrationPacerSmsID is from fixtures/integrations.
 	IntegrationPacerSmsID = 910300
 	// IntegrationPacerSmsIngestKey is from fixtures/integrations.
@@ -12050,7 +12050,7 @@ const (
 	// IntegrationPacerSmsName is from fixtures/integrations.
 	IntegrationPacerSmsName = "Pacer Twilio"
 	// IntegrationPacerSmsProvider is from fixtures/integrations.
-	IntegrationPacerSmsProvider = "sms"
+	IntegrationPacerSmsProvider = "generic"
 	// IntegrationPacerTelegramID is from fixtures/integrations.
 	IntegrationPacerTelegramID = 910301
 	// IntegrationPacerTelegramIngestKey is from fixtures/integrations.
@@ -12058,7 +12058,7 @@ const (
 	// IntegrationPacerTelegramName is from fixtures/integrations.
 	IntegrationPacerTelegramName = "Pacer bot"
 	// IntegrationPacerTelegramProvider is from fixtures/integrations.
-	IntegrationPacerTelegramProvider = "telegram"
+	IntegrationPacerTelegramProvider = "generic"
 	// IntegrationPatientDefaultID is from fixtures/integrations.
 	IntegrationPatientDefaultID = 903400
 	// IntegrationPatientDefaultIngestKey is from fixtures/integrations.
@@ -12114,7 +12114,7 @@ const (
 	// IntegrationPostlessSmsTwilioName is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioName = "Postless Twilio"
 	// IntegrationPostlessSmsTwilioProvider is from fixtures/integrations.
-	IntegrationPostlessSmsTwilioProvider = "sms"
+	IntegrationPostlessSmsTwilioProvider = "generic"
 	// IntegrationPostmasterID is from fixtures/integrations.
 	IntegrationPostmasterID = 980020
 	// IntegrationPostmasterIngestKey is from fixtures/integrations.
@@ -12138,7 +12138,7 @@ const (
 	// IntegrationQuietTelegramName is from fixtures/integrations.
 	IntegrationQuietTelegramName = "Quiet bot"
 	// IntegrationQuietTelegramProvider is from fixtures/integrations.
-	IntegrationQuietTelegramProvider = "telegram"
+	IntegrationQuietTelegramProvider = "generic"
 	// IntegrationQuotaDefaultID is from fixtures/integrations.
 	IntegrationQuotaDefaultID = 975000
 	// IntegrationQuotaDefaultIngestKey is from fixtures/integrations.
@@ -12250,7 +12250,7 @@ const (
 	// IntegrationRetiredSmsName is from fixtures/integrations.
 	IntegrationRetiredSmsName = "Retired Twilio"
 	// IntegrationRetiredSmsProvider is from fixtures/integrations.
-	IntegrationRetiredSmsProvider = "sms"
+	IntegrationRetiredSmsProvider = "generic"
 	// IntegrationSabreTelegramID is from fixtures/integrations.
 	IntegrationSabreTelegramID = 7301
 	// IntegrationSabreTelegramIngestKey is from fixtures/integrations.
@@ -12258,7 +12258,7 @@ const (
 	// IntegrationSabreTelegramName is from fixtures/integrations.
 	IntegrationSabreTelegramName = "Sabre bot"
 	// IntegrationSabreTelegramProvider is from fixtures/integrations.
-	IntegrationSabreTelegramProvider = "telegram"
+	IntegrationSabreTelegramProvider = "generic"
 	// IntegrationSesSetMissingID is from fixtures/integrations.
 	IntegrationSesSetMissingID = 1110020
 	// IntegrationSesSetMissingIngestKey is from fixtures/integrations.
@@ -12282,7 +12282,7 @@ const (
 	// IntegrationSmsContentHoldName is from fixtures/integrations.
 	IntegrationSmsContentHoldName = "SMS content Hold Twilio"
 	// IntegrationSmsContentHoldProvider is from fixtures/integrations.
-	IntegrationSmsContentHoldProvider = "sms"
+	IntegrationSmsContentHoldProvider = "generic"
 	// IntegrationSqConfirmerEmailID is from fixtures/integrations.
 	IntegrationSqConfirmerEmailID = 974030
 	// IntegrationSqConfirmerEmailIngestKey is from fixtures/integrations.
@@ -12306,7 +12306,7 @@ const (
 	// IntegrationSqTwilioName is from fixtures/integrations.
 	IntegrationSqTwilioName = "Sq Twilio"
 	// IntegrationSqTwilioProvider is from fixtures/integrations.
-	IntegrationSqTwilioProvider = "sms"
+	IntegrationSqTwilioProvider = "generic"
 	// IntegrationStrainedDefaultID is from fixtures/integrations.
 	IntegrationStrainedDefaultID = 980050
 	// IntegrationStrainedDefaultIngestKey is from fixtures/integrations.
@@ -12338,7 +12338,7 @@ const (
 	// IntegrationTextScheduledSmsName is from fixtures/integrations.
 	IntegrationTextScheduledSmsName = "Text scheduled Twilio"
 	// IntegrationTextScheduledSmsProvider is from fixtures/integrations.
-	IntegrationTextScheduledSmsProvider = "sms"
+	IntegrationTextScheduledSmsProvider = "generic"
 	// IntegrationTgBothGrantedID is from fixtures/integrations.
 	IntegrationTgBothGrantedID = 998210
 	// IntegrationTgBothGrantedIngestKey is from fixtures/integrations.
@@ -12346,7 +12346,7 @@ const (
 	// IntegrationTgBothGrantedName is from fixtures/integrations.
 	IntegrationTgBothGrantedName = "Bot"
 	// IntegrationTgBothGrantedProvider is from fixtures/integrations.
-	IntegrationTgBothGrantedProvider = "telegram"
+	IntegrationTgBothGrantedProvider = "generic"
 	// IntegrationTgOneDeniedID is from fixtures/integrations.
 	IntegrationTgOneDeniedID = 998220
 	// IntegrationTgOneDeniedIngestKey is from fixtures/integrations.
@@ -12354,7 +12354,7 @@ const (
 	// IntegrationTgOneDeniedName is from fixtures/integrations.
 	IntegrationTgOneDeniedName = "Bot"
 	// IntegrationTgOneDeniedProvider is from fixtures/integrations.
-	IntegrationTgOneDeniedProvider = "telegram"
+	IntegrationTgOneDeniedProvider = "generic"
 	// IntegrationTgOneOfTwoID is from fixtures/integrations.
 	IntegrationTgOneOfTwoID = 998200
 	// IntegrationTgOneOfTwoIngestKey is from fixtures/integrations.
@@ -12362,7 +12362,7 @@ const (
 	// IntegrationTgOneOfTwoName is from fixtures/integrations.
 	IntegrationTgOneOfTwoName = "Bot"
 	// IntegrationTgOneOfTwoProvider is from fixtures/integrations.
-	IntegrationTgOneOfTwoProvider = "telegram"
+	IntegrationTgOneOfTwoProvider = "generic"
 	// IntegrationTgVisitorID is from fixtures/integrations.
 	IntegrationTgVisitorID = 998230
 	// IntegrationTgVisitorIngestKey is from fixtures/integrations.
@@ -12370,7 +12370,7 @@ const (
 	// IntegrationTgVisitorName is from fixtures/integrations.
 	IntegrationTgVisitorName = "Bot"
 	// IntegrationTgVisitorProvider is from fixtures/integrations.
-	IntegrationTgVisitorProvider = "telegram"
+	IntegrationTgVisitorProvider = "generic"
 	// IntegrationThrottledDefaultID is from fixtures/integrations.
 	IntegrationThrottledDefaultID = 946200
 	// IntegrationThrottledDefaultIngestKey is from fixtures/integrations.
@@ -12386,7 +12386,7 @@ const (
 	// IntegrationTrackChannelsSmsName is from fixtures/integrations.
 	IntegrationTrackChannelsSmsName = "Track channels Twilio"
 	// IntegrationTrackChannelsSmsProvider is from fixtures/integrations.
-	IntegrationTrackChannelsSmsProvider = "sms"
+	IntegrationTrackChannelsSmsProvider = "generic"
 	// IntegrationTrackChannelsTelegramID is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramID = 1020002
 	// IntegrationTrackChannelsTelegramIngestKey is from fixtures/integrations.
@@ -12394,7 +12394,7 @@ const (
 	// IntegrationTrackChannelsTelegramName is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramName = "Track channels bot"
 	// IntegrationTrackChannelsTelegramProvider is from fixtures/integrations.
-	IntegrationTrackChannelsTelegramProvider = "telegram"
+	IntegrationTrackChannelsTelegramProvider = "generic"
 	// IntegrationTrackConsentAutomationID is from fixtures/integrations.
 	IntegrationTrackConsentAutomationID = 1020000
 	// IntegrationTrackConsentAutomationIngestKey is from fixtures/integrations.
@@ -12410,7 +12410,7 @@ const (
 	// IntegrationTrackErasureBotName is from fixtures/integrations.
 	IntegrationTrackErasureBotName = "Track erasure bot"
 	// IntegrationTrackErasureBotProvider is from fixtures/integrations.
-	IntegrationTrackErasureBotProvider = "telegram"
+	IntegrationTrackErasureBotProvider = "generic"
 	// IntegrationUmbrellaDefaultID is from fixtures/integrations.
 	IntegrationUmbrellaDefaultID = 910
 	// IntegrationUmbrellaDefaultIngestKey is from fixtures/integrations.
@@ -12434,7 +12434,7 @@ const (
 	// IntegrationUnpluggedTelegramName is from fixtures/integrations.
 	IntegrationUnpluggedTelegramName = "Unplugged bot"
 	// IntegrationUnpluggedTelegramProvider is from fixtures/integrations.
-	IntegrationUnpluggedTelegramProvider = "telegram"
+	IntegrationUnpluggedTelegramProvider = "generic"
 	// IntegrationUnstatedConfirmingDefaultID is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultID = 900600
 	// IntegrationUnstatedConfirmingDefaultIngestKey is from fixtures/integrations.
@@ -12458,7 +12458,7 @@ const (
 	// IntegrationVantageTelegramName is from fixtures/integrations.
 	IntegrationVantageTelegramName = "Vantage bot"
 	// IntegrationVantageTelegramProvider is from fixtures/integrations.
-	IntegrationVantageTelegramProvider = "telegram"
+	IntegrationVantageTelegramProvider = "generic"
 	// InvitationAcmeAliceMemberEmail is from fixtures/invitations.
 	InvitationAcmeAliceMemberEmail = "alice@acme.test"
 	// InvitationAcmeAliceMemberID is from fixtures/invitations.

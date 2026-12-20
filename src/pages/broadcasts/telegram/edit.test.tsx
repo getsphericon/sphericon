@@ -45,7 +45,13 @@ const TELEGRAM_INTEGRATION = {
   ...emailIntegration(testId(2), 'News bot'),
   channel: 'telegram' as const,
   provider: 'telegram' as const,
-  config: { kind: 'telegram' as const, token: '', botId: 7, username: 'news_bot' },
+  config: {
+    kind: 'generic' as const,
+    providerId: 'telegram',
+    channel: 'telegram' as const,
+    values: { username: 'news_bot' },
+    address: 'news_bot',
+  },
 }
 
 const WORKSPACE = workspacePayload({ postalAddress: null })
@@ -77,7 +83,7 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
 
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Sender' }).click()
-  await screen.getByRole('option', { name: '@news_bot · News bot' }).click()
+  await screen.getByRole('option', { name: 'news_bot · News bot' }).click()
   // Written as Telegram shows it, the bold made by the toolbar, and stored as Telegram's HTML.
   await screen.getByRole('textbox', { name: 'Message' }).fill('Hello ')
   await screen.getByRole('button', { name: 'Bold' }).click()

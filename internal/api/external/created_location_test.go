@@ -97,7 +97,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			token := env.Telegram.AddBot(7000000077, "located_bot")
 			id := externalTelegramAccount(t, c, token)
 			res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-				Name: "Located", Config: externalTelegramConfig(id),
+				Name: "Located", Config: externalTelegramConfig(id, "acme_loc_bot"),
 			}, externalapi.IntegrationsCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}

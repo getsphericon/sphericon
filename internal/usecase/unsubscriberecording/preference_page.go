@@ -428,8 +428,8 @@ func (u *UseCase) botName(ctx context.Context, s *ent.Scoped, integrationID int6
 		return "", err
 	}
 	cfg, err := u.integrations.Redact(bot)
-	if err != nil || cfg.Telegram == nil || cfg.Telegram.Username == "" {
+	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
 		return "", err
 	}
-	return "@" + cfg.Telegram.Username, nil
+	return "@" + cfg.Generic.Address, nil
 }

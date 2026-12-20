@@ -42,7 +42,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
     inbound: Optional[InboundResource] = None
-    # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+    # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
     inbound_adapters: Optional[list[str]] = None
     # Whether this is the default provider for its channel
     is_default: Optional[bool] = None

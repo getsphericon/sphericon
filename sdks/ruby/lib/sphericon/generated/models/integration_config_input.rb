@@ -5,45 +5,74 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
+      # Provider config submitted by the caller, discriminated by `kind`.
       class IntegrationConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
+        include MicrosoftKiotaAbstractions::AdditionalDataHolder
+
+        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+        def additional_data
+          @backing_store.get("AdditionalData")
+        end
+
+        def additional_data=(value)
+          @backing_store.set("AdditionalData", value)
+        end
 
         # Stores model information.
         attr_accessor :backing_store
 
-        # Composed type representation for type ConnectedSmsConfigInput
-        def connected_sms_config_input
-          @backing_store.get("ConnectedSmsConfigInput")
+        # The Channel the sender sends on.
+        def channel
+          @backing_store.get("channel")
         end
 
-        def connected_sms_config_input=(value)
-          @backing_store.set("ConnectedSmsConfigInput", value)
+        def channel=(value)
+          @backing_store.set("channel", value)
         end
 
-        # Composed type representation for type ConnectedTelegramConfigInput
-        def connected_telegram_config_input
-          @backing_store.get("ConnectedTelegramConfigInput")
+        # The Connection the sender sends through.
+        def connection_id
+          @backing_store.get("connectionId")
         end
 
-        def connected_telegram_config_input=(value)
-          @backing_store.set("ConnectedTelegramConfigInput", value)
+        def connection_id=(value)
+          @backing_store.set("connectionId", value)
         end
 
-        # Composed type representation for type GenericConfigInput
-        def generic_config_input
-          @backing_store.get("GenericConfigInput")
+        # The kind property
+        def kind
+          @backing_store.get("kind")
         end
 
-        def generic_config_input=(value)
-          @backing_store.set("GenericConfigInput", value)
+        def kind=(value)
+          @backing_store.set("kind", value)
+        end
+
+        # The Provider's id, as the provider catalog names it.
+        def provider_id
+          @backing_store.get("providerId")
+        end
+
+        def provider_id=(value)
+          @backing_store.set("providerId", value)
+        end
+
+        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+        def values
+          @backing_store.get("values")
+        end
+
+        def values=(value)
+          @backing_store.set("values", value)
         end
 
         # Instantiates a new IntegrationConfigInput and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+          @backing_store.set("AdditionalData", {})
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -52,28 +81,19 @@ module Sphericon
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          result = IntegrationConfigInput.new
-          mapping_value = parse_node.get_child_node("kind")&.get_string_value
-          if mapping_value&.downcase == "connectedSms".downcase
-            result.connected_sms_config_input = Sphericon::Generated::Models::ConnectedSmsConfigInput.new
-          elsif mapping_value&.downcase == "connectedTelegram".downcase
-            result.connected_telegram_config_input = Sphericon::Generated::Models::ConnectedTelegramConfigInput.new
-          elsif mapping_value&.downcase == "generic".downcase
-            result.generic_config_input = Sphericon::Generated::Models::GenericConfigInput.new
-          else
-            result.connected_sms_config_input = Sphericon::Generated::Models::ConnectedSmsConfigInput.new
-            result.connected_telegram_config_input = Sphericon::Generated::Models::ConnectedTelegramConfigInput.new
-            result.generic_config_input = Sphericon::Generated::Models::GenericConfigInput.new
-          end
-          result
+          IntegrationConfigInput.new
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("ConnectedTelegramConfigInput"), @backing_store.get("GenericConfigInput")) if @backing_store.get("ConnectedSmsConfigInput") || @backing_store.get("ConnectedTelegramConfigInput") || @backing_store.get("GenericConfigInput")
-
-          {}
+          {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
+            "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::IntegrationConfigInputKind)) },
+            "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
+            "values" => ->(n) { @backing_store.set("values", n.get_object_value(->(pn) { Sphericon::Generated::Models::SenderValues.create_from_discriminator_value(pn) })) }
+          }
         end
 
         # Serializes information the current object
@@ -82,8 +102,12 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ConnectedSmsConfigInput"), @backing_store.get("ConnectedTelegramConfigInput"), @backing_store.get("GenericConfigInput")].compact
-          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
+          writer.write_enum_value("channel", @backing_store.get("channel"))
+          writer.write_string_value("connectionId", @backing_store.get("connectionId"))
+          writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_string_value("providerId", @backing_store.get("providerId"))
+          writer.write_object_value("values", @backing_store.get("values"))
+          writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end
     end

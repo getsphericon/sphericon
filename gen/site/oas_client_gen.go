@@ -1182,8 +1182,8 @@ type Invoker interface {
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
 	// it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active
-	// email automation through the default, uses it. A Telegram integration's webhook is removed, best
-	// effort. Owners and admins only.
+	// email automation through the default, uses it. A hook URL registered at the Provider is released,
+	// best effort. Owners and admins only.
 	//
 	// DELETE /workspaces/{workspaceId}/integrations/{id}
 	SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error
@@ -1201,9 +1201,9 @@ type Invoker interface {
 	SiteIntegrationsList(ctx context.Context, params SiteIntegrationsListParams) ([]SiteIntegrationResource, error)
 	// SiteIntegrationsRegenerateKey invokes SiteIntegrations_regenerateKey operation.
 	//
-	// Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram
-	// integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404.
-	// Owners and admins only.
+	// Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at
+	// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
+	// and admins only.
 	//
 	// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
 	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
@@ -26984,8 +26984,8 @@ func (c *Client) sendSiteIntegrationsCreate(ctx context.Context, request *SiteCr
 //
 // Delete an integration for good: it leaves the list, gives up the default and is never restored; what
 // it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active
-// email automation through the default, uses it. A Telegram integration's webhook is removed, best
-// effort. Owners and admins only.
+// email automation through the default, uses it. A hook URL registered at the Provider is released,
+// best effort. Owners and admins only.
 //
 // DELETE /workspaces/{workspaceId}/integrations/{id}
 func (c *Client) SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error {
@@ -27432,9 +27432,9 @@ func (c *Client) sendSiteIntegrationsList(ctx context.Context, params SiteIntegr
 
 // SiteIntegrationsRegenerateKey invokes SiteIntegrations_regenerateKey operation.
 //
-// Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram
-// integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404.
-// Owners and admins only.
+// Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at
+// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
+// and admins only.
 //
 // POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
 func (c *Client) SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error) {

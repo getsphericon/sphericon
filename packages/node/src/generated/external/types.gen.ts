@@ -4373,43 +4373,6 @@ export type ConfirmationResource = {
   createdAt: Timestamp;
 };
 
-/**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export type ConnectedSmsConfig = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-  callbackSetup: CallbackSetup;
-};
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export type ConnectedSmsConfigInput = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-};
-
-/**
- * The bot's public profile and its Connection.
- */
-export type ConnectedTelegramConfig = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-  botId: number;
-  username: string;
-};
-
-/**
- * Attach a Telegram Connection to a sending route.
- */
-export type ConnectedTelegramConfigInput = {
-  kind: 'connectedTelegram';
-  connectionId: EntityId;
-};
-
 export type ConnectionAccountBalance = {
   amount: number;
   currency: string;
@@ -6395,13 +6358,7 @@ export type CreateEmailBroadcastInput = {
 /**
  * Sender settings submitted on creation, discriminated by `kind`.
  */
-export type CreateIntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type CreateIntegrationConfigInput = GenericConfigInput;
 
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
@@ -9853,6 +9810,10 @@ export type GenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -10292,26 +10253,12 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 /**
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
-export type IntegrationConfig = ({
-  kind: 'generic';
-} & GenericConfig) | ({
-  kind: 'telegram';
-} & TelegramConfig) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig);
+export type IntegrationConfig = GenericConfig;
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
-export type IntegrationConfigInput = ({
-  kind: 'generic';
-} & GenericConfigInput) | ({
-  kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+export type IntegrationConfigInput = GenericConfigInput;
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -10337,8 +10284,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  TELEGRAM: 'telegram',
-  SMS: 'sms',
   GENERIC: 'generic'
 } as const;
 
@@ -10400,7 +10345,7 @@ export type IntegrationResource = {
    */
   inbound: InboundResource | null;
   /**
-   * The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+   * The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
    */
   inboundAdapters: Array<string>;
   /**
@@ -13011,7 +12956,6 @@ export type ProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
 };
 
 /**
@@ -15600,13 +15544,6 @@ export type SmsReceivedWebhookEvent = {
 };
 
 /**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export type SmsSenderSettings = {
-  [key: string]: string;
-};
-
-/**
  * A Step that sends an SMS through the Integration it names
  */
 export type SmsStep = {
@@ -16715,21 +16652,6 @@ export type TelegramButtonInput = {
    * The URL it opens: absolute, http or https
    */
   url: string;
-};
-
-/**
- * A Telegram bot without its token: who it is, as Telegram said when it was connected
- */
-export type TelegramConfig = {
-  kind: 'telegram';
-  /**
-   * The bot's numeric Telegram id
-   */
-  botId: number;
-  /**
-   * The bot's
-   */
-  username: string;
 };
 
 /**

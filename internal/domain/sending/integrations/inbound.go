@@ -108,7 +108,7 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 		if err != nil {
 			return err
 		}
-		kind, err := kindOf(current.Provider)
+		kind, err := m.kindOfRow(ctx, current)
 		if err != nil {
 			return err
 		}

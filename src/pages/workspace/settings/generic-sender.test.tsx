@@ -32,7 +32,7 @@ const object = (required: string[], properties: Record<string, unknown>) =>
   JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
 
 // A made-up Provider the console has never heard of: only its use schemas describe its senders
-// (ADR 0319). It sends SMS through the typed kind, and email and Telegram through the generic one.
+// (ADR 0319). It sends email and SMS through the generic kind, and Telegram too.
 const useSchemas = {
   emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }),
   smsSend: object(['from'], { from: { type: 'string', title: 'From number' } }),
@@ -47,7 +47,6 @@ const madeUp = siteProvider({
   capabilities: zProviderCapability.options.filter((capability) => capability in useSchemas),
   setup: 'accountSchema',
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
-  smsSendSchema: object(['from'], { from: { type: 'string', title: 'From number' } }),
   useSchemas,
   accountNoun: 'workspace',
   accountNounPlural: 'workspaces',
@@ -102,12 +101,13 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
       })
     }),
   ])
-  // The typed kind keeps the Channel it serves; the schemas the Provider adds are the other choices.
+  // Each schema the Provider publishes is a Channel to choose.
   await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
-  await expect.element(screen.getByRole('textbox', { name: 'From number' })).toBeVisible()
-  await screen.getByText('Email', { exact: true }).click()
   await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'From number' })).not.toBeInTheDocument()
+  await screen.getByText('SMS', { exact: true }).click()
+  await expect.element(screen.getByRole('textbox', { name: 'From number' })).toBeVisible()
+  await screen.getByText('Email', { exact: true }).click()
   await expectAccessible()
 
   await screen.getByRole('textbox', { name: 'From address' }).fill('hello@example.com')
@@ -140,7 +140,6 @@ test('shows a value the server refuses under its field', async () => {
       }),
     ),
   ])
-  await screen.getByText('Email', { exact: true }).click()
   await screen.getByRole('textbox', { name: 'From address' }).fill('nobody')
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(screen.getByText('From address is not valid.')).toBeVisible()

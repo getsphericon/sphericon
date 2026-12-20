@@ -1285,30 +1285,16 @@ var errUnknownProvider = errors.New("unsupported provider")
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.GenericConfigInputIntegrationConfigInputSum:
+	if in.OneOf.Type == externalapi.GenericConfigInputIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
-	case externalapi.ConnectedTelegramConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union is a type of its own.
 func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
+	if in.OneOf.Type == externalapi.GenericConfigInputCreateIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
-	case externalapi.ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

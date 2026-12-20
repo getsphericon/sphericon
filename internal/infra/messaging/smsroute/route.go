@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -21,17 +22,17 @@ const (
 	CallbacksNone CallbackSetup = "none"
 )
 
-// Config holds the sender settings. The Connection holds the credentials.
+// Config is what a generic SMS sender (ADR 0319) stores that a send reads: the values of the
+// Provider's SMS use schema, and its Callback setup. The Connection holds the credentials.
 type Config struct {
-	CallbackSetup CallbackSetup `json:"callbackSetup"`
-	ClaimProvider providers.ID  `json:"claimProvider,omitempty"`
-	// Settings is the object the Provider's SMS use schema describes: the sender (`from`) and the
+	CallbackSetup CallbackSetup `json:"callbackSetup,omitempty"`
+	// Values is the object the Provider's SMS use schema describes: the sender (`from`) and the
 	// fields it depends on. The executor receives it as it is.
-	Settings map[string]string `json:"settings"`
+	Values map[string]string `json:"values"`
 }
 
-// From is the sender the settings name.
-func (cfg Config) From() string { return cfg.Settings[providers.SMSSenderSetting] }
+// From is the sender the values name.
+func (cfg Config) From() string { return cfg.Values[providers.SMSSenderSetting] }
 
 type sender struct {
 	messaging.ExecutorSMSSender
@@ -45,10 +46,12 @@ type sender struct {
 // Marketing messages must offer an opt-out that still works when the recipient cannot reply.
 func (s sender) RequiresUnsubscribeLink() bool { return s.callbackSetup != CallbacksRegistered }
 
-// Descriptor registers sender validation and construction for an SMS route of any Connection.
+// Descriptor registers sender construction for the generic sender of the SMS Channel, whichever
+// Provider's Connection it sends through.
 func Descriptor() messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
-		Provider: providers.SMS,
+		Provider: providers.Generic,
+		Channel:  channels.SMS,
 		Build: func(raw []byte, deps messaging.Deps) (any, error) {
 			var cfg Config
 			if err := json.Unmarshal(raw, &cfg); err != nil {
@@ -57,7 +60,7 @@ func Descriptor() messaging.ProviderDescriptor {
 			if cfg.From() == "" || deps.SMSAuthorization.Provider == "" || deps.ProviderExecutor == nil {
 				return nil, messaging.ErrUnusableConfig
 			}
-			sms := messaging.ExecutorSMSSender{Settings: cfg.Settings, Authorization: deps.SMSAuthorization, Executor: deps.ProviderExecutor, NoDeliveryReports: !deps.SMSAuthorization.DeliveryReports}
+			sms := messaging.ExecutorSMSSender{Settings: cfg.Values, Authorization: deps.SMSAuthorization, Executor: deps.ProviderExecutor, NoDeliveryReports: !deps.SMSAuthorization.DeliveryReports}
 			return sender{ExecutorSMSSender: sms, callbackSetup: cfg.CallbackSetup}, nil
 		},
 	}

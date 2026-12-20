@@ -32657,8 +32657,8 @@ func (s *Server) handleSiteIntegrationsCreateRequest(args [1]string, argsEscaped
 //
 // Delete an integration for good: it leaves the list, gives up the default and is never restored; what
 // it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active
-// email automation through the default, uses it. A Telegram integration's webhook is removed, best
-// effort. Owners and admins only.
+// email automation through the default, uses it. A hook URL registered at the Provider is released,
+// best effort. Owners and admins only.
 //
 // DELETE /workspaces/{workspaceId}/integrations/{id}
 func (s *Server) handleSiteIntegrationsDeleteRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -33281,9 +33281,9 @@ func (s *Server) handleSiteIntegrationsListRequest(args [1]string, argsEscaped b
 
 // handleSiteIntegrationsRegenerateKeyRequest handles SiteIntegrations_regenerateKey operation.
 //
-// Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram
-// integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404.
-// Owners and admins only.
+// Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at
+// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
+// and admins only.
 //
 // POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
 func (s *Server) handleSiteIntegrationsRegenerateKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

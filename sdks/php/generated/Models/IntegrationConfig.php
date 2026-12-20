@@ -2,7 +2,7 @@
 
 namespace Sphericon\Generated\Models;
 
-use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -11,9 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSmsConfig, ConnectedTelegramConfig, GenericConfig, TelegramConfig
+ * Provider config as returned, discriminated by `kind`. Secrets are omitted.
 */
-class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
+class IntegrationConfig implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -25,6 +25,7 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
     }
 
     /**
@@ -33,21 +34,32 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
      * @return IntegrationConfig
     */
     public static function createFromDiscriminatorValue(ParseNode $parseNode): IntegrationConfig {
-        $result = new IntegrationConfig();
-        $mappingValueNode = $parseNode->getChildNode("kind");
-        if ($mappingValueNode !== null) {
-            $mappingValue = $mappingValueNode->getStringValue();
-            if ('connectedSms' === $mappingValue) {
-                $result->setConnectedSmsConfig(new ConnectedSmsConfig());
-            } else if ('connectedTelegram' === $mappingValue) {
-                $result->setConnectedTelegramConfig(new ConnectedTelegramConfig());
-            } else if ('generic' === $mappingValue) {
-                $result->setGenericConfig(new GenericConfig());
-            } else if ('telegram' === $mappingValue) {
-                $result->setTelegramConfig(new TelegramConfig());
-            }
+        return new IntegrationConfig();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
         }
-        return $result;
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the address property value. The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+     * @return string|null
+    */
+    public function getAddress(): ?string {
+        $val = $this->getBackingStore()->get('address');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'address'");
     }
 
     /**
@@ -59,27 +71,39 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Gets the ConnectedSmsConfig property value. Composed type representation for type ConnectedSmsConfig
-     * @return ConnectedSmsConfig|null
+     * Gets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+     * @return CallbackSetup|null
     */
-    public function getConnectedSmsConfig(): ?ConnectedSmsConfig {
-        $val = $this->getBackingStore()->get('connectedSmsConfig');
-        if (is_null($val) || $val instanceof ConnectedSmsConfig) {
+    public function getCallbackSetup(): ?CallbackSetup {
+        $val = $this->getBackingStore()->get('callbackSetup');
+        if (is_null($val) || $val instanceof CallbackSetup) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'callbackSetup'");
     }
 
     /**
-     * Gets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
-     * @return ConnectedTelegramConfig|null
+     * Gets the channel property value. The Channel the sender sends on.
+     * @return IntegrationChannel|null
     */
-    public function getConnectedTelegramConfig(): ?ConnectedTelegramConfig {
-        $val = $this->getBackingStore()->get('connectedTelegramConfig');
-        if (is_null($val) || $val instanceof ConnectedTelegramConfig) {
+    public function getChannel(): ?IntegrationChannel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof IntegrationChannel) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedTelegramConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
+    }
+
+    /**
+     * Gets the connectionId property value. The Connection the sender sends through.
+     * @return string|null
+    */
+    public function getConnectionId(): ?string {
+        $val = $this->getBackingStore()->get('connectionId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectionId'");
     }
 
     /**
@@ -87,40 +111,52 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getConnectedSmsConfig() !== null) {
-            return $this->getConnectedSmsConfig()->getFieldDeserializers();
-        } else if ($this->getConnectedTelegramConfig() !== null) {
-            return $this->getConnectedTelegramConfig()->getFieldDeserializers();
-        } else if ($this->getGenericConfig() !== null) {
-            return $this->getGenericConfig()->getFieldDeserializers();
-        } else if ($this->getTelegramConfig() !== null) {
-            return $this->getTelegramConfig()->getFieldDeserializers();
-        }
-        return [];
+        $o = $this;
+        return  [
+            'address' => fn(ParseNode $n) => $o->setAddress($n->getStringValue()),
+            'callbackSetup' => fn(ParseNode $n) => $o->setCallbackSetup($n->getEnumValue(CallbackSetup::class)),
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
+            'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(IntegrationConfig_kind::class)),
+            'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
+            'values' => fn(ParseNode $n) => $o->setValues($n->getObjectValue([SenderValues::class, 'createFromDiscriminatorValue'])),
+        ];
     }
 
     /**
-     * Gets the GenericConfig property value. Composed type representation for type GenericConfig
-     * @return GenericConfig|null
+     * Gets the kind property value. The kind property
+     * @return IntegrationConfig_kind|null
     */
-    public function getGenericConfig(): ?GenericConfig {
-        $val = $this->getBackingStore()->get('genericConfig');
-        if (is_null($val) || $val instanceof GenericConfig) {
+    public function getKind(): ?IntegrationConfig_kind {
+        $val = $this->getBackingStore()->get('kind');
+        if (is_null($val) || $val instanceof IntegrationConfig_kind) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'genericConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
     }
 
     /**
-     * Gets the TelegramConfig property value. Composed type representation for type TelegramConfig
-     * @return TelegramConfig|null
+     * Gets the providerId property value. The Provider's id, as the provider catalog names it.
+     * @return string|null
     */
-    public function getTelegramConfig(): ?TelegramConfig {
-        $val = $this->getBackingStore()->get('telegramConfig');
-        if (is_null($val) || $val instanceof TelegramConfig) {
+    public function getProviderId(): ?string {
+        $val = $this->getBackingStore()->get('providerId');
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'telegramConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'providerId'");
+    }
+
+    /**
+     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * @return SenderValues|null
+    */
+    public function getValues(): ?SenderValues {
+        $val = $this->getBackingStore()->get('values');
+        if (is_null($val) || $val instanceof SenderValues) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'values'");
     }
 
     /**
@@ -128,15 +164,30 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getConnectedSmsConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedSmsConfig());
-        } else if ($this->getConnectedTelegramConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedTelegramConfig());
-        } else if ($this->getGenericConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getGenericConfig());
-        } else if ($this->getTelegramConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getTelegramConfig());
-        }
+        $writer->writeStringValue('address', $this->getAddress());
+        $writer->writeEnumValue('callbackSetup', $this->getCallbackSetup());
+        $writer->writeEnumValue('channel', $this->getChannel());
+        $writer->writeStringValue('connectionId', $this->getConnectionId());
+        $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeStringValue('providerId', $this->getProviderId());
+        $writer->writeObjectValue('values', $this->getValues());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the address property value. The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+     * @param string|null $value Value to set for the address property.
+    */
+    public function setAddress(?string $value): void {
+        $this->getBackingStore()->set('address', $value);
     }
 
     /**
@@ -148,35 +199,51 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Sets the ConnectedSmsConfig property value. Composed type representation for type ConnectedSmsConfig
-     * @param ConnectedSmsConfig|null $value Value to set for the ConnectedSmsConfig property.
+     * Sets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+     * @param CallbackSetup|null $value Value to set for the callbackSetup property.
     */
-    public function setConnectedSmsConfig(?ConnectedSmsConfig $value): void {
-        $this->getBackingStore()->set('connectedSmsConfig', $value);
+    public function setCallbackSetup(?CallbackSetup $value): void {
+        $this->getBackingStore()->set('callbackSetup', $value);
     }
 
     /**
-     * Sets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
-     * @param ConnectedTelegramConfig|null $value Value to set for the ConnectedTelegramConfig property.
+     * Sets the channel property value. The Channel the sender sends on.
+     * @param IntegrationChannel|null $value Value to set for the channel property.
     */
-    public function setConnectedTelegramConfig(?ConnectedTelegramConfig $value): void {
-        $this->getBackingStore()->set('connectedTelegramConfig', $value);
+    public function setChannel(?IntegrationChannel $value): void {
+        $this->getBackingStore()->set('channel', $value);
     }
 
     /**
-     * Sets the GenericConfig property value. Composed type representation for type GenericConfig
-     * @param GenericConfig|null $value Value to set for the GenericConfig property.
+     * Sets the connectionId property value. The Connection the sender sends through.
+     * @param string|null $value Value to set for the connectionId property.
     */
-    public function setGenericConfig(?GenericConfig $value): void {
-        $this->getBackingStore()->set('genericConfig', $value);
+    public function setConnectionId(?string $value): void {
+        $this->getBackingStore()->set('connectionId', $value);
     }
 
     /**
-     * Sets the TelegramConfig property value. Composed type representation for type TelegramConfig
-     * @param TelegramConfig|null $value Value to set for the TelegramConfig property.
+     * Sets the kind property value. The kind property
+     * @param IntegrationConfig_kind|null $value Value to set for the kind property.
     */
-    public function setTelegramConfig(?TelegramConfig $value): void {
-        $this->getBackingStore()->set('telegramConfig', $value);
+    public function setKind(?IntegrationConfig_kind $value): void {
+        $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the providerId property value. The Provider's id, as the provider catalog names it.
+     * @param string|null $value Value to set for the providerId property.
+    */
+    public function setProviderId(?string $value): void {
+        $this->getBackingStore()->set('providerId', $value);
+    }
+
+    /**
+     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * @param SenderValues|null $value Value to set for the values property.
+    */
+    public function setValues(?SenderValues $value): void {
+        $this->getBackingStore()->set('values', $value);
     }
 
 }

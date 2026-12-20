@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -68,7 +67,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if in.URL == "" {
 		in.URL = m.integ.HookURL(row)
 	}
-	if row.Provider == providers.SMS {
+	if row.Channel.SetsUpSMSAccount() {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	if in.Method != http.MethodPost {

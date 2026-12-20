@@ -6,12 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
-import { CreateIntegrationForm } from '../../../components/sending-setup/CreateIntegrationForm.tsx'
 import { GenericSenderForm } from '../../../components/sending-setup/GenericSenderForm.tsx'
-import {
-  genericSenderChannels,
-  sendingProviderTile,
-} from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
@@ -24,7 +19,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { accountSenders, addableChannels, hasDefaultSender } from './accountSenders.ts'
+import { accountSenders, addableChannels } from './accountSenders.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
 // closing goes back to the account.
@@ -107,37 +102,15 @@ function NewSender({
       onChange={(value) => setPicked(channels.find((item) => item === value))}
     />
   )
-  if (genericSenderChannels(provider).includes(channel)) {
-    return (
-      <Stack>
-        {picker}
-        <GenericSenderForm
-          key={channel}
-          workspaceId={workspaceId}
-          connection={connection}
-          provider={provider}
-          channel={channel}
-          onBack={onClose}
-          onDone={onClose}
-        />
-      </Stack>
-    )
-  }
-  const tile = sendingProviderTile(provider)
-  if (tile === undefined) {
-    // Only a typed kind has no Channel here but the generic ones, which returned above.
-    return null
-  }
   return (
     <Stack>
       {picker}
-      <CreateIntegrationForm
-        key={accountId}
+      <GenericSenderForm
+        key={channel}
         workspaceId={workspaceId}
         connection={connection}
-        tile={tile}
-        smsSendSchema={provider.smsSendSchema}
-        hasActive={hasDefaultSender(senders, tile)}
+        provider={provider}
+        channel={channel}
         onBack={onClose}
         onDone={onClose}
       />

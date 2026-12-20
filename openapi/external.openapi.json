@@ -10610,7 +10610,7 @@
       },
       "delete": {
         "operationId": "Integrations_delete",
-        "description": "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort.",
+        "description": "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IntegrationResourceKey"
@@ -10700,7 +10700,7 @@
     "/integrations/{id}/regenerate-key": {
       "post": {
         "operationId": "Integrations_regenerateKey",
-        "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
+        "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -25350,80 +25350,6 @@
           }
         ]
       },
-      "ConnectedSmsConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "settings", "callbackSetup"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          },
-          "callbackSetup": {
-            "$ref": "#/components/schemas/CallbackSetup"
-          }
-        },
-        "description": "The settings and callback setup outcome for a Connection-backed SMS sender."
-      },
-      "ConnectedSmsConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The Connection and sender selected for an SMS integration.",
-        "additionalProperties": false
-      },
-      "ConnectedTelegramConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "botId", "username"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "botId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "username": {
-            "type": "string"
-          }
-        },
-        "description": "The bot's public profile and its Connection."
-      },
-      "ConnectedTelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        },
-        "description": "Attach a Telegram Connection to a sending route.",
-        "additionalProperties": false
-      },
       "ConnectionAccountBalance": {
         "type": "object",
         "required": ["amount", "currency"],
@@ -29291,20 +29217,12 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/GenericConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
+            "generic": "#/components/schemas/GenericConfigInput"
           }
         },
         "description": "Sender settings submitted on creation, discriminated by `kind`."
@@ -35251,6 +35169,10 @@
           "address": {
             "type": "string",
             "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          },
+          "callbackSetup": {
+            "$ref": "#/components/schemas/CallbackSetup",
+            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
           }
         },
         "description": "A sender of any Provider as returned."
@@ -35818,24 +35740,12 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/GenericConfig"
-          },
-          {
-            "$ref": "#/components/schemas/TelegramConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedTelegramConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfig"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "generic": "#/components/schemas/GenericConfig",
-            "telegram": "#/components/schemas/TelegramConfig",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfig"
+            "generic": "#/components/schemas/GenericConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -35845,20 +35755,12 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/GenericConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
+            "generic": "#/components/schemas/GenericConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
@@ -35944,7 +35846,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "telegram", "sms", "generic"],
+        "enum": ["smtp", "ses", "generic"],
         "description": "Concrete sending provider"
       },
       "IntegrationResource": {
@@ -36050,7 +35952,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)"
+            "description": "The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)"
           },
           "hookUrl": {
             "type": "string",
@@ -40739,8 +40641,7 @@
           "categories",
           "capabilities",
           "setup",
-          "accountSchema",
-          "smsSendSchema"
+          "accountSchema"
         ],
         "properties": {
           "iconUrl": {
@@ -40791,9 +40692,6 @@
             "description": "Present when `setup` is `unsupportedProvider` because of a setup schema."
           },
           "accountSchema": {
-            "type": "string"
-          },
-          "smsSendSchema": {
             "type": "string"
           }
         },
@@ -44979,13 +44877,6 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "SmsSenderSettings": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "string"
-        },
-        "description": "An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on)."
-      },
       "SmsStep": {
         "type": "object",
         "required": ["id", "type", "text", "linkTracking", "integrationId"],
@@ -46738,26 +46629,6 @@
         },
         "description": "A link button under a Telegram message: an inline URL button on a row of its own",
         "additionalProperties": false
-      },
-      "TelegramConfig": {
-        "type": "object",
-        "required": ["kind", "botId", "username"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "botId": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The bot's numeric Telegram id"
-          },
-          "username": {
-            "type": "string",
-            "description": "The bot's"
-          }
-        },
-        "description": "A Telegram bot without its token: who it is, as Telegram said when it was connected"
       },
       "TelegramEngagementTrackingDeniedHistoryEvent": {
         "type": "object",

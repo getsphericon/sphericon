@@ -7,12 +7,10 @@ import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
-  handleSiteConnectionsSenderOptions,
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
   handleSiteIntegrationsList,
-  handleSiteIntegrationsSaveCredentials,
   handleSiteIntegrationsUpdate,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
@@ -22,7 +20,7 @@ import type {
   Permission,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-  SiteTelegramConfig,
+  SiteGenericConfig,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
@@ -90,25 +88,27 @@ const twilioConnection = senderConnection(testId(47), 'twilio', 'SMS account')
 // How the catalog describes the Provider of each Connection.
 const PROVIDER_SETUPS: Pick<
   SiteProviderCatalogEntry,
-  'providerId' | 'setup' | 'capabilities' | 'smsSendSchema'
+  'providerId' | 'setup' | 'capabilities' | 'useSchemas'
 >[] = [
-  { providerId: 'smtp', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
-  { providerId: 'ses', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
+  { providerId: 'smtp', setup: 'accountSchema', capabilities: ['emailSend'], useSchemas: {} },
+  { providerId: 'ses', setup: 'accountSchema', capabilities: ['emailSend'], useSchemas: {} },
   {
     providerId: 'telegram',
     setup: 'accountSchema',
     capabilities: ['telegramBot'],
-    smsSendSchema: '',
+    useSchemas: {},
   },
   {
     providerId: 'twilio',
     setup: 'accountSchema',
     capabilities: ['smsSend'],
-    smsSendSchema: JSON.stringify({
-      type: 'object',
-      properties: { from: { type: 'string' } },
-      required: ['from'],
-    }),
+    useSchemas: {
+      smsSend: JSON.stringify({
+        type: 'object',
+        properties: { from: { type: 'string' } },
+        required: ['from'],
+      }),
+    },
   },
 ]
 
@@ -125,11 +125,6 @@ function senderConnection(id: string, providerId: string, name: string): Connect
     canDelete: true,
     orderSubscriptionState: 'inactive',
   }
-}
-
-async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
-  await dialog.getByRole('combobox', { name: 'Connection' }).click()
-  await screen.getByRole('option', { name }).click()
 }
 
 // The list, and each Integration on its own: what an Integration's edit window opens with.
@@ -167,21 +162,6 @@ beforeEach(() => {
     handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
   )
 })
-
-const limited: SiteIntegrationResource = {
-  ...smtp,
-  maxPerSecond: 14,
-  maxPerDay: 50000,
-  providerLimit: {
-    perSecond: { limit: 14, source: 'manual' },
-    perDay: { limit: 50000, source: 'manual' },
-    sentLast24h: 1200,
-    warnings: [],
-  },
-}
-
-const saveCredentials = (bodies: unknown[]) =>
-  handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
 // An SMTP provider that reads its callbacks with Postmark, its secret rotating.
 const withPostmark: SiteIntegrationResource = {
@@ -432,11 +412,13 @@ test('regenerates the hook URL after a confirmation', async () => {
   await expect.poll(() => calls).toEqual([testId(1)])
 })
 
-const telegramConfig: SiteTelegramConfig = {
-  kind: 'telegram',
-  token: '',
-  botId: 7000000001,
-  username: 'acme_news_bot',
+const telegramConfig: SiteGenericConfig = {
+  kind: 'generic',
+  providerId: 'telegram',
+  connectionId: botConnection.id,
+  channel: 'telegram',
+  values: { username: 'acme_news_bot' },
+  address: 'acme_news_bot',
 }
 
 const telegramBot: SiteIntegrationResource = {
@@ -452,7 +434,6 @@ const telegramBot: SiteIntegrationResource = {
     sentLast24h: 0,
     warnings: [],
   },
-  attachmentSettings: { kind: 'connectedTelegram' },
   config: telegramConfig,
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
@@ -468,127 +449,4 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
   await expect
     .element(screen.getByRole('button', { name: 'Change the inbound adapter' }))
     .not.toBeInTheDocument()
-})
-
-test('moves a Telegram sender to its bot Connection', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([telegramBot]), saveCredentials(bodies))
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-
-  await expect.element(dialog.getByLabelText(/^Bot token/)).not.toBeInTheDocument()
-  await chooseConnection(screen, dialog, botConnection.name)
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ config: { kind: 'connectedTelegram', connectionId: botConnection.id } }])
-})
-
-const twilioAccount: SiteIntegrationResource = {
-  ...smtp,
-  id: testId(8),
-  name: 'Twilio (+15017250604)',
-  channel: 'sms',
-  provider: 'twilio',
-  isDefault: true,
-  config: {
-    kind: 'connectedSms',
-    connectionId: twilioConnection.id,
-    settings: { from: '+15017250604' },
-    callbackSetup: 'registered' as const,
-  },
-  inbound: null,
-  lastDeliveryNoticeAt: null,
-  warnings: [],
-  inboundAdapters: [],
-  hookUrl: 'https://app.test/hooks/omik_sms',
-}
-
-// A Provider whose senders depend on the region chosen first.
-function regionCatalog() {
-  const smsSendSchema = JSON.stringify({
-    type: 'object',
-    properties: {
-      region: {
-        type: 'string',
-        title: 'Region',
-        oneOf: [
-          { const: 'East', title: 'East' },
-          { const: 'West', title: 'West' },
-        ],
-      },
-      from: {
-        type: 'string',
-        title: 'Approved sender',
-        'x-options': { source: 'senders', dependsOn: ['region'] },
-      },
-    },
-    required: ['region', 'from'],
-  })
-  return handleSiteConnectionsCatalog({
-    body: [
-      siteProvider({
-        providerId: 'vonage',
-        displayName: 'VONAGE',
-        description: '',
-        documentationUrl: '',
-        maturity: 'stable',
-        categories: ['sms'],
-        capabilities: ['smsSend'],
-        setup: 'accountSchema',
-        logoHash: '',
-        accountSchema: '',
-        smsSendSchema,
-      }),
-    ],
-  })
-}
-
-test('moving an SMS sender to another Connection clears its sender and region', async () => {
-  const account = senderConnection(testId(31), 'vonage', 'Example account')
-  const spare = senderConnection(testId(48), 'vonage', 'Spare account')
-  worker.use(
-    ...list([
-      {
-        ...twilioAccount,
-        provider: 'sms',
-        editableSettings: {
-          config: {
-            kind: 'connectedSms',
-            connectionId: account.id,
-            settings: { from: 'EastShop', region: 'East' },
-          },
-        },
-        config: {
-          kind: 'connectedSms',
-          connectionId: account.id,
-          settings: { from: 'EastShop', region: 'East' },
-          callbackSetup: 'registered' as const,
-        },
-      },
-    ]),
-    regionCatalog(),
-    handleSiteConnectionsList({ body: [relayConnection, account, spare] }),
-    handleSiteConnectionsSenderOptions({
-      body: { options: [{ value: 'EastShop', label: 'EastShop' }], nextPageToken: '' },
-    }),
-  )
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-  const region = dialog.getByRole('combobox', { name: /^Region/ })
-  const sender = dialog.getByRole('combobox', { name: /^Approved sender/ })
-  await expect.element(region).toHaveValue('East')
-  await expect.element(sender).toHaveValue('EastShop')
-
-  await dialog.getByRole('combobox', { name: /^Connection/ }).click()
-  await expect.element(screen.getByRole('option', { name: spare.name })).toBeVisible()
-  await expect
-    .element(screen.getByRole('option', { name: relayConnection.name }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('option', { name: spare.name }).click()
-  await expect.element(sender).toHaveValue('')
-  await expect.element(region).toHaveValue('')
-  // The senders wait for a region to be chosen again.
-  await expect.element(sender).toBeDisabled()
 })

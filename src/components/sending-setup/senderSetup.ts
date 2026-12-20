@@ -34,10 +34,9 @@ export function editorSendersOptions(
 export function deliveryFeedback(
   sender: SiteIntegrationResource,
 ): { warning: 'smsCallbacks' | 'missing' | 'noAdapter'; canSetUp: boolean } | undefined {
-  const { config } = sender
   // The Callback setup is the adapter's to decide, whichever the Provider: a sender whose
   // callbacks the app could not set shows the hook URL to paste.
-  if (config.kind === 'connectedSms' && config.callbackSetup === 'manual') {
+  if (callbackSetupOf(sender) === 'manual') {
     return { warning: 'smsCallbacks', canSetUp: true }
   }
   switch (sender.channel) {
@@ -60,18 +59,23 @@ export function deliveryFeedback(
 
 // A Built-in provider's sender (the Test inbox) is a generic sender with no Connection: it sends
 // nothing outside and has no account (ADR 0319).
-function isBuiltInConfig(
-  config: SiteIntegrationConfig,
-): config is Extract<SiteIntegrationConfig, { kind: 'generic' }> {
-  return config.kind === 'generic' && config.connectionId === undefined
+function isBuiltInConfig(config: SiteIntegrationConfig) {
+  return config.connectionId === undefined
 }
 
 export function isBuiltIn(sender: SiteIntegrationResource) {
   return isBuiltInConfig(sender.config)
 }
 
+// How an SMS sender's callbacks reach its hook, which the server reports on a generic sender of the
+// SMS Channel; undefined for a sender of another Channel.
+export function callbackSetupOf(sender: SiteIntegrationResource) {
+  return sender.config.callbackSetup
+}
+
+// A Connection's SMS sender: its Provider's callbacks are pointed at the sender's hook.
 export function isConnectedSms(sender: SiteIntegrationResource) {
-  return sender.config.kind === 'connectedSms'
+  return callbackSetupOf(sender) !== undefined
 }
 
 // Whether the sender has delivery notifications to set up: an email sender whose Provider lets a

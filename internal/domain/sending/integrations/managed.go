@@ -3,8 +3,11 @@ package integrations
 import (
 	"context"
 
+	"github.com/getsphericon/integrations/providers/vonage"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 type ManagedVonageInput struct {
@@ -20,8 +23,8 @@ func (m *Module) ProvisionManagedVonage(ctx context.Context, s *ent.Scoped, in M
 	}
 	return m.create(ctx, s, CreateInput{
 		IsDefault: in.IsDefault,
-		Config: ConfigInput{SMS: &SMSConfig{
-			Settings: in.Account.Sender.Settings,
+		Config: ConfigInput{Generic: &GenericConfig{
+			ProviderID: vonage.ID, Channel: channels.SMS, Values: in.Account.Sender.Settings, accountPending: true,
 		}},
 	}, account)
 }

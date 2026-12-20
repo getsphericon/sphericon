@@ -77,7 +77,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 
 	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	// test writes: attaching the bot Connection lifts the provider refusal hold.
-	_, err = testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, rotated)
+	_, err = testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, rotated)
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
@@ -176,33 +176,28 @@ func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) h
 
 // saveTelegramToken saves the Integration with its same token through the Site API, as an Owner
 // does once the bot works again, and returns the answer.
-func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*siteapi.SiteIntegrationResource, error) {
+func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*siteapi.ConnectionResource, error) {
 	t.Helper()
 	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	// test writes: callers verify that attaching the Connection lifts the hold or that a refused token keeps it.
-	return testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, bot.Token)
+	return testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, bot.Token)
 }
 
-// saveTelegramTokenExternal links a Connection to a sender whose inline token was refused.
-func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.IntegrationsGetOKHeaders, error) {
+// saveTelegramTokenExternal saves the bot's token on its own Connection through the External API.
+func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.ConnectionResource, error) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite))
 	ctx := t.Context()
-	// test writes: move the bot token to the Connection used to recover the held delivery.
-	account, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Recovery bot", ProviderId: "telegram",
-		Authorization: externalapi.ConnectionSettings{"token": bot.Token},
-	}, externalapi.ConnectionsCreateParams{})
+	row, err := env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), ID: bot.Integration.ID,
+	})
 	require.NoError(t, err)
-	id := externalapi.EntityId(bot.Integration.ID)
-	// test writes: saving the sender with the authorized Connection must lift its credential hold.
-	return c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
-		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewConnectedTelegramConfigInputIntegrationConfigInputSum(externalapi.ConnectedTelegramConfigInput{
-				ConnectionId: account.Response.ID,
-			}),
-		}),
-	}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, ok)
+	// test writes: the bot's saved token replaces the one of its own Connection, which lifts the credential hold.
+	return c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
+		Name: externalapi.Name(row.Name), Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": bot.Token}),
+	}, externalapi.ConnectionsUpdateParams{ID: externalapi.EntityId(cfg.ConnectionId.Value)})
 }
 
 // A 429 is a Deferral of at least retry_after: the message is not failed, the step is asked again

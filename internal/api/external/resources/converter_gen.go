@@ -1585,14 +1585,6 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
-func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) external.ConnectedTelegramConfig {
-	var externalapiConnectedTelegramConfig external.ConnectedTelegramConfig
-	externalapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
-	externalapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedTelegramConfig.BotId = source.BotID
-	externalapiConnectedTelegramConfig.Username = source.Username
-	return externalapiConnectedTelegramConfig
-}
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) external.ConnectionCheckIssue {
 	var externalapiConnectionCheckIssue external.ConnectionCheckIssue
 	switch source {
@@ -2636,6 +2628,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
+	externalapiGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
@@ -2742,12 +2735,8 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderGeneric
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
-	case providers.SMS:
-		externalapiIntegrationProvider = external.IntegrationProviderSMS
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
-	case providers.Telegram:
-		externalapiIntegrationProvider = external.IntegrationProviderTelegram
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3435,7 +3424,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	externalapiProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
-	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	return externalapiProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
@@ -3877,14 +3865,6 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]external.RuleRes
 		externalapiRuleResourceList[i] = externalapiRuleResource
 	}
 	return externalapiRuleResourceList, nil
-}
-func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) external.ConnectedSmsConfig {
-	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
-	externalapiConnectedSmsConfig.Kind = smsConfigKind(source)
-	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmsConfig.Settings = c.mapStringStringToExternalapiSmsSenderSettings(source.Settings)
-	externalapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
-	return externalapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
 	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
@@ -4785,13 +4765,6 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) externa
 	externalapiTelegramButton.URL = source.URL
 	return externalapiTelegramButton
 }
-func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) external.TelegramConfig {
-	var externalapiTelegramConfig external.TelegramConfig
-	externalapiTelegramConfig.Kind = telegramConfigKind(source)
-	externalapiTelegramConfig.BotId = source.BotID
-	externalapiTelegramConfig.Username = source.Username
-	return externalapiTelegramConfig
-}
 func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) external.TelegramStep {
 	var externalapiTelegramStep external.TelegramStep
 	externalapiTelegramStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
@@ -5686,16 +5659,6 @@ func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[stri
 		}
 	}
 	return externalapiSenderValues
-}
-func (c *ConverterImpl) mapStringStringToExternalapiSmsSenderSettings(source map[string]string) external.SmsSenderSettings {
-	var externalapiSmsSenderSettings external.SmsSenderSettings
-	if source != nil {
-		externalapiSmsSenderSettings = make(external.SmsSenderSettings, len(source))
-		for key, value := range source {
-			externalapiSmsSenderSettings[key] = value
-		}
-	}
-	return externalapiSmsSenderSettings
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

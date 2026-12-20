@@ -33,11 +33,8 @@ func createTwilio(t *testing.T, c *siteapi.Client, workspace, connection siteapi
 	t.Helper()
 	// test writes: assert callback registration or provider refusal when the sender is linked to the Connection.
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{
-				ConnectionId: connection,
-				Settings:     siteapi.SmsSenderSettings{"from": from, "senderKind": kind},
-			},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("twilio", connection, siteapi.SiteSenderValues{"from": from, "senderKind": kind}),
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 }
@@ -62,12 +59,12 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			id := siteTwilioAccount(t, c, workspace, account, key)
 			row, err := createTwilio(t, c, workspace, id, kind, from)
 			require.NoError(t, err)
-			cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
+			cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, "twilio", row.Provider)
-			assert.Equal(t, id, cfg.ConnectionId)
-			assert.Equal(t, from, cfg.Settings["from"])
-			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
+			assert.Equal(t, id, cfg.ConnectionId.Or(""))
+			assert.Equal(t, from, cfg.Values["from"])
+			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
 
 			_, err = createTwilio(t, c, workspace, id, kind, from)
@@ -88,9 +85,9 @@ func TestSiteTwilioLeavesTheAddressToCopyWhenTheKeyMayNotChangeTheNumber(t *test
 	id := siteTwilioAccount(t, c, workspace, account, key)
 	row, err := createTwilio(t, c, workspace, id, "number", connectedTwilioNumber)
 	require.NoError(t, err)
-	cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, siteapi.CallbackSetupManual, cfg.CallbackSetup)
+	assert.Equal(t, siteapi.CallbackSetupManual, cfg.CallbackSetup.Or(""))
 	assert.NotEmpty(t, row.HookUrl)
 }
 
@@ -102,7 +99,7 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	id := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{})
 	_, err := createTwilio(t, c, workspace, id, "number", "+14155552671")
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(refusal.Errors))
 }
 
 func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {

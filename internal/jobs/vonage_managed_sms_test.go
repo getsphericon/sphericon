@@ -80,7 +80,7 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			msg := scope.OutboundMessage().Query().Where(outboundmessage.BroadcastID(broadcastID)).OnlyX(ctx)
 			assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 			assert.Equal(t, new(providerMessageID), msg.ProviderMessageID)
-			assert.Equal(t, new(testhelper.Key(route.Config.OneOf.ConnectedSmsConfig.ConnectionId)), msg.AcceptedConnectionID)
+			assert.Equal(t, new(testhelper.Key(route.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))), msg.AcceptedConnectionID)
 			assert.Equal(t, tc.managed, msg.AcceptedConnectionManaged)
 		})
 	}
@@ -113,13 +113,13 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	require.NoError(t, err)
 	// test writes: enable the explicit route contrasted with the managed default.
 	override, err = actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": "LacunaOps"}},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": "LacunaOps"}),
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	assert.True(t, managed.IsDefault)
 	assert.False(t, override.IsDefault)
-	assert.NotEqual(t, managed.Config.OneOf.ConnectedSmsConfig.ConnectionId, override.Config.OneOf.ConnectedSmsConfig.ConnectionId)
+	assert.NotEqual(t, managed.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""), override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
 	return managed, override
 }

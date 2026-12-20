@@ -1109,13 +1109,6 @@ type Converter interface {
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
-	// goverter:map . Kind | telegramConfigKind
-	// goverter:map BotID BotId
-	TelegramConfigToResource(source integrations.RedactedTelegram) externalapi.TelegramConfig
-	// goverter:map . Kind | connectedTelegramConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map BotID BotId
-	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) externalapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source entrypolicy.Policy) externalapi.EntryPolicy
 	// goverter:enum:transform value
@@ -1125,12 +1118,6 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) externalapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
-	// goverter:map . Kind | smsConfigKind
-	// goverter:map ConnectionID ConnectionId
-	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
-	// goverter:enum:transform value
-	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
-
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1566,7 +1553,10 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionId | optEntityID
+	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
+	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -2210,18 +2200,6 @@ func omitEmpty(s string) externalapi.NilString {
 	return convert.NilNonZero[externalapi.NilString](s)
 }
 
-func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
-	return externalapi.ConnectedSmsConfigKindConnectedSms
-}
-
-func connectedTelegramConfigKind(integrations.RedactedTelegram) externalapi.ConnectedTelegramConfigKind {
-	return externalapi.ConnectedTelegramConfigKindConnectedTelegram
-}
-
-func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfigKind {
-	return externalapi.TelegramConfigKindTelegram
-}
-
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
@@ -2737,16 +2715,8 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
-	switch cfg.Kind() {
-	case integrations.KindGeneric:
+	if cfg.Kind() == integrations.KindGeneric {
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
-	case integrations.KindTelegram:
-		if cfg.Telegram.ConnectionID != 0 {
-			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
-		}
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
-	case integrations.KindSMS:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }
@@ -2964,4 +2934,12 @@ func nilUseChannel(c Converter, v *channels.Channel) externalapi.NilBroadcastCha
 
 func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKind {
 	return externalapi.GenericConfigKindGeneric
+}
+
+// optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
+func optCallbackSetup(c Converter, v smsroute.CallbackSetup) externalapi.OptCallbackSetup {
+	if v == "" {
+		return externalapi.OptCallbackSetup{}
+	}
+	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }

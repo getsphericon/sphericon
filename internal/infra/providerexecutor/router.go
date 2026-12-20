@@ -473,6 +473,13 @@ func (r *Router) ReadSMSCallback(ctx context.Context, req *integrationv1.ReadSMS
 	return nil, errUnavailable
 }
 
+func (r *Router) ConfigureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.HookConfigurer); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetCredentials(), executor.ConfigureHook, req)
+	}
+	return nil, errUnavailable
+}
+
 func (r *Router) SetOrderSubscription(ctx context.Context, req *integrationv1.OrderSubscriptionRequest) (*integrationv1.OrderSubscriptionResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderSubscriber); ok {
 		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.SetOrderSubscription, req)

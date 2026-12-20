@@ -2,7 +2,9 @@ package testhelper
 
 import (
 	"context"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -143,4 +145,77 @@ func FixtureBuiltInExecutor(t *testing.T) providerexec.Executor {
 		t.Fatal(err)
 	}
 	return integrationstest.Remote(t, registry)
+}
+
+// FixtureHookedProviderID is the id of the made-up Provider that registers a sender's hook URL at
+// its side (ADR 0319): one sender per account, an account identified by its `apiKey`, and one
+// Inbound adapter whose secret the app generates.
+const FixtureHookedProviderID = "fixture-hooked"
+
+// FixtureHookCall is one ConfigureHook call the made-up hooked Provider received.
+type FixtureHookCall struct {
+	Action   integrationv1.HookAction
+	URL      string
+	Secret   string
+	APIKey   string
+	Discard  bool
+	Username string
+}
+
+// FixtureHookRecorder is the calls the made-up hooked Provider received, in order.
+type FixtureHookRecorder struct {
+	mu    sync.Mutex
+	calls []FixtureHookCall
+}
+
+// Received is a copy of what the Provider was asked so far.
+func (r *FixtureHookRecorder) Received() []FixtureHookCall {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Clone(r.calls)
+}
+
+type fixtureHookedProvider struct{ recorder *FixtureHookRecorder }
+
+func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	p.recorder.mu.Lock()
+	defer p.recorder.mu.Unlock()
+	p.recorder.calls = append(p.recorder.calls, FixtureHookCall{
+		Action: req.GetAction(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
+		Discard: req.GetDiscardPending(), Username: req.GetSettings()["username"],
+	})
+	return &integrationv1.ConfigureHookResponse{Registered: req.GetAction() == integrationv1.HookAction_HOOK_ACTION_REGISTER}, nil
+}
+
+func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
+	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
+	return &integrationv1.ProviderManifest{
+		ProviderId: FixtureHookedProviderID, DisplayName: "Fixture Hooked", SettingsVersion: 1,
+		Description:       "A made-up Provider that registers its senders' hook URLs.",
+		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
+		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE,
+		AccountNoun:       "workspace", AccountNounPlural: "workspaces",
+		Capabilities:      []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND, integrationv1.Capability_CAPABILITY_HOOK_SETUP},
+		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
+		UseSchemasJson: map[string]string{
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{` + draft + `,"required":["username"],"x-identity":["username"],"properties":{"username":{"type":"string","title":"Username"}}}`,
+		},
+		InboundAdapters: []*integrationv1.InboundAdapter{{
+			Name: "fixture-hook", SigningScheme: "hmac-sha256",
+			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
+		}},
+	}
+}
+
+// FixtureHookedExecutor registers the made-up hooked Provider in a fresh registry, the only one the
+// Instance then knows, and returns the recorder of its ConfigureHook calls. Pass the executor to
+// WithProviderExecutor.
+func FixtureHookedExecutor(t *testing.T) (providerexec.Executor, *FixtureHookRecorder) {
+	t.Helper()
+	recorder := &FixtureHookRecorder{}
+	registry := providerexec.NewRegistry()
+	if err := registry.Register(fixtureHookedProvider{recorder: recorder}); err != nil {
+		t.Fatal(err)
+	}
+	return integrationstest.Remote(t, registry), recorder
 }

@@ -1925,14 +1925,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 	}
 	return siteapiContactExportConfirmation
 }
-func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) site.ConnectedTelegramConfig {
-	var siteapiConnectedTelegramConfig site.ConnectedTelegramConfig
-	siteapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
-	siteapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedTelegramConfig.BotId = source.BotID
-	siteapiConnectedTelegramConfig.Username = source.Username
-	return siteapiConnectedTelegramConfig
-}
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) site.ConnectionCheckIssue {
 	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
 	switch source {
@@ -3857,6 +3849,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	siteapiSiteGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
 	siteapiSiteGenericConfig.Address = source.Address
+	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	return siteapiSiteGenericConfig
 }
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
@@ -4086,12 +4079,8 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderGeneric
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
-	case providers.SMS:
-		siteapiIntegrationProvider = site.IntegrationProviderSMS
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
-	case providers.Telegram:
-		siteapiIntegrationProvider = site.IntegrationProviderTelegram
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5694,7 +5683,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
-	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
@@ -6394,14 +6382,6 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]site.SiteRuleRes
 		siteapiSiteRuleResourceList[i] = siteapiSiteRuleResource
 	}
 	return siteapiSiteRuleResourceList, nil
-}
-func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.ConnectedSmsConfig {
-	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
-	siteapiConnectedSmsConfig.Kind = smsConfigKind(source)
-	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedSmsConfig.Settings = c.mapStringStringToSiteapiSmsSenderSettings(source.Settings)
-	siteapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
-	return siteapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *site.SavedEnrollmentTarget {
 	var siteapiSavedEnrollmentTarget site.SavedEnrollmentTarget
@@ -7832,14 +7812,6 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) site.Te
 	siteapiTelegramButton.URL = source.URL
 	return siteapiTelegramButton
 }
-func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) site.SiteTelegramConfig {
-	var siteapiSiteTelegramConfig site.SiteTelegramConfig
-	siteapiSiteTelegramConfig.Kind = telegramConfigKind(source)
-	siteapiSiteTelegramConfig.Token = blank()
-	siteapiSiteTelegramConfig.BotId = source.BotID
-	siteapiSiteTelegramConfig.Username = source.Username
-	return siteapiSiteTelegramConfig
-}
 func (c *ConverterImpl) TelegramPreviewToResult(source outboundmessages.TelegramPreview) site.SitePreviewTelegramResult {
 	var siteapiSitePreviewTelegramResult site.SitePreviewTelegramResult
 	siteapiSitePreviewTelegramResult.Text = source.Text
@@ -9017,16 +8989,6 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
-}
-func (c *ConverterImpl) mapStringStringToSiteapiSmsSenderSettings(source map[string]string) site.SmsSenderSettings {
-	var siteapiSmsSenderSettings site.SmsSenderSettings
-	if source != nil {
-		siteapiSmsSenderSettings = make(site.SmsSenderSettings, len(source))
-		for key, value := range source {
-			siteapiSmsSenderSettings[key] = value
-		}
-	}
-	return siteapiSmsSenderSettings
 }
 func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
 	var siteapiSiteAttentionItem site.SiteAttentionItem

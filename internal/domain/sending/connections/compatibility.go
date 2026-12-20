@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"maps"
 	"math"
@@ -15,10 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -69,7 +70,7 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 			connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderSubscriptionState).
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(integration.FieldID, integration.FieldConnectionID,
-				integration.FieldProvider, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
+				integration.FieldProvider, integration.FieldChannel, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
 		}).All(ctx)
 	if err != nil {
 		return providerexecutor.Unavailable
@@ -148,40 +149,32 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 // settings.
 func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
 	switch use.Provider {
-	case providers.SMS:
-		return c.checkSMSUse(ctx, scope, check, from, use)
 	case providers.SES, providers.SMTP:
 		// No sender is stored under these: an email sender is a generic one.
-	case providers.Telegram:
-		if !check.sends(v1.Capability_CAPABILITY_TELEGRAM_BOT) || from != check.setup.Version {
-			return providerexecutor.SettingsIncompatible
-		}
 	case providers.Generic:
-		// A generic sender keeps no setting of the account's, only its own values.
+		// A generic sender keeps no setting of the account's, only its own values; an SMS one's are
+		// checked and translated with the account's.
+		if use.Channel == channels.SMS {
+			return c.checkSMSUse(ctx, scope, check, from, use)
+		}
 	}
 	return ""
 }
 
-// sends is whether the candidate offers the Capability a typed route needs: the route's Channel
-// is what it must fit, not the Provider that offers it.
-func (c candidateSettings) sends(capability v1.Capability) bool {
-	return slices.Contains(c.manifest.GetCapabilities(), capability)
-}
-
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
-	oldIdentity := target.Identity
+	source := target
 	if previous.GetSettingsVersion() == from {
-		source, _ := providercatalog.ManifestSetup(previous)
-		if source.Account == nil {
+		setup, _ := providercatalog.ManifestSetup(previous)
+		if setup.Account == nil {
 			return false
 		}
-		oldIdentity = source.Account.Identity
+		source = setup.Account
 	}
-	if len(oldIdentity) != len(target.Identity) {
+	if len(source.Identity) != len(target.Identity) {
 		return false
 	}
-	for i, field := range oldIdentity {
-		if value, present := before[field]; present && value != after[target.Identity[i]] {
+	for i, field := range source.Identity {
+		if value, present := before[field]; present && source.IdentityOf(field, value) != target.IdentityOf(target.Identity[i], after[target.Identity[i]]) {
 			return false
 		}
 	}
@@ -192,11 +185,16 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if check.setup.SMS == nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	config, err := secrets.OpenJSON[smsroute.Config](c.cipher, row.ConfigEncrypted)
+	// The sender is stored whole (integrations.genericStored): only its values are rewritten.
+	stored, err := secrets.OpenJSON[map[string]json.RawMessage](c.cipher, row.ConfigEncrypted)
 	if err != nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	settings := config.Settings
+	var settings map[string]string
+	var claimed bool
+	if json.Unmarshal(stored["values"], &settings) != nil || (stored["claimed"] != nil && json.Unmarshal(stored["claimed"], &claimed) != nil) {
+		return providerexecutor.SettingsIncompatible
+	}
 	selected, issue := check.translate(ctx, from, v1.Capability_CAPABILITY_SMS_SEND, settings)
 	if issue != "" {
 		return issue
@@ -204,14 +202,18 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	options := check.setup.SMS.Properties[providers.SMSSenderSetting].Options
 	exclusive := options != nil && options.Exclusive
 	if check.setup.SMS.Validate(selected) != nil ||
-		exclusive != (config.ClaimProvider != "") || (exclusive && !maps.Equal(settings, selected)) {
+		exclusive != claimed || (exclusive && !maps.Equal(settings, selected)) {
 		return providerexecutor.SettingsIncompatible
 	}
 	if from == check.setup.Version {
 		return ""
 	}
-	config.Settings = maps.Clone(selected)
-	sealed, err := secrets.SealJSON(c.cipher, config)
+	values, err := json.Marshal(maps.Clone(selected))
+	if err != nil {
+		return providerexecutor.Unavailable
+	}
+	stored["values"] = values
+	sealed, err := secrets.SealJSON(c.cipher, stored)
 	if err != nil {
 		return providerexecutor.Unavailable
 	}

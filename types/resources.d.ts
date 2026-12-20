@@ -3812,8 +3812,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "addTelegram": "Connect a Telegram bot",
-        "addVonage": "Connect an SMS account",
         "back": "Back",
         "checkError": "Could not complete the connection check. Try again.",
         "checking": "Checking connection",
@@ -3842,7 +3840,6 @@ export default interface Resources {
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
         "reviewUses": "Review uses",
-        "rotateBot": "Enter a new token from @BotFather for this bot. Connect another bot separately.",
         "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
         "save": "Save changes",
         "saved": "Connection saved",
@@ -4140,7 +4137,6 @@ export default interface Resources {
           "skip": "Skip delivery notifications"
         },
         "fields": {
-          "connection": "Connection",
           "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
@@ -4171,7 +4167,6 @@ export default interface Resources {
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
-        "nameHint": "Leave blank to name it after the provider",
         "nameLabel": "Name",
         "providerLimit": {
           "badge": {
@@ -4220,10 +4215,6 @@ export default interface Resources {
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
           "registered": "Delivery callbacks registered with {{provider}}",
           "title": "Callbacks not configured"
-        },
-        "telegramWarning": {
-          "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
-          "title": "Connecting replaces the bot's webhook"
         },
         "warnings": {
           "settingNotFound": {

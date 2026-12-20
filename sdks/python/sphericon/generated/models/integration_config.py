@@ -1,32 +1,40 @@
 from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connected_sms_config import ConnectedSmsConfig
-    from .connected_telegram_config import ConnectedTelegramConfig
-    from .generic_config import GenericConfig
-    from .telegram_config import TelegramConfig
+    from .callback_setup import CallbackSetup
+    from .integration_channel import IntegrationChannel
+    from .integration_config_kind import IntegrationConfig_kind
+    from .sender_values import SenderValues
 
 @dataclass
-class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
+class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Composed type wrapper for classes ConnectedSmsConfig, ConnectedTelegramConfig, GenericConfig, TelegramConfig
+    Provider config as returned, discriminated by `kind`. Secrets are omitted.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Composed type representation for type ConnectedSmsConfig
-    connected_sms_config: Optional[ConnectedSmsConfig] = None
-    # Composed type representation for type ConnectedTelegramConfig
-    connected_telegram_config: Optional[ConnectedTelegramConfig] = None
-    # Composed type representation for type GenericConfig
-    generic_config: Optional[GenericConfig] = None
-    # Composed type representation for type TelegramConfig
-    telegram_config: Optional[TelegramConfig] = None
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+    address: Optional[str] = None
+    # How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+    callback_setup: Optional[CallbackSetup] = None
+    # The Channel the sender sends on.
+    channel: Optional[IntegrationChannel] = None
+    # The Connection the sender sends through.
+    connection_id: Optional[str] = None
+    # The kind property
+    kind: Optional[IntegrationConfig_kind] = None
+    # The Provider's id, as the provider catalog names it.
+    provider_id: Optional[str] = None
+    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+    values: Optional[SenderValues] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationConfig:
@@ -37,49 +45,33 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        try:
-            child_node = parse_node.get_child_node("kind")
-            mapping_value = child_node.get_str_value() if child_node else None
-        except AttributeError:
-            mapping_value = None
-        result = IntegrationConfig()
-        if mapping_value and mapping_value.casefold() == "connectedSms".casefold():
-            from .connected_sms_config import ConnectedSmsConfig
-
-            result.connected_sms_config = ConnectedSmsConfig()
-        elif mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
-            from .connected_telegram_config import ConnectedTelegramConfig
-
-            result.connected_telegram_config = ConnectedTelegramConfig()
-        elif mapping_value and mapping_value.casefold() == "generic".casefold():
-            from .generic_config import GenericConfig
-
-            result.generic_config = GenericConfig()
-        elif mapping_value and mapping_value.casefold() == "telegram".casefold():
-            from .telegram_config import TelegramConfig
-
-            result.telegram_config = TelegramConfig()
-        return result
+        return IntegrationConfig()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connected_sms_config import ConnectedSmsConfig
-        from .connected_telegram_config import ConnectedTelegramConfig
-        from .generic_config import GenericConfig
-        from .telegram_config import TelegramConfig
+        from .callback_setup import CallbackSetup
+        from .integration_channel import IntegrationChannel
+        from .integration_config_kind import IntegrationConfig_kind
+        from .sender_values import SenderValues
 
-        if self.connected_sms_config:
-            return self.connected_sms_config.get_field_deserializers()
-        if self.connected_telegram_config:
-            return self.connected_telegram_config.get_field_deserializers()
-        if self.generic_config:
-            return self.generic_config.get_field_deserializers()
-        if self.telegram_config:
-            return self.telegram_config.get_field_deserializers()
-        return {}
+        from .callback_setup import CallbackSetup
+        from .integration_channel import IntegrationChannel
+        from .integration_config_kind import IntegrationConfig_kind
+        from .sender_values import SenderValues
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "address": lambda n : setattr(self, 'address', n.get_str_value()),
+            "callbackSetup": lambda n : setattr(self, 'callback_setup', n.get_enum_value(CallbackSetup)),
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
+            "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
+            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(IntegrationConfig_kind)),
+            "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
+            "values": lambda n : setattr(self, 'values', n.get_object_value(SenderValues)),
+        }
+        return fields
     
     def serialize(self,writer: SerializationWriter) -> None:
         """
@@ -89,13 +81,13 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.connected_sms_config is not None:
-            writer.write_object_value(None, self.connected_sms_config)
-        elif self.connected_telegram_config is not None:
-            writer.write_object_value(None, self.connected_telegram_config)
-        elif self.generic_config is not None:
-            writer.write_object_value(None, self.generic_config)
-        elif self.telegram_config is not None:
-            writer.write_object_value(None, self.telegram_config)
+        writer.write_str_value("address", self.address)
+        writer.write_enum_value("callbackSetup", self.callback_setup)
+        writer.write_enum_value("channel", self.channel)
+        writer.write_str_value("connectionId", self.connection_id)
+        writer.write_enum_value("kind", self.kind)
+        writer.write_str_value("providerId", self.provider_id)
+        writer.write_object_value("values", self.values)
+        writer.write_additional_data_value(self.additional_data)
     
 

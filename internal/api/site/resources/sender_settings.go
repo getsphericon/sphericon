@@ -23,26 +23,7 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 			}),
 		}})
 	}
-	if view.Row.ConnectionID == nil {
-		return siteapi.OptEditableSenderSettings{}
-	}
-	connectionID := EntityID(*view.Row.ConnectionID)
-	var settings siteapi.EditableSenderConfigSum
-	switch {
-	case config.SMS != nil:
-		c := config.SMS
-		settings = siteapi.NewEditableSmsSenderSettingsEditableSenderConfigSum(siteapi.EditableSmsSenderSettings{
-			Kind: siteapi.EditableSmsSenderSettingsKindConnectedSms, ConnectionId: connectionID,
-			Settings: siteapi.SmsSenderSettings(c.Settings),
-		})
-	case config.Telegram != nil:
-		settings = siteapi.NewEditableTelegramSenderSettingsEditableSenderConfigSum(siteapi.EditableTelegramSenderSettings{
-			Kind: siteapi.EditableTelegramSenderSettingsKindConnectedTelegram, ConnectionId: connectionID,
-		})
-	default:
-		return siteapi.OptEditableSenderSettings{}
-	}
-	return siteapi.NewOptEditableSenderSettings(siteapi.EditableSenderSettings{Config: siteapi.EditableSenderConfig{OneOf: settings}})
+	return siteapi.OptEditableSenderSettings{}
 }
 
 // senderAttachmentSettings provides initial settings with no implicit choice of Connection.
@@ -61,10 +42,6 @@ func senderAttachmentSettings(c Converter, view integrations.View, canManage boo
 		settings = siteapi.NewGenericAttachmentSettingsSenderAttachmentSettingsSum(siteapi.GenericAttachmentSettings{
 			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
 			Values: siteapi.SiteSenderValues(generic.Values),
-		})
-	case config.Telegram != nil:
-		settings = siteapi.NewTelegramAttachmentSettingsSenderAttachmentSettingsSum(siteapi.TelegramAttachmentSettings{
-			Kind: siteapi.TelegramAttachmentSettingsKindConnectedTelegram,
 		})
 	default:
 		return siteapi.OptSenderAttachmentSettings{}

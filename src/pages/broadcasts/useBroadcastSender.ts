@@ -11,14 +11,8 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 export const DEFAULT_SENDER = 'workspace-default'
 
 function senderIdentity({ config }: SiteIntegrationResource) {
-  if ('botId' in config) {
-    return config.username ? `@${config.username}` : ''
-  }
-  if (config.kind === 'generic') {
-    const fromName = config.values.fromName
-    return fromName ? `${fromName} <${config.address}>` : config.address
-  }
-  return ''
+  const fromName = config.values.fromName
+  return fromName ? `${fromName} <${config.address}>` : config.address
 }
 
 export function useBroadcastSender(channel: BroadcastChannel, integrationId: string | null) {
