@@ -13,6 +13,16 @@ const (
 	AcmeAuditEntryID = 2
 	// AcmeCollectKey is from fixtures/workspaces.
 	AcmeCollectKey = "omck_test_acme_collect_key"
+	// AcmeDomainJoinerDeactivatedEmail is from fixtures/users.
+	AcmeDomainJoinerDeactivatedEmail = "dana-deactivated@acme.com"
+	// AcmeDomainJoinerDeactivatedID is from fixtures/users.
+	AcmeDomainJoinerDeactivatedID = 1310003
+	// AcmeDomainJoinerDeactivatedMembershipID is from fixtures/memberships.
+	AcmeDomainJoinerDeactivatedMembershipID = 1310003
+	// AcmeDomainJoinerDeactivatedName is from fixtures/users.
+	AcmeDomainJoinerDeactivatedName = "Dana"
+	// AcmeDomainJoinerDeactivatedPassword is from fixtures/users.
+	AcmeDomainJoinerDeactivatedPassword = "joiner-password-1"
 	// AcmeID is from fixtures/workspaces.
 	AcmeID = 1
 	// AcmeMaryPersonalTokenID is from fixtures/api_tokens.

@@ -1709,3 +1709,13 @@
   deactivated_by: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Dana joined Acme by its Join domain and John deactivated her a week ago (ADR 0318).
+- id: 1310003 # fixture: AcmeDomainJoinerDeactivatedMembership
+  source: domain
+  user_id: 1310003
+  workspace_id: 1
+  role: member
+  deactivated_at: '{{daysAgo 7}}'
+  deactivated_by: 1
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 7}}'

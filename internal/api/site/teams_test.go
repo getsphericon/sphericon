@@ -122,6 +122,8 @@ func TestSiteMembershipsList(t *testing.T) {
 		fixtures.OwnerJohnEmail:  siteapi.SiteMembershipRoleOwner,
 		fixtures.AdminAliceEmail: siteapi.SiteMembershipRoleAdmin,
 		fixtures.MemberMaryEmail: siteapi.SiteMembershipRoleMember,
+		// Dana joined by domain and is Deactivated: the list keeps her.
+		fixtures.AcmeDomainJoinerDeactivatedEmail: siteapi.SiteMembershipRoleMember,
 	}, roles)
 }
 

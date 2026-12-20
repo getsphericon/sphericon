@@ -138,25 +138,22 @@ func TestAConfirmedEmailChangeBeforeTheSwitchIsOnJoinsNobody(t *testing.T) {
 }
 
 // A Deactivation is the Owner's decision (ADR 0318): neither logging in nor confirming another
-// address on the domain gives the same User their Membership back.
+// address on the domain gives the same User their Membership back. Dana joined Acme by its domain
+// and was deactivated (fixtures).
 func TestADeactivatedMemberDoesNotRejoinByConfirmingAnotherAddressOnTheDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
-	person := signUp(t, env, colleague.Email)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	joined := acmeMembersNamed(acmeMembers(t, owner), colleague.Email)
-	require.Equal(t, []memberFacts{domainJoiner(colleague.Email)}, membershipFacts(joined))
-	// test writes: the Deactivation is the decision under test: the confirmed address must not undo it
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: joined[0].ID})
-	require.NoError(t, err)
+	deactivated := acmeMembersNamed(acmeMembers(t, owner), fixtures.AcmeDomainJoinerDeactivatedEmail)
+	require.Equal(t, []bool{false}, lo.Map(deactivated, func(m siteapi.SiteMembershipResource, _ int) bool { return m.DeactivatedAt.IsNull() }), "Dana is a Deactivated member")
 
-	status := loginStatus(t, env, colleague.Email, joinerPassword)
+	status := loginStatus(t, env, fixtures.AcmeDomainJoinerDeactivatedEmail, fixtures.AcmeDomainJoinerDeactivatedPassword)
 	assert.Equal(t, http.StatusOK, status)
 
-	changeEmail(t, env, person.client, "again@acme.com")
+	changeEmail(t, env, env.SiteActor(t, fixtures.AcmeDomainJoinerDeactivatedEmail), "again@acme.com")
 	// The one Membership is the old one, still deactivated: the proof made no second.
 	members := acmeMembersNamed(acmeMembers(t, owner), "again@acme.com")
-	assert.Equal(t, []siteapi.EntityId{joined[0].ID}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EntityId { return m.ID }))
+	assert.Equal(t, []siteapi.EntityId{deactivated[0].ID}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EntityId { return m.ID }))
 	assert.Equal(t, []bool{false}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) bool { return m.DeactivatedAt.IsNull() }))
 }
 

@@ -1707,3 +1707,13 @@
   pending_join_link_id: 986003
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Joined Acme by its Join domain acme.com and was deactivated by Acme's Owner a week ago (ADR 0318): no
+# access, and confirming another address on the domain gives them no Membership back (site domain_join_proofs_test.go).
+- id: 1310003 # fixture: AcmeDomainJoinerDeactivated
+  name: Dana
+  email: dana-deactivated@acme.com
+  password_hash: '{{argonHash "joiner-password-1"}}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+  email_verified_at: '{{daysAgo 20}}'
+  email_proven_at: '{{daysAgo 20}}'
