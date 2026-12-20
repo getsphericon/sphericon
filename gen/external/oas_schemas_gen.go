@@ -14041,157 +14041,6 @@ func (s *BroadcastReport) SetNotYetDueCount(val int32) {
 	s.NotYetDueCount = val
 }
 
-// A broadcast of any Channel, by its `channel` (ADR 0222): it has one address,
-// `/broadcasts/{broadcastId}`, and its `content` is its Channel's.
-// Ref: #/components/schemas/BroadcastResource
-type BroadcastResource struct {
-	OneOf BroadcastResourceSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *BroadcastResource) GetOneOf() BroadcastResourceSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *BroadcastResource) SetOneOf(val BroadcastResourceSum) {
-	s.OneOf = val
-}
-
-// BroadcastResourceHeaders wraps BroadcastResource with response headers.
-type BroadcastResourceHeaders struct {
-	ETag     string
-	Location string
-	Response BroadcastResource
-}
-
-// GetETag returns the value of ETag.
-func (s *BroadcastResourceHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetLocation returns the value of Location.
-func (s *BroadcastResourceHeaders) GetLocation() string {
-	return s.Location
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastResourceHeaders) GetResponse() BroadcastResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *BroadcastResourceHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetLocation sets the value of Location.
-func (s *BroadcastResourceHeaders) SetLocation(val string) {
-	s.Location = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastResourceHeaders) SetResponse(val BroadcastResource) {
-	s.Response = val
-}
-
-// BroadcastResourceSum represents sum type.
-type BroadcastResourceSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                      BroadcastResourceSumType
-	EmailBroadcastResource    EmailBroadcastResource
-	SmsBroadcastResource      SmsBroadcastResource
-	TelegramBroadcastResource TelegramBroadcastResource
-}
-
-// BroadcastResourceSumType is oneOf type of BroadcastResourceSum.
-type BroadcastResourceSumType string
-
-// Possible values for BroadcastResourceSumType.
-const (
-	EmailBroadcastResourceBroadcastResourceSum    BroadcastResourceSumType = "email"
-	SmsBroadcastResourceBroadcastResourceSum      BroadcastResourceSumType = "sms"
-	TelegramBroadcastResourceBroadcastResourceSum BroadcastResourceSumType = "telegram"
-)
-
-// IsEmailBroadcastResource reports whether BroadcastResourceSum is EmailBroadcastResource.
-func (s BroadcastResourceSum) IsEmailBroadcastResource() bool {
-	return s.Type == EmailBroadcastResourceBroadcastResourceSum
-}
-
-// IsSmsBroadcastResource reports whether BroadcastResourceSum is SmsBroadcastResource.
-func (s BroadcastResourceSum) IsSmsBroadcastResource() bool {
-	return s.Type == SmsBroadcastResourceBroadcastResourceSum
-}
-
-// IsTelegramBroadcastResource reports whether BroadcastResourceSum is TelegramBroadcastResource.
-func (s BroadcastResourceSum) IsTelegramBroadcastResource() bool {
-	return s.Type == TelegramBroadcastResourceBroadcastResourceSum
-}
-
-// SetEmailBroadcastResource sets BroadcastResourceSum to EmailBroadcastResource.
-func (s *BroadcastResourceSum) SetEmailBroadcastResource(v EmailBroadcastResource) {
-	s.Type = EmailBroadcastResourceBroadcastResourceSum
-	s.EmailBroadcastResource = v
-}
-
-// GetEmailBroadcastResource returns EmailBroadcastResource and true boolean if BroadcastResourceSum is EmailBroadcastResource.
-func (s BroadcastResourceSum) GetEmailBroadcastResource() (v EmailBroadcastResource, ok bool) {
-	if !s.IsEmailBroadcastResource() {
-		return v, false
-	}
-	return s.EmailBroadcastResource, true
-}
-
-// NewEmailBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from EmailBroadcastResource.
-func NewEmailBroadcastResourceBroadcastResourceSum(v EmailBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetEmailBroadcastResource(v)
-	return s
-}
-
-// SetSmsBroadcastResource sets BroadcastResourceSum to SmsBroadcastResource.
-func (s *BroadcastResourceSum) SetSmsBroadcastResource(v SmsBroadcastResource) {
-	s.Type = SmsBroadcastResourceBroadcastResourceSum
-	s.SmsBroadcastResource = v
-}
-
-// GetSmsBroadcastResource returns SmsBroadcastResource and true boolean if BroadcastResourceSum is SmsBroadcastResource.
-func (s BroadcastResourceSum) GetSmsBroadcastResource() (v SmsBroadcastResource, ok bool) {
-	if !s.IsSmsBroadcastResource() {
-		return v, false
-	}
-	return s.SmsBroadcastResource, true
-}
-
-// NewSmsBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from SmsBroadcastResource.
-func NewSmsBroadcastResourceBroadcastResourceSum(v SmsBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetSmsBroadcastResource(v)
-	return s
-}
-
-// SetTelegramBroadcastResource sets BroadcastResourceSum to TelegramBroadcastResource.
-func (s *BroadcastResourceSum) SetTelegramBroadcastResource(v TelegramBroadcastResource) {
-	s.Type = TelegramBroadcastResourceBroadcastResourceSum
-	s.TelegramBroadcastResource = v
-}
-
-// GetTelegramBroadcastResource returns TelegramBroadcastResource and true boolean if BroadcastResourceSum is TelegramBroadcastResource.
-func (s BroadcastResourceSum) GetTelegramBroadcastResource() (v TelegramBroadcastResource, ok bool) {
-	if !s.IsTelegramBroadcastResource() {
-		return v, false
-	}
-	return s.TelegramBroadcastResource, true
-}
-
-// NewTelegramBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from TelegramBroadcastResource.
-func NewTelegramBroadcastResourceBroadcastResourceSum(v TelegramBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetTelegramBroadcastResource(v)
-	return s
-}
-
 // What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
 // since it was last scheduled or sent, who last changed its segment, how many recipients it would take
 // and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
@@ -14535,7 +14384,7 @@ func (s *BroadcastSendState) UnmarshalText(data []byte) error {
 
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
-// content, which `GET /broadcasts/{broadcastId}` answers.
+// content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
 // Ref: #/components/schemas/BroadcastSummary
 type BroadcastSummary struct {
 	// Unique identifier.
@@ -14795,37 +14644,6 @@ func (s *BroadcastSummaryHeaders) SetETag(val string) {
 func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
-
-// BroadcastsGetOKHeaders wraps BroadcastResource with response headers.
-type BroadcastsGetOKHeaders struct {
-	ETag     string
-	Response BroadcastResource
-}
-
-// GetETag returns the value of ETag.
-func (s *BroadcastsGetOKHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastsGetOKHeaders) GetResponse() BroadcastResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *BroadcastsGetOKHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastsGetOKHeaders) SetResponse(val BroadcastResource) {
-	s.Response = val
-}
-
-// BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
-type BroadcastsTestSendNoContent struct{}
-
-func (*BroadcastsTestSendNoContent) broadcastsTestSendRes() {}
 
 // How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
@@ -20605,120 +20423,6 @@ func (s *CreateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its
-// Channel's is refused with 400 and a pointer to it.
-// Ref: #/components/schemas/CreateBroadcastInput
-type CreateBroadcastInput struct {
-	OneOf CreateBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *CreateBroadcastInput) GetOneOf() CreateBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *CreateBroadcastInput) SetOneOf(val CreateBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// CreateBroadcastInputSum represents sum type.
-type CreateBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                         CreateBroadcastInputSumType
-	CreateEmailBroadcastInput    CreateEmailBroadcastInput
-	CreateSmsBroadcastInput      CreateSmsBroadcastInput
-	CreateTelegramBroadcastInput CreateTelegramBroadcastInput
-}
-
-// CreateBroadcastInputSumType is oneOf type of CreateBroadcastInputSum.
-type CreateBroadcastInputSumType string
-
-// Possible values for CreateBroadcastInputSumType.
-const (
-	CreateEmailBroadcastInputCreateBroadcastInputSum    CreateBroadcastInputSumType = "email"
-	CreateSmsBroadcastInputCreateBroadcastInputSum      CreateBroadcastInputSumType = "sms"
-	CreateTelegramBroadcastInputCreateBroadcastInputSum CreateBroadcastInputSumType = "telegram"
-)
-
-// IsCreateEmailBroadcastInput reports whether CreateBroadcastInputSum is CreateEmailBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateEmailBroadcastInput() bool {
-	return s.Type == CreateEmailBroadcastInputCreateBroadcastInputSum
-}
-
-// IsCreateSmsBroadcastInput reports whether CreateBroadcastInputSum is CreateSmsBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateSmsBroadcastInput() bool {
-	return s.Type == CreateSmsBroadcastInputCreateBroadcastInputSum
-}
-
-// IsCreateTelegramBroadcastInput reports whether CreateBroadcastInputSum is CreateTelegramBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateTelegramBroadcastInput() bool {
-	return s.Type == CreateTelegramBroadcastInputCreateBroadcastInputSum
-}
-
-// SetCreateEmailBroadcastInput sets CreateBroadcastInputSum to CreateEmailBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateEmailBroadcastInput(v CreateEmailBroadcastInput) {
-	s.Type = CreateEmailBroadcastInputCreateBroadcastInputSum
-	s.CreateEmailBroadcastInput = v
-}
-
-// GetCreateEmailBroadcastInput returns CreateEmailBroadcastInput and true boolean if CreateBroadcastInputSum is CreateEmailBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateEmailBroadcastInput() (v CreateEmailBroadcastInput, ok bool) {
-	if !s.IsCreateEmailBroadcastInput() {
-		return v, false
-	}
-	return s.CreateEmailBroadcastInput, true
-}
-
-// NewCreateEmailBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateEmailBroadcastInput.
-func NewCreateEmailBroadcastInputCreateBroadcastInputSum(v CreateEmailBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateEmailBroadcastInput(v)
-	return s
-}
-
-// SetCreateSmsBroadcastInput sets CreateBroadcastInputSum to CreateSmsBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateSmsBroadcastInput(v CreateSmsBroadcastInput) {
-	s.Type = CreateSmsBroadcastInputCreateBroadcastInputSum
-	s.CreateSmsBroadcastInput = v
-}
-
-// GetCreateSmsBroadcastInput returns CreateSmsBroadcastInput and true boolean if CreateBroadcastInputSum is CreateSmsBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateSmsBroadcastInput() (v CreateSmsBroadcastInput, ok bool) {
-	if !s.IsCreateSmsBroadcastInput() {
-		return v, false
-	}
-	return s.CreateSmsBroadcastInput, true
-}
-
-// NewCreateSmsBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateSmsBroadcastInput.
-func NewCreateSmsBroadcastInputCreateBroadcastInputSum(v CreateSmsBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateSmsBroadcastInput(v)
-	return s
-}
-
-// SetCreateTelegramBroadcastInput sets CreateBroadcastInputSum to CreateTelegramBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateTelegramBroadcastInput(v CreateTelegramBroadcastInput) {
-	s.Type = CreateTelegramBroadcastInputCreateBroadcastInputSum
-	s.CreateTelegramBroadcastInput = v
-}
-
-// GetCreateTelegramBroadcastInput returns CreateTelegramBroadcastInput and true boolean if CreateBroadcastInputSum is CreateTelegramBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateTelegramBroadcastInput() (v CreateTelegramBroadcastInput, ok bool) {
-	if !s.IsCreateTelegramBroadcastInput() {
-		return v, false
-	}
-	return s.CreateTelegramBroadcastInput, true
-}
-
-// NewCreateTelegramBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateTelegramBroadcastInput.
-func NewCreateTelegramBroadcastInputCreateBroadcastInputSum(v CreateTelegramBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateTelegramBroadcastInput(v)
-	return s
-}
-
 // Request body for recording consent collected outside sphericon.
 // Ref: #/components/schemas/CreateConfirmationInput
 type CreateConfirmationInput struct {
@@ -20993,8 +20697,6 @@ func (s *CreateContactInput) SetCustomFields(val OptNilJsonObject) {
 // Request body for creating an email broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateEmailBroadcastInput
 type CreateEmailBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is email's.
-	Channel CreateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -21010,11 +20712,6 @@ type CreateEmailBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
 	Content OptEmailBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateEmailBroadcastInput) GetChannel() CreateEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -21042,11 +20739,6 @@ func (s *CreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateEmailBroadcastInput) SetChannel(val CreateEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -21070,41 +20762,6 @@ func (s *CreateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is email's.
-type CreateEmailBroadcastInputChannel string
-
-const (
-	CreateEmailBroadcastInputChannelEmail CreateEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all CreateEmailBroadcastInputChannel values.
-func (CreateEmailBroadcastInputChannel) AllValues() []CreateEmailBroadcastInputChannel {
-	return []CreateEmailBroadcastInputChannel{
-		CreateEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateEmailBroadcastInputChannel(data) {
-	case CreateEmailBroadcastInputChannelEmail:
-		*s = CreateEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Sender settings submitted on creation, discriminated by `kind`.
@@ -21398,8 +21055,6 @@ func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 // SMS integration is refused with 400.
 // Ref: #/components/schemas/CreateSmsBroadcastInput
 type CreateSmsBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is SMS's.
-	Channel CreateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -21415,11 +21070,6 @@ type CreateSmsBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with link tracking on.
 	Content OptSmsBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateSmsBroadcastInput) GetChannel() CreateSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -21447,11 +21097,6 @@ func (s *CreateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateSmsBroadcastInput) SetChannel(val CreateSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateSmsBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -21475,41 +21120,6 @@ func (s *CreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is SMS's.
-type CreateSmsBroadcastInputChannel string
-
-const (
-	CreateSmsBroadcastInputChannelSMS CreateSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all CreateSmsBroadcastInputChannel values.
-func (CreateSmsBroadcastInputChannel) AllValues() []CreateSmsBroadcastInputChannel {
-	return []CreateSmsBroadcastInputChannel{
-		CreateSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateSmsBroadcastInputChannel(data) {
-	case CreateSmsBroadcastInputChannelSMS:
-		*s = CreateSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for suppressing a destination.
@@ -21545,8 +21155,6 @@ func (s *CreateSuppressionInput) SetDestination(val string) {
 // Request body for creating a Telegram broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateTelegramBroadcastInput
 type CreateTelegramBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is Telegram's.
-	Channel CreateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -21563,11 +21171,6 @@ type CreateTelegramBroadcastInput struct {
 	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
 	// no unsubscribe button.
 	Content OptTelegramBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateTelegramBroadcastInput) GetChannel() CreateTelegramBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -21595,11 +21198,6 @@ func (s *CreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateTelegramBroadcastInput) SetChannel(val CreateTelegramBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -21623,41 +21221,6 @@ func (s *CreateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is Telegram's.
-type CreateTelegramBroadcastInputChannel string
-
-const (
-	CreateTelegramBroadcastInputChannelTelegram CreateTelegramBroadcastInputChannel = "telegram"
-)
-
-// AllValues returns all CreateTelegramBroadcastInputChannel values.
-func (CreateTelegramBroadcastInputChannel) AllValues() []CreateTelegramBroadcastInputChannel {
-	return []CreateTelegramBroadcastInputChannel{
-		CreateTelegramBroadcastInputChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTelegramBroadcastInputChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateTelegramBroadcastInputChannel(data) {
-	case CreateTelegramBroadcastInputChannelTelegram:
-		*s = CreateTelegramBroadcastInputChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for creating a template.
@@ -25043,6 +24606,69 @@ func (s *EmailBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// EmailBroadcastResourceHeaders wraps EmailBroadcastResource with response headers.
+type EmailBroadcastResourceHeaders struct {
+	ETag     string
+	Location string
+	Response EmailBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *EmailBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastResourceHeaders) GetResponse() EmailBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *EmailBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) {
+	s.Response = val
+}
+
+// EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
+type EmailBroadcastsGetOKHeaders struct {
+	ETag     string
+	Response EmailBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastsGetOKHeaders) GetResponse() EmailBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastsGetOKHeaders) SetResponse(val EmailBroadcastResource) {
+	s.Response = val
 }
 
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
@@ -60135,6 +59761,72 @@ func (s *SmsBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// SmsBroadcastResourceHeaders wraps SmsBroadcastResource with response headers.
+type SmsBroadcastResourceHeaders struct {
+	ETag     string
+	Location string
+	Response SmsBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SmsBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *SmsBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *SmsBroadcastResourceHeaders) GetResponse() SmsBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SmsBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SmsBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SmsBroadcastResourceHeaders) SetResponse(val SmsBroadcastResource) {
+	s.Response = val
+}
+
+// SmsBroadcastsGetOKHeaders wraps SmsBroadcastResource with response headers.
+type SmsBroadcastsGetOKHeaders struct {
+	ETag     string
+	Response SmsBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SmsBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *SmsBroadcastsGetOKHeaders) GetResponse() SmsBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SmsBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SmsBroadcastsGetOKHeaders) SetResponse(val SmsBroadcastResource) {
+	s.Response = val
+}
+
+// SmsBroadcastsTestSendNoContent is response for SmsBroadcastsTestSend operation.
+type SmsBroadcastsTestSendNoContent struct{}
+
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
 type SmsStep struct {
@@ -63896,6 +63588,69 @@ func (s *TelegramBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// TelegramBroadcastResourceHeaders wraps TelegramBroadcastResource with response headers.
+type TelegramBroadcastResourceHeaders struct {
+	ETag     string
+	Location string
+	Response TelegramBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *TelegramBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastResourceHeaders) GetResponse() TelegramBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TelegramBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
+	s.Response = val
+}
+
+// TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
+type TelegramBroadcastsGetOKHeaders struct {
+	ETag     string
+	Response TelegramBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastsGetOKHeaders) GetResponse() TelegramBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastsGetOKHeaders) SetResponse(val TelegramBroadcastResource) {
+	s.Response = val
+}
+
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
 type TelegramButton struct {
@@ -64551,104 +64306,11 @@ func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
-// Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author
-// would need a Binding of their own (ADR 0080).
-// Ref: #/components/schemas/TestSendBroadcastInput
-type TestSendBroadcastInput struct {
-	OneOf TestSendBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *TestSendBroadcastInput) GetOneOf() TestSendBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *TestSendBroadcastInput) SetOneOf(val TestSendBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// TestSendBroadcastInputSum represents sum type.
-type TestSendBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                        TestSendBroadcastInputSumType
-	TestSendEmailBroadcastInput TestSendEmailBroadcastInput
-	TestSendSmsBroadcastInput   TestSendSmsBroadcastInput
-}
-
-// TestSendBroadcastInputSumType is oneOf type of TestSendBroadcastInputSum.
-type TestSendBroadcastInputSumType string
-
-// Possible values for TestSendBroadcastInputSumType.
-const (
-	TestSendEmailBroadcastInputTestSendBroadcastInputSum TestSendBroadcastInputSumType = "email"
-	TestSendSmsBroadcastInputTestSendBroadcastInputSum   TestSendBroadcastInputSumType = "sms"
-)
-
-// IsTestSendEmailBroadcastInput reports whether TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
-func (s TestSendBroadcastInputSum) IsTestSendEmailBroadcastInput() bool {
-	return s.Type == TestSendEmailBroadcastInputTestSendBroadcastInputSum
-}
-
-// IsTestSendSmsBroadcastInput reports whether TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
-func (s TestSendBroadcastInputSum) IsTestSendSmsBroadcastInput() bool {
-	return s.Type == TestSendSmsBroadcastInputTestSendBroadcastInputSum
-}
-
-// SetTestSendEmailBroadcastInput sets TestSendBroadcastInputSum to TestSendEmailBroadcastInput.
-func (s *TestSendBroadcastInputSum) SetTestSendEmailBroadcastInput(v TestSendEmailBroadcastInput) {
-	s.Type = TestSendEmailBroadcastInputTestSendBroadcastInputSum
-	s.TestSendEmailBroadcastInput = v
-}
-
-// GetTestSendEmailBroadcastInput returns TestSendEmailBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
-func (s TestSendBroadcastInputSum) GetTestSendEmailBroadcastInput() (v TestSendEmailBroadcastInput, ok bool) {
-	if !s.IsTestSendEmailBroadcastInput() {
-		return v, false
-	}
-	return s.TestSendEmailBroadcastInput, true
-}
-
-// NewTestSendEmailBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendEmailBroadcastInput.
-func NewTestSendEmailBroadcastInputTestSendBroadcastInputSum(v TestSendEmailBroadcastInput) TestSendBroadcastInputSum {
-	var s TestSendBroadcastInputSum
-	s.SetTestSendEmailBroadcastInput(v)
-	return s
-}
-
-// SetTestSendSmsBroadcastInput sets TestSendBroadcastInputSum to TestSendSmsBroadcastInput.
-func (s *TestSendBroadcastInputSum) SetTestSendSmsBroadcastInput(v TestSendSmsBroadcastInput) {
-	s.Type = TestSendSmsBroadcastInputTestSendBroadcastInputSum
-	s.TestSendSmsBroadcastInput = v
-}
-
-// GetTestSendSmsBroadcastInput returns TestSendSmsBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
-func (s TestSendBroadcastInputSum) GetTestSendSmsBroadcastInput() (v TestSendSmsBroadcastInput, ok bool) {
-	if !s.IsTestSendSmsBroadcastInput() {
-		return v, false
-	}
-	return s.TestSendSmsBroadcastInput, true
-}
-
-// NewTestSendSmsBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendSmsBroadcastInput.
-func NewTestSendSmsBroadcastInputTestSendBroadcastInputSum(v TestSendSmsBroadcastInput) TestSendBroadcastInputSum {
-	var s TestSendBroadcastInputSum
-	s.SetTestSendSmsBroadcastInput(v)
-	return s
-}
-
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
 type TestSendEmailBroadcastInput struct {
-	// The Channel of the broadcast: email.
-	Channel TestSendEmailBroadcastInputChannel `json:"channel"`
 	// Address to send the rendered preview to.
 	Email EmailAddress `json:"email"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TestSendEmailBroadcastInput) GetChannel() TestSendEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetEmail returns the value of Email.
@@ -64656,49 +64318,9 @@ func (s *TestSendEmailBroadcastInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
-// SetChannel sets the value of Channel.
-func (s *TestSendEmailBroadcastInput) SetChannel(val TestSendEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetEmail sets the value of Email.
 func (s *TestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 	s.Email = val
-}
-
-// The Channel of the broadcast: email.
-type TestSendEmailBroadcastInputChannel string
-
-const (
-	TestSendEmailBroadcastInputChannelEmail TestSendEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all TestSendEmailBroadcastInputChannel values.
-func (TestSendEmailBroadcastInputChannel) AllValues() []TestSendEmailBroadcastInputChannel {
-	return []TestSendEmailBroadcastInputChannel{
-		TestSendEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TestSendEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TestSendEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TestSendEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch TestSendEmailBroadcastInputChannel(data) {
-	case TestSendEmailBroadcastInputChannelEmail:
-		*s = TestSendEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // What the Test send of an email broadcast did.
@@ -64746,8 +64368,6 @@ func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
 
-func (*TestSendEmailBroadcastResult) broadcastsTestSendRes() {}
-
 // The sender that made a Test send (ADR 0256, ADR 0041).
 // Ref: #/components/schemas/TestSendSender
 type TestSendSender string
@@ -64794,16 +64414,9 @@ func (s *TestSendSender) UnmarshalText(data []byte) error {
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
 type TestSendSmsBroadcastInput struct {
-	// The Channel of the broadcast: SMS.
-	Channel TestSendSmsBroadcastInputChannel `json:"channel"`
 	// Phone number to send the rendered text to, in international format with its country code
 	// (+14155550100); a value that is no such number is a 400.
 	Phone string `json:"phone"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TestSendSmsBroadcastInput) GetChannel() TestSendSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetPhone returns the value of Phone.
@@ -64811,49 +64424,9 @@ func (s *TestSendSmsBroadcastInput) GetPhone() string {
 	return s.Phone
 }
 
-// SetChannel sets the value of Channel.
-func (s *TestSendSmsBroadcastInput) SetChannel(val TestSendSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetPhone sets the value of Phone.
 func (s *TestSendSmsBroadcastInput) SetPhone(val string) {
 	s.Phone = val
-}
-
-// The Channel of the broadcast: SMS.
-type TestSendSmsBroadcastInputChannel string
-
-const (
-	TestSendSmsBroadcastInputChannelSMS TestSendSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all TestSendSmsBroadcastInputChannel values.
-func (TestSendSmsBroadcastInputChannel) AllValues() []TestSendSmsBroadcastInputChannel {
-	return []TestSendSmsBroadcastInputChannel{
-		TestSendSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TestSendSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TestSendSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TestSendSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch TestSendSmsBroadcastInputChannel(data) {
-	case TestSendSmsBroadcastInputChannelSMS:
-		*s = TestSendSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for sending a sample event to a webhook endpoint.
@@ -65912,120 +65485,6 @@ func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's
-// `channel`: a field it leaves out keeps its value and `null` clears it.
-// Ref: #/components/schemas/UpdateBroadcastInput
-type UpdateBroadcastInput struct {
-	OneOf UpdateBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *UpdateBroadcastInput) GetOneOf() UpdateBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *UpdateBroadcastInput) SetOneOf(val UpdateBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// UpdateBroadcastInputSum represents sum type.
-type UpdateBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                         UpdateBroadcastInputSumType
-	UpdateEmailBroadcastInput    UpdateEmailBroadcastInput
-	UpdateSmsBroadcastInput      UpdateSmsBroadcastInput
-	UpdateTelegramBroadcastInput UpdateTelegramBroadcastInput
-}
-
-// UpdateBroadcastInputSumType is oneOf type of UpdateBroadcastInputSum.
-type UpdateBroadcastInputSumType string
-
-// Possible values for UpdateBroadcastInputSumType.
-const (
-	UpdateEmailBroadcastInputUpdateBroadcastInputSum    UpdateBroadcastInputSumType = "email"
-	UpdateSmsBroadcastInputUpdateBroadcastInputSum      UpdateBroadcastInputSumType = "sms"
-	UpdateTelegramBroadcastInputUpdateBroadcastInputSum UpdateBroadcastInputSumType = "telegram"
-)
-
-// IsUpdateEmailBroadcastInput reports whether UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateEmailBroadcastInput() bool {
-	return s.Type == UpdateEmailBroadcastInputUpdateBroadcastInputSum
-}
-
-// IsUpdateSmsBroadcastInput reports whether UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateSmsBroadcastInput() bool {
-	return s.Type == UpdateSmsBroadcastInputUpdateBroadcastInputSum
-}
-
-// IsUpdateTelegramBroadcastInput reports whether UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateTelegramBroadcastInput() bool {
-	return s.Type == UpdateTelegramBroadcastInputUpdateBroadcastInputSum
-}
-
-// SetUpdateEmailBroadcastInput sets UpdateBroadcastInputSum to UpdateEmailBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateEmailBroadcastInput(v UpdateEmailBroadcastInput) {
-	s.Type = UpdateEmailBroadcastInputUpdateBroadcastInputSum
-	s.UpdateEmailBroadcastInput = v
-}
-
-// GetUpdateEmailBroadcastInput returns UpdateEmailBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateEmailBroadcastInput() (v UpdateEmailBroadcastInput, ok bool) {
-	if !s.IsUpdateEmailBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateEmailBroadcastInput, true
-}
-
-// NewUpdateEmailBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateEmailBroadcastInput.
-func NewUpdateEmailBroadcastInputUpdateBroadcastInputSum(v UpdateEmailBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateEmailBroadcastInput(v)
-	return s
-}
-
-// SetUpdateSmsBroadcastInput sets UpdateBroadcastInputSum to UpdateSmsBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateSmsBroadcastInput(v UpdateSmsBroadcastInput) {
-	s.Type = UpdateSmsBroadcastInputUpdateBroadcastInputSum
-	s.UpdateSmsBroadcastInput = v
-}
-
-// GetUpdateSmsBroadcastInput returns UpdateSmsBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateSmsBroadcastInput() (v UpdateSmsBroadcastInput, ok bool) {
-	if !s.IsUpdateSmsBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateSmsBroadcastInput, true
-}
-
-// NewUpdateSmsBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateSmsBroadcastInput.
-func NewUpdateSmsBroadcastInputUpdateBroadcastInputSum(v UpdateSmsBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateSmsBroadcastInput(v)
-	return s
-}
-
-// SetUpdateTelegramBroadcastInput sets UpdateBroadcastInputSum to UpdateTelegramBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateTelegramBroadcastInput(v UpdateTelegramBroadcastInput) {
-	s.Type = UpdateTelegramBroadcastInputUpdateBroadcastInputSum
-	s.UpdateTelegramBroadcastInput = v
-}
-
-// GetUpdateTelegramBroadcastInput returns UpdateTelegramBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateTelegramBroadcastInput() (v UpdateTelegramBroadcastInput, ok bool) {
-	if !s.IsUpdateTelegramBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateTelegramBroadcastInput, true
-}
-
-// NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateTelegramBroadcastInput.
-func NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum(v UpdateTelegramBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateTelegramBroadcastInput(v)
-	return s
-}
-
 // Update the Connection's name. Supplied settings are verified for the same Provider account before
 // saving.
 // Ref: #/components/schemas/UpdateConnectionInput
@@ -66241,8 +65700,6 @@ func (s *UpdateCustomFieldInput) SetType(val OptCustomFieldType) {
 // Request body for updating a draft email broadcast.
 // Ref: #/components/schemas/UpdateEmailBroadcastInput
 type UpdateEmailBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -66257,11 +65714,6 @@ type UpdateEmailBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptEmailBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateEmailBroadcastInput) GetChannel() UpdateEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -66289,11 +65741,6 @@ func (s *UpdateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateEmailBroadcastInput) SetChannel(val UpdateEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateEmailBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -66317,41 +65764,6 @@ func (s *UpdateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
 	s.Content = val
-}
-
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateEmailBroadcastInputChannel string
-
-const (
-	UpdateEmailBroadcastInputChannelEmail UpdateEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all UpdateEmailBroadcastInputChannel values.
-func (UpdateEmailBroadcastInputChannel) AllValues() []UpdateEmailBroadcastInputChannel {
-	return []UpdateEmailBroadcastInputChannel{
-		UpdateEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateEmailBroadcastInputChannel(data) {
-	case UpdateEmailBroadcastInputChannelEmail:
-		*s = UpdateEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
@@ -66571,8 +65983,6 @@ func (s *UpdateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 // Request body for updating a draft SMS broadcast.
 // Ref: #/components/schemas/UpdateSmsBroadcastInput
 type UpdateSmsBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -66587,11 +65997,6 @@ type UpdateSmsBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptSmsBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateSmsBroadcastInput) GetChannel() UpdateSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -66619,11 +66024,6 @@ func (s *UpdateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateSmsBroadcastInput) SetChannel(val UpdateSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateSmsBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -66649,46 +66049,9 @@ func (s *UpdateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
 }
 
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateSmsBroadcastInputChannel string
-
-const (
-	UpdateSmsBroadcastInputChannelSMS UpdateSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all UpdateSmsBroadcastInputChannel values.
-func (UpdateSmsBroadcastInputChannel) AllValues() []UpdateSmsBroadcastInputChannel {
-	return []UpdateSmsBroadcastInputChannel{
-		UpdateSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateSmsBroadcastInputChannel(data) {
-	case UpdateSmsBroadcastInputChannelSMS:
-		*s = UpdateSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Request body for updating a draft Telegram broadcast.
 // Ref: #/components/schemas/UpdateTelegramBroadcastInput
 type UpdateTelegramBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -66703,11 +66066,6 @@ type UpdateTelegramBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptTelegramBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateTelegramBroadcastInput) GetChannel() UpdateTelegramBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -66735,11 +66093,6 @@ func (s *UpdateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateTelegramBroadcastInput) SetChannel(val UpdateTelegramBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateTelegramBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -66763,41 +66116,6 @@ func (s *UpdateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *UpdateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
 	s.Content = val
-}
-
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateTelegramBroadcastInputChannel string
-
-const (
-	UpdateTelegramBroadcastInputChannelTelegram UpdateTelegramBroadcastInputChannel = "telegram"
-)
-
-// AllValues returns all UpdateTelegramBroadcastInputChannel values.
-func (UpdateTelegramBroadcastInputChannel) AllValues() []UpdateTelegramBroadcastInputChannel {
-	return []UpdateTelegramBroadcastInputChannel{
-		UpdateTelegramBroadcastInputChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateTelegramBroadcastInputChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateTelegramBroadcastInputChannel(data) {
-	case UpdateTelegramBroadcastInputChannelTelegram:
-		*s = UpdateTelegramBroadcastInputChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for updating a template.

@@ -770,7 +770,7 @@
   link_tracking: true
 
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
-- id: 20001
+- id: 20001 # fixture: BroadcastBrightpathWelcome
   channel: email
   revision: 1
   name: 'Welcome to Brightpath'

@@ -9215,88 +9215,6 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
-// SiteBroadcastsOutsideWindowParams is parameters of SiteBroadcasts_outsideWindow operation.
-type SiteBroadcastsOutsideWindowParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-}
-
-func unpackSiteBroadcastsOutsideWindowParams(packed middleware.Parameters) (params SiteBroadcastsOutsideWindowParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteBroadcastsOutsideWindowParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteBroadcastsOutsideWindowParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // SiteBroadcastsReviewParams is parameters of SiteBroadcasts_review operation.
 type SiteBroadcastsReviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -19161,6 +19079,8 @@ func decodeSiteDomainJoinSetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SiteEmailBroadcastsCreateParams is parameters of SiteEmailBroadcasts_create operation.
 type SiteEmailBroadcastsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
 }
 
@@ -19241,7 +19161,10 @@ func decodeSiteEmailBroadcastsCreateParams(args [1]string, argsEscaped bool, r *
 
 // SiteEmailBroadcastsGetParams is parameters of SiteEmailBroadcasts_get operation.
 type SiteEmailBroadcastsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -19389,7 +19312,10 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteEmailBroadcastsTestSendParams is parameters of SiteEmailBroadcasts_testSend operation.
 type SiteEmailBroadcastsTestSendParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -19537,7 +19463,10 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 
 // SiteEmailBroadcastsUpdateParams is parameters of SiteEmailBroadcasts_update operation.
 type SiteEmailBroadcastsUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -37762,6 +37691,86 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 	return params, nil
 }
 
+// SiteSendingWindowForecastsCreateParams is parameters of SiteSendingWindowForecasts_create operation.
+type SiteSendingWindowForecastsCreateParams struct {
+	WorkspaceId EntityId
+}
+
+func unpackSiteSendingWindowForecastsCreateParams(packed middleware.Parameters) (params SiteSendingWindowForecastsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteSendingWindowForecastsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteSendingWindowForecastsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteSetupChecklistDismissParams is parameters of SiteSetupChecklist_dismiss operation.
 type SiteSetupChecklistDismissParams struct {
 	WorkspaceId EntityId
@@ -38311,6 +38320,8 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteSmsBroadcastsCreateParams is parameters of SiteSmsBroadcasts_create operation.
 type SiteSmsBroadcastsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
 }
 
@@ -38391,7 +38402,10 @@ func decodeSiteSmsBroadcastsCreateParams(args [1]string, argsEscaped bool, r *ht
 
 // SiteSmsBroadcastsGetParams is parameters of SiteSmsBroadcasts_get operation.
 type SiteSmsBroadcastsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -38539,7 +38553,10 @@ func decodeSiteSmsBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.
 
 // SiteSmsBroadcastsTestSendParams is parameters of SiteSmsBroadcasts_testSend operation.
 type SiteSmsBroadcastsTestSendParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -38687,7 +38704,10 @@ func decodeSiteSmsBroadcastsTestSendParams(args [2]string, argsEscaped bool, r *
 
 // SiteSmsBroadcastsUpdateParams is parameters of SiteSmsBroadcasts_update operation.
 type SiteSmsBroadcastsUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -40769,6 +40789,8 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 
 // SiteTelegramBroadcastsCreateParams is parameters of SiteTelegramBroadcasts_create operation.
 type SiteTelegramBroadcastsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
 }
 
@@ -40849,7 +40871,10 @@ func decodeSiteTelegramBroadcastsCreateParams(args [1]string, argsEscaped bool, 
 
 // SiteTelegramBroadcastsGetParams is parameters of SiteTelegramBroadcasts_get operation.
 type SiteTelegramBroadcastsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 
@@ -40997,7 +41022,10 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 
 // SiteTelegramBroadcastsUpdateParams is parameters of SiteTelegramBroadcasts_update operation.
 type SiteTelegramBroadcastsUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceId EntityId
+	// Unique identifier.
 	BroadcastId EntityId
 }
 

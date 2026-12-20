@@ -14,9 +14,9 @@ use Sphericon\Generated\Broadcasts\Item\Report\ReportRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\Review\ReviewRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\Schedule\ScheduleRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\Segment\SegmentRequestBuilder;
-use Sphericon\Generated\Broadcasts\Item\TestSend\TestSendRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\Unarchive\UnarchiveRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\Unschedule\UnscheduleRequestBuilder;
+use Sphericon\Generated\Models\BroadcastSummary;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -67,13 +67,6 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The testSend property
-    */
-    public function testSend(): TestSendRequestBuilder {
-        return new TestSendRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
      * The unarchive property
     */
     public function unarchive(): UnarchiveRequestBuilder {
@@ -102,9 +95,9 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
+     * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision
      * @param WithBroadcastItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<BroadcastResource|null>
+     * @return Promise<BroadcastSummary|null>
      * @throws Exception
     */
     public function get(?WithBroadcastItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -112,26 +105,11 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastSummary::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
-     * @param UpdateBroadcastInput $body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
-     * @param WithBroadcastItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<BroadcastResource|null>
-     * @throws Exception
-    */
-    public function patch(UpdateBroadcastInput $body, ?WithBroadcastItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
-        $errorMappings = [
-                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
-        ];
-        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);
-    }
-
-    /**
-     * Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
+     * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision
      * @param WithBroadcastItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -145,26 +123,6 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        return $requestInfo;
-    }
-
-    /**
-     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
-     * @param UpdateBroadcastInput $body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
-     * @param WithBroadcastItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return RequestInformation
-    */
-    public function toPatchRequestInformation(UpdateBroadcastInput $body, ?WithBroadcastItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
-        $requestInfo = new RequestInformation();
-        $requestInfo->urlTemplate = $this->urlTemplate;
-        $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PATCH;
-        if ($requestConfiguration !== null) {
-            $requestInfo->addHeaders($requestConfiguration->headers);
-            $requestInfo->addRequestOptions(...$requestConfiguration->options);
-        }
-        $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

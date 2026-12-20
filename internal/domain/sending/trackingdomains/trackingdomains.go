@@ -329,7 +329,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOff
 	}
 	raw = strings.TrimSpace(raw)
-	if err := validation.MinLength("host", raw, trackingdomainbounds.HostMinLength); err != nil {
+	if err := validation.MinLength(fieldname.Host, raw, trackingdomainbounds.HostMinLength); err != nil {
 		return nil, err
 	}
 	host, ok := CanonicalHost(raw)

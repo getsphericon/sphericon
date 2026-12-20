@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 @dataclass
 class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{broadcastId}` answers.
+    A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

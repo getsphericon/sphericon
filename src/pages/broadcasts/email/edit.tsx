@@ -14,7 +14,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import type { BroadcastAction } from '../BroadcastEditor.tsx'

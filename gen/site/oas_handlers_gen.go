@@ -12864,230 +12864,6 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 	}
 }
 
-// handleSiteBroadcastsOutsideWindowRequest handles SiteBroadcasts_outsideWindow operation.
-//
-// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
-// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
-// would wait for their window, judged in every zone their number may be in and their own time zone,
-// and when the last of them is reached. A condition that does not compile is a 400.
-//
-// POST /workspaces/{workspaceId}/broadcasts/outside-window
-func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/outside-window"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteBroadcasts_outsideWindow"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/outside-window"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteBroadcastsOutsideWindowOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteBroadcastsOutsideWindowOperation,
-			ID:   "SiteBroadcasts_outsideWindow",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteBroadcastsOutsideWindowOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteBroadcastsOutsideWindowParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteBroadcastsOutsideWindowRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteBroadcastOutsideWindowResult
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteBroadcastsOutsideWindowOperation,
-			OperationSummary: "",
-			OperationID:      "SiteBroadcasts_outsideWindow",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteBroadcastOutsideWindowInput
-			Params   = SiteBroadcastsOutsideWindowParams
-			Response = *SiteBroadcastOutsideWindowResult
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteBroadcastsOutsideWindowParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteBroadcastsOutsideWindow(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteBroadcastsOutsideWindow(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteBroadcastsOutsideWindowResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleSiteBroadcastsReviewRequest handles SiteBroadcasts_review operation.
 //
 // What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -26466,17 +26242,17 @@ func (s *Server) handleSiteDomainJoinSetRequest(args [1]string, argsEscaped bool
 //
 // Create a draft email broadcast, which sends on email from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email
+// POST /workspaces/{workspaceId}/email-broadcasts
 func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26688,17 +26464,17 @@ func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEsca
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// GET /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26903,17 +26679,17 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send
 func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27129,17 +26905,17 @@ func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEs
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -56466,6 +56242,230 @@ func (s *Server) handleSiteSendingDomainsVerifyRequest(args [2]string, argsEscap
 	}
 }
 
+// handleSiteSendingWindowForecastsCreateRequest handles SiteSendingWindowForecasts_create operation.
+//
+// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
+// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
+// would wait for their window, judged in every zone their number may be in and their own time zone,
+// and when the last of them is reached. A condition that does not compile is a 400.
+//
+// POST /workspaces/{workspaceId}/sending-window-forecasts
+func (s *Server) handleSiteSendingWindowForecastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/sending-window-forecasts"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSendingWindowForecasts_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-window-forecasts"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSendingWindowForecastsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSendingWindowForecastsCreateOperation,
+			ID:   "SiteSendingWindowForecasts_create",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSendingWindowForecastsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSendingWindowForecastsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteSendingWindowForecastsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteSendingWindowForecast
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSendingWindowForecastsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSendingWindowForecasts_create",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteSendingWindowForecastInput
+			Params   = SiteSendingWindowForecastsCreateParams
+			Response = *SiteSendingWindowForecast
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSendingWindowForecastsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSendingWindowForecastsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSendingWindowForecastsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSendingWindowForecastsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteSetupChecklistDismissRequest handles SiteSetupChecklist_dismiss operation.
 //
 // Dismiss the checklist for the calling Member.
@@ -57311,17 +57311,17 @@ func (s *Server) handleSiteSkippedEntriesListRequest(args [2]string, argsEscaped
 //
 // Create a draft SMS broadcast, which sends on SMS from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms
+// POST /workspaces/{workspaceId}/sms-broadcasts
 func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57532,17 +57532,17 @@ func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscape
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57742,17 +57742,17 @@ func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped b
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
 func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57968,17 +57968,17 @@ func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEsca
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60377,17 +60377,17 @@ func (s *Server) handleSiteTagsRemoveRequest(args [3]string, argsEscaped bool, w
 //
 // Create a draft Telegram broadcast, which sends on Telegram from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/telegram
+// POST /workspaces/{workspaceId}/telegram-broadcasts
 func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60598,17 +60598,17 @@ func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsE
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// GET /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60808,17 +60808,17 @@ func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEsca
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)

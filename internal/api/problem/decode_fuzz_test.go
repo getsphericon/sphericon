@@ -78,7 +78,7 @@ type decodable interface {
 }
 
 var (
-	emailBroadcastCreate = operation{externalapi.BroadcastsCreateOperation, func() decodable { return &externalapi.CreateBroadcastInput{} }}
+	emailBroadcastCreate = operation{externalapi.EmailBroadcastsCreateOperation, func() decodable { return &externalapi.CreateEmailBroadcastInput{} }}
 	segmentCreate        = operation{externalapi.SegmentsCreateOperation, func() decodable { return &externalapi.CreateSegmentInput{} }}
 )
 

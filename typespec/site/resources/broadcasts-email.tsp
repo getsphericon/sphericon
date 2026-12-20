@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -51,6 +53,9 @@ model SiteEmailBroadcastFigures {
 }
 
 /** An email broadcast as its editor and its report read it (ADR 0210) */
+@resource("email-broadcasts")
+@segment("email-broadcasts")
+@parentResource(SiteWorkspaceResource)
 model SiteEmailBroadcastResource {
   ...SiteBroadcastStateOf<SiteEmailBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteEmailBroadcastContent>;
@@ -83,14 +88,15 @@ model SiteTestSendEmailBroadcastInput {
  * An email broadcast's create, read, save and Test send (ADR 0210). A broadcast of another Channel
  * is not found through them (404), as one that does not exist.
  */
-@route("/workspaces/{workspaceId}/broadcasts/email")
 @tag("Site Broadcasts")
 interface SiteEmailBroadcasts {
   /** Create a draft email broadcast, which sends on email from then on */
+  @createsResource(SiteEmailBroadcastResource)
   @post
+  @autoRoute
   @requiresPermissions(#[])
   create(
-    @path workspaceId: EntityId,
+    ...ResourceCollectionParameters<SiteEmailBroadcastResource>,
     @body body: SiteCreateEmailBroadcastInput,
   ):
     | {
@@ -100,20 +106,21 @@ interface SiteEmailBroadcasts {
     | Problem;
 
   /** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+  @readsResource(SiteEmailBroadcastResource)
   @get
-  @route("/{broadcastId}")
+  @autoRoute
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path broadcastId: EntityId):
+  get(...ResourceParameters<SiteEmailBroadcastResource>):
     | SiteEmailBroadcastResource
     | Problem;
 
   /** Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
+  @updatesResource(SiteEmailBroadcastResource)
   @put
-  @route("/{broadcastId}")
+  @autoRoute
   @requiresPermissions(#[])
   update(
-    @path workspaceId: EntityId,
-    @path broadcastId: EntityId,
+    ...ResourceParameters<SiteEmailBroadcastResource>,
     @body body: SiteUpdateEmailBroadcastInput,
   ): SiteEmailBroadcastResource | Problem;
 
@@ -126,12 +133,11 @@ interface SiteEmailBroadcasts {
    * System sender and only to the asking User's own address (ADR 0041): another address is refused
    * with 400, the System sender's caps answer 429.
    */
-  @post
-  @route("/{broadcastId}/test-send")
+  @action("test-send")
+  @autoRoute
   @requiresPermissions(#[])
   testSend(
-    @path workspaceId: EntityId,
-    @path broadcastId: EntityId,
+    ...ResourceParameters<SiteEmailBroadcastResource>,
     @body body: SiteTestSendEmailBroadcastInput,
   ): TestSendEmailBroadcastResult | Problem;
 }

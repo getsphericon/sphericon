@@ -16,12 +16,6 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The Channel of the broadcast: SMS</summary>
-        public global::Sphericon.Generated.Models.TestSendSmsBroadcastInput_channel? Channel
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TestSendSmsBroadcastInput_channel?>("channel"); }
-            set { BackingStore?.Set("channel", value); }
-        }
         /// <summary>Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,7 +57,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.TestSendSmsBroadcastInput_channel>(); } },
                 { "phone", n => { Phone = n.GetStringValue(); } },
             };
         }
@@ -74,7 +67,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.TestSendSmsBroadcastInput_channel>("channel", Channel);
             writer.WriteStringValue("phone", Phone);
         }
     }

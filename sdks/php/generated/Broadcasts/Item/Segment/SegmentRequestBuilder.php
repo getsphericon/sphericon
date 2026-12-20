@@ -34,12 +34,12 @@ class SegmentRequestBuilder extends BaseRequestBuilder
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
      * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
-     * @param SegmentRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SegmentRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<BroadcastSummary|null>
      * @throws Exception
     */
-    public function post(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
+    public function put(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -49,14 +49,14 @@ class SegmentRequestBuilder extends BaseRequestBuilder
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
      * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
-     * @param SegmentRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SegmentRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPostRequestInformation(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPutRequestInformation(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::POST;
+        $requestInfo->httpMethod = HttpMethod::PUT;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);

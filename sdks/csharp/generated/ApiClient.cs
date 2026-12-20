@@ -18,6 +18,7 @@ using Sphericon.Generated.Connections;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
 using Sphericon.Generated.DestinationLookups;
+using Sphericon.Generated.EmailBroadcasts;
 using Sphericon.Generated.EmailLintReports;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
@@ -38,8 +39,10 @@ using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
+using Sphericon.Generated.SmsBroadcasts;
 using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
+using Sphericon.Generated.TelegramBroadcasts;
 using Sphericon.Generated.Templates;
 using Sphericon.Generated.Tokens;
 using Sphericon.Generated.Topics;
@@ -115,6 +118,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder DestinationLookups
         {
             get => new global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The emailBroadcasts property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.EmailBroadcastsRequestBuilder EmailBroadcasts
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.EmailBroadcastsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The emailLintReports property</summary>
         public global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder EmailLintReports
@@ -216,6 +224,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The smsBroadcasts property</summary>
+        public global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder SmsBroadcasts
+        {
+            get => new global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The suppressions property</summary>
         public global::Sphericon.Generated.Suppressions.SuppressionsRequestBuilder Suppressions
         {
@@ -225,6 +238,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Tags.TagsRequestBuilder Tags
         {
             get => new global::Sphericon.Generated.Tags.TagsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The telegramBroadcasts property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.TelegramBroadcastsRequestBuilder TelegramBroadcasts
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.TelegramBroadcastsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The templates property</summary>
         public global::Sphericon.Generated.Templates.TemplatesRequestBuilder Templates

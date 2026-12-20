@@ -9,13 +9,24 @@ note: >-
   to compile instead of losing its error. A refusal about something no request field holds (the
   addressed member, an RFC's field) names it by a constant of the module that refuses.
 rule:
-  pattern:
-    context: 'func _() { validation.$CHECK($FIELD, $$$REST) }'
-    selector: call_expression
+  any:
+    - pattern:
+        context: 'func _() { validation.$CHECK($FIELD, $$$REST) }'
+        selector: call_expression
+    - pattern:
+        context: 'func _() { validation.$CHECK($FIELD) }'
+        selector: call_expression
+    - pattern:
+        context: 'func _() { $REFUSAL.On($ON) }'
+        selector: call_expression
 constraints:
   CHECK:
-    regex: ^(RefuseField|ConflictField|Email|AccountEmail|Password|Length|MaxLength|Range|Items|Pattern)$
+    regex: ^(RefuseField|ConflictField|Email|AccountEmail|Password|Length|MaxLength|MinLength|Range|Min|Items|MinItems|Pattern|PatternRefusal|ParseMoment|ParseISOMoment|ParseEmail)$
   FIELD:
+    regex: ^["`]
+  REFUSAL:
+    regex: ^(validation\.)?[eE]rr[A-Z]\w*$
+  ON:
     regex: ^["`]
 files:
   - '**/*.go'

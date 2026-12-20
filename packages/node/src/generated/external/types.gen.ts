@@ -3616,17 +3616,6 @@ export type BroadcastReport = {
 };
 
 /**
- * A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{broadcastId}`, and its `content` is its Channel's
- */
-export type BroadcastResource = ({
-  channel: 'email';
-} & EmailBroadcastResource) | ({
-  channel: 'sms';
-} & SmsBroadcastResource) | ({
-  channel: 'telegram';
-} & TelegramBroadcastResource);
-
-/**
  * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
  */
 export type BroadcastReview = {
@@ -3698,7 +3687,7 @@ export type BroadcastSendState = typeof BroadcastSendState[keyof typeof Broadcas
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which `GET /broadcasts/{broadcastId}` answers.
+ * its content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
  */
 export type BroadcastSummary = {
   /**
@@ -6170,17 +6159,6 @@ export type CreateBroadcastFields = {
 };
 
 /**
- * Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
- */
-export type CreateBroadcastInput = ({
-  channel: 'email';
-} & CreateEmailBroadcastInput) | ({
-  channel: 'sms';
-} & CreateSmsBroadcastInput) | ({
-  channel: 'telegram';
-} & CreateTelegramBroadcastInput);
-
-/**
  * Request body for recording consent collected outside sphericon
  */
 export type CreateConfirmationInput = {
@@ -6282,10 +6260,6 @@ export type CreateContactInput = {
  * Request body for creating an email broadcast: an omitted field takes its default
  */
 export type CreateEmailBroadcastInput = {
-  /**
-   * The Channel the broadcast sends on: `content` is email's
-   */
-  channel: 'email';
   /**
    * Internal broadcast name
    */
@@ -6406,10 +6380,6 @@ export type CreateSendingDomainInput = {
  */
 export type CreateSmsBroadcastInput = {
   /**
-   * The Channel the broadcast sends on: `content` is SMS's
-   */
-  channel: 'sms';
-  /**
    * Internal broadcast name
    */
   name: Name;
@@ -6449,10 +6419,6 @@ export type CreateSuppressionInput = {
  * Request body for creating a Telegram broadcast: an omitted field takes its default
  */
 export type CreateTelegramBroadcastInput = {
-  /**
-   * The Channel the broadcast sends on: `content` is Telegram's
-   */
-  channel: 'telegram';
   /**
    * Internal broadcast name
    */
@@ -17151,22 +17117,9 @@ export type TemplateResource = {
 };
 
 /**
- * Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
- */
-export type TestSendBroadcastInput = ({
-  channel: 'email';
-} & TestSendEmailBroadcastInput) | ({
-  channel: 'sms';
-} & TestSendSmsBroadcastInput);
-
-/**
  * Request body for the Test send of an email broadcast
  */
 export type TestSendEmailBroadcastInput = {
-  /**
-   * The Channel of the broadcast: email
-   */
-  channel: 'email';
   /**
    * Address to send the rendered preview to
    */
@@ -17208,10 +17161,6 @@ export type TestSendSender = typeof TestSendSender[keyof typeof TestSendSender];
  * Request body for the Test send of an SMS broadcast
  */
 export type TestSendSmsBroadcastInput = {
-  /**
-   * The Channel of the broadcast: SMS
-   */
-  channel: 'sms';
   /**
    * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
    */
@@ -17559,17 +17508,6 @@ export type UpdateBroadcastFields = {
 };
 
 /**
- * Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
- */
-export type UpdateBroadcastInput = ({
-  channel: 'email';
-} & UpdateEmailBroadcastInput) | ({
-  channel: 'sms';
-} & UpdateSmsBroadcastInput) | ({
-  channel: 'telegram';
-} & UpdateTelegramBroadcastInput);
-
-/**
  * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
  */
 export type UpdateConnectionInput = {
@@ -17655,10 +17593,6 @@ export type UpdateCustomFieldInput = {
  * Request body for updating a draft email broadcast
  */
 export type UpdateEmailBroadcastInput = {
-  /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'email';
   /**
    * Internal broadcast name
    */
@@ -17758,10 +17692,6 @@ export type UpdateSendingDomainInput = {
  */
 export type UpdateSmsBroadcastInput = {
   /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'sms';
-  /**
    * Internal broadcast name
    */
   name?: Name;
@@ -17787,10 +17717,6 @@ export type UpdateSmsBroadcastInput = {
  * Request body for updating a draft Telegram broadcast
  */
 export type UpdateTelegramBroadcastInput = {
-  /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'telegram';
   /**
    * Internal broadcast name
    */
@@ -18997,6 +18923,11 @@ export type CapturedMessageResourceKey = EntityId;
 export type ContactResourceKey = EntityId;
 
 /**
+ * Unique identifier
+ */
+export type EmailBroadcastResourceKey = EntityId;
+
+/**
  * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
  */
 export type IdempotencyKeyHeader = string;
@@ -19027,6 +18958,16 @@ export type RuleResourceKey = EntityId;
  * Unique identifier
  */
 export type SegmentResourceKey = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type SmsBroadcastResourceKey = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type TelegramBroadcastResourceKey = EntityId;
 
 /**
  * Unique identifier
@@ -19751,39 +19692,6 @@ export type BroadcastsListResponses = {
 
 export type BroadcastsListResponse = BroadcastsListResponses[keyof BroadcastsListResponses];
 
-export type BroadcastsCreateData = {
-  body: CreateBroadcastInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/broadcasts';
-};
-
-export type BroadcastsCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsCreateError = BroadcastsCreateErrors[keyof BroadcastsCreateErrors];
-
-export type BroadcastsCreateResponses = {
-  /**
-   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
-   * where it is read in `Location` and its Revision in `ETag`.
-   */
-  201: BroadcastResource;
-};
-
-export type BroadcastsCreateResponse = BroadcastsCreateResponses[keyof BroadcastsCreateResponses];
-
 export type BroadcastsGetData = {
   body?: never;
   path: {
@@ -19811,50 +19719,10 @@ export type BroadcastsGetResponses = {
    * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
    * the Revision as its `ETag`.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsGetResponse = BroadcastsGetResponses[keyof BroadcastsGetResponses];
-
-export type BroadcastsUpdateData = {
-  body: UpdateBroadcastInput;
-  headers: {
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{broadcastId}';
-};
-
-export type BroadcastsUpdateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsUpdateError = BroadcastsUpdateErrors[keyof BroadcastsUpdateErrors];
-
-export type BroadcastsUpdateResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: BroadcastResource;
-};
-
-export type BroadcastsUpdateResponse = BroadcastsUpdateResponses[keyof BroadcastsUpdateResponses];
 
 export type BroadcastsArchiveData = {
   body?: never;
@@ -20042,10 +19910,6 @@ export type BroadcastsSetSegmentData = {
   body: SetBroadcastSegmentInput;
   headers: {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
      * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
      * write is made only if the resource is still at it. Required: `428` without it, `412` when the
      * resource has moved since
@@ -20081,47 +19945,6 @@ export type BroadcastsSetSegmentResponses = {
 };
 
 export type BroadcastsSetSegmentResponse = BroadcastsSetSegmentResponses[keyof BroadcastsSetSegmentResponses];
-
-export type BroadcastsTestSendData = {
-  body: TestSendBroadcastInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{broadcastId}/test-send';
-};
-
-export type BroadcastsTestSendErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsTestSendError = BroadcastsTestSendErrors[keyof BroadcastsTestSendErrors];
-
-export type BroadcastsTestSendResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: TestSendEmailBroadcastResult;
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type BroadcastsTestSendResponse = BroadcastsTestSendResponses[keyof BroadcastsTestSendResponses];
 
 export type BroadcastsUnarchiveData = {
   body?: never;
@@ -21724,6 +21547,148 @@ export type DestinationLookupsCreateResponses = {
 };
 
 export type DestinationLookupsCreateResponse = DestinationLookupsCreateResponses[keyof DestinationLookupsCreateResponses];
+
+export type EmailBroadcastsCreateData = {
+  body: CreateEmailBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/email-broadcasts';
+};
+
+export type EmailBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsCreateError = EmailBroadcastsCreateErrors[keyof EmailBroadcastsCreateErrors];
+
+export type EmailBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsCreateResponse = EmailBroadcastsCreateResponses[keyof EmailBroadcastsCreateResponses];
+
+export type EmailBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}';
+};
+
+export type EmailBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsGetError = EmailBroadcastsGetErrors[keyof EmailBroadcastsGetErrors];
+
+export type EmailBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsGetResponse = EmailBroadcastsGetResponses[keyof EmailBroadcastsGetResponses];
+
+export type EmailBroadcastsUpdateData = {
+  body: UpdateEmailBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}';
+};
+
+export type EmailBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsUpdateError = EmailBroadcastsUpdateErrors[keyof EmailBroadcastsUpdateErrors];
+
+export type EmailBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsUpdateResponse = EmailBroadcastsUpdateResponses[keyof EmailBroadcastsUpdateResponses];
+
+export type EmailBroadcastsTestSendData = {
+  body: TestSendEmailBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}/test-send';
+};
+
+export type EmailBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsTestSendError = EmailBroadcastsTestSendErrors[keyof EmailBroadcastsTestSendErrors];
+
+export type EmailBroadcastsTestSendResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: TestSendEmailBroadcastResult;
+};
+
+export type EmailBroadcastsTestSendResponse = EmailBroadcastsTestSendResponses[keyof EmailBroadcastsTestSendResponses];
 
 export type EmailLintLintData = {
   body: LintEmailInput;
@@ -23518,6 +23483,148 @@ export type SendingDomainsVerifyResponses = {
 
 export type SendingDomainsVerifyResponse = SendingDomainsVerifyResponses[keyof SendingDomainsVerifyResponses];
 
+export type SmsBroadcastsCreateData = {
+  body: CreateSmsBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/sms-broadcasts';
+};
+
+export type SmsBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsCreateError = SmsBroadcastsCreateErrors[keyof SmsBroadcastsCreateErrors];
+
+export type SmsBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsCreateResponse = SmsBroadcastsCreateResponses[keyof SmsBroadcastsCreateResponses];
+
+export type SmsBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}';
+};
+
+export type SmsBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsGetError = SmsBroadcastsGetErrors[keyof SmsBroadcastsGetErrors];
+
+export type SmsBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsGetResponse = SmsBroadcastsGetResponses[keyof SmsBroadcastsGetResponses];
+
+export type SmsBroadcastsUpdateData = {
+  body: UpdateSmsBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}';
+};
+
+export type SmsBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsUpdateError = SmsBroadcastsUpdateErrors[keyof SmsBroadcastsUpdateErrors];
+
+export type SmsBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsUpdateResponse = SmsBroadcastsUpdateResponses[keyof SmsBroadcastsUpdateResponses];
+
+export type SmsBroadcastsTestSendData = {
+  body: TestSendSmsBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}/test-send';
+};
+
+export type SmsBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsTestSendError = SmsBroadcastsTestSendErrors[keyof SmsBroadcastsTestSendErrors];
+
+export type SmsBroadcastsTestSendResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type SmsBroadcastsTestSendResponse = SmsBroadcastsTestSendResponses[keyof SmsBroadcastsTestSendResponses];
+
 export type SuppressionsListData = {
   body?: never;
   path?: never;
@@ -23681,6 +23788,111 @@ export type TagsDeleteResponses = {
 };
 
 export type TagsDeleteResponse = TagsDeleteResponses[keyof TagsDeleteResponses];
+
+export type TelegramBroadcastsCreateData = {
+  body: CreateTelegramBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/telegram-broadcasts';
+};
+
+export type TelegramBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsCreateError = TelegramBroadcastsCreateErrors[keyof TelegramBroadcastsCreateErrors];
+
+export type TelegramBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsCreateResponse = TelegramBroadcastsCreateResponses[keyof TelegramBroadcastsCreateResponses];
+
+export type TelegramBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/telegram-broadcasts/{broadcastId}';
+};
+
+export type TelegramBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsGetError = TelegramBroadcastsGetErrors[keyof TelegramBroadcastsGetErrors];
+
+export type TelegramBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsGetResponse = TelegramBroadcastsGetResponses[keyof TelegramBroadcastsGetResponses];
+
+export type TelegramBroadcastsUpdateData = {
+  body: UpdateTelegramBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/telegram-broadcasts/{broadcastId}';
+};
+
+export type TelegramBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsUpdateError = TelegramBroadcastsUpdateErrors[keyof TelegramBroadcastsUpdateErrors];
+
+export type TelegramBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsUpdateResponse = TelegramBroadcastsUpdateResponses[keyof TelegramBroadcastsUpdateResponses];
 
 export type TemplatesListData = {
   body?: never;

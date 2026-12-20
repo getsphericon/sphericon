@@ -92,9 +92,9 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteOAuthAuthorizationRequestRequiredPermissions{
-		"webhooks:read":      siteapi.PermissionWebhooksManage,
-		"contacts:export":    siteapi.PermissionContactsExport,
-		"suppressions:write": siteapi.PermissionSuppressionsManage,
+		string(siteapi.GrantableScopeWebhooksRead):      siteapi.PermissionWebhooksManage,
+		string(siteapi.GrantableScopeContactsExport):    siteapi.PermissionContactsExport,
+		string(siteapi.GrantableScopeSuppressionsWrite): siteapi.PermissionSuppressionsManage,
 	}, described.RequiredPermissions)
 
 	for name, in := range map[string]siteapi.SiteOAuthDecisionInput{

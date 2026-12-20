@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
     from .destination_lookups.destination_lookups_request_builder import DestinationLookupsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
+    from .email_broadcasts.email_broadcasts_request_builder import EmailBroadcastsRequestBuilder
     from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
     from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
@@ -47,8 +48,10 @@ if TYPE_CHECKING:
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
+    from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
+    from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
     from .templates.templates_request_builder import TemplatesRequestBuilder
     from .tokens.tokens_request_builder import TokensRequestBuilder
     from .topics.topics_request_builder import TopicsRequestBuilder
@@ -183,6 +186,15 @@ class ApiClient(BaseRequestBuilder):
         from .destination_lookups.destination_lookups_request_builder import DestinationLookupsRequestBuilder
 
         return DestinationLookupsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def email_broadcasts(self) -> EmailBroadcastsRequestBuilder:
+        """
+        The emailBroadcasts property
+        """
+        from .email_broadcasts.email_broadcasts_request_builder import EmailBroadcastsRequestBuilder
+
+        return EmailBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def email_lint_reports(self) -> EmailLintReportsRequestBuilder:
@@ -365,6 +377,15 @@ class ApiClient(BaseRequestBuilder):
         return SendingDomainsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def sms_broadcasts(self) -> SmsBroadcastsRequestBuilder:
+        """
+        The smsBroadcasts property
+        """
+        from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
+
+        return SmsBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def suppressions(self) -> SuppressionsRequestBuilder:
         """
         The suppressions property
@@ -381,6 +402,15 @@ class ApiClient(BaseRequestBuilder):
         from .tags.tags_request_builder import TagsRequestBuilder
 
         return TagsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def telegram_broadcasts(self) -> TelegramBroadcastsRequestBuilder:
+        """
+        The telegramBroadcasts property
+        """
+        from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
+
+        return TelegramBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def templates(self) -> TemplatesRequestBuilder:

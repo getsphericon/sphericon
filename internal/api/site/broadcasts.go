@@ -119,10 +119,10 @@ func (h *Handlers) SiteBroadcastsContinue(ctx context.Context, req *siteapi.Revi
 	return new(broadcastSummary(v)), nil
 }
 
-// SiteBroadcastsOutsideWindow answers how many of a Broadcast's recipients its Sending window would
+// SiteSendingWindowForecastsCreate answers how many of a Broadcast's recipients its Sending window would
 // hold at the moment the editor would schedule it, read as Schedule reads it, or now, and when the
 // last of them is reached (ADR 0134).
-func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi.SiteBroadcastOutsideWindowInput, _ siteapi.SiteBroadcastsOutsideWindowParams) (*siteapi.SiteBroadcastOutsideWindowResult, error) {
+func (h *Handlers) SiteSendingWindowForecastsCreate(ctx context.Context, req *siteapi.SiteSendingWindowForecastInput, _ siteapi.SiteSendingWindowForecastsCreateParams) (*siteapi.SiteSendingWindowForecast, error) {
 	in, err := inputs.BroadcastOutsideWindow(req)
 	if err != nil {
 		return nil, err

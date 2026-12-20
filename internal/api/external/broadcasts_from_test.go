@@ -36,11 +36,11 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainGlobexDomain), http.StatusBadRequest)
 
 	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
-	_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)})}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftID)))))), BroadcastId: entityIDString(fixtures.BroadcastDraftID)})
+	_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)})}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftID)))))), BroadcastId: entityIDString(fixtures.BroadcastDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftFromLostDomainID)))))), BroadcastId: entityIDString(fixtures.BroadcastDraftFromLostDomainID)})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftFromLostDomainID)))))), BroadcastId: entityIDString(fixtures.BroadcastDraftFromLostDomainID)})
 	require.NoError(t, err)
 }
 

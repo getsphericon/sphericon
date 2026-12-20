@@ -513,15 +513,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/broadcasts
 	SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (*SiteBroadcastsListOK, error)
-	// SiteBroadcastsOutsideWindow implements SiteBroadcasts_outsideWindow operation.
-	//
-	// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
-	// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
-	// would wait for their window, judged in every zone their number may be in and their own time zone,
-	// and when the last of them is reached. A condition that does not compile is a 400.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts/outside-window
-	SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
 	// SiteBroadcastsReview implements SiteBroadcasts_review operation.
 	//
 	// What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -974,14 +965,14 @@ type Handler interface {
 	//
 	// Create a draft email broadcast, which sends on email from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/email
+	// POST /workspaces/{workspaceId}/email-broadcasts
 	SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
 	//
 	// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 	// a draft.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+	// GET /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
 	//
@@ -993,14 +984,14 @@ type Handler interface {
 	// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 	// System sender's caps answer 429.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
+	// POST /workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send
 	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
 	//
 	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+	// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailPreviewRender implements SiteEmailPreview_render operation.
 	//
@@ -1983,6 +1974,15 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
+	// SiteSendingWindowForecastsCreate implements SiteSendingWindowForecasts_create operation.
+	//
+	// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
+	// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
+	// would wait for their window, judged in every zone their number may be in and their own time zone,
+	// and when the last of them is reached. A condition that does not compile is a 400.
+	//
+	// POST /workspaces/{workspaceId}/sending-window-forecasts
+	SiteSendingWindowForecastsCreate(ctx context.Context, req *SiteSendingWindowForecastInput, params SiteSendingWindowForecastsCreateParams) (*SiteSendingWindowForecast, error)
 	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.
@@ -2016,27 +2016,27 @@ type Handler interface {
 	//
 	// Create a draft SMS broadcast, which sends on SMS from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/sms
+	// POST /workspaces/{workspaceId}/sms-broadcasts
 	SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
 	//
 	// Read an SMS broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+	// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
+	// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
 	SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
 	// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
 	//
 	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 	//
@@ -2108,20 +2108,20 @@ type Handler interface {
 	//
 	// Create a draft Telegram broadcast, which sends on Telegram from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/telegram
+	// POST /workspaces/{workspaceId}/telegram-broadcasts
 	SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
 	//
 	// Read a Telegram broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+	// GET /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
 	//
 	// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+	// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
 	//

@@ -6,7 +6,6 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .create_email_broadcast_input_channel import CreateEmailBroadcastInput_channel
     from .email_broadcast_content_input import EmailBroadcastContentInput
     from .entity_id import EntityId
 
@@ -18,8 +17,6 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The Channel the broadcast sends on: `content` is email's
-    channel: Optional[CreateEmailBroadcastInput_channel] = None
     # What the broadcast says; omitted is an empty subject and body from the integration's default sender
     content: Optional[EmailBroadcastContentInput] = None
     # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
@@ -47,16 +44,13 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .create_email_broadcast_input_channel import CreateEmailBroadcastInput_channel
         from .email_broadcast_content_input import EmailBroadcastContentInput
         from .entity_id import EntityId
 
-        from .create_email_broadcast_input_channel import CreateEmailBroadcastInput_channel
         from .email_broadcast_content_input import EmailBroadcastContentInput
         from .entity_id import EntityId
 
         fields: dict[str, Callable[[Any], None]] = {
-            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(CreateEmailBroadcastInput_channel)),
             "content": lambda n : setattr(self, 'content', n.get_object_value(EmailBroadcastContentInput)),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
@@ -73,7 +67,6 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_enum_value("channel", self.channel)
         writer.write_object_value("content", self.content)
         writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)

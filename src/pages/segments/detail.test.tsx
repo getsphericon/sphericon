@@ -487,7 +487,7 @@ test('lists where the segment is used, each linked and with the version it pinne
 
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(5)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(5)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Welcome' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(6)}/report`)

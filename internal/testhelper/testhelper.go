@@ -852,11 +852,15 @@ func (systemMailFrom) DefaultFrom() (address emailaddress.Address, name string) 
 
 var _ messaging.DefaultFromer = (*systemMailFrom)(nil)
 
-// fixedResolver returns the same capturing sender for any workspace, so inline
-// broadcast sends work without a configured integration.
+// fixedResolver returns the same capturing sender for any Integration row. It answers
+// messaging.ErrNoProvider for none only as production's Resolver does; the hold of a Workspace with
+// no Integration is decided by the Send route before a sender is asked.
 type fixedResolver struct{ sender messaging.EmailSender }
 
-func (r fixedResolver) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+func (r fixedResolver) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+	if integ == nil {
+		return nil, messaging.ErrNoProvider
+	}
 	return r.sender, nil
 }
 
@@ -876,8 +880,8 @@ func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *en
 	if integ != nil && integ.InboundAdapter != nil {
 		// The real sender sets the headers its Provider's callbacks echo (ADR 0319); the captured
 		// message carries them too, so a test reads the mail as the relay receives it.
-		if real, err := r.real.EmailSender(ctx, s, integ); err == nil {
-			return echoingSender{EmailSender: r.fixed.sender, echo: messaging.EchoOf(real)}, nil
+		if provider, err := r.real.EmailSender(ctx, s, integ); err == nil {
+			return echoingSender{EmailSender: r.fixed.sender, echo: messaging.EchoOf(provider)}, nil
 		}
 	}
 	return r.fixed.EmailSender(ctx, s, integ)
@@ -886,6 +890,7 @@ func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *en
 // echoingSender is the capturing sender with the echo headers of the sender it stands in for.
 type echoingSender struct {
 	messaging.EmailSender
+
 	echo messaging.EchoHeaders
 }
 

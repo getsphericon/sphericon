@@ -5,7 +5,7 @@ namespace Sphericon\Generated\Broadcasts;
 use Sphericon\Generated\Models\BroadcastChannel;
 
 /**
- * List the broadcasts of every Channel, each as its summary
+ * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
 */
 class BroadcastsRequestBuilderGetQueryParameters 
 {

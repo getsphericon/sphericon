@@ -50,6 +50,7 @@ const PeriodLayout = "2006-01"
 // goverter:extend staffTimestamp
 // goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilStringFromPtr
 // goverter:extend nilTimestamp
+// goverter:extend omitEmpty
 // goverter:extend staffAuditDiff
 // goverter:extend staffAuditCredential
 // goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilFloat64FromPtr
@@ -86,6 +87,11 @@ type StaffConverter interface {
 	// goverter:map . SetByCurrentStaff | setByCurrentStaff
 	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
 	WorkspaceChangeToResult(source WorkspaceChange) staffeeapi.StaffWorkspaceChange
+	// A page of one Workspace's Audit log: its cursor is null on the last page.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Entries Items
+	// goverter:map Next NextCursor | omitEmpty
+	AuditEntryList(source auditlog.Page) *staffeeapi.StaffAuditEntryList
 	// goverter:context staffMemberID
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold, staffMemberID int64) []staffeeapi.StaffHold
@@ -201,6 +207,8 @@ type ServiceConverter interface {
 	HoldClearToResult(source holds.Change) serviceapi.HoldClearResult
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []serviceapi.HoldResource
+	// goverter:useEmptyOnNil:slice
+	HoldsListPage(source pagination.Page[*ent.Hold]) *serviceapi.HoldList
 
 	// A Workspace of the feed with all of its owners.
 	// goverter:autoMap Workspace
@@ -295,6 +303,8 @@ func abuseWarning(c StaffConverter, w *reputation.Warning) staffeeapi.NilAbuseWa
 func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timestamp(t) }
 
 func serviceTimestamp(t time.Time) serviceapi.Timestamp { return serviceapi.Timestamp(t) }
+
+func omitEmpty(s string) staffeeapi.NilString { return convert.NilNonZero[staffeeapi.NilString](s) }
 
 func nilTimestamp(t *time.Time) staffeeapi.NilTimestamp {
 	return staffeeapi.NewNilTimestampFromPtr((*staffeeapi.Timestamp)(t))

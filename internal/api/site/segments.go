@@ -160,5 +160,5 @@ func (h *Handlers) SiteSegmentUsesList(ctx context.Context, params siteapi.SiteS
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SegmentUseList{Items: mapper.SegmentUsesToResources(uses)}, nil
+	return mapper.SegmentUseListPage(pagination.Whole(uses)), nil
 }

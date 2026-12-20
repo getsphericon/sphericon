@@ -44,18 +44,6 @@ class CreateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the channel property value. The Channel the broadcast sends on: `content` is Telegram's
-     * @return CreateTelegramBroadcastInput_channel|null
-    */
-    public function getChannel(): ?CreateTelegramBroadcastInput_channel {
-        $val = $this->getBackingStore()->get('channel');
-        if (is_null($val) || $val instanceof CreateTelegramBroadcastInput_channel) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
-    }
-
-    /**
      * Gets the content property value. What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
      * @return TelegramBroadcastContentInput|null
     */
@@ -74,7 +62,6 @@ class CreateTelegramBroadcastInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(CreateTelegramBroadcastInput_channel::class)),
             'content' => fn(ParseNode $n) => $o->setContent($n->getObjectValue([TelegramBroadcastContentInput::class, 'createFromDiscriminatorValue'])),
             'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
@@ -136,7 +123,6 @@ class CreateTelegramBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('content', $this->getContent());
         $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeStringValue('name', $this->getName());
@@ -150,14 +136,6 @@ class CreateTelegramBroadcastInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
-    }
-
-    /**
-     * Sets the channel property value. The Channel the broadcast sends on: `content` is Telegram's
-     * @param CreateTelegramBroadcastInput_channel|null $value Value to set for the channel property.
-    */
-    public function setChannel(?CreateTelegramBroadcastInput_channel $value): void {
-        $this->getBackingStore()->set('channel', $value);
     }
 
     /**

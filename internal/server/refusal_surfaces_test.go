@@ -202,7 +202,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 			ext: func(ctx context.Context, c *externalapi.Client) error {
 				// test writes: the API edit of the sent broadcast is refused with 409 invalid_state
 				_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
+					externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
 				return err
 			},
 			status: http.StatusConflict,
@@ -339,7 +339,7 @@ func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// test writes: the API test send of the Frozen draft is refused with 400 "sending is suspended for this workspace"
 	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
-		externalapi.BroadcastsTestSendParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
+		externalapi.EmailBroadcastsTestSendParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"the message was not sent: sending is suspended for this workspace"}`

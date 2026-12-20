@@ -21,11 +21,11 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 	env := testhelper.Setup(t)
 	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	s := env.MCPClient(t, bearer)
-	read := call(t, s, "broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
+	read := call(t, s, "email_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, read.IsError, read.Text)
-	renamed := call(t, s, "broadcasts_update", map[string]any{
+	renamed := call(t, s, "email_broadcasts_update", map[string]any{
 		"broadcastId": testhelper.ID(fixtures.BroadcastDraftID), "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))),
-		"body": map[string]any{"channel": "email", "name": "Renamed by an agent"},
+		"name": "Renamed by an agent",
 	})
 	require.False(t, renamed.IsError, renamed.Text)
 

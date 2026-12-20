@@ -16,6 +16,7 @@ require_relative "./connections/connections_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
 require_relative "./destination_lookups/destination_lookups_request_builder"
+require_relative "./email_broadcasts/email_broadcasts_request_builder"
 require_relative "./email_lint_reports/email_lint_reports_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
@@ -36,9 +37,11 @@ require_relative "./provider_catalog/provider_catalog_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
+require_relative "./sms_broadcasts/sms_broadcasts_request_builder"
 require_relative "./sphericon::_generated"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
+require_relative "./telegram_broadcasts/telegram_broadcasts_request_builder"
 require_relative "./templates/templates_request_builder"
 require_relative "./tokens/tokens_request_builder"
 require_relative "./topics/topics_request_builder"
@@ -106,6 +109,11 @@ module Sphericon
       # The destinationLookups property
       def destination_lookups
         Sphericon::Generated::DestinationLookups::DestinationLookupsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The emailBroadcasts property
+      def email_broadcasts
+        Sphericon::Generated::EmailBroadcasts::EmailBroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The emailLintReports property
@@ -208,6 +216,11 @@ module Sphericon
         Sphericon::Generated::SendingDomains::SendingDomainsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The smsBroadcasts property
+      def sms_broadcasts
+        Sphericon::Generated::SmsBroadcasts::SmsBroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The suppressions property
       def suppressions
         Sphericon::Generated::Suppressions::SuppressionsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -216,6 +229,11 @@ module Sphericon
       # The tags property
       def tags
         Sphericon::Generated::Tags::TagsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The telegramBroadcasts property
+      def telegram_broadcasts
+        Sphericon::Generated::TelegramBroadcasts::TelegramBroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The templates property

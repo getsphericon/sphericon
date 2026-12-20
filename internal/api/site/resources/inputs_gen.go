@@ -53,6 +53,7 @@ import (
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -316,7 +317,7 @@ func (c *InputsImpl) BroadcastChannel(source site.BroadcastChannel) channels.Cha
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
+func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
 		broadcastsWindowInput.SegmentID = EntityKey((*source).SegmentId)
@@ -1206,6 +1207,16 @@ func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) memberrole.Inv
 	}
 	return memberroleInvited
 }
+func (c *InputsImpl) InvitationAcceptance(source *site.SiteAcceptInvitationInput) users.InvitationAcceptance {
+	var usersInvitationAcceptance users.InvitationAcceptance
+	if source != nil {
+		usersInvitationAcceptance.Name = userNameIn((*source).Name)
+		usersInvitationAcceptance.Password = stringIn((*source).Password)
+		usersInvitationAcceptance.SignupItems = c.SignupAnswers((*source).SignupItems)
+		// usersInvitationAcceptance.SessionEmail: ignore
+	}
+	return usersInvitationAcceptance
+}
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
 	if source != nil {
@@ -1658,6 +1669,17 @@ func (c *InputsImpl) PrivacyDataExport(source *site.SitePrivacyRequestInput) dat
 		dataexportOpenInput.Email = &pString
 	}
 	return dataexportOpenInput
+}
+func (c *InputsImpl) ProfileChange(source *site.SiteUpdateMeInput) users.ProfileChange {
+	var usersProfileChange users.ProfileChange
+	if source != nil {
+		usersProfileChange.Name = userNamePatch((*source).Name)
+		usersProfileChange.Timezone = nilTimeZonePatch((*source).Timezone)
+		usersProfileChange.RegionalFormat = nilRegionalFormatPatch((*source).RegionalFormat)
+		usersProfileChange.NewPassword = stringPatch((*source).NewPassword)
+		usersProfileChange.CurrentPassword = stringIn((*source).CurrentPassword)
+	}
+	return usersProfileChange
 }
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
@@ -2474,6 +2496,17 @@ func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliv
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return deliverystateState
+}
+func (c *InputsImpl) UserDeletion(source *site.SiteDeleteUserInput) userdeletion.Request {
+	var userdeletionRequest userdeletion.Request
+	if source != nil {
+		// userdeletionRequest.UserID: ignore
+		userdeletionRequest.Email = string((*source).Email)
+		userdeletionRequest.Password = stringIn((*source).CurrentPassword)
+		userdeletionRequest.Token = stringIn((*source).Token)
+		userdeletionRequest.Code = stringIn((*source).Code)
+	}
+	return userdeletionRequest
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

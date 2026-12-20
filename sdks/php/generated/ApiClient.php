@@ -25,6 +25,7 @@ use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
 use Sphericon\Generated\DestinationLookups\DestinationLookupsRequestBuilder;
+use Sphericon\Generated\EmailBroadcasts\EmailBroadcastsRequestBuilder;
 use Sphericon\Generated\EmailLintReports\EmailLintReportsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
@@ -45,8 +46,10 @@ use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\SmsBroadcastsRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\TelegramBroadcastsRequestBuilder;
 use Sphericon\Generated\Templates\TemplatesRequestBuilder;
 use Sphericon\Generated\Tokens\TokensRequestBuilder;
 use Sphericon\Generated\Topics\TopicsRequestBuilder;
@@ -137,6 +140,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function destinationLookups(): DestinationLookupsRequestBuilder {
         return new DestinationLookupsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The emailBroadcasts property
+    */
+    public function emailBroadcasts(): EmailBroadcastsRequestBuilder {
+        return new EmailBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -280,6 +290,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The smsBroadcasts property
+    */
+    public function smsBroadcasts(): SmsBroadcastsRequestBuilder {
+        return new SmsBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The suppressions property
     */
     public function suppressions(): SuppressionsRequestBuilder {
@@ -291,6 +308,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function tags(): TagsRequestBuilder {
         return new TagsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The telegramBroadcasts property
+    */
+    public function telegramBroadcasts(): TelegramBroadcastsRequestBuilder {
+        return new TelegramBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

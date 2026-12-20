@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -35,7 +36,7 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 	// test writes: the rename over the external API is the edit whose author the review lists
 	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
+		externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -243,7 +244,7 @@ func TestTheReviewListsEveryRefusalTheSameOnBothSurfaces(t *testing.T) {
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 
 	type listed struct{ Code, Field string }
-	want := []listed{{"invalid_request", "/segmentId"}, {"invalid_request", "/content/fromEmail"}}
+	want := []listed{{string(validation.CodeInvalidRequest), "/segmentId"}, {string(validation.CodeInvalidRequest), "/content/fromEmail"}}
 	assert.Equal(t, want, lo.Map(site.Refusals, func(r siteapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
 	assert.Equal(t, want, lo.Map(api.Refusals, func(r externalapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
 	assert.False(t, site.Recipients.Set)

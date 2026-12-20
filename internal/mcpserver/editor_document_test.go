@@ -148,7 +148,7 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	assert.Contains(t, res.Text, "/doc/0/props/level")
 	assert.Contains(t, res.Text, "/doc/1/type")
 
-	res = call(t, s, "broadcasts_create", map[string]any{"body": map[string]any{"channel": "email", "name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}}})
+	res = call(t, s, "email_broadcasts_create", map[string]any{"name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "400")
 	assert.Contains(t, res.Text, "/content/doc/0/content/0/href")

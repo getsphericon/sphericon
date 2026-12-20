@@ -143,18 +143,18 @@ func TestMCPWinBackPromptNamesTheAudienceAndCountsItsRecipients(t *testing.T) {
 }
 
 // The win-back prompt authors an email Broadcast, so it writes, previews and reads it back with the
-// Broadcast tools every Channel shares, naming `channel` `email` (ADR 0222).
+// email Broadcast's own tools (ADR 0222, ADR 0330).
 func TestMCPWinBackPromptAuthorsThroughTheBroadcastTools(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
 
 	body := promptText(t, s, "win-back")
 
-	for _, tool := range []string{"broadcasts_create", "broadcasts_test_send", "broadcasts_get"} {
+	for _, tool := range []string{"email_broadcasts_create", "email_broadcasts_test_send", "email_broadcasts_get"} {
 		assert.Containsf(t, body, "`"+tool+"()`", "win-back names %s", tool)
 	}
-	for _, tool := range []string{"broadcasts_email_create", "broadcasts_email_test_send", "broadcasts_email_get"} {
-		assert.NotContainsf(t, body, tool, "win-back names no per-Channel tool: %s", tool)
+	for _, tool := range []string{"sms_broadcasts_create", "telegram_broadcasts_create"} {
+		assert.NotContainsf(t, body, tool, "win-back names no other Channel's tool: %s", tool)
 	}
 }
 

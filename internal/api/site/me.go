@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
@@ -27,16 +26,7 @@ func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 // password change ended every session; the acting one continues under a fresh cookie.
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
-	change := users.ProfileChange{
-		Name:                (*string)(req.Name.Ptr()),
-		Timezone:            (*string)(req.Timezone.Ptr()),
-		ClearTimezone:       req.Timezone.IsNull(),
-		RegionalFormat:      (*string)(req.RegionalFormat.Ptr()),
-		ClearRegionalFormat: req.RegionalFormat.IsNull(),
-		NewPassword:         req.NewPassword.Ptr(),
-		CurrentPassword:     req.CurrentPassword.Or(""),
-	}
-	changed, err := h.Users.ChangeProfile(ctx, u, change)
+	changed, err := h.Users.ChangeProfile(ctx, u, inputs.ProfileChange(req))
 	if err != nil {
 		return nil, err
 	}

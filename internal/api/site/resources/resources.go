@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -429,6 +430,9 @@ type Converter interface {
 	// goverter:map Summary ConsentStatement | consentStatement
 	// goverter:context instance
 	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
+	// goverter:context instance
+	// goverter:useEmptyOnNil:slice
+	WorkspacesToResources(source []workspaceview.View, instance Instance) []siteapi.SiteWorkspaceResource
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
@@ -543,9 +547,15 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AnalyticsEventActionsToResources(source []analyticsreport.EventAction) []siteapi.SiteAnalyticsEventAction
 	// goverter:useEmptyOnNil:slice
+	// goverter:map Items Actions
+	AnalyticsEventsPage(source pagination.Page[analyticsreport.EventAction]) *siteapi.SiteAnalyticsEvents
+	// goverter:useEmptyOnNil:slice
 	AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *siteapi.SiteAnalyticsSubscribedPeople
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Items Links
+	AnalyticsClicksByLinkPage(source pagination.Page[analyticsreport.LinkClicks]) *siteapi.SiteAnalyticsClicksByLink
 	// The arms of a link's owner, the one of its kind that linkOwner wraps; a Broadcast's carries
 	// its Channel.
 	AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsBroadcastLinkOwner
@@ -918,7 +928,6 @@ type Converter interface {
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
 	// goverter:map OAuthMetadata OauthMetadata | optConnectionOAuthMetadata
-	// goverter:ignore NeedsAttention
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
@@ -1181,7 +1190,7 @@ type Converter interface {
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) siteapi.EngagementTrackingDecision
 	// goverter:enum:transform value
 	EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) siteapi.EngagementTrackingOutcome
-	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteBroadcastOutsideWindowResult
+	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteSendingWindowForecast
 	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSmsLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
 	// goverter:enum:transform value
@@ -1658,6 +1667,29 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
+	// goverter:useEmptyOnNil:slice
+	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *siteapi.SiteAttentionList
+	// goverter:useEmptyOnNil:slice
+	BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *siteapi.SiteBroadcastLinkClicksList
+	// goverter:useEmptyOnNil:slice
+	SignupItemListPage(source pagination.Page[signupitems.Document]) *siteapi.SiteSignupItemList
+	// goverter:useEmptyOnNil:slice
+	OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *siteapi.SiteOptionalConsentList
+	// goverter:useEmptyOnNil:slice
+	PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *siteapi.PostalAddressCountries
+	// goverter:useEmptyOnNil:slice
+	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *siteapi.SegmentUseList
+	// The Control group report is its periods.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Items Periods
+	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
+	// A page of the Audit log: its cursor is absent on the last page.
+	// goverter:map Entries Items
+	// goverter:map Next NextCursor | omitEmpty
+	AuditEntryList(source auditlog.Page) siteapi.AuditEntryList
+	// A page of a Connection's order event history: its cursor is absent on the last page.
+	// goverter:map NextBefore NextBefore | nextBefore
+	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
 
 	// goverter:useEmptyOnNil:slice
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
@@ -2206,6 +2238,11 @@ func optStepID(v *automationstep.ID) siteapi.OptStepId {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilStepId {
 	return siteapi.NewNilStepIdFromPtr((*siteapi.StepId)(v))
+}
+
+// nextBefore is the id to read the next page before, absent on the last page.
+func nextBefore(key int64) siteapi.OptEntityId {
+	return convert.OptID[siteapi.OptEntityId, siteapi.EntityId](key)
 }
 
 // optEntityID is an id absent when there is none.

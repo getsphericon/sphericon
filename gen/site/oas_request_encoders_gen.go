@@ -318,20 +318,6 @@ func encodeSiteBroadcastsContinueRequest(
 	return nil
 }
 
-func encodeSiteBroadcastsOutsideWindowRequest(
-	req *SiteBroadcastOutsideWindowInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteBroadcastsScheduleRequest(
 	req *SiteScheduleBroadcastInput,
 	r *http.Request,
@@ -1264,6 +1250,20 @@ func encodeSiteSendingDomainsCreateRequest(
 
 func encodeSiteSendingDomainsUpdateRequest(
 	req *UpdateSiteSendingDomainInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSendingWindowForecastsCreateRequest(
+	req *SiteSendingWindowForecastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -71612,120 +71612,6 @@ func (s *SiteBroadcastLinkClicksList) SetItems(val []LinkClicks) {
 	s.Items = val
 }
 
-// Request body for the share of a broadcast's audience outside its Sending window: the segment it goes
-// to, as the console names it, and a moment.
-// Ref: #/components/schemas/SiteBroadcastOutsideWindowInput
-type SiteBroadcastOutsideWindowInput struct {
-	// The segment the broadcast goes to; the server reads its condition.
-	SegmentId EntityId `json:"segmentId"`
-	// The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's
-	// latest, which a draft follows (ADR 0316).
-	SegmentVersion OptVersionNumber `json:"segmentVersion"`
-	// The broadcast's Channel.
-	Channel BroadcastChannel `json:"channel"`
-	// The Integration the broadcast routes through; null or absent is the Channel's default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
-	// What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on
-	// the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own
-	// due moment. Absent is now.
-	Schedule OptSiteBroadcastScheduleInput `json:"schedule"`
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteBroadcastOutsideWindowInput) GetSegmentId() EntityId {
-	return s.SegmentId
-}
-
-// GetSegmentVersion returns the value of SegmentVersion.
-func (s *SiteBroadcastOutsideWindowInput) GetSegmentVersion() OptVersionNumber {
-	return s.SegmentVersion
-}
-
-// GetChannel returns the value of Channel.
-func (s *SiteBroadcastOutsideWindowInput) GetChannel() BroadcastChannel {
-	return s.Channel
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteBroadcastOutsideWindowInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
-}
-
-// GetSchedule returns the value of Schedule.
-func (s *SiteBroadcastOutsideWindowInput) GetSchedule() OptSiteBroadcastScheduleInput {
-	return s.Schedule
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteBroadcastOutsideWindowInput) SetSegmentId(val EntityId) {
-	s.SegmentId = val
-}
-
-// SetSegmentVersion sets the value of SegmentVersion.
-func (s *SiteBroadcastOutsideWindowInput) SetSegmentVersion(val OptVersionNumber) {
-	s.SegmentVersion = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SiteBroadcastOutsideWindowInput) SetChannel(val BroadcastChannel) {
-	s.Channel = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteBroadcastOutsideWindowInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
-}
-
-// SetSchedule sets the value of Schedule.
-func (s *SiteBroadcastOutsideWindowInput) SetSchedule(val OptSiteBroadcastScheduleInput) {
-	s.Schedule = val
-}
-
-// How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the
-// schedule that moment is.
-// Ref: #/components/schemas/SiteBroadcastOutsideWindowResult
-type SiteBroadcastOutsideWindowResult struct {
-	// How many of the recipients the broadcast would take would wait for their Sending window to open. A
-	// recipient whose zones are never open at once is skipped (no_local_time), not counted. Always 0 on
-	// email and Telegram, which no window holds.
-	Held int32 `json:"held"`
-	// When the last of them is reached: the latest moment their windows open. Absent when none is held.
-	ReachedAt OptTimestamp `json:"reachedAt"`
-	// The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a
-	// local time, when the send starts and ends, read on any Channel and whoever is held; null for now.
-	Schedule NilBroadcastSchedule `json:"schedule"`
-}
-
-// GetHeld returns the value of Held.
-func (s *SiteBroadcastOutsideWindowResult) GetHeld() int32 {
-	return s.Held
-}
-
-// GetReachedAt returns the value of ReachedAt.
-func (s *SiteBroadcastOutsideWindowResult) GetReachedAt() OptTimestamp {
-	return s.ReachedAt
-}
-
-// GetSchedule returns the value of Schedule.
-func (s *SiteBroadcastOutsideWindowResult) GetSchedule() NilBroadcastSchedule {
-	return s.Schedule
-}
-
-// SetHeld sets the value of Held.
-func (s *SiteBroadcastOutsideWindowResult) SetHeld(val int32) {
-	s.Held = val
-}
-
-// SetReachedAt sets the value of ReachedAt.
-func (s *SiteBroadcastOutsideWindowResult) SetReachedAt(val OptTimestamp) {
-	s.ReachedAt = val
-}
-
-// SetSchedule sets the value of Schedule.
-func (s *SiteBroadcastOutsideWindowResult) SetSchedule(val NilBroadcastSchedule) {
-	s.Schedule = val
-}
-
 // How far a sending broadcast has got. A broadcast limited by its Integration's Provider limit is
 // paced: recipients go out at an even interval. The Workspace's Send cap lets a day's worth out at a
 // time. The estimate is derived on the server from both, the later of the two, and `limitedBy` says
@@ -88600,6 +88486,120 @@ func (s *SiteSendingWindow) SetCountry(val NilCountryCode) {
 // SetDays sets the value of Days.
 func (s *SiteSendingWindow) SetDays(val SendingWindowWeek) {
 	s.Days = val
+}
+
+// How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the
+// schedule that moment is.
+// Ref: #/components/schemas/SiteSendingWindowForecast
+type SiteSendingWindowForecast struct {
+	// How many of the recipients the broadcast would take would wait for their Sending window to open. A
+	// recipient whose zones are never open at once is skipped (no_local_time), not counted. Always 0 on
+	// email and Telegram, which no window holds.
+	Held int32 `json:"held"`
+	// When the last of them is reached: the latest moment their windows open. Absent when none is held.
+	ReachedAt OptTimestamp `json:"reachedAt"`
+	// The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a
+	// local time, when the send starts and ends, read on any Channel and whoever is held; null for now.
+	Schedule NilBroadcastSchedule `json:"schedule"`
+}
+
+// GetHeld returns the value of Held.
+func (s *SiteSendingWindowForecast) GetHeld() int32 {
+	return s.Held
+}
+
+// GetReachedAt returns the value of ReachedAt.
+func (s *SiteSendingWindowForecast) GetReachedAt() OptTimestamp {
+	return s.ReachedAt
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteSendingWindowForecast) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
+}
+
+// SetHeld sets the value of Held.
+func (s *SiteSendingWindowForecast) SetHeld(val int32) {
+	s.Held = val
+}
+
+// SetReachedAt sets the value of ReachedAt.
+func (s *SiteSendingWindowForecast) SetReachedAt(val OptTimestamp) {
+	s.ReachedAt = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteSendingWindowForecast) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
+}
+
+// Request body for the share of a broadcast's audience outside its Sending window: the segment it goes
+// to, as the console names it, and a moment.
+// Ref: #/components/schemas/SiteSendingWindowForecastInput
+type SiteSendingWindowForecastInput struct {
+	// The segment the broadcast goes to; the server reads its condition.
+	SegmentId EntityId `json:"segmentId"`
+	// The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's
+	// latest, which a draft follows (ADR 0316).
+	SegmentVersion OptVersionNumber `json:"segmentVersion"`
+	// The broadcast's Channel.
+	Channel BroadcastChannel `json:"channel"`
+	// The Integration the broadcast routes through; null or absent is the Channel's default.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on
+	// the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own
+	// due moment. Absent is now.
+	Schedule OptSiteBroadcastScheduleInput `json:"schedule"`
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteSendingWindowForecastInput) GetSegmentId() EntityId {
+	return s.SegmentId
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteSendingWindowForecastInput) GetSegmentVersion() OptVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSendingWindowForecastInput) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteSendingWindowForecastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteSendingWindowForecastInput) GetSchedule() OptSiteBroadcastScheduleInput {
+	return s.Schedule
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteSendingWindowForecastInput) SetSegmentId(val EntityId) {
+	s.SegmentId = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteSendingWindowForecastInput) SetSegmentVersion(val OptVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSendingWindowForecastInput) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteSendingWindowForecastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteSendingWindowForecastInput) SetSchedule(val OptSiteBroadcastScheduleInput) {
+	s.Schedule = val
 }
 
 // Turn confirmed opt-in on or off (ADR 0013).
