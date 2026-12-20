@@ -81,7 +81,7 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 		ws   int64
 		mods outboundmessages.Modules
 	}{
-		{"dns verified", fixtures.InitechID, trackingDomains(env)},
+		{"dns verified", fixtures.BrightpathID, trackingDomains(env)},
 		{"feature off", fixtures.UmbrellaID, noTrackingDomains(env)},
 	}
 	for _, c := range cases {

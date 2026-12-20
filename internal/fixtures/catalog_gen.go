@@ -3661,6 +3661,12 @@ const (
 	BroadcastBouncedSmallName = "Bounced small"
 	// BroadcastBouncedSmallSubject is from fixtures/broadcasts.
 	BroadcastBouncedSmallSubject = "Hello from Bounced"
+	// BroadcastBrightpathWelcomeID is from fixtures/broadcasts.
+	BroadcastBrightpathWelcomeID = 20001
+	// BroadcastBrightpathWelcomeName is from fixtures/broadcasts.
+	BroadcastBrightpathWelcomeName = "Welcome to Brightpath"
+	// BroadcastBrightpathWelcomeSubject is from fixtures/broadcasts.
+	BroadcastBrightpathWelcomeSubject = "Welcome to Brightpath, here is where to start"
 	// BroadcastCancelledID is from fixtures/broadcasts.
 	BroadcastCancelledID = 113
 	// BroadcastCancelledName is from fixtures/broadcasts.

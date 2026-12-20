@@ -852,11 +852,15 @@ func (systemMailFrom) DefaultFrom() (address emailaddress.Address, name string) 
 
 var _ messaging.DefaultFromer = (*systemMailFrom)(nil)
 
-// fixedResolver returns the same capturing sender for any workspace, so inline
-// broadcast sends work without a configured integration.
+// fixedResolver returns the same capturing sender for any Integration row. It answers
+// messaging.ErrNoProvider for none only as production's Resolver does; the hold of a Workspace with
+// no Integration is decided by the Send route before a sender is asked.
 type fixedResolver struct{ sender messaging.EmailSender }
 
-func (r fixedResolver) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+func (r fixedResolver) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+	if integ == nil {
+		return nil, messaging.ErrNoProvider
+	}
 	return r.sender, nil
 }
 

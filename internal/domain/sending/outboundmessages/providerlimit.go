@@ -14,9 +14,6 @@ import (
 
 func (m *Module) capacity(ctx context.Context, s *ent.Scoped, r Route) (providerlimit.Reservation, error) {
 	var res providerlimit.Reservation
-	if r.Integration == nil {
-		return res, nil
-	}
 	res.IntegrationID, res.Limits = r.Integration.ID, r.Limits
 	if r.Integration.ConnectionID != nil {
 		res.ConnectionID = *r.Integration.ConnectionID
@@ -35,8 +32,7 @@ func (m *Module) capacity(ctx context.Context, s *ent.Scoped, r Route) (provider
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
 // costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
 // by either, but it is spent from every bucket unconditionally, so they may go negative and later
-// marketing sends wait longer. A route with no Integration row (a test double) has no Provider
-// limit; its Workspace's Send cap still applies.
+// marketing sends wait longer.
 func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
 	res, err := m.capacity(ctx, s, r)
 	if err != nil {
@@ -64,9 +60,6 @@ func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Rout
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.
 func (m *Module) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) {
-	if r.Integration == nil {
-		return
-	}
 	res, err := m.capacity(ctx, s, r)
 	if err == nil {
 		err = m.buckets.Spend(ctx, s, res)
