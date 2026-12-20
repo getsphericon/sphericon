@@ -134,163 +134,22 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/audit-entries/retention
 	SiteAuditSetRetention(ctx context.Context, req *SiteAuditRetentionInput, params SiteAuditSetRetentionParams) (*SiteAuditRetention, error)
-	// SiteAuthConfirmEmailChange implements SiteAuth_confirmEmailChange operation.
+	// SiteAuthEmailChangeConfirmationsCreate implements SiteAuth_emailChangeConfirmationsCreate operation.
 	//
 	// Confirm an email change from the token sent to the new address. Public: the link may be opened from
 	// a browser without a session. The change ends every session of the user (ADR 0020); when the request
 	// carries a valid session of that same user, it continues under the fresh cookie set in this response.
 	// The link alone never starts a session.
 	//
-	// POST /auth/confirm-email-change
-	SiteAuthConfirmEmailChange(ctx context.Context, req *SiteConfirmEmailChangeInput, params SiteAuthConfirmEmailChangeParams) (*SiteAuthConfirmEmailChangeOK, error)
-	// SiteAuthForgotPassword implements SiteAuth_forgotPassword operation.
-	//
-	// Request a password-reset link. An address no account can be mailed at answers 400 with the field
-	// error. Any other answers 202 regardless of whether the email matches an account and even when the
-	// address has used its hourly mail budget, to avoid leaking which addresses exist. Answers 429 over
-	// the per-IP limit.
-	//
-	// POST /auth/forgot-password
-	SiteAuthForgotPassword(ctx context.Context, req *SiteForgotPasswordInput) error
-	// SiteAuthLogin implements SiteAuth_login operation.
-	//
-	// Check the password. A User without a Second factor gets a session (outcome `session`, the JWT cookie
-	// set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
-	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
-	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
-	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
-	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
-	//
-	// POST /auth/login
-	SiteAuthLogin(ctx context.Context, req *SiteLoginInput) (*SiteLoginResultHeaders, error)
-	// SiteAuthLogout implements SiteAuth_logout operation.
-	//
-	// End the session on this browser: clears the session cookie.
-	//
-	// POST /auth/logout
-	SiteAuthLogout(ctx context.Context) (*SiteAuthLogoutNoContent, error)
-	// SiteAuthResendVerification implements SiteAuth_resendVerification operation.
-	//
-	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
-	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
-	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-	// `nextRequestAt`.
-	//
-	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteVerificationRequestAccepted, error)
-	// SiteAuthResetPassword implements SiteAuth_resetPassword operation.
-	//
-	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
-	// error; an invalid or expired token answers 400.
-	//
-	// POST /auth/reset-password
-	SiteAuthResetPassword(ctx context.Context, req *SiteResetPasswordInput) error
-	// SiteAuthSecondFactor implements SiteAuth_secondFactor operation.
-	//
-	// The second login step of a User with a Second factor: verify the challenge and a TOTP or Recovery
-	// code, then start the session. An expired, reused or forged challenge and a wrong code answer the
-	// same 401; wrong codes feed the Login throttle of the User's address, which answers 429 even for a
-	// correct code while its delay runs (ADR 0020, ADR 0025).
-	//
-	// POST /auth/second-factor
-	SiteAuthSecondFactor(ctx context.Context, req *SiteLoginSecondFactorInput) (*SiteLoginResultHeaders, error)
-	// SiteAuthSignUp implements SiteAuth_signUp operation.
-	//
-	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
-	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
-	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
-	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
-	// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
-	// link to this browser, so the header does not say whether the address is taken either. The password
-	// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
-	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
-	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
-	// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
-	// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
-	// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read. With
-	// the operator's Turnstile keys set the bot check runs next, before the address check, the budgets and
-	// any write (ADR 0237): 400 `bot_check_failed` for a missing or refused token, 503
-	// `bot_check_unavailable` with `Retry-After` when Cloudflare does not answer.
-	//
-	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
-	// SiteAuthSigninCallback implements SiteAuth_signinCallback operation.
-	//
-	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
-	// answers 302: to `return_to` (or `/`) with the session cookie when the sign-in succeeds, and to
-	// `/login?error=<code>` (see SiteSigninError) when it does not. A known identity signs in; a new,
-	// trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
-	// Sign-up items in effect it creates no User yet and the redirect is to
-	// `/signin-pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
-	// that asks the items and completes the sign-up through `/auth/signin-pending` (ADR 0062). A User with
-	// a Second factor gets no session and no cookie: the redirect is to
-	// `/login/second-factor?challenge=<token>`, the challenge of `/auth/second-factor` (ADR 0020), which a
-	// TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a
-	// denied consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any
-	// other refusal.
-	//
-	// GET /auth/signin/{provider}/callback
-	SiteAuthSigninCallback(ctx context.Context, params SiteAuthSigninCallbackParams) (*SiteAuthSigninCallbackFound, error)
-	// SiteAuthSigninNotMe implements SiteAuth_signinNotMe operation.
-	//
-	// Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names one Linked
-	// identity of the User, which is unlinked, and every session of the User ends. Public: the link may be
-	// opened from a browser without a session. A link works once; one whose identity is gone answers 400.
-	//
-	// POST /auth/signin-not-me
-	SiteAuthSigninNotMe(ctx context.Context, req *SiteSigninNotMeInput) error
-	// SiteAuthSigninPending implements SiteAuth_signinPending operation.
-	//
-	// A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up items. The
-	// token is the signed reference of the callback's redirect, valid for ten minutes; an expired,
-	// completed, declined or forged one answers 400.
-	//
-	// GET /auth/signin-pending
-	SiteAuthSigninPending(ctx context.Context, params SiteAuthSigninPendingParams) (*SitePendingSignup, error)
-	// SiteAuthSigninPendingDecline implements SiteAuth_signinPendingDecline operation.
-	//
-	// Decline a pending sign-up: it is deleted and nothing is created. Answers 204 also for a token that
-	// names nothing any more.
-	//
-	// POST /auth/signin-pending/decline
-	SiteAuthSigninPendingDecline(ctx context.Context, req *SiteSigninPendingDeclineInput) error
-	// SiteAuthSigninPendingSubmit implements SiteAuth_signinPendingSubmit operation.
-	//
-	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
-	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
-	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
-	// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
-	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
-	// address or provider account was taken meanwhile.
-	//
-	// POST /auth/signin-pending
-	SiteAuthSigninPendingSubmit(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error)
-	// SiteAuthSigninProviders implements SiteAuth_signinProviders operation.
-	//
-	// The Sign-in providers this Instance offers, for the buttons of the login and sign-up pages. Public;
-	// empty when none is configured.
-	//
-	// GET /auth/signin-providers
-	SiteAuthSigninProviders(ctx context.Context) (*SiteSigninProviders, error)
-	// SiteAuthSigninStart implements SiteAuth_signinStart operation.
-	//
-	// Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
-	// them (with the validated `return_to`) in a short-lived signed cookie (httpOnly, SameSite=Lax, scoped
-	// to the signin prefix) and redirects (302) the browser to the provider. `return_to` is honoured only
-	// as a relative in-app path; anything else is dropped. 404 for a provider that is not configured.
-	//
-	// GET /auth/signin/{provider}/start
-	SiteAuthSigninStart(ctx context.Context, params SiteAuthSigninStartParams) (*SiteAuthSigninStartFound, error)
-	// SiteAuthUndoEmailChange implements SiteAuth_undoEmailChange operation.
+	// POST /email-change-confirmations
+	SiteAuthEmailChangeConfirmationsCreate(ctx context.Context, req *SiteConfirmEmailChangeInput, params SiteAuthEmailChangeConfirmationsCreateParams) (*SiteAuthEmailChangeConfirmationsCreateOK, error)
+	// SiteAuthEmailChangeReversalsCreate implements SiteAuth_emailChangeReversalsCreate operation.
 	//
 	// Restore the former login address, end every session and remove the password.
 	//
-	// POST /auth/undo-email-change
-	SiteAuthUndoEmailChange(ctx context.Context, req *SiteUndoEmailChangeInput) error
-	// SiteAuthVerifyEmail implements SiteAuth_verifyEmail operation.
+	// POST /email-change-reversals
+	SiteAuthEmailChangeReversalsCreate(ctx context.Context, req *SiteUndoEmailChangeInput) error
+	// SiteAuthEmailVerificationsCreate implements SiteAuth_emailVerificationsCreate operation.
 	//
 	// Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
 	// email, ends every earlier session, creates the User's first Workspace, sends the welcome email and
@@ -301,8 +160,169 @@ type Handler interface {
 	// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
 	// address it was sent to. Rate limited by the human-endpoint limit.
 	//
-	// POST /auth/verify-email
-	SiteAuthVerifyEmail(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
+	// POST /email-verifications
+	SiteAuthEmailVerificationsCreate(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams) (*SiteVerifyEmailResultHeaders, error)
+	// SiteAuthLinkedIdentityRevocationsCreate implements SiteAuth_linkedIdentityRevocationsCreate operation.
+	//
+	// Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names one Linked
+	// identity of the User, which is unlinked, and every session of the User ends. Public: the link may be
+	// opened from a browser without a session. A link works once; one whose identity is gone answers 400.
+	//
+	// POST /linked-identity-revocations
+	SiteAuthLinkedIdentityRevocationsCreate(ctx context.Context, req *SiteSigninNotMeInput) error
+	// SiteAuthPasswordResetsCreate implements SiteAuth_passwordResetsCreate operation.
+	//
+	// Request a password-reset link. An address no account can be mailed at answers 400 with the field
+	// error. Any other answers 202 regardless of whether the email matches an account and even when the
+	// address has used its hourly mail budget, to avoid leaking which addresses exist. Answers 429 over
+	// the per-IP limit.
+	//
+	// POST /password-resets
+	SiteAuthPasswordResetsCreate(ctx context.Context, req *SiteForgotPasswordInput) error
+	// SiteAuthPasswordUpdate implements SiteAuth_passwordUpdate operation.
+	//
+	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
+	// error; an invalid or expired token answers 400.
+	//
+	// PUT /password
+	SiteAuthPasswordUpdate(ctx context.Context, req *SiteResetPasswordInput) error
+	// SiteAuthPendingSignUpAccept implements SiteAuth_pendingSignUpAccept operation.
+	//
+	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
+	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
+	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
+	// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
+	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+	// address or provider account was taken meanwhile.
+	//
+	// POST /pending-sign-up/accept
+	SiteAuthPendingSignUpAccept(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthPendingSignUpAcceptNoContent, error)
+	// SiteAuthPendingSignUpDecline implements SiteAuth_pendingSignUpDecline operation.
+	//
+	// Decline a pending sign-up: it is deleted and nothing is created. Answers 204 also for a token that
+	// names nothing any more.
+	//
+	// POST /pending-sign-up/decline
+	SiteAuthPendingSignUpDecline(ctx context.Context, req *SiteSigninPendingDeclineInput) error
+	// SiteAuthPendingSignUpGet implements SiteAuth_pendingSignUpGet operation.
+	//
+	// A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up items. The
+	// token is the signed reference of the callback's redirect, valid for ten minutes; an expired,
+	// completed, declined or forged one answers 400.
+	//
+	// GET /pending-sign-up
+	SiteAuthPendingSignUpGet(ctx context.Context, params SiteAuthPendingSignUpGetParams) (*SitePendingSignup, error)
+	// SiteAuthSessionCreate implements SiteAuth_sessionCreate operation.
+	//
+	// Check the password. A User without a Second factor gets a session (outcome `session`, the JWT cookie
+	// set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
+	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
+	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
+	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
+	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
+	//
+	// POST /session
+	SiteAuthSessionCreate(ctx context.Context, req *SiteLoginInput) (*SiteLoginResultHeaders, error)
+	// SiteAuthSessionDelete implements SiteAuth_sessionDelete operation.
+	//
+	// End the session on this browser: clears the session cookie.
+	//
+	// DELETE /session
+	SiteAuthSessionDelete(ctx context.Context) (*SiteAuthSessionDeleteNoContent, error)
+	// SiteAuthSessionPasskeyChallengeCreate implements SiteAuth_sessionPasskeyChallengeCreate operation.
+	//
+	// Begin a Passkey login: the request options for the browser, with the challenge in a signed, httpOnly
+	// cookie. Anonymous and stateless: nothing is written until the login finishes, so the call cannot be
+	// used to fill a table (ADR 0052). 404 when the Instance has no host name a Passkey can be bound to.
+	//
+	// POST /session/passkey-challenge
+	SiteAuthSessionPasskeyChallengeCreate(ctx context.Context) (*SitePasskeyLoginBegunHeaders, error)
+	// SiteAuthSessionPasskeyCreate implements SiteAuth_sessionPasskeyCreate operation.
+	//
+	// Finish a Passkey login: the authenticator's response, with no email and no password. The User is
+	// found by the credential id; the authenticator must have verified the person and the challenge must
+	// not have been used before. A Passkey replaces the password and the Second factor, so the session
+	// cookie is set at once (ADR 0052). Every failure (an unknown credential, a response that does not
+	// verify, a spent or expired challenge, an Unverified User) answers the same 401 and counts against no
+	// one; while a known User's Login throttle delay runs the answer is 429 (ADR 0025).
+	//
+	// POST /session/passkey
+	SiteAuthSessionPasskeyCreate(ctx context.Context, req *SitePasskeyLoginInput, params SiteAuthSessionPasskeyCreateParams) (*SiteLoginResultHeaders, error)
+	// SiteAuthSessionSecondFactorCreate implements SiteAuth_sessionSecondFactorCreate operation.
+	//
+	// The second login step of a User with a Second factor: verify the challenge and a TOTP or Recovery
+	// code, then start the session. An expired, reused or forged challenge and a wrong code answer the
+	// same 401; wrong codes feed the Login throttle of the User's address, which answers 429 even for a
+	// correct code while its delay runs (ADR 0020, ADR 0025).
+	//
+	// POST /session/second-factor
+	SiteAuthSessionSecondFactorCreate(ctx context.Context, req *SiteLoginSecondFactorInput) (*SiteLoginResultHeaders, error)
+	// SiteAuthSignInProviderAuthorizationGet implements SiteAuth_signInProviderAuthorizationGet operation.
+	//
+	// Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
+	// them (with the validated `return_to`) in a short-lived signed cookie (httpOnly, SameSite=Lax, scoped
+	// to `/site/sign-in-providers`) and redirects (302) the browser to the provider. `return_to` is
+	// honoured only as a relative in-app path; anything else is dropped. 404 for a provider that is not
+	// configured.
+	//
+	// GET /sign-in-providers/{provider}/authorization
+	SiteAuthSignInProviderAuthorizationGet(ctx context.Context, params SiteAuthSignInProviderAuthorizationGetParams) (*SiteAuthSignInProviderAuthorizationGetFound, error)
+	// SiteAuthSignInProviderCallback implements SiteAuth_signInProviderCallback operation.
+	//
+	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
+	// answers 302: to `return_to` (or `/`) with the session cookie when the sign-in succeeds, and to
+	// `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known identity signs in; a new,
+	// trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
+	// Sign-up items in effect it creates no User yet and the redirect is to
+	// `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
+	// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
+	// with a Second factor gets no session and no cookie: the redirect is to
+	// `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
+	// which a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that
+	// a denied consent (`error` only) or a stray visit reaches the handler and gets the same redirect as
+	// any other refusal.
+	//
+	// GET /sign-in-providers/{provider}/callback
+	SiteAuthSignInProviderCallback(ctx context.Context, params SiteAuthSignInProviderCallbackParams) (*SiteAuthSignInProviderCallbackFound, error)
+	// SiteAuthSignInProvidersList implements SiteAuth_signInProvidersList operation.
+	//
+	// The Sign-in providers this Instance offers, for the buttons of the login and sign-up pages. Public;
+	// empty when none is configured.
+	//
+	// GET /sign-in-providers
+	SiteAuthSignInProvidersList(ctx context.Context) (*SiteSigninProviders, error)
+	// SiteAuthSignUpsCreate implements SiteAuth_signUpsCreate operation.
+	//
+	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
+	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
+	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+	// (httpOnly, SameSite=Strict, scoped to `/site`, which holds verify and resend), which binds the link
+	// to this browser, so the header does not say whether the address is taken either. The password is
+	// required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+	// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
+	// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
+	// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read. With
+	// the operator's Turnstile keys set the bot check runs next, before the address check, the budgets and
+	// any write (ADR 0237): 400 `bot_check_failed` for a missing or refused token, 503
+	// `bot_check_unavailable` with `Retry-After` when Cloudflare does not answer.
+	//
+	// POST /sign-ups
+	SiteAuthSignUpsCreate(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
+	// SiteAuthVerificationEmailsCreate implements SiteAuth_verificationEmailsCreate operation.
+	//
+	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
+	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
+	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+	// `nextRequestAt`.
+	//
+	// POST /verification-emails
+	SiteAuthVerificationEmailsCreate(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthVerificationEmailsCreateParams) (*SiteVerificationRequestAccepted, error)
 	// SiteAutomationEnrollmentTargetsGet implements SiteAutomationEnrollmentTargets_get operation.
 	//
 	// Read a saved target independently of suggestions, with its current availability.
@@ -1498,25 +1518,6 @@ type Handler interface {
 	//
 	// PUT /me/optional-consents/{key}
 	SiteOptionalConsentsSet(ctx context.Context, req *SiteOptionalConsentChange, params SiteOptionalConsentsSetParams) (*SiteOptionalConsent, error)
-	// SitePasskeyLoginBegin implements SitePasskeyLogin_begin operation.
-	//
-	// Begin a Passkey login: the request options for the browser, with the challenge in a signed, httpOnly
-	// cookie. Anonymous and stateless: nothing is written until the login finishes, so the call cannot be
-	// used to fill a table (ADR 0052). 404 when the Instance has no host name a Passkey can be bound to.
-	//
-	// POST /auth/passkey
-	SitePasskeyLoginBegin(ctx context.Context) (*SitePasskeyLoginBegunHeaders, error)
-	// SitePasskeyLoginFinish implements SitePasskeyLogin_finish operation.
-	//
-	// Finish a Passkey login: the authenticator's response, with no email and no password. The User is
-	// found by the credential id; the authenticator must have verified the person and the challenge must
-	// not have been used before. A Passkey replaces the password and the Second factor, so the session
-	// cookie is set at once (ADR 0052). Every failure (an unknown credential, a response that does not
-	// verify, a spent or expired challenge, an Unverified User) answers the same 401 and counts against no
-	// one; while a known User's Login throttle delay runs the answer is 429 (ADR 0025).
-	//
-	// POST /auth/passkey/finish
-	SitePasskeyLoginFinish(ctx context.Context, req *SitePasskeyLoginInput, params SitePasskeyLoginFinishParams) (*SiteLoginResultHeaders, error)
 	// SitePasskeysBeginCheck implements SitePasskeys_beginCheck operation.
 	//
 	// Begin a fresh Passkey check: the request options for the browser, naming the User's own Passkeys,

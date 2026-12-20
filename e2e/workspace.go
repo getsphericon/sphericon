@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/samber/lo"
+	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/stretchr/testify/require"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -82,6 +83,11 @@ type bearer string
 
 func (b bearer) BearerAuth(context.Context, externalapi.OperationName) (externalapi.BearerAuth, error) {
 	return externalapi.BearerAuth{Token: string(b)}, nil
+}
+
+// BootstrapTokenAuth is skipped: this client never creates a first token.
+func (b bearer) BootstrapTokenAuth(context.Context, externalapi.OperationName) (externalapi.BootstrapTokenAuth, error) {
+	return externalapi.BootstrapTokenAuth{}, ogenerrors.ErrSkipClientSecurity
 }
 
 // collectKey is the x-collect-key of a Workspace, the credential of the tracking snippet.

@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { expect, test, vi } from 'vitest'
 
-import { handleSiteAuthConfirmEmailChange } from '../../generated/site/msw.gen.ts'
+import { handleSiteAuthEmailChangeConfirmationsCreate } from '../../generated/site/msw.gen.ts'
 import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-change.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -17,7 +17,7 @@ const MOUNT = withSearch(mount, { token: 'tok-c' })
 
 test('confirms the new email once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthConfirmEmailChange(recording(bodies, {})))
+  worker.use(handleSiteAuthEmailChangeConfirmationsCreate(recording(bodies, {})))
   const { screen } = await renderWithRouter(
     <StrictMode>
       <ConfirmEmailChangePage />
@@ -34,14 +34,20 @@ test('confirms the new email once, under StrictMode too, and links to sign in', 
 })
 
 test('shows a loading state while the request is in flight', async () => {
-  worker.use(handleSiteAuthConfirmEmailChange(async () => new Promise<never>(vi.fn<() => void>())))
+  worker.use(
+    handleSiteAuthEmailChangeConfirmationsCreate(
+      async () => new Promise<never>(vi.fn<() => void>()),
+    ),
+  )
   const { screen } = await renderWithRouter(<ConfirmEmailChangePage />, MOUNT)
 
   await expect.element(screen.getByText('Confirming your new email…')).toBeInTheDocument()
 })
 
 test('shows the failure state when the token is rejected', async () => {
-  worker.use(handleSiteAuthConfirmEmailChange(() => problem(400, { code: 'invalid_reference' })))
+  worker.use(
+    handleSiteAuthEmailChangeConfirmationsCreate(() => problem(400, { code: 'invalid_reference' })),
+  )
   const { screen } = await renderWithRouter(<ConfirmEmailChangePage />, MOUNT)
 
   await expect.element(screen.getByText('Confirmation failed')).toBeInTheDocument()

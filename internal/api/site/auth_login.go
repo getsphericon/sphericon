@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 )
 
-// SiteAuthLogin is the one route that starts a session (ADR 0020), by the User's Login
+// SiteAuthSessionCreate is the one route that starts a session (ADR 0020), by the User's Login
 // (userlogin.Module.Password). It consults the Login throttle first (ADR 0025): while the
 // address's delay runs it answers 429 even for a correct password, else guessing until one
 // attempt succeeds would skip the delay. An unknown email, a wrong password and a User without a
@@ -22,7 +22,7 @@ import (
 // A User with an active Second factor gets a challenge instead of the cookie, and
 // the counter is not reset: only the second step resets it, else knowing the
 // password would buy a fresh round of code guesses on every login.
-func (h *Handlers) SiteAuthLogin(ctx context.Context, req *siteapi.SiteLoginInput) (*siteapi.SiteLoginResultHeaders, error) {
+func (h *Handlers) SiteAuthSessionCreate(ctx context.Context, req *siteapi.SiteLoginInput) (*siteapi.SiteLoginResultHeaders, error) {
 	res, err := h.UserLogin.Password(ctx, req.Email, req.Password)
 	if err != nil {
 		return nil, err
@@ -51,8 +51,8 @@ func sessionResult(cookie *http.Cookie) *siteapi.SiteLoginResultHeaders {
 	}
 }
 
-// SiteAuthLogout ends the session on this browser by clearing its cookie. A token
+// SiteAuthSessionDelete ends the session on this browser by clearing its cookie. A token
 // copied elsewhere stays valid until it expires or the User's epoch is bumped.
-func (h *Handlers) SiteAuthLogout(context.Context) (*siteapi.SiteAuthLogoutNoContent, error) {
-	return &siteapi.SiteAuthLogoutNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
+func (h *Handlers) SiteAuthSessionDelete(context.Context) (*siteapi.SiteAuthSessionDeleteNoContent, error) {
+	return &siteapi.SiteAuthSessionDeleteNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
 }

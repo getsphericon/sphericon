@@ -262,11 +262,11 @@ the console overrides (ADR 0237). Any other value stops the start.
 served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).
    - Google enables "Continue with Google". Register
-`<SPHERICON_APP_URL>/site/auth/signin/google/callback` as the redirect URI of the Instance's
+`<SPHERICON_APP_URL>/site/sign-in-providers/google/callback` as the redirect URI of the Instance's
 Google Cloud app.
      - `SPHERICON_SIGNIN_GOOGLE_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET` - The OAuth client secret of the provider's app.
-   - GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/site/auth/signin/github/callback`
+   - GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/site/sign-in-providers/github/callback`
 as the callback URL of the Instance's GitHub OAuth app.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET` - The OAuth client secret of the provider's app.

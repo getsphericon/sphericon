@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import { OneShotLinkPage } from '../../components/OneShotLinkPage.tsx'
-import { siteAuthUndoEmailChangeMutationKey } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthUndoEmailChange } from '../../generated/site/sdk.gen.ts'
+import { siteAuthEmailChangeReversalsCreateMutationKey } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthEmailChangeReversalsCreate } from '../../generated/site/sdk.gen.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as undoEmailChangeRoute } from '../../routes/undo-email-change.tsx'
 
@@ -13,8 +13,8 @@ export function UndoEmailChangePage() {
 
   return (
     <OneShotLinkPage
-      queryKey={siteAuthUndoEmailChangeMutationKey({ body: { token } })}
-      send={async () => siteAuthUndoEmailChange({ body: { token }, throwOnError: true })}
+      queryKey={siteAuthEmailChangeReversalsCreateMutationKey({ body: { token } })}
+      send={async () => siteAuthEmailChangeReversalsCreate({ body: { token }, throwOnError: true })}
       successRoute={forgotPasswordRoute.to}
       copy={{
         working: t(($) => $.undoEmailChange.working),

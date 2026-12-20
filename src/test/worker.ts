@@ -2,13 +2,13 @@ import { setupWorker } from 'msw/browser'
 
 import {
   handleSiteAttentionGet,
-  handleSiteAuthSigninProviders,
+  handleSiteAuthSignInProvidersList,
   handleSiteBrandKitGet,
   handleSiteIdentitiesList,
   handleSiteLegalDocumentsSignupItems,
   handleSiteOptionalConsentsList,
   handleSiteOnsiteFormReportsGet,
-  handleSitePasskeyLoginBegin,
+  handleSiteAuthSessionPasskeyChallengeCreate,
   handleSitePasskeysList,
   handleSiteUserGetMe,
   handleSiteWorkspacesList,
@@ -25,7 +25,7 @@ export const worker = setupWorker(
   handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
   handleSiteWorkspacesList({ body: [workspace()] }),
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
-  handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: true } }),
+  handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: true } }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
   handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
   // Account settings list the optional consents in effect; by default the Instance has none.
@@ -71,5 +71,5 @@ export const worker = setupWorker(
   }),
   // The login page starts a Passkey ceremony in the background when the browser can autofill
   // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
-  handleSitePasskeyLoginBegin(() => problem(404)),
+  handleSiteAuthSessionPasskeyChallengeCreate(() => problem(404)),
 )

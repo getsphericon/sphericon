@@ -17,19 +17,19 @@ func AuditEntriesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/audit-entries").Link()
 }
 
-// AuthMeGet is the link of GET /api/auth/me (Auth_meGet).
+// AuthMeGet is the link of GET /api/me (Auth_meGet).
 func AuthMeGet() applink.Link {
-	return applink.NewEndpoint(paths.API + "/auth/me").Link()
+	return applink.NewEndpoint(paths.API + "/me").Link()
 }
 
-// AuthTokensGet is the link of GET /api/auth/tokens/{tokenId} (Auth_tokensGet).
+// AuthTokensGet is the link of GET /api/tokens/{tokenId} (Auth_tokensGet).
 func AuthTokensGet(tokenId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/auth/tokens/{tokenId}").Link(tokenId)
+	return applink.NewEndpoint(paths.API + "/tokens/{tokenId}").Link(tokenId)
 }
 
-// AuthTokensList is the link of GET /api/auth/tokens (Auth_tokensList).
+// AuthTokensList is the link of GET /api/tokens (Auth_tokensList).
 func AuthTokensList() applink.Link {
-	return applink.NewEndpoint(paths.API + "/auth/tokens").Link()
+	return applink.NewEndpoint(paths.API + "/tokens").Link()
 }
 
 // AutomationsGet is the link of GET /api/automations/{automationId} (Automations_get).

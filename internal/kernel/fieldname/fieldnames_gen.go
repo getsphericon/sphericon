@@ -327,6 +327,7 @@ const (
 	RecentAttempts                                = "recentAttempts"
 	Recurrence                                    = "recurrence"
 	RedirectURI                                   = "redirectUri"
+	Reference                                     = "reference"
 	Refusal                                       = "refusal"
 	Region                                        = "region"
 	RegionalFormat                                = "regionalFormat"
@@ -473,5 +474,4 @@ const (
 	Wording                                       = "wording"
 	WordingColumn                                 = "wordingColumn"
 	WorkspaceID                                   = "workspaceId"
-	XBootstrapToken                               = "X-Bootstrap-Token"
 )

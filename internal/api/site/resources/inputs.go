@@ -303,7 +303,7 @@ type Inputs interface {
 	// The flow and the session holder are the request's cookies, which the handler opens and
 	// assigns.
 	// goverter:ignore Flow Session
-	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
+	SigninCallback(source siteapi.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput
 
 	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).

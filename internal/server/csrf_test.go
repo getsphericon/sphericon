@@ -19,7 +19,7 @@ import (
 func loginWithFetchSite(t *testing.T, env *testhelper.TestEnv, fetchSite string) *httptest.ResponseRecorder {
 	t.Helper()
 	body := `{"email":"` + fixtures.OwnerJohnEmail + `","password":"` + fixtures.OwnerJohnPassword + `"}`
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/login", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/session", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	if fetchSite != "" {
 		req.Header.Set("Sec-Fetch-Site", fetchSite)

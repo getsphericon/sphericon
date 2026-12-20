@@ -120,7 +120,7 @@ func TestOnlyConfiguredProvidersAreListed(t *testing.T) {
 }
 
 func TestRedirectURLDerivesFromTheAppURL(t *testing.T) {
-	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", signinprovider.RedirectURL("https://app.test", "google"))
+	assert.Equal(t, "https://app.test/site/sign-in-providers/google/callback", signinprovider.RedirectURL("https://app.test", "google"))
 }
 
 func TestStartDrawsAFreshFlowAndSendsPKCEAndTheRedirectURI(t *testing.T) {
@@ -139,7 +139,7 @@ func TestStartDrawsAFreshFlowAndSendsPKCEAndTheRedirectURI(t *testing.T) {
 	assert.NotEmpty(t, q.Get("code_challenge"))
 	assert.Equal(t, flow.State, q.Get("state"))
 	assert.Equal(t, flow.Nonce, q.Get("nonce"))
-	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", q.Get("redirect_uri"))
+	assert.Equal(t, "https://app.test/site/sign-in-providers/google/callback", q.Get("redirect_uri"))
 	assert.NotEqual(t, flow.State, other.State, "every flow draws its own state")
 	assert.NotEqual(t, flow.Verifier, other.Verifier)
 }

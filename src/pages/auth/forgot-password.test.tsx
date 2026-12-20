@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthForgotPassword,
-  handleSiteAuthSigninProviders,
+  handleSiteAuthPasswordResetsCreate,
+  handleSiteAuthSignInProvidersList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as forgotRoute } from '../../routes/forgot-password.tsx'
 import { inTurn } from '../../test/answers.ts'
@@ -21,7 +21,7 @@ vi.mock('@marsidev/react-turnstile', async () => import('../../test/turnstile.ts
 test('a password reset request opens a confirmation page that can be reopened', async () => {
   // The API returns 202 whether or not the address exists.
   const requests: unknown[] = []
-  worker.use(handleSiteAuthForgotPassword(recording(requests, {}, 202)))
+  worker.use(handleSiteAuthPasswordResetsCreate(recording(requests, {}, 202)))
   const { screen, router } = await renderApp('/forgot-password')
 
   await screen.getByLabelText(/^Email/).fill('user@example.com')
@@ -43,7 +43,9 @@ test('a password reset request opens a confirmation page that can be reopened', 
 
 test('shows a refusal of the reset address under Email', async () => {
   worker.use(
-    handleSiteAuthForgotPassword(() => problem(400, { errors: { email: 'Address refused' } })),
+    handleSiteAuthPasswordResetsCreate(() =>
+      problem(400, { errors: { email: 'Address refused' } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ForgotPasswordPage />, routeMount(forgotRoute))
   const email = screen.getByLabelText(/^Email/)
@@ -54,7 +56,7 @@ test('shows a refusal of the reset address under Email', async () => {
 })
 
 test('tells how many minutes to wait when the 429 carries a retry time', async () => {
-  worker.use(handleSiteAuthForgotPassword(() => problem(429, { retryAfter: 3600 })))
+  worker.use(handleSiteAuthPasswordResetsCreate(() => problem(429, { retryAfter: 3600 })))
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)
 
   await screen.getByLabelText(/^Email/).fill('user@example.com')
@@ -72,10 +74,10 @@ test('with a site key the form waits for a token, sends it, and checks again aft
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(
-    handleSiteAuthSigninProviders({
+    handleSiteAuthSignInProvidersList({
       body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
     }),
-    handleSiteAuthForgotPassword(async ({ request }) => {
+    handleSiteAuthPasswordResetsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return answers()
     }),
@@ -103,7 +105,7 @@ test('without a site key no widget is rendered and the request carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthForgotPassword(async ({ request }) => {
+    handleSiteAuthPasswordResetsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),

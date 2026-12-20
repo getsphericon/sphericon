@@ -5586,7 +5586,7 @@ export const zSiteLoginInput = z.strictObject({
 /**
  * What a login granted (ADR 0020). `session`: the session cookie is set.
  * `challenge`: the password was right but the User has a Second factor; no session
- * exists yet, and the `challenge` goes with a code to `/auth/second-factor`.
+ * exists yet, and the `challenge` goes with a code to `/session/second-factor`.
  */
 export const zSiteLoginOutcome = z.enum(['session', 'challenge']);
 
@@ -7059,7 +7059,7 @@ export const zSiteSetupSender = z.object({
 });
 
 /**
- * Why a provider sign-in did not start a session. The callback redirects to `/login` with
+ * Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with
  * one of these as the `error` query parameter, and the SPA renders it through i18n.
  */
 export const zSiteSigninError = z.enum([
@@ -14478,136 +14478,6 @@ export const zSiteWebhookEndpointResourceKeyWorkspaceId = zEntityId;
  */
 export const zSiteWebhookEndpointResourceParentKey = zEntityId;
 
-export const zSiteAuthConfirmEmailChangeBody = zSiteConfirmEmailChangeInput;
-
-export const zSiteAuthForgotPasswordBody = zSiteForgotPasswordInput;
-
-export const zSiteAuthLoginBody = zSiteLoginInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthLoginResponse = zSiteLoginResult;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthLogoutResponse = z.void();
-
-/**
- * The request has succeeded.
- */
-export const zSitePasskeyLoginBeginResponse = zSitePasskeyLoginBegun;
-
-export const zSitePasskeyLoginFinishBody = zSitePasskeyLoginInput;
-
-/**
- * The request has succeeded.
- */
-export const zSitePasskeyLoginFinishResponse = zSiteLoginResult;
-
-export const zSiteAuthResendVerificationBody = zSiteResendVerificationInput;
-
-/**
- * The request has been accepted for processing, but processing has not yet completed.
- */
-export const zSiteAuthResendVerificationResponse = zSiteVerificationRequestAccepted;
-
-export const zSiteAuthResetPasswordBody = zSiteResetPasswordInput;
-
-export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSecondFactorResponse = zSiteLoginResult;
-
-export const zSiteAuthSignUpBody = zSiteSignUpInput;
-
-/**
- * The request has been accepted for processing, but processing has not yet completed.
- */
-export const zSiteAuthSignUpResponse = zSiteVerificationRequestAccepted;
-
-export const zSiteAuthSigninNotMeBody = zSiteSigninNotMeInput;
-
-export const zSiteAuthSigninPendingQuery = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSigninPendingResponse = zSitePendingSignup;
-
-export const zSiteAuthSigninPendingSubmitBody = zSiteSigninPendingSubmitInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthSigninPendingSubmitResponse = z.void();
-
-export const zSiteAuthSigninPendingDeclineBody = zSiteSigninPendingDeclineInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthSigninPendingDeclineResponse = z.void();
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSigninProvidersResponse = zSiteSigninProviders;
-
-export const zSiteAuthSigninCallbackPath = z.object({
-  provider: z.string()
-});
-
-export const zSiteAuthSigninCallbackQuery = z.object({
-  code: z.string().exactOptional(),
-  state: z.string().exactOptional(),
-  error: z.string().exactOptional()
-});
-
-/**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export const zSiteAuthSigninCallbackResponse = zProblemDetails;
-
-export const zSiteAuthSigninStartPath = z.object({
-  provider: z.string()
-});
-
-export const zSiteAuthSigninStartQuery = z.object({
-  return_to: z.string().exactOptional(),
-  invitation: z.string().exactOptional(),
-  join: z.string().exactOptional()
-});
-
-/**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export const zSiteAuthSigninStartResponse = zProblemDetails;
-
-export const zSiteAuthUndoEmailChangeBody = zSiteUndoEmailChangeInput;
-
-export const zSiteAuthVerifyEmailBody = zSiteVerifyEmailInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthVerifyEmailResponse = zSiteVerifyEmailResult;
-
 export const zSitePublicConfirmationsReadPath = z.object({
   token: z.string()
 });
@@ -14634,6 +14504,17 @@ export const zSitePublicConfirmationsRenewPath = z.object({
  * The request has been accepted for processing, but processing has not yet completed.
  */
 export const zSitePublicConfirmationsRenewResponse = zConfirmationRequestResult;
+
+export const zSiteAuthEmailChangeConfirmationsCreateBody = zSiteConfirmEmailChangeInput;
+
+export const zSiteAuthEmailChangeReversalsCreateBody = zSiteUndoEmailChangeInput;
+
+export const zSiteAuthEmailVerificationsCreateBody = zSiteVerifyEmailInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthEmailVerificationsCreateResponse = zSiteVerifyEmailResult;
 
 /**
  * The request has succeeded.
@@ -14681,6 +14562,8 @@ export const zSiteLegalDocumentsGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteLegalDocumentsGetResponse = zSiteLegalDocument;
+
+export const zSiteAuthLinkedIdentityRevocationsCreateBody = zSiteSigninNotMeInput;
 
 /**
  * The request has succeeded.
@@ -14856,6 +14739,33 @@ export const zSiteOAuthDecideBody = zSiteOAuthDecisionInput;
  */
 export const zSiteOAuthDecideResponse = zSiteOAuthDecisionResult;
 
+export const zSiteAuthPasswordUpdateBody = zSiteResetPasswordInput;
+
+export const zSiteAuthPasswordResetsCreateBody = zSiteForgotPasswordInput;
+
+export const zSiteAuthPendingSignUpGetQuery = z.object({
+  reference: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthPendingSignUpGetResponse = zSitePendingSignup;
+
+export const zSiteAuthPendingSignUpAcceptBody = zSiteSigninPendingSubmitInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthPendingSignUpAcceptResponse = z.void();
+
+export const zSiteAuthPendingSignUpDeclineBody = zSiteSigninPendingDeclineInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthPendingSignUpDeclineResponse = z.void();
+
 /**
  * The request has succeeded.
  */
@@ -14943,9 +14853,99 @@ export const zSitePublicPreferencesReturnToSourceResponse = zSitePreferenceResul
 export const zSiteSchemaApplyMigrationsResponse = z.void();
 
 /**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthSessionDeleteResponse = z.void();
+
+export const zSiteAuthSessionCreateBody = zSiteLoginInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionCreateResponse = zSiteLoginResult;
+
+export const zSiteAuthSessionPasskeyCreateBody = zSitePasskeyLoginInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionPasskeyCreateResponse = zSiteLoginResult;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionPasskeyChallengeCreateResponse = zSitePasskeyLoginBegun;
+
+export const zSiteAuthSessionSecondFactorCreateBody = zSiteLoginSecondFactorInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionSecondFactorCreateResponse = zSiteLoginResult;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSignInProvidersListResponse = zSiteSigninProviders;
+
+export const zSiteAuthSignInProviderAuthorizationGetPath = z.object({
+  provider: z.string()
+});
+
+export const zSiteAuthSignInProviderAuthorizationGetQuery = z.object({
+  return_to: z.string().exactOptional(),
+  invitation: z.string().exactOptional(),
+  join: z.string().exactOptional()
+});
+
+/**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export const zSiteAuthSignInProviderAuthorizationGetResponse = zProblemDetails;
+
+export const zSiteAuthSignInProviderCallbackPath = z.object({
+  provider: z.string()
+});
+
+export const zSiteAuthSignInProviderCallbackQuery = z.object({
+  code: z.string().exactOptional(),
+  state: z.string().exactOptional(),
+  error: z.string().exactOptional()
+});
+
+/**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export const zSiteAuthSignInProviderCallbackResponse = zProblemDetails;
+
+export const zSiteAuthSignUpsCreateBody = zSiteSignUpInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthSignUpsCreateResponse = zSiteVerificationRequestAccepted;
+
+/**
  * The request has succeeded.
  */
 export const zSiteLegalDocumentsSignupItemsResponse = zSiteSignupItemList;
+
+export const zSiteAuthVerificationEmailsCreateBody = zSiteResendVerificationInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthVerificationEmailsCreateResponse = zSiteVerificationRequestAccepted;
 
 /**
  * The request has succeeded.

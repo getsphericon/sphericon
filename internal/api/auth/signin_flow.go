@@ -8,12 +8,12 @@ import (
 )
 
 // SigninFlowCookie is the name of the cookie that carries a provider sign-in's flow
-// between `start` and `callback` (ADR 0048).
+// between `authorization` and `callback` (ADR 0048).
 const SigninFlowCookie = "SIGNIN"
 
 // signinFlowPath is the prefix of the two operations that use the cookie, start and
 // callback; the browser sends it to nothing else.
-const signinFlowPath = paths.Site + "/auth/signin"
+const signinFlowPath = paths.Site + "/sign-in-providers"
 
 // SigninFlow wraps the sealed flow in its cookie: httpOnly, living for ttl, and SameSite=Lax
 // (not Strict like the Sign-up browser's): the provider sends the browser back with a

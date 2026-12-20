@@ -70915,117 +70915,117 @@ func (s *SiteAuditRetentionInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// SiteAuthConfirmEmailChangeOK is response for SiteAuthConfirmEmailChange operation.
-type SiteAuthConfirmEmailChangeOK struct {
+// SiteAuthEmailChangeConfirmationsCreateOK is response for SiteAuthEmailChangeConfirmationsCreate operation.
+type SiteAuthEmailChangeConfirmationsCreateOK struct {
 	SetCookie OptString
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthConfirmEmailChangeOK) GetSetCookie() OptString {
+func (s *SiteAuthEmailChangeConfirmationsCreateOK) GetSetCookie() OptString {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthConfirmEmailChangeOK) SetSetCookie(val OptString) {
+func (s *SiteAuthEmailChangeConfirmationsCreateOK) SetSetCookie(val OptString) {
 	s.SetCookie = val
 }
 
-// SiteAuthForgotPasswordAccepted is response for SiteAuthForgotPassword operation.
-type SiteAuthForgotPasswordAccepted struct{}
+// SiteAuthEmailChangeReversalsCreateOK is response for SiteAuthEmailChangeReversalsCreate operation.
+type SiteAuthEmailChangeReversalsCreateOK struct{}
 
-// SiteAuthLogoutNoContent is response for SiteAuthLogout operation.
-type SiteAuthLogoutNoContent struct {
+// SiteAuthLinkedIdentityRevocationsCreateOK is response for SiteAuthLinkedIdentityRevocationsCreate operation.
+type SiteAuthLinkedIdentityRevocationsCreateOK struct{}
+
+// SiteAuthPasswordResetsCreateAccepted is response for SiteAuthPasswordResetsCreate operation.
+type SiteAuthPasswordResetsCreateAccepted struct{}
+
+// SiteAuthPasswordUpdateOK is response for SiteAuthPasswordUpdate operation.
+type SiteAuthPasswordUpdateOK struct{}
+
+// SiteAuthPendingSignUpAcceptNoContent is response for SiteAuthPendingSignUpAccept operation.
+type SiteAuthPendingSignUpAcceptNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthLogoutNoContent) GetSetCookie() string {
+func (s *SiteAuthPendingSignUpAcceptNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthLogoutNoContent) SetSetCookie(val string) {
+func (s *SiteAuthPendingSignUpAcceptNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthResetPasswordOK is response for SiteAuthResetPassword operation.
-type SiteAuthResetPasswordOK struct{}
+// SiteAuthPendingSignUpDeclineNoContent is response for SiteAuthPendingSignUpDecline operation.
+type SiteAuthPendingSignUpDeclineNoContent struct{}
 
-// SiteAuthSigninCallbackFound is response for SiteAuthSigninCallback operation.
-type SiteAuthSigninCallbackFound struct {
-	Location  string
-	SetCookie OptString
-}
-
-// GetLocation returns the value of Location.
-func (s *SiteAuthSigninCallbackFound) GetLocation() string {
-	return s.Location
-}
-
-// GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninCallbackFound) GetSetCookie() OptString {
-	return s.SetCookie
-}
-
-// SetLocation sets the value of Location.
-func (s *SiteAuthSigninCallbackFound) SetLocation(val string) {
-	s.Location = val
-}
-
-// SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninCallbackFound) SetSetCookie(val OptString) {
-	s.SetCookie = val
-}
-
-// SiteAuthSigninNotMeOK is response for SiteAuthSigninNotMe operation.
-type SiteAuthSigninNotMeOK struct{}
-
-// SiteAuthSigninPendingDeclineNoContent is response for SiteAuthSigninPendingDecline operation.
-type SiteAuthSigninPendingDeclineNoContent struct{}
-
-// SiteAuthSigninPendingSubmitNoContent is response for SiteAuthSigninPendingSubmit operation.
-type SiteAuthSigninPendingSubmitNoContent struct {
+// SiteAuthSessionDeleteNoContent is response for SiteAuthSessionDelete operation.
+type SiteAuthSessionDeleteNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninPendingSubmitNoContent) GetSetCookie() string {
+func (s *SiteAuthSessionDeleteNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninPendingSubmitNoContent) SetSetCookie(val string) {
+func (s *SiteAuthSessionDeleteNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthSigninStartFound is response for SiteAuthSigninStart operation.
-type SiteAuthSigninStartFound struct {
+// SiteAuthSignInProviderAuthorizationGetFound is response for SiteAuthSignInProviderAuthorizationGet operation.
+type SiteAuthSignInProviderAuthorizationGetFound struct {
 	Location  string
 	SetCookie string
 }
 
 // GetLocation returns the value of Location.
-func (s *SiteAuthSigninStartFound) GetLocation() string {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) GetLocation() string {
 	return s.Location
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSigninStartFound) GetSetCookie() string {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetLocation sets the value of Location.
-func (s *SiteAuthSigninStartFound) SetLocation(val string) {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) SetLocation(val string) {
 	s.Location = val
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSigninStartFound) SetSetCookie(val string) {
+func (s *SiteAuthSignInProviderAuthorizationGetFound) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthUndoEmailChangeOK is response for SiteAuthUndoEmailChange operation.
-type SiteAuthUndoEmailChangeOK struct{}
+// SiteAuthSignInProviderCallbackFound is response for SiteAuthSignInProviderCallback operation.
+type SiteAuthSignInProviderCallbackFound struct {
+	Location  string
+	SetCookie OptString
+}
+
+// GetLocation returns the value of Location.
+func (s *SiteAuthSignInProviderCallbackFound) GetLocation() string {
+	return s.Location
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteAuthSignInProviderCallbackFound) GetSetCookie() OptString {
+	return s.SetCookie
+}
+
+// SetLocation sets the value of Location.
+func (s *SiteAuthSignInProviderCallbackFound) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteAuthSignInProviderCallbackFound) SetSetCookie(val OptString) {
+	s.SetCookie = val
+}
 
 // The review and its publication decision, read at the same revision.
 // Ref: #/components/schemas/SiteAutomationDraftReview
@@ -79613,7 +79613,7 @@ func (s *SiteLoginInput) SetPassword(val string) {
 
 // What a login granted (ADR 0020). `session`: the session cookie is set. `challenge`: the password was
 // right but the User has a Second factor; no session exists yet, and the `challenge` goes with a code
-// to `/auth/second-factor`.
+// to `/session/second-factor`.
 // Ref: #/components/schemas/SiteLoginOutcome
 type SiteLoginOutcome string
 

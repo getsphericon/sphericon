@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
-  handleSiteAuthSigninProviders,
+  handleSiteAuthSignInProvidersList,
   handleSitePasskeysList,
   handleSiteSecondFactorConfirmEnrollment,
   handleSiteSecondFactorDisable,
@@ -378,7 +378,7 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {
   serveSecurity([], { ...off, passwordSet: false, identityProofFresh: false })
   worker.use(
-    handleSiteAuthSigninProviders({
+    handleSiteAuthSignInProvidersList({
       body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
     }),
   )
@@ -388,6 +388,9 @@ test('a User with no password and an old provider login is sent to sign in with 
   await expect.element(screen.getByText('Confirm it is you')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/auth/signin/google/start?return_to=%2Faccount%2Fsecurity')
+    .toHaveAttribute(
+      'href',
+      '/site/sign-in-providers/google/authorization?return_to=%2Faccount%2Fsecurity',
+    )
   await expect.element(screen.getByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
 })

@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const loginPath = "/site/auth/login"
+const loginPath = "/site/session"
 
 // loginBody is the JSON body of the site login operation.
 func loginBody(email, password string) string {
@@ -91,13 +91,13 @@ func TestSiteLoginThroughTheGeneratedClient(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	res, err := c.SiteAuthLogin(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword})
+	res, err := c.SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	ok := res
 	assert.Equal(t, siteapi.SiteLoginOutcomeSession, ok.Response.Outcome)
 	assert.True(t, ok.SetCookie.Set)
 
-	_, err = c.SiteAuthLogin(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: "wrong"})
+	_, err = c.SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: "wrong"})
 	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
 }
 
@@ -105,7 +105,7 @@ func TestSiteLogoutClearsTheSessionCookie(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/logout", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/site/session", nil)
 	env.Server.ServeHTTP(rec, req)
 
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())

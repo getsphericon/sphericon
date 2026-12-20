@@ -11599,6 +11599,31 @@ func (s *BooleanPropertyTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+type BootstrapTokenAuth struct {
+	APIKey string
+	Roles  []string
+}
+
+// GetAPIKey returns the value of APIKey.
+func (s *BootstrapTokenAuth) GetAPIKey() string {
+	return s.APIKey
+}
+
+// GetRoles returns the value of Roles.
+func (s *BootstrapTokenAuth) GetRoles() []string {
+	return s.Roles
+}
+
+// SetAPIKey sets the value of APIKey.
+func (s *BootstrapTokenAuth) SetAPIKey(val string) {
+	s.APIKey = val
+}
+
+// SetRoles sets the value of Roles.
+func (s *BootstrapTokenAuth) SetRoles(val []string) {
+	s.Roles = val
+}
+
 // A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
 // reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
 // match.

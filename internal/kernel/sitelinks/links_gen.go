@@ -97,24 +97,24 @@ func AuditList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/audit-entries").Link(workspaceId)
 }
 
-// AuthSigninCallback is the link of GET /site/auth/signin/{provider}/callback (SiteAuth_signinCallback).
-func AuthSigninCallback(provider string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/auth/signin/{provider}/callback").Link(provider)
+// AuthPendingSignUpGet is the link of GET /site/pending-sign-up (SiteAuth_pendingSignUpGet).
+func AuthPendingSignUpGet() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/pending-sign-up").Link()
 }
 
-// AuthSigninPending is the link of GET /site/auth/signin-pending (SiteAuth_signinPending).
-func AuthSigninPending() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/auth/signin-pending").Link()
+// AuthSignInProviderAuthorizationGet is the link of GET /site/sign-in-providers/{provider}/authorization (SiteAuth_signInProviderAuthorizationGet).
+func AuthSignInProviderAuthorizationGet(provider string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/sign-in-providers/{provider}/authorization").Link(provider)
 }
 
-// AuthSigninProviders is the link of GET /site/auth/signin-providers (SiteAuth_signinProviders).
-func AuthSigninProviders() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/auth/signin-providers").Link()
+// AuthSignInProviderCallback is the link of GET /site/sign-in-providers/{provider}/callback (SiteAuth_signInProviderCallback).
+func AuthSignInProviderCallback(provider string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/sign-in-providers/{provider}/callback").Link(provider)
 }
 
-// AuthSigninStart is the link of GET /site/auth/signin/{provider}/start (SiteAuth_signinStart).
-func AuthSigninStart(provider string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/auth/signin/{provider}/start").Link(provider)
+// AuthSignInProvidersList is the link of GET /site/sign-in-providers (SiteAuth_signInProvidersList).
+func AuthSignInProvidersList() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/sign-in-providers").Link()
 }
 
 // AutomationEnrollmentTargetsGet is the link of GET /site/workspaces/{workspaceId}/automations/enrollment-targets/{targetId} (SiteAutomationEnrollmentTargets_get).

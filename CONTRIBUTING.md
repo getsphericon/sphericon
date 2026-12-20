@@ -119,7 +119,7 @@ other Workspaces (Globex, Initech, Umbrella, …) exist for isolation and edge-c
 default Integration is SMTP to the dev Mailpit, so a broadcast or automation sent from it shows up
 in the Mailpit UI. These are development fixtures only; never reuse the credentials anywhere else.
 
-Sign in at `https://sphericon.localhost/login`:
+Sign in at `https://sphericon.localhost/sign-in`:
 
 | Role   | Workspace  | Email                     | Password   |
 | ------ | ---------- | ------------------------- | ---------- |

@@ -18,8 +18,9 @@ const PasskeyRegistrationPath = paths.Site + "/me/passkeys/registration"
 // PasskeyCheckPath is the prefix of the Passkey check operations that use the cookie.
 const PasskeyCheckPath = paths.Site + "/me/passkeys/check"
 
-// PasskeyLoginPath is the prefix of the login operations that use the cookie.
-const PasskeyLoginPath = paths.Site + "/auth/passkey"
+// PasskeyLoginPath is the prefix of the Passkey challenge and sign-in operations that use the cookie: `/session`
+// holds both, and a path matches whole segments, so `/session/passkey` would miss the challenge.
+const PasskeyLoginPath = paths.Site + "/session"
 
 // PasskeyCeremony wraps the sealed ceremony in its cookie: httpOnly, SameSite=Strict (a
 // ceremony begins and finishes in one page), living for ttl and sent only to path.
