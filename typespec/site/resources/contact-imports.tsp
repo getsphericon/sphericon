@@ -656,7 +656,7 @@ namespace SiteContactImports {
 
   /** A link to the refused rows' report, good once, for this session, for a minute */
   @post
-  @route("/{importId}/report-link")
+  @route("/{importId}/report-links")
   @requiresPermissions(#[Permission.contactsImport])
   op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
     | DownloadLink

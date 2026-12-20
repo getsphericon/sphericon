@@ -3595,7 +3595,7 @@ func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactList, w h
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsGetResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasureJobsGetResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3608,7 +3608,7 @@ func encodeSiteSegmentErasureOperationsGetResponse(response *SiteSegmentErasure,
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStartResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasureJobsStopResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3621,7 +3621,20 @@ func encodeSiteSegmentErasureOperationsStartResponse(response *SiteSegmentErasur
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStopResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasurePreviewsGetResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSegmentErasuresStartResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

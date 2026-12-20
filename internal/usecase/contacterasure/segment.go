@@ -119,13 +119,18 @@ const (
 	segmentErasureRecoveries = 2
 )
 
+// SegmentErasure reads one Erasure by its id.
+func (u *UseCase) SegmentErasure(ctx context.Context, s *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
+	return u.segments.Erasure(ctx, s, id)
+}
+
 // StopSegmentErasure records a request for the named job. If no batch has been admitted, it can settle
 // immediately. A request for a terminal job returns its existing outcome.
-func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, segmentID, jobID int64) (*ent.SegmentErasure, error) {
+func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, jobID int64) (*ent.SegmentErasure, error) {
 	var job *ent.SegmentErasure
 	err := u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher, queue events.Enqueuer) error {
 		var err error
-		job, err = u.segments.LockSegmentErasure(ctx, ts, segmentID, jobID)
+		job, err = u.segments.LockStoppableErasure(ctx, ts, jobID)
 		if err != nil {
 			return err
 		}

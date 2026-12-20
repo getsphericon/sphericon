@@ -6252,7 +6252,7 @@ func (s *Server) decodeSiteSecondFactorStartEnrollmentRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteSegmentErasureOperationsStartRequest(r *http.Request) (
+func (s *Server) decodeSiteSegmentErasuresStartRequest(r *http.Request) (
 	req *SiteStartSegmentErasureInput,
 	rawBody []byte,
 	close func() error,

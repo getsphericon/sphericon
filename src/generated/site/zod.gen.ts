@@ -17375,6 +17375,26 @@ export const zSiteWorkspacesRequireSecondFactorPath = z.object({
  */
 export const zSiteWorkspacesRequireSecondFactorResponse = zSiteWorkspaceResource;
 
+export const zSiteSegmentErasureJobsGetPath = z.object({
+  workspaceId: zEntityId,
+  erasureId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureJobsGetResponse = zSiteSegmentErasureJob;
+
+export const zSiteSegmentErasureJobsStopPath = z.object({
+  workspaceId: zEntityId,
+  erasureId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureJobsStopResponse = zSiteSegmentErasureJob;
+
 export const zSiteSegmentContactsListPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
@@ -17391,7 +17411,7 @@ export const zSiteSegmentContactsListQuery = z.object({
  */
 export const zSiteSegmentContactsListResponse = zSiteSegmentContactList;
 
-export const zSiteSegmentErasureOperationsGetPath = z.object({
+export const zSiteSegmentErasurePreviewsGetPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
 });
@@ -17399,11 +17419,11 @@ export const zSiteSegmentErasureOperationsGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSegmentErasureOperationsGetResponse = zSiteSegmentErasure;
+export const zSiteSegmentErasurePreviewsGetResponse = zSiteSegmentErasure;
 
-export const zSiteSegmentErasureOperationsStartBody = zSiteStartSegmentErasureInput;
+export const zSiteSegmentErasuresStartBody = zSiteStartSegmentErasureInput;
 
-export const zSiteSegmentErasureOperationsStartPath = z.object({
+export const zSiteSegmentErasuresStartPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
 });
@@ -17411,18 +17431,7 @@ export const zSiteSegmentErasureOperationsStartPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSegmentErasureOperationsStartResponse = zSiteSegmentErasure;
-
-export const zSiteSegmentErasureOperationsStopPath = z.object({
-  workspaceId: zEntityId,
-  segmentId: zEntityId,
-  erasureId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSegmentErasureOperationsStopResponse = zSiteSegmentErasureJob;
+export const zSiteSegmentErasuresStartResponse = zSiteSegmentErasure;
 
 export const zSiteSegmentUsesListPath = z.object({
   workspaceId: zEntityId,
