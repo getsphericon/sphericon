@@ -32,6 +32,7 @@ use Sphericon\Generated\InitialTokens\InitialTokensRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Me\MeRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
+use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
 use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
@@ -176,6 +177,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function messages(): MessagesRequestBuilder {
         return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The orderEvents property
+    */
+    public function orderEvents(): OrderEventsRequestBuilder {
+        return new OrderEventsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

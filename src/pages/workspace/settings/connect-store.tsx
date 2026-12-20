@@ -6,7 +6,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ProviderGuide } from './ProviderGuide.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -26,8 +26,8 @@ export function ConnectStorePage() {
 
 function ConnectStore() {
   const { t } = useTranslation()
-  const { workspaceId, providerId } = Route.useParams()
-  const { connectionId } = Route.useSearch()
+  const { workspaceId } = Route.useParams()
+  const { providerId, connectionId } = Route.useSearch()
   const navigate = Route.useNavigate()
   const kind = useResourceKind('dataSource')
   const { data: catalog } = useSuspenseQuery(
@@ -53,7 +53,7 @@ function ConnectStore() {
               connectionId={connectionId}
               onSelect={(id) =>
                 void navigate({
-                  search: { connectionId: id },
+                  search: (previous) => ({ ...previous, connectionId: id }),
                   replace: id === undefined,
                   resetScroll: false,
                 })

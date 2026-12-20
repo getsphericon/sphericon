@@ -1190,19 +1190,6 @@ func encodeSiteConnectionsCheckResponse(response *ConnectionCheck, w http.Respon
 	return nil
 }
 
-func encodeSiteConnectionsCompleteOAuthResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteConnectionsCreateResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -1216,7 +1203,58 @@ func encodeSiteConnectionsCreateResponse(response *ConnectionResource, w http.Re
 	return nil
 }
 
+func encodeSiteConnectionsCreateCustomerImportPreviewResponse(response *CustomerImportPreview, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteConnectionsCreateOAuthAttemptResponse(response *SiteConnectionOAuthRedirect, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteConnectionsCreateOAuthAttemptCompletionResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteConnectionsDeleteResponse(response *SiteConnectionsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteConnectionsDeleteAuthorizationResponse(response *SiteConnectionsDeleteAuthorizationNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteConnectionsDeleteOrderSubscriptionResponse(response *SiteConnectionsDeleteOrderSubscriptionNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1248,7 +1286,33 @@ func encodeSiteConnectionsGetResponse(response *ConnectionDetails, w http.Respon
 	return nil
 }
 
+func encodeSiteConnectionsGetCustomerImportResponse(response *CustomerImportSettings, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteConnectionsGetOrderImportResponse(response *OrderImportProgress, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteConnectionsGetOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1375,7 +1439,7 @@ func encodeSiteConnectionsLogoResponse(response SiteConnectionsLogoRes, w http.R
 	}
 }
 
-func encodeSiteConnectionsPreviewCustomerImportResponse(response *CustomerImportPreview, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsPauseResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1401,13 +1465,33 @@ func encodeSiteConnectionsPreviewSenderOptionsResponse(response *ConnectionOptio
 	return nil
 }
 
-func encodeSiteConnectionsRetryStoreOrderEventResponse(response *SiteConnectionsRetryStoreOrderEventNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
+func encodeSiteConnectionsPutOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
 }
 
-func encodeSiteConnectionsRevokeOAuthResponse(response *SiteConnectionsRevokeOAuthNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsResumeResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteConnectionsRetryStoreOrderEventResponse(response *SiteConnectionsRetryStoreOrderEventNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1452,52 +1536,20 @@ func encodeSiteConnectionsSenderOptionsResponse(response *ConnectionOptionsPage,
 	return nil
 }
 
-func encodeSiteConnectionsSetCustomerImportResponse(response *SiteConnectionsSetCustomerImportNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeSiteConnectionsSetOrderSubscriptionResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteConnectionsSetPauseResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteConnectionsStartOAuthResponse(response *SiteConnectionOAuthRedirect, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteConnectionsUpdateResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteConnectionsUpdateCustomerImportResponse(response *CustomerImportSettings, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

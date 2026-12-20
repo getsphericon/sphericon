@@ -44,13 +44,13 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 					cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
 				}))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			store := siteapi.SiteConnectionsSetPauseParams{
+			store := siteapi.SiteConnectionsResumeParams{
 				WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 				ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeSubscribedShopifyID),
 			}
 			// test writes: the fixture store stays paused so that no other test's sweep of the subscribed stores
 			// reconciles it; resumed, it records an order the hook accepts, so the history below can show one.
-			_, err := owner.SiteConnectionsSetPause(t.Context(), &siteapi.SetConnectionPauseInput{Paused: false}, store)
+			_, err := owner.SiteConnectionsResume(t.Context(), store)
 			require.NoError(t, err)
 
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, hook.Path,

@@ -1444,14 +1444,6 @@ func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	}
 	return orderoriginFeed
 }
-func (c *InputsImpl) OrderSubscription(source *site.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
-	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
-	if source != nil {
-		connectionsOrderSubscriptionInput.Active = (*source).Active
-		// connectionsOrderSubscriptionInput.Origin: ignore
-	}
-	return connectionsOrderSubscriptionInput
-}
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput
 	passkeysRemoveInput.ID = EntityKey(source.PasskeyId)

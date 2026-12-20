@@ -10,10 +10,10 @@ import {
   handleSiteConnectionsGet,
   handleSiteConnectionsGetOrderImport,
   handleSiteConnectionsListStoreOrderEvents,
-  handleSiteConnectionsPreviewCustomerImport,
+  handleSiteConnectionsCreateCustomerImportPreview,
   handleSiteConnectionsRunCustomerImport,
-  handleSiteConnectionsSetCustomerImport,
-  handleSiteConnectionsSetPause,
+  handleSiteConnectionsUpdateCustomerImport,
+  handleSiteConnectionsPause,
   handleSiteConnectionsUpdate,
   handleSiteDataSourcesList,
   handleSiteInstanceGetRelease,
@@ -25,7 +25,7 @@ import type {
   SiteProviderCatalogEntry,
   SiteConnectionDependencies,
 } from '../../../generated/site/types.gen.ts'
-import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
+import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -154,8 +154,7 @@ test('pauses an account and shows senders that block deletion', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList(() => HttpResponse.json([connection])),
-    handleSiteConnectionsSetPause(async ({ request }) => {
-      expect(await request.json()).toEqual({ paused: true })
+    handleSiteConnectionsPause(() => {
       connection.paused = true
       return HttpResponse.json(connection)
     }),
@@ -442,7 +441,7 @@ test('previews a store field selection before activating and running the custome
       body: { started: false, complete: false, processed: 0 },
     }),
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
-    handleSiteConnectionsPreviewCustomerImport({
+    handleSiteConnectionsCreateCustomerImportPreview({
       body: {
         settings: { mode: 'disabled', fields: [] },
         fields: [
@@ -452,9 +451,10 @@ test('previews a store field selection before activating and running the custome
         nextPageToken: '',
       },
     }),
-    handleSiteConnectionsSetCustomerImport(async ({ request }) => {
-      saved.push(await request.json())
-      return new HttpResponse(null, { status: 204 })
+    handleSiteConnectionsUpdateCustomerImport(async ({ request }) => {
+      const settings = await request.json()
+      saved.push(settings)
+      return HttpResponse.json(settings)
     }),
     handleSiteConnectionsRunCustomerImport({
       body: { created: 1, updated: 0, skipped: 0, nextPageToken: '' },
@@ -462,12 +462,10 @@ test('previews a store field selection before activating and running the custome
   )
   const { screen } = await renderWithRouter(
     <ConnectStorePage />,
-    withSearch(
-      routeMount(storeRoute, { workspaceId: workspace.id, providerId: store.providerId }),
-      {
-        connectionId: JSON.stringify(store.id),
-      },
-    ),
+    withSearch(routeMount(storeRoute, { workspaceId: workspace.id }), {
+      providerId: store.providerId,
+      connectionId: JSON.stringify(store.id),
+    }),
   )
   await screen.getByRole('button', { name: 'Customer import' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Customer import' })

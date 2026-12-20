@@ -25,6 +25,7 @@ using Sphericon.Generated.InitialTokens;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Me;
 using Sphericon.Generated.Messages;
+using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
 using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
@@ -140,6 +141,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
         {
             get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The orderEvents property</summary>
+        public global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder OrderEvents
+        {
+            get => new global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The preferenceLinks property</summary>
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks

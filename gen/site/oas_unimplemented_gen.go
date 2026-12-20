@@ -851,13 +851,6 @@ func (UnimplementedHandler) SiteConnectionsCheck(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsCompleteOAuth implements SiteConnections_completeOAuth operation.
-//
-// POST /workspaces/{workspaceId}/connection-oauth/complete
-func (UnimplementedHandler) SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteConnectionsCreate implements SiteConnections_create operation.
 //
 // Save an account's authorization, with its first sender when the request names one. The credentials
@@ -871,12 +864,58 @@ func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsCreateCustomerImportPreview implements SiteConnections_createCustomerImportPreview operation.
+//
+// Preview the fields in a page from the connected store.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/previews
+func (UnimplementedHandler) SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsCreateCustomerImportPreviewParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsCreateOAuthAttempt implements SiteConnections_createOAuthAttempt operation.
+//
+// Start authorizing a Provider account: answers where to send the browser.
+//
+// POST /workspaces/{workspaceId}/oauth-attempts
+func (UnimplementedHandler) SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptParams) (r *SiteConnectionOAuthRedirect, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsCreateOAuthAttemptCompletion implements SiteConnections_createOAuthAttemptCompletion operation.
+//
+// Finish an attempt with the query the Provider's redirect carried, and save the Connection.
+//
+// POST /workspaces/{workspaceId}/oauth-attempt-completions
+func (UnimplementedHandler) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptCompletionParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsDelete implements SiteConnections_delete operation.
 //
 // Remove an unused Connection and its authorization.
 //
 // DELETE /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsDeleteAuthorization implements SiteConnections_deleteAuthorization operation.
+//
+// Revoke the Provider authorization for a Connection after releasing its live subscription.
+//
+// DELETE /workspaces/{workspaceId}/connections/{connectionId}/authorization
+func (UnimplementedHandler) SiteConnectionsDeleteAuthorization(ctx context.Context, params SiteConnectionsDeleteAuthorizationParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsDeleteOrderSubscription implements SiteConnections_deleteOrderSubscription operation.
+//
+// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+// nothing.
+//
+// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+func (UnimplementedHandler) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -898,12 +937,30 @@ func (UnimplementedHandler) SiteConnectionsGet(ctx context.Context, params SiteC
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsGetCustomerImport implements SiteConnections_getCustomerImport operation.
+//
+// Read the saved import mode and the fields selected for manual import.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+func (UnimplementedHandler) SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (r *CustomerImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
 //
 // Read the saved progress of this store's historical order import.
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (UnimplementedHandler) SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsGetOrderSubscription implements SiteConnections_getOrderSubscription operation.
+//
+// Read where this Connection's paid order subscription stands.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+func (UnimplementedHandler) SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams) (r *OrderSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -934,12 +991,12 @@ func (UnimplementedHandler) SiteConnectionsLogo(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
+// SiteConnectionsPause implements SiteConnections_pause operation.
 //
-// Preview the fields in a page from the connected store.
+// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
-// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
-func (UnimplementedHandler) SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
+// POST /workspaces/{workspaceId}/connections/{connectionId}/pause
+func (UnimplementedHandler) SiteConnectionsPause(ctx context.Context, params SiteConnectionsPauseParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -953,19 +1010,33 @@ func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
+// SiteConnectionsPutOrderSubscription implements SiteConnections_putOrderSubscription operation.
 //
-// Requeue a store order delivery that exhausted its processing retries.
+// Register this Connection's live paid order subscription with the Provider. Registering an active
+// subscription changes nothing.
 //
-// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
-func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error {
-	return ht.ErrNotImplemented
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+func (UnimplementedHandler) SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams) (r *OrderSubscription, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
+// SiteConnectionsResume implements SiteConnections_resume operation.
 //
-// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
-func (UnimplementedHandler) SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error {
+// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+// nothing.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/resume
+func (UnimplementedHandler) SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
+//
+// Requeue a store order delivery that exhausted its processing retries. An order delivery has its own
+// id, so it is addressed on its own: its list stays under the Connection.
+//
+// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
+func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -973,7 +1044,7 @@ func (UnimplementedHandler) SiteConnectionsRevokeOAuth(ctx context.Context, para
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
 func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -982,7 +1053,7 @@ func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
 func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -996,40 +1067,6 @@ func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, re
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsSetCustomerImport implements SiteConnections_setCustomerImport operation.
-//
-// Save the import mode and the fields selected for manual import.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
-func (UnimplementedHandler) SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error {
-	return ht.ErrNotImplemented
-}
-
-// SiteConnectionsSetOrderSubscription implements SiteConnections_setOrderSubscription operation.
-//
-// Register or release this Connection's live paid order subscription.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
-func (UnimplementedHandler) SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsSetPause implements SiteConnections_setPause operation.
-//
-// Pause or resume all attached uses.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
-func (UnimplementedHandler) SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsStartOAuth implements SiteConnections_startOAuth operation.
-//
-// POST /workspaces/{workspaceId}/connection-oauth/start
-func (UnimplementedHandler) SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (r *SiteConnectionOAuthRedirect, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteConnectionsUpdate implements SiteConnections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
@@ -1037,6 +1074,16 @@ func (UnimplementedHandler) SiteConnectionsStartOAuth(ctx context.Context, req *
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
+//
+// Save the import mode and the fields selected for manual import. The answer reads back what was
+// saved.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+func (UnimplementedHandler) SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

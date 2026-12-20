@@ -618,10 +618,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 	SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (*ConnectionCheck, error)
-	// SiteConnectionsCompleteOAuth implements SiteConnections_completeOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connection-oauth/complete
-	SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
 	// SiteConnectionsCreate implements SiteConnections_create operation.
 	//
 	// Save an account's authorization, with its first sender when the request names one. The credentials
@@ -632,12 +628,43 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections
 	SiteConnectionsCreate(ctx context.Context, req *SiteCreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
+	// SiteConnectionsCreateCustomerImportPreview implements SiteConnections_createCustomerImportPreview operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/previews
+	SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
+	// SiteConnectionsCreateOAuthAttempt implements SiteConnections_createOAuthAttempt operation.
+	//
+	// Start authorizing a Provider account: answers where to send the browser.
+	//
+	// POST /workspaces/{workspaceId}/oauth-attempts
+	SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptParams) (*SiteConnectionOAuthRedirect, error)
+	// SiteConnectionsCreateOAuthAttemptCompletion implements SiteConnections_createOAuthAttemptCompletion operation.
+	//
+	// Finish an attempt with the query the Provider's redirect carried, and save the Connection.
+	//
+	// POST /workspaces/{workspaceId}/oauth-attempt-completions
+	SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptCompletionParams) (*ConnectionResource, error)
 	// SiteConnectionsDelete implements SiteConnections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
 	//
 	// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
+	// SiteConnectionsDeleteAuthorization implements SiteConnections_deleteAuthorization operation.
+	//
+	// Revoke the Provider authorization for a Connection after releasing its live subscription.
+	//
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/authorization
+	SiteConnectionsDeleteAuthorization(ctx context.Context, params SiteConnectionsDeleteAuthorizationParams) error
+	// SiteConnectionsDeleteOrderSubscription implements SiteConnections_deleteOrderSubscription operation.
+	//
+	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+	// nothing.
+	//
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams) error
 	// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 	//
 	// List affected uses and explain what currently blocks deletion.
@@ -650,12 +677,24 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error)
+	// SiteConnectionsGetCustomerImport implements SiteConnections_getCustomerImport operation.
+	//
+	// Read the saved import mode and the fields selected for manual import.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+	SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
 	// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// SiteConnectionsGetOrderSubscription implements SiteConnections_getOrderSubscription operation.
+	//
+	// Read where this Connection's paid order subscription stands.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// SiteConnectionsList implements SiteConnections_list operation.
 	//
 	// List the Workspace's Connections.
@@ -674,12 +713,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/provider-catalog/logos/{hash}
 	SiteConnectionsLogo(ctx context.Context, params SiteConnectionsLogoParams) (SiteConnectionsLogoRes, error)
-	// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
+	// SiteConnectionsPause implements SiteConnections_pause operation.
 	//
-	// Preview the fields in a page from the connected store.
+	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
-	SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/pause
+	SiteConnectionsPause(ctx context.Context, params SiteConnectionsPauseParams) (*ConnectionResource, error)
 	// SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
 	//
 	// Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -687,27 +726,38 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connection-previews/sender-options
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
+	// SiteConnectionsPutOrderSubscription implements SiteConnections_putOrderSubscription operation.
+	//
+	// Register this Connection's live paid order subscription with the Provider. Registering an active
+	// subscription changes nothing.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	// SiteConnectionsResume implements SiteConnections_resume operation.
+	//
+	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/resume
+	SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams) (*ConnectionResource, error)
 	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
 	//
-	// Requeue a store order delivery that exhausted its processing retries.
+	// Requeue a store order delivery that exhausted its processing retries. An order delivery has its own
+	// id, so it is addressed on its own: its list stays under the Connection.
 	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
+	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
 	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
-	// SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
-	SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error
 	// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
 	SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
 	// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
 	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 	//
@@ -715,28 +765,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 	SiteConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
-	// SiteConnectionsSetCustomerImport implements SiteConnections_setCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
-	SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error
-	// SiteConnectionsSetOrderSubscription implements SiteConnections_setOrderSubscription operation.
-	//
-	// Register or release this Connection's live paid order subscription.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
-	SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
-	// SiteConnectionsSetPause implements SiteConnections_setPause operation.
-	//
-	// Pause or resume all attached uses.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
-	SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (*ConnectionResource, error)
-	// SiteConnectionsStartOAuth implements SiteConnections_startOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connection-oauth/start
-	SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (*SiteConnectionOAuthRedirect, error)
 	// SiteConnectionsUpdate implements SiteConnections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
@@ -744,6 +772,13 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
+	// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import. The answer reads back what was
+	// saved.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+	SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the

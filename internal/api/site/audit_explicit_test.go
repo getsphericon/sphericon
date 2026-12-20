@@ -385,8 +385,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.setup_failed
 	// test writes: pausing a Connection records the changed setting.
-	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
