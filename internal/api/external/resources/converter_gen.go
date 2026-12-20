@@ -41,7 +41,6 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -1297,20 +1296,6 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Unsent = optInt32(source.Unsent)
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
-}
-func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) external.CallbackSetup {
-	var externalapiCallbackSetup external.CallbackSetup
-	switch source {
-	case smsroute.CallbacksManual:
-		externalapiCallbackSetup = external.CallbackSetupManual
-	case smsroute.CallbacksNone:
-		externalapiCallbackSetup = external.CallbackSetupNone
-	case smsroute.CallbacksRegistered:
-		externalapiCallbackSetup = external.CallbackSetupRegistered
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
 	var externalapiCapturedMessageList external.CapturedMessageList
@@ -2636,6 +2621,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
+	externalapiGenericConfig.CallbackSetup = optCallbackSetup(source.CallbackSetup)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
@@ -2742,8 +2728,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderGeneric
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
-	case providers.SMS:
-		externalapiIntegrationProvider = external.IntegrationProviderSMS
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
 	case providers.Telegram:
@@ -3435,7 +3419,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	externalapiProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
-	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	return externalapiProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
@@ -3877,14 +3860,6 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]external.RuleRes
 		externalapiRuleResourceList[i] = externalapiRuleResource
 	}
 	return externalapiRuleResourceList, nil
-}
-func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) external.ConnectedSmsConfig {
-	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
-	externalapiConnectedSmsConfig.Kind = smsConfigKind(source)
-	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmsConfig.Settings = c.mapStringStringToExternalapiSmsSenderSettings(source.Settings)
-	externalapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
-	return externalapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
 	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
@@ -5686,16 +5661,6 @@ func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[stri
 		}
 	}
 	return externalapiSenderValues
-}
-func (c *ConverterImpl) mapStringStringToExternalapiSmsSenderSettings(source map[string]string) external.SmsSenderSettings {
-	var externalapiSmsSenderSettings external.SmsSenderSettings
-	if source != nil {
-		externalapiSmsSenderSettings = make(external.SmsSenderSettings, len(source))
-		for key, value := range source {
-			externalapiSmsSenderSettings[key] = value
-		}
-	}
-	return externalapiSmsSenderSettings
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

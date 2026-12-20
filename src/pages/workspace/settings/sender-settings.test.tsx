@@ -7,7 +7,6 @@ import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
-  handleSiteConnectionsSenderOptions,
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
@@ -90,25 +89,27 @@ const twilioConnection = senderConnection(testId(47), 'twilio', 'SMS account')
 // How the catalog describes the Provider of each Connection.
 const PROVIDER_SETUPS: Pick<
   SiteProviderCatalogEntry,
-  'providerId' | 'setup' | 'capabilities' | 'smsSendSchema'
+  'providerId' | 'setup' | 'capabilities' | 'useSchemas'
 >[] = [
-  { providerId: 'smtp', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
-  { providerId: 'ses', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
+  { providerId: 'smtp', setup: 'accountSchema', capabilities: ['emailSend'], useSchemas: {} },
+  { providerId: 'ses', setup: 'accountSchema', capabilities: ['emailSend'], useSchemas: {} },
   {
     providerId: 'telegram',
     setup: 'accountSchema',
     capabilities: ['telegramBot'],
-    smsSendSchema: '',
+    useSchemas: {},
   },
   {
     providerId: 'twilio',
     setup: 'accountSchema',
     capabilities: ['smsSend'],
-    smsSendSchema: JSON.stringify({
-      type: 'object',
-      properties: { from: { type: 'string' } },
-      required: ['from'],
-    }),
+    useSchemas: {
+      smsSend: JSON.stringify({
+        type: 'object',
+        properties: { from: { type: 'string' } },
+        required: ['from'],
+      }),
+    },
   },
 ]
 
@@ -483,112 +484,4 @@ test('moves a Telegram sender to its bot Connection', async () => {
   await expect
     .poll(() => bodies)
     .toEqual([{ config: { kind: 'connectedTelegram', connectionId: botConnection.id } }])
-})
-
-const twilioAccount: SiteIntegrationResource = {
-  ...smtp,
-  id: testId(8),
-  name: 'Twilio (+15017250604)',
-  channel: 'sms',
-  provider: 'twilio',
-  isDefault: true,
-  config: {
-    kind: 'connectedSms',
-    connectionId: twilioConnection.id,
-    settings: { from: '+15017250604' },
-    callbackSetup: 'registered' as const,
-  },
-  inbound: null,
-  lastDeliveryNoticeAt: null,
-  warnings: [],
-  inboundAdapters: [],
-  hookUrl: 'https://app.test/hooks/omik_sms',
-}
-
-// A Provider whose senders depend on the region chosen first.
-function regionCatalog() {
-  const smsSendSchema = JSON.stringify({
-    type: 'object',
-    properties: {
-      region: {
-        type: 'string',
-        title: 'Region',
-        oneOf: [
-          { const: 'East', title: 'East' },
-          { const: 'West', title: 'West' },
-        ],
-      },
-      from: {
-        type: 'string',
-        title: 'Approved sender',
-        'x-options': { source: 'senders', dependsOn: ['region'] },
-      },
-    },
-    required: ['region', 'from'],
-  })
-  return handleSiteConnectionsCatalog({
-    body: [
-      siteProvider({
-        providerId: 'vonage',
-        displayName: 'VONAGE',
-        description: '',
-        documentationUrl: '',
-        maturity: 'stable',
-        categories: ['sms'],
-        capabilities: ['smsSend'],
-        setup: 'accountSchema',
-        logoHash: '',
-        accountSchema: '',
-        smsSendSchema,
-      }),
-    ],
-  })
-}
-
-test('moving an SMS sender to another Connection clears its sender and region', async () => {
-  const account = senderConnection(testId(31), 'vonage', 'Example account')
-  const spare = senderConnection(testId(48), 'vonage', 'Spare account')
-  worker.use(
-    ...list([
-      {
-        ...twilioAccount,
-        provider: 'sms',
-        editableSettings: {
-          config: {
-            kind: 'connectedSms',
-            connectionId: account.id,
-            settings: { from: 'EastShop', region: 'East' },
-          },
-        },
-        config: {
-          kind: 'connectedSms',
-          connectionId: account.id,
-          settings: { from: 'EastShop', region: 'East' },
-          callbackSetup: 'registered' as const,
-        },
-      },
-    ]),
-    regionCatalog(),
-    handleSiteConnectionsList({ body: [relayConnection, account, spare] }),
-    handleSiteConnectionsSenderOptions({
-      body: { options: [{ value: 'EastShop', label: 'EastShop' }], nextPageToken: '' },
-    }),
-  )
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-  const region = dialog.getByRole('combobox', { name: /^Region/ })
-  const sender = dialog.getByRole('combobox', { name: /^Approved sender/ })
-  await expect.element(region).toHaveValue('East')
-  await expect.element(sender).toHaveValue('EastShop')
-
-  await dialog.getByRole('combobox', { name: /^Connection/ }).click()
-  await expect.element(screen.getByRole('option', { name: spare.name })).toBeVisible()
-  await expect
-    .element(screen.getByRole('option', { name: relayConnection.name }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('option', { name: spare.name }).click()
-  await expect.element(sender).toHaveValue('')
-  await expect.element(region).toHaveValue('')
-  // The senders wait for a region to be chosen again.
-  await expect.element(sender).toBeDisabled()
 })

@@ -30082,44 +30082,6 @@
         "enum": ["accepted", "confirmed"],
         "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
       },
-      "ConnectedSmsConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "settings", "callbackSetup"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          },
-          "callbackSetup": {
-            "$ref": "#/components/schemas/CallbackSetup"
-          }
-        },
-        "description": "The settings and callback setup outcome for a Connection-backed SMS sender."
-      },
-      "ConnectedSmsConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The Connection and sender selected for an SMS integration.",
-        "additionalProperties": false
-      },
       "ConnectedTelegramConfig": {
         "type": "object",
         "required": ["kind", "connectionId", "botId", "username"],
@@ -33973,17 +33935,13 @@
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput"
           }
         },
         "description": "Sender settings submitted on creation, discriminated by `kind`."
@@ -35045,9 +35003,6 @@
             "$ref": "#/components/schemas/EditableGenericSenderSettings"
           },
           {
-            "$ref": "#/components/schemas/EditableSmsSenderSettings"
-          },
-          {
             "$ref": "#/components/schemas/EditableTelegramSenderSettings"
           }
         ],
@@ -35055,7 +35010,6 @@
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/EditableGenericSenderSettings",
-            "connectedSms": "#/components/schemas/EditableSmsSenderSettings",
             "connectedTelegram": "#/components/schemas/EditableTelegramSenderSettings"
           }
         }
@@ -35066,22 +35020,6 @@
         "properties": {
           "config": {
             "$ref": "#/components/schemas/EditableSenderConfig"
-          }
-        }
-      },
-      "EditableSmsSenderSettings": {
-        "type": "object",
-        "required": ["kind", "connectionId", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
           }
         }
       },
@@ -37505,9 +37443,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/FirstSenderSmsConfig"
-          },
-          {
             "$ref": "#/components/schemas/FirstSenderTelegramConfig"
           },
           {
@@ -37517,7 +37452,6 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSms": "#/components/schemas/FirstSenderSmsConfig",
             "connectedTelegram": "#/components/schemas/FirstSenderTelegramConfig",
             "generic": "#/components/schemas/FirstSenderGenericConfig"
           }
@@ -37591,21 +37525,6 @@
           }
         },
         "description": "The first sender of a new account: a sender whose Connection is the account the request creates.",
-        "additionalProperties": false
-      },
-      "FirstSenderSmsConfig": {
-        "type": "object",
-        "required": ["kind", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The template for omitting properties.",
         "additionalProperties": false
       },
       "FirstSenderTelegramConfig": {
@@ -37839,6 +37758,10 @@
           "address": {
             "type": "string",
             "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          },
+          "callbackSetup": {
+            "$ref": "#/components/schemas/CallbackSetup",
+            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
           }
         },
         "description": "A sender of any Provider as returned."
@@ -38377,9 +38300,6 @@
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfig"
           }
         ],
         "discriminator": {
@@ -38387,8 +38307,7 @@
           "mapping": {
             "generic": "#/components/schemas/GenericConfig",
             "telegram": "#/components/schemas/TelegramConfig",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfig"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -38401,17 +38320,13 @@
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/GenericConfigInput",
-            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
@@ -38425,7 +38340,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "telegram", "sms", "generic"],
+        "enum": ["smtp", "ses", "telegram", "generic"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -41816,8 +41731,7 @@
           "categories",
           "capabilities",
           "setup",
-          "accountSchema",
-          "smsSendSchema"
+          "accountSchema"
         ],
         "properties": {
           "iconUrl": {
@@ -41868,9 +41782,6 @@
             "description": "Present when `setup` is `unsupportedProvider` because of a setup schema."
           },
           "accountSchema": {
-            "type": "string"
-          },
-          "smsSendSchema": {
             "type": "string"
           }
         },
@@ -48719,9 +48630,6 @@
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
@@ -48729,7 +48637,6 @@
           "propertyName": "kind",
           "mapping": {
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
             "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
@@ -50355,6 +50262,10 @@
           "address": {
             "type": "string",
             "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          },
+          "callbackSetup": {
+            "$ref": "#/components/schemas/CallbackSetup",
+            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
           }
         },
         "description": "A sender of any Provider as the console reads it."
@@ -50589,9 +50500,6 @@
             "$ref": "#/components/schemas/ConnectedTelegramConfig"
           },
           {
-            "$ref": "#/components/schemas/ConnectedSmsConfig"
-          },
-          {
             "$ref": "#/components/schemas/SiteGenericConfig"
           }
         ],
@@ -50600,7 +50508,6 @@
           "mapping": {
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfig",
             "generic": "#/components/schemas/SiteGenericConfig"
           }
         },
@@ -50613,9 +50520,6 @@
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
@@ -50623,7 +50527,6 @@
           "propertyName": "kind",
           "mapping": {
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
-            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
             "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
@@ -52798,7 +52701,6 @@
           "capabilities",
           "setup",
           "accountSchema",
-          "smsSendSchema",
           "useSchemas",
           "sendersPerAccount",
           "accountNoun",
@@ -52858,9 +52760,6 @@
             "description": "Present when `setup` is `unsupportedProvider` because of a setup schema."
           },
           "accountSchema": {
-            "type": "string"
-          },
-          "smsSendSchema": {
             "type": "string"
           },
           "senderSetupMode": {
@@ -59124,13 +59023,6 @@
             }
           ]
         }
-      },
-      "SmsSenderSettings": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "string"
-        },
-        "description": "An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on)."
       },
       "SmsStep": {
         "type": "object",

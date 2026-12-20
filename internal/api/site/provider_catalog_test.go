@@ -230,7 +230,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
 	assert.Contains(t, catalog[0].AccountSchema, `"default":""`)
-	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
+	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"from"`)
 
 	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
 	input := siteapi.SiteCreateConnectionInput{

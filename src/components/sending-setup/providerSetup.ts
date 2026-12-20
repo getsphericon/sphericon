@@ -1,12 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
 import type * as z from 'zod'
 
-import { parseSchema, useSchemaParts } from '../../forms/schemaForm.ts'
-import type { SchemaParts } from '../../forms/schemaForm.ts'
-import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { parseSchema } from '../../forms/schemaForm.ts'
 import type {
   IntegrationChannel,
   ProviderCapability,
@@ -14,7 +8,6 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import {
-  zConnectedSmsConfigInput,
   zConnectedTelegramConfigInput,
   zIntegrationChannel,
 } from '../../generated/site/zod.gen.ts'
@@ -22,30 +15,25 @@ import { docsLink } from '../../utils/docs.ts'
 
 // The senders the app draws a form of its own for; every other sender is a generic one, drawn from
 // its Provider's use schema (ADR 0319).
-export type ConnectTile = 'connectedSms' | 'connectedTelegram'
+export type ConnectTile = 'connectedTelegram'
 
 export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> = {
-  connectedSms: 'sms',
   connectedTelegram: 'telegram',
 }
 
 // The typed sender kind a Provider's senders still use, and the Capability it needs. Telegram
-// senders keep their typed kind until #3320 moves them onto the generic sender, and an SMS sender
-// is typed for every Provider that offers the Capability until #3319 does. The catalog's `setup`
-// no longer says which: it is `accountSchema` for every Provider that sends (ADR 0319).
+// senders keep their typed kind until #3320 moves them onto the generic sender. The catalog's
+// `setup` no longer says which: it is `accountSchema` for every Provider that sends (ADR 0319).
 const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([
   ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
 ])
 
-// The Providers whose Connections a sender of each typed kind takes, null for every Provider that
-// describes its SMS senders.
-export const TYPED_SENDER_PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
-  connectedSms: null,
+// The Providers whose Connections a sender of each typed kind takes.
+export const TYPED_SENDER_PROVIDERS: Record<ConnectTile, readonly string[]> = {
   connectedTelegram: ['telegram'],
 }
 
 const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {
-  connectedSms: zConnectedSmsConfigInput.shape,
   connectedTelegram: zConnectedTelegramConfigInput.shape,
 }
 
@@ -58,7 +46,7 @@ export function senderFieldRequired(kind: ConnectTile, name: string) {
 }
 
 // The config keys that are not a field a person fills in.
-const NOT_FIELDS = new Set(['kind', 'connectionId', 'settings'])
+const NOT_FIELDS = new Set(['kind', 'connectionId'])
 
 // The paths, as a form that holds the sender names them, of the config fields that sit under
 // Advanced settings: the ones senderFieldRequired does not ask for up front.
@@ -100,10 +88,7 @@ export function sendingProviderTile(provider: SiteProviderCatalogEntry): Connect
     return undefined
   }
   const typed = TYPED_SENDERS.get(provider.providerId)
-  if (typed) {
-    return provider.capabilities.includes(typed.capability) ? typed.tile : undefined
-  }
-  return provider.capabilities.includes('smsSend') ? 'connectedSms' : undefined
+  return typed && provider.capabilities.includes(typed.capability) ? typed.tile : undefined
 }
 
 // The account fields up front and the ones under Advanced settings, by the one rule for every
@@ -136,34 +121,4 @@ const setupGuides = new Map([
 // setupGuide is our page about a Provider, or the manifest's own for one we do not ship.
 export function setupGuide(entry: { providerId: string; documentationUrl: string }) {
   return setupGuides.get(entry.providerId) ?? entry.documentationUrl
-}
-
-// What a sender's SMS use schema form needs: the schema of a Connection's Provider, and the parts
-// that hold its RJSF forms (ADR 0307).
-export interface SmsSenderSetup {
-  schemaFor: (connectionId: string) => string | undefined
-  parts: SchemaParts
-  validators: ReturnType<typeof useSchemaParts>['validators']
-}
-
-export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
-  const query = useQuery({
-    ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
-    enabled,
-  })
-  const connections = useQuery({
-    ...siteConnectionsListOptions({ path: { workspaceId } }),
-    enabled,
-  })
-  const schemas = useSchemaParts()
-  return {
-    ...schemas,
-    failed: enabled && (query.isError || connections.isError),
-    loading: enabled && (query.isPending || connections.isPending),
-    schemaFor(connectionId: string) {
-      const connection = connections.data?.find((item) => item.id === connectionId)
-      const provider = query.data?.find((entry) => entry.providerId === connection?.providerId)
-      return provider?.smsSendSchema || undefined
-    },
-  }
 }

@@ -27,8 +27,8 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	require.NoError(t, err)
 
 	sender := func(from string) siteapi.SiteCreateIntegrationConfigInput {
-		return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
+		return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),
 		)}
 	}
 	create := func(from string, enabled bool, limit siteapi.MaxPerSecond) testhelper.Writer {
@@ -46,10 +46,10 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 
 	rows, err := actor.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	vonage := lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool { return row.Config.OneOf.IsConnectedSmsConfig() })
+	vonage := lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool { return row.Provider == "vonage" })
 	senders := lo.KeyBy(vonage, func(row siteapi.SiteIntegrationResource) string {
-		assert.Equal(t, account.ID, row.Config.OneOf.ConnectedSmsConfig.ConnectionId)
-		return row.Config.OneOf.ConnectedSmsConfig.Settings["from"]
+		assert.Equal(t, account.ID, row.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
+		return row.Config.OneOf.SiteGenericConfig.Values["from"]
 	})
 	require.Contains(t, senders, "Globex")
 	require.Contains(t, senders, "GlobexOps")

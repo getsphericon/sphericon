@@ -71,6 +71,18 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+     * @return CallbackSetup|null
+    */
+    public function getCallbackSetup(): ?CallbackSetup {
+        $val = $this->getBackingStore()->get('callbackSetup');
+        if (is_null($val) || $val instanceof CallbackSetup) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'callbackSetup'");
+    }
+
+    /**
      * Gets the channel property value. The Channel the sender sends on.
      * @return IntegrationChannel|null
     */
@@ -102,6 +114,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'address' => fn(ParseNode $n) => $o->setAddress($n->getStringValue()),
+            'callbackSetup' => fn(ParseNode $n) => $o->setCallbackSetup($n->getEnumValue(CallbackSetup::class)),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
             'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(GenericConfig_kind::class)),
@@ -152,6 +165,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('address', $this->getAddress());
+        $writer->writeEnumValue('callbackSetup', $this->getCallbackSetup());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('connectionId', $this->getConnectionId());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -182,6 +196,14 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+     * @param CallbackSetup|null $value Value to set for the callbackSetup property.
+    */
+    public function setCallbackSetup(?CallbackSetup $value): void {
+        $this->getBackingStore()->set('callbackSetup', $value);
     }
 
     /**

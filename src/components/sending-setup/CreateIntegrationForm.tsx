@@ -1,11 +1,10 @@
-import { Alert, Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { placeRefusals } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource } from '../../generated/site/types.gen.ts'
@@ -26,7 +25,6 @@ export function CreateIntegrationForm({
   tile,
   hasActive,
   connection,
-  smsSendSchema,
   onBack,
   onDone,
 }: {
@@ -34,17 +32,12 @@ export function CreateIntegrationForm({
   tile: ConnectTile
   hasActive: boolean
   connection: ConnectionResource
-  smsSendSchema: string
   onBack: () => void
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const setup = useSchemaParts()
-  const smsSetup = { ...setup, schemaFor: () => smsSendSchema || undefined }
-  const defaultValues = blankSender(tile, connection.id, smsSendSchema)
-  if (tile === 'connectedTelegram') {
-    defaultValues.name = connection.name
-  }
+  const defaultValues = blankSender(tile, connection.id)
+  defaultValues.name = connection.name
   const form = useAppForm({
     defaultValues,
     validators: {
@@ -75,10 +68,6 @@ export function CreateIntegrationForm({
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
-  if (tile === 'connectedSms' && !smsSendSchema) {
-    return <Alert>{t(($) => $.settings.providerCatalog.setupUnavailable)}</Alert>
-  }
-
   return (
     <>
       <SaveForm form={form} pending={pending}>
@@ -89,7 +78,6 @@ export function CreateIntegrationForm({
             workspaceId={workspaceId}
             tile={tile}
             hasActive={hasActive}
-            smsSetup={smsSetup}
             section="required"
           />
           <AdvancedSettings form={form} fields={advancedSenderFields(tile, hasActive)}>
@@ -99,7 +87,6 @@ export function CreateIntegrationForm({
               workspaceId={workspaceId}
               tile={tile}
               hasActive={hasActive}
-              smsSetup={smsSetup}
               section="advanced"
             />
           </AdvancedSettings>

@@ -197,8 +197,8 @@ github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4v
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c h1:kIlJMjPArjX7fuQgmT6lF3IovE02qAZWyNoLOms4Sdc=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
-github.com/getsphericon/integrations v0.2.1-0.20261219223531-4032c8020e4a h1:jxEECXiy1au/xddSocVZuu2CT0VVNZBVqz3XjU3qw1I=
-github.com/getsphericon/integrations v0.2.1-0.20261219223531-4032c8020e4a/go.mod h1:IM5PG3jYE8xBU6PE4ABtvgHp1fjV1Q7C0Z2y5DUIUck=
+github.com/getsphericon/integrations v0.2.1-0.20261220023502-a1c042140be2 h1:mrd8VNvNK/LEUCrVZXnawxdrzY0w6n484qce+r7x/Ts=
+github.com/getsphericon/integrations v0.2.1-0.20261220023502-a1c042140be2/go.mod h1:IM5PG3jYE8xBU6PE4ABtvgHp1fjV1Q7C0Z2y5DUIUck=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
 github.com/ghodss/yaml v1.0.0/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=

@@ -50,8 +50,8 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	require.NoError(t, err)
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: created.ID, Settings: siteapi.SmsSenderSettings{"from": "Example"}},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("vonage", created.ID, siteapi.SiteSenderValues{"from": "Example"}),
 		)},
 		Enabled: siteapi.NewOptBool(true),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
@@ -191,16 +191,16 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 
 	// test writes: the credential update must preserve the Connection and the sender that depends on it.
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: id, Settings: siteapi.SmsSenderSettings{"from": "Example"}},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Example"}),
 		)},
 		Enabled: siteapi.NewOptBool(true),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
 	second, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: id, Settings: siteapi.SmsSenderSettings{"from": "Updates"}},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Updates"}),
 		)},
 		Enabled: siteapi.NewOptBool(false),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})

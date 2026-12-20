@@ -57,7 +57,6 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -1628,20 +1627,6 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
-}
-func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) site.CallbackSetup {
-	var siteapiCallbackSetup site.CallbackSetup
-	switch source {
-	case smsroute.CallbacksManual:
-		siteapiCallbackSetup = site.CallbackSetupManual
-	case smsroute.CallbacksNone:
-		siteapiCallbackSetup = site.CallbackSetupNone
-	case smsroute.CallbacksRegistered:
-		siteapiCallbackSetup = site.CallbackSetupRegistered
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) site.CapturedMessageSurface {
 	var siteapiCapturedMessageSurface site.CapturedMessageSurface
@@ -3855,6 +3840,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	siteapiSiteGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
 	siteapiSiteGenericConfig.Address = source.Address
+	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(source.CallbackSetup)
 	return siteapiSiteGenericConfig
 }
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
@@ -4084,8 +4070,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderGeneric
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
-	case providers.SMS:
-		siteapiIntegrationProvider = site.IntegrationProviderSMS
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
 	case providers.Telegram:
@@ -5637,7 +5621,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
-	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
@@ -6337,14 +6320,6 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]site.SiteRuleRes
 		siteapiSiteRuleResourceList[i] = siteapiSiteRuleResource
 	}
 	return siteapiSiteRuleResourceList, nil
-}
-func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.ConnectedSmsConfig {
-	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
-	siteapiConnectedSmsConfig.Kind = smsConfigKind(source)
-	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedSmsConfig.Settings = c.mapStringStringToSiteapiSmsSenderSettings(source.Settings)
-	siteapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
-	return siteapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *site.SavedEnrollmentTarget {
 	var siteapiSavedEnrollmentTarget site.SavedEnrollmentTarget
@@ -8951,16 +8926,6 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
-}
-func (c *ConverterImpl) mapStringStringToSiteapiSmsSenderSettings(source map[string]string) site.SmsSenderSettings {
-	var siteapiSmsSenderSettings site.SmsSenderSettings
-	if source != nil {
-		siteapiSmsSenderSettings = make(site.SmsSenderSettings, len(source))
-		for key, value := range source {
-			siteapiSmsSenderSettings[key] = value
-		}
-	}
-	return siteapiSmsSenderSettings
 }
 func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
 	var siteapiSiteAttentionItem site.SiteAttentionItem

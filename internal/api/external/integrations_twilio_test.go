@@ -34,9 +34,9 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	// test writes: a sender uses the Connection and exposes its webhook without account credentials.
 	row, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: "SMS", Config: externalapi.CreateIntegrationConfigInput{
-			OneOf: externalapi.NewConnectedSmsConfigInputCreateIntegrationConfigInputSum(externalapi.ConnectedSmsConfigInput{
-				ConnectionId: connection.Response.ID,
-				Settings:     externalapi.SmsSenderSettings{"from": twilioNumber, "senderKind": "number"},
+			OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(externalapi.GenericConfigInput{
+				ProviderId: "twilio", ConnectionId: externalapi.NewOptEntityId(connection.Response.ID),
+				Channel: externalapi.IntegrationChannelSMS, Values: externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"},
 			}),
 		},
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
@@ -49,10 +49,10 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 
 	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: row.Response.ID})
 	require.NoError(t, err)
-	cfg, ok := read.Response.Config.OneOf.GetConnectedSmsConfig()
+	cfg, ok := read.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, connection.Response.ID, cfg.ConnectionId)
-	assert.Equal(t, externalapi.CallbackSetupRegistered, cfg.CallbackSetup)
+	assert.Equal(t, connection.Response.ID, cfg.ConnectionId.Or(""))
+	assert.Equal(t, externalapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 	serialized := testhelper.JSONOf(t, &read.Response)
 	assert.NotContains(t, serialized, key.Secret)
 	assert.NotContains(t, serialized, account.AuthToken)

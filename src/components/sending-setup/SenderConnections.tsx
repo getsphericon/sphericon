@@ -13,28 +13,19 @@ import type { ConnectTile } from './providerSetup.ts'
 export function SenderConnections({
   workspaceId,
   kind,
-  smsSchemaFor,
   children,
 }: {
   workspaceId: string
   kind: ConnectTile
-  smsSchemaFor: ((connectionId: string) => string | undefined) | undefined
   children: (options: { value: string; label: string }[]) => ReactNode
 }): ReactNode {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteConnectionsListOptions({ path: { workspaceId } }))
-  // An SMS sender takes the Connection of any Provider that describes its senders, a paused one
-  // too; the other kinds leave paused ones out.
   const providers = TYPED_SENDER_PROVIDERS[kind]
   const options = data
-    .filter((connection) =>
-      providers
-        ? providers.includes(connection.providerId) && !connection.paused
-        : smsSchemaFor?.(connection.id),
-    )
+    .filter((connection) => providers.includes(connection.providerId) && !connection.paused)
     .map((connection) => ({ value: connection.id, label: connection.name }))
   const connectLabels: Record<ConnectTile, string> = {
-    connectedSms: t(($) => $.settings.connections.addVonage),
     connectedTelegram: t(($) => $.settings.connections.addTelegram),
   }
 

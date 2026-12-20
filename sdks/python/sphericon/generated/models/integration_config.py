@@ -6,7 +6,6 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connected_sms_config import ConnectedSmsConfig
     from .connected_telegram_config import ConnectedTelegramConfig
     from .generic_config import GenericConfig
     from .telegram_config import TelegramConfig
@@ -14,13 +13,11 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ConnectedSmsConfig, ConnectedTelegramConfig, GenericConfig, TelegramConfig
+    Composed type wrapper for classes ConnectedTelegramConfig, GenericConfig, TelegramConfig
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Composed type representation for type ConnectedSmsConfig
-    connected_sms_config: Optional[ConnectedSmsConfig] = None
     # Composed type representation for type ConnectedTelegramConfig
     connected_telegram_config: Optional[ConnectedTelegramConfig] = None
     # Composed type representation for type GenericConfig
@@ -43,11 +40,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = IntegrationConfig()
-        if mapping_value and mapping_value.casefold() == "connectedSms".casefold():
-            from .connected_sms_config import ConnectedSmsConfig
-
-            result.connected_sms_config = ConnectedSmsConfig()
-        elif mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
+        if mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
             from .connected_telegram_config import ConnectedTelegramConfig
 
             result.connected_telegram_config = ConnectedTelegramConfig()
@@ -66,13 +59,10 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connected_sms_config import ConnectedSmsConfig
         from .connected_telegram_config import ConnectedTelegramConfig
         from .generic_config import GenericConfig
         from .telegram_config import TelegramConfig
 
-        if self.connected_sms_config:
-            return self.connected_sms_config.get_field_deserializers()
         if self.connected_telegram_config:
             return self.connected_telegram_config.get_field_deserializers()
         if self.generic_config:
@@ -89,9 +79,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.connected_sms_config is not None:
-            writer.write_object_value(None, self.connected_sms_config)
-        elif self.connected_telegram_config is not None:
+        if self.connected_telegram_config is not None:
             writer.write_object_value(None, self.connected_telegram_config)
         elif self.generic_config is not None:
             writer.write_object_value(None, self.generic_config)

@@ -9,29 +9,13 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.GenericConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.GenericConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.ConnectedSmsConfigInput? ConnectedSmsConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfigInput?>("ConnectedSmsConfigInput"); }
-            set { BackingStore?.Set("ConnectedSmsConfigInput", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.ConnectedSmsConfigInput ConnectedSmsConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfigInput>("ConnectedSmsConfigInput"); }
-            set { BackingStore?.Set("ConnectedSmsConfigInput", value); }
-        }
-#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -81,11 +65,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.IntegrationConfigInput();
-            if("connectedSms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.ConnectedSmsConfigInput = new global::Sphericon.Generated.Models.ConnectedSmsConfigInput();
-            }
-            else if("connectedTelegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("connectedTelegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.ConnectedTelegramConfigInput = new global::Sphericon.Generated.Models.ConnectedTelegramConfigInput();
             }
@@ -101,11 +81,7 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(ConnectedSmsConfigInput != null)
-            {
-                return ConnectedSmsConfigInput.GetFieldDeserializers();
-            }
-            else if(ConnectedTelegramConfigInput != null)
+            if(ConnectedTelegramConfigInput != null)
             {
                 return ConnectedTelegramConfigInput.GetFieldDeserializers();
             }
@@ -122,11 +98,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(ConnectedSmsConfigInput != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmsConfigInput>(null, ConnectedSmsConfigInput);
-            }
-            else if(ConnectedTelegramConfigInput != null)
+            if(ConnectedTelegramConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedTelegramConfigInput>(null, ConnectedTelegramConfigInput);
             }

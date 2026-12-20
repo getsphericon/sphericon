@@ -78,15 +78,20 @@ const senders = {
     provider: 'twilio',
     editableSettings: {
       config: {
-        kind: 'connectedSms',
+        kind: 'generic',
+        providerId: 'twilio',
         connectionId: smsAccount.id,
-        settings: { from: '+15017250604' },
+        channel: 'sms',
+        values: { from: '+15017250604' },
       },
     },
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: smsAccount.id,
-      settings: { from: '+15017250604' },
+      channel: 'sms',
+      values: { from: '+15017250604' },
+      address: '+15017250604',
       callbackSetup: 'registered' as const,
     },
   }),
@@ -117,7 +122,6 @@ async function open(
           setup: 'accountSchema',
           logoHash: '',
           accountSchema: '',
-          smsSendSchema: '',
           useSchemas: {
             emailSend: JSON.stringify({
               type: 'object',
@@ -140,14 +144,16 @@ async function open(
           setup: 'accountSchema',
           logoHash: '',
           accountSchema: '',
-          smsSendSchema: JSON.stringify({
-            type: 'object',
-            properties: {
-              from: { type: 'string', title: 'Send from' },
-              region: { type: 'string', title: 'Region' },
-            },
-            required: ['from'],
-          }),
+          useSchemas: {
+            smsSend: JSON.stringify({
+              type: 'object',
+              properties: {
+                from: { type: 'string', title: 'Send from' },
+                region: { type: 'string', title: 'Region' },
+              },
+              required: ['from'],
+            }),
+          },
         }),
       ],
     }),
@@ -226,9 +232,11 @@ test('saves an SMS sender without the callbacks flag the API only reads', async 
     .toEqual([
       {
         config: {
-          kind: 'connectedSms',
+          kind: 'generic',
+          providerId: 'twilio',
           connectionId: smsAccount.id,
-          settings: { from: '+15017250605' },
+          channel: 'sms',
+          values: { from: '+15017250605' },
         },
       },
     ])
@@ -241,15 +249,20 @@ test('saves an SMS sender with the choices its number depends on', async () => {
     provider: 'twilio',
     editableSettings: {
       config: {
-        kind: 'connectedSms',
+        kind: 'generic',
+        providerId: 'twilio',
         connectionId: smsAccount.id,
-        settings: { from: '+15017250604', region: 'us1' },
+        channel: 'sms',
+        values: { from: '+15017250604', region: 'us1' },
       },
     },
     config: {
-      kind: 'connectedSms',
+      kind: 'generic',
+      providerId: 'twilio',
       connectionId: smsAccount.id,
-      settings: { from: '+15017250604', region: 'us1' },
+      channel: 'sms',
+      values: { from: '+15017250604', region: 'us1' },
+      address: '+15017250604',
       callbackSetup: 'registered' as const,
     },
   })
@@ -263,9 +276,11 @@ test('saves an SMS sender with the choices its number depends on', async () => {
     .toEqual([
       {
         config: {
-          kind: 'connectedSms',
+          kind: 'generic',
+          providerId: 'twilio',
           connectionId: smsAccount.id,
-          settings: { from: '+15017250605', region: 'us1' },
+          channel: 'sms',
+          values: { from: '+15017250605', region: 'us1' },
         },
       },
     ])

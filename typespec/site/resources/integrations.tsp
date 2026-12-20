@@ -47,6 +47,9 @@ model SiteGenericConfig {
 
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
+
+  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  callbackSetup?: CallbackSetup;
 }
 
 /** An Integration's config as the console reads it, discriminated by `kind` */
@@ -54,7 +57,6 @@ model SiteGenericConfig {
 union SiteIntegrationConfig {
   telegram: SiteTelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
-  connectedSms: ConnectedSmsConfig,
   generic: SiteGenericConfig,
 }
 
@@ -62,7 +64,6 @@ union SiteIntegrationConfig {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
   connectedTelegram: ConnectedTelegramConfigInput,
-  connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
 
@@ -70,7 +71,6 @@ union SiteIntegrationConfigInput {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
   connectedTelegram: ConnectedTelegramConfigInput,
-  connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
 
@@ -118,9 +118,6 @@ model SiteSaveIntegrationCredentialsInput {
   config: SiteIntegrationConfigInput;
 }
 
-model EditableSmsSenderSettings {
-  ...ConnectedSmsConfigInput;
-}
 model EditableTelegramSenderSettings {
   ...ConnectedTelegramConfigInput;
 }
@@ -132,7 +129,6 @@ model EditableGenericSenderSettings {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EditableSenderConfig {
   generic: EditableGenericSenderSettings,
-  connectedSms: EditableSmsSenderSettings,
   connectedTelegram: EditableTelegramSenderSettings,
 }
 

@@ -136,7 +136,6 @@ function NewSender({
         workspaceId={workspaceId}
         connection={connection}
         tile={tile}
-        smsSendSchema={provider.smsSendSchema}
         hasActive={hasDefaultSender(senders, tile)}
         onBack={onClose}
         onDone={onClose}

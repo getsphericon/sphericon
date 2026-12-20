@@ -8,7 +8,6 @@ module Sphericon
         Smtp: "smtp",
         Ses: "ses",
         Telegram: "telegram",
-        Sms: "sms",
         Generic: "generic"
       }.freeze
     end

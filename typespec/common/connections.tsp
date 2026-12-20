@@ -324,7 +324,6 @@ model ProviderCatalogEntry {
   unsupported?: ProviderUnsupported;
 
   accountSchema: string;
-  smsSendSchema: string;
 }
 
 enum CustomerImportMode {

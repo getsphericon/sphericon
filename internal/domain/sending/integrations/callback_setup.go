@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // providerKey is the display name in a refusal of the Provider.
@@ -56,14 +57,14 @@ func smsCallbackCall[R any](ctx context.Context, m *Module, call func(context.Co
 // declares Callback setup (ADR 0308), and answers the sender's state. An adapter that does not is
 // never asked: its sender is manual. A write the Provider forbids is manual too, and `UNSUPPORTED`
 // is a sender with no callback.
-func (m *Module) configureSMSCallback(ctx context.Context, account connections.SMSAccount, cfg smsroute.Config, key string) (smsroute.CallbackSetup, error) {
+func (m *Module) configureSMSCallback(ctx context.Context, account connections.SMSAccount, values map[string]string, key string) (smsroute.CallbackSetup, error) {
 	if !account.Setup.CallbackSetup {
 		return smsroute.CallbacksManual, nil
 	}
 	reply, err := smsCallbackCall(ctx, m, func(ctx context.Context, c providerexec.SMSCallbackConfigurer) (*v1.ConfigureSMSCallbackResponse, error) {
 		return c.ConfigureSMSCallback(ctx, &v1.ConfigureSMSCallbackRequest{
 			ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-			Settings: cfg.Settings, Url: m.hookURL(key),
+			Settings: values, Url: m.hookURL(key),
 		})
 	})
 	if err != nil {
@@ -103,7 +104,7 @@ func smsCallbackRefusal(err error, account connections.SMSAccount, from string) 
 	case errors.Is(err, messaging.ErrSMSUnauthorized):
 		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationSmsCredentialsRefused, provider)
 	case errors.Is(err, messaging.ErrSMSSenderNotFound):
-		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Settings, fieldname.From)), i18n.ErrorsIntegrationSmsSenderNotFound, map[string]any{providerKey: account.Setup.DisplayName, "From": from})
+		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, fieldname.From)), i18n.ErrorsIntegrationSmsSenderNotFound, map[string]any{providerKey: account.Setup.DisplayName, "From": from})
 	case errors.Is(err, errCallbackRefused), errors.Is(err, errCallbackNotMoved):
 		if code, ok := errors.AsType[callbackRefusedError](err); ok {
 			return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsErrorCode, map[string]any{providerKey: account.Setup.DisplayName, "Code": int32(code)})
@@ -121,7 +122,7 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if row.ConnectionID == nil {
 		return nil, nil
 	}
-	cfg, err := m.smsConnectionConfig(row)
+	cfg, err := secrets.OpenJSON[genericStored](m.cipher, row.ConfigEncrypted)
 	if err != nil || cfg.CallbackSetup != smsroute.CallbacksRegistered {
 		return nil, err
 	}
@@ -129,13 +130,23 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if err != nil {
 		return nil, err
 	}
-	state, err := m.configureSMSCallback(ctx, account, cfg, key)
+	state, err := m.configureSMSCallback(ctx, account, cfg.Values, key)
 	if err == nil && state != smsroute.CallbacksRegistered {
 		err = errCallbackNotMoved
 	}
 	if err != nil {
-		return nil, smsCallbackRefusal(err, account, cfg.From())
+		return nil, smsCallbackRefusal(err, account, cfg.Values[providers.SMSSenderSetting])
 	}
 	sealed, err := secrets.SealJSON(m.cipher, cfg)
 	return &sealed, err
+}
+
+// repointGeneric moves the callbacks of a generic sender to the hook of the new key, when its
+// Channel is one whose Provider registers them (SMS); any other generic sender is not pointed by
+// the app.
+func (m *Module) repointGeneric(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
+	if !row.Channel.SetsUpSMSAccount() {
+		return nil, nil
+	}
+	return m.repointSMSCallback(ctx, s, row, key)
 }

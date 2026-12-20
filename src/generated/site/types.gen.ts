@@ -3237,25 +3237,6 @@ export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'con
 export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
 /**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export type ConnectedSmsConfig = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-  callbackSetup: CallbackSetup;
-};
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export type ConnectedSmsConfigInput = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-};
-
-/**
  * The bot's public profile and its Connection.
  */
 export type ConnectedTelegramConfig = {
@@ -5473,9 +5454,7 @@ export type CreateIntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+} & ConnectedTelegramConfigInput);
 
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
@@ -6167,19 +6146,11 @@ export type EditableGenericSenderSettings = {
 export type EditableSenderConfig = ({
   kind: 'generic';
 } & EditableGenericSenderSettings) | ({
-  kind: 'connectedSms';
-} & EditableSmsSenderSettings) | ({
   kind: 'connectedTelegram';
 } & EditableTelegramSenderSettings);
 
 export type EditableSenderSettings = {
   config: EditableSenderConfig;
-};
-
-export type EditableSmsSenderSettings = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
 };
 
 export type EditableTelegramSenderSettings = {
@@ -7711,8 +7682,6 @@ export type FilterPropertyLeafInput = {
  * A sender whose Connection is the one being created with it.
  */
 export type FirstSenderConfigInput = ({
-  kind: 'connectedSms';
-} & FirstSenderSmsConfig) | ({
   kind: 'connectedTelegram';
 } & FirstSenderTelegramConfig) | ({
   kind: 'generic';
@@ -7762,14 +7731,6 @@ export type FirstSenderInput = {
    */
   maxPerDay?: MaxPerDay | null;
   config: FirstSenderConfigInput;
-};
-
-/**
- * The template for omitting properties.
- */
-export type FirstSenderSmsConfig = {
-  kind: 'connectedSms';
-  settings: SmsSenderSettings;
 };
 
 /**
@@ -7930,6 +7891,10 @@ export type GenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -8367,9 +8332,7 @@ export type IntegrationConfig = ({
   kind: 'telegram';
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig);
+} & ConnectedTelegramConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -8378,9 +8341,7 @@ export type IntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+} & ConnectedTelegramConfigInput);
 
 /**
  * The upstream settings that determine the available resources.
@@ -8396,7 +8357,6 @@ export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
   TELEGRAM: 'telegram',
-  SMS: 'sms',
   GENERIC: 'generic'
 } as const;
 
@@ -10512,7 +10472,6 @@ export type ProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
 };
 
 /**
@@ -15284,8 +15243,6 @@ export type SiteCreateEventSourceInput = {
 export type SiteCreateIntegrationConfigInput = ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput) | ({
   kind: 'generic';
 } & SiteGenericConfigInput);
 
@@ -16309,6 +16266,10 @@ export type SiteGenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -16506,8 +16467,6 @@ export type SiteIntegrationConfig = ({
 } & SiteTelegramConfig) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig) | ({
   kind: 'generic';
 } & SiteGenericConfig);
 
@@ -16517,8 +16476,6 @@ export type SiteIntegrationConfig = ({
 export type SiteIntegrationConfigInput = ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput) | ({
   kind: 'generic';
 } & SiteGenericConfigInput);
 
@@ -18139,7 +18096,6 @@ export type SiteProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
   senderSetupMode?: SenderSetupMode;
   /**
    * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
@@ -23191,13 +23147,6 @@ export type SmsReceivedHistoryEvent = {
    * True when Erasure has removed the identity and personal properties.
    */
   redacted?: boolean;
-};
-
-/**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export type SmsSenderSettings = {
-  [key: string]: string;
 };
 
 /**

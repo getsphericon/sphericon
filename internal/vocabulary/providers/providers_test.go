@@ -21,7 +21,7 @@ func TestEveryProviderSendsOnOneChannel(t *testing.T) {
 		assert.Contains(t, providers.OnChannel(ch), p)
 	}
 	assert.Equal(t, channels.Email, providers.SES.Channel())
-	assert.Equal(t, channels.SMS, providers.SMS.Channel())
+	assert.Equal(t, channels.Telegram, providers.Telegram.Channel())
 	assert.Empty(t, providers.Provider("carrier-pigeon").Channel())
 }
 

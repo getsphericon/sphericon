@@ -13,25 +13,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-// SMSConfig identifies the authorized Connection and the sender chosen for one SMS route.
-type SMSConfig struct {
-	ConnectionID int64
-	// Settings is the sender as the Provider's SMS use schema describes it: `from` and the fields it depends on.
-	Settings map[string]string
-	// CallbackSetup is how the sender's callbacks reach the hook; every stored SMS config carries it.
-	CallbackSetup smsroute.CallbackSetup
-}
-
-func redactSMS(plaintext []byte) (RedactedConfig, error) {
-	var cfg smsroute.Config
-	if err := json.Unmarshal(plaintext, &cfg); err != nil {
-		return RedactedConfig{}, err
-	}
-	return RedactedConfig{SMS: &SMSConfig{Settings: cfg.Settings, CallbackSetup: cfg.CallbackSetup}}, nil
-}
 
 // CallbackVerification is what the adapter needs to verify a delivery callback of an SMS sender:
 // the account fields it reads, the sender settings and the headers it can read.
@@ -61,37 +45,41 @@ func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if err != nil {
 		return CallbackVerification{}, err
 	}
-	return CallbackVerification{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings, Headers: account.Setup.Account.CallbackHeaders}, nil
+	return CallbackVerification{Provider: account.Provider, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
 func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, error) {
 	return secrets.OpenJSON[smsroute.Config](m.cipher, row.ConfigEncrypted)
 }
 
+// prepareSMSSender claims the exclusive resource an SMS sender names and sets its callbacks at the
+// hook of key, when the adapter declares Callback setup (ADR 0308); plaintext is the sender as
+// marshalGeneric made it, and the result what to store.
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
-	var cfg smsroute.Config
-	if err := json.Unmarshal(plaintext, &cfg); err != nil {
+	var stored genericStored
+	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, err
 	}
+	from := stored.Values[providers.SMSSenderSetting]
 	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
 	if options == nil || !options.Exclusive {
 		// A sender that is not an exclusive resource is never registered: its hook URL is pasted.
-		cfg.CallbackSetup = smsroute.CallbacksManual
-		return json.Marshal(cfg)
+		stored.CallbackSetup = smsroute.CallbacksManual
+		return json.Marshal(stored)
 	}
-	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From()); err != nil {
+	if err := m.claimSMS(ctx, s, id, account.Provider, from); err != nil {
 		return nil, err
 	}
-	cfg.ClaimProvider = account.Provider
+	stored.Claimed = true
 	if account.Setup.CallbackSetup {
 		var err error
-		if cfg.CallbackSetup, err = m.configureSMSCallback(ctx, account, cfg, key); err != nil {
-			return nil, smsCallbackRefusal(err, account, cfg.From())
+		if stored.CallbackSetup, err = m.configureSMSCallback(ctx, account, stored.Values, key); err != nil {
+			return nil, smsCallbackRefusal(err, account, from)
 		}
 	} else {
-		cfg.CallbackSetup = smsroute.CallbacksManual
+		stored.CallbackSetup = smsroute.CallbacksManual
 	}
-	return json.Marshal(cfg)
+	return json.Marshal(stored)
 }
 
 // claimSMS holds the resource lock until the sender write commits.
@@ -104,18 +92,18 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 	if err != nil {
 		return err
 	}
-	rows, err := client.Integration.Query().Where(integration.ProviderEQ(providers.SMS),
+	rows, err := client.Integration.Query().Where(integration.ProviderEQ(providers.Generic), integration.ChannelEQ(channels.SMS),
 		integration.DiscardedAtIsNil(), integration.IDNEQ(id)).
 		Select(integration.FieldConfigEncrypted).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, row := range rows {
-		other, err := m.smsConnectionConfig(row)
+		other, err := secrets.OpenJSON[genericStored](m.cipher, row.ConfigEncrypted)
 		if err != nil {
 			return err
 		}
-		if other.ClaimProvider == provider && other.From() == from {
+		if other.Claimed && other.ProviderID == provider && other.Values[providers.SMSSenderSetting] == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)
 		}
 	}

@@ -52,7 +52,7 @@ function blankSenderOn(
   channel: IntegrationChannel,
 ): FirstSenderValues {
   if (tile && CONNECTED_SENDER_CHANNEL[tile] === channel) {
-    return blankFirstSender(tile, provider.smsSendSchema)
+    return blankFirstSender(tile)
   }
   return {
     name: '',
@@ -107,7 +107,7 @@ export function NewAccountForm({
   const defaultValues: NewAccountValues = {
     name: accountNameFor(provider.displayName, accountNames),
     authorization: schemaDefaults(accountSchema),
-    sender: channel ? blankSenderOn(provider, tile, channel) : blankFirstSender('connectedSms', ''),
+    sender: channel ? blankSenderOn(provider, tile, channel) : blankFirstSender('connectedTelegram'),
   }
   const form = useAppForm({
     defaultValues,
@@ -297,8 +297,6 @@ export function NewAccountForm({
                       workspaceId={workspaceId}
                       tile={tile}
                       hasActive={hasActive}
-                      access={accessOf}
-                      smsSetup={{ ...sender, schemaFor: () => provider.smsSendSchema || undefined }}
                       section="required"
                     />
                     <AdvancedSettings
@@ -311,11 +309,6 @@ export function NewAccountForm({
                         workspaceId={workspaceId}
                         tile={tile}
                         hasActive={hasActive}
-                        access={accessOf}
-                        smsSetup={{
-                          ...sender,
-                          schemaFor: () => provider.smsSendSchema || undefined,
-                        }}
                         section="advanced"
                       />
                     </AdvancedSettings>

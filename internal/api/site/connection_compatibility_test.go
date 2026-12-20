@@ -55,8 +55,8 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	senderIDs := make(map[string]siteapi.EntityId)
 	for _, from := range []string{"First", "Second"} {
 		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+				smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
@@ -70,9 +70,9 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		for original, from := range sources {
 			sender, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: senderIDs[original]})
 			require.NoError(t, err)
-			cfg, isVonage := sender.Config.OneOf.GetConnectedSmsConfig()
+			cfg, isVonage := sender.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, isVonage)
-			assert.Equal(t, from, cfg.Settings["from"])
+			assert.Equal(t, from, cfg.Values["from"])
 		}
 	}
 

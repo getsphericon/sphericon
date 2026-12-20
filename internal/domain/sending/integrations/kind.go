@@ -87,10 +87,9 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			repoint: (*Module).repointTelegram,
 			held:    &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
 		}, nil
-	case providers.SMS:
-		return providerKind{redact: redactSMS, repoint: (*Module).repointSMSCallback}, nil
 	case providers.Generic:
-		return providerKind{redact: redactGeneric}, nil
+		// A generic sender of the SMS Channel points its Provider's callbacks at the hook (ADR 0308).
+		return providerKind{redact: redactGeneric, repoint: (*Module).repointGeneric}, nil
 	case providers.SMTP, providers.SES:
 		// Their senders are generic ones now (ADR 0319); none is stored under these providers.
 		return providerKind{}, errUnknownProvider
@@ -114,7 +113,6 @@ type ConfigKind string
 // The kinds a config reads as, named as the contract names them.
 const (
 	KindTelegram ConfigKind = "telegram"
-	KindSMS      ConfigKind = "connectedSms"
 	KindGeneric  ConfigKind = "generic"
 )
 
@@ -123,8 +121,6 @@ func (c RedactedConfig) Kind() ConfigKind {
 	switch {
 	case c.Telegram != nil:
 		return KindTelegram
-	case c.SMS != nil:
-		return KindSMS
 	case c.Generic != nil:
 		return KindGeneric
 	}

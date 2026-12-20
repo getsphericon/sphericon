@@ -51,8 +51,6 @@ export function senderAddress({ config, provider }: SiteIntegrationResource) {
   switch (config.kind) {
     case 'generic':
       return config.address || provider
-    case 'connectedSms':
-      return config.settings.from
     case 'telegram':
     case 'connectedTelegram':
       return `@${config.username}`

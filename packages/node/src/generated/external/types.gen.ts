@@ -4369,25 +4369,6 @@ export type ConfirmationResource = {
 };
 
 /**
- * The settings and callback setup outcome for a Connection-backed SMS sender.
- */
-export type ConnectedSmsConfig = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-  callbackSetup: CallbackSetup;
-};
-
-/**
- * The Connection and sender selected for an SMS integration.
- */
-export type ConnectedSmsConfigInput = {
-  kind: 'connectedSms';
-  connectionId: EntityId;
-  settings: SmsSenderSettings;
-};
-
-/**
  * The bot's public profile and its Connection.
  */
 export type ConnectedTelegramConfig = {
@@ -6394,9 +6375,7 @@ export type CreateIntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+} & ConnectedTelegramConfigInput);
 
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
@@ -9848,6 +9827,10 @@ export type GenericConfig = {
    * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
    */
   address: string;
+  /**
+   * How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+   */
+  callbackSetup?: CallbackSetup;
 };
 
 /**
@@ -10293,9 +10276,7 @@ export type IntegrationConfig = ({
   kind: 'telegram';
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfig) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfig);
+} & ConnectedTelegramConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -10304,9 +10285,7 @@ export type IntegrationConfigInput = ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
-} & ConnectedTelegramConfigInput) | ({
-  kind: 'connectedSms';
-} & ConnectedSmsConfigInput);
+} & ConnectedTelegramConfigInput);
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -10333,7 +10312,6 @@ export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
   TELEGRAM: 'telegram',
-  SMS: 'sms',
   GENERIC: 'generic'
 } as const;
 
@@ -13016,7 +12994,6 @@ export type ProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  smsSendSchema: string;
 };
 
 /**
@@ -15602,13 +15579,6 @@ export type SmsReceivedWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: SmsReceivedWebhookData;
-};
-
-/**
- * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
- */
-export type SmsSenderSettings = {
-  [key: string]: string;
 };
 
 /**

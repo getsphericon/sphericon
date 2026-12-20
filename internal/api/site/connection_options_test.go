@@ -51,7 +51,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	require.Equal(t, siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount), catalog[0].SenderSetupMode)
-	assert.Contains(t, catalog[0].SmsSendSchema, `"dependsOn": ["region"]`)
+	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"dependsOn": ["region"]`)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
@@ -69,20 +69,20 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, page.Options)
 
-	create := func(settings siteapi.SmsSenderSettings) (*siteapi.SiteIntegrationResource, error) {
+	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
 		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: settings},
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+				smsSender("vonage", account.ID, settings),
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	}
-	_, err = create(siteapi.SmsSenderSettings{"region": "west", "from": "EastShop"})
+	_, err = create(siteapi.SiteSenderValues{"region": "west", "from": "EastShop"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(problem.Errors))
+	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(problem.Errors))
 	// test writes: save the sender once the account and dependency authorize it.
-	sender, err := create(siteapi.SmsSenderSettings{"region": "east", "from": "EastShop"})
+	sender, err := create(siteapi.SiteSenderValues{"region": "east", "from": "EastShop"})
 	require.NoError(t, err)
-	require.Equal(t, siteapi.SmsSenderSettings{"region": "east", "from": "EastShop"}, sender.Config.OneOf.ConnectedSmsConfig.Settings)
+	require.Equal(t, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}, sender.Config.OneOf.SiteGenericConfig.Values)
 }
 
 func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
@@ -124,21 +124,21 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	create := func(settings siteapi.SmsSenderSettings) (*siteapi.SiteIntegrationResource, error) {
+	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
 		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: settings},
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+				smsSender("vonage", account.ID, settings),
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	}
 	// test writes: a sender the schema refuses, then one it takes.
-	_, err = create(siteapi.SmsSenderSettings{"from": "has!"})
+	_, err = create(siteapi.SiteSenderValues{"from": "has!"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/settings/from")
-	_, err = create(siteapi.SmsSenderSettings{})
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/values/from")
+	_, err = create(siteapi.SiteSenderValues{})
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/settings/from")
-	sender, err := create(siteapi.SmsSenderSettings{"from": "Globex"})
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/values/from")
+	sender, err := create(siteapi.SiteSenderValues{"from": "Globex"})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SmsSenderSettings{"from": "Globex"}, sender.Config.OneOf.ConnectedSmsConfig.Settings)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "Globex"}, sender.Config.OneOf.SiteGenericConfig.Values)
 }

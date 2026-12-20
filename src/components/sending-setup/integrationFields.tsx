@@ -3,7 +3,6 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type {
   zFirstSenderConfigInput,
@@ -12,7 +11,7 @@ import type {
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { senderFieldRequired } from './providerSetup.ts'
-import type { ConnectTile, SmsSenderSetup } from './providerSetup.ts'
+import type { ConnectTile } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
 
@@ -36,19 +35,8 @@ function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   )
 }
 
-// The access of an account that is not saved yet, which a sender's options are looked up with.
-export interface SenderAccount {
-  providerId: string
-  authorization: Record<string, string>
-}
-
-const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspaceId'> & {
-  smsSetup: SmsSenderSetup | undefined
-  access: SenderAccount | undefined
-} = {
+const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspaceId'> = {
   workspaceId: '',
-  smsSetup: undefined,
-  access: undefined,
 }
 
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
@@ -59,7 +47,7 @@ export const ConfigFields = withFieldGroup({
     ...startingProps,
     fixedConnection: false,
   },
-  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup, access }) {
+  render: function Render({ group, workspaceId, section, fixedConnection }) {
     const { t } = useTranslation()
     const currentConfig: ConfigValues & { connectionId?: string } = useSelector(
       group.store,
@@ -81,11 +69,7 @@ export const ConfigFields = withFieldGroup({
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.connections.loadError)}
           >
-            <SenderConnections
-              workspaceId={workspaceId}
-              kind={kind}
-              smsSchemaFor={smsSetup?.schemaFor}
-            >
+            <SenderConnections workspaceId={workspaceId} kind={kind}>
               {(options) => (
                 <group.AppField
                   name="config.connectionId"
@@ -113,44 +97,6 @@ export const ConfigFields = withFieldGroup({
         </>
       )
 
-    switch (kind) {
-      case 'connectedTelegram':
-        return connection()
-      case 'connectedSms': {
-        // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
-        // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider
-        // has its own.
-        const schema = smsSetup?.schemaFor(connectionId ?? '')
-        if (!shows('settings')) {
-          return null
-        }
-        return (
-          <>
-            {connection((nextConnectionId) =>
-              group.setFieldValue(
-                'config.settings',
-                schemaDefaults(smsSetup?.schemaFor(nextConnectionId) ?? ''),
-              ),
-            )}
-            {smsSetup && schema && (
-              <group.AppField name="config.settings" validators={smsSetup.validators}>
-                {(field) => (
-                  <field.SchemaField
-                    schema={schema}
-                    parts={smsSetup.parts}
-                    connection={
-                      connectionId
-                        ? { workspaceId, connectionId }
-                        : access && { workspaceId, access }
-                    }
-                  />
-                )}
-              </group.AppField>
-            )}
-          </>
-        )
-      }
-    }
-    return null
+    return connection()
   },
 })

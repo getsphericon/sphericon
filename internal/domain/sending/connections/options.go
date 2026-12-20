@@ -47,7 +47,7 @@ func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, sett
 	values := settings.Trimmed()
 	if err := setup.SMS.Validate(values); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return form.Under(fieldname.Settings).Under(fieldname.Config)
+			return form.Under(fieldname.Values).Under(fieldname.Config)
 		}
 		return err
 	}
@@ -61,7 +61,7 @@ func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, sett
 	if page.NextPageToken != "" || !slices.ContainsFunc(page.Options, func(option providercatalog.ResourceOption) bool {
 		return option.Value == values[providers.SMSSenderSetting]
 	}) {
-		return setup.SMS.Refuse(providers.SMSSenderSetting, i18n.ErrorsProviderSettingNotOffered).Under(fieldname.Settings).Under(fieldname.Config)
+		return setup.SMS.Refuse(providers.SMSSenderSetting, i18n.ErrorsProviderSettingNotOffered).Under(fieldname.Values).Under(fieldname.Config)
 	}
 	return nil
 }

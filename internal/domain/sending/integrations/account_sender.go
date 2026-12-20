@@ -55,10 +55,6 @@ func (m *Module) checkNewTelegramAccount(ctx context.Context, s *ent.Scoped, acc
 // configOnAccount names the Connection a sender sends through.
 func configOnAccount(config ConfigInput, connectionID int64) ConfigInput {
 	switch {
-	case config.SMS != nil:
-		sender := *config.SMS
-		sender.ConnectionID = connectionID
-		config.SMS = &sender
 	case config.Telegram != nil:
 		sender := *config.Telegram
 		sender.ConnectionID = connectionID

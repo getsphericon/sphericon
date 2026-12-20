@@ -27483,345 +27483,6 @@ func (s *ConfirmationResource) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *ConnectedSmsConfig) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedSmsConfig) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("connectionId")
-		s.ConnectionId.Encode(e)
-	}
-	{
-		e.FieldStart("settings")
-		s.Settings.Encode(e)
-	}
-	{
-		e.FieldStart("callbackSetup")
-		s.CallbackSetup.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfConnectedSmsConfig = [4]string{
-	0: "kind",
-	1: "connectionId",
-	2: "settings",
-	3: "callbackSetup",
-}
-
-// Decode decodes ConnectedSmsConfig from json.
-func (s *ConnectedSmsConfig) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedSmsConfig to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "connectionId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ConnectionId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"connectionId\"")
-			}
-		case "settings":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Settings.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"settings\"")
-			}
-		case "callbackSetup":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.CallbackSetup.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"callbackSetup\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedSmsConfig")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedSmsConfig) {
-					name = jsonFieldsNameOfConnectedSmsConfig[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedSmsConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedSmsConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ConnectedSmsConfigInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedSmsConfigInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("connectionId")
-		s.ConnectionId.Encode(e)
-	}
-	{
-		e.FieldStart("settings")
-		s.Settings.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfConnectedSmsConfigInput = [3]string{
-	0: "kind",
-	1: "connectionId",
-	2: "settings",
-}
-
-// Decode decodes ConnectedSmsConfigInput from json.
-func (s *ConnectedSmsConfigInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedSmsConfigInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "connectionId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ConnectionId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"connectionId\"")
-			}
-		case "settings":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Settings.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"settings\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedSmsConfigInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedSmsConfigInput) {
-					name = jsonFieldsNameOfConnectedSmsConfigInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedSmsConfigInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedSmsConfigInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ConnectedSmsConfigInputKind as json.
-func (s ConnectedSmsConfigInputKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ConnectedSmsConfigInputKind from json.
-func (s *ConnectedSmsConfigInputKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedSmsConfigInputKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ConnectedSmsConfigInputKind(v) {
-	case ConnectedSmsConfigInputKindConnectedSms:
-		*s = ConnectedSmsConfigInputKindConnectedSms
-	default:
-		*s = ConnectedSmsConfigInputKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ConnectedSmsConfigInputKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedSmsConfigInputKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ConnectedSmsConfigKind as json.
-func (s ConnectedSmsConfigKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ConnectedSmsConfigKind from json.
-func (s *ConnectedSmsConfigKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedSmsConfigKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ConnectedSmsConfigKind(v) {
-	case ConnectedSmsConfigKindConnectedSms:
-		*s = ConnectedSmsConfigKindConnectedSms
-	default:
-		*s = ConnectedSmsConfigKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ConnectedSmsConfigKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedSmsConfigKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *ConnectedTelegramConfig) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -37139,20 +36800,6 @@ func (s CreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				s.ConnectionId.Encode(e)
 			}
 		}
-	case ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
-		e.FieldStart("kind")
-		e.Str("connectedSms")
-		{
-			s := s.ConnectedSmsConfigInput
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-			{
-				e.FieldStart("settings")
-				s.Settings.Encode(e)
-			}
-		}
 	}
 }
 
@@ -37185,9 +36832,6 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "connectedTelegram":
 					s.Type = ConnectedTelegramConfigInputCreateIntegrationConfigInputSum
 					found = true
-				case "connectedSms":
-					s.Type = ConnectedSmsConfigInputCreateIntegrationConfigInputSum
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -37208,10 +36852,6 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		}
 	case ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
 		if err := s.ConnectedTelegramConfigInput.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
-		if err := s.ConnectedSmsConfigInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -55169,15 +54809,22 @@ func (s *GenericConfig) encodeFields(e *jx.Encoder) {
 		e.FieldStart("address")
 		e.Str(s.Address)
 	}
+	{
+		if s.CallbackSetup.Set {
+			e.FieldStart("callbackSetup")
+			s.CallbackSetup.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfGenericConfig = [6]string{
+var jsonFieldsNameOfGenericConfig = [7]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
 	3: "channel",
 	4: "values",
 	5: "address",
+	6: "callbackSetup",
 }
 
 // Decode decodes GenericConfig from json.
@@ -55252,6 +54899,16 @@ func (s *GenericConfig) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"address\"")
+			}
+		case "callbackSetup":
+			if err := func() error {
+				s.CallbackSetup.Reset()
+				if err := s.CallbackSetup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"callbackSetup\"")
 			}
 		default:
 			return d.Skip()
@@ -58375,20 +58032,6 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				s.ConnectionId.Encode(e)
 			}
 		}
-	case ConnectedSmsConfigInputIntegrationConfigInputSum:
-		e.FieldStart("kind")
-		e.Str("connectedSms")
-		{
-			s := s.ConnectedSmsConfigInput
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-			{
-				e.FieldStart("settings")
-				s.Settings.Encode(e)
-			}
-		}
 	}
 }
 
@@ -58421,9 +58064,6 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "connectedTelegram":
 					s.Type = ConnectedTelegramConfigInputIntegrationConfigInputSum
 					found = true
-				case "connectedSms":
-					s.Type = ConnectedSmsConfigInputIntegrationConfigInputSum
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -58444,10 +58084,6 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		}
 	case ConnectedTelegramConfigInputIntegrationConfigInputSum:
 		if err := s.ConnectedTelegramConfigInput.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedSmsConfigInputIntegrationConfigInputSum:
-		if err := s.ConnectedSmsConfigInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -58505,6 +58141,12 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				e.FieldStart("address")
 				e.Str(s.Address)
 			}
+			{
+				if s.CallbackSetup.Set {
+					e.FieldStart("callbackSetup")
+					s.CallbackSetup.Encode(e)
+				}
+			}
 		}
 	case TelegramConfigIntegrationConfigSum:
 		e.FieldStart("kind")
@@ -58536,24 +58178,6 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("username")
 				e.Str(s.Username)
-			}
-		}
-	case ConnectedSmsConfigIntegrationConfigSum:
-		e.FieldStart("kind")
-		e.Str("connectedSms")
-		{
-			s := s.ConnectedSmsConfig
-			{
-				e.FieldStart("connectionId")
-				s.ConnectionId.Encode(e)
-			}
-			{
-				e.FieldStart("settings")
-				s.Settings.Encode(e)
-			}
-			{
-				e.FieldStart("callbackSetup")
-				s.CallbackSetup.Encode(e)
 			}
 		}
 	}
@@ -58591,9 +58215,6 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 				case "connectedTelegram":
 					s.Type = ConnectedTelegramConfigIntegrationConfigSum
 					found = true
-				case "connectedSms":
-					s.Type = ConnectedSmsConfigIntegrationConfigSum
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -58618,10 +58239,6 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 		}
 	case ConnectedTelegramConfigIntegrationConfigSum:
 		if err := s.ConnectedTelegramConfig.Decode(d); err != nil {
-			return err
-		}
-	case ConnectedSmsConfigIntegrationConfigSum:
-		if err := s.ConnectedSmsConfig.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -58842,8 +58459,6 @@ func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
 		*s = IntegrationProviderSes
 	case IntegrationProviderTelegram:
 		*s = IntegrationProviderTelegram
-	case IntegrationProviderSMS:
-		*s = IntegrationProviderSMS
 	case IntegrationProviderGeneric:
 		*s = IntegrationProviderGeneric
 	default:
@@ -69225,6 +68840,46 @@ func (s OptBroadcastChannel) MarshalJSON() ([]byte, error) {
 func (s *OptBroadcastChannel) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptBroadcastChannel{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CallbackSetup as json.
+func (o OptCallbackSetup) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CallbackSetup from json.
+func (o *OptCallbackSetup) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptCallbackSetup to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptCallbackSetup) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptCallbackSetup) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptCallbackSetup{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -80220,13 +79875,9 @@ func (s *ProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		e.FieldStart("accountSchema")
 		e.Str(s.AccountSchema)
 	}
-	{
-		e.FieldStart("smsSendSchema")
-		e.Str(s.SmsSendSchema)
-	}
 }
 
-var jsonFieldsNameOfProviderCatalogEntry = [14]string{
+var jsonFieldsNameOfProviderCatalogEntry = [13]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -80240,7 +79891,6 @@ var jsonFieldsNameOfProviderCatalogEntry = [14]string{
 	10: "setup",
 	11: "unsupported",
 	12: "accountSchema",
-	13: "smsSendSchema",
 }
 
 // Decode decodes ProviderCatalogEntry from json.
@@ -80408,18 +80058,6 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountSchema\"")
 			}
-		case "smsSendSchema":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				v, err := d.Str()
-				s.SmsSendSchema = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"smsSendSchema\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -80431,7 +80069,7 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b01111000,
-		0b00110111,
+		0b00010111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -98577,62 +98215,6 @@ func (s SmsBroadcastResourceChannel) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SmsBroadcastResourceChannel) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s SmsSenderSettings) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s SmsSenderSettings) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		e.Str(elem)
-	}
-}
-
-// Decode decodes SmsSenderSettings from json.
-func (s *SmsSenderSettings) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SmsSenderSettings to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem string
-		if err := func() error {
-			v, err := d.Str()
-			elem = string(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SmsSenderSettings")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SmsSenderSettings) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SmsSenderSettings) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

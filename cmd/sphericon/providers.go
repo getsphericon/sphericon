@@ -76,7 +76,7 @@ func managedVonageCommand(env string) *cli.Command {
 			if err != nil {
 				return err
 			}
-			_, err = fmt.Fprintf(out(cmd), "Connection %d, sender %d\n", sender.Config.SMS.ConnectionID, sender.Row.ID)
+			_, err = fmt.Fprintf(out(cmd), "Connection %d, sender %d\n", *sender.Config.Generic.ConnectionID, sender.Row.ID)
 			return err
 		}),
 	}

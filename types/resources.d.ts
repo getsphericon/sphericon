@@ -3774,7 +3774,6 @@ export default interface Resources {
       },
       "connections": {
         "addTelegram": "Connect a Telegram bot",
-        "addVonage": "Connect an SMS account",
         "back": "Back",
         "checkError": "Could not complete the connection check. Try again.",
         "checking": "Checking connection",

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSmsConfig}, {@link ConnectedTelegramConfig}, {@link GenericConfig}, {@link TelegramConfig}
+ * Composed type wrapper for classes {@link ConnectedTelegramConfig}, {@link GenericConfig}, {@link TelegramConfig}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,9 +38,7 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("connectedSms".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedSmsConfig(new ConnectedSmsConfig());
-            } else if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
+            if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedTelegramConfig(new ConnectedTelegramConfig());
             } else if ("generic".equalsIgnoreCase(mappingValue)) {
                 result.setGenericConfig(new GenericConfig());
@@ -59,14 +57,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         return this.backingStore;
     }
     /**
-     * Gets the ConnectedSmsConfig property value. Composed type representation for type {@link ConnectedSmsConfig}
-     * @return a {@link ConnectedSmsConfig}
-     */
-    @jakarta.annotation.Nullable
-    public ConnectedSmsConfig getConnectedSmsConfig() {
-        return this.backingStore.get("connectedSmsConfig");
-    }
-    /**
      * Gets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}
      * @return a {@link ConnectedTelegramConfig}
      */
@@ -80,9 +70,7 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getConnectedSmsConfig() != null) {
-            return this.getConnectedSmsConfig().getFieldDeserializers();
-        } else if (this.getConnectedTelegramConfig() != null) {
+        if (this.getConnectedTelegramConfig() != null) {
             return this.getConnectedTelegramConfig().getFieldDeserializers();
         } else if (this.getGenericConfig() != null) {
             return this.getGenericConfig().getFieldDeserializers();
@@ -113,9 +101,7 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getConnectedSmsConfig() != null) {
-            writer.writeObjectValue(null, this.getConnectedSmsConfig());
-        } else if (this.getConnectedTelegramConfig() != null) {
+        if (this.getConnectedTelegramConfig() != null) {
             writer.writeObjectValue(null, this.getConnectedTelegramConfig());
         } else if (this.getGenericConfig() != null) {
             writer.writeObjectValue(null, this.getGenericConfig());
@@ -130,13 +116,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the ConnectedSmsConfig property value. Composed type representation for type {@link ConnectedSmsConfig}
-     * @param value Value to set for the ConnectedSmsConfig property.
-     */
-    public void setConnectedSmsConfig(@jakarta.annotation.Nullable final ConnectedSmsConfig value) {
-        this.backingStore.set("connectedSmsConfig", value);
     }
     /**
      * Sets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}

@@ -120,7 +120,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
         deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
         deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfEnumValues(ProviderCategory::forValue)); });
@@ -133,7 +133,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("setup", (n) -> { this.setSetup(n.getEnumValue(ProviderSetup::forValue)); });
         deserializerMap.put("setupInstructions", (n) -> { this.setSetupInstructions(n.getStringValue()); });
-        deserializerMap.put("smsSendSchema", (n) -> { this.setSmsSendSchema(n.getStringValue()); });
         deserializerMap.put("unsupported", (n) -> { this.setUnsupported(n.getObjectValue(ProviderUnsupported::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -178,14 +177,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("setupInstructions");
     }
     /**
-     * Gets the smsSendSchema property value. The smsSendSchema property
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getSmsSendSchema() {
-        return this.backingStore.get("smsSendSchema");
-    }
-    /**
      * Gets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
      * @return a {@link ProviderUnsupported}
      */
@@ -211,7 +202,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         writer.writeStringValue("providerId", this.getProviderId());
         writer.writeEnumValue("setup", this.getSetup());
         writer.writeStringValue("setupInstructions", this.getSetupInstructions());
-        writer.writeStringValue("smsSendSchema", this.getSmsSendSchema());
         writer.writeObjectValue("unsupported", this.getUnsupported());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -313,13 +303,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      */
     public void setSetupInstructions(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("setupInstructions", value);
-    }
-    /**
-     * Sets the smsSendSchema property value. The smsSendSchema property
-     * @param value Value to set for the smsSendSchema property.
-     */
-    public void setSmsSendSchema(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("smsSendSchema", value);
     }
     /**
      * Sets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.

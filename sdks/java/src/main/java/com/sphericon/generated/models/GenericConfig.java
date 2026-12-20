@@ -67,6 +67,14 @@ public class GenericConfig implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore;
     }
     /**
+     * Gets the callbackSetup property value. How an SMS sender&apos;s callbacks reach the Integration&apos;s hook; absent for a sender of another Channel.
+     * @return a {@link CallbackSetup}
+     */
+    @jakarta.annotation.Nullable
+    public CallbackSetup getCallbackSetup() {
+        return this.backingStore.get("callbackSetup");
+    }
+    /**
      * Gets the channel property value. The Channel the sender sends on.
      * @return a {@link IntegrationChannel}
      */
@@ -88,8 +96,9 @@ public class GenericConfig implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("address", (n) -> { this.setAddress(n.getStringValue()); });
+        deserializerMap.put("callbackSetup", (n) -> { this.setCallbackSetup(n.getEnumValue(CallbackSetup::forValue)); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
         deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(GenericConfigKind::forValue)); });
@@ -128,6 +137,7 @@ public class GenericConfig implements AdditionalDataHolder, BackedModel, Parsabl
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("address", this.getAddress());
+        writer.writeEnumValue("callbackSetup", this.getCallbackSetup());
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("connectionId", this.getConnectionId());
         writer.writeEnumValue("kind", this.getKind());
@@ -156,6 +166,13 @@ public class GenericConfig implements AdditionalDataHolder, BackedModel, Parsabl
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the callbackSetup property value. How an SMS sender&apos;s callbacks reach the Integration&apos;s hook; absent for a sender of another Channel.
+     * @param value Value to set for the callbackSetup property.
+     */
+    public void setCallbackSetup(@jakarta.annotation.Nullable final CallbackSetup value) {
+        this.backingStore.set("callbackSetup", value);
     }
     /**
      * Sets the channel property value. The Channel the sender sends on.

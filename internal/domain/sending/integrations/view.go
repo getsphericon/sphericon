@@ -144,9 +144,6 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			return nil, err
 		}
 		providerID := row.Provider.ID()
-		if row.Provider == providers.SMS && row.ConnectionID != nil {
-			providerID = providerIDs[*row.ConnectionID]
-		}
 		if cfg.Generic != nil {
 			providerID = cfg.Generic.ProviderID
 		}

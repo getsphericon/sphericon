@@ -29,12 +29,6 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 	connectionID := EntityID(*view.Row.ConnectionID)
 	var settings siteapi.EditableSenderConfigSum
 	switch {
-	case config.SMS != nil:
-		c := config.SMS
-		settings = siteapi.NewEditableSmsSenderSettingsEditableSenderConfigSum(siteapi.EditableSmsSenderSettings{
-			Kind: siteapi.EditableSmsSenderSettingsKindConnectedSms, ConnectionId: connectionID,
-			Settings: siteapi.SmsSenderSettings(c.Settings),
-		})
 	case config.Telegram != nil:
 		settings = siteapi.NewEditableTelegramSenderSettingsEditableSenderConfigSum(siteapi.EditableTelegramSenderSettings{
 			Kind: siteapi.EditableTelegramSenderSettingsKindConnectedTelegram, ConnectionId: connectionID,

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSmsConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
+ * Composed type wrapper for classes ConnectedTelegramConfigInput, GenericConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,9 +37,7 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('connectedSms' === $mappingValue) {
-                $result->setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
-            } else if ('connectedTelegram' === $mappingValue) {
+            if ('connectedTelegram' === $mappingValue) {
                 $result->setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
             } else if ('generic' === $mappingValue) {
                 $result->setGenericConfigInput(new GenericConfigInput());
@@ -54,18 +52,6 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function getBackingStore(): BackingStore {
         return $this->backingStore;
-    }
-
-    /**
-     * Gets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
-     * @return ConnectedSmsConfigInput|null
-    */
-    public function getConnectedSmsConfigInput(): ?ConnectedSmsConfigInput {
-        $val = $this->getBackingStore()->get('connectedSmsConfigInput');
-        if (is_null($val) || $val instanceof ConnectedSmsConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfigInput'");
     }
 
     /**
@@ -85,9 +71,7 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getConnectedSmsConfigInput() !== null) {
-            return $this->getConnectedSmsConfigInput()->getFieldDeserializers();
-        } else if ($this->getConnectedTelegramConfigInput() !== null) {
+        if ($this->getConnectedTelegramConfigInput() !== null) {
             return $this->getConnectedTelegramConfigInput()->getFieldDeserializers();
         } else if ($this->getGenericConfigInput() !== null) {
             return $this->getGenericConfigInput()->getFieldDeserializers();
@@ -112,9 +96,7 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getConnectedSmsConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getConnectedSmsConfigInput());
-        } else if ($this->getConnectedTelegramConfigInput() !== null) {
+        if ($this->getConnectedTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedTelegramConfigInput());
         } else if ($this->getGenericConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getGenericConfigInput());
@@ -127,14 +109,6 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
-    }
-
-    /**
-     * Sets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
-     * @param ConnectedSmsConfigInput|null $value Value to set for the ConnectedSmsConfigInput property.
-    */
-    public function setConnectedSmsConfigInput(?ConnectedSmsConfigInput $value): void {
-        $this->getBackingStore()->set('connectedSmsConfigInput', $value);
     }
 
     /**

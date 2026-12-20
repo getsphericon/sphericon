@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .callback_setup import CallbackSetup
     from .generic_config_kind import GenericConfig_kind
     from .integration_channel import IntegrationChannel
     from .sender_values import SenderValues
@@ -22,6 +23,8 @@ class GenericConfig(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
     address: Optional[str] = None
+    # How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+    callback_setup: Optional[CallbackSetup] = None
     # The Channel the sender sends on.
     channel: Optional[IntegrationChannel] = None
     # The Connection the sender sends through.
@@ -49,16 +52,19 @@ class GenericConfig(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .callback_setup import CallbackSetup
         from .generic_config_kind import GenericConfig_kind
         from .integration_channel import IntegrationChannel
         from .sender_values import SenderValues
 
+        from .callback_setup import CallbackSetup
         from .generic_config_kind import GenericConfig_kind
         from .integration_channel import IntegrationChannel
         from .sender_values import SenderValues
 
         fields: dict[str, Callable[[Any], None]] = {
             "address": lambda n : setattr(self, 'address', n.get_str_value()),
+            "callbackSetup": lambda n : setattr(self, 'callback_setup', n.get_enum_value(CallbackSetup)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
             "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(GenericConfig_kind)),
@@ -76,6 +82,7 @@ class GenericConfig(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("address", self.address)
+        writer.write_enum_value("callbackSetup", self.callback_setup)
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("connectionId", self.connection_id)
         writer.write_enum_value("kind", self.kind)

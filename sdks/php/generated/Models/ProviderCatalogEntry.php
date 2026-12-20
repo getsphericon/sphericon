@@ -166,7 +166,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'setup' => fn(ParseNode $n) => $o->setSetup($n->getEnumValue(ProviderSetup::class)),
             'setupInstructions' => fn(ParseNode $n) => $o->setSetupInstructions($n->getStringValue()),
-            'smsSendSchema' => fn(ParseNode $n) => $o->setSmsSendSchema($n->getStringValue()),
             'unsupported' => fn(ParseNode $n) => $o->setUnsupported($n->getObjectValue([ProviderUnsupported::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -232,18 +231,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the smsSendSchema property value. The smsSendSchema property
-     * @return string|null
-    */
-    public function getSmsSendSchema(): ?string {
-        $val = $this->getBackingStore()->get('smsSendSchema');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'smsSendSchema'");
-    }
-
-    /**
      * Gets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
      * @return ProviderUnsupported|null
     */
@@ -272,7 +259,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeEnumValue('setup', $this->getSetup());
         $writer->writeStringValue('setupInstructions', $this->getSetupInstructions());
-        $writer->writeStringValue('smsSendSchema', $this->getSmsSendSchema());
         $writer->writeObjectValue('unsupported', $this->getUnsupported());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -387,14 +373,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function setSetupInstructions(?string $value): void {
         $this->getBackingStore()->set('setupInstructions', $value);
-    }
-
-    /**
-     * Sets the smsSendSchema property value. The smsSendSchema property
-     * @param string|null $value Value to set for the smsSendSchema property.
-    */
-    public function setSmsSendSchema(?string $value): void {
-        $this->getBackingStore()->set('smsSendSchema', $value);
     }
 
     /**

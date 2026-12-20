@@ -22,10 +22,6 @@ const (
 	SES  Provider = "ses"
 	// Telegram is a Workspace's own Telegram bot, reached through the Bot API.
 	Telegram Provider = "telegram"
-	// SMS is an SMS route that sends through a Workspace Connection. The Connection's own provider
-	// (its adapter's manifest) says which service sends, what a sender must look like and how its
-	// callbacks are verified: the route keeps none of that.
-	SMS Provider = "sms"
 	// Generic is a sender of any Provider, stored as its Channel, its Connection and the values of
 	// the Provider's use schema (ADR 0319): the app names no Provider for it. It sends on whatever
 	// Channel its row says, so it has no Channel of its own.
@@ -33,7 +29,7 @@ const (
 )
 
 // order is every Provider, in the order the enum lists them.
-var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Telegram: 2, SMS: 3, Generic: 4}
+var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Telegram: 2, Generic: 3}
 
 // channelOf is the Channel each Provider sends on. A Provider belongs to exactly one Channel: an
 // Integration's channel is read from here.
@@ -41,7 +37,6 @@ var channelOf = map[Provider]channels.Channel{
 	SMTP:     channels.Email,
 	SES:      channels.Email,
 	Telegram: channels.Telegram,
-	SMS:      channels.SMS,
 	// Generic sends on its row's Channel.
 	Generic: "",
 }

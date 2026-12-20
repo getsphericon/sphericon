@@ -38,6 +38,12 @@ namespace Sphericon.Generated.Models
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>How an SMS sender&apos;s callbacks reach the Integration&apos;s hook; absent for a sender of another Channel.</summary>
+        public global::Sphericon.Generated.Models.CallbackSetup? CallbackSetup
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CallbackSetup?>("callbackSetup"); }
+            set { BackingStore?.Set("callbackSetup", value); }
+        }
         /// <summary>The Channel the sender sends on.</summary>
         public global::Sphericon.Generated.Models.IntegrationChannel? Channel
         {
@@ -125,6 +131,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "address", n => { Address = n.GetStringValue(); } },
+                { "callbackSetup", n => { CallbackSetup = n.GetEnumValue<global::Sphericon.Generated.Models.CallbackSetup>(); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>(); } },
                 { "connectionId", n => { ConnectionId = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.GenericConfig_kind>(); } },
@@ -140,6 +147,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("address", Address);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.CallbackSetup>("callbackSetup", CallbackSetup);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>("channel", Channel);
             writer.WriteStringValue("connectionId", ConnectionId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.GenericConfig_kind>("kind", Kind);

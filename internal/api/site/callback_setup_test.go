@@ -117,17 +117,25 @@ type callbackSetupFixture struct {
 func (f callbackSetupFixture) sender(connection siteapi.EntityId, from string) (*siteapi.SiteIntegrationResource, error) {
 	// test writes: a sender on the Connection, whose callbacks the app sets or leaves to the user.
 	return f.owner.SiteIntegrationsCreate(context.Background(), &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: connection, Settings: siteapi.SmsSenderSettings{"from": from}},
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender(providerOf(connection), connection, siteapi.SiteSenderValues{"from": from}),
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: f.workspace})
 }
 
+// providerOf is the Provider of the fixture Connection.
+func providerOf(connection siteapi.EntityId) string {
+	if connection == plainAccount {
+		return plainProvider
+	}
+	return capableProvider
+}
+
 func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.CallbackSetup {
 	t.Helper()
-	cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	return cfg.CallbackSetup
+	return cfg.CallbackSetup.Or("")
 }
 
 func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
@@ -202,7 +210,7 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 		text  string
 	}{
 		{"BADKEY", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, "/config/connectionId", "Fixture SMS vonage does not accept"},
-		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "/config/settings/from", "Fixture SMS vonage account has no NOSENDER"},
+		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "/config/values/from", "Fixture SMS vonage account has no NOSENDER"},
 		{"BUSY", integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, "/config", "Fixture SMS vonage could not be reached"},
 		{"OTHER", integrationv1.CheckIssue(99), "/config", "Fixture SMS vonage refused"},
 	} {

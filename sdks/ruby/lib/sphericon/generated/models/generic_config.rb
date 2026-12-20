@@ -32,6 +32,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+        def callback_setup
+          @backing_store.get("callbackSetup")
+        end
+
+        def callback_setup=(value)
+          @backing_store.set("callbackSetup", value)
+        end
+
         # The Channel the sender sends on.
         def channel
           @backing_store.get("channel")
@@ -98,6 +107,7 @@ module Sphericon
         def get_field_deserializers
           {
             "address" => ->(n) { @backing_store.set("address", n.get_string_value) },
+            "callbackSetup" => ->(n) { @backing_store.set("callbackSetup", n.get_enum_value(Sphericon::Generated::Models::CallbackSetup)) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
             "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::GenericConfigKind)) },
@@ -113,6 +123,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("address", @backing_store.get("address"))
+          writer.write_enum_value("callbackSetup", @backing_store.get("callbackSetup"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("connectionId", @backing_store.get("connectionId"))
           writer.write_enum_value("kind", @backing_store.get("kind"))

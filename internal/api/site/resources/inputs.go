@@ -1437,9 +1437,6 @@ var errUnknownProvider = errors.New("unsupported provider")
 // provider-neutral input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.ConnectedSmsConfigInputSiteIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
@@ -1452,9 +1449,6 @@ func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integ
 // integrationCreateConfigIn maps sender selection on creation.
 func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
@@ -1480,9 +1474,6 @@ func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.
 // firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
 func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.FirstSenderSmsConfigFirstSenderConfigInputSum:
-		cfg := in.OneOf.FirstSenderSmsConfig
-		return integrations.ConfigInput{SMS: &integrations.SMSConfig{Settings: cfg.Settings}}, nil
 	case siteapi.FirstSenderTelegramConfigFirstSenderConfigInputSum:
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}}, nil
 	case siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum:

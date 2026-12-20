@@ -348,7 +348,6 @@ const (
 	SendsEmail                                    = "sendsEmail"
 	SentAt                                        = "sentAt"
 	ServerOnly                                    = "serverOnly"
-	Settings                                      = "settings"
 	Share                                         = "share"
 	ShortLinkLength                               = "shortLinkLength"
 	ShowPopupDirectly                             = "showPopupDirectly"
