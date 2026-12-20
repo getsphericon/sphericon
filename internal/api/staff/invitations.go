@@ -7,6 +7,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) StaffInvitationsList(ctx context.Context) (*staffapi.StaffInvitationList, error) {
@@ -14,7 +15,7 @@ func (h *Handlers) StaffInvitationsList(ctx context.Context) (*staffapi.StaffInv
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffInvitationList{Items: mapper.StaffInvitationsToResources(invitations)}, nil
+	return mapper.StaffInvitationsListPage(pagination.Whole(invitations)), nil
 }
 
 func (h *Handlers) StaffInvitationsCreate(ctx context.Context, req *staffapi.StaffInvitationInput) (*staffapi.StaffInvitationIssued, error) {

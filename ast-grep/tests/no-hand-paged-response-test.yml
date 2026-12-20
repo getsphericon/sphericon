@@ -32,6 +32,18 @@ valid:
     	}
     	return pagination.Cursor(rows, limit, cursor, changeCursor), nil
     }
+  - |
+    func (h *Handlers) SiteCustomFieldsList(ctx context.Context, _ siteapi.SiteCustomFieldsListParams) (*siteapi.SiteCustomFieldsListOK, error) {
+    	items, err := h.Contacts.CustomFields(ctx, workspaceScope(ctx))
+    	if err != nil {
+    		return nil, err
+    	}
+    	return mapper.CustomFieldsListPage(pagination.Whole(items)), nil
+    }
+  - |
+    func (h *Handlers) SendingDomainRates(ctx context.Context) (*externalapi.SendingDomainRatesList, error) {
+    	return mapper.SendingDomainRatesList(pagination.NewestPage[reputation.DomainRates]{Items: rates}, days), nil
+    }
 invalid:
   - |
     func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (siteapi.SiteContactsListRes, error) {
@@ -72,4 +84,22 @@ invalid:
     func (m *Module) UserFeed(ctx context.Context, cursor string, limit int) (UserFeedPage, error) {
     	page := UserFeedPage{HasMore: len(entries) > limit}
     	return page, nil
+    }
+  - |
+    func (h *Handlers) SiteAttentionList(ctx context.Context) (*siteapi.SiteAttentionList, error) {
+    	items, err := h.Attention.List(ctx, workspaceScope(ctx))
+    	if err != nil {
+    		return nil, err
+    	}
+    	return &siteapi.SiteAttentionList{Items: mapper.AttentionItemsToResources(items)}, nil
+    }
+  - |
+    func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context) (*serviceapi.HoldList, error) {
+    	return &serviceapi.HoldList{Items: serviceMapper.HoldsToResources(rows)}, nil
+    }
+  - |
+    func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditListParams) (*siteapi.AuditEntryList, error) {
+    	out := &siteapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}
+    	out.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)
+    	return out, nil
     }

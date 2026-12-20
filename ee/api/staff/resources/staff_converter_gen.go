@@ -75,6 +75,12 @@ func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []s
 	}
 	return staffeeapiStaffAuditEntryResourceList
 }
+func (c *StaffConverterImpl) AuditEntryList(source auditlog.Page) *staffee.StaffAuditEntryList {
+	var staffeeapiStaffAuditEntryList staffee.StaffAuditEntryList
+	staffeeapiStaffAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
+	staffeeapiStaffAuditEntryList.NextCursor = omitEmpty(source.Next)
+	return &staffeeapiStaffAuditEntryList
+}
 func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.StaffAuditEntryResource {
 	var staffeeapiStaffAuditEntryResource staffee.StaffAuditEntryResource
 	staffeeapiStaffAuditEntryResource.ID = StaffeeEntityID(source.ID)

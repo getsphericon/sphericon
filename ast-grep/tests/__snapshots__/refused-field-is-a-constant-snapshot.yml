@@ -1,5 +1,59 @@
 id: refused-field-is-a-constant
 snapshots:
+  "func check() error {\n\treturn errInvalidCode.On(\"code\").Args(nil)\n}\n":
+    labels:
+      - source: errInvalidCode.On("code")
+        style: primary
+        start: 29
+        end: 54
+  "func check() error {\n\treturn validation.ErrPatternMismatch.On(\"host\")\n}\n":
+    labels:
+      - source: validation.ErrPatternMismatch.On("host")
+        style: primary
+        start: 29
+        end: 69
+  "func check() {\n\t_ = validation.Min(\"perDay\", n, 1)\n}\n":
+    labels:
+      - source: validation.Min("perDay", n, 1)
+        style: primary
+        start: 20
+        end: 50
+  "func check() {\n\t_ = validation.MinItems(\"tags\", n, 1)\n}\n":
+    labels:
+      - source: validation.MinItems("tags", n, 1)
+        style: primary
+        start: 20
+        end: 53
+  "func check() {\n\t_ = validation.MinLength(\"name\", raw, 1)\n}\n":
+    labels:
+      - source: validation.MinLength("name", raw, 1)
+        style: primary
+        start: 20
+        end: 56
+  "func check() {\n\t_ = validation.ParseEmail(\"email\", raw)\n}\n":
+    labels:
+      - source: validation.ParseEmail("email", raw)
+        style: primary
+        start: 20
+        end: 55
+  "func check() {\n\t_ = validation.ParseISOMoment(\"start\", raw, loc)\n}\n":
+    labels:
+      - source: validation.ParseISOMoment("start", raw, loc)
+        style: primary
+        start: 20
+        end: 64
+  "func check() {\n\t_ = validation.ParseMoment(\"start\", raw, loc)\n}\n":
+    labels:
+      - source: validation.ParseMoment("start", raw, loc)
+        style: primary
+        start: 20
+        end: 61
+  "func check() {\n\t_ = validation.PatternRefusal(\"host\")\n}\n":
+    labels:
+      - source: validation.PatternRefusal("host")
+        style: primary
+        start: 20
+        end: 53
   "func check(perDay int) error {\n\treturn validation.Range(\"perDay\", perDay, bounds.PerDayMin, bounds.PerDayMax)\n}\n":
     labels:
       - source: validation.Range("perDay", perDay, bounds.PerDayMin, bounds.PerDayMax)

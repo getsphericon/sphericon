@@ -64,8 +64,7 @@ func (l Limits) Interval() time.Duration {
 // Reservation is what one message spends from: the limits of its Integration and Connection
 // and the Send cap of its Workspace (the scope's).
 type Reservation struct {
-	// IntegrationID is the Integration's row; zero for a route with none (a test double),
-	// which has no Provider limit.
+	// IntegrationID is the Integration's row.
 	IntegrationID int64
 	// Limits is the Integration's effective Provider limit.
 	Limits Limits

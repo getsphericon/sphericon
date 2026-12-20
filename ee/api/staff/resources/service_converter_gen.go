@@ -43,6 +43,11 @@ func (c *ServiceConverterImpl) HoldToResource(source *ent.Hold) service.HoldReso
 	}
 	return serviceapiHoldResource
 }
+func (c *ServiceConverterImpl) HoldsListPage(source pagination.Page[*ent.Hold]) *service.HoldList {
+	var serviceapiHoldList service.HoldList
+	serviceapiHoldList.Items = c.HoldsToResources(source.Items)
+	return &serviceapiHoldList
+}
 func (c *ServiceConverterImpl) HoldsToResources(source []*ent.Hold) []service.HoldResource {
 	var serviceapiHoldResourceList []service.HoldResource
 	serviceapiHoldResourceList = make([]service.HoldResource, len(source))

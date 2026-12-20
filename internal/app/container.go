@@ -173,6 +173,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
+	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
@@ -460,7 +461,9 @@ var infraPackage = do.Package(
 		accounts := do.MustInvoke[*connections.Module](i)
 		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
 			auth, err := accounts.Authorize(ctx, s, id, true)
-			if errors.Is(err, connections.ErrNotFound) {
+			// A Provider the executor does not know has no sender to be built: the same answer as an account
+			// that is gone, not a failure of whatever lists the senders.
+			if errors.Is(err, connections.ErrNotFound) || errors.Is(err, providercatalog.ErrSetupUnsupported) {
 				return messaging.AccountAuthorization{}, messaging.ErrNoProvider
 			}
 			if err != nil {
@@ -1198,7 +1201,9 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		hooks := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		// An executor that cannot configure hooks advertises no Provider with hook setup, so none is asked
+		// for one: the same optional capability as the callbacks'.
+		hooks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
@@ -1402,6 +1407,9 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
+		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
@@ -1709,6 +1717,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 
 		Integrations:          do.MustInvoke[*integrations.Module](i),
 		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
+		SenderAttention:       do.MustInvoke[*senderattention.UseCase](i),
 		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),

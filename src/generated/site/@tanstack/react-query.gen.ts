@@ -3402,6 +3402,24 @@ export const siteConnectionsDeleteAuthorizationMutation = (options?: Partial<Opt
   return mutationOptions;
 };
 
+export const siteConnectionsCheckQueryKey = (options: Options<SiteConnectionsCheckData>) => createQueryKey('siteConnectionsCheck', options, false, ['Site Connections']);
+
+/**
+ * Test saved account access without sending a message or changing settings.
+ */
+export const siteConnectionsCheckOptions = (options: Options<SiteConnectionsCheckData>) => queryOptions<SiteConnectionsCheckResponse, SiteConnectionsCheckError, SiteConnectionsCheckResponse, ReturnType<typeof siteConnectionsCheckQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteConnectionsCheck({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteConnectionsCheckQueryKey(options)
+});
+
 export const siteConnectionsCheckMutationKey = (options?: Partial<Options<SiteConnectionsCheckData>>) => createMutationKey('siteConnectionsCheck', options, ['Site Connections']);
 
 /**

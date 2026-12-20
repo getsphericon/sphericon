@@ -10,6 +10,20 @@ valid:
     func check(field, value string) error {
     	return validation.Length(field, value, 1, 10)
     }
+  - |
+    func check(at string) error {
+    	return validation.ErrPatternMismatch.On(at)
+    }
+  - |
+    func check(n int) error {
+    	return validation.MinItems(fieldname.Tags, n, 1)
+    }
+  - |
+    func check(raw string) error {
+    	return validation.HeaderLength("X-Request-Id", raw, 1, 10)
+    }
+  - |
+    func link(l Link) string { return l.On("x") }
 invalid:
   - |
     var ErrDomainTaken = validation.ConflictField("domain", "joindomains: taken", i18n.ErrorsDomainTaken)
@@ -20,4 +34,40 @@ invalid:
   - |
     func check(raw string) (string, error) {
     	return validation.Email("email", raw)
+    }
+  - |
+    func check() {
+    	_ = validation.MinLength("name", raw, 1)
+    }
+  - |
+    func check() {
+    	_ = validation.Min("perDay", n, 1)
+    }
+  - |
+    func check() {
+    	_ = validation.MinItems("tags", n, 1)
+    }
+  - |
+    func check() {
+    	_ = validation.PatternRefusal("host")
+    }
+  - |
+    func check() {
+    	_ = validation.ParseMoment("start", raw, loc)
+    }
+  - |
+    func check() {
+    	_ = validation.ParseISOMoment("start", raw, loc)
+    }
+  - |
+    func check() {
+    	_ = validation.ParseEmail("email", raw)
+    }
+  - |
+    func check() error {
+    	return validation.ErrPatternMismatch.On("host")
+    }
+  - |
+    func check() error {
+    	return errInvalidCode.On("code").Args(nil)
     }

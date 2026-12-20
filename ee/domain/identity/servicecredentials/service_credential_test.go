@@ -89,7 +89,7 @@ func TestIssuingRefusesABadInput(t *testing.T) {
 	}{
 		"no name":       {servicecredentials.IssueInput{Name: " ", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}}, validation.ErrNameBlank},
 		"no scopes":     {servicecredentials.IssueInput{Name: "s"}, servicecredentials.ErrInvalidScope},
-		"unknown scope": {servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{"contacts:read"}}, servicecredentials.ErrInvalidScope},
+		"unknown scope": {servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{"unknown"}}, servicecredentials.ErrInvalidScope},
 		"past expiry":   {servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}, ExpiresAt: &past}, servicecredentials.ErrInvalidCredential},
 	} {
 		t.Run(name, func(t *testing.T) {

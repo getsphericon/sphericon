@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -87,7 +88,7 @@ func refusedFields(t *testing.T, err error) map[string][]string {
 func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 	r := newProfileRig(t)
 
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("  Johnny  ")})
+	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("  Johnny  ")})
 
 	require.NoError(t, err)
 	stored := r.stored(t)
@@ -98,7 +99,7 @@ func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 func TestABlankProfileNameIsRefused(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("   ")})
+	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("   ")})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, map[string][]string{"name": {i18n.T(i18n.ErrorsNameRequired, nil)}}, fields)
@@ -112,7 +113,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: new("short"), CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: patch.Set("short"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	refused := slices.Sorted(maps.Keys(refusedFields(t, err)))
 	assert.Equal(t, []string{"newPassword"}, refused)
@@ -123,7 +124,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: new("newsecret123")})
+	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: patch.Set("newsecret123")})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, map[string][]string{"currentPassword": {i18n.T(i18n.ErrorsCurrentPasswordRequired, nil)}}, fields)
@@ -135,7 +136,7 @@ func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
 	r := newProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{Name: new("Mallory"), NewPassword: new("newsecret123"), CurrentPassword: "wrong"})
+		users.ProfileChange{Name: patch.Set("Mallory"), NewPassword: patch.Set("newsecret123"), CurrentPassword: "wrong"})
 
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	stored := r.stored(t)
@@ -149,7 +150,7 @@ func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: new("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	throttled(t, err)
 	stored := r.stored(t)
@@ -161,7 +162,7 @@ func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
 	r := newProfileRig(t)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: new("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	require.NoError(t, err)
 	assert.True(t, changed.PasswordChanged)

@@ -56,6 +56,57 @@ export const staffActivationConfirmMutation = (options?: Partial<Options<StaffAc
   return mutationOptions;
 };
 
+export type QueryKey<TOptions extends Options> = [
+  Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
+    _id: string;
+    _infinite?: boolean;
+    tags?: ReadonlyArray<string>;
+  }
+];
+
+const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions, infinite?: boolean, tags?: ReadonlyArray<string>): [
+  QueryKey<TOptions>[0]
+] => {
+  const params: QueryKey<TOptions>[0] = { _id: id, baseUrl: options?.baseUrl || (options?.client ?? client).getConfig().baseUrl } as QueryKey<TOptions>[0];
+  if (infinite) {
+    params._infinite = infinite;
+  }
+  if (tags) {
+    params.tags = tags;
+  }
+  if (options?.body) {
+    params.body = options.body;
+  }
+  if (options?.headers) {
+    params.headers = options.headers;
+  }
+  if (options?.path) {
+    params.path = options.path;
+  }
+  if (options?.query) {
+    params.query = options.query;
+  }
+  return [params];
+};
+
+export const staffActivationInspectQueryKey = (options: Options<StaffActivationInspectData>) => createQueryKey('staffActivationInspect', options, false, ['StaffMember Auth']);
+
+/**
+ * Identify the fixed recipient of a valid invitation link.
+ */
+export const staffActivationInspectOptions = (options: Options<StaffActivationInspectData>) => queryOptions<StaffActivationInspectResponse, StaffActivationInspectError, StaffActivationInspectResponse, ReturnType<typeof staffActivationInspectQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await staffActivationInspect({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: staffActivationInspectQueryKey(options)
+});
+
 export const staffActivationInspectMutationKey = (options?: Partial<Options<StaffActivationInspectData>>) => createMutationKey('staffActivationInspect', options, ['StaffMember Auth']);
 
 /**
@@ -180,39 +231,6 @@ export const staffAuthSecondFactorMutation = (options?: Partial<Options<StaffAut
     mutationKey: staffAuthSecondFactorMutationKey(options)
   };
   return mutationOptions;
-};
-
-export type QueryKey<TOptions extends Options> = [
-  Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
-    _id: string;
-    _infinite?: boolean;
-    tags?: ReadonlyArray<string>;
-  }
-];
-
-const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions, infinite?: boolean, tags?: ReadonlyArray<string>): [
-  QueryKey<TOptions>[0]
-] => {
-  const params: QueryKey<TOptions>[0] = { _id: id, baseUrl: options?.baseUrl || (options?.client ?? client).getConfig().baseUrl } as QueryKey<TOptions>[0];
-  if (infinite) {
-    params._infinite = infinite;
-  }
-  if (tags) {
-    params.tags = tags;
-  }
-  if (options?.body) {
-    params.body = options.body;
-  }
-  if (options?.headers) {
-    params.headers = options.headers;
-  }
-  if (options?.path) {
-    params.path = options.path;
-  }
-  if (options?.query) {
-    params.query = options.query;
-  }
-  return [params];
 };
 
 export const staffInstanceGetStateQueryKey = (options?: Options<StaffInstanceGetStateData>) => createQueryKey('staffInstanceGetState', options, false, ['StaffMember Instance']);

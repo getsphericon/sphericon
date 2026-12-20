@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/staff/resources"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) StaffJobsList(ctx context.Context, params staffapi.StaffJobsListParams) (*staffapi.StaffJobList, error) {
@@ -41,7 +42,7 @@ func (h *Handlers) StaffJobsListQueues(ctx context.Context) (*staffapi.StaffJobQ
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffJobQueueList{Items: mapper.QueuesToResources(queues)}, nil
+	return mapper.QueuesListPage(pagination.Whole(queues)), nil
 }
 
 func (h *Handlers) StaffJobsPauseQueue(ctx context.Context, params staffapi.StaffJobsPauseQueueParams) error {

@@ -3,6 +3,8 @@ package site
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
@@ -21,7 +23,7 @@ func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteA
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAnalyticsEvents{Actions: mapper.AnalyticsEventActionsToResources(rows)}, nil
+	return mapper.AnalyticsEventsPage(pagination.Whole(rows)), nil
 }
 
 // SiteAnalyticsSubscribedPeople maps the Subscribed people report onto the DTO.
@@ -39,7 +41,7 @@ func (h *Handlers) SiteAnalyticsClicksByLink(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAnalyticsClicksByLink{Links: mapper.AnalyticsLinksToResources(links)}, nil
+	return mapper.AnalyticsClicksByLinkPage(pagination.Whole(links)), nil
 }
 
 // SiteAnalyticsNewPeople maps the New people report onto the DTO.

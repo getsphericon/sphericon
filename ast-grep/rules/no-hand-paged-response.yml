@@ -1,7 +1,7 @@
 id: no-hand-paged-response
 language: Go
 severity: error
-message: 'codegen: a paged response is built by hand; fix: declare a page method of the goverter Converter (`XsListPage(source pagination.Page[…]) *…ListOK`, or `XFeedPage(source pagination.CursorPage[…]) *…FeedPage` for a feed, marked `// goverter:useEmptyOnNil:slice`) and return it'
+message: 'codegen: a list response is built by hand; fix: declare a page method of the goverter Converter (`XsListPage(source pagination.Page[…]) *…ListOK`, `XFeedPage(source pagination.CursorPage[…]) *…FeedPage` for a feed, marked `// goverter:useEmptyOnNil:slice`) and return it, fed `pagination.Whole(items)` for an unpaginated list'
 note: >-
   A paged list response is a page method of the surface's Converter (docs/agents/codegen.md):
   goverter maps the module's pagination.Page (offset pages) or pagination.CursorPage (a feed read
@@ -10,14 +10,18 @@ note: >-
   item) go through the page's Map or MapErr first, an unpaginated list through
   pagination.Whole; the page method of a page of resources is marked
   `// goverter:skipCopySameType`. A module builds its feed page with pagination.Cursor, never a
-  literal of its own.
+  literal of its own. An envelope whose `Items` a Converter list method fills (`{Items:
+  mapper.XsToResources(rows)}`) is the same hand-written copy: an unpaginated list is the page
+  method of pagination.Whole, and a page with a cursor maps the module's page whole.
 rule:
   kind: composite_literal
   has:
     field: body
     has:
       kind: keyed_element
-      regex: '^(TotalPages|NextCursor|HasMore)\s*:'
+      any:
+        - regex: '^(TotalPages|NextCursor|HasMore)\s*:'
+        - regex: '^Items\s*:\s*(mapper|[a-z]+Mapper)\.'
 files:
   - internal/api/**/*.go
   - ee/api/**/*.go
