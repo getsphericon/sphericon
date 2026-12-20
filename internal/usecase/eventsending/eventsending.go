@@ -70,19 +70,13 @@ func (u *UseCase) QueueWebhooks(ctx context.Context, s *ent.Scoped, d events.Web
 	})
 }
 
-// QueueNotices issues the Notices ev calls for (noticedelivery.Module.Issue) and queues the job of
-// each, job building it. The Notices of an event of a Workspace are queued in one transaction of the
-// bus on that Workspace's scope, and none when they are about a Contact that is gone (see the
-// package comment); those of an account's event, which belongs to no Workspace and names no
-// Contact, are queued through the river client of the job that runs this.
-func (u *UseCase) QueueNotices(ctx context.Context, s *ent.Unscoped, ev events.DomainEvent, job func(n noticedelivery.Notice) river.JobArgs) error {
+// QueueNotices issues the Notices ev, an event of the Workspace s is the scope of, calls for
+// (noticedelivery.Module.Issue) and queues the job of each, job building it, in one transaction of
+// the bus: none when they are about a Contact that is gone (see the package comment).
+func (u *UseCase) QueueNotices(ctx context.Context, s *ent.Scoped, ev events.DomainEvent, job func(n noticedelivery.Notice) river.JobArgs) error {
 	notices, err := u.notices.Issue(ctx, ev)
 	if err != nil || len(notices) == 0 {
 		return err
-	}
-	workspaceEvent, ok := ev.(events.WorkspaceEvent)
-	if !ok {
-		return jobextension.QueueEach(ctx, notices, job)
 	}
 	// An event's Notices are about one Contact or none: the Notify that produces them names one.
 	about := lo.Uniq(lo.FilterMap(notices, func(n noticedelivery.Notice, _ int) (int64, bool) {
@@ -91,7 +85,7 @@ func (u *UseCase) QueueNotices(ctx context.Context, s *ent.Unscoped, ev events.D
 	if len(about) > 1 {
 		return fmt.Errorf("the Notices of %s are about %d Contacts, one at most", ev.EventName(), len(about))
 	}
-	return u.bus.WithinScopedEnqueueTx(ctx, s.Scoped(workspaceEvent.Workspace()), func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	return u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		if len(about) == 1 {
 			if present, err := u.present(ctx, ts, about[0]); err != nil || !present {
 				return err
@@ -104,6 +98,17 @@ func (u *UseCase) QueueNotices(ctx context.Context, s *ent.Unscoped, ev events.D
 		}
 		return nil
 	})
+}
+
+// QueueAccountNotices is QueueNotices for an event of an account, which belongs to no Workspace and
+// names no Contact: its Notices are queued through the river client of the job that runs this, with
+// no scope and no lock.
+func (u *UseCase) QueueAccountNotices(ctx context.Context, ev events.DomainEvent, job func(n noticedelivery.Notice) river.JobArgs) error {
+	notices, err := u.notices.Issue(ctx, ev)
+	if err != nil {
+		return err
+	}
+	return jobextension.QueueEach(ctx, notices, job)
 }
 
 // present reports whether the Contact is in the Workspace, reading it under FOR SHARE to the end of

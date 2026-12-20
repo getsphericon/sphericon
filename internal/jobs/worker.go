@@ -214,7 +214,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
-	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Bus, deps.EventSending, systemSender))
+	river.AddWorker(workers, NewNoticeEventWorker(entClient, deps.Bus, deps.EventSending, systemSender))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(systemSender))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))

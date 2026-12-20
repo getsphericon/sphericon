@@ -734,7 +734,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*events.Bus](injector), do.MustInvoke[*eventsending.UseCase](injector), systemSender))
+		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*eventsending.UseCase](injector), systemSender))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
 		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, do.MustInvoke[*events.Bus](injector), edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[*eventsending.UseCase](injector)))))

@@ -85,7 +85,7 @@ func consumers() []consumer {
 			job: func(t *testing.T, env *testhelper.TestEnv) func() error {
 				t.Helper()
 				job := noticeJobOf(t, env)
-				worker := jobs.NewNoticeEventWorker(env.Unscoped, env.Bus, testhelper.Module[*eventsending.UseCase](env), env.SystemMail)
+				worker := jobs.NewNoticeEventWorker(env.DB, env.Bus, testhelper.Module[*eventsending.UseCase](env), env.SystemMail)
 				return func() error { return worker.Work(t.Context(), job) }
 			},
 			left: func(t *testing.T, env *testhelper.TestEnv) []string {

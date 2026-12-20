@@ -43,7 +43,7 @@ func callsForNotices(p events.Published) bool {
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
-	ent      *ent.Unscoped
+	ent      *ent.Client
 	sending  *eventsending.UseCase
 	sender   messaging.EmailSender
 	registry *events.Registry
@@ -51,10 +51,10 @@ type NoticeEventWorker struct {
 
 // NewNoticeEventWorker is the Notices' consumer's worker over the send use case, which issues and
 // queues the Notices, and the System sender (nil on an Instance with no outbound mail). It holds the
-// raw `*ent.Unscoped`: an account's event names no Workspace, and the use case scopes a
-// Workspace's.
-func NewNoticeEventWorker(unscoped *ent.Unscoped, bus *events.Bus, sending *eventsending.UseCase, sender messaging.EmailSender) *NoticeEventWorker {
-	return &NoticeEventWorker{ent: unscoped, sending: sending, sender: sender, registry: bus.Registry()}
+// raw client, which scopes a Workspace's event: an account's event names no Workspace and is queued
+// with no scope.
+func NewNoticeEventWorker(client *ent.Client, bus *events.Bus, sending *eventsending.UseCase, sender messaging.EmailSender) *NoticeEventWorker {
+	return &NoticeEventWorker{ent: client, sending: sending, sender: sender, registry: bus.Registry()}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -67,7 +67,12 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	err = w.sending.QueueNotices(ctx, w.ent, ev, func(n noticedelivery.Notice) river.JobArgs { return noticeJob(env, n) })
+	send := func(n noticedelivery.Notice) river.JobArgs { return noticeJob(env, n) }
+	if _, ok := ev.(events.WorkspaceEvent); ok {
+		err = w.sending.QueueNotices(ctx, w.ent.Scoped(env.WorkspaceID), ev, send)
+	} else {
+		err = w.sending.QueueAccountNotices(ctx, ev, send)
+	}
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
 	}
