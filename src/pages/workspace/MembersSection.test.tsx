@@ -261,6 +261,29 @@ test('shows a refused address on the field', async () => {
   await expect.element(dialog.getByText('is not a valid email address')).toBeVisible()
 })
 
+test('shows an address over the length cap on the field without asking the server', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    ...members(),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteInvitationsCreate(recording(bodies, { invitations: [], skipped: [] }, 201)),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const dialog = screen.getByRole('dialog')
+  const field = dialog.getByLabelText(/^Email addresses/)
+  await field.fill(`ok@example.com ${'a'.repeat(321)}@example.com`)
+  await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect.element(field).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(dialog.getByText(/address 2/i)).toBeVisible()
+  expect(bodies).toEqual([])
+})
+
 test('refuses an empty address field without asking the server', async () => {
   const bodies: unknown[] = []
   worker.use(

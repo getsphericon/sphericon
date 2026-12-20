@@ -29,6 +29,7 @@ import { zSiteCreateInvitationInput, zSiteInvitableRole } from '../../generated/
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { i18n } from '../../i18n.ts'
 import { can } from '../../utils/permissions.ts'
 import { JoinLinkField } from './JoinLinkSection.tsx'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
@@ -45,8 +46,31 @@ const ADDRESS_SEPARATORS = /[\s,]+/
 const addressesOf = (typed: string) =>
   typed.split(ADDRESS_SEPARATORS).filter((address) => address !== '')
 
+// An issue of the split list about one address comes out at `emails[i]`, a name no field renders,
+// so it would show nowhere: it is read back onto the field itself, naming the address by its
+// position, the way a refused write's `emails[i]` lands on it. The list's own issues (none given,
+// too many) are at the field already.
 const inviteSchema = zSiteCreateInvitationInput.extend({
-  emails: z.string().transform(addressesOf).pipe(zSiteCreateInvitationInput.shape.emails),
+  emails: z.string().transform((typed, ctx) => {
+    const parsed = zSiteCreateInvitationInput.shape.emails.safeParse(addressesOf(typed))
+    if (parsed.success) {
+      return parsed.data
+    }
+    for (const issue of parsed.error.issues) {
+      const [position] = issue.path
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          typeof position === 'number'
+            ? i18n.t(($) => $.settings.members.addressInvalid, {
+                position: position + 1,
+                reason: issue.message,
+              })
+            : issue.message,
+      })
+    }
+    return z.NEVER
+  }),
 })
 
 type InviteFormValues = z.input<typeof inviteSchema>
