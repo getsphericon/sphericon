@@ -22,6 +22,7 @@ require_relative "./engagement_tracking_consents/engagement_tracking_consents_re
 require_relative "./events/events_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
+require_relative "./order_events/order_events_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
 require_relative "./provider_catalog/provider_catalog_request_builder"
 require_relative "./rules/rules_request_builder"
@@ -124,6 +125,11 @@ module Sphericon
       # The messages property
       def messages
         Sphericon::Generated::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The orderEvents property
+      def order_events
+        Sphericon::Generated::OrderEvents::OrderEventsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The preferenceLinks property

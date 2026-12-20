@@ -299,9 +299,9 @@ func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, worksp
 		return
 	}
 	ctx := t.Context()
-	params := siteapi.SiteConnectionsSetPauseParams{WorkspaceId: workspace, ConnectionId: account}
+	pauseParams := siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: account}
 	// test writes: pause the account and exercise removal while the Automation still uses it.
-	paused, err := actor.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true}, params)
+	paused, err := actor.SiteConnectionsPause(ctx, pauseParams)
 	require.NoError(t, err)
 	assert.True(t, paused.Paused)
 	// test writes: the account removal is refused while the Automation still has a route.
@@ -312,7 +312,7 @@ func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, worksp
 		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender}), http.StatusConflict)
 	if resume {
 		// test writes: resume the account before the worker resolves the route.
-		resumed, err := actor.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{}, params)
+		resumed, err := actor.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams(pauseParams))
 		require.NoError(t, err)
 		assert.False(t, resumed.Paused)
 	}

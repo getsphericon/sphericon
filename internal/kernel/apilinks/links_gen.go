@@ -112,9 +112,19 @@ func ConnectionsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}").Link(connectionId)
 }
 
+// ConnectionsGetCustomerImport is the link of GET /api/connections/{connectionId}/customer-import (Connections_getCustomerImport).
+func ConnectionsGetCustomerImport(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/customer-import").Link(connectionId)
+}
+
 // ConnectionsGetOrderImport is the link of GET /api/connections/{connectionId}/order-import (Connections_getOrderImport).
 func ConnectionsGetOrderImport(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-import").Link(connectionId)
+}
+
+// ConnectionsGetOrderSubscription is the link of GET /api/connections/{connectionId}/order-subscription (Connections_getOrderSubscription).
+func ConnectionsGetOrderSubscription(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-subscription").Link(connectionId)
 }
 
 // ConnectionsList is the link of GET /api/connections (Connections_list).
