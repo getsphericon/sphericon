@@ -6,6 +6,9 @@ terms: [Tracker consent, Form host]
 
 # The browser refreshes Tracker consent and On-site forms together
 
+> **Amended by [[0329-a-browser-keeps-site-messages-current-by-polling-while-visible]]:** the minute
+> check of a visible tab also reads the Contact's Site messages.
+
 Amends ADRs 0059, 0090, 0092 and 0093. A visitor can stay on a page through a publication,
 a stop or a change of the Workspace default. Loading rules only at startup misses those changes.
 Filtering Events at the server alone would still let a browser create a Visitor before permission.
