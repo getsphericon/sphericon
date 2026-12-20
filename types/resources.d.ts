@@ -4108,7 +4108,7 @@ export default interface Resources {
         "generateError": "Could not generate the identity secret",
         "generated": "Identity secret generated",
         "mobileDescription": "Prove who is signed in to your app. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details; one without it only fills what is empty.",
-        "none": "No identity secret yet: every identify from your site is unproven",
+        "none": "No identity secret yet: every identify sent to this Workspace is unproven",
         "regenerate": "Regenerate secret",
         "regenerateConfirmBody": "The current secret stops verifying at once. Update your server with the new one.",
         "regenerateConfirmTitle": "Regenerate the identity secret?",
