@@ -17,7 +17,7 @@ import (
 
 type recorder struct{ names []string }
 
-func (r *recorder) Dispatch(_ context.Context, _ *ent.Scoped, d events.WebhookDelivery) error {
+func (r *recorder) Dispatch(_ context.Context, _ *ent.Scoped, _ events.Enqueuer, d events.WebhookDelivery) error {
 	r.names = append(r.names, d.Name)
 	return nil
 }
@@ -26,13 +26,13 @@ func TestForwarderDeliversAuditEntriesOnlyUnderLicense(t *testing.T) {
 	unlicensed := testhelper.License(t)
 
 	next := &recorder{}
-	require.NoError(t, auditentries.Forwarder(next, unlicensed).Dispatch(t.Context(), nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d1"}))
+	require.NoError(t, auditentries.Forwarder(next, unlicensed).Dispatch(t.Context(), nil, nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d1"}))
 	assert.Empty(t, next.names, "without a license nothing is delivered")
-	require.NoError(t, auditentries.Forwarder(next, unlicensed).Dispatch(t.Context(), nil, events.WebhookDelivery{Name: systemevent.ContactCreated, ID: "d2"}))
+	require.NoError(t, auditentries.Forwarder(next, unlicensed).Dispatch(t.Context(), nil, nil, events.WebhookDelivery{Name: systemevent.ContactCreated, ID: "d2"}))
 	assert.Equal(t, []string{systemevent.ContactCreated}, next.names, "customer events are not gated")
 
 	next = &recorder{}
 	licensed := testhelper.License(t, licensekey.FeatureAudit)
-	require.NoError(t, auditentries.Forwarder(next, licensed).Dispatch(t.Context(), nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d3"}))
+	require.NoError(t, auditentries.Forwarder(next, licensed).Dispatch(t.Context(), nil, nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d3"}))
 	assert.Equal(t, []string{events.NameAuditEntry}, next.names)
 }

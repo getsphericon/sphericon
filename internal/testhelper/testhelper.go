@@ -737,7 +737,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher()), do.MustInvoke[*events.Registry](injector)))
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, do.MustInvoke[*events.Bus](injector), edition.Webhooks(jobs.NewWebhookDispatcher()), do.MustInvoke[*events.Registry](injector)))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.

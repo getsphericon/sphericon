@@ -83,6 +83,24 @@ func (m *Module) Referenced(ctx context.Context, s *ent.Scoped, contactID int64)
 	return contactID, nil
 }
 
+// Shared is contactID while the Contact is in the Workspace, read under FOR SHARE to the end of the
+// transaction s is bound to, 0 when it is gone already. FOR SHARE conflicts with the lock Lock takes,
+// which an Erasure holds from its first step to its commit: a reader that queues work naming the
+// Contact (a webhook delivery) either waits for the Erasure and finds the Contact gone, or commits
+// its work first, and the Erasure, waiting for it, then purges that work. contactID 0 is 0.
+func (m *Module) Shared(ctx context.Context, s *ent.Scoped, contactID int64) (int64, error) {
+	if contactID == 0 {
+		return 0, nil
+	}
+	q := s.Contact().Query().Where(contact.ID(contactID))
+	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockShare) })
+	ids, err := q.IDs(ctx)
+	if err != nil || len(ids) == 0 {
+		return 0, err
+	}
+	return contactID, nil
+}
+
 // Reference reads the Contact matching by under FOR KEY SHARE for a fact about to reference it.
 // An ent not-found means the Contact was erased or the destination has no owner.
 func (m *Module) Reference(ctx context.Context, s *ent.Scoped, by predicate.Contact) (*ent.Contact, error) {

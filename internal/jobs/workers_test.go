@@ -138,6 +138,15 @@ func (e *riverEnv) insert(t *testing.T, args river.JobArgs) {
 	require.NoError(t, err)
 }
 
+// dispatch hands delivery to the webhook dispatcher in a transaction of the bus on scope s, as the
+// webhooks consumer's worker does.
+func (e *riverEnv) dispatch(t *testing.T, s *ent.Scoped, delivery events.WebhookDelivery) {
+	t.Helper()
+	require.NoError(t, e.Bus.WithinScopedEnqueueTx(t.Context(), s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+		return jobs.NewWebhookDispatcher().Dispatch(t.Context(), ts, q, delivery)
+	}))
+}
+
 // workCtx is the context river hands a worker: it carries the client the fan-out
 // workers insert follow-up jobs with.
 func (e *riverEnv) workCtx() context.Context {
@@ -209,19 +218,19 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	e := newRiverEnv(t)
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
+	e.dispatch(t, e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1"))
 	kinds := e.queued(t)
 	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
+	e.dispatch(t, e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2"))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
+	e.dispatch(t, e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3"))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
@@ -232,12 +241,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	e.dispatch(t, initech, emptyDelivery(events.NameAuditEntry, "d-1"))
+	e.dispatch(t, initech, emptyDelivery(events.NameAuditEntry, "d-1"))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
+	e.dispatch(t, initech, emptyDelivery(events.NameAuditEntry, "d-2"))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
@@ -261,12 +270,12 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
+	e.dispatch(t, initech, emptyDelivery(events.NameAuditEntry, "d-audit"))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	e.clearQueue(t)
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
+	e.dispatch(t, initech, emptyDelivery(systemevent.ContactCreated, "d-contact"))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }

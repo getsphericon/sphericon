@@ -30,8 +30,10 @@ type QueuePurger interface {
 	// PurgeEventJobs deletes the Workspace's event consumer jobs (QueueEvents) whose envelope names
 	// the Contact by id or by one of its destinations, an address (matched case-insensitively), a
 	// phone number or a Telegram user id, as the event's email, phone or Destination, in any state but running: queued, retrying and discarded ones alike. A running
-	// (or locked) job is left to finish: a consumer that loads the Contact finds it gone, and one
-	// that only writes into the Workspace (the suppression, the Audit log, the Erasures stream)
+	// (or locked) job is left to finish: a consumer that loads the Contact finds it gone, one that
+	// sends the envelope's data outward (the webhooks consumer) reads the Contact under a share lock
+	// in the transaction that queues the sending (contactlock.Module.Shared), which Erasure's own
+	// lock on the Contact orders against, and one that only writes into the Workspace (the suppression, the Audit log, the Erasures stream)
 	// runs to its end. Financial jobs contain no personal envelope and survive in every state.
 	PurgeEventJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error
 	// PurgeJobs deletes the river jobs of kind of the Workspace whose args integer field key is

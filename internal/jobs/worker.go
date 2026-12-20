@@ -260,7 +260,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 			periodicJobs = append(periodicJobs, every(p.Interval)(p.Args))
 		}
 	}
-	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher, deps.Bus.Registry()))
+	river.AddWorker(workers, NewWebhookEventWorker(entClient, deps.Bus, dispatcher, deps.Bus.Registry()))
 
 	logger := slog.Default()
 	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(entClient, deps.Bus), workers, logger, periodicJobs)

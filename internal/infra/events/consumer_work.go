@@ -13,9 +13,11 @@ import (
 
 // WebhookDispatcher fans an event out to the workspace's matching webhook
 // endpoints. The webhooks consumer delegates to it, keeping durable delivery
-// (per-endpoint jobs, retries) in river.
+// (per-endpoint jobs, retries) in river. The delivery jobs are queued through q, in the
+// transaction s is bound to, so they commit with the consumer's check that the event's Contact
+// still exists (WebhookDelivery.ContactID).
 type WebhookDispatcher interface {
-	Dispatch(ctx context.Context, s *ent.Scoped, d WebhookDelivery) error
+	Dispatch(ctx context.Context, s *ent.Scoped, q Enqueuer, d WebhookDelivery) error
 }
 
 // webhookPayload is the public JSON delivered to endpoints (and signed), the contract's
@@ -39,7 +41,10 @@ type WebhookDelivery struct {
 	Channel  channels.Channel
 	Explicit bool
 	ID       string
-	Body     func(ctx context.Context) ([]byte, error)
+	// ContactID is the Contact the event's body names (its projection's), 0 when it names none.
+	// The consumer delivers nothing once that Contact is gone (Erasure).
+	ContactID int64
+	Body      func(ctx context.Context) ([]byte, error)
 }
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
@@ -76,7 +81,7 @@ func webhookDeliveryOf(env Envelope, ev DomainEvent) WebhookDelivery {
 	id := env.SourceID()
 	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
 	_, explicit := ev.(OptInWebhook)
-	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, Body: body}
+	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, ContactID: p.ContactID, Body: body}
 }
 
 // OptInWebhook is an optional DomainEvent capability of an event without an Event row that an

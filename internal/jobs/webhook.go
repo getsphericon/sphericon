@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
@@ -75,8 +74,8 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
-// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
-// client of the job it runs in.
+// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the
+// Enqueuer of the transaction its caller holds.
 func NewWebhookDispatcher() events.WebhookDispatcher {
 	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
 }
@@ -87,8 +86,9 @@ type webhookDispatcher struct {
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
 // (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
-// comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
-func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
+// comes from the caller (the webhooks consumer, which scopes to the event's Workspace), and so does
+// the transaction q queues them in.
+func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, q events.Enqueuer, delivery events.WebhookDelivery) error {
 	endpoints, err := d.subscriptions.Subscribed(ctx, s, delivery)
 	if err != nil || len(endpoints) == 0 {
 		return err
@@ -97,13 +97,17 @@ func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery
 	if err != nil {
 		return err
 	}
-	return jobextension.QueueEach(ctx, endpoints, func(e *ent.WebhookEndpoint) river.JobArgs {
-		return DeliverWebhookArgs{
+	for _, e := range endpoints {
+		err := q.Enqueue(ctx, DeliverWebhookArgs{
 			WorkspaceID: e.WorkspaceID,
 			EndpointID:  e.ID,
 			EventName:   delivery.Name,
 			DeliveryID:  delivery.ID,
 			Body:        body,
+		}, nil)
+		if err != nil {
+			return err
 		}
-	})
+	}
+	return nil
 }
