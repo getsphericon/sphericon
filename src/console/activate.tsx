@@ -16,8 +16,8 @@ import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffActivationConfirmationCreateMutation,
   staffActivationCreateMutation,
+  staffActivationLookupCreateOptions,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { staffActivationLookupCreate } from '../generated/staff/sdk.gen.ts'
 import type {
   StaffActivationStartInput,
   StaffActivationStartResult,
@@ -131,15 +131,7 @@ function ActivatePassword({
 
 function recipientOptions(token: string) {
   return queryOptions({
-    queryKey: ['staffInvitationRecipient', token],
-    queryFn: async ({ signal }) => {
-      const { data: recipient } = await staffActivationLookupCreate({
-        body: { token },
-        signal,
-        throwOnError: true,
-      })
-      return recipient
-    },
+    ...staffActivationLookupCreateOptions({ body: { token } }),
     gcTime: 0,
     staleTime: 'static',
     retry: false,

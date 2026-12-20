@@ -1,5 +1,22 @@
 id: no-hand-mapped-list
 snapshots:
+  "func (h *Handlers) SiteSegmentsList(ctx context.Context) ([]siteapi.SegmentResource, error) {\n\treturn lo.Map(rows, func(s *ent.Segment, _ int) siteapi.SegmentResource { return mapper.SegmentToResource(s) }), nil\n}\n":
+    labels:
+      - source: >-
+          lo.Map(rows, func(s *ent.Segment, _ int) siteapi.SegmentResource { return
+          mapper.SegmentToResource(s) })
+        style: primary
+        start: 102
+        end: 206
+  "func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorkspaceResource, error) {\n\treturn lo.Map(views, func(v workspaceview.View, _ int) siteapi.SiteWorkspaceResource {\n\t\treturn mapper.WorkspaceToResource(v, h.instanceValues())\n\t}), nil\n}\n":
+    labels:
+      - source: |-
+          lo.Map(views, func(v workspaceview.View, _ int) siteapi.SiteWorkspaceResource {
+          		return mapper.WorkspaceToResource(v, h.instanceValues())
+          	})
+        style: primary
+        start: 110
+        end: 252
   "func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceapi.ServiceHoldsListParams) (serviceapi.ServiceHoldsListRes, error) {\n\titems := make([]serviceapi.HoldResource, len(rows))\n\tfor i, r := range rows {\n\t\titems[i] = serviceMapper.HoldToResource(r)\n\t}\n\treturn &serviceapi.HoldList{Items: items}, nil\n}\n":
     labels:
       - source: items[i] = serviceMapper.HoldToResource(r)

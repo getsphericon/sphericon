@@ -134,6 +134,7 @@ func broadcastIn(t *testing.T, ws int64) outboundmessages.BroadcastRef {
 		fixtures.NobotID:         fixtures.BroadcastNobotDraftID,
 		fixtures.DoomedID:        fixtures.BroadcastDoomedDraftID,
 		fixtures.InitechID:       fixtures.BroadcastInitechID,
+		fixtures.BrightpathID:    fixtures.BroadcastBrightpathWelcomeID,
 		fixtures.UmbrellaID:      fixtures.BroadcastUmbrellaTestSendsID,
 		fixtures.PinewoodID:      fixtures.BroadcastPinewoodTestSendsID,
 		fixtures.CapEmail1ID:     fixtures.BroadcastCapEmail1ID,

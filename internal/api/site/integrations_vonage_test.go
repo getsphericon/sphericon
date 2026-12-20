@@ -23,6 +23,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "Globex SMS",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSenderFrom("vonage", "Globex"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
@@ -40,7 +41,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		}}
 	}
 	for name, err := range env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.GlobexID),
-		create("Globex", true, 3), create("GlobexOps", false, 5)) {
+		create("GlobexOps", false, 5), create("GlobexLate", false, 4)) {
 		require.NoError(t, err, name)
 	}
 
@@ -53,12 +54,13 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	})
 	require.Contains(t, senders, "Globex")
 	require.Contains(t, senders, "GlobexOps")
+	require.Contains(t, senders, "GlobexLate")
 	assert.True(t, senders["Globex"].IsDefault)
 	assert.True(t, senders["Globex"].Enabled)
-	assert.EqualValues(t, 3, senders["Globex"].MaxPerSecond.Value)
 	assert.False(t, senders["GlobexOps"].IsDefault)
 	assert.False(t, senders["GlobexOps"].Enabled)
 	assert.EqualValues(t, 5, senders["GlobexOps"].MaxPerSecond.Value)
+	assert.False(t, senders["GlobexLate"].IsDefault)
 
 	other := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err = other.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{

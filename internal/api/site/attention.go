@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // SiteAttentionGet maps what needs attention in the Workspace of the path onto the DTO.
@@ -12,5 +13,5 @@ func (h *Handlers) SiteAttentionGet(ctx context.Context, _ siteapi.SiteAttention
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAttentionList{Items: mapper.AttentionItemsToResources(items)}, nil
+	return mapper.AttentionListPage(pagination.Whole(items)), nil
 }

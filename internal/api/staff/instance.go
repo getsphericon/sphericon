@@ -8,8 +8,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // StaffInstanceSetDefaultSendCap sets the Send cap of new Workspaces as the signed-in Staff member
@@ -49,9 +48,7 @@ func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params sta
 	if err != nil {
 		return nil, err
 	}
-	out := &staffapi.StaffInstanceAuditEntryList{Items: mapper.InstanceAuditEntriesToResources(page.Entries)}
-	out.NextCursor = convert.NilNonZero[staffapi.NilString](page.Next)
-	return out, nil
+	return mapper.InstanceAuditEntryList(page), nil
 }
 
 // StaffInstanceGetState is the Instance's own settings and state (ADR 0032, ADR 0063).
@@ -110,7 +107,7 @@ func (h *Handlers) StaffInstanceGetEmailFigures(ctx context.Context) (*staffapi.
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffInstanceEmailFigures{Accepted: narrow.Int32(got.Accepted), Unconfirmed: narrow.Int32(got.Unconfirmed)}, nil
+	return new(mapper.EmailFiguresToResource(got)), nil
 }
 
 // StaffInstanceGetActivityDestination reads the Workspace receiving new Instance activity.
@@ -139,7 +136,7 @@ func (h *Handlers) StaffInstanceListActivityWorkspaces(ctx context.Context, para
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffActivityWorkspaceList{Items: mapper.ActivityWorkspacesToResources(rows)}, nil
+	return mapper.ActivityWorkspacesListPage(pagination.Whole(rows)), nil
 }
 
 // StaffInstanceGetTelemetry is the Telemetry report setting as it applies right now (ADR 0032).

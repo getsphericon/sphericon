@@ -30,3 +30,39 @@ snapshots:
         style: secondary
         start: 55
         end: 75
+  "func TestScopes(t *testing.T) {\n\tassert.Equal(t, []servicecredentials.Scope{\"usage:read\", \"holds:write\"}, got)\n}\n":
+    labels:
+      - source: '[]servicecredentials.Scope{"usage:read", "holds:write"}'
+        style: primary
+        start: 49
+        end: 104
+      - source: '[]servicecredentials.Scope'
+        style: secondary
+        start: 49
+        end: 75
+      - source: '"usage:read"'
+        style: secondary
+        start: 76
+        end: 88
+      - source: '"usage:read"'
+        style: secondary
+        start: 76
+        end: 88
+  "func TestScopes(t *testing.T) {\n\tassert.Equal(t, []siteapi.GrantableScope{\"contacts:read\"}, got)\n}\n":
+    labels:
+      - source: '[]siteapi.GrantableScope{"contacts:read"}'
+        style: primary
+        start: 49
+        end: 90
+      - source: '[]siteapi.GrantableScope'
+        style: secondary
+        start: 49
+        end: 73
+      - source: '"contacts:read"'
+        style: secondary
+        start: 74
+        end: 89
+      - source: '"contacts:read"'
+        style: secondary
+        start: 74
+        end: 89

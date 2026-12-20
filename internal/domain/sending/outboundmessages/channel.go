@@ -39,8 +39,7 @@ type Content interface {
 // Send's; adding a Channel adds its entry to Module.channels and touches none of them.
 type channel interface {
 	// adapter builds the Channel's provider adapter for the Integration a Send route resolved.
-	// integ is nil when the Channel has no Integration to send through: a test double's sender
-	// may still answer. messaging.ErrNoProvider when none can be built.
+	// integ is the Integration row, never nil. messaging.ErrNoProvider when none can be built.
 	adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error)
 	// targets resolves where the message goes, read only and before the claim: one target per
 	// Destination the Channel reaches the Request's recipient at. dest is the Request's own normalized

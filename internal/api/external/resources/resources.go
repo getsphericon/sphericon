@@ -33,6 +33,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -541,6 +543,15 @@ type Converter interface {
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
 	// goverter:map Next NextCursor | omitEmpty
 	ConnectionList(source pagination.NewestPage[*ent.Connection]) externalapi.ConnectionList
+	// A page of a Connection's order event history: its cursor is absent on the last page.
+	// goverter:map NextBefore NextBefore | nextBefore
+	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
+	// A Confirmation request's status as the contract words its outcome.
+	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
+	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
+	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) externalapi.ConfirmationRequestOutcome
+	// goverter:useEmptyOnNil:slice
+	ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *externalapi.ProviderCatalogList
 	// goverter:map . Response
 	// goverter:map ID Location | connectionLocation
 	// goverter:skipCopySameType
@@ -548,6 +559,8 @@ type Converter interface {
 
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
+	// goverter:useEmptyOnNil:slice
+	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
@@ -931,6 +944,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SegmentUsesToResources(source []segmentuses.Use) []externalapi.SegmentUse
 	// goverter:useEmptyOnNil:slice
+	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *externalapi.SegmentUseList
+	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
@@ -1140,6 +1155,10 @@ type Converter interface {
 
 	// The periods of the Control group report, the running one first (ADR 0163).
 	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
+	// The Control group report is its periods.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Items Periods
+	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *externalapi.ControlGroupReport
 	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
@@ -1298,6 +1317,8 @@ type Converter interface {
 	TrackingDomainToResource(source trackingdomains.View) externalapi.TrackingDomainResource
 	// goverter:useEmptyOnNil:slice
 	TrackingDomainsToResources(source []trackingdomains.View) []externalapi.TrackingDomainResource
+	// goverter:useEmptyOnNil:slice
+	TrackingDomainListPage(source pagination.Page[trackingdomains.View]) *externalapi.TrackingDomainList
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) externalapi.CnameRecord
 	// goverter:map . Type | ownershipRecordType
@@ -1851,6 +1872,11 @@ func optStepID(v *automationstep.ID) externalapi.OptStepId {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) externalapi.NilStepId {
 	return externalapi.NewNilStepIdFromPtr((*externalapi.StepId)(v))
+}
+
+// nextBefore is the id to read the next page before, absent on the last page.
+func nextBefore(key int64) externalapi.OptEntityId {
+	return convert.OptID[externalapi.OptEntityId, externalapi.EntityId](key)
 }
 
 // optEntityID is an id absent when there is none.

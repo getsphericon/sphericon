@@ -12,6 +12,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -36,6 +37,7 @@ import (
 // goverter:extend timestamp
 // goverter:extend optTimestamp
 // goverter:extend position
+// goverter:extend omitEmpty
 // goverter:extend optVersion
 // goverter:extend github.com/getsphericon/sphericon/gen/staff:NewOptStringFromPtr
 // goverter:extend optLapse
@@ -54,6 +56,24 @@ type Converter interface {
 	JobStateToResource(source rivertype.JobState) staffapi.StaffJobState
 	// goverter:useEmptyOnNil:slice
 	QueuesToResources(source []*rivertype.Queue) []staffapi.StaffJobQueue
+	// goverter:useEmptyOnNil:slice
+	QueuesListPage(source pagination.Page[*rivertype.Queue]) *staffapi.StaffJobQueueList
+	// goverter:useEmptyOnNil:slice
+	StaffMembersListPage(source pagination.Page[*ent.StaffMember]) *staffapi.StaffMemberList
+	// goverter:useEmptyOnNil:slice
+	StaffInvitationsListPage(source pagination.Page[*ent.StaffInvitation]) *staffapi.StaffInvitationList
+	// goverter:useEmptyOnNil:slice
+	ActivityWorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffapi.StaffActivityWorkspaceList
+	// goverter:useEmptyOnNil:slice
+	SignupItemsListPage(source pagination.Page[signupitems.Item]) *staffapi.StaffSignupItemList
+	// goverter:useEmptyOnNil:slice
+	VersionsListPage(source pagination.Page[signupitems.Version]) *staffapi.StaffLegalDocumentVersionList
+	// A page of the Instance audit log: its cursor is null on the last page.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Entries Items
+	// goverter:map Next NextCursor | omitEmpty
+	InstanceAuditEntryList(source instanceauditentries.Page) *staffapi.StaffInstanceAuditEntryList
+	EmailFiguresToResource(source instancestates.EmailFigures) staffapi.StaffInstanceEmailFigures
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
 	// The caller's own view: the Staff member of the session and when the session last confirmed
 	// its TOTP.
@@ -157,6 +177,8 @@ func optTimestamp(t *time.Time) staffapi.OptTimestamp {
 func sessionTOTPConfirmedAt(s *staffmembers.AuthenticatedSession) staffapi.OptTimestamp {
 	return optTimestamp(s.TOTPConfirmedAt())
 }
+
+func omitEmpty(s string) staffapi.NilString { return convert.NilNonZero[staffapi.NilString](s) }
 
 func position(p int) int32 { return narrow.Int32(p) }
 

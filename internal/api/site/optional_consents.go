@@ -5,6 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // SiteOptionalConsentsList is the account settings' optional consents (ADR 0062): each one in
@@ -16,7 +17,7 @@ func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteO
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteOptionalConsentList{Items: mapper.OptionalConsentsToSite(consents)}, nil
+	return mapper.OptionalConsentListPage(pagination.Whole(consents)), nil
 }
 
 // SiteOptionalConsentsSet gives or withdraws one of the authenticated User's optional consents.

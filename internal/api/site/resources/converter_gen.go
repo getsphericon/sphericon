@@ -41,6 +41,7 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -258,6 +259,11 @@ func (c *ConverterImpl) AnalyticsChannelToResource(source channels.Channel) site
 	}
 	return siteapiSiteAnalyticsChannel
 }
+func (c *ConverterImpl) AnalyticsClicksByLinkPage(source pagination.Page[analyticsreport.LinkClicks]) *site.SiteAnalyticsClicksByLink {
+	var siteapiSiteAnalyticsClicksByLink site.SiteAnalyticsClicksByLink
+	siteapiSiteAnalyticsClicksByLink.Links = c.AnalyticsLinksToResources(source.Items)
+	return &siteapiSiteAnalyticsClicksByLink
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
@@ -323,6 +329,11 @@ func (c *ConverterImpl) AnalyticsEventActionsToResources(source []analyticsrepor
 		siteapiSiteAnalyticsEventActionList[i] = c.analyticsreportEventActionToSiteapiSiteAnalyticsEventAction(source[i])
 	}
 	return siteapiSiteAnalyticsEventActionList
+}
+func (c *ConverterImpl) AnalyticsEventsPage(source pagination.Page[analyticsreport.EventAction]) *site.SiteAnalyticsEvents {
+	var siteapiSiteAnalyticsEvents site.SiteAnalyticsEvents
+	siteapiSiteAnalyticsEvents.Actions = c.AnalyticsEventActionsToResources(source.Items)
+	return &siteapiSiteAnalyticsEvents
 }
 func (c *ConverterImpl) AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []site.SiteAnalyticsLink {
 	var siteapiSiteAnalyticsLinkList []site.SiteAnalyticsLink
@@ -588,6 +599,11 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	}
 	return siteapiAttentionKind
 }
+func (c *ConverterImpl) AttentionListPage(source pagination.Page[needsattentionreport.Item]) *site.SiteAttentionList {
+	var siteapiSiteAttentionList site.SiteAttentionList
+	siteapiSiteAttentionList.Items = c.AttentionItemsToResources(source.Items)
+	return &siteapiSiteAttentionList
+}
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainEnvelopeSubject {
 	var siteapiSiteAttentionSendingDomainEnvelopeSubject site.SiteAttentionSendingDomainEnvelopeSubject
 	siteapiSiteAttentionSendingDomainEnvelopeSubject.Type = attentionSendingDomainEnvelopeType(source.Type)
@@ -646,6 +662,12 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.A
 		siteapiAuditEntryResourceList[i] = c.AuditEntryToResource(source[i])
 	}
 	return siteapiAuditEntryResourceList
+}
+func (c *ConverterImpl) AuditEntryList(source auditlog.Page) site.AuditEntryList {
+	var siteapiAuditEntryList site.AuditEntryList
+	siteapiAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
+	siteapiAuditEntryList.NextCursor = omitEmpty(source.Next)
+	return siteapiAuditEntryList
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) site.AuditEntryResource {
 	var siteapiAuditEntryResource site.AuditEntryResource
@@ -1482,6 +1504,11 @@ func (c *ConverterImpl) BroadcastLimitToResource(source broadcasts.Limit) site.S
 	}
 	return siteapiSiteBroadcastLimit
 }
+func (c *ConverterImpl) BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *site.SiteBroadcastLinkClicksList {
+	var siteapiSiteBroadcastLinkClicksList site.SiteBroadcastLinkClicksList
+	siteapiSiteBroadcastLinkClicksList.Items = c.LinkClicksToResource(source.Items)
+	return &siteapiSiteBroadcastLinkClicksList
+}
 func (c *ConverterImpl) BroadcastProgressToResource(source broadcasts.Progress) site.SiteBroadcastProgress {
 	var siteapiSiteBroadcastProgress site.SiteBroadcastProgress
 	siteapiSiteBroadcastProgress.ProcessedCount = count(source.Processed)
@@ -2084,7 +2111,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	}
 	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
 	siteapiConnectionDetails.OauthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
-	// siteapiConnectionDetails.NeedsAttention: ignore
+	siteapiConnectionDetails.NeedsAttention = source.NeedsAttention
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) site.ConnectionFeatureCheck {
@@ -2818,6 +2845,11 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 		}
 	}
 	return siteapiControlGroupPeriodReportList
+}
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *site.ControlGroupReport {
+	var siteapiControlGroupReport site.ControlGroupReport
+	siteapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
+	return &siteapiControlGroupReport
 }
 func (c *ConverterImpl) ControlGroupToResource(source eligibility.ControlGroup) site.SiteControlGroupResource {
 	var siteapiSiteControlGroupResource site.SiteControlGroupResource
@@ -4957,6 +4989,11 @@ func (c *ConverterImpl) OptionalConsentDecisionToResource(source consentdecision
 	}
 	return siteapiSiteOptionalConsentDecision
 }
+func (c *ConverterImpl) OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *site.SiteOptionalConsentList {
+	var siteapiSiteOptionalConsentList site.SiteOptionalConsentList
+	siteapiSiteOptionalConsentList.Items = c.OptionalConsentsToSite(source.Items)
+	return &siteapiSiteOptionalConsentList
+}
 func (c *ConverterImpl) OptionalConsentToSite(source consentrecords.OptionalConsent) site.SiteOptionalConsent {
 	var siteapiSiteOptionalConsent site.SiteOptionalConsent
 	siteapiSiteOptionalConsent.Key = site.SignupItemKey(source.Key)
@@ -5393,6 +5430,11 @@ func (c *ConverterImpl) PersonalTokensToResources(source []*ent.ApiToken) []site
 		siteapiSitePersonalTokenResourceList[i] = c.PersonalTokenToResource(source[i])
 	}
 	return siteapiSitePersonalTokenResourceList
+}
+func (c *ConverterImpl) PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *site.PostalAddressCountries {
+	var siteapiPostalAddressCountries site.PostalAddressCountries
+	siteapiPostalAddressCountries.Items = c.PostalCountries(source.Items)
+	return &siteapiPostalAddressCountries
 }
 func (c *ConverterImpl) PostalCountries(source []postaladdress.Country) []site.PostalAddressCountry {
 	var siteapiPostalAddressCountryList []site.PostalAddressCountry
@@ -6569,6 +6611,11 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegment
 	}
 	return siteapiSiteSegmentResource, nil
 }
+func (c *ConverterImpl) SegmentUseListPage(source pagination.Page[segmentuses.Use]) *site.SegmentUseList {
+	var siteapiSegmentUseList site.SegmentUseList
+	siteapiSegmentUseList.Items = c.SegmentUsesToResources(source.Items)
+	return &siteapiSegmentUseList
+}
 func (c *ConverterImpl) SegmentUseToResource(source segmentuses.Use) site.SegmentUse {
 	var siteapiSegmentUse site.SegmentUse
 	siteapiSegmentUse.ID = EntityID(source.ID)
@@ -6984,6 +7031,11 @@ func (c *ConverterImpl) SignupItemKindToResource(source signupitemkind.Kind) sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSignupItemKind
+}
+func (c *ConverterImpl) SignupItemListPage(source pagination.Page[signupitems.Document]) *site.SiteSignupItemList {
+	var siteapiSiteSignupItemList site.SiteSignupItemList
+	siteapiSiteSignupItemList.Items = c.SignupItemsToSite(source.Items)
+	return &siteapiSiteSignupItemList
 }
 func (c *ConverterImpl) SignupItemToSite(source signupitems.Document) site.SiteSignupItem {
 	var siteapiSiteSignupItem site.SiteSignupItem
@@ -7519,6 +7571,12 @@ func (c *ConverterImpl) StoreActivityToResource(source connections.StoreActivity
 	siteapiSiteStoreActivity.ConnectionId = EntityID(source.ConnectionID)
 	siteapiSiteStoreActivity.LastActivityAt = nilTimestamp(source.LastActivityAt)
 	return siteapiSiteStoreActivity
+}
+func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) site.StoreOrderEventHistory {
+	var siteapiStoreOrderEventHistory site.StoreOrderEventHistory
+	siteapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
+	siteapiStoreOrderEventHistory.NextBefore = nextBefore(source.NextBefore)
+	return siteapiStoreOrderEventHistory
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
@@ -8643,6 +8701,14 @@ func (c *ConverterImpl) WorkspaceUpdatedToResource(source workspaceview.UpdateRe
 	siteapiSiteWorkspaceUpdateResult.Workspace = c.WorkspaceToResource(source.View, context)
 	siteapiSiteWorkspaceUpdateResult.Warnings = postalCodeWarnings(source.PostalCodeWarning)
 	return siteapiSiteWorkspaceUpdateResult
+}
+func (c *ConverterImpl) WorkspacesToResources(source []workspaceview.View, context Instance) []site.SiteWorkspaceResource {
+	var siteapiSiteWorkspaceResourceList []site.SiteWorkspaceResource
+	siteapiSiteWorkspaceResourceList = make([]site.SiteWorkspaceResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteWorkspaceResourceList[i] = c.WorkspaceToResource(source[i], context)
+	}
+	return siteapiSiteWorkspaceResourceList
 }
 func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomations(source analyticsreport.Automations) site.SiteAnalyticsAutomations {
 	var siteapiSiteAnalyticsAutomations site.SiteAnalyticsAutomations
