@@ -109,7 +109,7 @@ test('the job list loads its second page with Load more and a click on a row ope
             [job.id, job],
             [nextJob.id, nextJob],
           ]),
-          params['id'],
+          params['jobId'],
         ),
       ),
     ),

@@ -162,7 +162,7 @@ type Handler interface {
 	//
 	// Invalidate an invitation and any activation in progress.
 	//
-	// DELETE /invitations/{id}
+	// DELETE /invitations/{invitationId}
 	StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error
 	// StaffInvitationsCreate implements StaffInvitations_create operation.
 	//
@@ -180,19 +180,19 @@ type Handler interface {
 	//
 	// Replace an unconsumed invitation's link, keeping the address and initial permissions.
 	//
-	// POST /invitations/{id}/reissue
+	// POST /invitations/{invitationId}/reissue
 	StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error)
 	// StaffJobsCancel implements StaffJobs_cancel operation.
 	//
-	// POST /job-queue/jobs/{id}/cancel
+	// POST /job-queue/jobs/{jobId}/cancel
 	StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error
 	// StaffJobsDelete implements StaffJobs_delete operation.
 	//
-	// DELETE /job-queue/jobs/{id}
+	// DELETE /job-queue/jobs/{jobId}
 	StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error
 	// StaffJobsGet implements StaffJobs_get operation.
 	//
-	// GET /job-queue/jobs/{id}
+	// GET /job-queue/jobs/{jobId}
 	StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error)
 	// StaffJobsList implements StaffJobs_list operation.
 	//
@@ -206,15 +206,15 @@ type Handler interface {
 	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
 	// StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
 	//
-	// PUT /job-queue/queues/{name}/pause
+	// PUT /job-queue/queues/{queueName}/pause
 	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
 	// StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
 	//
-	// PUT /job-queue/queues/{name}/resume
+	// PUT /job-queue/queues/{queueName}/resume
 	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
 	// StaffJobsRetry implements StaffJobs_retry operation.
 	//
-	// POST /job-queue/jobs/{id}/retry
+	// POST /job-queue/jobs/{jobId}/retry
 	StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error
 	// StaffMeChangePassword implements StaffMe_changePassword operation.
 	//
@@ -244,13 +244,13 @@ type Handler interface {
 	//
 	// Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 	//
-	// POST /members/{id}/disable
+	// POST /members/{memberId}/disable
 	StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error
 	// StaffMembersGrant implements StaffMembers_grant operation.
 	//
 	// Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 	//
-	// PUT /members/{id}/grants/{permission}
+	// PUT /members/{memberId}/grants/{permission}
 	StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error
 	// StaffMembersList implements StaffMembers_list operation.
 	//
@@ -262,7 +262,7 @@ type Handler interface {
 	//
 	// Revoke a permission. Existing sessions lose it on their next request.
 	//
-	// DELETE /members/{id}/grants/{permission}
+	// DELETE /members/{memberId}/grants/{permission}
 	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
 	// StaffSignupItemsCreate implements StaffSignupItems_create operation.
 	//
@@ -278,13 +278,13 @@ type Handler interface {
 	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
-	// DELETE /signup-items/{id}
+	// DELETE /signup-items/{signupItemId}
 	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error
 	// StaffSignupItemsGet implements StaffSignupItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
-	// GET /signup-items/{id}
+	// GET /signup-items/{signupItemId}
 	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsList implements StaffSignupItems_list operation.
 	//
@@ -297,7 +297,7 @@ type Handler interface {
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
-	// GET /signup-items/{id}/versions
+	// GET /signup-items/{signupItemId}/versions
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish implements StaffSignupItems_publish operation.
 	//
@@ -305,7 +305,7 @@ type Handler interface {
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
-	// POST /signup-items/{id}/versions
+	// POST /signup-items/{signupItemId}/versions
 	StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsReorder implements StaffSignupItems_reorder operation.
 	//
@@ -319,14 +319,14 @@ type Handler interface {
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
-	// PUT /signup-items/{id}/draft
+	// PUT /signup-items/{signupItemId}/draft
 	StaffSignupItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsUpdate implements StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
-	// PATCH /signup-items/{id}
+	// PATCH /signup-items/{signupItemId}
 	StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
 	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//

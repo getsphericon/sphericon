@@ -1848,10 +1848,10 @@ export type StaffInvitationsCreateResponse = StaffInvitationsCreateResponses[key
 export type StaffInvitationsCancelData = {
   body?: never;
   path: {
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/invitations/{id}';
+  url: '/invitations/{invitationId}';
 };
 
 export type StaffInvitationsCancelErrors = {
@@ -1880,10 +1880,10 @@ export type StaffInvitationsCancelResponse = StaffInvitationsCancelResponses[key
 export type StaffInvitationsReissueData = {
   body?: never;
   path: {
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/invitations/{id}/reissue';
+  url: '/invitations/{invitationId}/reissue';
 };
 
 export type StaffInvitationsReissueErrors = {
@@ -1952,10 +1952,10 @@ export type StaffJobsListResponse = StaffJobsListResponses[keyof StaffJobsListRe
 export type StaffJobsDeleteData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}';
+  url: '/job-queue/jobs/{jobId}';
 };
 
 export type StaffJobsDeleteErrors = {
@@ -1984,10 +1984,10 @@ export type StaffJobsDeleteResponse = StaffJobsDeleteResponses[keyof StaffJobsDe
 export type StaffJobsGetData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}';
+  url: '/job-queue/jobs/{jobId}';
 };
 
 export type StaffJobsGetErrors = {
@@ -2016,10 +2016,10 @@ export type StaffJobsGetResponse = StaffJobsGetResponses[keyof StaffJobsGetRespo
 export type StaffJobsCancelData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}/cancel';
+  url: '/job-queue/jobs/{jobId}/cancel';
 };
 
 export type StaffJobsCancelErrors = {
@@ -2048,10 +2048,10 @@ export type StaffJobsCancelResponse = StaffJobsCancelResponses[keyof StaffJobsCa
 export type StaffJobsRetryData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}/retry';
+  url: '/job-queue/jobs/{jobId}/retry';
 };
 
 export type StaffJobsRetryErrors = {
@@ -2110,10 +2110,10 @@ export type StaffJobsListQueuesResponse = StaffJobsListQueuesResponses[keyof Sta
 export type StaffJobsPauseQueueData = {
   body?: never;
   path: {
-    name: string;
+    queueName: string;
   };
   query?: never;
-  url: '/job-queue/queues/{name}/pause';
+  url: '/job-queue/queues/{queueName}/pause';
 };
 
 export type StaffJobsPauseQueueErrors = {
@@ -2142,10 +2142,10 @@ export type StaffJobsPauseQueueResponse = StaffJobsPauseQueueResponses[keyof Sta
 export type StaffJobsResumeQueueData = {
   body?: never;
   path: {
-    name: string;
+    queueName: string;
   };
   query?: never;
-  url: '/job-queue/queues/{name}/resume';
+  url: '/job-queue/queues/{queueName}/resume';
 };
 
 export type StaffJobsResumeQueueErrors = {
@@ -2324,10 +2324,10 @@ export type StaffMembersListResponse = StaffMembersListResponses[keyof StaffMemb
 export type StaffMembersDisableData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
   };
   query?: never;
-  url: '/members/{id}/disable';
+  url: '/members/{memberId}/disable';
 };
 
 export type StaffMembersDisableErrors = {
@@ -2356,11 +2356,11 @@ export type StaffMembersDisableResponse = StaffMembersDisableResponses[keyof Sta
 export type StaffMembersRevokeData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
     permission: StaffPermission;
   };
   query?: never;
-  url: '/members/{id}/grants/{permission}';
+  url: '/members/{memberId}/grants/{permission}';
 };
 
 export type StaffMembersRevokeErrors = {
@@ -2389,11 +2389,11 @@ export type StaffMembersRevokeResponse = StaffMembersRevokeResponses[keyof Staff
 export type StaffMembersGrantData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
     permission: StaffPermission;
   };
   query?: never;
-  url: '/members/{id}/grants/{permission}';
+  url: '/members/{memberId}/grants/{permission}';
 };
 
 export type StaffMembersGrantErrors = {
@@ -2512,10 +2512,10 @@ export type StaffSignupItemsReorderResponse = StaffSignupItemsReorderResponses[k
 export type StaffSignupItemsDeleteData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/signup-items/{signupItemId}';
 };
 
 export type StaffSignupItemsDeleteErrors = {
@@ -2544,10 +2544,10 @@ export type StaffSignupItemsDeleteResponse = StaffSignupItemsDeleteResponses[key
 export type StaffSignupItemsGetData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/signup-items/{signupItemId}';
 };
 
 export type StaffSignupItemsGetErrors = {
@@ -2576,10 +2576,10 @@ export type StaffSignupItemsGetResponse = StaffSignupItemsGetResponses[keyof Sta
 export type StaffSignupItemsUpdateData = {
   body: StaffSignupItemUpdate;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/signup-items/{signupItemId}';
 };
 
 export type StaffSignupItemsUpdateErrors = {
@@ -2608,10 +2608,10 @@ export type StaffSignupItemsUpdateResponse = StaffSignupItemsUpdateResponses[key
 export type StaffSignupItemsSaveDraftData = {
   body: StaffLegalDocumentDraftInput;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/draft';
+  url: '/signup-items/{signupItemId}/draft';
 };
 
 export type StaffSignupItemsSaveDraftErrors = {
@@ -2640,10 +2640,10 @@ export type StaffSignupItemsSaveDraftResponse = StaffSignupItemsSaveDraftRespons
 export type StaffSignupItemsListVersionsData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/versions';
+  url: '/signup-items/{signupItemId}/versions';
 };
 
 export type StaffSignupItemsListVersionsErrors = {
@@ -2672,10 +2672,10 @@ export type StaffSignupItemsListVersionsResponse = StaffSignupItemsListVersionsR
 export type StaffSignupItemsPublishData = {
   body: StaffLegalDocumentPublishInput;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/versions';
+  url: '/signup-items/{signupItemId}/versions';
 };
 
 export type StaffSignupItemsPublishErrors = {

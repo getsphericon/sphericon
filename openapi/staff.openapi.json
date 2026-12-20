@@ -1494,13 +1494,13 @@
         "x-required-permissions": ["staff_invitations.create"]
       }
     },
-    "/invitations/{id}": {
+    "/invitations/{invitationId}": {
       "delete": {
         "operationId": "StaffInvitations_cancel",
         "description": "Invalidate an invitation and any activation in progress.",
         "parameters": [
           {
-            "name": "id",
+            "name": "invitationId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1551,13 +1551,13 @@
         "x-required-permissions": ["staff_invitations.cancel"]
       }
     },
-    "/invitations/{id}/reissue": {
+    "/invitations/{invitationId}/reissue": {
       "post": {
         "operationId": "StaffInvitations_reissue",
         "description": "Replace an unconsumed invitation's link, keeping the address and initial permissions.",
         "parameters": [
           {
-            "name": "id",
+            "name": "invitationId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1704,12 +1704,12 @@
         "x-required-permissions": ["jobs.read"]
       }
     },
-    "/job-queue/jobs/{id}": {
+    "/job-queue/jobs/{jobId}": {
       "get": {
         "operationId": "StaffJobs_get",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1770,7 +1770,7 @@
         "operationId": "StaffJobs_delete",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1821,12 +1821,12 @@
         "x-required-permissions": ["jobs.delete"]
       }
     },
-    "/job-queue/jobs/{id}/cancel": {
+    "/job-queue/jobs/{jobId}/cancel": {
       "post": {
         "operationId": "StaffJobs_cancel",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1877,12 +1877,12 @@
         "x-required-permissions": ["jobs.cancel"]
       }
     },
-    "/job-queue/jobs/{id}/retry": {
+    "/job-queue/jobs/{jobId}/retry": {
       "post": {
         "operationId": "StaffJobs_retry",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1987,12 +1987,12 @@
         "x-required-permissions": ["jobs.read"]
       }
     },
-    "/job-queue/queues/{name}/pause": {
+    "/job-queue/queues/{queueName}/pause": {
       "put": {
         "operationId": "StaffJobs_pauseQueue",
         "parameters": [
           {
-            "name": "name",
+            "name": "queueName",
             "in": "path",
             "required": true,
             "schema": {
@@ -2043,12 +2043,12 @@
         "x-required-permissions": ["queues.write"]
       }
     },
-    "/job-queue/queues/{name}/resume": {
+    "/job-queue/queues/{queueName}/resume": {
       "put": {
         "operationId": "StaffJobs_resumeQueue",
         "parameters": [
           {
-            "name": "name",
+            "name": "queueName",
             "in": "path",
             "required": true,
             "schema": {
@@ -2409,13 +2409,13 @@
         "x-required-permissions": ["staff_members.read"]
       }
     },
-    "/members/{id}/disable": {
+    "/members/{memberId}/disable": {
       "post": {
         "operationId": "StaffMembers_disable",
         "description": "Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2466,13 +2466,13 @@
         "x-required-permissions": ["staff_members.disable"]
       }
     },
-    "/members/{id}/grants/{permission}": {
+    "/members/{memberId}/grants/{permission}": {
       "put": {
         "operationId": "StaffMembers_grant",
         "description": "Grant a permission the actor currently holds. Requires a recent TOTP confirmation.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2535,7 +2535,7 @@
         "description": "Revoke a permission. Existing sessions lose it on their next request.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2777,13 +2777,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/{id}": {
+    "/signup-items/{signupItemId}": {
       "get": {
         "operationId": "StaffSignupItems_get",
         "description": "One Sign-up item, a deleted one too",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2845,7 +2845,7 @@
         "description": "Change a Sign-up item. A blank title and a mailings consent on an item that is not an\noptional consent are refused (400), a second mailings consent (409); a deleted item is not\nfound.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2917,7 +2917,7 @@
         "description": "Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,\nand is never restored; its published versions and Users' answers stay. Deleting a deleted item\nchanges nothing. The item that stands for consent to the operator's mailings is refused (400)\nuntil it is unmarked.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2968,13 +2968,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/{id}/draft": {
+    "/signup-items/{signupItemId}/draft": {
       "put": {
         "operationId": "StaffSignupItems_saveDraft",
         "description": "Save the draft of the item's Legal document. It is edited freely and changes nothing a\nvisitor sees until it is published. A deleted item is not found.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3042,13 +3042,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/{id}/versions": {
+    "/signup-items/{signupItemId}/versions": {
       "get": {
         "operationId": "StaffSignupItems_listVersions",
         "description": "Every published version of the item's Legal document with who published it and when, the\nlatest first",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3110,7 +3110,7 @@
         "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item\nalready has (409); a deleted item is not found.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {

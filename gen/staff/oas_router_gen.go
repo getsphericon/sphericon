@@ -731,7 +731,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "invitationId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -835,7 +835,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "jobId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -970,7 +970,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "name"
+						// Param: "queueName"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -1203,7 +1203,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "memberId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -1370,7 +1370,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 						elem = origElem
 					}
-					// Param: "id"
+					// Param: "signupItemId"
 					// Match until "/"
 					idx := strings.IndexByte(elem, '/')
 					if idx < 0 {
@@ -2222,7 +2222,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "invitationId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -2238,7 +2238,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								r.summary = ""
 								r.operationID = "StaffInvitations_cancel"
 								r.operationGroup = ""
-								r.pathPattern = "/invitations/{id}"
+								r.pathPattern = "/invitations/{invitationId}"
 								r.args = args
 								r.count = 1
 								return r, true
@@ -2263,7 +2263,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffInvitations_reissue"
 									r.operationGroup = ""
-									r.pathPattern = "/invitations/{id}/reissue"
+									r.pathPattern = "/invitations/{invitationId}/reissue"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -2322,7 +2322,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "jobId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -2338,7 +2338,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								r.summary = ""
 								r.operationID = "StaffJobs_delete"
 								r.operationGroup = ""
-								r.pathPattern = "/job-queue/jobs/{id}"
+								r.pathPattern = "/job-queue/jobs/{jobId}"
 								r.args = args
 								r.count = 1
 								return r, true
@@ -2347,7 +2347,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								r.summary = ""
 								r.operationID = "StaffJobs_get"
 								r.operationGroup = ""
-								r.pathPattern = "/job-queue/jobs/{id}"
+								r.pathPattern = "/job-queue/jobs/{jobId}"
 								r.args = args
 								r.count = 1
 								return r, true
@@ -2384,7 +2384,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffJobs_cancel"
 										r.operationGroup = ""
-										r.pathPattern = "/job-queue/jobs/{id}/cancel"
+										r.pathPattern = "/job-queue/jobs/{jobId}/cancel"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -2409,7 +2409,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffJobs_retry"
 										r.operationGroup = ""
-										r.pathPattern = "/job-queue/jobs/{id}/retry"
+										r.pathPattern = "/job-queue/jobs/{jobId}/retry"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -2456,7 +2456,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "name"
+						// Param: "queueName"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -2497,7 +2497,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffJobs_pauseQueue"
 										r.operationGroup = ""
-										r.pathPattern = "/job-queue/queues/{name}/pause"
+										r.pathPattern = "/job-queue/queues/{queueName}/pause"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -2522,7 +2522,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffJobs_resumeQueue"
 										r.operationGroup = ""
-										r.pathPattern = "/job-queue/queues/{name}/resume"
+										r.pathPattern = "/job-queue/queues/{queueName}/resume"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -2685,7 +2685,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "id"
+						// Param: "memberId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -2726,7 +2726,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffMembers_disable"
 										r.operationGroup = ""
-										r.pathPattern = "/members/{id}/disable"
+										r.pathPattern = "/members/{memberId}/disable"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -2760,7 +2760,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffMembers_revoke"
 										r.operationGroup = ""
-										r.pathPattern = "/members/{id}/grants/{permission}"
+										r.pathPattern = "/members/{memberId}/grants/{permission}"
 										r.args = args
 										r.count = 2
 										return r, true
@@ -2769,7 +2769,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.summary = ""
 										r.operationID = "StaffMembers_grant"
 										r.operationGroup = ""
-										r.pathPattern = "/members/{id}/grants/{permission}"
+										r.pathPattern = "/members/{memberId}/grants/{permission}"
 										r.args = args
 										r.count = 2
 										return r, true
@@ -2858,7 +2858,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 						elem = origElem
 					}
-					// Param: "id"
+					// Param: "signupItemId"
 					// Match until "/"
 					idx := strings.IndexByte(elem, '/')
 					if idx < 0 {
@@ -2874,7 +2874,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							r.summary = ""
 							r.operationID = "StaffSignupItems_delete"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{id}"
+							r.pathPattern = "/signup-items/{signupItemId}"
 							r.args = args
 							r.count = 1
 							return r, true
@@ -2883,7 +2883,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							r.summary = ""
 							r.operationID = "StaffSignupItems_get"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{id}"
+							r.pathPattern = "/signup-items/{signupItemId}"
 							r.args = args
 							r.count = 1
 							return r, true
@@ -2892,7 +2892,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							r.summary = ""
 							r.operationID = "StaffSignupItems_update"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{id}"
+							r.pathPattern = "/signup-items/{signupItemId}"
 							r.args = args
 							r.count = 1
 							return r, true
@@ -2929,7 +2929,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffSignupItems_saveDraft"
 									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{id}/draft"
+									r.pathPattern = "/signup-items/{signupItemId}/draft"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -2954,7 +2954,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffSignupItems_listVersions"
 									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{id}/versions"
+									r.pathPattern = "/signup-items/{signupItemId}/versions"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -2963,7 +2963,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffSignupItems_publish"
 									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{id}/versions"
+									r.pathPattern = "/signup-items/{signupItemId}/versions"
 									r.args = args
 									r.count = 1
 									return r, true

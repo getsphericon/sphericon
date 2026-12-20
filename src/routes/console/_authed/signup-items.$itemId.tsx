@@ -11,7 +11,7 @@ export const Route = createFileRoute('/console/_authed/signup-items/$itemId')({
   loader: async ({ context, params }) => {
     const { staffSignupItemsGetOptions, staffSignupItemsListVersionsOptions } =
       await import('../../../generated/staff/@tanstack/react-query.gen.ts')
-    const path = { id: params.itemId }
+    const path = { signupItemId: params.itemId }
     await Promise.all([
       preload(context.queryClient, staffSignupItemsGetOptions({ path })),
       preload(context.queryClient, staffSignupItemsListVersionsOptions({ path })),

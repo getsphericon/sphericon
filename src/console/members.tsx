@@ -69,7 +69,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
         permission: label(permission),
       }),
       confirmLabel: t(($) => $.console.members.revokeAction),
-      onConfirm: () => revoke.mutate({ path: { id: member.id, permission } }),
+      onConfirm: () => revoke.mutate({ path: { memberId: member.id, permission } }),
     })
   }
 
@@ -118,7 +118,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
                 loading={grant.isPending}
                 onClick={() => {
                   if (selected !== null) {
-                    grant.mutate({ path: { id: member.id, permission: selected } })
+                    grant.mutate({ path: { memberId: member.id, permission: selected } })
                   }
                 }}
               >
@@ -157,7 +157,7 @@ function MemberTable() {
       description: t(($) => $.console.members.disableDescription, { email: target.email }),
       typedName: target.email,
       confirmLabel: t(($) => $.console.members.disable),
-      onConfirm: () => disable.mutate({ path: { id: target.id } }),
+      onConfirm: () => disable.mutate({ path: { memberId: target.id } }),
     })
   }
 
