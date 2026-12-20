@@ -134,7 +134,8 @@ _Avoid_: Magic link (that signs a person in), auto-login, click identity
 The site's decision about whether a browser may be recognized and its activity tracked.
 The Workspace supplies the default until the site gives a decision. While waiting (`pending`),
 tracking pauses. Permission (`granted`) allows tracking. Refusal (`denied`) also clears local
-tracking history. On-site forms can still collect a response in all three states.
+tracking history. On-site forms can still collect a response in all three states; Site messages
+show only with permission, and a refusal clears them from the page (ADR 0323).
 **Engagement tracking consent** concerns activity on a message separately.
 _Avoid_: Storage consent, cookie consent, tracking consent (it does not say which tracking), opt-in
 (that is a Confirmation)
@@ -463,7 +464,7 @@ unsubscribed from _everything_ → never; (3) (C, D) unsubscribed from S → nev
 so the negatives always dominate); (6) otherwise, send. A Confirmation is always required on SMS and
 WhatsApp, and on email only when the workspace requires confirmed opt-in; on Telegram and web push
 the Binding is the opt-in (the person started the bot or allowed notifications), and on mobile
-push the external push service holds it. The rule has a mode, named by the message: a marketing
+push the external push service holds it; on `site` none is required. The rule has a mode, named by the message: a marketing
 message meets every layer with its Sending source; a Transactional message (email only) skips
 layers 2–5 (it still respects Suppression's hard bounces); a confirmation email meets Suppression
 and _everything_ when the Workspace asked for it, and Suppression only when the person did (see
@@ -573,7 +574,8 @@ _Avoid_: Exit event (an Automation version's), recall, withdrawal trigger
 
 **Ended** (Site message):
 A Site message that shows nowhere any longer, on any device: its Expiry passed, an End event
-matched, the person removed its Inbox item, or a newer one from the same send Step replaced it.
+matched, the person removed its Inbox item, a newer one from the same send Step replaced it, or an
+opt-out or a Suppression came to cover it.
 It never comes back, and the person sees no history of ended ones.
 _Avoid_: Expired, recalled, archived, deleted
 
@@ -703,7 +705,8 @@ last 7 days, or else a fresh link sent to it on email or Telegram (from an older
 `everything` on email is a **Confirmation request** the person makes). A return to a
 source records `email.resubscribed` (or `telegram.resubscribed`). On SMS,
 Telegram and web push it shows a **Channel stop** and how to undo it in the Channel (on web push,
-the site's own button); on SMS and web push it sends no fresh link. Sources appear by their **Public
+the site's own button); on SMS and web push it sends no fresh link. On `site` every Display and
+Inbox item links to it, and a verifying **Identity token** is the fresh proof. Sources appear by their **Public
 name**, and the address is shown masked. It shows no other address of the Contact, sends no fresh
 link to a suppressed address, and offers only narrowing once no Contact holds the Destination.
 The customer's server may also get a link to the page of one email address, valid for 24 hours: it
@@ -991,7 +994,7 @@ _Avoid_: Quota, plan limit, allowance, throttle, ceiling (unqualified)
 
 **Frequency cap**:
 The most marketing messages a Workspace lets one Destination receive on a Channel per rolling
-period (three per 24 hours on SMS unless it changes it, none on email and Telegram; with caps of its
+period (three per 24 hours on SMS unless it changes it, none on email, Telegram and `site`; with caps of its
 own for countries on a phone Channel). Every Broadcast, series issue and Automation send counts;
 Transactional sends and messages the person asked for do not; a message to several Destinations
 counts once for each. Over it a Broadcast Recipient is
