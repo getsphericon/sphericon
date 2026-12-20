@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteWorkspaceResource, error) {
+func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteLinkIdentityResource, error) {
 	t.Helper()
 	// test writes: the Link identity switch is the operation under test: every caller asserts what it sets, keeps or refuses
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),

@@ -6,7 +6,7 @@ import {
   handleSiteUserDeleteUser,
   handleSiteUserDeleteUserLink,
   handleSiteUserGetMe,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   SiteDeletedWorkspaceResource,
@@ -65,7 +65,7 @@ function serve(
   worker.use(
     handleSiteUserGetMe(() => HttpResponse.json(user)),
     handleSiteSecondFactorGetStatus(() => HttpResponse.json(status(over))),
-    handleSiteWorkspacesListDeleted(() => HttpResponse.json(deleted)),
+    handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
   )
   return (response: () => Response) =>
     worker.use(

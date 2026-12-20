@@ -1640,20 +1640,6 @@ func encodeSiteWorkspacesCreateRequest(
 	return nil
 }
 
-func encodeSiteWorkspacesDeleteRequest(
-	req *SiteDeleteWorkspaceInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteWorkspacesReplaceSendingRulesRequest(
 	req *SiteReplaceSendingRulesInput,
 	r *http.Request,
@@ -1724,20 +1710,6 @@ func encodeSiteWorkspacesSetLinkIdentityRequest(
 	return nil
 }
 
-func encodeSiteWorkspacesSetTimezoneRequest(
-	req *SiteWorkspaceTimezoneInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteWorkspacesSetTrackerConsentRequest(
 	req *SiteSetTrackerConsentInput,
 	r *http.Request,
@@ -1754,20 +1726,6 @@ func encodeSiteWorkspacesSetTrackerConsentRequest(
 
 func encodeSiteWorkspacesUpdateRequest(
 	req *SiteUpdateWorkspaceInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteWorkspacesUpdateConfirmationEmailRequest(
-	req *SiteUpdateConfirmationEmailInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -34,6 +34,7 @@ const siteSpec = `{"paths":{
  "/workspaces/{workspaceId}/audit-entries":{"get":{"operationId":"SiteAudit_list","x-required-permissions":["audit:read"]}},
  "/workspaces/{workspaceId}/tags":{"get":{"operationId":"SiteTags_list","x-required-permissions":[]}},
  "/workspaces/{workspaceId}/second-factor-requirement":{"delete":{"operationId":"SiteWorkspaces_liftSecondFactorRequirement","x-required-permissions":["second_factor:manage"],"x-allowed-while-withheld":true}},
+ "/workspace-deletions/{workspaceId}":{"delete":{"operationId":"SiteWorkspaceDeletions_restore","x-of-deleted-workspace":true}},
  "/auth/login":{"post":{"operationId":"SiteAuth_login"}}}}`
 
 func TestGenerateEmitsTheAccessOfEverySiteOperation(t *testing.T) {
@@ -45,6 +46,15 @@ func TestGenerateEmitsTheAccessOfEverySiteOperation(t *testing.T) {
 	require.Regexp(t, `SiteTagsListOperation:\s+\{workspace: true\},`, out)
 	require.Regexp(t, `SiteWorkspacesLiftSecondFactorRequirementOperation:\s+\{workspace: true, permissions: \[\]memberships.Permission\{memberships.PermSecondFactorManage\}, whileWithheld: true\},`, out)
 	require.Regexp(t, `SiteAuthLoginOperation:\s+\{\},`, out)
+	// A deleted Workspace has no Membership: its restore is no operation of a Workspace (ADR 0330).
+	require.Regexp(t, `SiteWorkspaceDeletionsRestoreOperation:\s+\{\},`, out)
+}
+
+func TestGenerateRefusesAnOperationOfADeletedWorkspaceThatDeclaresPermissions(t *testing.T) {
+	_, err := scopegen.SitePermissions.Generate([]byte(`{"paths":{"/workspace-deletions/{workspaceId}":{"delete":{"operationId":"SiteWorkspaceDeletions_restore","x-of-deleted-workspace":true,"x-required-permissions":[]}}}}`))
+
+	require.ErrorContains(t, err, "SiteWorkspaceDeletions_restore")
+	require.ErrorContains(t, err, "deleted Workspace")
 }
 
 func TestGenerateRefusesAWorkspaceOperationThatDeclaresNoPermissions(t *testing.T) {

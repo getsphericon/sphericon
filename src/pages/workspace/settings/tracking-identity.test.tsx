@@ -7,10 +7,15 @@ import {
   handleSiteIdentitySecretRegenerate,
   handleSiteLiveEventsList,
   handleSiteWorkspacesGet,
+  handleSiteWorkspacesGetLinkIdentity,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetLinkIdentity,
 } from '../../../generated/site/msw.gen.ts'
-import type { Permission, SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type {
+  Permission,
+  SiteLinkIdentityResource,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
 import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -30,10 +35,18 @@ const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,
 })
 
+// The Link identity singleton as the Workspace holds it.
+const linkIdentityOf = (w: SiteWorkspaceResource): SiteLinkIdentityResource => ({
+  linkIdentityEnabled: w.linkIdentityEnabled,
+  linkIdentityHosts: w.linkIdentityHosts,
+  revision: w.revision,
+})
+
 function serveWorkspace(served: SiteWorkspaceResource = workspace) {
   worker.use(
     handleSiteWorkspacesList({ body: [served] }),
     handleSiteWorkspacesGet({ body: served }),
+    handleSiteWorkspacesGetLinkIdentity({ body: linkIdentityOf(served) }),
   )
 }
 
@@ -82,6 +95,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([stored])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
+    handleSiteWorkspacesGetLinkIdentity(() => HttpResponse.json(linkIdentityOf(stored))),
     handleSiteWorkspacesSetLinkIdentity(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
@@ -91,7 +105,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
         linkIdentityHosts: body.linkIdentityHosts,
         revision: stored.revision + 1,
       }
-      return HttpResponse.json(stored)
+      return HttpResponse.json(linkIdentityOf(stored))
     }),
   )
 

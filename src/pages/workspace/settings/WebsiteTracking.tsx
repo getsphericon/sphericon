@@ -10,13 +10,19 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { siteWorkspacesSetTrackerConsentMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import {
+  siteWorkspacesGetTrackerConsentOptions,
+  siteWorkspacesSetTrackerConsentMutation,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { useWebsiteActivity } from '../../../hooks/useWebsiteActivity.ts'
@@ -124,6 +130,21 @@ function TrackingSection({
 
 export function TrackerConsentSetting({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.trackerConsent.error)}
+    >
+      <TrackerConsent workspace={workspace} />
+    </QueryBoundary>
+  )
+}
+
+function TrackerConsent({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  const { data: consent } = useSuspenseQuery(
+    siteWorkspacesGetTrackerConsentOptions({ path: { workspaceId: workspace.id } }),
+  )
   const mutation = useResourceMutation({
     mutation: siteWorkspacesSetTrackerConsentMutation(),
     errorTitle: t(($) => $.settings.trackerConsent.error),
@@ -132,7 +153,7 @@ export function TrackerConsentSetting({ workspace }: { workspace: SiteWorkspaceR
     <Stack gap="xs">
       {can(workspace, 'workspace:update') ? (
         <Switch
-          checked={workspace.requireTrackerConsent}
+          checked={consent.requireTrackerConsent}
           disabled={mutation.isPending}
           label={t(($) => $.settings.trackerConsent.label)}
           description={t(($) => $.settings.trackerConsent.description)}
@@ -141,14 +162,14 @@ export function TrackerConsentSetting({ workspace }: { workspace: SiteWorkspaceR
               path: { workspaceId: workspace.id },
               body: {
                 requireTrackerConsent: event.currentTarget.checked,
-                revision: workspace.revision,
+                revision: consent.revision,
               },
             })
           }
         />
       ) : (
         <Text size="sm">
-          {workspace.requireTrackerConsent
+          {consent.requireTrackerConsent
             ? t(($) => $.settings.trackerConsent.required)
             : t(($) => $.settings.trackerConsent.notRequired)}
         </Text>

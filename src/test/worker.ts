@@ -11,6 +11,10 @@ import {
   handleSitePasskeyLoginBegin,
   handleSitePasskeysList,
   handleSiteUserGetMe,
+  handleSiteWorkspacesGetConfirmedOptIn,
+  handleSiteWorkspacesGetEngagementTrackingDefault,
+  handleSiteWorkspacesGetLinkIdentity,
+  handleSiteWorkspacesGetTrackerConsent,
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import { TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
@@ -24,6 +28,29 @@ export const worker = setupWorker(
   // whether upload is on.
   handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
   handleSiteWorkspacesList({ body: [workspace()] }),
+  // The settings forms of a Workspace read the singleton each saves; by default every setting is at
+  // its initial value. A test of a setting installs its own answer.
+  handleSiteWorkspacesGetTrackerConsent({ body: { requireTrackerConsent: false, revision: 1 } }),
+  handleSiteWorkspacesGetLinkIdentity({
+    body: { linkIdentityEnabled: false, linkIdentityHosts: [], revision: 1 },
+  }),
+  handleSiteWorkspacesGetEngagementTrackingDefault({
+    body: { engagementTrackingDefault: 'track', revision: 1 },
+  }),
+  handleSiteWorkspacesGetConfirmedOptIn({
+    body: {
+      enabled: false,
+      consentStatementRequiredWithoutConfirmedOptIn: false,
+      confirmationEmail: {
+        fromEmail: '',
+        fromName: '',
+        subject: '',
+        intro: '',
+        defaults: { fromName: '', subject: '', intro: '' },
+      },
+      revision: 1,
+    },
+  }),
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
   handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: true } }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.

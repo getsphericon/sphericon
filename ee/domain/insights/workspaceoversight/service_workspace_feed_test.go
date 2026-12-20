@@ -272,15 +272,13 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	c := h.env.ServiceClient(t, primary)
 	actor := events.Actor{Kind: events.ActorUser}
 	initech := h.env.DB.Scoped(fixtures.InitechID)
-	ws, err := initech.Workspace(t.Context())
-	require.NoError(t, err)
 	got, saved := feedFrom(t, c, "")
 	live := entry(t, got, fixtures.InitechID)
 	assert.True(t, live.DiscardedAt.IsNull())
 	assert.True(t, live.ErasedAt.IsNull())
 
 	// test writes: the Workspace deletion is the operation under test: it must put the Workspace back in the feed
-	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Delete(t.Context(), initech, actor, ws.Name)
+	_, err := testhelper.Module[*workspaceview.UseCase](h.env).Delete(t.Context(), initech, actor)
 	require.NoError(t, err)
 	got, afterDelete := feedFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))

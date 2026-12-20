@@ -3,10 +3,10 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuthLogout,
-  handleSiteWorkspacesAccountLink,
+  handleSiteWorkspacesMintAccountLinkToken,
   handleSiteWorkspacesList,
-  handleSiteWorkspacesListDeleted,
-  handleSiteWorkspacesRestore,
+  handleSiteWorkspaceDeletionsList,
+  handleSiteWorkspaceDeletionsRestore,
 } from '../generated/site/msw.gen.ts'
 import { workspace } from '../test/payloads.ts'
 import { requestTarget } from '../test/recording.ts'
@@ -18,7 +18,7 @@ import { UserMenu } from './UserMenu.tsx'
 // Account link; most tests have no deleted workspace and an active one without the link.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteWorkspacesList({ body: [workspace({ id: '1' })] }),
   )
 })
@@ -104,7 +104,7 @@ test('the account link item is absent unless the workspace offers it', async () 
 
 test('a failed account link shows an error and opens nothing', async () => {
   offerAccountLink()
-  worker.use(handleSiteWorkspacesAccountLink(() => HttpResponse.error()))
+  worker.use(handleSiteWorkspacesMintAccountLinkToken(() => HttpResponse.error()))
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
@@ -117,7 +117,7 @@ test('a failed account link shows an error and opens nothing', async () => {
 test('the account link item opens the external page with the token', async () => {
   offerAccountLink()
   worker.use(
-    handleSiteWorkspacesAccountLink({
+    handleSiteWorkspacesMintAccountLinkToken({
       body: {
         url: 'https://accounts.example.test/open',
         token: 'signed.jwt.token',
@@ -150,9 +150,9 @@ const deletedInitech = {
 test('lists the deleted workspaces with their erase date and restores one', async () => {
   const restored: string[] = []
   worker.use(
-    handleSiteWorkspacesListDeleted({ body: [deletedInitech] }),
-    handleSiteWorkspacesRestore(({ params }) => {
-      restored.push(params.deletedWorkspaceId)
+    handleSiteWorkspaceDeletionsList({ body: [deletedInitech] }),
+    handleSiteWorkspaceDeletionsRestore(({ params }) => {
+      restored.push(params.workspaceId)
       return HttpResponse.json({
         id: '3',
         name: 'Initech',

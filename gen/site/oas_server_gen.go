@@ -1912,11 +1912,11 @@ type Handler interface {
 	SiteSendingDomainsList(ctx context.Context, params SiteSendingDomainsListParams) (*SiteSendingDomainsListOK, error)
 	// SiteSendingDomainsUpdate implements SiteSendingDomains_update operation.
 	//
-	// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+	// Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It
 	// takes only that field and never touches verification. A deleted domain answers 404. Owners and
 	// admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
+	// PUT /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsUpdate(ctx context.Context, req *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SiteSendingDomainsVerify implements SiteSendingDomains_verify operation.
 	//
@@ -2316,13 +2316,24 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
-	// SiteWorkspacesAccountLink implements SiteWorkspaces_accountLink operation.
+	// SiteWorkspaceDeletionsList implements SiteWorkspaceDeletions_list operation.
 	//
-	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
-	// configured.
+	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
+	// data will be erased.
 	//
-	// POST /workspaces/{workspaceId}/account-link
-	SiteWorkspacesAccountLink(ctx context.Context, params SiteWorkspacesAccountLinkParams) (*SiteAccountLinkResource, error)
+	// GET /workspace-deletions
+	SiteWorkspaceDeletionsList(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// SiteWorkspaceDeletionsRestore implements SiteWorkspaceDeletions_restore operation.
+	//
+	// Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only the
+	// pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not
+	// exposed to anyone but its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A
+	// Workspace past its window, or already being erased, answers 409; an erased one has no Owner left to
+	// ask, so it answers 404. Recorded as an Audit entry. The Workspace's own paths answer 404 until then,
+	// and the caller holds no live Membership of it, so what the caller may do is decided by owning it.
+	//
+	// DELETE /workspace-deletions/{workspaceId}
+	SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesCreate implements SiteWorkspaces_create operation.
 	//
 	// Create a Workspace; the authenticated User becomes its Owner. Names are free text and need not be
@@ -2333,12 +2344,12 @@ type Handler interface {
 	SiteWorkspacesCreate(ctx context.Context, req *SiteCreateWorkspaceInput) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesDelete implements SiteWorkspaces_delete operation.
 	//
-	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
-	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-	// an Owner restores it within 30 days. Recorded as an Audit entry.
+	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
+	// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
+	// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
 	//
-	// POST /workspaces/{workspaceId}/delete
-	SiteWorkspacesDelete(ctx context.Context, req *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
+	// DELETE /workspaces/{workspaceId}
+	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
 	// SiteWorkspacesGet implements SiteWorkspaces_get operation.
 	//
 	// Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -2346,12 +2357,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}
 	SiteWorkspacesGet(ctx context.Context, params SiteWorkspacesGetParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesGetConfirmationEmail implements SiteWorkspaces_getConfirmationEmail operation.
+	// SiteWorkspacesGetConfirmedOptIn implements SiteWorkspaces_getConfirmedOptIn operation.
 	//
-	// Read the confirmation email's settings (Owner and Admin, ADR 0013).
+	// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+	// confirmation email.
 	//
-	// GET /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// GET /workspaces/{workspaceId}/confirmed-opt-in
+	SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesGetControlGroup implements SiteWorkspaces_getControlGroup operation.
 	//
 	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
@@ -2367,6 +2379,19 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/control-group/report
 	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error)
+	// SiteWorkspacesGetEngagementTrackingDefault implements SiteWorkspaces_getEngagementTrackingDefault operation.
+	//
+	// Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+	// consent recorded is tracked. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/engagement-tracking-default
+	SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
+	// SiteWorkspacesGetLinkIdentity implements SiteWorkspaces_getLinkIdentity operation.
+	//
+	// Read the Link identity token settings (ADR 0160). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/link-identity
+	SiteWorkspacesGetLinkIdentity(ctx context.Context, params SiteWorkspacesGetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesGetRevenueSettings implements SiteWorkspaces_getRevenueSettings operation.
 	//
 	// Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -2374,6 +2399,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/revenue-settings
 	SiteWorkspacesGetRevenueSettings(ctx context.Context, params SiteWorkspacesGetRevenueSettingsParams) (*SiteRevenueSettingsResource, error)
+	// SiteWorkspacesGetSecondFactorRequirement implements SiteWorkspaces_getSecondFactorRequirement operation.
+	//
+	// Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing email
+	// locked it. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/second-factor-requirement
+	SiteWorkspacesGetSecondFactorRequirement(ctx context.Context, params SiteWorkspacesGetSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesGetSendingRules implements SiteWorkspaces_getSendingRules operation.
 	//
 	// Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
@@ -2381,13 +2413,19 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-rules
 	SiteWorkspacesGetSendingRules(ctx context.Context, params SiteWorkspacesGetSendingRulesParams) (*SiteSendingRulesResource, error)
+	// SiteWorkspacesGetTrackerConsent implements SiteWorkspaces_getTrackerConsent operation.
+	//
+	// Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/tracker-consent
+	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesLeave implements SiteWorkspaces_leave operation.
 	//
 	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
 	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
 	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
 	//
-	// POST /workspaces/{workspaceId}/leave
+	// DELETE /workspaces/{workspaceId}/membership
 	SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error
 	// SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
@@ -2397,20 +2435,20 @@ type Handler interface {
 	// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesList implements SiteWorkspaces_list operation.
 	//
 	// List workspaces owned by the authenticated user.
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context) ([]SiteWorkspaceResource, error)
-	// SiteWorkspacesListDeleted implements SiteWorkspaces_listDeleted operation.
+	// SiteWorkspacesMintAccountLinkToken implements SiteWorkspaces_mintAccountLinkToken operation.
 	//
-	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-	// data will be erased.
+	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+	// installation has no Account link configured.
 	//
-	// GET /workspaces/deleted
-	SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/account-link-tokens
+	SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (*SiteAccountLinkResource, error)
 	// SiteWorkspacesReplaceSendingRules implements SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -2429,29 +2467,22 @@ type Handler interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesRestore implements SiteWorkspaces_restore operation.
-	//
-	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
-	// freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not exposed to anyone but
-	// its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A Workspace past its
-	// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
-	// 404. Recorded as an Audit entry.
-	//
-	// POST /workspaces/deleted/{deletedWorkspaceId}/restore
-	SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesSetConfirmedOptIn implements SiteWorkspaces_setConfirmedOptIn operation.
 	//
-	// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
-	// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
-	// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-	// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
-	// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
-	// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
-	// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.
+	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
+	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
+	// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
+	// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
+	// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
+	// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
+	// Automation and reaches no webhook, before the policy turns on. It is refused with 409
+	// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
+	// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
+	// Confirmations it recorded.
 	//
 	// PUT /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesSetEngagementTrackingDefault implements SiteWorkspaces_setEngagementTrackingDefault operation.
 	//
 	// Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -2460,7 +2491,7 @@ type Handler interface {
 	// on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/engagement-tracking-default
-	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
 	// SiteWorkspacesSetLinkIdentity implements SiteWorkspaces_setLinkIdentity operation.
 	//
 	// Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of
@@ -2468,46 +2499,34 @@ type Handler interface {
 	// with no host is refused with 400. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/link-identity
-	SiteWorkspacesSetLinkIdentity(ctx context.Context, req *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesSetTimezone implements SiteWorkspaces_setTimezone operation.
-	//
-	// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-	// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
-	// history at once.
-	//
-	// PUT /workspaces/{workspaceId}/timezone
-	SiteWorkspacesSetTimezone(ctx context.Context, req *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetLinkIdentity(ctx context.Context, req *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesSetTrackerConsent implements SiteWorkspaces_setTrackerConsent operation.
 	//
 	// Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
-	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesStateConsent implements SiteWorkspaces_stateConsent operation.
 	//
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
 	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
-	// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+	// changes no Contact.
 	//
-	// PUT /workspaces/{workspaceId}/consent-statement
-	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/consent-statements
+	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteConsentStatement, error)
 	// SiteWorkspacesUpdate implements SiteWorkspaces_update operation.
 	//
-	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
+	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
+	// the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`, which they hold
+	// too). The id never changes. A name the zone database does not know is refused with 400. A change of
+	// the zone is recorded as an Audit entry and applies to all history at once.
 	//
 	// PUT /workspaces/{workspaceId}
 	SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
-	// SiteWorkspacesUpdateConfirmationEmail implements SiteWorkspaces_updateConfirmationEmail operation.
-	//
-	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-	// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-	// paragraph. A change is recorded as an Audit entry.
-	//
-	// PUT /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
 	// SiteWorkspacesUpdateControlGroup implements SiteWorkspaces_updateControlGroup operation.
 	//
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission

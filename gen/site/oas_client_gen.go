@@ -1933,11 +1933,11 @@ type Invoker interface {
 	SiteSendingDomainsList(ctx context.Context, params SiteSendingDomainsListParams) (*SiteSendingDomainsListOK, error)
 	// SiteSendingDomainsUpdate invokes SiteSendingDomains_update operation.
 	//
-	// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+	// Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It
 	// takes only that field and never touches verification. A deleted domain answers 404. Owners and
 	// admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
+	// PUT /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsUpdate(ctx context.Context, request *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SiteSendingDomainsVerify invokes SiteSendingDomains_verify operation.
 	//
@@ -2337,13 +2337,24 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
-	// SiteWorkspacesAccountLink invokes SiteWorkspaces_accountLink operation.
+	// SiteWorkspaceDeletionsList invokes SiteWorkspaceDeletions_list operation.
 	//
-	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
-	// configured.
+	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
+	// data will be erased.
 	//
-	// POST /workspaces/{workspaceId}/account-link
-	SiteWorkspacesAccountLink(ctx context.Context, params SiteWorkspacesAccountLinkParams) (*SiteAccountLinkResource, error)
+	// GET /workspace-deletions
+	SiteWorkspaceDeletionsList(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// SiteWorkspaceDeletionsRestore invokes SiteWorkspaceDeletions_restore operation.
+	//
+	// Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only the
+	// pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not
+	// exposed to anyone but its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A
+	// Workspace past its window, or already being erased, answers 409; an erased one has no Owner left to
+	// ask, so it answers 404. Recorded as an Audit entry. The Workspace's own paths answer 404 until then,
+	// and the caller holds no live Membership of it, so what the caller may do is decided by owning it.
+	//
+	// DELETE /workspace-deletions/{workspaceId}
+	SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesCreate invokes SiteWorkspaces_create operation.
 	//
 	// Create a Workspace; the authenticated User becomes its Owner. Names are free text and need not be
@@ -2354,12 +2365,12 @@ type Invoker interface {
 	SiteWorkspacesCreate(ctx context.Context, request *SiteCreateWorkspaceInput) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesDelete invokes SiteWorkspaces_delete operation.
 	//
-	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
-	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-	// an Owner restores it within 30 days. Recorded as an Audit entry.
+	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
+	// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
+	// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
 	//
-	// POST /workspaces/{workspaceId}/delete
-	SiteWorkspacesDelete(ctx context.Context, request *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
+	// DELETE /workspaces/{workspaceId}
+	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
 	// SiteWorkspacesGet invokes SiteWorkspaces_get operation.
 	//
 	// Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -2367,12 +2378,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}
 	SiteWorkspacesGet(ctx context.Context, params SiteWorkspacesGetParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesGetConfirmationEmail invokes SiteWorkspaces_getConfirmationEmail operation.
+	// SiteWorkspacesGetConfirmedOptIn invokes SiteWorkspaces_getConfirmedOptIn operation.
 	//
-	// Read the confirmation email's settings (Owner and Admin, ADR 0013).
+	// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+	// confirmation email.
 	//
-	// GET /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// GET /workspaces/{workspaceId}/confirmed-opt-in
+	SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesGetControlGroup invokes SiteWorkspaces_getControlGroup operation.
 	//
 	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
@@ -2388,6 +2400,19 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/control-group/report
 	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error)
+	// SiteWorkspacesGetEngagementTrackingDefault invokes SiteWorkspaces_getEngagementTrackingDefault operation.
+	//
+	// Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+	// consent recorded is tracked. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/engagement-tracking-default
+	SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
+	// SiteWorkspacesGetLinkIdentity invokes SiteWorkspaces_getLinkIdentity operation.
+	//
+	// Read the Link identity token settings (ADR 0160). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/link-identity
+	SiteWorkspacesGetLinkIdentity(ctx context.Context, params SiteWorkspacesGetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesGetRevenueSettings invokes SiteWorkspaces_getRevenueSettings operation.
 	//
 	// Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -2395,6 +2420,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/revenue-settings
 	SiteWorkspacesGetRevenueSettings(ctx context.Context, params SiteWorkspacesGetRevenueSettingsParams) (*SiteRevenueSettingsResource, error)
+	// SiteWorkspacesGetSecondFactorRequirement invokes SiteWorkspaces_getSecondFactorRequirement operation.
+	//
+	// Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing email
+	// locked it. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/second-factor-requirement
+	SiteWorkspacesGetSecondFactorRequirement(ctx context.Context, params SiteWorkspacesGetSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesGetSendingRules invokes SiteWorkspaces_getSendingRules operation.
 	//
 	// Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
@@ -2402,13 +2434,19 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-rules
 	SiteWorkspacesGetSendingRules(ctx context.Context, params SiteWorkspacesGetSendingRulesParams) (*SiteSendingRulesResource, error)
+	// SiteWorkspacesGetTrackerConsent invokes SiteWorkspaces_getTrackerConsent operation.
+	//
+	// Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/tracker-consent
+	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesLeave invokes SiteWorkspaces_leave operation.
 	//
 	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
 	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
 	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
 	//
-	// POST /workspaces/{workspaceId}/leave
+	// DELETE /workspaces/{workspaceId}/membership
 	SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error
 	// SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
@@ -2418,20 +2456,20 @@ type Invoker interface {
 	// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesList invokes SiteWorkspaces_list operation.
 	//
 	// List workspaces owned by the authenticated user.
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context) ([]SiteWorkspaceResource, error)
-	// SiteWorkspacesListDeleted invokes SiteWorkspaces_listDeleted operation.
+	// SiteWorkspacesMintAccountLinkToken invokes SiteWorkspaces_mintAccountLinkToken operation.
 	//
-	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-	// data will be erased.
+	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+	// installation has no Account link configured.
 	//
-	// GET /workspaces/deleted
-	SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/account-link-tokens
+	SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (*SiteAccountLinkResource, error)
 	// SiteWorkspacesReplaceSendingRules invokes SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -2450,29 +2488,22 @@ type Invoker interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesRestore invokes SiteWorkspaces_restore operation.
-	//
-	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
-	// freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not exposed to anyone but
-	// its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A Workspace past its
-	// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
-	// 404. Recorded as an Audit entry.
-	//
-	// POST /workspaces/deleted/{deletedWorkspaceId}/restore
-	SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesSetConfirmedOptIn invokes SiteWorkspaces_setConfirmedOptIn operation.
 	//
-	// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
-	// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
-	// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-	// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
-	// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
-	// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
-	// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.
+	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
+	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
+	// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
+	// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
+	// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
+	// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
+	// Automation and reaches no webhook, before the policy turns on. It is refused with 409
+	// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
+	// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
+	// Confirmations it recorded.
 	//
 	// PUT /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesSetEngagementTrackingDefault invokes SiteWorkspaces_setEngagementTrackingDefault operation.
 	//
 	// Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -2481,7 +2512,7 @@ type Invoker interface {
 	// on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/engagement-tracking-default
-	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
 	// SiteWorkspacesSetLinkIdentity invokes SiteWorkspaces_setLinkIdentity operation.
 	//
 	// Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of
@@ -2489,46 +2520,34 @@ type Invoker interface {
 	// with no host is refused with 400. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/link-identity
-	SiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesSetTimezone invokes SiteWorkspaces_setTimezone operation.
-	//
-	// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-	// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
-	// history at once.
-	//
-	// PUT /workspaces/{workspaceId}/timezone
-	SiteWorkspacesSetTimezone(ctx context.Context, request *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesSetTrackerConsent invokes SiteWorkspaces_setTrackerConsent operation.
 	//
 	// Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
-	SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesStateConsent invokes SiteWorkspaces_stateConsent operation.
 	//
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
 	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
-	// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+	// changes no Contact.
 	//
-	// PUT /workspaces/{workspaceId}/consent-statement
-	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/consent-statements
+	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteConsentStatement, error)
 	// SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 	//
-	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
+	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
+	// the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`, which they hold
+	// too). The id never changes. A name the zone database does not know is refused with 400. A change of
+	// the zone is recorded as an Audit entry and applies to all history at once.
 	//
 	// PUT /workspaces/{workspaceId}
 	SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
-	// SiteWorkspacesUpdateConfirmationEmail invokes SiteWorkspaces_updateConfirmationEmail operation.
-	//
-	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-	// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-	// paragraph. A change is recorded as an Audit entry.
-	//
-	// PUT /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
 	// SiteWorkspacesUpdateControlGroup invokes SiteWorkspaces_updateControlGroup operation.
 	//
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
@@ -42480,11 +42499,11 @@ func (c *Client) sendSiteSendingDomainsList(ctx context.Context, params SiteSend
 
 // SiteSendingDomainsUpdate invokes SiteSendingDomains_update operation.
 //
-// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+// Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It
 // takes only that field and never touches verification. A deleted domain answers 404. Owners and
 // admins only.
 //
-// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
+// PUT /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (c *Client) SiteSendingDomainsUpdate(ctx context.Context, request *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error) {
 	res, err := c.sendSiteSendingDomainsUpdate(ctx, request, params)
 	return res, err
@@ -42493,7 +42512,7 @@ func (c *Client) SiteSendingDomainsUpdate(ctx context.Context, request *UpdateSi
 func (c *Client) sendSiteSendingDomainsUpdate(ctx context.Context, request *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (res *SendingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -42575,7 +42594,7 @@ func (c *Client) sendSiteSendingDomainsUpdate(ctx context.Context, request *Upda
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PATCH", u)
+	r, err := ht.NewRequest(ctx, "PUT", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -51641,22 +51660,22 @@ func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *SiteUpdate
 	return result, nil
 }
 
-// SiteWorkspacesAccountLink invokes SiteWorkspaces_accountLink operation.
+// SiteWorkspaceDeletionsList invokes SiteWorkspaceDeletions_list operation.
 //
-// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
-// configured.
+// List the Workspaces in their deletion window that the authenticated User owns, with the date their
+// data will be erased.
 //
-// POST /workspaces/{workspaceId}/account-link
-func (c *Client) SiteWorkspacesAccountLink(ctx context.Context, params SiteWorkspacesAccountLinkParams) (*SiteAccountLinkResource, error) {
-	res, err := c.sendSiteWorkspacesAccountLink(ctx, params)
+// GET /workspace-deletions
+func (c *Client) SiteWorkspaceDeletionsList(ctx context.Context) ([]SiteDeletedWorkspaceResource, error) {
+	res, err := c.sendSiteWorkspaceDeletionsList(ctx)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesAccountLink(ctx context.Context, params SiteWorkspacesAccountLinkParams) (res *SiteAccountLinkResource, err error) {
+func (c *Client) sendSiteWorkspaceDeletionsList(ctx context.Context) (res []SiteDeletedWorkspaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_accountLink"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/account-link"),
+		otelogen.OperationID("SiteWorkspaceDeletions_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspace-deletions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -51672,7 +51691,7 @@ func (c *Client) sendSiteWorkspacesAccountLink(ctx context.Context, params SiteW
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesAccountLinkOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspaceDeletionsListOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -51689,34 +51708,12 @@ func (c *Client) sendSiteWorkspacesAccountLink(ctx context.Context, params SiteW
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/account-link"
+	var pathParts [1]string
+	pathParts[0] = "/workspace-deletions"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -51726,7 +51723,7 @@ func (c *Client) sendSiteWorkspacesAccountLink(ctx context.Context, params SiteW
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesAccountLinkOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspaceDeletionsListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -51769,7 +51766,146 @@ func (c *Client) sendSiteWorkspacesAccountLink(ctx context.Context, params SiteW
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesAccountLinkResponse(resp)
+	result, err := decodeSiteWorkspaceDeletionsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspaceDeletionsRestore invokes SiteWorkspaceDeletions_restore operation.
+//
+// Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only the
+// pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not
+// exposed to anyone but its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A
+// Workspace past its window, or already being erased, answers 409; an erased one has no Owner left to
+// ask, so it answers 404. Recorded as an Audit entry. The Workspace's own paths answer 404 until then,
+// and the caller holds no live Membership of it, so what the caller may do is decided by owning it.
+//
+// DELETE /workspace-deletions/{workspaceId}
+func (c *Client) SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (*SiteWorkspaceResource, error) {
+	res, err := c.sendSiteWorkspaceDeletionsRestore(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (res *SiteWorkspaceResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaceDeletions_restore"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspace-deletions/{workspaceId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspaceDeletionsRestoreOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/workspace-deletions/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspaceDeletionsRestoreOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspaceDeletionsRestoreResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -51897,21 +52033,21 @@ func (c *Client) sendSiteWorkspacesCreate(ctx context.Context, request *SiteCrea
 
 // SiteWorkspacesDelete invokes SiteWorkspaces_delete operation.
 //
-// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
-// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-// an Owner restores it within 30 days. Recorded as an Audit entry.
+// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
+// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
+// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
 //
-// POST /workspaces/{workspaceId}/delete
-func (c *Client) SiteWorkspacesDelete(ctx context.Context, request *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error) {
-	res, err := c.sendSiteWorkspacesDelete(ctx, request, params)
+// DELETE /workspaces/{workspaceId}
+func (c *Client) SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error) {
+	res, err := c.sendSiteWorkspacesDelete(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesDelete(ctx context.Context, request *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (res *SiteDeletedWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (res *SiteDeletedWorkspaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_delete"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -51944,7 +52080,7 @@ func (c *Client) sendSiteWorkspacesDelete(ctx context.Context, request *SiteDele
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
+	var pathParts [2]string
 	pathParts[0] = "/workspaces/"
 	{
 		// Encode "workspaceId" parameter.
@@ -51967,16 +52103,12 @@ func (c *Client) sendSiteWorkspacesDelete(ctx context.Context, request *SiteDele
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/delete"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteWorkspacesDeleteRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -52170,21 +52302,22 @@ func (c *Client) sendSiteWorkspacesGet(ctx context.Context, params SiteWorkspace
 	return result, nil
 }
 
-// SiteWorkspacesGetConfirmationEmail invokes SiteWorkspaces_getConfirmationEmail operation.
+// SiteWorkspacesGetConfirmedOptIn invokes SiteWorkspaces_getConfirmedOptIn operation.
 //
-// Read the confirmation email's settings (Owner and Admin, ADR 0013).
+// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+// confirmation email.
 //
-// GET /workspaces/{workspaceId}/confirmation-email
-func (c *Client) SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error) {
-	res, err := c.sendSiteWorkspacesGetConfirmationEmail(ctx, params)
+// GET /workspaces/{workspaceId}/confirmed-opt-in
+func (c *Client) SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (*SiteConfirmedOptInResource, error) {
+	res, err := c.sendSiteWorkspacesGetConfirmedOptIn(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (res *SiteConfirmationEmailResource, err error) {
+func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (res *SiteConfirmedOptInResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_getConfirmationEmail"),
+		otelogen.OperationID("SiteWorkspaces_getConfirmedOptIn"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmation-email"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -52200,7 +52333,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, par
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetConfirmationEmailOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetConfirmedOptInOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -52240,7 +52373,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, par
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/confirmation-email"
+	pathParts[2] = "/confirmed-opt-in"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -52254,7 +52387,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, par
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetConfirmationEmailOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetConfirmedOptInOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -52297,7 +52430,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, par
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesGetConfirmationEmailResponse(resp)
+	result, err := decodeSiteWorkspacesGetConfirmedOptInResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -52578,6 +52711,277 @@ func (c *Client) sendSiteWorkspacesGetControlGroupReport(ctx context.Context, pa
 	return result, nil
 }
 
+// SiteWorkspacesGetEngagementTrackingDefault invokes SiteWorkspaces_getEngagementTrackingDefault operation.
+//
+// Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+// consent recorded is tracked. Open to every member.
+//
+// GET /workspaces/{workspaceId}/engagement-tracking-default
+func (c *Client) SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error) {
+	res, err := c.sendSiteWorkspacesGetEngagementTrackingDefault(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (res *SiteEngagementTrackingDefaultResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getEngagementTrackingDefault"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/engagement-tracking-default"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetEngagementTrackingDefaultOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/engagement-tracking-default"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetEngagementTrackingDefaultOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetEngagementTrackingDefaultResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesGetLinkIdentity invokes SiteWorkspaces_getLinkIdentity operation.
+//
+// Read the Link identity token settings (ADR 0160). Open to every member.
+//
+// GET /workspaces/{workspaceId}/link-identity
+func (c *Client) SiteWorkspacesGetLinkIdentity(ctx context.Context, params SiteWorkspacesGetLinkIdentityParams) (*SiteLinkIdentityResource, error) {
+	res, err := c.sendSiteWorkspacesGetLinkIdentity(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetLinkIdentity(ctx context.Context, params SiteWorkspacesGetLinkIdentityParams) (res *SiteLinkIdentityResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getLinkIdentity"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/link-identity"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetLinkIdentityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/link-identity"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetLinkIdentityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetLinkIdentityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesGetRevenueSettings invokes SiteWorkspaces_getRevenueSettings operation.
 //
 // Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -52707,6 +53111,142 @@ func (c *Client) sendSiteWorkspacesGetRevenueSettings(ctx context.Context, param
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesGetRevenueSettingsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesGetSecondFactorRequirement invokes SiteWorkspaces_getSecondFactorRequirement operation.
+//
+// Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing email
+// locked it. Open to every member.
+//
+// GET /workspaces/{workspaceId}/second-factor-requirement
+func (c *Client) SiteWorkspacesGetSecondFactorRequirement(ctx context.Context, params SiteWorkspacesGetSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error) {
+	res, err := c.sendSiteWorkspacesGetSecondFactorRequirement(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetSecondFactorRequirement(ctx context.Context, params SiteWorkspacesGetSecondFactorRequirementParams) (res *SiteSecondFactorRequirementResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getSecondFactorRequirement"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/second-factor-requirement"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetSecondFactorRequirementOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/second-factor-requirement"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetSecondFactorRequirementOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetSecondFactorRequirementResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -52850,13 +53390,148 @@ func (c *Client) sendSiteWorkspacesGetSendingRules(ctx context.Context, params S
 	return result, nil
 }
 
+// SiteWorkspacesGetTrackerConsent invokes SiteWorkspaces_getTrackerConsent operation.
+//
+// Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+//
+// GET /workspaces/{workspaceId}/tracker-consent
+func (c *Client) SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error) {
+	res, err := c.sendSiteWorkspacesGetTrackerConsent(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (res *SiteTrackerConsentResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getTrackerConsent"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracker-consent"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetTrackerConsentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tracker-consent"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetTrackerConsentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetTrackerConsentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesLeave invokes SiteWorkspaces_leave operation.
 //
 // Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
 // (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
 // Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
 //
-// POST /workspaces/{workspaceId}/leave
+// DELETE /workspaces/{workspaceId}/membership
 func (c *Client) SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error {
 	_, err := c.sendSiteWorkspacesLeave(ctx, params)
 	return err
@@ -52865,8 +53540,8 @@ func (c *Client) SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesL
 func (c *Client) sendSiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) (res *SiteWorkspacesLeaveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_leave"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/leave"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/membership"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -52922,11 +53597,11 @@ func (c *Client) sendSiteWorkspacesLeave(ctx context.Context, params SiteWorkspa
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/leave"
+	pathParts[2] = "/membership"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -52995,12 +53670,12 @@ func (c *Client) sendSiteWorkspacesLeave(ctx context.Context, params SiteWorkspa
 // requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 //
 // DELETE /workspaces/{workspaceId}/second-factor-requirement
-func (c *Client) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error) {
 	res, err := c.sendSiteWorkspacesLiftSecondFactorRequirement(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (res *SiteSecondFactorRequirementResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_liftSecondFactorRequirement"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -53238,22 +53913,22 @@ func (c *Client) sendSiteWorkspacesList(ctx context.Context) (res []SiteWorkspac
 	return result, nil
 }
 
-// SiteWorkspacesListDeleted invokes SiteWorkspaces_listDeleted operation.
+// SiteWorkspacesMintAccountLinkToken invokes SiteWorkspaces_mintAccountLinkToken operation.
 //
-// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-// data will be erased.
+// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+// installation has no Account link configured.
 //
-// GET /workspaces/deleted
-func (c *Client) SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error) {
-	res, err := c.sendSiteWorkspacesListDeleted(ctx)
+// POST /workspaces/{workspaceId}/account-link-tokens
+func (c *Client) SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (*SiteAccountLinkResource, error) {
+	res, err := c.sendSiteWorkspacesMintAccountLinkToken(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteDeletedWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (res *SiteAccountLinkResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_listDeleted"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/deleted"),
+		otelogen.OperationID("SiteWorkspaces_mintAccountLinkToken"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/account-link-tokens"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -53269,7 +53944,7 @@ func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteD
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesListDeletedOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesMintAccountLinkTokenOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -53286,12 +53961,34 @@ func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteD
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/workspaces/deleted"
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/account-link-tokens"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
+	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -53301,7 +53998,7 @@ func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteD
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesListDeletedOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesMintAccountLinkTokenOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -53344,7 +54041,7 @@ func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteD
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesListDeletedResponse(resp)
+	result, err := decodeSiteWorkspacesMintAccountLinkTokenResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -53502,12 +54199,12 @@ func (c *Client) sendSiteWorkspacesReplaceSendingRules(ctx context.Context, requ
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteSecondFactorRequirementResource, error) {
 	res, err := c.sendSiteWorkspacesRequireSecondFactor(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteSecondFactorRequirementResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_requireSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -53635,162 +54332,26 @@ func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, requ
 	return result, nil
 }
 
-// SiteWorkspacesRestore invokes SiteWorkspaces_restore operation.
-//
-// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
-// freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not exposed to anyone but
-// its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A Workspace past its
-// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
-// 404. Recorded as an Audit entry.
-//
-// POST /workspaces/deleted/{deletedWorkspaceId}/restore
-func (c *Client) SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error) {
-	res, err := c.sendSiteWorkspacesRestore(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (res *SiteWorkspaceResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_restore"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/deleted/{deletedWorkspaceId}/restore"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesRestoreOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/deleted/"
-	{
-		// Encode "deletedWorkspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "deletedWorkspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.DeletedWorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/restore"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesRestoreOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesRestoreResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteWorkspacesSetConfirmedOptIn invokes SiteWorkspaces_setConfirmedOptIn operation.
 //
-// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
-// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
-// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
-// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
-// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
-// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.
+// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
+// confirmation email, its From an address on a verified Sending domain of the Workspace (400
+// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
+// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
+// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
+// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
+// Automation and reaches no webhook, before the policy turns on. It is refused with 409
+// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
+// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
+// Confirmations it recorded.
 //
 // PUT /workspaces/{workspaceId}/confirmed-opt-in
-func (c *Client) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error) {
 	res, err := c.sendSiteWorkspacesSetConfirmedOptIn(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (res *SiteConfirmedOptInResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_setConfirmedOptIn"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -53926,12 +54487,12 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 // on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/engagement-tracking-default
-func (c *Client) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error) {
 	res, err := c.sendSiteWorkspacesSetEngagementTrackingDefault(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, request *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (res *SiteEngagementTrackingDefaultResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_setEngagementTrackingDefault"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -54066,12 +54627,12 @@ func (c *Client) sendSiteWorkspacesSetEngagementTrackingDefault(ctx context.Cont
 // with no host is refused with 400. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/link-identity
-func (c *Client) SiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteLinkIdentityResource, error) {
 	res, err := c.sendSiteWorkspacesSetLinkIdentity(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesSetLinkIdentity(ctx context.Context, request *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (res *SiteLinkIdentityResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_setLinkIdentity"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -54199,157 +54760,17 @@ func (c *Client) sendSiteWorkspacesSetLinkIdentity(ctx context.Context, request 
 	return result, nil
 }
 
-// SiteWorkspacesSetTimezone invokes SiteWorkspaces_setTimezone operation.
-//
-// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
-// history at once.
-//
-// PUT /workspaces/{workspaceId}/timezone
-func (c *Client) SiteWorkspacesSetTimezone(ctx context.Context, request *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error) {
-	res, err := c.sendSiteWorkspacesSetTimezone(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSiteWorkspacesSetTimezone(ctx context.Context, request *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (res *SiteWorkspaceResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_setTimezone"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/timezone"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesSetTimezoneOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/timezone"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteWorkspacesSetTimezoneRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesSetTimezoneOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesSetTimezoneResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteWorkspacesSetTrackerConsent invokes SiteWorkspaces_setTrackerConsent operation.
 //
 // Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
 //
 // PUT /workspaces/{workspaceId}/tracker-consent
-func (c *Client) SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error) {
 	res, err := c.sendSiteWorkspacesSetTrackerConsent(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (res *SiteTrackerConsentResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_setTrackerConsent"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -54483,20 +54904,21 @@ func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, reques
 // 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 // User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
 // Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
-// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+// changes no Contact.
 //
-// PUT /workspaces/{workspaceId}/consent-statement
-func (c *Client) SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error) {
+// POST /workspaces/{workspaceId}/consent-statements
+func (c *Client) SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteConsentStatement, error) {
 	res, err := c.sendSiteWorkspacesStateConsent(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (res *SiteConsentStatement, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_stateConsent"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/consent-statement"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/consent-statements"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -54552,11 +54974,11 @@ func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params Site
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/consent-statement"
+	pathParts[2] = "/consent-statements"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -54619,7 +55041,10 @@ func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params Site
 
 // SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 //
-// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
+// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
+// the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`, which they hold
+// too). The id never changes. A name the zone database does not know is refused with 400. A change of
+// the zone is recorded as an Audit entry and applies to all history at once.
 //
 // PUT /workspaces/{workspaceId}
 func (c *Client) SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error) {
@@ -54747,146 +55172,6 @@ func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpda
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesUpdateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteWorkspacesUpdateConfirmationEmail invokes SiteWorkspaces_updateConfirmationEmail operation.
-//
-// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-// paragraph. A change is recorded as an Audit entry.
-//
-// PUT /workspaces/{workspaceId}/confirmation-email
-func (c *Client) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error) {
-	res, err := c.sendSiteWorkspacesUpdateConfirmationEmail(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSiteWorkspacesUpdateConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (res *SiteConfirmationEmailResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_updateConfirmationEmail"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmation-email"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesUpdateConfirmationEmailOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/confirmation-email"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteWorkspacesUpdateConfirmationEmailRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesUpdateConfirmationEmailOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesUpdateConfirmationEmailResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

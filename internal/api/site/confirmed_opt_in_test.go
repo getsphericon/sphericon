@@ -34,24 +34,29 @@ func acmeRevision(t *testing.T, env *testhelper.TestEnv) siteapi.Revision {
 	return siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
 }
 
-func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
+func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmail, error) {
 	t.Helper()
 	return setUpConfirmationEmailIn(t, c, fixtures.AcmeID, in)
 }
 
-func setUpConfirmationEmailIn(t *testing.T, c *siteapi.Client, workspaceID int64, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
+func setUpConfirmationEmailIn(t *testing.T, c *siteapi.Client, workspaceID int64, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmail, error) {
 	t.Helper()
 	// test writes: the confirmation email setup is the operation under test: every caller asserts what it saves or refuses, the Unicode sender included
-	return c.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &in,
-		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+	saved, err := c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
+		&siteapi.SiteSetConfirmedOptInInput{ConfirmationEmail: siteapi.NewOptSiteUpdateConfirmationEmailInput(in)},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+	if err != nil {
+		return nil, err
+	}
+	return &saved.ConfirmationEmail, nil
 }
 
-func setConfirmedOptIn(t *testing.T, c *siteapi.Client, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
+func setConfirmedOptIn(t *testing.T, c *siteapi.Client, enabled bool) (*siteapi.SiteConfirmedOptInResource, error) {
 	t.Helper()
 	return setConfirmedOptInIn(t, c, fixtures.AcmeID, enabled)
 }
 
-func setConfirmedOptInIn(t *testing.T, c *siteapi.Client, workspaceID int64, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
+func setConfirmedOptInIn(t *testing.T, c *siteapi.Client, workspaceID int64, enabled bool) (*siteapi.SiteConfirmedOptInResource, error) {
 	t.Helper()
 	// test writes: the confirmed opt-in switch is the operation under test: every caller asserts the Workspace it answers with and what it grandfathers or keeps
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
@@ -73,9 +78,10 @@ func emailAudienceOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) [
 func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesGetConfirmedOptIn(t.Context(),
+		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
+	got := read.ConfirmationEmail
 
 	assert.Empty(t, got.FromEmail, "not set up")
 	assert.Empty(t, got.FromName)
@@ -113,10 +119,10 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/fromEmail", from)
 	}
-	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	got, err := owner.SiteWorkspacesGetConfirmedOptIn(t.Context(),
+		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Empty(t, got.FromEmail)
+	assert.Empty(t, got.ConfirmationEmail.FromEmail)
 }
 
 // grandfatheredOfAcme are the addresses of Acme's grandfathered Confirmations.
@@ -184,7 +190,7 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	after := emailAudienceOf(t, env, fixtures.OptinID)
 	grandfathered := lo.Without(grandfatheredOf(t, env, fixtures.OptinID), grandfatheredBefore...)
 	history := lo.Without(historyOf(), historyBefore...)
-	assert.True(t, ws.RequireConfirmedOptIn)
+	assert.True(t, ws.Enabled)
 	assert.ElementsMatch(t, before, after, "the next Broadcast reaches the same audience")
 	// The mailable list: the four plain Contacts and the one opted out of Broadcasts alone; the
 	// confirmed one holds a Confirmation already and the one that left entirely is not mailable.
@@ -251,9 +257,9 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	require.NoError(t, err)
 	afterOff := confirmationIDs()
 
-	assert.True(t, again.RequireConfirmedOptIn)
+	assert.True(t, again.Enabled)
 	assert.ElementsMatch(t, confirmed, afterAgain, "nobody who came since is grandfathered")
-	assert.False(t, off.RequireConfirmedOptIn)
+	assert.False(t, off.Enabled)
 	assert.ElementsMatch(t, confirmed, afterOff, "off keeps every Confirmation")
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry),

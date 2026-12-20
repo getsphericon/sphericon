@@ -5246,12 +5246,22 @@ export const zSiteConfirmationEmailDefaults = z.object({
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed.
  */
-export const zSiteConfirmationEmailResource = z.object({
+export const zSiteConfirmationEmail = z.object({
   fromEmail: z.string(),
   fromName: z.string(),
   subject: z.string(),
   intro: z.string(),
-  defaults: zSiteConfirmationEmailDefaults,
+  defaults: zSiteConfirmationEmailDefaults
+});
+
+/**
+ * The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
+ * on and the confirmation email it needs
+ */
+export const zSiteConfirmedOptInResource = z.object({
+  enabled: z.boolean(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.boolean(),
+  confirmationEmail: zSiteConfirmationEmail,
   revision: zRevision
 });
 
@@ -5370,13 +5380,6 @@ export const zSiteDeleteUserLinkInput = z.strictObject({
 });
 
 /**
- * Delete a Workspace (ADR 0043): the typed name must equal the stored name.
- */
-export const zSiteDeleteWorkspaceInput = z.strictObject({
-  name: z.string()
-});
-
-/**
  * Whether the Workspace admits Users by Join domain
  */
 export const zSiteDomainJoinResource = z.object({
@@ -5422,6 +5425,14 @@ export const zSiteEmailBroadcastContentInput = z.strictObject({
 export const zSiteEmailChangeInput = z.strictObject({
   newEmail: zEmailAddress,
   currentPassword: z.string()
+});
+
+/**
+ * The Workspace's Engagement tracking default (ADR 0120)
+ */
+export const zSiteEngagementTrackingDefaultResource = z.object({
+  engagementTrackingDefault: zEngagementTrackingDecision,
+  revision: zRevision
 });
 
 /**
@@ -5578,6 +5589,15 @@ export const zSiteJoinLinkLookupResult = z.object({
  */
 export const zSiteJoinedWorkspace = z.object({
   workspaceId: zEntityId
+});
+
+/**
+ * The Workspace's Link identity token settings (ADR 0160)
+ */
+export const zSiteLinkIdentityResource = z.object({
+  linkIdentityEnabled: z.boolean(),
+  linkIdentityHosts: z.array(z.string()),
+  revision: zRevision
 });
 
 /**
@@ -6372,43 +6392,12 @@ export const zSiteReportPeriod = z.object({
 });
 
 /**
- * Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)
+ * Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206)
  */
 export const zSiteRequireSecondFactorInput = z.strictObject({
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  engagementTrackingDefault: z.unknown().exactOptional(),
-  requireTrackerConsent: z.unknown().exactOptional(),
-  linkIdentityEnabled: z.unknown().exactOptional(),
-  linkIdentityHosts: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
   marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
 
@@ -6870,49 +6859,6 @@ export const zSiteSendingRulesResource = z.object({
 });
 
 /**
- * Turn confirmed opt-in on or off (ADR 0013)
- */
-export const zSiteSetConfirmedOptInInput = z.strictObject({
-  enabled: z.boolean(),
-  statesConsent: z.boolean().exactOptional(),
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  engagementTrackingDefault: z.unknown().exactOptional(),
-  requireTrackerConsent: z.unknown().exactOptional(),
-  linkIdentityEnabled: z.unknown().exactOptional(),
-  linkIdentityHosts: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
-  secondFactorRequiredAt: z.unknown().exactOptional(),
-  marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
-  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional()
-});
-
-/**
  * Switch domain join on or off
  */
 export const zSiteSetDomainJoinInput = z.strictObject({
@@ -6926,39 +6872,6 @@ export const zSiteSetDomainJoinInput = z.strictObject({
  */
 export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   engagementTrackingDefault: zEngagementTrackingDecision,
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  requireTrackerConsent: z.unknown().exactOptional(),
-  linkIdentityEnabled: z.unknown().exactOptional(),
-  linkIdentityHosts: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
-  secondFactorRequiredAt: z.unknown().exactOptional(),
-  marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
-  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
 
@@ -6968,38 +6881,6 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
 export const zSiteSetLinkIdentityInput = z.strictObject({
   linkIdentityEnabled: z.boolean(),
   linkIdentityHosts: z.array(zLinkIdentityHost).max(25),
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  engagementTrackingDefault: z.unknown().exactOptional(),
-  requireTrackerConsent: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
-  secondFactorRequiredAt: z.unknown().exactOptional(),
-  marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
-  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
 
@@ -7008,39 +6889,6 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
  */
 export const zSiteSetTrackerConsentInput = z.strictObject({
   requireTrackerConsent: z.boolean(),
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  engagementTrackingDefault: z.unknown().exactOptional(),
-  linkIdentityEnabled: z.unknown().exactOptional(),
-  linkIdentityHosts: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
-  secondFactorRequiredAt: z.unknown().exactOptional(),
-  marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
-  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
 
@@ -7251,6 +7099,14 @@ export const zSiteTopicBroadcast = z.object({
   sendState: zBroadcastSendState
 });
 
+/**
+ * Whether the browser tracker requires consent (ADR 0296)
+ */
+export const zSiteTrackerConsentResource = z.object({
+  requireTrackerConsent: z.boolean(),
+  revision: zRevision
+});
+
 export const zSiteTrackingCall = z.enum([
   'event',
   'identify',
@@ -7300,7 +7156,18 @@ export const zSiteUpdateConfirmationEmailInput = z.strictObject({
   fromName: z.string().exactOptional(),
   subject: z.string().exactOptional(),
   intro: z.string().exactOptional(),
-  defaults: z.unknown().exactOptional(),
+  defaults: z.unknown().exactOptional()
+});
+
+/**
+ * Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
+ * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.
+ */
+export const zSiteSetConfirmedOptInInput = z.strictObject({
+  enabled: z.boolean(),
+  statesConsent: z.boolean().exactOptional(),
+  confirmationEmail: zSiteUpdateConfirmationEmailInput.exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
 
@@ -7490,47 +7357,6 @@ export const zSiteUpdateTopicInput = z.strictObject({
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
-});
-
-/**
- * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
- */
-export const zSiteUpdateWorkspaceInput = z.strictObject({
-  name: zName,
-  postalAddress: zPostalAddressInput.nullable().exactOptional(),
-  id: z.unknown().exactOptional(),
-  collectKey: z.unknown().exactOptional(),
-  timezone: z.unknown().exactOptional(),
-  consentStatement: z.unknown().exactOptional(),
-  consentStatementRequired: z.unknown().exactOptional(),
-  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
-  requireConfirmedOptIn: z.unknown().exactOptional(),
-  engagementTrackingDefault: z.unknown().exactOptional(),
-  requireTrackerConsent: z.unknown().exactOptional(),
-  linkIdentityEnabled: z.unknown().exactOptional(),
-  linkIdentityHosts: z.unknown().exactOptional(),
-  role: z.unknown().exactOptional(),
-  permissions: z.unknown().exactOptional(),
-  suspendedAt: z.unknown().exactOptional(),
-  suspensionReason: z.unknown().exactOptional(),
-  supportEmail: z.unknown().exactOptional(),
-  mcpUrl: z.unknown().exactOptional(),
-  trackerUrl: z.unknown().exactOptional(),
-  formUrl: z.unknown().exactOptional(),
-  trackingTarget: z.unknown().exactOptional(),
-  shortLinkLength: z.unknown().exactOptional(),
-  smsMaxLength: z.unknown().exactOptional(),
-  holds: z.unknown().exactOptional(),
-  secondFactorRequiredAt: z.unknown().exactOptional(),
-  marketingEmailArmedAt: z.unknown().exactOptional(),
-  secondFactorGraceEndsAt: z.unknown().exactOptional(),
-  secondFactorWithheld: z.unknown().exactOptional(),
-  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
-  sendCap: z.unknown().exactOptional(),
-  accountLinkAvailable: z.unknown().exactOptional(),
-  imageUploadAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -9006,14 +8832,14 @@ export const zSiteUpdateContactInput = z.strictObject({
 });
 
 /**
- * Set the Workspace time zone
+ * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
  */
-export const zSiteWorkspaceTimezoneInput = z.strictObject({
-  timezone: zTimeZoneName,
+export const zSiteUpdateWorkspaceInput = z.strictObject({
+  name: zName,
+  postalAddress: zPostalAddressInput.nullable().exactOptional(),
+  timezone: zTimeZoneName.exactOptional(),
   id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
-  postalAddress: z.unknown().exactOptional(),
   consentStatement: z.unknown().exactOptional(),
   consentStatementRequired: z.unknown().exactOptional(),
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
@@ -10534,6 +10360,16 @@ export const zSiteRuleDraftReview = z.object({
   authors: z.array(zAuthor),
   hosts: z.array(zReviewHost),
   publicationDecision: zSitePublicationDecision
+});
+
+/**
+ * The Workspace's Two-factor requirement (ADR 0020)
+ */
+export const zSiteSecondFactorRequirementResource = z.object({
+  secondFactorRequiredAt: zTimestamp.nullable(),
+  marketingEmailArmedAt: zTimestamp.nullable(),
+  secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
+  revision: zRevision
 });
 
 /**
@@ -14958,6 +14794,20 @@ export const zSiteLegalDocumentsSignupItemsResponse = zSiteSignupItemList;
 /**
  * The request has succeeded.
  */
+export const zSiteWorkspaceDeletionsListResponse = z.array(zSiteDeletedWorkspaceResource);
+
+export const zSiteWorkspaceDeletionsRestorePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspaceDeletionsRestoreResponse = zSiteWorkspaceResource;
+
+/**
+ * The request has succeeded.
+ */
 export const zSiteWorkspacesListResponse = z.array(zSiteWorkspaceResource);
 
 export const zSiteWorkspacesCreateBody = zSiteCreateWorkspaceInput;
@@ -14967,19 +14817,14 @@ export const zSiteWorkspacesCreateBody = zSiteCreateWorkspaceInput;
  */
 export const zSiteWorkspacesCreateResponse = zSiteWorkspaceResource;
 
-/**
- * The request has succeeded.
- */
-export const zSiteWorkspacesListDeletedResponse = z.array(zSiteDeletedWorkspaceResource);
-
-export const zSiteWorkspacesRestorePath = z.object({
-  deletedWorkspaceId: zEntityId
+export const zSiteWorkspacesDeletePath = z.object({
+  workspaceId: zEntityId
 });
 
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesRestoreResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesDeleteResponse = zSiteDeletedWorkspaceResource;
 
 export const zSiteWorkspacesGetPath = z.object({
   workspaceId: zEntityId
@@ -15001,14 +14846,14 @@ export const zSiteWorkspacesUpdatePath = z.object({
  */
 export const zSiteWorkspacesUpdateResponse = zSiteWorkspaceUpdateResult;
 
-export const zSiteWorkspacesAccountLinkPath = z.object({
+export const zSiteWorkspacesMintAccountLinkTokenPath = z.object({
   workspaceId: zEntityId
 });
 
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesAccountLinkResponse = zSiteAccountLinkResource;
+export const zSiteWorkspacesMintAccountLinkTokenResponse = zSiteAccountLinkResource;
 
 export const zSiteAgentConnectionsListPath = z.object({
   workspaceId: zEntityId
@@ -15742,25 +15587,14 @@ export const zSiteCapturedMessagesGetPath = z.object({
  */
 export const zSiteCapturedMessagesGetResponse = zSiteCapturedMessageResource;
 
-export const zSiteWorkspacesGetConfirmationEmailPath = z.object({
+export const zSiteWorkspacesGetConfirmedOptInPath = z.object({
   workspaceId: zEntityId
 });
 
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesGetConfirmationEmailResponse = zSiteConfirmationEmailResource;
-
-export const zSiteWorkspacesUpdateConfirmationEmailBody = zSiteUpdateConfirmationEmailInput;
-
-export const zSiteWorkspacesUpdateConfirmationEmailPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteWorkspacesUpdateConfirmationEmailResponse = zSiteConfirmationEmailResource;
+export const zSiteWorkspacesGetConfirmedOptInResponse = zSiteConfirmedOptInResource;
 
 export const zSiteWorkspacesSetConfirmedOptInBody = zSiteSetConfirmedOptInInput;
 
@@ -15771,7 +15605,7 @@ export const zSiteWorkspacesSetConfirmedOptInPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesSetConfirmedOptInResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesSetConfirmedOptInResponse = zSiteConfirmedOptInResource;
 
 export const zSiteConnectionsCompleteOAuthBody = zSiteCompleteConnectionOAuthInput;
 
@@ -16012,7 +15846,7 @@ export const zSiteWorkspacesStateConsentPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesStateConsentResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesStateConsentResponse = zSiteConsentStatement;
 
 export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
 
@@ -16450,17 +16284,6 @@ export const zSiteDataSourcesListPath = z.object({
  */
 export const zSiteDataSourcesListResponse = z.array(zSiteDataSourceSummary);
 
-export const zSiteWorkspacesDeleteBody = zSiteDeleteWorkspaceInput;
-
-export const zSiteWorkspacesDeletePath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteWorkspacesDeleteResponse = zSiteDeletedWorkspaceResource;
-
 export const zSiteDomainJoinGetPath = z.object({
   workspaceId: zEntityId
 });
@@ -16492,6 +16315,15 @@ export const zSiteEmailPreviewRenderPath = z.object({
  */
 export const zSiteEmailPreviewRenderResponse = zSitePreviewEmailResult;
 
+export const zSiteWorkspacesGetEngagementTrackingDefaultPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesGetEngagementTrackingDefaultResponse = zSiteEngagementTrackingDefaultResource;
+
 export const zSiteWorkspacesSetEngagementTrackingDefaultBody = zSiteSetEngagementTrackingDefaultInput;
 
 export const zSiteWorkspacesSetEngagementTrackingDefaultPath = z.object({
@@ -16501,7 +16333,7 @@ export const zSiteWorkspacesSetEngagementTrackingDefaultPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesSetEngagementTrackingDefaultResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesSetEngagementTrackingDefaultResponse = zSiteEngagementTrackingDefaultResource;
 
 export const zSiteEventSourcesListPath = z.object({
   workspaceId: zEntityId
@@ -16942,14 +16774,14 @@ export const zSiteJoinLinkCreatePath = z.object({
  */
 export const zSiteJoinLinkCreateResponse = zSiteJoinLinkResource;
 
-export const zSiteWorkspacesLeavePath = z.object({
+export const zSiteWorkspacesGetLinkIdentityPath = z.object({
   workspaceId: zEntityId
 });
 
 /**
- * There is no content to send for this request, but the headers may be useful.
+ * The request has succeeded.
  */
-export const zSiteWorkspacesLeaveResponse = z.void();
+export const zSiteWorkspacesGetLinkIdentityResponse = zSiteLinkIdentityResource;
 
 export const zSiteWorkspacesSetLinkIdentityBody = zSiteSetLinkIdentityInput;
 
@@ -16960,7 +16792,7 @@ export const zSiteWorkspacesSetLinkIdentityPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesSetLinkIdentityResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesSetLinkIdentityResponse = zSiteLinkIdentityResource;
 
 export const zSiteLiveEventsListPath = z.object({
   workspaceId: zEntityId
@@ -16987,6 +16819,15 @@ export const zSiteLiveEventsListResponse = z.object({
   totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
+
+export const zSiteWorkspacesLeavePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteWorkspacesLeaveResponse = z.void();
 
 export const zSiteMembershipsListPath = z.object({
   workspaceId: zEntityId
@@ -17334,7 +17175,16 @@ export const zSiteWorkspacesLiftSecondFactorRequirementPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesLiftSecondFactorRequirementResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesLiftSecondFactorRequirementResponse = zSiteSecondFactorRequirementResource;
+
+export const zSiteWorkspacesGetSecondFactorRequirementPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesGetSecondFactorRequirementResponse = zSiteSecondFactorRequirementResource;
 
 export const zSiteWorkspacesRequireSecondFactorBody = zSiteRequireSecondFactorInput;
 
@@ -17345,7 +17195,7 @@ export const zSiteWorkspacesRequireSecondFactorPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesRequireSecondFactorResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesRequireSecondFactorResponse = zSiteSecondFactorRequirementResource;
 
 export const zSiteSegmentContactsListPath = z.object({
   workspaceId: zEntityId,
@@ -17681,17 +17531,6 @@ export const zSiteTemplatesUpdatePath = z.object({
  */
 export const zSiteTemplatesUpdateResponse = zSiteEmailTemplateResource;
 
-export const zSiteWorkspacesSetTimezoneBody = zSiteWorkspaceTimezoneInput;
-
-export const zSiteWorkspacesSetTimezonePath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteWorkspacesSetTimezoneResponse = zSiteWorkspaceResource;
-
 export const zSiteTokensListPath = z.object({
   workspaceId: zEntityId
 });
@@ -17809,6 +17648,15 @@ export const zSiteTopicsUnarchivePath = z.object({
  */
 export const zSiteTopicsUnarchiveResponse = zSiteTopicResource;
 
+export const zSiteWorkspacesGetTrackerConsentPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesGetTrackerConsentResponse = zSiteTrackerConsentResource;
+
 export const zSiteWorkspacesSetTrackerConsentBody = zSiteSetTrackerConsentInput;
 
 export const zSiteWorkspacesSetTrackerConsentPath = z.object({
@@ -17818,7 +17666,7 @@ export const zSiteWorkspacesSetTrackerConsentPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesSetTrackerConsentResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesSetTrackerConsentResponse = zSiteTrackerConsentResource;
 
 export const zSiteTrackingDomainsListPath = z.object({
   workspaceId: zEntityId

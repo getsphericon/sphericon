@@ -430,22 +430,13 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput
 	if source != nil {
-		workspacesSetConfirmationEmailInput.Revision = noRevision((*source).Revision)
+		// workspacesSetConfirmationEmailInput.Revision: ignore
 		workspacesSetConfirmationEmailInput.FromEmail = string((*source).FromEmail)
 		workspacesSetConfirmationEmailInput.FromName = stringPtrIn((*source).FromName)
 		workspacesSetConfirmationEmailInput.Subject = stringPtrIn((*source).Subject)
 		workspacesSetConfirmationEmailInput.Intro = stringPtrIn((*source).Intro)
 	}
 	return workspacesSetConfirmationEmailInput
-}
-func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput {
-	var workspaceviewSetConfirmedOptInInput workspaceview.SetConfirmedOptInInput
-	if source != nil {
-		workspaceviewSetConfirmedOptInInput.Revision = noRevision((*source).Revision)
-		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
-		workspaceviewSetConfirmedOptInInput.StatesConsent = boolIn((*source).StatesConsent)
-	}
-	return workspaceviewSetConfirmedOptInInput
 }
 func (c *InputsImpl) ConnectionCreate(source *site.SiteCreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
@@ -2378,14 +2369,6 @@ func (c *InputsImpl) TemplatesListFilter(source site.SiteTemplatesListParams) em
 	emailtemplatesListFilter.Purposes = c.TemplatePurposes(source.Purpose)
 	return emailtemplatesListFilter
 }
-func (c *InputsImpl) TimezoneSet(source *site.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput {
-	var workspaceviewSetTimezoneInput workspaceview.SetTimezoneInput
-	if source != nil {
-		workspaceviewSetTimezoneInput.Revision = noRevision((*source).Revision)
-		workspaceviewSetTimezoneInput.Zone = string((*source).Timezone)
-	}
-	return workspaceviewSetTimezoneInput
-}
 func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.Input {
 	var apitokensInput apitokens.Input
 	if source != nil {
@@ -2578,10 +2561,10 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 	}
 	return workspaceviewCreateInput
 }
-func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
+func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspaceDeletionsRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.DeletedWorkspaceId)
+	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.WorkspaceId)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput
@@ -2592,6 +2575,7 @@ func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) work
 		workspaceviewUpdateInput.Revision = noRevision((*source).Revision)
 		workspaceviewUpdateInput.Name = nameIn((*source).Name)
 		workspaceviewUpdateInput.PostalAddress = postalAddressPatch(c, (*source).PostalAddress)
+		workspaceviewUpdateInput.Timezone = optTimeZoneNameIn((*source).Timezone)
 	}
 	return workspaceviewUpdateInput
 }

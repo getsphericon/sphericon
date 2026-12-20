@@ -143,6 +143,7 @@ import (
 // goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
+// goverter:extend optTimeZoneNameIn
 // goverter:extend int32ToInt
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -253,9 +254,9 @@ type Inputs interface {
 
 	// The restoring User, the actor the Audit log records and whether the session is strong come
 	// from the session, which the handler assigns.
-	// goverter:map DeletedWorkspaceId WorkspaceID
+	// goverter:map WorkspaceId WorkspaceID
 	// goverter:ignore UserID Actor StrongSession
-	WorkspaceRestore(source siteapi.SiteWorkspacesRestoreParams) workspaceview.RestoreInput
+	WorkspaceRestore(source siteapi.SiteWorkspaceDeletionsRestoreParams) workspaceview.RestoreInput
 	// The creating User and whether the session is strong come from the session, which the
 	// handler assigns.
 	// goverter:ignore UserID StrongSession
@@ -263,8 +264,6 @@ type Inputs interface {
 	// goverter:map PostalAddress PostalAddress | postalAddressPatch
 	WorkspaceUpdate(source *siteapi.SiteUpdateWorkspaceInput) workspaceview.UpdateInput
 	PostalAddress(source siteapi.PostalAddressInput) postaladdress.Address
-	// goverter:map Timezone Zone
-	TimezoneSet(source *siteapi.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput
 	// goverter:map EngagementTrackingDefault Default
 	EngagementTrackingDefaultSet(source *siteapi.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput
 	// The contract's constants carry the enum's name, so each value is named.
@@ -288,9 +287,9 @@ type Inputs interface {
 	SendingWindowChannelIn(source siteapi.SendingWindowChannel) channels.Channel
 	// goverter:enum:transform value
 	MessageEngagementIn(source siteapi.MessageEngagement) conditiontree.Engagement
+	// The confirmation email is saved inside the confirmed opt-in write, which names no revision (ADR 0205).
+	// goverter:ignore Revision
 	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
-	// goverter:map Enabled On
-	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
 	// Switching the requirement on: the caller sets Required.
 	// goverter:ignore Required
 	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput
@@ -1494,6 +1493,9 @@ func integrationConfigSet(c Inputs, in siteapi.SiteIntegrationConfigInput) (patc
 
 // optNameIn is the name a create gives, blank when it leaves it to the module to name.
 func optNameIn(o siteapi.OptName) string { return string(o.Or("")) }
+
+// optTimeZoneNameIn is the time zone a Workspace update names, empty when it names none: the zone stays.
+func optTimeZoneNameIn(o siteapi.OptTimeZoneName) string { return string(o.Or("")) }
 
 // emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
 // email's defaults.

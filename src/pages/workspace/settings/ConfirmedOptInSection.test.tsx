@@ -2,15 +2,14 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteWorkspacesGetConfirmationEmail,
+  handleSiteWorkspacesGetConfirmedOptIn,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetConfirmedOptIn,
-  handleSiteWorkspacesUpdateConfirmationEmail,
 } from '../../../generated/site/msw.gen.ts'
 import type {
-  SiteConfirmationEmailResource,
+  SiteConfirmationEmail,
+  SiteConfirmedOptInResource,
   SiteSetConfirmedOptInInput,
-  SiteUpdateConfirmationEmailInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -35,9 +34,7 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
     ...over,
   })
 
-const email = (
-  over: Partial<SiteConfirmationEmailResource> = {},
-): SiteConfirmationEmailResource => ({
+const email = (over: Partial<SiteConfirmationEmail> = {}): SiteConfirmationEmail => ({
   fromEmail: '',
   fromName: '',
   subject: '',
@@ -47,6 +44,14 @@ const email = (
     subject: 'Confirm your subscription to Acme',
     intro: 'You asked to receive email from Acme.',
   },
+  ...over,
+})
+
+// The confirmed opt-in singleton the form reads and saves.
+const optIn = (over: Partial<SiteConfirmedOptInResource> = {}): SiteConfirmedOptInResource => ({
+  enabled: false,
+  consentStatementRequiredWithoutConfirmedOptIn: false,
+  confirmationEmail: email(),
   revision: 3,
   ...over,
 })
@@ -57,7 +62,7 @@ const emailSetting = (screen: Screen) => settingOf(screen, 'Confirmation email')
 test('confirmed opt-in cannot be turned on before the confirmation email is set up', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
+    handleSiteWorkspacesGetConfirmedOptIn({ body: optIn() }),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
@@ -74,15 +79,21 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
 // The form edits the email as read (ADR 0206): a blank name, subject or intro is sent blank and
 // goes out as its default, which its placeholder and the page show.
 test('an admin sets up the confirmation email in its modal', async () => {
-  const stored = revisioned(email())
-  const sent: SiteUpdateConfirmationEmailInput[] = []
+  const stored = revisioned(optIn())
+  const sent: SiteSetConfirmedOptInInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmationEmail(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesUpdateConfirmationEmail(async ({ request }) => {
+    handleSiteWorkspacesGetConfirmedOptIn(() => HttpResponse.json(stored.current)),
+    handleSiteWorkspacesSetConfirmedOptIn(async ({ request }) => {
       const body = await request.json()
       sent.push(body)
-      return stored.write(() => ({ fromEmail: body.fromEmail }))
+      return stored.write((current) => ({
+        confirmationEmail: {
+          ...current.confirmationEmail,
+          ...body.confirmationEmail,
+          defaults: current.confirmationEmail.defaults,
+        },
+      }))
     }),
   )
 
@@ -107,15 +118,21 @@ test('an admin sets up the confirmation email in its modal', async () => {
     .element(emailSetting(screen).getByText('Confirm your subscription to Acme'))
     .toBeInTheDocument()
   expect(sent).toEqual([
-    expect.objectContaining({ fromEmail: 'hello@mail.acme.com', fromName: '' }),
+    {
+      enabled: false,
+      confirmationEmail: expect.objectContaining({
+        fromEmail: 'hello@mail.acme.com',
+        fromName: '',
+      }),
+    },
   ])
 })
 
 test('a From the server refuses shows under it and keeps the modal open', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
-    handleSiteWorkspacesUpdateConfirmationEmail(() =>
+    handleSiteWorkspacesGetConfirmedOptIn({ body: optIn() }),
+    handleSiteWorkspacesSetConfirmedOptIn(() =>
       problem(400, {
         title: 'Validation failed',
         errors: { fromEmail: ['Use an address on a verified sending domain'] },
@@ -141,10 +158,10 @@ test('turning confirmed opt-in on asks the person to affirm the list consented',
   const sent: SiteSetConfirmedOptInInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
-    handleSiteWorkspacesSetConfirmedOptIn(
-      recording(sent, workspace({ requireConfirmedOptIn: true })),
-    ),
+    handleSiteWorkspacesGetConfirmedOptIn({
+      body: optIn({ confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }) }),
+    }),
+    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn({ enabled: true }))),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
@@ -162,14 +179,17 @@ test('turning confirmed opt-in on asks the person to affirm the list consented',
 
 test('turning confirmed opt-in off asks for the Consent statement in the same dialog when it is needed', async () => {
   const sent: SiteSetConfirmedOptInInput[] = []
-  const on = workspace({
-    requireConfirmedOptIn: true,
-    consentStatementRequiredWithoutConfirmedOptIn: true,
-  })
+  const on = workspace({ requireConfirmedOptIn: true })
   worker.use(
     handleSiteWorkspacesList({ body: [on] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
-    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, workspace())),
+    handleSiteWorkspacesGetConfirmedOptIn({
+      body: optIn({
+        enabled: true,
+        consentStatementRequiredWithoutConfirmedOptIn: true,
+        confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }),
+      }),
+    }),
+    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn())),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)
@@ -188,8 +208,13 @@ test('turning confirmed opt-in off asks for nothing when no statement is needed'
   const on = workspace({ requireConfirmedOptIn: true })
   worker.use(
     handleSiteWorkspacesList({ body: [on] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
-    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, workspace())),
+    handleSiteWorkspacesGetConfirmedOptIn({
+      body: optIn({
+        enabled: true,
+        confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }),
+      }),
+    }),
+    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn())),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)

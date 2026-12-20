@@ -20,14 +20,14 @@ import {
   sitePostalAddressFormatsGetOptions,
   sitePostalAddressFormatsListCountriesOptions,
   siteWorkspacesGetOptions,
-  siteWorkspacesSetTimezoneMutation,
+  siteWorkspacesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceResource,
   SiteWorkspaceUpdateResult,
 } from '../../../generated/site/types.gen.ts'
-import { zSiteWorkspaceTimezoneInput } from '../../../generated/site/zod.gen.ts'
+import { zSiteUpdateWorkspaceInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { TIME_ZONES } from '../../../utils/datetime.ts'
@@ -41,7 +41,9 @@ import { SendingRulesSection } from './SendingRulesSection.tsx'
 import { Setting } from './Setting.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
-type TimezoneValues = z.input<typeof zSiteWorkspaceTimezoneInput>
+// The time zone is a field of the General form's singleton: the update sends the Workspace as read with
+// the zone changed (ADR 0206).
+type TimezoneValues = z.input<typeof zSiteUpdateWorkspaceInput>
 
 // The Workspace time zone (ADR 0057): the zone every report counts its days in. Changing it needs
 // workspace:timezone.
@@ -53,13 +55,13 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
   const form = useAppForm({
     defaultValues: values,
     validators: {
-      onDynamic: zSiteWorkspaceTimezoneInput,
+      onDynamic: zSiteUpdateWorkspaceInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
   })
   const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetTimezoneMutation(),
+    mutation: siteWorkspacesUpdateMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.errorTitle),
     form,

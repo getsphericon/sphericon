@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteSecondFactorGetStatus,
   handleSiteUserDeleteUser,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
@@ -37,7 +37,7 @@ function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspac
         identityProofFresh: false,
       }),
     ),
-    handleSiteWorkspacesListDeleted(() => HttpResponse.json(deleted)),
+    handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
     handleSiteUserDeleteUser(async ({ request }) => {
       bodies.push(await request.clone().json())
       return new Response(null, { status: 204 })

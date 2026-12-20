@@ -264,19 +264,20 @@ func TestSiteConfirmationEmailUpdateTakesTheEmailAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	read, err := c.SiteWorkspacesGetConfirmationEmail(ctx, params)
+	params := siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	read, err := c.SiteWorkspacesGetConfirmedOptIn(ctx, params)
 	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateConfirmationEmailInput](t, read)
-	body.FromEmail = testhelper.AcmeConfirmationFrom
+	email := testhelper.Resend[siteapi.SiteUpdateConfirmationEmailInput](t, &read.ConfirmationEmail)
+	email.FromEmail = testhelper.AcmeConfirmationFrom
+	body := siteapi.SiteSetConfirmedOptInInput{Enabled: read.Enabled, ConfirmationEmail: siteapi.NewOptSiteUpdateConfirmationEmailInput(email)}
 
-	updated, err := c.SiteWorkspacesUpdateConfirmationEmail(ctx, &body, siteapi.SiteWorkspacesUpdateConfirmationEmailParams(params))
+	updated, err := c.SiteWorkspacesSetConfirmedOptIn(ctx, &body, siteapi.SiteWorkspacesSetConfirmedOptInParams(params))
 	require.NoError(t, err)
 
 	// The name, the subject and the intro read blank stay blank: each goes out as its default.
-	want := *read
-	want.FromEmail, want.Revision = testhelper.AcmeConfirmationFrom, updated.Revision
-	assert.Equal(t, want, *updated)
+	want := read.ConfirmationEmail
+	want.FromEmail = testhelper.AcmeConfirmationFrom
+	assert.Equal(t, want, updated.ConfirmationEmail)
 }
 
 func TestSiteRevenueSettingsUpdateTakesTheSettingsAsRead(t *testing.T) {

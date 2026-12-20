@@ -572,7 +572,7 @@ test('shows every part of the setup together while DNS is pending, and each can 
       }),
       handleSiteWorkspacesStateConsent(() => {
         stated = true
-        return HttpResponse.json(workspacePayload({ permissions: manager }))
+        return HttpResponse.json({ statedAt: TIMESTAMPS.createdAt, statedBy: null })
       }),
     ],
     { workspaceFields: { consentStatementRequired: true } },
