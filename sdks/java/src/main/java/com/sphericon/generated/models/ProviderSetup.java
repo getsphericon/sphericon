@@ -10,10 +10,7 @@ import java.util.Objects;
 public enum ProviderSetup implements ValuedEnum {
     Oauth("oauth"),
     OauthNotConfigured("oauthNotConfigured"),
-    Telegram("telegram"),
-    Smtp("smtp"),
-    Ses("ses"),
-    Sms("sms"),
+    AccountSchema("accountSchema"),
     EventSource("eventSource"),
     GuideOnly("guideOnly"),
     UnsupportedProvider("unsupportedProvider"),
@@ -37,10 +34,7 @@ public enum ProviderSetup implements ValuedEnum {
         switch(searchValue) {
             case "oauth": return Oauth;
             case "oauthNotConfigured": return OauthNotConfigured;
-            case "telegram": return Telegram;
-            case "smtp": return Smtp;
-            case "ses": return Ses;
-            case "sms": return Sms;
+            case "accountSchema": return AccountSchema;
             case "eventSource": return EventSource;
             case "guideOnly": return GuideOnly;
             case "unsupportedProvider": return UnsupportedProvider;

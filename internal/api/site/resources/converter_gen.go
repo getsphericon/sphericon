@@ -5669,6 +5669,12 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		}
 	}
 	siteapiSiteProviderCatalogEntry.SetupKind = setupKindOut(c, source)
+	if source.SetupSteps != nil {
+		siteapiSiteProviderCatalogEntry.SetupSteps = make([]site.ProviderSetupStep, len(source.SetupSteps))
+		for l := 0; l < len(source.SetupSteps); l++ {
+			siteapiSiteProviderCatalogEntry.SetupSteps[l] = c.ProviderSetupStepToResource(source.SetupSteps[l])
+		}
+	}
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
@@ -5677,8 +5683,8 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	if source.SetupSections != nil {
 		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
-		for l := 0; l < len(source.SetupSections); l++ {
-			siteapiSiteProviderCatalogEntry.SetupSections[l] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[l])
+		for m := 0; m < len(source.SetupSections); m++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[m] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[m])
 		}
 	}
 	return siteapiSiteProviderCatalogEntry
@@ -5833,9 +5839,25 @@ func (c *ConverterImpl) ProviderSetupKindToResource(source providercatalog.Setup
 	}
 	return siteapiProviderSetupKind
 }
+func (c *ConverterImpl) ProviderSetupStepToResource(source providercatalog.SetupStep) site.ProviderSetupStep {
+	var siteapiProviderSetupStep site.ProviderSetupStep
+	switch source {
+	case providercatalog.StepBusinessDetails:
+		siteapiProviderSetupStep = site.ProviderSetupStepBusinessDetails
+	case providercatalog.StepDeliveryNotifications:
+		siteapiProviderSetupStep = site.ProviderSetupStepDeliveryNotifications
+	case providercatalog.StepSendingDomain:
+		siteapiProviderSetupStep = site.ProviderSetupStepSendingDomain
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSetupStep
+}
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
 	var siteapiProviderSetup site.ProviderSetup
 	switch source {
+	case providercatalog.SetupAccountSchema:
+		siteapiProviderSetup = site.ProviderSetupAccountSchema
 	case providercatalog.SetupAuthorizationRequired:
 		siteapiProviderSetup = site.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
@@ -5854,16 +5876,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		siteapiProviderSetup = site.ProviderSetupRetired
-	case providercatalog.SetupSES:
-		siteapiProviderSetup = site.ProviderSetupSes
-	case providercatalog.SetupSMS:
-		siteapiProviderSetup = site.ProviderSetupSMS
-	case providercatalog.SetupSMTP:
-		siteapiProviderSetup = site.ProviderSetupSMTP
 	case providercatalog.SetupSettingsIncompatible:
 		siteapiProviderSetup = site.ProviderSetupSettingsIncompatible
-	case providercatalog.SetupTelegram:
-		siteapiProviderSetup = site.ProviderSetupTelegram
 	case providercatalog.SetupUnavailable:
 		siteapiProviderSetup = site.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:

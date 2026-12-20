@@ -3570,6 +3570,8 @@ func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.S
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) external.ProviderSetup {
 	var externalapiProviderSetup external.ProviderSetup
 	switch source {
+	case providercatalog.SetupAccountSchema:
+		externalapiProviderSetup = external.ProviderSetupAccountSchema
 	case providercatalog.SetupAuthorizationRequired:
 		externalapiProviderSetup = external.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
@@ -3588,16 +3590,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		externalapiProviderSetup = external.ProviderSetupRetired
-	case providercatalog.SetupSES:
-		externalapiProviderSetup = external.ProviderSetupSes
-	case providercatalog.SetupSMS:
-		externalapiProviderSetup = external.ProviderSetupSMS
-	case providercatalog.SetupSMTP:
-		externalapiProviderSetup = external.ProviderSetupSMTP
 	case providercatalog.SetupSettingsIncompatible:
 		externalapiProviderSetup = external.ProviderSetupSettingsIncompatible
-	case providercatalog.SetupTelegram:
-		externalapiProviderSetup = external.ProviderSetupTelegram
 	case providercatalog.SetupUnavailable:
 		externalapiProviderSetup = external.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:

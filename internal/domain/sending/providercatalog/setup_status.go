@@ -7,12 +7,11 @@ import "github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 type SetupStatus string
 
 const (
-	SetupOAuth               SetupStatus = "oauth"
-	SetupOAuthNotConfigured  SetupStatus = "oauthNotConfigured"
-	SetupTelegram            SetupStatus = "telegram"
-	SetupSMTP                SetupStatus = "smtp"
-	SetupSES                 SetupStatus = "ses"
-	SetupSMS                 SetupStatus = "sms"
+	SetupOAuth              SetupStatus = "oauth"
+	SetupOAuthNotConfigured SetupStatus = "oauthNotConfigured"
+	// SetupAccountSchema is a Provider that sends and whose account is the manifest's account
+	// schema: the same flow for every Provider, whatever it sends (ADR 0319).
+	SetupAccountSchema       SetupStatus = "accountSchema"
 	SetupEventSource         SetupStatus = "eventSource"
 	SetupGuideOnly           SetupStatus = "guideOnly"
 	SetupUnsupportedProvider SetupStatus = "unsupportedProvider"

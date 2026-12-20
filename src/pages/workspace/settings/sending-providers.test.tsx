@@ -69,7 +69,7 @@ const catalog = handleSiteConnectionsCatalog({
       documentationUrl: '',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],

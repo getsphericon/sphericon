@@ -85,12 +85,17 @@ const PROVIDER_SETUPS: Pick<
   SiteProviderCatalogEntry,
   'providerId' | 'setup' | 'capabilities' | 'smsSendSchema'
 >[] = [
-  { providerId: 'smtp', setup: 'smtp', capabilities: ['emailSend'], smsSendSchema: '' },
-  { providerId: 'ses', setup: 'ses', capabilities: ['emailSend'], smsSendSchema: '' },
-  { providerId: 'telegram', setup: 'telegram', capabilities: ['telegramBot'], smsSendSchema: '' },
+  { providerId: 'smtp', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
+  { providerId: 'ses', setup: 'accountSchema', capabilities: ['emailSend'], smsSendSchema: '' },
+  {
+    providerId: 'telegram',
+    setup: 'accountSchema',
+    capabilities: ['telegramBot'],
+    smsSendSchema: '',
+  },
   {
     providerId: 'twilio',
-    setup: 'sms',
+    setup: 'accountSchema',
     capabilities: ['smsSend'],
     smsSendSchema: JSON.stringify({
       type: 'object',
@@ -616,7 +621,7 @@ function regionCatalog() {
         maturity: 'stable',
         categories: ['sms'],
         capabilities: ['smsSend'],
-        setup: 'sms',
+        setup: 'accountSchema',
         logoHash: '',
         accountSchema: '',
         smsSendSchema,

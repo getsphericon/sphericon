@@ -6,17 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AnchorLink } from '../RouterLink.tsx'
-import { CONNECTED_SENDER_CHANNEL } from './providerSetup.ts'
+import { CONNECTED_SENDER_CHANNEL, TYPED_SENDER_PROVIDERS } from './providerSetup.ts'
 import type { ConnectTile } from './providerSetup.ts'
-
-// The Providers whose Connections a sender of each kind takes. An SMS sender takes the Connection of
-// any Provider that describes its senders, a paused one too; the other kinds leave paused ones out.
-const PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
-  connectedSes: ['ses'],
-  connectedSmtp: ['smtp', 'mailgun', 'postmark'],
-  connectedSms: null,
-  connectedTelegram: ['telegram'],
-}
 
 // The Connections to choose from for a sender, or the link that adds the first one.
 export function SenderConnections({
@@ -32,7 +23,9 @@ export function SenderConnections({
 }): ReactNode {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteConnectionsListOptions({ path: { workspaceId } }))
-  const providers = PROVIDERS[kind]
+  // An SMS sender takes the Connection of any Provider that describes its senders, a paused one
+  // too; the other kinds leave paused ones out.
+  const providers = TYPED_SENDER_PROVIDERS[kind]
   const options = data
     .filter((connection) =>
       providers

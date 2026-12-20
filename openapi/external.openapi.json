@@ -41279,10 +41279,7 @@
         "enum": [
           "oauth",
           "oauthNotConfigured",
-          "telegram",
-          "smtp",
-          "ses",
-          "sms",
+          "accountSchema",
           "eventSource",
           "guideOnly",
           "unsupportedProvider",

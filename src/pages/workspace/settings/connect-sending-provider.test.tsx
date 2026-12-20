@@ -52,7 +52,7 @@ const smtp: SiteProviderCatalogEntry = siteProvider({
   maturity: 'beta',
   categories: ['email'],
   capabilities: ['emailSend'],
-  setup: 'smtp',
+  setup: 'accountSchema',
   senderSetupMode: 'known',
   accountSchema: JSON.stringify({
     type: 'object',
@@ -723,7 +723,7 @@ const vonage: SiteProviderCatalogEntry = {
   description: 'Text through Vonage.',
   categories: ['sms'],
   capabilities: ['smsSend'],
-  setup: 'sms',
+  setup: 'accountSchema',
   senderSetupMode: 'afterAccount',
   accountSchema: JSON.stringify({
     type: 'object',
@@ -865,7 +865,7 @@ const ses: SiteProviderCatalogEntry = {
   ...smtp,
   providerId: 'ses',
   displayName: 'Amazon SES',
-  setup: 'ses',
+  setup: 'accountSchema',
   accountSchema: '',
 }
 const telegram: SiteProviderCatalogEntry = {
@@ -874,7 +874,7 @@ const telegram: SiteProviderCatalogEntry = {
   displayName: 'Telegram',
   categories: ['chat'],
   capabilities: ['telegramBot'],
-  setup: 'telegram',
+  setup: 'accountSchema',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['token'],
@@ -885,7 +885,7 @@ const twilio: SiteProviderCatalogEntry = {
   ...vonage,
   providerId: 'twilio',
   displayName: 'Twilio',
-  setup: 'sms',
+  setup: 'accountSchema',
   smsSendSchema: JSON.stringify({
     type: 'object',
     required: ['from'],

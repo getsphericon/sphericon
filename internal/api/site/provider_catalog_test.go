@@ -53,7 +53,8 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany,
 		AccountNoun: "account", AccountNounPlural: "accounts", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
-		SetupKind: siteapi.ProviderSetupKindUnsupported,
+		SetupKind:  siteapi.ProviderSetupKindUnsupported,
+		SetupSteps: []siteapi.ProviderSetupStep{},
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
@@ -225,7 +226,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
-	assert.Equal(t, siteapi.ProviderSetupSMS, catalog[0].Setup)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
 	assert.Contains(t, catalog[0].AccountSchema, `"default":""`)

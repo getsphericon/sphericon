@@ -49,7 +49,7 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
   maturity: 'stable',
   categories: ['sms'],
   capabilities: ['smsSend'],
-  setup: 'sms',
+  setup: 'accountSchema',
   senderSetupMode: 'afterAccount',
   accountSchema: '',
   smsSendSchema: '',

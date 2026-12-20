@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { siteIntegrationsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ProviderSetupStep,
   SiteIntegrationResource,
   SiteSetupSender,
   SiteWorkspaceResource,
@@ -24,14 +25,17 @@ import { SetupSection } from './SetupSection.tsx'
 // done, or to do and open, in any order: the Sending domain of each distinct domain with its DNS
 // records, the delivery notifications of each sender that takes them, the business details of
 // marketing email, and the readiness for marketing and Transactional email with a test send. A part
-// that does not apply to the senders' Channel or Provider is not shown. Nothing is stored: each
-// part reads the checks the app already makes.
+// that does not apply to the senders' Channel or Provider is not shown: the Provider's catalog entry
+// lists the steps it takes (`setupSteps`, from its Channels, Capabilities and Inbound adapters, never
+// from its id). Nothing is stored: each part reads the checks the app already makes.
 export function SenderSetupSections({
   workspace,
   senders,
+  steps,
 }: {
   workspace: SiteWorkspaceResource
   senders: SiteIntegrationResource[]
+  steps: readonly ProviderSetupStep[]
 }) {
   const { t } = useTranslation()
   const { data: setup } = useSuspenseQuery(senderSetupOptions(workspace.id))
@@ -55,22 +59,25 @@ export function SenderSetupSections({
           'readiness',
           <ReadinessSection workspace={workspace} senders={email} readiness={readiness} />,
         )}
-      {domains.map((domain) =>
-        section(`domain-${domain}`, <SendingDomainSetup workspace={workspace} domain={domain} />),
-      )}
-      {senders
-        .filter((sender) => takesDeliveryNotices(sender))
-        .map((sender) =>
-          section(
-            `notices-${sender.id}`,
-            <DeliveryNoticesSetup
-              workspaceId={workspace.id}
-              sender={sender}
-              canManage={canManage}
-            />,
-          ),
+      {steps.includes('sendingDomain') &&
+        domains.map((domain) =>
+          section(`domain-${domain}`, <SendingDomainSetup workspace={workspace} domain={domain} />),
         )}
-      {readiness.length > 0 &&
+      {steps.includes('deliveryNotifications') &&
+        senders
+          .filter((sender) => takesDeliveryNotices(sender))
+          .map((sender) =>
+            section(
+              `notices-${sender.id}`,
+              <DeliveryNoticesSetup
+                workspaceId={workspace.id}
+                sender={sender}
+                canManage={canManage}
+              />,
+            ),
+          )}
+      {steps.includes('businessDetails') &&
+        readiness.length > 0 &&
         section(
           'business',
           <BusinessDetailsSetup

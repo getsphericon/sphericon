@@ -243,7 +243,7 @@ test('repair uses the owning Connection and updates the destination when the sen
           maturity: 'stable',
           categories: ['chat'],
           capabilities: ['telegramBot'],
-          setup: 'telegram',
+          setup: 'accountSchema',
           logoHash: '',
           accountSchema: JSON.stringify({
             type: 'object',

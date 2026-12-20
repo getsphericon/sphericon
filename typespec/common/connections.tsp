@@ -202,10 +202,10 @@ enum ProviderCapability {
 enum ProviderSetup {
   oauth,
   oauthNotConfigured,
-  telegram,
-  smtp,
-  ses,
-  sms,
+
+  /** The Provider sends and its account is described by `accountSchema`, whatever it sends. */
+  accountSchema,
+
   eventSource,
   guideOnly,
   unsupportedProvider,

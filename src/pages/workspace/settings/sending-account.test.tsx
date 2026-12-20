@@ -41,6 +41,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
   siteProvider,
+  ALL_SETUP_STEPS,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -73,7 +74,8 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'beta',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setupSteps: ALL_SETUP_STEPS,
+      setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -97,7 +99,8 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'stable',
       categories: ['sms'],
       capabilities: ['smsSend'],
-      setup: 'smtp',
+      setupSteps: ['deliveryNotifications'],
+      setup: 'accountSchema',
       accountSchema: '',
       smsSendSchema: '',
       setupKind: 'accountSchema',
@@ -228,7 +231,7 @@ test('replaces the token of the selected bot and checks its access again', async
             documentationUrl: '',
             categories: ['chat'],
             capabilities: ['telegramBot'],
-            setup: 'telegram',
+            setup: 'accountSchema',
             accountSchema: JSON.stringify({
               type: 'object',
               required: ['token'],
