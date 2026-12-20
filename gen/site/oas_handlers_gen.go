@@ -22018,17 +22018,17 @@ func (s *Server) handleSiteContactImportsReportRequest(args [3]string, argsEscap
 //
 // A link to the refused rows' report, good once, for this session, for a minute.
 //
-// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-link
+// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
 func (s *Server) handleSiteContactImportsReportLinkRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-link"
+	r.Pattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-links"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContactImports_reportLink"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-link"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-links"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -51732,27 +51732,27 @@ func (s *Server) handleSiteSegmentContactsListRequest(args [2]string, argsEscape
 	}
 }
 
-// handleSiteSegmentErasureOperationsGetRequest handles SiteSegmentErasureOperations_get operation.
+// handleSiteSegmentErasureJobsGetRequest handles SiteSegmentErasureJobs_get operation.
 //
-// Read the full count and the Segment Erasure's progress.
+// Read a Segment Erasure's progress.
 //
-// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure
-func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/segment-erasures/{erasureId}
+func (s *Server) handleSiteSegmentErasureJobsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
+	r.Pattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_get"),
+		otelogen.OperationID("SiteSegmentErasureJobs_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segment-erasures/{erasureId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsGetOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureJobsGetOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -51807,15 +51807,15 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsGetOperation,
-			ID:   "SiteSegmentErasureOperations_get",
+			Name: SiteSegmentErasureJobsGetOperation,
+			ID:   "SiteSegmentErasureJobs_get",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsGetOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureJobsGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -51857,7 +51857,7 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 			return
 		}
 	}
-	params, err := decodeSiteSegmentErasureOperationsGetParams(args, argsEscaped, r)
+	params, err := decodeSiteSegmentErasureJobsGetParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -51871,13 +51871,13 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 
 	var rawBody []byte
 
-	var response *SiteSegmentErasure
+	var response *SiteSegmentErasureJob
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsGetOperation,
+			OperationName:    SiteSegmentErasureJobsGetOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_get",
+			OperationID:      "SiteSegmentErasureJobs_get",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -51886,9 +51886,9 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "segmentId",
+					Name: "erasureId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.ErasureId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -51896,8 +51896,8 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 
 		type (
 			Request  = struct{}
-			Params   = SiteSegmentErasureOperationsGetParams
-			Response = *SiteSegmentErasure
+			Params   = SiteSegmentErasureJobsGetParams
+			Response = *SiteSegmentErasureJob
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -51906,14 +51906,14 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		](
 			m,
 			mreq,
-			unpackSiteSegmentErasureOperationsGetParams,
+			unpackSiteSegmentErasureJobsGetParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsGet(ctx, params)
+				response, err = s.h.SiteSegmentErasureJobsGet(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteSegmentErasureOperationsGet(ctx, params)
+		response, err = s.h.SiteSegmentErasureJobsGet(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -51932,7 +51932,7 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		return
 	}
 
-	if err := encodeSiteSegmentErasureOperationsGetResponse(response, w, span); err != nil {
+	if err := encodeSiteSegmentErasureJobsGetResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -51941,28 +51941,27 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 	}
 }
 
-// handleSiteSegmentErasureOperationsStartRequest handles SiteSegmentErasureOperations_start operation.
+// handleSiteSegmentErasureJobsStopRequest handles SiteSegmentErasureJobs_stop operation.
 //
-// Start an Erasure when the confirmed count is current and positive. A response without a job means
-// nothing started. A different count requires confirmation again.
+// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
 //
-// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure
-func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/segment-erasures/{erasureId}/stop
+func (s *Server) handleSiteSegmentErasureJobsStopRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
+	r.Pattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_start"),
+		otelogen.OperationID("SiteSegmentErasureJobs_stop"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsStartOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureJobsStopOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -52017,15 +52016,15 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsStartOperation,
-			ID:   "SiteSegmentErasureOperations_start",
+			Name: SiteSegmentErasureJobsStopOperation,
+			ID:   "SiteSegmentErasureJobs_stop",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsStartOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureJobsStopOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -52067,7 +52066,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 			return
 		}
 	}
-	params, err := decodeSiteSegmentErasureOperationsStartParams(args, argsEscaped, r)
+	params, err := decodeSiteSegmentErasureJobsStopParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -52080,7 +52079,426 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteSegmentErasureOperationsStartRequest(r)
+
+	var response *SiteSegmentErasureJob
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSegmentErasureJobsStopOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSegmentErasureJobs_stop",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "erasureId",
+					In:   "path",
+				}: params.ErasureId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteSegmentErasureJobsStopParams
+			Response = *SiteSegmentErasureJob
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSegmentErasureJobsStopParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSegmentErasureJobsStop(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSegmentErasureJobsStop(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSegmentErasureJobsStopResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteSegmentErasurePreviewsGetRequest handles SiteSegmentErasurePreviews_get operation.
+//
+// Read the full count to confirm and the progress of the Segment's latest Erasure.
+//
+// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure-preview
+func (s *Server) handleSiteSegmentErasurePreviewsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSegmentErasurePreviews_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasurePreviewsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSegmentErasurePreviewsGetOperation,
+			ID:   "SiteSegmentErasurePreviews_get",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasurePreviewsGetOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSegmentErasurePreviewsGetParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteSegmentErasure
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSegmentErasurePreviewsGetOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSegmentErasurePreviews_get",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "segmentId",
+					In:   "path",
+				}: params.SegmentId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteSegmentErasurePreviewsGetParams
+			Response = *SiteSegmentErasure
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSegmentErasurePreviewsGetParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSegmentErasurePreviewsGet(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSegmentErasurePreviewsGet(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSegmentErasurePreviewsGetResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteSegmentErasuresStartRequest handles SiteSegmentErasures_start operation.
+//
+// Start an Erasure when the confirmed count is current and positive. A response without a job means
+// nothing started. A different count requires confirmation again.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
+func (s *Server) handleSiteSegmentErasuresStartRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasures"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSegmentErasures_start"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasures"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasuresStartOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSegmentErasuresStartOperation,
+			ID:   "SiteSegmentErasures_start",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasuresStartOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSegmentErasuresStartParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteSegmentErasuresStartRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -52101,9 +52519,9 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsStartOperation,
+			OperationName:    SiteSegmentErasuresStartOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_start",
+			OperationID:      "SiteSegmentErasures_start",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -52122,7 +52540,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 
 		type (
 			Request  = *SiteStartSegmentErasureInput
-			Params   = SiteSegmentErasureOperationsStartParams
+			Params   = SiteSegmentErasuresStartParams
 			Response = *SiteSegmentErasure
 		)
 		response, err = middleware.HookMiddleware[
@@ -52132,14 +52550,14 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		](
 			m,
 			mreq,
-			unpackSiteSegmentErasureOperationsStartParams,
+			unpackSiteSegmentErasuresStartParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsStart(ctx, request, params)
+				response, err = s.h.SiteSegmentErasuresStart(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteSegmentErasureOperationsStart(ctx, request, params)
+		response, err = s.h.SiteSegmentErasuresStart(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -52158,220 +52576,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		return
 	}
 
-	if err := encodeSiteSegmentErasureOperationsStartResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteSegmentErasureOperationsStopRequest handles SiteSegmentErasureOperations_stop operation.
-//
-// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
-//
-// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
-func (s *Server) handleSiteSegmentErasureOperationsStopRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_stop"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsStopOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsStopOperation,
-			ID:   "SiteSegmentErasureOperations_stop",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsStopOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteSegmentErasureOperationsStopParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-
-	var response *SiteSegmentErasureJob
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsStopOperation,
-			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_stop",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-				{
-					Name: "segmentId",
-					In:   "path",
-				}: params.SegmentId,
-				{
-					Name: "erasureId",
-					In:   "path",
-				}: params.ErasureId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = SiteSegmentErasureOperationsStopParams
-			Response = *SiteSegmentErasureJob
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteSegmentErasureOperationsStopParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsStop(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteSegmentErasureOperationsStop(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteSegmentErasureOperationsStopResponse(response, w, span); err != nil {
+	if err := encodeSiteSegmentErasuresStartResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

@@ -31982,7 +31982,7 @@ export type SiteContactImportsReportLinkData = {
     importId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contact-imports/{importId}/report-link';
+  url: '/workspaces/{workspaceId}/contact-imports/{importId}/report-links';
 };
 
 export type SiteContactImportsReportLinkErrors = {
@@ -36602,6 +36602,72 @@ export type SiteWorkspacesRequireSecondFactorResponses = {
 
 export type SiteWorkspacesRequireSecondFactorResponse = SiteWorkspacesRequireSecondFactorResponses[keyof SiteWorkspacesRequireSecondFactorResponses];
 
+export type SiteSegmentErasureJobsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    erasureId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segment-erasures/{erasureId}';
+};
+
+export type SiteSegmentErasureJobsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureJobsGetError = SiteSegmentErasureJobsGetErrors[keyof SiteSegmentErasureJobsGetErrors];
+
+export type SiteSegmentErasureJobsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasureJob;
+};
+
+export type SiteSegmentErasureJobsGetResponse = SiteSegmentErasureJobsGetResponses[keyof SiteSegmentErasureJobsGetResponses];
+
+export type SiteSegmentErasureJobsStopData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    erasureId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop';
+};
+
+export type SiteSegmentErasureJobsStopErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureJobsStopError = SiteSegmentErasureJobsStopErrors[keyof SiteSegmentErasureJobsStopErrors];
+
+export type SiteSegmentErasureJobsStopResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasureJob;
+};
+
+export type SiteSegmentErasureJobsStopResponse = SiteSegmentErasureJobsStopResponses[keyof SiteSegmentErasureJobsStopResponses];
+
 export type SiteSegmentsListData = {
   body?: never;
   path: {
@@ -36914,17 +36980,17 @@ export type SiteSegmentContactsListResponses = {
 
 export type SiteSegmentContactsListResponse = SiteSegmentContactsListResponses[keyof SiteSegmentContactsListResponses];
 
-export type SiteSegmentErasureOperationsGetData = {
+export type SiteSegmentErasurePreviewsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
     segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview';
 };
 
-export type SiteSegmentErasureOperationsGetErrors = {
+export type SiteSegmentErasurePreviewsGetErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -36936,28 +37002,28 @@ export type SiteSegmentErasureOperationsGetErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSegmentErasureOperationsGetError = SiteSegmentErasureOperationsGetErrors[keyof SiteSegmentErasureOperationsGetErrors];
+export type SiteSegmentErasurePreviewsGetError = SiteSegmentErasurePreviewsGetErrors[keyof SiteSegmentErasurePreviewsGetErrors];
 
-export type SiteSegmentErasureOperationsGetResponses = {
+export type SiteSegmentErasurePreviewsGetResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteSegmentErasure;
 };
 
-export type SiteSegmentErasureOperationsGetResponse = SiteSegmentErasureOperationsGetResponses[keyof SiteSegmentErasureOperationsGetResponses];
+export type SiteSegmentErasurePreviewsGetResponse = SiteSegmentErasurePreviewsGetResponses[keyof SiteSegmentErasurePreviewsGetResponses];
 
-export type SiteSegmentErasureOperationsStartData = {
+export type SiteSegmentErasuresStartData = {
   body: SiteStartSegmentErasureInput;
   path: {
     workspaceId: EntityId;
     segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasures';
 };
 
-export type SiteSegmentErasureOperationsStartErrors = {
+export type SiteSegmentErasuresStartErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -36969,50 +37035,16 @@ export type SiteSegmentErasureOperationsStartErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSegmentErasureOperationsStartError = SiteSegmentErasureOperationsStartErrors[keyof SiteSegmentErasureOperationsStartErrors];
+export type SiteSegmentErasuresStartError = SiteSegmentErasuresStartErrors[keyof SiteSegmentErasuresStartErrors];
 
-export type SiteSegmentErasureOperationsStartResponses = {
+export type SiteSegmentErasuresStartResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteSegmentErasure;
 };
 
-export type SiteSegmentErasureOperationsStartResponse = SiteSegmentErasureOperationsStartResponses[keyof SiteSegmentErasureOperationsStartResponses];
-
-export type SiteSegmentErasureOperationsStopData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    segmentId: EntityId;
-    erasureId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop';
-};
-
-export type SiteSegmentErasureOperationsStopErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSegmentErasureOperationsStopError = SiteSegmentErasureOperationsStopErrors[keyof SiteSegmentErasureOperationsStopErrors];
-
-export type SiteSegmentErasureOperationsStopResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSegmentErasureJob;
-};
-
-export type SiteSegmentErasureOperationsStopResponse = SiteSegmentErasureOperationsStopResponses[keyof SiteSegmentErasureOperationsStopResponses];
+export type SiteSegmentErasuresStartResponse = SiteSegmentErasuresStartResponses[keyof SiteSegmentErasuresStartResponses];
 
 export type SiteSegmentsUnarchiveData = {
   body?: never;

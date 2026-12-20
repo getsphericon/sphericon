@@ -53,16 +53,16 @@ var (
 	rn288AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn397AllowedHeaders = map[string]string{
+	rn400AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn394AllowedHeaders = map[string]string{
+	rn397AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn395AllowedHeaders = map[string]string{
+	rn398AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn396AllowedHeaders = map[string]string{
+	rn399AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn205AllowedHeaders = map[string]string{
@@ -93,7 +93,7 @@ var (
 	rn321AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn348AllowedHeaders = map[string]string{
+	rn351AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn244AllowedHeaders = map[string]string{
@@ -105,7 +105,7 @@ var (
 	rn302AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn407AllowedHeaders = map[string]string{
+	rn410AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
@@ -141,19 +141,19 @@ var (
 	rn92AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn350AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn352AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
 	rn353AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn366AllowedHeaders = map[string]string{
+	rn355AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn356AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn368AllowedHeaders = map[string]string{
+	rn369AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn371AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn90AllowedHeaders = map[string]string{
@@ -165,10 +165,10 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn409AllowedHeaders = map[string]string{
+	rn412AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn425AllowedHeaders = map[string]string{
+	rn428AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn129AllowedHeaders = map[string]string{
@@ -216,22 +216,22 @@ var (
 	rn160AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn354AllowedHeaders = map[string]string{
+	rn357AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn360AllowedHeaders = map[string]string{
+	rn363AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn370AllowedHeaders = map[string]string{
+	rn373AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn411AllowedHeaders = map[string]string{
+	rn414AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn167AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn408AllowedHeaders = map[string]string{
+	rn411AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn172AllowedHeaders = map[string]string{
@@ -240,7 +240,7 @@ var (
 	rn177AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn427AllowedHeaders = map[string]string{
+	rn430AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn185AllowedHeaders = map[string]string{
@@ -276,7 +276,7 @@ var (
 	rn231AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn429AllowedHeaders = map[string]string{
+	rn432AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn237AllowedHeaders = map[string]string{
@@ -309,7 +309,7 @@ var (
 	rn126AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn414AllowedHeaders = map[string]string{
+	rn417AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn306AllowedHeaders = map[string]string{
@@ -324,47 +324,38 @@ var (
 	rn311AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn419AllowedHeaders = map[string]string{
+	rn422AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn336AllowedHeaders = map[string]string{
+	rn339AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn337AllowedHeaders = map[string]string{
+	rn340AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn324AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn327AllowedHeaders = map[string]string{
+	rn333AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn341AllowedHeaders = map[string]string{
+	rn344AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn343AllowedHeaders = map[string]string{
+	rn346AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
-	rn416AllowedHeaders = map[string]string{
+	rn419AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn356AllowedHeaders = map[string]string{
+	rn359AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn357AllowedHeaders = map[string]string{
+	rn360AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn373AllowedHeaders = map[string]string{
+	rn376AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
-	}
-	rn375AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn377AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn430AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
 	}
 	rn378AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
@@ -372,28 +363,37 @@ var (
 	rn380AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn385AllowedHeaders = map[string]string{
+	rn433AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn381AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn383AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn432AllowedHeaders = map[string]string{
+	rn388AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn386AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn388AllowedHeaders = map[string]string{
+	rn435AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn391AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn69AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn400AllowedHeaders = map[string]string{
+	rn403AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn402AllowedHeaders = map[string]string{
+	rn405AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn405AllowedHeaders = map[string]string{
+	rn408AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 )
@@ -1344,7 +1344,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,PUT",
-							allowedHeaders: rn397AllowedHeaders,
+							allowedHeaders: rn400AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -1380,7 +1380,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn394AllowedHeaders,
+									allowedHeaders: rn397AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1405,7 +1405,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn395AllowedHeaders,
+										allowedHeaders: rn398AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -1432,7 +1432,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn396AllowedHeaders,
+									allowedHeaders: rn399AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1977,7 +1977,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn348AllowedHeaders,
+											allowedHeaders: rn351AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -2405,7 +2405,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,POST",
-							allowedHeaders: rn407AllowedHeaders,
+							allowedHeaders: rn410AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -3952,7 +3952,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn350AllowedHeaders,
+													allowedHeaders: rn353AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -3993,7 +3993,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn352AllowedHeaders,
+														allowedHeaders: rn355AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -4021,7 +4021,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn353AllowedHeaders,
+															allowedHeaders: rn356AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -4052,7 +4052,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn366AllowedHeaders,
+													allowedHeaders: rn369AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -4094,7 +4094,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn368AllowedHeaders,
+														allowedHeaders: rn371AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -4568,7 +4568,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn409AllowedHeaders,
+													allowedHeaders: rn412AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -4595,7 +4595,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "PUT",
-													allowedHeaders: rn425AllowedHeaders,
+													allowedHeaders: rn428AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -5474,9 +5474,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																	break
 																}
 																switch elem[0] {
-																case '-': // Prefix: "-link"
+																case '-': // Prefix: "-links"
 
-																	if l := len("-link"); len(elem) >= l && elem[0:l] == "-link" {
+																	if l := len("-links"); len(elem) >= l && elem[0:l] == "-links" {
 																		elem = elem[l:]
 																	} else {
 																		break
@@ -5943,7 +5943,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 															default:
 																s.notAllowed(w, r, notAllowedParams{
 																	allowedMethods: "POST",
-																	allowedHeaders: rn354AllowedHeaders,
+																	allowedHeaders: rn357AllowedHeaders,
 																	acceptPost:     "application/json",
 																	acceptPatch:    "",
 																})
@@ -5987,7 +5987,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																default:
 																	s.notAllowed(w, r, notAllowedParams{
 																		allowedMethods: "GET,POST",
-																		allowedHeaders: rn360AllowedHeaders,
+																		allowedHeaders: rn363AllowedHeaders,
 																		acceptPost:     "application/json",
 																		acceptPatch:    "",
 																	})
@@ -6055,7 +6055,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																default:
 																	s.notAllowed(w, r, notAllowedParams{
 																		allowedMethods: "POST",
-																		allowedHeaders: rn370AllowedHeaders,
+																		allowedHeaders: rn373AllowedHeaders,
 																		acceptPost:     "application/json",
 																		acceptPatch:    "",
 																	})
@@ -6095,7 +6095,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn411AllowedHeaders,
+													allowedHeaders: rn414AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -6295,7 +6295,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn408AllowedHeaders,
+											allowedHeaders: rn411AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -6406,7 +6406,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "PUT",
-												allowedHeaders: rn427AllowedHeaders,
+												allowedHeaders: rn430AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7612,7 +7612,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "PUT",
-												allowedHeaders: rn429AllowedHeaders,
+												allowedHeaders: rn432AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8546,7 +8546,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,PUT",
-											allowedHeaders: rn414AllowedHeaders,
+											allowedHeaders: rn417AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -8893,7 +8893,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,PUT",
-												allowedHeaders: rn419AllowedHeaders,
+												allowedHeaders: rn422AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8902,78 +8902,27 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										return
 									}
 
-								case 'g': // Prefix: "gments"
+								case 'g': // Prefix: "gment"
 
-									if l := len("gments"); len(elem) >= l && elem[0:l] == "gments" {
+									if l := len("gment"); len(elem) >= l && elem[0:l] == "gment" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleSiteSegmentsListRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										case "POST":
-											s.handleSiteSegmentsCreateRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET,POST",
-												allowedHeaders: rn336AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
-										}
-
-										return
+										break
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case '-': // Prefix: "-erasures/"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("-erasures/"); len(elem) >= l && elem[0:l] == "-erasures/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 'p': // Prefix: "preview"
-											origElem := elem
-											if l := len("preview"); len(elem) >= l && elem[0:l] == "preview" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleSiteSegmentsPreviewRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn337AllowedHeaders,
-														acceptPost:     "application/json",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-											elem = origElem
-										}
-										// Param: "segmentId"
+										// Param: "erasureId"
 										// Match until "/"
 										idx := strings.IndexByte(elem, '/')
 										if idx < 0 {
@@ -8985,20 +8934,75 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										if len(elem) == 0 {
 											switch r.Method {
 											case "GET":
-												s.handleSiteSegmentsGetRequest([2]string{
-													args[0],
-													args[1],
-												}, elemIsEscaped, w, r)
-											case "PUT":
-												s.handleSiteSegmentsUpdateRequest([2]string{
+												s.handleSiteSegmentErasureJobsGetRequest([2]string{
 													args[0],
 													args[1],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
-													allowedMethods: "GET,PUT",
-													allowedHeaders: rn324AllowedHeaders,
+													allowedMethods: "GET",
+													allowedHeaders: nil,
 													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/stop"
+
+											if l := len("/stop"); len(elem) >= l && elem[0:l] == "/stop" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "POST":
+													s.handleSiteSegmentErasureJobsStopRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "POST",
+														allowedHeaders: nil,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case 's': // Prefix: "s"
+
+										if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleSiteSegmentsListRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											case "POST":
+												s.handleSiteSegmentsCreateRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET,POST",
+													allowedHeaders: rn339AllowedHeaders,
+													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
 											}
@@ -9018,9 +9022,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												break
 											}
 											switch elem[0] {
-											case 'a': // Prefix: "archive"
-
-												if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
+											case 'p': // Prefix: "preview"
+												origElem := elem
+												if l := len("preview"); len(elem) >= l && elem[0:l] == "preview" {
 													elem = elem[l:]
 												} else {
 													break
@@ -9030,74 +9034,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													// Leaf node.
 													switch r.Method {
 													case "POST":
-														s.handleSiteSegmentsArchiveRequest([2]string{
+														s.handleSiteSegmentsPreviewRequest([1]string{
 															args[0],
-															args[1],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: nil,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
-												}
-
-											case 'c': // Prefix: "contacts"
-
-												if l := len("contacts"); len(elem) >= l && elem[0:l] == "contacts" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch r.Method {
-													case "GET":
-														s.handleSiteSegmentContactsListRequest([2]string{
-															args[0],
-															args[1],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "GET",
-															allowedHeaders: nil,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
-												}
-
-											case 'e': // Prefix: "erasure"
-
-												if l := len("erasure"); len(elem) >= l && elem[0:l] == "erasure" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													switch r.Method {
-													case "GET":
-														s.handleSiteSegmentErasureOperationsGetRequest([2]string{
-															args[0],
-															args[1],
-														}, elemIsEscaped, w, r)
-													case "POST":
-														s.handleSiteSegmentErasureOperationsStartRequest([2]string{
-															args[0],
-															args[1],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "GET,POST",
-															allowedHeaders: rn327AllowedHeaders,
+															allowedHeaders: rn340AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -9105,64 +9048,45 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 													return
 												}
-												switch elem[0] {
-												case '/': // Prefix: "/"
 
-													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-														elem = elem[l:]
-													} else {
-														break
-													}
+												elem = origElem
+											}
+											// Param: "segmentId"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[1] = elem[:idx]
+											elem = elem[idx:]
 
-													// Param: "erasureId"
-													// Match until "/"
-													idx := strings.IndexByte(elem, '/')
-													if idx < 0 {
-														idx = len(elem)
-													}
-													args[2] = elem[:idx]
-													elem = elem[idx:]
-
-													if len(elem) == 0 {
-														break
-													}
-													switch elem[0] {
-													case '/': // Prefix: "/stop"
-
-														if l := len("/stop"); len(elem) >= l && elem[0:l] == "/stop" {
-															elem = elem[l:]
-														} else {
-															break
-														}
-
-														if len(elem) == 0 {
-															// Leaf node.
-															switch r.Method {
-															case "POST":
-																s.handleSiteSegmentErasureOperationsStopRequest([3]string{
-																	args[0],
-																	args[1],
-																	args[2],
-																}, elemIsEscaped, w, r)
-															default:
-																s.notAllowed(w, r, notAllowedParams{
-																	allowedMethods: "POST",
-																	allowedHeaders: nil,
-																	acceptPost:     "",
-																	acceptPatch:    "",
-																})
-															}
-
-															return
-														}
-
-													}
-
+											if len(elem) == 0 {
+												switch r.Method {
+												case "GET":
+													s.handleSiteSegmentsGetRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "PUT":
+													s.handleSiteSegmentsUpdateRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET,PUT",
+														allowedHeaders: rn324AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
 												}
 
-											case 'u': // Prefix: "u"
+												return
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
 
-												if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 													elem = elem[l:]
 												} else {
 													break
@@ -9172,9 +9096,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													break
 												}
 												switch elem[0] {
-												case 'n': // Prefix: "narchive"
+												case 'a': // Prefix: "archive"
 
-													if l := len("narchive"); len(elem) >= l && elem[0:l] == "narchive" {
+													if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
 														elem = elem[l:]
 													} else {
 														break
@@ -9184,7 +9108,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														// Leaf node.
 														switch r.Method {
 														case "POST":
-															s.handleSiteSegmentsUnarchiveRequest([2]string{
+															s.handleSiteSegmentsArchiveRequest([2]string{
 																args[0],
 																args[1],
 															}, elemIsEscaped, w, r)
@@ -9200,9 +9124,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														return
 													}
 
-												case 's': // Prefix: "ses"
+												case 'c': // Prefix: "contacts"
 
-													if l := len("ses"); len(elem) >= l && elem[0:l] == "ses" {
+													if l := len("contacts"); len(elem) >= l && elem[0:l] == "contacts" {
 														elem = elem[l:]
 													} else {
 														break
@@ -9212,7 +9136,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														// Leaf node.
 														switch r.Method {
 														case "GET":
-															s.handleSiteSegmentUsesListRequest([2]string{
+															s.handleSiteSegmentContactsListRequest([2]string{
 																args[0],
 																args[1],
 															}, elemIsEscaped, w, r)
@@ -9228,60 +9152,160 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														return
 													}
 
-												}
+												case 'e': // Prefix: "erasure"
 
-											case 'v': // Prefix: "versions"
-
-												if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													switch r.Method {
-													case "GET":
-														s.handleSiteSegmentVersionsListRequest([2]string{
-															args[0],
-															args[1],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "GET",
-															allowedHeaders: nil,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
-												}
-												switch elem[0] {
-												case '/': // Prefix: "/"
-
-													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													if l := len("erasure"); len(elem) >= l && elem[0:l] == "erasure" {
 														elem = elem[l:]
 													} else {
 														break
 													}
 
-													// Param: "number"
-													// Leaf parameter, slashes are prohibited
-													idx := strings.IndexByte(elem, '/')
-													if idx >= 0 {
+													if len(elem) == 0 {
 														break
 													}
-													args[2] = elem
-													elem = ""
+													switch elem[0] {
+													case '-': // Prefix: "-preview"
+
+														if l := len("-preview"); len(elem) >= l && elem[0:l] == "-preview" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleSiteSegmentErasurePreviewsGetRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 's': // Prefix: "s"
+
+														if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteSegmentErasuresStartRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: rn333AllowedHeaders,
+																	acceptPost:     "application/json",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													}
+
+												case 'u': // Prefix: "u"
+
+													if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+														elem = elem[l:]
+													} else {
+														break
+													}
 
 													if len(elem) == 0 {
-														// Leaf node.
+														break
+													}
+													switch elem[0] {
+													case 'n': // Prefix: "narchive"
+
+														if l := len("narchive"); len(elem) >= l && elem[0:l] == "narchive" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteSegmentsUnarchiveRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 's': // Prefix: "ses"
+
+														if l := len("ses"); len(elem) >= l && elem[0:l] == "ses" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleSiteSegmentUsesListRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													}
+
+												case 'v': // Prefix: "versions"
+
+													if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
 														switch r.Method {
 														case "GET":
-															s.handleSiteSegmentVersionsGetRequest([3]string{
+															s.handleSiteSegmentVersionsListRequest([2]string{
 																args[0],
 																args[1],
-																args[2],
 															}, elemIsEscaped, w, r)
 														default:
 															s.notAllowed(w, r, notAllowedParams{
@@ -9293,6 +9317,46 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														}
 
 														return
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/"
+
+														if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														// Param: "number"
+														// Leaf parameter, slashes are prohibited
+														idx := strings.IndexByte(elem, '/')
+														if idx >= 0 {
+															break
+														}
+														args[2] = elem
+														elem = ""
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleSiteSegmentVersionsGetRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
 													}
 
 												}
@@ -9336,7 +9400,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,POST",
-													allowedHeaders: rn341AllowedHeaders,
+													allowedHeaders: rn344AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -9382,7 +9446,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "DELETE,GET,PATCH",
-														allowedHeaders: rn343AllowedHeaders,
+														allowedHeaders: rn346AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "application/json",
 													})
@@ -9445,7 +9509,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn416AllowedHeaders,
+													allowedHeaders: rn419AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9531,7 +9595,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn356AllowedHeaders,
+											allowedHeaders: rn359AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -9561,7 +9625,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,POST",
-											allowedHeaders: rn357AllowedHeaders,
+											allowedHeaders: rn360AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -9718,7 +9782,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn373AllowedHeaders,
+												allowedHeaders: rn376AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -9748,7 +9812,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn375AllowedHeaders,
+												allowedHeaders: rn378AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -9795,7 +9859,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn377AllowedHeaders,
+													allowedHeaders: rn380AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9826,7 +9890,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "PUT",
-											allowedHeaders: rn430AllowedHeaders,
+											allowedHeaders: rn433AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9868,7 +9932,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn378AllowedHeaders,
+												allowedHeaders: rn381AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -9910,7 +9974,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,PUT",
-													allowedHeaders: rn380AllowedHeaders,
+													allowedHeaders: rn383AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9942,7 +10006,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn385AllowedHeaders,
+												allowedHeaders: rn388AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -9983,7 +10047,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn383AllowedHeaders,
+													allowedHeaders: rn386AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10110,7 +10174,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "PUT",
-													allowedHeaders: rn432AllowedHeaders,
+													allowedHeaders: rn435AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10140,7 +10204,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,POST",
-													allowedHeaders: rn388AllowedHeaders,
+													allowedHeaders: rn391AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -10298,7 +10362,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET,POST",
-										allowedHeaders: rn400AllowedHeaders,
+										allowedHeaders: rn403AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -10344,7 +10408,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "DELETE,GET,PUT",
-											allowedHeaders: rn402AllowedHeaders,
+											allowedHeaders: rn405AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -10412,7 +10476,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn405AllowedHeaders,
+													allowedHeaders: rn408AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -15407,9 +15471,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																	break
 																}
 																switch elem[0] {
-																case '-': // Prefix: "-link"
+																case '-': // Prefix: "-links"
 
-																	if l := len("-link"); len(elem) >= l && elem[0:l] == "-link" {
+																	if l := len("-links"); len(elem) >= l && elem[0:l] == "-links" {
 																		elem = elem[l:]
 																	} else {
 																		break
@@ -15423,7 +15487,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																			r.summary = ""
 																			r.operationID = "SiteContactImports_reportLink"
 																			r.operationGroup = ""
-																			r.pathPattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-link"
+																			r.pathPattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-links"
 																			r.args = args
 																			r.count = 2
 																			return r, true
@@ -18690,79 +18754,27 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										}
 									}
 
-								case 'g': // Prefix: "gments"
+								case 'g': // Prefix: "gment"
 
-									if l := len("gments"); len(elem) >= l && elem[0:l] == "gments" {
+									if l := len("gment"); len(elem) >= l && elem[0:l] == "gment" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = SiteSegmentsListOperation
-											r.summary = ""
-											r.operationID = "SiteSegments_list"
-											r.operationGroup = ""
-											r.pathPattern = "/workspaces/{workspaceId}/segments"
-											r.args = args
-											r.count = 1
-											return r, true
-										case "POST":
-											r.name = SiteSegmentsCreateOperation
-											r.summary = ""
-											r.operationID = "SiteSegments_create"
-											r.operationGroup = ""
-											r.pathPattern = "/workspaces/{workspaceId}/segments"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
+										break
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case '-': // Prefix: "-erasures/"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("-erasures/"); len(elem) >= l && elem[0:l] == "-erasures/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 'p': // Prefix: "preview"
-											origElem := elem
-											if l := len("preview"); len(elem) >= l && elem[0:l] == "preview" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = SiteSegmentsPreviewOperation
-													r.summary = ""
-													r.operationID = "SiteSegments_preview"
-													r.operationGroup = ""
-													r.pathPattern = "/workspaces/{workspaceId}/segments/preview"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-											elem = origElem
-										}
-										// Param: "segmentId"
+										// Param: "erasureId"
 										// Match until "/"
 										idx := strings.IndexByte(elem, '/')
 										if idx < 0 {
@@ -18774,22 +18786,73 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										if len(elem) == 0 {
 											switch method {
 											case "GET":
-												r.name = SiteSegmentsGetOperation
+												r.name = SiteSegmentErasureJobsGetOperation
 												r.summary = ""
-												r.operationID = "SiteSegments_get"
+												r.operationID = "SiteSegmentErasureJobs_get"
 												r.operationGroup = ""
-												r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}"
+												r.pathPattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}"
 												r.args = args
 												r.count = 2
 												return r, true
-											case "PUT":
-												r.name = SiteSegmentsUpdateOperation
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/stop"
+
+											if l := len("/stop"); len(elem) >= l && elem[0:l] == "/stop" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "POST":
+													r.name = SiteSegmentErasureJobsStopOperation
+													r.summary = ""
+													r.operationID = "SiteSegmentErasureJobs_stop"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case 's': // Prefix: "s"
+
+										if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = SiteSegmentsListOperation
 												r.summary = ""
-												r.operationID = "SiteSegments_update"
+												r.operationID = "SiteSegments_list"
 												r.operationGroup = ""
-												r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}"
+												r.pathPattern = "/workspaces/{workspaceId}/segments"
 												r.args = args
-												r.count = 2
+												r.count = 1
+												return r, true
+											case "POST":
+												r.name = SiteSegmentsCreateOperation
+												r.summary = ""
+												r.operationID = "SiteSegments_create"
+												r.operationGroup = ""
+												r.pathPattern = "/workspaces/{workspaceId}/segments"
+												r.args = args
+												r.count = 1
 												return r, true
 											default:
 												return
@@ -18808,9 +18871,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												break
 											}
 											switch elem[0] {
-											case 'a': // Prefix: "archive"
-
-												if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
+											case 'p': // Prefix: "preview"
+												origElem := elem
+												if l := len("preview"); len(elem) >= l && elem[0:l] == "preview" {
 													elem = elem[l:]
 												} else {
 													break
@@ -18820,130 +18883,58 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													// Leaf node.
 													switch method {
 													case "POST":
-														r.name = SiteSegmentsArchiveOperation
+														r.name = SiteSegmentsPreviewOperation
 														r.summary = ""
-														r.operationID = "SiteSegments_archive"
+														r.operationID = "SiteSegments_preview"
 														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/archive"
+														r.pathPattern = "/workspaces/{workspaceId}/segments/preview"
 														r.args = args
-														r.count = 2
+														r.count = 1
 														return r, true
 													default:
 														return
 													}
 												}
 
-											case 'c': // Prefix: "contacts"
+												elem = origElem
+											}
+											// Param: "segmentId"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[1] = elem[:idx]
+											elem = elem[idx:]
 
-												if l := len("contacts"); len(elem) >= l && elem[0:l] == "contacts" {
-													elem = elem[l:]
-												} else {
-													break
+											if len(elem) == 0 {
+												switch method {
+												case "GET":
+													r.name = SiteSegmentsGetOperation
+													r.summary = ""
+													r.operationID = "SiteSegments_get"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "PUT":
+													r.name = SiteSegmentsUpdateOperation
+													r.summary = ""
+													r.operationID = "SiteSegments_update"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
 												}
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
 
-												if len(elem) == 0 {
-													// Leaf node.
-													switch method {
-													case "GET":
-														r.name = SiteSegmentContactsListOperation
-														r.summary = ""
-														r.operationID = "SiteSegmentContacts_list"
-														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/contacts"
-														r.args = args
-														r.count = 2
-														return r, true
-													default:
-														return
-													}
-												}
-
-											case 'e': // Prefix: "erasure"
-
-												if l := len("erasure"); len(elem) >= l && elem[0:l] == "erasure" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													switch method {
-													case "GET":
-														r.name = SiteSegmentErasureOperationsGetOperation
-														r.summary = ""
-														r.operationID = "SiteSegmentErasureOperations_get"
-														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
-														r.args = args
-														r.count = 2
-														return r, true
-													case "POST":
-														r.name = SiteSegmentErasureOperationsStartOperation
-														r.summary = ""
-														r.operationID = "SiteSegmentErasureOperations_start"
-														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
-														r.args = args
-														r.count = 2
-														return r, true
-													default:
-														return
-													}
-												}
-												switch elem[0] {
-												case '/': // Prefix: "/"
-
-													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-														elem = elem[l:]
-													} else {
-														break
-													}
-
-													// Param: "erasureId"
-													// Match until "/"
-													idx := strings.IndexByte(elem, '/')
-													if idx < 0 {
-														idx = len(elem)
-													}
-													args[2] = elem[:idx]
-													elem = elem[idx:]
-
-													if len(elem) == 0 {
-														break
-													}
-													switch elem[0] {
-													case '/': // Prefix: "/stop"
-
-														if l := len("/stop"); len(elem) >= l && elem[0:l] == "/stop" {
-															elem = elem[l:]
-														} else {
-															break
-														}
-
-														if len(elem) == 0 {
-															// Leaf node.
-															switch method {
-															case "POST":
-																r.name = SiteSegmentErasureOperationsStopOperation
-																r.summary = ""
-																r.operationID = "SiteSegmentErasureOperations_stop"
-																r.operationGroup = ""
-																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop"
-																r.args = args
-																r.count = 3
-																return r, true
-															default:
-																return
-															}
-														}
-
-													}
-
-												}
-
-											case 'u': // Prefix: "u"
-
-												if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 													elem = elem[l:]
 												} else {
 													break
@@ -18953,9 +18944,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													break
 												}
 												switch elem[0] {
-												case 'n': // Prefix: "narchive"
+												case 'a': // Prefix: "archive"
 
-													if l := len("narchive"); len(elem) >= l && elem[0:l] == "narchive" {
+													if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
 														elem = elem[l:]
 													} else {
 														break
@@ -18965,11 +18956,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														// Leaf node.
 														switch method {
 														case "POST":
-															r.name = SiteSegmentsUnarchiveOperation
+															r.name = SiteSegmentsArchiveOperation
 															r.summary = ""
-															r.operationID = "SiteSegments_unarchive"
+															r.operationID = "SiteSegments_archive"
 															r.operationGroup = ""
-															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/unarchive"
+															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/archive"
 															r.args = args
 															r.count = 2
 															return r, true
@@ -18978,9 +18969,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														}
 													}
 
-												case 's': // Prefix: "ses"
+												case 'c': // Prefix: "contacts"
 
-													if l := len("ses"); len(elem) >= l && elem[0:l] == "ses" {
+													if l := len("contacts"); len(elem) >= l && elem[0:l] == "contacts" {
 														elem = elem[l:]
 													} else {
 														break
@@ -18990,11 +18981,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														// Leaf node.
 														switch method {
 														case "GET":
-															r.name = SiteSegmentUsesListOperation
+															r.name = SiteSegmentContactsListOperation
 															r.summary = ""
-															r.operationID = "SiteSegmentUses_list"
+															r.operationID = "SiteSegmentContacts_list"
 															r.operationGroup = ""
-															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/uses"
+															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/contacts"
 															r.args = args
 															r.count = 2
 															return r, true
@@ -19003,64 +18994,192 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														}
 													}
 
-												}
+												case 'e': // Prefix: "erasure"
 
-											case 'v': // Prefix: "versions"
-
-												if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													switch method {
-													case "GET":
-														r.name = SiteSegmentVersionsListOperation
-														r.summary = ""
-														r.operationID = "SiteSegmentVersions_list"
-														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/versions"
-														r.args = args
-														r.count = 2
-														return r, true
-													default:
-														return
-													}
-												}
-												switch elem[0] {
-												case '/': // Prefix: "/"
-
-													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													if l := len("erasure"); len(elem) >= l && elem[0:l] == "erasure" {
 														elem = elem[l:]
 													} else {
 														break
 													}
 
-													// Param: "number"
-													// Leaf parameter, slashes are prohibited
-													idx := strings.IndexByte(elem, '/')
-													if idx >= 0 {
+													if len(elem) == 0 {
 														break
 													}
-													args[2] = elem
-													elem = ""
+													switch elem[0] {
+													case '-': // Prefix: "-preview"
+
+														if l := len("-preview"); len(elem) >= l && elem[0:l] == "-preview" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = SiteSegmentErasurePreviewsGetOperation
+																r.summary = ""
+																r.operationID = "SiteSegmentErasurePreviews_get"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 's': // Prefix: "s"
+
+														if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteSegmentErasuresStartOperation
+																r.summary = ""
+																r.operationID = "SiteSegmentErasures_start"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasures"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													}
+
+												case 'u': // Prefix: "u"
+
+													if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+														elem = elem[l:]
+													} else {
+														break
+													}
 
 													if len(elem) == 0 {
-														// Leaf node.
+														break
+													}
+													switch elem[0] {
+													case 'n': // Prefix: "narchive"
+
+														if l := len("narchive"); len(elem) >= l && elem[0:l] == "narchive" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteSegmentsUnarchiveOperation
+																r.summary = ""
+																r.operationID = "SiteSegments_unarchive"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/unarchive"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 's': // Prefix: "ses"
+
+														if l := len("ses"); len(elem) >= l && elem[0:l] == "ses" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = SiteSegmentUsesListOperation
+																r.summary = ""
+																r.operationID = "SiteSegmentUses_list"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/uses"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													}
+
+												case 'v': // Prefix: "versions"
+
+													if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
 														switch method {
 														case "GET":
-															r.name = SiteSegmentVersionsGetOperation
+															r.name = SiteSegmentVersionsListOperation
 															r.summary = ""
-															r.operationID = "SiteSegmentVersions_get"
+															r.operationID = "SiteSegmentVersions_list"
 															r.operationGroup = ""
-															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}"
+															r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/versions"
 															r.args = args
-															r.count = 3
+															r.count = 2
 															return r, true
 														default:
 															return
 														}
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/"
+
+														if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														// Param: "number"
+														// Leaf parameter, slashes are prohibited
+														idx := strings.IndexByte(elem, '/')
+														if idx >= 0 {
+															break
+														}
+														args[2] = elem
+														elem = ""
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = SiteSegmentVersionsGetOperation
+																r.summary = ""
+																r.operationID = "SiteSegmentVersions_get"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
 													}
 
 												}

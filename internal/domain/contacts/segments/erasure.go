@@ -78,9 +78,15 @@ func (s *Module) LockErasure(ctx context.Context, ws *ent.Scoped, id int64) (*en
 	return lockErasure(ctx, ws, segmenterasure.ID(id))
 }
 
-// LockSegmentErasure takes the same lock only when the job belongs to the named Segment.
-func (s *Module) LockSegmentErasure(ctx context.Context, ws *ent.Scoped, segmentID, id int64) (*ent.SegmentErasure, error) {
-	job, err := lockErasure(ctx, ws, segmenterasure.ID(id), segmenterasure.SegmentID(segmentID))
+// LockStoppableErasure takes the same lock for a Stop the caller asked for: an unknown id is ErrNotFound.
+func (s *Module) LockStoppableErasure(ctx context.Context, ws *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
+	job, err := lockErasure(ctx, ws, segmenterasure.ID(id))
+	return job, db.NotFoundAs(err, ErrNotFound)
+}
+
+// Erasure reads one Erasure by its id.
+func (s *Module) Erasure(ctx context.Context, ws *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
+	job, err := ws.SegmentErasure().Query().Where(segmenterasure.ID(id)).Only(ctx)
 	return job, db.NotFoundAs(err, ErrNotFound)
 }
 

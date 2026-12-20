@@ -45,7 +45,9 @@ place with all its callers, with no alias and no redirect.
   Workspace deletion). A value that can be absent is a sub-resource with `GET`, `PUT` and `DELETE`. No
   field in a body picks between two actions.
 - **Methods mean what HTTP says**: `DELETE` deletes; `PUT` replaces and never triggers an action;
-  `/api` updates with `PATCH` (ADR 0222), `/site` with `PUT` (ADR 0206).
+  `/api` updates with `PATCH` (ADR 0222), `/site` with `PUT` (ADR 0206). The one `PUT` on `/api`
+  sets a value that can be absent, a sub-resource such as a Connection's order subscription or a
+  Broadcast's segment; a resource addressed by its id is never replaced there.
 - **A calculation** that stores nothing is `POST` on the noun it computes and answers `200`
   (an **HTTP step preview**, a **Firing preview**, an email preview, a sending window forecast).
 - **A relation is a child of its owner**; an identity is never a query parameter of a flat path.
@@ -170,7 +172,8 @@ projected from `/api` (ADR 0016) are renamed with them.
 
 Switched on as the last step: `check:openapi` fails a path parameter named `id`, a query parameter
 named `email`, `address`, `phone` or `token`, an operation with more than one 2xx response (a small
-custom function; the rest are vacuum's built-in functions), and, in the external ruleset, any `PUT`;
+custom function; the rest are vacuum's built-in functions), and, in the external ruleset, a `PUT` on
+a path that ends in a parameter (a resource addressed by its id);
 the check task refuses `@sharedRoute` under `typespec/`. A verb or pseudo-id segment and a
 hand-written `@route` without its reason are left to review, since a check would be a guess.
 
