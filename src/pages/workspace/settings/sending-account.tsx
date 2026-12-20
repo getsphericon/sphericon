@@ -195,7 +195,11 @@ function AccountSections({
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.settings.integrations.loadError)}
           >
-            <SenderSetupSections workspace={workspace} senders={senders} />
+            <SenderSetupSections
+              workspace={workspace}
+              senders={senders}
+              steps={provider?.setupSteps ?? []}
+            />
           </QueryBoundary>
           <SendingAccountSenders {...section} />
         </>

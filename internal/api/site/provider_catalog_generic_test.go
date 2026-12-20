@@ -6,6 +6,9 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
+
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -35,4 +38,36 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	assert.Equal(t, []string{"fixture-hook"}, lo.Map(entry.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
 	assert.Equal(t, "hmac-sha256", entry.InboundAdapters[0].SigningScheme)
 	assert.Contains(t, entry.InboundAdapters[0].SecretSchema, `"secret"`)
+}
+
+// The steps of an account's setup come from the Channel, the Capabilities and the Inbound adapters
+// of its Provider, never from its id (ADR 0319).
+func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *testing.T) {
+	withAdapter := testhelper.FixtureSendingManifest()
+	withoutAdapter := proto.CloneOf(withAdapter)
+	withoutAdapter.ProviderId, withoutAdapter.InboundAdapters = "fixture-quiet", nil
+	telegramOnly := proto.CloneOf(withoutAdapter)
+	telegramOnly.ProviderId = "fixture-bot"
+	telegramOnly.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_TELEGRAM_BOT}
+
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{withAdapter, withoutAdapter, telegramOnly})))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+	})
+	require.NoError(t, err)
+	steps := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, []siteapi.ProviderSetupStep) {
+		return entry.ProviderId, entry.SetupSteps
+	})
+
+	assert.Equal(t, []siteapi.ProviderSetupStep{
+		siteapi.ProviderSetupStepSendingDomain, siteapi.ProviderSetupStepDeliveryNotifications, siteapi.ProviderSetupStepBusinessDetails,
+	}, steps[testhelper.FixtureSendingProviderID])
+	assert.Equal(t, []siteapi.ProviderSetupStep{
+		siteapi.ProviderSetupStepSendingDomain, siteapi.ProviderSetupStepBusinessDetails,
+	}, steps["fixture-quiet"], "without an Inbound adapter there is no delivery notifications step")
+	assert.Empty(t, steps["fixture-bot"], "a Provider that sends no email has no email steps")
+	for _, entry := range catalog {
+		assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "setup names no Provider: %s", entry.ProviderId)
+	}
 }

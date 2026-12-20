@@ -31,12 +31,27 @@ export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> =
   connectedTelegram: 'telegram',
 }
 
-const senderSetups = new Map<ProviderSetup, { tile: ConnectTile; capability: ProviderCapability }>([
+// The typed sender kind a Provider's senders still use, and the Capability it needs. Email and
+// Telegram senders keep their typed kinds until #3318 and #3320 move them onto the generic sender,
+// and an SMS sender is typed for every Provider that offers the Capability until #3319 does. The
+// catalog's `setup` no longer says which: it is `accountSchema` for every Provider that sends
+// (ADR 0319).
+const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([
   ['ses', { tile: 'connectedSes', capability: 'emailSend' }],
   ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
+  ['mailgun', { tile: 'connectedSmtp', capability: 'emailSend' }],
+  ['postmark', { tile: 'connectedSmtp', capability: 'emailSend' }],
   ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
-  ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
 ])
+
+// The Providers whose Connections a sender of each typed kind takes, null for every Provider that
+// describes its SMS senders.
+export const TYPED_SENDER_PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
+  connectedSes: ['ses'],
+  connectedSmtp: ['smtp', 'mailgun', 'postmark'],
+  connectedSms: null,
+  connectedTelegram: ['telegram'],
+}
 
 const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {
   connectedSes: zSiteConnectedSesConfigInput.shape,
@@ -89,12 +104,18 @@ export function genericSenderChannels(provider: SiteProviderCatalogEntry) {
 }
 
 export function usesConnectionSettings(setup: ProviderSetup) {
-  return senderSetups.has(setup)
+  return setup === 'accountSchema'
 }
 
-export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
-  const setup = senderSetups.get(provider.setup)
-  return setup && provider.capabilities.includes(setup.capability) ? setup.tile : undefined
+export function sendingProviderTile(provider: SiteProviderCatalogEntry): ConnectTile | undefined {
+  if (!usesConnectionSettings(provider.setup)) {
+    return undefined
+  }
+  const typed = TYPED_SENDERS.get(provider.providerId)
+  if (typed) {
+    return provider.capabilities.includes(typed.capability) ? typed.tile : undefined
+  }
+  return provider.capabilities.includes('smsSend') ? 'connectedSms' : undefined
 }
 
 // The account fields up front and the ones under Advanced settings, by the one rule for every

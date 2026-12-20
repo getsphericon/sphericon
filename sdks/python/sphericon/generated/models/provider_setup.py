@@ -3,10 +3,7 @@ from enum import Enum
 class ProviderSetup(str, Enum):
     Oauth = "oauth",
     OauthNotConfigured = "oauthNotConfigured",
-    Telegram = "telegram",
-    Smtp = "smtp",
-    Ses = "ses",
-    Sms = "sms",
+    AccountSchema = "accountSchema",
     EventSource = "eventSource",
     GuideOnly = "guideOnly",
     UnsupportedProvider = "unsupportedProvider",

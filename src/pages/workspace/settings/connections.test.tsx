@@ -54,7 +54,7 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
   maturity: 'stable',
   categories: ['sms'],
   capabilities: ['smsSend'],
-  setup: 'sms',
+  setup: 'accountSchema',
   senderSetupMode: 'afterAccount',
   accountSchema: '',
   smsSendSchema: '',
@@ -86,7 +86,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
           maturity: 'beta',
           categories: ['messaging', 'sms'],
           capabilities: ['smsSend'],
-          setup: 'sms',
+          setup: 'accountSchema',
           senderSetupMode: 'afterAccount',
           logoHash: '',
           accountSchema: JSON.stringify({
@@ -324,7 +324,7 @@ test('offers known values by name, takes another one and links to the setup guid
           maturity: 'stable',
           categories: ['messaging', 'email'],
           capabilities: ['emailSend'],
-          setup: 'ses',
+          setup: 'accountSchema',
           logoHash: '',
           accountSchema: JSON.stringify({
             type: 'object',

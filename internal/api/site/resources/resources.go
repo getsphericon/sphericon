@@ -924,6 +924,8 @@ type Converter interface {
 	ProviderSendersPerAccountToResource(source providercatalog.SendersPerAccount) siteapi.ProviderSendersPerAccount
 	// goverter:enum:transform value
 	ProviderSetupKindToResource(source providercatalog.SetupKind) siteapi.ProviderSetupKind
+	// goverter:enum:transform value
+	ProviderSetupStepToResource(source providercatalog.SetupStep) siteapi.ProviderSetupStep
 	ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) siteapi.SiteProviderInboundAdapter
 	// goverter:enum:transform value
 	ProviderMaturityToResource(source providercatalog.Maturity) siteapi.ProviderMaturity

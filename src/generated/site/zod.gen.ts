@@ -4018,10 +4018,7 @@ export const zProviderSendersPerAccount = z.enum(['one', 'many']);
 export const zProviderSetup = z.enum([
   'oauth',
   'oauthNotConfigured',
-  'telegram',
-  'smtp',
-  'ses',
-  'sms',
+  'accountSchema',
   'eventSource',
   'guideOnly',
   'unsupportedProvider',
@@ -4045,6 +4042,15 @@ export const zProviderSetupKind = z.enum([
   'eventSource',
   'unsupported',
   'unavailable'
+]);
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export const zProviderSetupStep = z.enum([
+  'sendingDomain',
+  'deliveryNotifications',
+  'businessDetails'
 ]);
 
 /**
@@ -6465,6 +6471,7 @@ export const zSiteProviderCatalogEntry = z.object({
   builtIn: z.boolean(),
   inboundAdapters: z.array(zSiteProviderInboundAdapter),
   setupKind: zProviderSetupKind,
+  setupSteps: z.array(zProviderSetupStep),
   logoHash: z.string(),
   eventSourcePaths: zSiteEventSourcePaths.exactOptional(),
   eventSourceSetup: zProviderSetup.exactOptional(),

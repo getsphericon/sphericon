@@ -79,7 +79,7 @@ const catalog = handleSiteConnectionsCatalog({
       documentationUrl: '',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -315,7 +315,7 @@ test('opens and submits a Telegram repair from the affected account', async () =
           documentationUrl: '',
           categories: ['chat'],
           capabilities: ['telegramBot'],
-          setup: 'telegram',
+          setup: 'accountSchema',
           senderSetupMode: 'known',
           accountSchema: JSON.stringify({
             type: 'object',

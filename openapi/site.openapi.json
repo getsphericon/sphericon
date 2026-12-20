@@ -42234,10 +42234,7 @@
         "enum": [
           "oauth",
           "oauthNotConfigured",
-          "telegram",
-          "smtp",
-          "ses",
-          "sms",
+          "accountSchema",
           "eventSource",
           "guideOnly",
           "unsupportedProvider",
@@ -42263,6 +42260,11 @@
           "unavailable"
         ],
         "description": "How an account of a Provider is set up, whatever the Provider is."
+      },
+      "ProviderSetupStep": {
+        "type": "string",
+        "enum": ["sendingDomain", "deliveryNotifications", "businessDetails"],
+        "description": "A part of an account's setup that comes after its credentials."
       },
       "ProviderUnsupported": {
         "type": "object",
@@ -53332,6 +53334,7 @@
           "builtIn",
           "inboundAdapters",
           "setupKind",
+          "setupSteps",
           "logoHash"
         ],
         "properties": {
@@ -53421,6 +53424,13 @@
           "setupKind": {
             "$ref": "#/components/schemas/ProviderSetupKind",
             "description": "How an account is set up, in place of the per-Provider `setup`."
+          },
+          "setupSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderSetupStep"
+            },
+            "description": "The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id."
           },
           "logoHash": {
             "type": "string",

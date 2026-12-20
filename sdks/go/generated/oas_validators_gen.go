@@ -26133,13 +26133,7 @@ func (s ProviderSetup) Validate() error {
 		return nil
 	case "oauthNotConfigured":
 		return nil
-	case "telegram":
-		return nil
-	case "smtp":
-		return nil
-	case "ses":
-		return nil
-	case "sms":
+	case "accountSchema":
 		return nil
 	case "eventSource":
 		return nil

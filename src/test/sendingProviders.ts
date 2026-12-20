@@ -16,7 +16,7 @@ export const madeUpProvider: SiteProviderCatalogEntry = siteProvider({
   description: 'A made-up Provider that sends email and SMS.',
   categories: ['email'],
   capabilities: ['emailSend', 'smsSend'],
-  setup: 'sms',
+  setup: 'accountSchema',
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
   useSchemas: {
     emailSend: object(['from'], { from: { type: 'string', title: 'From', 'x-identity': true } }),
@@ -34,7 +34,7 @@ export const madeUpBotProvider: SiteProviderCatalogEntry = siteProvider({
   description: 'A made-up messenger.',
   categories: ['chat'],
   capabilities: ['telegramBot'],
-  setup: 'telegram',
+  setup: 'accountSchema',
   accountSchema: object(['token'], { token: { type: 'string', title: 'Token' } }),
   useSchemas: {
     telegramBot: object(['handle'], {

@@ -23778,13 +23778,7 @@ func (s ProviderSetup) Validate() error {
 		return nil
 	case "oauthNotConfigured":
 		return nil
-	case "telegram":
-		return nil
-	case "smtp":
-		return nil
-	case "ses":
-		return nil
-	case "sms":
+	case "accountSchema":
 		return nil
 	case "eventSource":
 		return nil
@@ -23826,6 +23820,19 @@ func (s ProviderSetupKind) Validate() error {
 	case "unsupported":
 		return nil
 	case "unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderSetupStep) Validate() error {
+	switch s {
+	case "sendingDomain":
+		return nil
+	case "deliveryNotifications":
+		return nil
+	case "businessDetails":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -38958,6 +38965,34 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "setupKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.SetupSteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.SetupSteps {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setupSteps",
 			Error: err,
 		})
 	}
