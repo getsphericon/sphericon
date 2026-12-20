@@ -654,9 +654,6 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	kind := kindOf()
-	if err != nil {
-		return RedactedConfig{}, err
-	}
 	cfg, err := kind.redact(plaintext)
 	if cfg.Generic != nil {
 		cfg.Generic.ConnectionID = row.ConnectionID

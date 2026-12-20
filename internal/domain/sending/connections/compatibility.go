@@ -150,8 +150,10 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
 	// A generic sender keeps no setting of the account's, only its own values; an SMS one's are
 	// checked and translated with the account's.
-	if use.Channel == channels.SMS {
+	switch use.Channel {
+	case channels.SMS:
 		return c.checkSMSUse(ctx, scope, check, from, use)
+	case channels.Email, channels.Telegram:
 	}
 	return ""
 }

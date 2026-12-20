@@ -117,7 +117,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 
 	capture := new(capturedInbox)
-	testInbox, err := catalog.BuildEmail(providers.ID(inbox.ID), []byte("{}"), messaging.Deps{Capturer: capture})
+	testInbox, err := catalog.BuildEmail(inbox.ID, []byte("{}"), messaging.Deps{Capturer: capture})
 	require.NoError(t, err)
 	msg.From = "workspace@example.com"
 	receipt, err := testInbox.Send(t.Context(), msg)

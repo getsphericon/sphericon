@@ -106,7 +106,10 @@ func scanApp(t *testing.T, ids map[string]bool) (found []string, owedHits map[st
 			if err != nil {
 				return err
 			}
-			rel, _ := filepath.Rel(root, path)
+			rel, err := filepath.Rel(root, path)
+			if err != nil {
+				return err
+			}
 			if d.IsDir() {
 				if guardSkipPath.MatchString(rel) || slices.Contains(guardSkipDirs, rel) {
 					return filepath.SkipDir
@@ -148,7 +151,8 @@ func goHits(t *testing.T, path string, ids map[string]bool) []string {
 	}
 	adapters := map[string]bool{}
 	for _, imp := range file.Imports {
-		p, _ := strconv.Unquote(imp.Path.Value)
+		p, err := strconv.Unquote(imp.Path.Value)
+		require.NoError(t, err)
 		// The Built-in provider's own implementation is named by its package.
 		if strings.HasPrefix(p, "github.com/getsphericon/integrations/") || strings.HasSuffix(p, "/internal/infra/messaging/inbox") {
 			adapters[filepath.Base(p)] = true
@@ -182,7 +186,7 @@ func textHits(t *testing.T, path string, ids map[string]bool) []string {
 	t.Helper()
 	f, err := os.Open(path)
 	require.NoError(t, err)
-	defer f.Close()
+	defer func() { require.NoError(t, f.Close()) }()
 	// TypeSpec also names a value as a bare enum member; its comments are prose.
 	tsp := filepath.Ext(path) == ".tsp"
 	literal := regexp.MustCompile("[\"'`]([a-z0-9_-]+)[\"'`]")
@@ -196,7 +200,7 @@ func textHits(t *testing.T, path string, ids map[string]bool) []string {
 			return nil
 		}
 		if tsp {
-			if m := member.FindStringSubmatch(text); m != nil && ids[m[1]] {
+			if m := member.FindStringSubmatch(text); len(m) > 1 && ids[m[1]] {
 				hits = append(hits, strconv.Itoa(line)+" "+m[0])
 			}
 		}
