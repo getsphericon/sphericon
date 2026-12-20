@@ -18772,6 +18772,54 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 	return m
 }
 
+// ConnectionsDeleteAuthorizationNoContent is response for ConnectionsDeleteAuthorization operation.
+type ConnectionsDeleteAuthorizationNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -18817,6 +18865,54 @@ func (s *ConnectionsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 
 // SetSphericonVersion sets the value of SphericonVersion.
 func (s *ConnectionsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// ConnectionsDeleteOrderSubscriptionNoContent is response for ConnectionsDeleteOrderSubscription operation.
+type ConnectionsDeleteOrderSubscriptionNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetSphericonVersion(val OptApiVersion) {
 	s.SphericonVersion = val
 }
 
@@ -18924,102 +19020,6 @@ func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimitPolicy(val OptStr
 
 // SetSphericonVersion sets the value of SphericonVersion.
 func (s *ConnectionsRetryStoreOrderEventNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// ConnectionsRevokeOAuthNoContent is response for ConnectionsRevokeOAuth operation.
-type ConnectionsRevokeOAuthNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsRevokeOAuthNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsRevokeOAuthNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsRevokeOAuthNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsRevokeOAuthNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsRevokeOAuthNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsRevokeOAuthNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsRevokeOAuthNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsRevokeOAuthNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// ConnectionsSetCustomerImportNoContent is response for ConnectionsSetCustomerImport operation.
-type ConnectionsSetCustomerImportNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsSetCustomerImportNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsSetCustomerImportNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsSetCustomerImportNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsSetCustomerImportNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsSetCustomerImportNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsSetCustomerImportNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsSetCustomerImportNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsSetCustomerImportNoContent) SetSphericonVersion(val OptApiVersion) {
 	s.SphericonVersion = val
 }
 
@@ -25787,6 +25787,65 @@ func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
 // SetFields sets the value of Fields.
 func (s *CustomerImportSettings) SetFields(val []string) {
 	s.Fields = val
+}
+
+// CustomerImportSettingsHeaders wraps CustomerImportSettings with response headers.
+type CustomerImportSettingsHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           CustomerImportSettings
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CustomerImportSettingsHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomerImportSettingsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomerImportSettingsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CustomerImportSettingsHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomerImportSettingsHeaders) GetResponse() CustomerImportSettings {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CustomerImportSettingsHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomerImportSettingsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomerImportSettingsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CustomerImportSettingsHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomerImportSettingsHeaders) SetResponse(val CustomerImportSettings) {
+	s.Response = val
 }
 
 // A customer action in a customer-owned namespace.
@@ -50988,6 +51047,81 @@ func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
+// Where a Connection's live paid order subscription stands.
+// Ref: #/components/schemas/OrderSubscription
+type OrderSubscription struct {
+	State OrderSubscriptionState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *OrderSubscription) GetState() OrderSubscriptionState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *OrderSubscription) SetState(val OrderSubscriptionState) {
+	s.State = val
+}
+
+// OrderSubscriptionHeaders wraps OrderSubscription with response headers.
+type OrderSubscriptionHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           OrderSubscription
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrderSubscriptionHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrderSubscriptionHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrderSubscriptionHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrderSubscriptionHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrderSubscriptionHeaders) GetResponse() OrderSubscription {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrderSubscriptionHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrderSubscriptionHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrderSubscriptionHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrderSubscriptionHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrderSubscriptionHeaders) SetResponse(val OrderSubscription) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/OrderSubscriptionState
 type OrderSubscriptionState string
 
@@ -63092,22 +63226,6 @@ func (s *SetBroadcastSegmentInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
 }
 
-// Change whether the Connection permits attached uses to run.
-// Ref: #/components/schemas/SetConnectionPauseInput
-type SetConnectionPauseInput struct {
-	Paused bool `json:"paused"`
-}
-
-// GetPaused returns the value of Paused.
-func (s *SetConnectionPauseInput) GetPaused() bool {
-	return s.Paused
-}
-
-// SetPaused sets the value of Paused.
-func (s *SetConnectionPauseInput) SetPaused(val bool) {
-	s.Paused = val
-}
-
 // Ref: #/components/schemas/SetCustomerImportInput
 type SetCustomerImportInput struct {
 	Mode   CustomerImportMode `json:"mode"`
@@ -64444,22 +64562,6 @@ func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
 	var s SetFieldValueSum
 	s.SetSetFieldProperty(v)
 	return s
-}
-
-// Register or release live paid order delivery.
-// Ref: #/components/schemas/SetOrderSubscriptionInput
-type SetOrderSubscriptionInput struct {
-	Active bool `json:"active"`
-}
-
-// GetActive returns the value of Active.
-func (s *SetOrderSubscriptionInput) GetActive() bool {
-	return s.Active
-}
-
-// SetActive sets the value of Active.
-func (s *SetOrderSubscriptionInput) SetActive(val bool) {
-	s.Active = val
 }
 
 // Set the Workspace's Tracking domain.

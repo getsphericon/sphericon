@@ -179,7 +179,7 @@ test('groups the available ways to add a data source', async () => {
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
   await expect
     .element(catalog.getByRole('link', { name: /^Shopify/ }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/stores/new?providerId=shopify')
   await expect
     .element(catalog.getByRole('link', { name: 'Workflow guide' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/guides/workflow-guide')
@@ -655,7 +655,7 @@ test('a read-only Member sees one disabled service for two stores without observ
   await expect.element(stores.getByText('Waiting for activity')).toBeVisible()
   await expect
     .element(stores.getByRole('link', { name: 'Shopify' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/stores/new?providerId=shopify')
   await stores.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Open setup' })).toBeVisible()
   await expect

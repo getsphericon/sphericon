@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Connections.Item.OrderEvents.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,18 +17,6 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class OrderEventsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Sphericon.Generated.connections.item.orderEvents.item collection</summary>
-        /// <param name="position">The failed order delivery ID.</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("orderEventId", position);
-                return new global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Connections.Item.OrderEvents.OrderEventsRequestBuilder"/> and sets the default values.
         /// </summary>

@@ -464,11 +464,6 @@ func WorkspacesWorkspaceIdSettingsDataSourcesBackend(workspaceId string) applink
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/backend").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.
-func WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId(workspaceId, providerId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/connect-store/{providerId}").Link(workspaceId, providerId)
-}
-
 // WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/guides/$providerId.
 func WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId(workspaceId, providerId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/guides/{providerId}").Link(workspaceId, providerId)
@@ -492,6 +487,11 @@ func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform(workspaceId, plat
 // WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/inputs/$inputId.
 func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId(workspaceId, platform, inputId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/inputs/{inputId}").Link(workspaceId, platform, inputId)
+}
+
+// WorkspacesWorkspaceIdSettingsDataSourcesStoresNew is the link of the app's page /workspaces/$workspaceId/settings/data-sources/stores/new.
+func WorkspacesWorkspaceIdSettingsDataSourcesStoresNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/stores/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesWebsite is the link of the app's page /workspaces/$workspaceId/settings/data-sources/website.

@@ -385,8 +385,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.setup_failed
 	// test writes: pausing a Connection records the changed setting.
-	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
@@ -415,7 +414,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	_, err = olga.SiteSegmentErasureOperationsStart(ctx, // segment.erasure
+	_, err = olga.SiteSegmentErasuresStart(ctx, // segment.erasure
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})

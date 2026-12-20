@@ -7,8 +7,9 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import {
   siteConnectionsDeleteMutation,
   siteConnectionsDependenciesOptions,
-  siteConnectionsRevokeOAuthMutation,
-  siteConnectionsSetPauseMutation,
+  siteConnectionsDeleteAuthorizationMutation,
+  siteConnectionsPauseMutation,
+  siteConnectionsResumeMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { ProviderCapability } from '../../../generated/site/types.gen.ts'
 import type {
@@ -77,12 +78,17 @@ function ConnectionUses({
     },
   })
   const pause = useResourceMutation({
-    mutation: siteConnectionsSetPauseMutation(),
+    mutation: siteConnectionsPauseMutation(),
+    errorTitle: t(($) => $.settings.connections.pauseError),
+    onDone: onClose,
+  })
+  const resume = useResourceMutation({
+    mutation: siteConnectionsResumeMutation(),
     errorTitle: t(($) => $.settings.connections.pauseError),
     onDone: onClose,
   })
   const revoke = useResourceMutation({
-    mutation: siteConnectionsRevokeOAuthMutation(),
+    mutation: siteConnectionsDeleteAuthorizationMutation(),
     successMessage: t(($) => $.settings.connectionOAuth.revoked),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
     onDone: onClose,
@@ -117,12 +123,14 @@ function ConnectionUses({
           <Button
             {...(action !== 'resume' && { color: 'red' })}
             disabled={isFetching || isRefetchError}
-            loading={pause.isPending || revoke.isPending}
+            loading={pause.isPending || resume.isPending || revoke.isPending}
             onClick={() => {
               if (action === 'revoke') {
                 revoke.mutate({ path })
+              } else if (action === 'pause') {
+                pause.mutate({ path })
               } else {
-                pause.mutate({ path, body: { paused: action === 'pause' } })
+                resume.mutate({ path })
               }
             }}
           >
