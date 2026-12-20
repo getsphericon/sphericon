@@ -2,13 +2,11 @@ package outboundmessages
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -96,10 +94,6 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 		content = TelegramContent{}
 	}
 	g, err := m.gate(ctx, s, ws, content, &row.ID)
-	if errors.Is(err, messaging.ErrUnusableConfig) {
-		sender.RouteHold = new(holdreason.NoIntegration)
-		return sender, nil
-	}
 	if err != nil {
 		return SetupSender{}, err
 	}
