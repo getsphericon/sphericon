@@ -7,21 +7,16 @@ import {
   SegmentedControl,
   Stack,
   Switch,
-  Tabs,
   Text,
   Title,
 } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import {
-  siteTrackingDomainsListOptions,
-  siteWorkspacesSetTrackerConsentMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteWorkspacesSetTrackerConsentMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { useWebsiteActivity } from '../../../hooks/useWebsiteActivity.ts'
@@ -29,6 +24,7 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
+import { collectEventCommand, useTrackerUrl } from './trackerUrl.ts'
 
 function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
@@ -55,17 +51,6 @@ function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// Run the sample through the same /collect endpoint as the installed tracker.
-function collectEventCommand(trackerUrl: string, collectKey: string, action: string) {
-  const body = JSON.stringify({ events: [{ visitorId: 'test', action }] })
-  return [
-    `curl -X POST "${trackerUrl}/collect/events" \\`,
-    `  -H "content-type: application/json" \\`,
-    `  -H "x-collect-key: ${collectKey}" \\`,
-    `  -d '${body}'`,
-  ].join('\n')
-}
-
 function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl: string }) {
   const { t } = useTranslation()
   const command = collectEventCommand(trackerUrl, collectKey, 'test.event')
@@ -80,38 +65,6 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
       </Text>
       <HighlightedCode code={command} language="bash" />
     </Box>
-  )
-}
-
-const MOBILE_SAMPLE_ACTION = 'app.setup_test'
-
-function MobileSetup({
-  workspace,
-  trackerUrl,
-}: {
-  workspace: SiteWorkspaceResource
-  trackerUrl: string
-}) {
-  const { t } = useTranslation()
-  const command = collectEventCommand(trackerUrl, workspace.collectKey, MOBILE_SAMPLE_ACTION)
-  return (
-    <Stack gap="sm">
-      <Text>{t(($) => $.settings.dataSources.mobileInstructions)}</Text>
-      <Text>{t(($) => $.settings.dataSources.mobileTestInstructions)}</Text>
-      <HighlightedCode
-        code={command}
-        language="bash"
-        copyLabel={t(($) => $.settings.dataSources.copySampleRequest)}
-      />
-      <AnchorLink
-        to={liveEventsRoute.to}
-        params={{ workspaceId: workspace.id }}
-        search={{ source: 'browser', call: 'event', action: MOBILE_SAMPLE_ACTION, page: 1 }}
-        size="sm"
-      >
-        {t(($) => $.settings.viewActivity)}
-      </AnchorLink>
-    </Stack>
   )
 }
 
@@ -207,58 +160,39 @@ export function TrackerConsentSetting({ workspace }: { workspace: SiteWorkspaceR
   )
 }
 
-// The current serving Tracking domain receives events. The Instance's tracker origin handles
-// events otherwise, including while the domain list loads or fails.
 export function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const domainsQuery = useQuery({
-    ...siteTrackingDomainsListOptions({ path: { workspaceId: workspace.id } }),
-    enabled: Boolean(workspace.trackingTarget),
-  })
-  const current = domainsQuery.data?.find((domain) => domain.rotationState === 'current')
-  const trackerUrl =
-    current?.servingState === 'serving' ? `https://${current.host}` : workspace.trackerUrl
+  const trackerUrl = useTrackerUrl(workspace)
 
   return (
     <Stack gap="xl">
-      <Tabs defaultValue="web" keepMounted={false}>
-        <Tabs.List aria-label={t(($) => $.settings.dataSources.installation)}>
-          <Tabs.Tab value="web">{t(($) => $.settings.dataSources.web)}</Tabs.Tab>
-          <Tabs.Tab value="mobile">{t(($) => $.settings.dataSources.mobile)}</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="web" pt="md">
-          <Stack gap="xl">
-            <TrackingSection
-              collectKey={workspace.collectKey}
-              formUrl={workspace.formUrl}
-              trackerUrl={trackerUrl}
+      <Stack gap="xl">
+        <TrackingSection
+          collectKey={workspace.collectKey}
+          formUrl={workspace.formUrl}
+          trackerUrl={trackerUrl}
+        />
+        <Stack gap="xs">
+          <Title order={4}>{t(($) => $.settings.installStatusTitle)}</Title>
+          <Text size="sm">
+            <Trans
+              t={t}
+              i18nKey={($) => $.settings.dataSources.webVerify}
+              components={{ code: <Code /> }}
             />
-            <Stack gap="xs">
-              <Title order={4}>{t(($) => $.settings.installStatusTitle)}</Title>
-              <Text size="sm">
-                <Trans
-                  t={t}
-                  i18nKey={($) => $.settings.dataSources.webVerify}
-                  components={{ code: <Code /> }}
-                />
-              </Text>
-              <WebsiteActivity workspaceId={workspace.id} />
-              <AnchorLink
-                to={liveEventsRoute.to}
-                params={{ workspaceId: workspace.id }}
-                search={{ source: 'browser', page: 1 }}
-                size="sm"
-              >
-                {t(($) => $.settings.viewActivity)}
-              </AnchorLink>
-            </Stack>
-            <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
-          </Stack>
-        </Tabs.Panel>
-        <Tabs.Panel value="mobile" pt="md">
-          <MobileSetup workspace={workspace} trackerUrl={trackerUrl} />
-        </Tabs.Panel>
-      </Tabs>
+          </Text>
+          <WebsiteActivity workspaceId={workspace.id} />
+          <AnchorLink
+            to={liveEventsRoute.to}
+            params={{ workspaceId: workspace.id }}
+            search={{ source: 'browser', page: 1 }}
+            size="sm"
+          >
+            {t(($) => $.settings.viewActivity)}
+          </AnchorLink>
+        </Stack>
+        <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
+      </Stack>
       {workspace.trackingTarget ? (
         <Text size="sm" c="dimmed">
           <Trans
@@ -274,6 +208,9 @@ export function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }
       ) : null}
       <Anchor href={docsLink('guide-tracking')} target="_blank" rel="noreferrer" size="sm">
         {t(($) => $.settings.sendEventsGuideLink)}
+      </Anchor>
+      <Anchor href={docsLink('sdk-analytics')} target="_blank" rel="noreferrer" size="sm">
+        {t(($) => $.settings.browserSdkLink)}
       </Anchor>
     </Stack>
   )

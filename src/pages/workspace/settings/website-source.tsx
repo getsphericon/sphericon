@@ -10,6 +10,9 @@ import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { TrackerConsentSetting, TrackerSetup } from './WebsiteTracking.tsx'
 
+// The identify a signed-in page sends: the token is what the site's server signs with the secret.
+const IDENTIFY_SNIPPET = `_omq.push(['identify', { identityToken: '<the token your server signs>' }]);`
+
 export function WebsiteSourcePage() {
   const { workspaceId } = websiteRoute.useParams()
   const kind = useResourceKind('dataSource')
@@ -34,7 +37,13 @@ export function WebsiteSourcePage() {
           </Stack>
           <Stack gap="md">
             <Title order={2}>{t(($) => $.settings.nav.trackingIdentity)}</Title>
-            {can(workspace, 'tokens:manage') && <IdentitySecretSection workspaceId={workspaceId} />}
+            {can(workspace, 'tokens:manage') && (
+              <IdentitySecretSection
+                workspaceId={workspaceId}
+                description={t(($) => $.settings.identitySecret.description)}
+                sample={{ code: IDENTIFY_SNIPPET, language: 'js' }}
+              />
+            )}
             <LinkIdentitySection workspace={workspace} />
           </Stack>
           <Stack gap="md">

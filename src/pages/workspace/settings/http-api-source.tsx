@@ -7,7 +7,6 @@ import { docsLink } from '../../../utils/docs.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
-import { SendEvents } from './SendEvents.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function HttpApiSourcePage() {
@@ -20,7 +19,7 @@ export function HttpApiSourcePage() {
       workspaceId={params.workspaceId}
       kind={kind}
       logo={<OwnSourceLogo source="httpApi" />}
-      title={t(($) => $.settings.dataSources.backend)}
+      title={t(($) => $.settings.dataSources.httpApi)}
     >
       {() => (
         <Stack>
@@ -30,7 +29,6 @@ export function HttpApiSourcePage() {
           <Anchor href={docsLink('guide-api')}>
             {t(($) => $.settings.dataSources.httpApiGuide)}
           </Anchor>
-          <SendEvents />
         </Stack>
       )}
     </SettingsFrame>

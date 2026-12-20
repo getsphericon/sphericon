@@ -459,6 +459,11 @@ func WorkspacesWorkspaceIdSettingsDataSources(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsDataSourcesBackend is the link of the app's page /workspaces/$workspaceId/settings/data-sources/backend.
+func WorkspacesWorkspaceIdSettingsDataSourcesBackend(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/backend").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.
 func WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId(workspaceId, providerId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/connect-store/{providerId}").Link(workspaceId, providerId)
@@ -472,6 +477,11 @@ func WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId(workspaceId, provi
 // WorkspacesWorkspaceIdSettingsDataSourcesHttpApi is the link of the app's page /workspaces/$workspaceId/settings/data-sources/http-api.
 func WorkspacesWorkspaceIdSettingsDataSourcesHttpApi(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/http-api").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsDataSourcesMobile is the link of the app's page /workspaces/$workspaceId/settings/data-sources/mobile.
+func WorkspacesWorkspaceIdSettingsDataSourcesMobile(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/mobile").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform.

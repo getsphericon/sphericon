@@ -11,14 +11,20 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
-// The identify a signed-in page sends: the token is what the site's server signs with the secret.
-const IDENTIFY_SNIPPET = `_omq.push(['identify', { identityToken: '<the token your server signs>' }]);`
-
 // IdentitySecretSection holds the Workspace's Identity secret (ADR 0171): the site's server signs an
 // Identity token with it for the person signed in, and an identify that carries the token is proven.
 // Owners and admins only, as the API refuses everyone else. Regenerating replaces the secret at once,
 // so it is confirmed first.
-export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) {
+export function IdentitySecretSection({
+  workspaceId,
+  description,
+  sample,
+}: {
+  workspaceId: string
+  description: string
+  // How the signed token reaches the tracker: the call the source's clients make.
+  sample: { code: string; language: string }
+}) {
   const { t } = useTranslation()
   const query = useQuery(siteIdentitySecretGetOptions({ path: { workspaceId } }))
   const regenerate = useResourceMutation({
@@ -48,7 +54,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
         {t(($) => $.settings.identitySecret.title)}
       </Title>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.identitySecret.description)}
+        {description}
       </Text>
       {secret ? (
         <Group gap="sm" mb="sm">
@@ -60,7 +66,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
           {t(($) => $.settings.identitySecret.none)}
         </Text>
       )}
-      <HighlightedCode code={IDENTIFY_SNIPPET} language="js" />
+      <HighlightedCode code={sample.code} language={sample.language} />
       <Button
         mt="sm"
         variant={secret ? 'default' : 'filled'}
