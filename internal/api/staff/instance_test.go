@@ -70,6 +70,10 @@ func TestAStaffMemberSwitchesTheTelemetryReportOffAndOn(t *testing.T) {
 	assert.False(t, row.TelemetryEnabled)
 	switchedOff := instanceState(t, c)
 	assert.False(t, switchedOff.Telemetry.Enabled)
+	// test writes: the Telemetry setting has its own GET, the read the console's switch takes
+	own, err := c.StaffInstanceGetTelemetry(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, switchedOff.Telemetry, *own, "the setting reads as the state carries it")
 
 	err = setTelemetry(t, c, true)
 	require.NoError(t, err)

@@ -5,7 +5,7 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import { staffAuthReconfirmTotpMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { staffSessionTotpConfirmationCreateMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { zStaffReconfirmTotpInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 
@@ -20,7 +20,7 @@ export function StaffTOTPForm({ onConfirmed }: { onConfirmed: () => void }) {
     },
   })
   const reconfirm = useResourceMutation({
-    mutation: { ...staffAuthReconfirmTotpMutation(), gcTime: 0 },
+    mutation: { ...staffSessionTotpConfirmationCreateMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.reconfirm.errorTitle),
     form,
     onDone: onConfirmed,

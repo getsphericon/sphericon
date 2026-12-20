@@ -28,7 +28,7 @@ import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
 import { Route as AccountSecurityRouteImport } from './routes/account/security.tsx'
 import { Route as ConsoleAuthedRouteRouteImport } from './routes/console/_authed/route.tsx'
 import { Route as ConsoleActivateRouteImport } from './routes/console/activate.tsx'
-import { Route as ConsoleLoginRouteImport } from './routes/console/login.tsx'
+import { Route as ConsoleSignInRouteImport } from './routes/console/sign-in.tsx'
 import { Route as ForgotPasswordCheckEmailRouteImport } from './routes/forgot-password_/check-email.tsx'
 import { Route as InvitationsTokenRouteImport } from './routes/invitations/$token.tsx'
 import { Route as JoinTokenRouteImport } from './routes/join/$token.tsx'
@@ -55,8 +55,8 @@ import { Route as WorkspacesWorkspaceIdAttentionRouteImport } from './routes/wor
 import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as WorkspacesWorkspaceIdLiveEventsRouteImport } from './routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './routes/workspaces/$workspaceId/settings/route.tsx'
-import { Route as ConsoleAuthedSignupItemsIndexRouteImport } from './routes/console/_authed/signup-items.index.tsx'
-import { Route as ConsoleAuthedSignupItemsItemIdRouteImport } from './routes/console/_authed/signup-items.$itemId.tsx'
+import { Route as ConsoleAuthedSignUpItemsIndexRouteImport } from './routes/console/_authed/sign-up-items.index.tsx'
+import { Route as ConsoleAuthedSignUpItemsItemIdRouteImport } from './routes/console/_authed/sign-up-items.$itemId.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -259,12 +259,12 @@ const ConsoleActivateRoute = ConsoleActivateRouteImport.update({
 } as any).lazy(() =>
   import('./routes/console/activate.lazy.tsx').then((d) => d.Route),
 )
-const ConsoleLoginRoute = ConsoleLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const ConsoleSignInRoute = ConsoleSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => ConsoleRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/login.lazy.tsx').then((d) => d.Route),
+  import('./routes/console/sign-in.lazy.tsx').then((d) => d.Route),
 )
 const ForgotPasswordCheckEmailRoute =
   ForgotPasswordCheckEmailRouteImport.update({
@@ -476,23 +476,23 @@ const WorkspacesWorkspaceIdSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any)
-const ConsoleAuthedSignupItemsIndexRoute =
-  ConsoleAuthedSignupItemsIndexRouteImport.update({
-    id: '/signup-items/',
-    path: '/signup-items/',
+const ConsoleAuthedSignUpItemsIndexRoute =
+  ConsoleAuthedSignUpItemsIndexRouteImport.update({
+    id: '/sign-up-items/',
+    path: '/sign-up-items/',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/signup-items.index.lazy.tsx').then(
+    import('./routes/console/_authed/sign-up-items.index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
-const ConsoleAuthedSignupItemsItemIdRoute =
-  ConsoleAuthedSignupItemsItemIdRouteImport.update({
-    id: '/signup-items/$itemId',
-    path: '/signup-items/$itemId',
+const ConsoleAuthedSignUpItemsItemIdRoute =
+  ConsoleAuthedSignUpItemsItemIdRouteImport.update({
+    id: '/sign-up-items/$itemId',
+    path: '/sign-up-items/$itemId',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/signup-items.$itemId.lazy.tsx').then(
+    import('./routes/console/_authed/sign-up-items.$itemId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1312,7 +1312,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
-  '/console/login': typeof ConsoleLoginRoute
+  '/console/sign-in': typeof ConsoleSignInRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
@@ -1339,7 +1339,7 @@ export interface FileRoutesByFullPath {
   '/console/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
-  '/console/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
+  '/console/sign-up-items/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -1360,7 +1360,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/webhooks': typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   '/workspaces/$workspaceId/templates/new': typeof WorkspacesWorkspaceIdTemplatesNewRoute
-  '/console/signup-items/': typeof ConsoleAuthedSignupItemsIndexRoute
+  '/console/sign-up-items/': typeof ConsoleAuthedSignUpItemsIndexRoute
   '/workspaces/$workspaceId/analytics/': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/automations/': typeof WorkspacesWorkspaceIdAutomationsIndexRoute
   '/workspaces/$workspaceId/broadcasts/': typeof WorkspacesWorkspaceIdBroadcastsIndexRoute
@@ -1436,7 +1436,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
-  '/console/login': typeof ConsoleLoginRoute
+  '/console/sign-in': typeof ConsoleSignInRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
@@ -1459,7 +1459,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
   '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdIndexRoute
-  '/console/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
+  '/console/sign-up-items/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -1480,7 +1480,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/webhooks': typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   '/workspaces/$workspaceId/templates/new': typeof WorkspacesWorkspaceIdTemplatesNewRoute
-  '/console/signup-items': typeof ConsoleAuthedSignupItemsIndexRoute
+  '/console/sign-up-items': typeof ConsoleAuthedSignUpItemsIndexRoute
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/automations': typeof WorkspacesWorkspaceIdAutomationsIndexRoute
   '/workspaces/$workspaceId/broadcasts': typeof WorkspacesWorkspaceIdBroadcastsIndexRoute
@@ -1561,7 +1561,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
-  '/console/login': typeof ConsoleLoginRoute
+  '/console/sign-in': typeof ConsoleSignInRoute
   '/forgot-password_/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
@@ -1589,7 +1589,7 @@ export interface FileRoutesById {
   '/console/_authed/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
-  '/console/_authed/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
+  '/console/_authed/sign-up-items/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -1610,7 +1610,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/webhooks': typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   '/workspaces/$workspaceId/templates/new': typeof WorkspacesWorkspaceIdTemplatesNewRoute
-  '/console/_authed/signup-items/': typeof ConsoleAuthedSignupItemsIndexRoute
+  '/console/_authed/sign-up-items/': typeof ConsoleAuthedSignUpItemsIndexRoute
   '/workspaces/$workspaceId/analytics/': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/automations/': typeof WorkspacesWorkspaceIdAutomationsIndexRoute
   '/workspaces/$workspaceId/broadcasts/': typeof WorkspacesWorkspaceIdBroadcastsIndexRoute
@@ -1691,7 +1691,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/activate'
-    | '/console/login'
+    | '/console/sign-in'
     | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/join/$token'
@@ -1718,7 +1718,7 @@ export interface FileRouteTypes {
     | '/console/'
     | '/workspaces/$workspaceId/'
     | '/workspaces/$workspaceId/contacts/$contactId'
-    | '/console/signup-items/$itemId'
+    | '/console/sign-up-items/$itemId'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -1739,7 +1739,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/webhooks'
     | '/workspaces/$workspaceId/templates/new'
-    | '/console/signup-items/'
+    | '/console/sign-up-items/'
     | '/workspaces/$workspaceId/analytics/'
     | '/workspaces/$workspaceId/automations/'
     | '/workspaces/$workspaceId/broadcasts/'
@@ -1815,7 +1815,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account/security'
     | '/console/activate'
-    | '/console/login'
+    | '/console/sign-in'
     | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/join/$token'
@@ -1838,7 +1838,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/brand-kit'
     | '/workspaces/$workspaceId/live-events'
     | '/workspaces/$workspaceId'
-    | '/console/signup-items/$itemId'
+    | '/console/sign-up-items/$itemId'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -1859,7 +1859,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/webhooks'
     | '/workspaces/$workspaceId/templates/new'
-    | '/console/signup-items'
+    | '/console/sign-up-items'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/automations'
     | '/workspaces/$workspaceId/broadcasts'
@@ -1939,7 +1939,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/activate'
-    | '/console/login'
+    | '/console/sign-in'
     | '/forgot-password_/check-email'
     | '/invitations/$token'
     | '/join/$token'
@@ -1967,7 +1967,7 @@ export interface FileRouteTypes {
     | '/console/_authed/'
     | '/workspaces/$workspaceId/'
     | '/workspaces/$workspaceId/contacts/$contactId'
-    | '/console/_authed/signup-items/$itemId'
+    | '/console/_authed/sign-up-items/$itemId'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -1988,7 +1988,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/webhooks'
     | '/workspaces/$workspaceId/templates/new'
-    | '/console/_authed/signup-items/'
+    | '/console/_authed/sign-up-items/'
     | '/workspaces/$workspaceId/analytics/'
     | '/workspaces/$workspaceId/automations/'
     | '/workspaces/$workspaceId/broadcasts/'
@@ -2211,11 +2211,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleActivateRouteImport
       parentRoute: typeof ConsoleRouteRoute
     }
-    '/console/login': {
-      id: '/console/login'
-      path: '/login'
-      fullPath: '/console/login'
-      preLoaderRoute: typeof ConsoleLoginRouteImport
+    '/console/sign-in': {
+      id: '/console/sign-in'
+      path: '/sign-in'
+      fullPath: '/console/sign-in'
+      preLoaderRoute: typeof ConsoleSignInRouteImport
       parentRoute: typeof ConsoleRouteRoute
     }
     '/forgot-password_/check-email': {
@@ -2400,18 +2400,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsRouteRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
-    '/console/_authed/signup-items/': {
-      id: '/console/_authed/signup-items/'
-      path: '/signup-items'
-      fullPath: '/console/signup-items/'
-      preLoaderRoute: typeof ConsoleAuthedSignupItemsIndexRouteImport
+    '/console/_authed/sign-up-items/': {
+      id: '/console/_authed/sign-up-items/'
+      path: '/sign-up-items'
+      fullPath: '/console/sign-up-items/'
+      preLoaderRoute: typeof ConsoleAuthedSignUpItemsIndexRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
     }
-    '/console/_authed/signup-items/$itemId': {
-      id: '/console/_authed/signup-items/$itemId'
-      path: '/signup-items/$itemId'
-      fullPath: '/console/signup-items/$itemId'
-      preLoaderRoute: typeof ConsoleAuthedSignupItemsItemIdRouteImport
+    '/console/_authed/sign-up-items/$itemId': {
+      id: '/console/_authed/sign-up-items/$itemId'
+      path: '/sign-up-items/$itemId'
+      fullPath: '/console/sign-up-items/$itemId'
+      preLoaderRoute: typeof ConsoleAuthedSignUpItemsItemIdRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
     }
     '/workspaces/$workspaceId/analytics/': {
@@ -3010,8 +3010,8 @@ interface ConsoleAuthedRouteRouteChildren {
   ConsoleAuthedJobsRoute: typeof ConsoleAuthedJobsRoute
   ConsoleAuthedMembersRoute: typeof ConsoleAuthedMembersRoute
   ConsoleAuthedIndexRoute: typeof ConsoleAuthedIndexRoute
-  ConsoleAuthedSignupItemsItemIdRoute: typeof ConsoleAuthedSignupItemsItemIdRoute
-  ConsoleAuthedSignupItemsIndexRoute: typeof ConsoleAuthedSignupItemsIndexRoute
+  ConsoleAuthedSignUpItemsItemIdRoute: typeof ConsoleAuthedSignUpItemsItemIdRoute
+  ConsoleAuthedSignUpItemsIndexRoute: typeof ConsoleAuthedSignUpItemsIndexRoute
 }
 
 const ConsoleAuthedRouteRouteChildren: ConsoleAuthedRouteRouteChildren = {
@@ -3023,8 +3023,8 @@ const ConsoleAuthedRouteRouteChildren: ConsoleAuthedRouteRouteChildren = {
   ConsoleAuthedJobsRoute: ConsoleAuthedJobsRoute,
   ConsoleAuthedMembersRoute: ConsoleAuthedMembersRoute,
   ConsoleAuthedIndexRoute: ConsoleAuthedIndexRoute,
-  ConsoleAuthedSignupItemsItemIdRoute: ConsoleAuthedSignupItemsItemIdRoute,
-  ConsoleAuthedSignupItemsIndexRoute: ConsoleAuthedSignupItemsIndexRoute,
+  ConsoleAuthedSignUpItemsItemIdRoute: ConsoleAuthedSignUpItemsItemIdRoute,
+  ConsoleAuthedSignUpItemsIndexRoute: ConsoleAuthedSignUpItemsIndexRoute,
 }
 
 const ConsoleAuthedRouteRouteWithChildren =
@@ -3033,13 +3033,13 @@ const ConsoleAuthedRouteRouteWithChildren =
 interface ConsoleRouteRouteChildren {
   ConsoleAuthedRouteRoute: typeof ConsoleAuthedRouteRouteWithChildren
   ConsoleActivateRoute: typeof ConsoleActivateRoute
-  ConsoleLoginRoute: typeof ConsoleLoginRoute
+  ConsoleSignInRoute: typeof ConsoleSignInRoute
 }
 
 const ConsoleRouteRouteChildren: ConsoleRouteRouteChildren = {
   ConsoleAuthedRouteRoute: ConsoleAuthedRouteRouteWithChildren,
   ConsoleActivateRoute: ConsoleActivateRoute,
-  ConsoleLoginRoute: ConsoleLoginRoute,
+  ConsoleSignInRoute: ConsoleSignInRoute,
 }
 
 const ConsoleRouteRouteWithChildren = ConsoleRouteRoute._addFileChildren(

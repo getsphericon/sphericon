@@ -81,7 +81,7 @@ func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *te
 	}
 	confirm := func(cookie *http.Cookie, code string) *httptest.ResponseRecorder {
 		body := strings.NewReader(fmt.Sprintf(`{"code":%q}`, code))
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/staff/auth/reconfirm-totp", body)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/staff/session/totp-confirmations", body)
 		req.Header.Set("Content-Type", "application/json")
 		req.AddCookie(cookie)
 		return h.env.Serve(req)

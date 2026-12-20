@@ -12,13 +12,13 @@ type Handler interface {
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
-	// GET /signup-survey
+	// GET /sign-up-survey
 	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
 	// StaffSignupSurveyGet implements StaffSignupSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
-	// GET /signup-survey/users/{userId}
+	// GET /sign-up-survey/users/{userId}
 	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList implements StaffWorkspaceAudit_list operation.
 	//

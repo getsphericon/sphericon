@@ -1347,7 +1347,7 @@ export type StaffSignupSurveyCountsData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/signup-survey';
+  url: '/sign-up-survey';
 };
 
 export type StaffSignupSurveyCountsErrors = {
@@ -1379,7 +1379,7 @@ export type StaffSignupSurveyGetData = {
     userId: EntityId;
   };
   query?: never;
-  url: '/signup-survey/users/{userId}';
+  url: '/sign-up-survey/users/{userId}';
 };
 
 export type StaffSignupSurveyGetErrors = {

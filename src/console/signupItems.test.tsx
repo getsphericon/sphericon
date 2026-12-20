@@ -9,7 +9,7 @@ import {
   handleStaffSignupItemsList,
   handleStaffSignupItemsListVersions,
   handleStaffSignupItemsPublish,
-  handleStaffSignupItemsReorder,
+  handleStaffSignupItemOrderingReplace,
   handleStaffSignupItemsDelete,
   handleStaffSignupItemsSaveDraft,
   handleStaffSignupItemsUpdate,
@@ -21,8 +21,8 @@ import type {
   StaffSignupItemResource,
   StaffSignupItemUpdate,
 } from '../generated/staff/types.gen.ts'
-import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
-import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
+import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
+import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
@@ -110,7 +110,7 @@ test('moving an item sends the new order of every item', async () => {
   ]
   worker.use(
     handleStaffSignupItemsList({ body: { items } }),
-    handleStaffSignupItemsReorder(async ({ request }) => {
+    handleStaffSignupItemOrderingReplace(async ({ request }) => {
       const { ids } = await request.json()
       orders.push(ids)
       return HttpResponse.json({ items })
@@ -368,7 +368,7 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   await dialog.getByLabelText('Type terms to confirm').fill('terms')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
-  await expect.poll(() => deleteRequests).toEqual([`DELETE /staff/signup-items/${testId(7)}`])
+  await expect.poll(() => deleteRequests).toEqual([`DELETE /staff/sign-up-items/${testId(7)}`])
   await expect.poll(() => router.state.location.pathname).toBe(LIST.initialPath)
 })
 

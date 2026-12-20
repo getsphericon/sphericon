@@ -191,7 +191,7 @@ func assertStaffInvitationSecretsReadable(t *testing.T, env *testhelper.TestEnv,
 	queuedLink, err := url.Parse(string(queuedURL))
 	require.NoError(t, err)
 	// test writes: the activation inspect is the request that proves the queued invitation's re-encrypted link still opens
-	recipient, err := env.StaffAnonymous(t).StaffActivationInspect(ctx, &staffapi.StaffInvitationLinkInput{Token: queuedLink.Fragment})
+	recipient, err := env.StaffAnonymous(t).StaffActivationLookupCreate(ctx, &staffapi.StaffInvitationLinkInput{Token: queuedLink.Fragment})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.StaffInvitationRotationQueuedEmail, recipient.Email)
 }

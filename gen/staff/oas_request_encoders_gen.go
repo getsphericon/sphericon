@@ -10,7 +10,7 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeStaffActivationConfirmRequest(
+func encodeStaffActivationConfirmationCreateRequest(
 	req *StaffActivationConfirmInput,
 	r *http.Request,
 ) error {
@@ -24,21 +24,7 @@ func encodeStaffActivationConfirmRequest(
 	return nil
 }
 
-func encodeStaffActivationInspectRequest(
-	req *StaffInvitationLinkInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeStaffActivationStartRequest(
+func encodeStaffActivationCreateRequest(
 	req *StaffActivationStartInput,
 	r *http.Request,
 ) error {
@@ -52,36 +38,8 @@ func encodeStaffActivationStartRequest(
 	return nil
 }
 
-func encodeStaffAuthLoginRequest(
-	req *StaffLoginInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeStaffAuthReconfirmTOTPRequest(
-	req *StaffReconfirmTOTPInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeStaffAuthSecondFactorRequest(
-	req *StaffSecondFactorInput,
+func encodeStaffActivationLookupCreateRequest(
+	req *StaffInvitationLinkInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -192,6 +150,62 @@ func encodeStaffMeReplaceAuthenticatorRequest(
 	return nil
 }
 
+func encodeStaffSessionCreateRequest(
+	req *StaffLoginInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffSessionSecondFactorCreateRequest(
+	req *StaffSecondFactorInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffSessionTotpConfirmationCreateRequest(
+	req *StaffReconfirmTOTPInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffSignupItemOrderingReplaceRequest(
+	req *StaffSignupItemOrder,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeStaffSignupItemsCreateRequest(
 	req *StaffSignupItemInput,
 	r *http.Request,
@@ -208,20 +222,6 @@ func encodeStaffSignupItemsCreateRequest(
 
 func encodeStaffSignupItemsPublishRequest(
 	req *StaffLegalDocumentPublishInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeStaffSignupItemsReorderRequest(
-	req *StaffSignupItemOrder,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

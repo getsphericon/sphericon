@@ -54,24 +54,24 @@ func ConsoleJobs() applink.Link {
 	return applink.NewEndpoint("/console/jobs").Link()
 }
 
-// ConsoleLogin is the link of the app's page /console/login.
-func ConsoleLogin() applink.Link {
-	return applink.NewEndpoint("/console/login").Link()
-}
-
 // ConsoleMembers is the link of the app's page /console/members.
 func ConsoleMembers() applink.Link {
 	return applink.NewEndpoint("/console/members").Link()
 }
 
-// ConsoleSignupItems is the link of the app's page /console/signup-items.
-func ConsoleSignupItems() applink.Link {
-	return applink.NewEndpoint("/console/signup-items").Link()
+// ConsoleSignIn is the link of the app's page /console/sign-in.
+func ConsoleSignIn() applink.Link {
+	return applink.NewEndpoint("/console/sign-in").Link()
 }
 
-// ConsoleSignupItemsItemId is the link of the app's page /console/signup-items/$itemId.
-func ConsoleSignupItemsItemId(itemId string) applink.Link {
-	return applink.NewEndpoint("/console/signup-items/{itemId}").Link(itemId)
+// ConsoleSignUpItems is the link of the app's page /console/sign-up-items.
+func ConsoleSignUpItems() applink.Link {
+	return applink.NewEndpoint("/console/sign-up-items").Link()
+}
+
+// ConsoleSignUpItemsItemId is the link of the app's page /console/sign-up-items/$itemId.
+func ConsoleSignUpItemsItemId(itemId string) applink.Link {
+	return applink.NewEndpoint("/console/sign-up-items/{itemId}").Link(itemId)
 }
 
 // ConsoleWorkspaces is the link of the app's page /console/workspaces.

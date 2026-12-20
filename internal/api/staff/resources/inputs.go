@@ -30,7 +30,7 @@ import (
 // goverter:extend titlePtrIn
 type Inputs interface {
 	StaffInvitationCreate(source *staffapi.StaffInvitationInput) staffmembers.InvitationInput
-	StaffActivationStart(source *staffapi.StaffActivationStartInput) staffmembers.ActivationInput
+	StaffActivationCreate(source *staffapi.StaffActivationStartInput) staffmembers.ActivationInput
 	// goverter:enum:transform value
 	StaffInvitationPermission(source staffapi.StaffPermission) staffpermission.Permission
 

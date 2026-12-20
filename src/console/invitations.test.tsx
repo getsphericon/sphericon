@@ -3,12 +3,12 @@ import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 import {
-  handleStaffActivationConfirm,
-  handleStaffActivationInspect,
-  handleStaffActivationStart,
-  handleStaffAuthLogin,
-  handleStaffAuthLogout,
-  handleStaffAuthSecondFactor,
+  handleStaffActivationConfirmationCreate,
+  handleStaffActivationLookupCreate,
+  handleStaffActivationCreate,
+  handleStaffSessionCreate,
+  handleStaffSessionDelete,
+  handleStaffSessionSecondFactorCreate,
   handleStaffInstanceGetLicense,
   handleStaffInvitationsCreate,
   handleStaffInvitationsList,
@@ -58,30 +58,30 @@ function staffInvitationJourney() {
       pending = true
       return HttpResponse.json({ invitation, delivery: 'copy', activationUrl }, { status: 201 })
     }),
-    handleStaffActivationInspect(recording(inspected, { email: invitee.email })),
-    handleStaffActivationStart(
+    handleStaffActivationLookupCreate(recording(inspected, { email: invitee.email })),
+    handleStaffActivationCreate(
       recording(started, {
         challenge: 'activate-staff',
         enrolment: { secret, uri: `otpauth://totp/Sphericon?secret=${secret}` },
       }),
     ),
-    handleStaffActivationConfirm(async ({ request }) => {
+    handleStaffActivationConfirmationCreate(async ({ request }) => {
       activated.push(await request.json())
       staff = invitee
       return HttpResponse.json(invitee)
     }),
-    handleStaffAuthLogout(() => {
+    handleStaffSessionDelete(() => {
       staff = undefined
       return new HttpResponse(null, { status: 204 })
     }),
-    handleStaffAuthLogin(
+    handleStaffSessionCreate(
       recording(signedIn, {
         outcome: 'challenge',
         challenge: 'staff-sign-in',
         challengeLifetimeSeconds: 300,
       }),
     ),
-    handleStaffAuthSecondFactor(async ({ request }) => {
+    handleStaffSessionSecondFactorCreate(async ({ request }) => {
       verified.push(await request.json())
       staff = invitee
       return HttpResponse.json(invitee)

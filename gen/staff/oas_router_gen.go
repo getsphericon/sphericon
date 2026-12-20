@@ -14,55 +14,55 @@ var (
 	rn1AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn5AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
 	rn3AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn4AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn6AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
 	rn9AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"PUT": "Content-Type",
 	}
 	rn10AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"PUT": "Content-Type",
 	}
-	rn14AllowedHeaders = map[string]string{
+	rn13AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn15AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn25AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn26AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn30AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn48AllowedHeaders = map[string]string{
+	rn43AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn45AllowedHeaders = map[string]string{
+	rn40AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn52AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn53AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn55AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn57AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn61AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn59AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn61AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
-	rn63AllowedHeaders = map[string]string{
+	rn64AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn60AllowedHeaders = map[string]string{
+	rn62AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 )
@@ -118,9 +118,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "auth/"
+			case 'a': // Prefix: "activation"
 
-				if l := len("auth/"); len(elem) >= l && elem[0:l] == "auth/" {
+				if l := len("activation"); len(elem) >= l && elem[0:l] == "activation" {
 					elem = elem[l:]
 				} else {
 					break
@@ -130,9 +130,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'a': // Prefix: "activation/"
+				case '-': // Prefix: "-"
 
-					if l := len("activation/"); len(elem) >= l && elem[0:l] == "activation/" {
+					if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
 						elem = elem[l:]
 					} else {
 						break
@@ -142,9 +142,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'c': // Prefix: "confirm"
+					case 'c': // Prefix: "confirmations"
 
-						if l := len("confirm"); len(elem) >= l && elem[0:l] == "confirm" {
+						if l := len("confirmations"); len(elem) >= l && elem[0:l] == "confirmations" {
 							elem = elem[l:]
 						} else {
 							break
@@ -154,7 +154,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "POST":
-								s.handleStaffActivationConfirmRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleStaffActivationConfirmationCreateRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
@@ -167,9 +167,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 
-					case 'i': // Prefix: "inspect"
+					case 'l': // Prefix: "lookups"
 
-						if l := len("inspect"); len(elem) >= l && elem[0:l] == "inspect" {
+						if l := len("lookups"); len(elem) >= l && elem[0:l] == "lookups" {
 							elem = elem[l:]
 						} else {
 							break
@@ -179,36 +179,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "POST":
-								s.handleStaffActivationInspectRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleStaffActivationLookupCreateRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn3AllowedHeaders,
-									acceptPost:     "application/json",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case 's': // Prefix: "start"
-
-						if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "POST":
-								s.handleStaffActivationStartRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "POST",
-									allowedHeaders: rn4AllowedHeaders,
+									allowedHeaders: rn5AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -219,73 +194,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case 'l': // Prefix: "log"
+				case 's': // Prefix: "s"
 
-					if l := len("log"); len(elem) >= l && elem[0:l] == "log" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'i': // Prefix: "in"
-
-						if l := len("in"); len(elem) >= l && elem[0:l] == "in" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "POST":
-								s.handleStaffAuthLoginRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "POST",
-									allowedHeaders: rn6AllowedHeaders,
-									acceptPost:     "application/json",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case 'o': // Prefix: "out"
-
-						if l := len("out"); len(elem) >= l && elem[0:l] == "out" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "POST":
-								s.handleStaffAuthLogoutRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "POST",
-									allowedHeaders: nil,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					}
-
-				case 'r': // Prefix: "reconfirm-totp"
-
-					if l := len("reconfirm-totp"); len(elem) >= l && elem[0:l] == "reconfirm-totp" {
+					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
 						elem = elem[l:]
 					} else {
 						break
@@ -295,36 +206,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						// Leaf node.
 						switch r.Method {
 						case "POST":
-							s.handleStaffAuthReconfirmTOTPRequest([0]string{}, elemIsEscaped, w, r)
+							s.handleStaffActivationCreateRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "POST",
-								allowedHeaders: rn9AllowedHeaders,
-								acceptPost:     "application/json",
-								acceptPatch:    "",
-							})
-						}
-
-						return
-					}
-
-				case 's': // Prefix: "second-factor"
-
-					if l := len("second-factor"); len(elem) >= l && elem[0:l] == "second-factor" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch r.Method {
-						case "POST":
-							s.handleStaffAuthSecondFactorRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "POST",
-								allowedHeaders: rn10AllowedHeaders,
+								allowedHeaders: rn3AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -427,7 +313,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,GET,PUT",
-												allowedHeaders: rn14AllowedHeaders,
+												allowedHeaders: rn9AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -508,7 +394,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,PUT",
-										allowedHeaders: rn15AllowedHeaders,
+										allowedHeaders: rn10AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -603,12 +489,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch r.Method {
+								case "GET":
+									s.handleStaffInstanceGetSignUpRequest([0]string{}, elemIsEscaped, w, r)
 								case "PUT":
 									s.handleStaffInstanceSetSignUpRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "PUT",
-										allowedHeaders: rn25AllowedHeaders,
+										allowedMethods: "GET,PUT",
+										allowedHeaders: rn13AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -627,12 +515,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 							if len(elem) == 0 {
 								switch r.Method {
+								case "GET":
+									s.handleStaffInstanceGetTelemetryRequest([0]string{}, elemIsEscaped, w, r)
 								case "PUT":
 									s.handleStaffInstanceSetTelemetryRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "PUT",
-										allowedHeaders: rn26AllowedHeaders,
+										allowedMethods: "GET,PUT",
+										allowedHeaders: rn15AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -714,7 +604,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn30AllowedHeaders,
+								allowedHeaders: rn25AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -1006,13 +896,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
-									case "PUT":
+									case "POST":
 										s.handleStaffJobsPauseQueueRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "PUT",
+											allowedMethods: "POST",
 											allowedHeaders: nil,
 											acceptPost:     "",
 											acceptPatch:    "",
@@ -1033,13 +923,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
-									case "PUT":
+									case "POST":
 										s.handleStaffJobsResumeQueueRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "PUT",
+											allowedMethods: "POST",
 											allowedHeaders: nil,
 											acceptPost:     "",
 											acceptPatch:    "",
@@ -1108,7 +998,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn48AllowedHeaders,
+									allowedHeaders: rn43AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1155,13 +1045,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							// Leaf node.
 							switch r.Method {
-							case "POST":
+							case "PUT":
 								s.handleStaffMeChangePasswordRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "POST",
-									allowedHeaders: rn45AllowedHeaders,
-									acceptPost:     "application/json",
+									allowedMethods: "PUT",
+									allowedHeaders: rn40AllowedHeaders,
+									acceptPost:     "",
 									acceptPatch:    "",
 								})
 							}
@@ -1305,100 +1195,38 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 's': // Prefix: "signup-items"
+			case 's': // Prefix: "s"
 
-				if l := len("signup-items"); len(elem) >= l && elem[0:l] == "signup-items" {
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch r.Method {
-					case "GET":
-						s.handleStaffSignupItemsListRequest([0]string{}, elemIsEscaped, w, r)
-					case "POST":
-						s.handleStaffSignupItemsCreateRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET,POST",
-							allowedHeaders: rn57AllowedHeaders,
-							acceptPost:     "application/json",
-							acceptPatch:    "",
-						})
-					}
-
-					return
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'e': // Prefix: "ession"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("ession"); len(elem) >= l && elem[0:l] == "ession" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'o': // Prefix: "order"
-						origElem := elem
-						if l := len("order"); len(elem) >= l && elem[0:l] == "order" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "PUT":
-								s.handleStaffSignupItemsReorderRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "PUT",
-									allowedHeaders: rn61AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-						elem = origElem
-					}
-					// Param: "signupItemId"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
-					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
-
-					if len(elem) == 0 {
 						switch r.Method {
 						case "DELETE":
-							s.handleStaffSignupItemsDeleteRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
-						case "GET":
-							s.handleStaffSignupItemsGetRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
-						case "PATCH":
-							s.handleStaffSignupItemsUpdateRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
+							s.handleStaffSessionDeleteRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleStaffSessionCreateRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn59AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "application/json",
+								allowedMethods: "DELETE,POST",
+								allowedHeaders: rn52AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
 							})
 						}
 
@@ -1417,9 +1245,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 						switch elem[0] {
-						case 'd': // Prefix: "draft"
+						case 's': // Prefix: "second-factor"
 
-							if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
+							if l := len("second-factor"); len(elem) >= l && elem[0:l] == "second-factor" {
 								elem = elem[l:]
 							} else {
 								break
@@ -1428,51 +1256,227 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch r.Method {
-								case "PUT":
-									s.handleStaffSignupItemsSaveDraftRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "PUT",
-										allowedHeaders: rn63AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'v': // Prefix: "versions"
-
-							if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleStaffSignupItemsListVersionsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
 								case "POST":
-									s.handleStaffSignupItemsPublishRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
+									s.handleStaffSessionSecondFactorCreateRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET,POST",
-										allowedHeaders: rn60AllowedHeaders,
+										allowedMethods: "POST",
+										allowedHeaders: rn53AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
 								}
 
 								return
+							}
+
+						case 't': // Prefix: "totp-confirmations"
+
+							if l := len("totp-confirmations"); len(elem) >= l && elem[0:l] == "totp-confirmations" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "POST":
+									s.handleStaffSessionTotpConfirmationCreateRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "POST",
+										allowedHeaders: rn55AllowedHeaders,
+										acceptPost:     "application/json",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'i': // Prefix: "ign-up-item"
+
+					if l := len("ign-up-item"); len(elem) >= l && elem[0:l] == "ign-up-item" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-order"
+
+						if l := len("-order"); len(elem) >= l && elem[0:l] == "-order" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "PUT":
+								s.handleStaffSignupItemOrderingReplaceRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "PUT",
+									allowedHeaders: rn57AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleStaffSignupItemsListRequest([0]string{}, elemIsEscaped, w, r)
+							case "POST":
+								s.handleStaffSignupItemsCreateRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET,POST",
+									allowedHeaders: rn59AllowedHeaders,
+									acceptPost:     "application/json",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "signupItemId"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "DELETE":
+									s.handleStaffSignupItemsDeleteRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleStaffSignupItemsGetRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "PATCH":
+									s.handleStaffSignupItemsUpdateRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "DELETE,GET,PATCH",
+										allowedHeaders: rn61AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "application/json",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'd': // Prefix: "draft"
+
+									if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "PUT":
+											s.handleStaffSignupItemsSaveDraftRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "PUT",
+												allowedHeaders: rn64AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 'v': // Prefix: "versions"
+
+									if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleStaffSignupItemsListVersionsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										case "POST":
+											s.handleStaffSignupItemsPublishRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,POST",
+												allowedHeaders: rn62AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
 							}
 
 						}
@@ -1581,9 +1585,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "auth/"
+			case 'a': // Prefix: "activation"
 
-				if l := len("auth/"); len(elem) >= l && elem[0:l] == "auth/" {
+				if l := len("activation"); len(elem) >= l && elem[0:l] == "activation" {
 					elem = elem[l:]
 				} else {
 					break
@@ -1593,9 +1597,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'a': // Prefix: "activation/"
+				case '-': // Prefix: "-"
 
-					if l := len("activation/"); len(elem) >= l && elem[0:l] == "activation/" {
+					if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
 						elem = elem[l:]
 					} else {
 						break
@@ -1605,9 +1609,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'c': // Prefix: "confirm"
+					case 'c': // Prefix: "confirmations"
 
-						if l := len("confirm"); len(elem) >= l && elem[0:l] == "confirm" {
+						if l := len("confirmations"); len(elem) >= l && elem[0:l] == "confirmations" {
 							elem = elem[l:]
 						} else {
 							break
@@ -1617,11 +1621,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "POST":
-								r.name = StaffActivationConfirmOperation
+								r.name = StaffActivationConfirmationCreateOperation
 								r.summary = ""
-								r.operationID = "StaffActivation_confirm"
+								r.operationID = "StaffActivation_confirmationCreate"
 								r.operationGroup = ""
-								r.pathPattern = "/auth/activation/confirm"
+								r.pathPattern = "/activation-confirmations"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -1630,9 +1634,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 
-					case 'i': // Prefix: "inspect"
+					case 'l': // Prefix: "lookups"
 
-						if l := len("inspect"); len(elem) >= l && elem[0:l] == "inspect" {
+						if l := len("lookups"); len(elem) >= l && elem[0:l] == "lookups" {
 							elem = elem[l:]
 						} else {
 							break
@@ -1642,36 +1646,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "POST":
-								r.name = StaffActivationInspectOperation
+								r.name = StaffActivationLookupCreateOperation
 								r.summary = ""
-								r.operationID = "StaffActivation_inspect"
+								r.operationID = "StaffActivation_lookupCreate"
 								r.operationGroup = ""
-								r.pathPattern = "/auth/activation/inspect"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case 's': // Prefix: "start"
-
-						if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "POST":
-								r.name = StaffActivationStartOperation
-								r.summary = ""
-								r.operationID = "StaffActivation_start"
-								r.operationGroup = ""
-								r.pathPattern = "/auth/activation/start"
+								r.pathPattern = "/activation-lookups"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -1682,73 +1661,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case 'l': // Prefix: "log"
+				case 's': // Prefix: "s"
 
-					if l := len("log"); len(elem) >= l && elem[0:l] == "log" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'i': // Prefix: "in"
-
-						if l := len("in"); len(elem) >= l && elem[0:l] == "in" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "POST":
-								r.name = StaffAuthLoginOperation
-								r.summary = ""
-								r.operationID = "StaffAuth_login"
-								r.operationGroup = ""
-								r.pathPattern = "/auth/login"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case 'o': // Prefix: "out"
-
-						if l := len("out"); len(elem) >= l && elem[0:l] == "out" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "POST":
-								r.name = StaffAuthLogoutOperation
-								r.summary = ""
-								r.operationID = "StaffAuth_logout"
-								r.operationGroup = ""
-								r.pathPattern = "/auth/logout"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					}
-
-				case 'r': // Prefix: "reconfirm-totp"
-
-					if l := len("reconfirm-totp"); len(elem) >= l && elem[0:l] == "reconfirm-totp" {
+					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
 						elem = elem[l:]
 					} else {
 						break
@@ -1758,36 +1673,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						// Leaf node.
 						switch method {
 						case "POST":
-							r.name = StaffAuthReconfirmTOTPOperation
+							r.name = StaffActivationCreateOperation
 							r.summary = ""
-							r.operationID = "StaffAuth_reconfirmTOTP"
+							r.operationID = "StaffActivation_create"
 							r.operationGroup = ""
-							r.pathPattern = "/auth/reconfirm-totp"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
-					}
-
-				case 's': // Prefix: "second-factor"
-
-					if l := len("second-factor"); len(elem) >= l && elem[0:l] == "second-factor" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch method {
-						case "POST":
-							r.name = StaffAuthSecondFactorOperation
-							r.summary = ""
-							r.operationID = "StaffAuth_secondFactor"
-							r.operationGroup = ""
-							r.pathPattern = "/auth/second-factor"
+							r.pathPattern = "/activations"
 							r.args = args
 							r.count = 0
 							return r, true
@@ -2087,6 +1977,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch method {
+								case "GET":
+									r.name = StaffInstanceGetSignUpOperation
+									r.summary = ""
+									r.operationID = "StaffInstance_getSignUp"
+									r.operationGroup = ""
+									r.pathPattern = "/instance/sign-up"
+									r.args = args
+									r.count = 0
+									return r, true
 								case "PUT":
 									r.name = StaffInstanceSetSignUpOperation
 									r.summary = ""
@@ -2111,6 +2010,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 							if len(elem) == 0 {
 								switch method {
+								case "GET":
+									r.name = StaffInstanceGetTelemetryOperation
+									r.summary = ""
+									r.operationID = "StaffInstance_getTelemetry"
+									r.operationGroup = ""
+									r.pathPattern = "/instance/telemetry"
+									r.args = args
+									r.count = 0
+									return r, true
 								case "PUT":
 									r.name = StaffInstanceSetTelemetryOperation
 									r.summary = ""
@@ -2492,7 +2400,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch method {
-									case "PUT":
+									case "POST":
 										r.name = StaffJobsPauseQueueOperation
 										r.summary = ""
 										r.operationID = "StaffJobs_pauseQueue"
@@ -2517,7 +2425,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch method {
-									case "PUT":
+									case "POST":
 										r.name = StaffJobsResumeQueueOperation
 										r.summary = ""
 										r.operationID = "StaffJobs_resumeQueue"
@@ -2637,7 +2545,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							// Leaf node.
 							switch method {
-							case "POST":
+							case "PUT":
 								r.name = StaffMeChangePasswordOperation
 								r.summary = ""
 								r.operationID = "StaffMe_changePassword"
@@ -2786,115 +2694,45 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 's': // Prefix: "signup-items"
+			case 's': // Prefix: "s"
 
-				if l := len("signup-items"); len(elem) >= l && elem[0:l] == "signup-items" {
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch method {
-					case "GET":
-						r.name = StaffSignupItemsListOperation
-						r.summary = ""
-						r.operationID = "StaffSignupItems_list"
-						r.operationGroup = ""
-						r.pathPattern = "/signup-items"
-						r.args = args
-						r.count = 0
-						return r, true
-					case "POST":
-						r.name = StaffSignupItemsCreateOperation
-						r.summary = ""
-						r.operationID = "StaffSignupItems_create"
-						r.operationGroup = ""
-						r.pathPattern = "/signup-items"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'e': // Prefix: "ession"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("ession"); len(elem) >= l && elem[0:l] == "ession" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'o': // Prefix: "order"
-						origElem := elem
-						if l := len("order"); len(elem) >= l && elem[0:l] == "order" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "PUT":
-								r.name = StaffSignupItemsReorderOperation
-								r.summary = ""
-								r.operationID = "StaffSignupItems_reorder"
-								r.operationGroup = ""
-								r.pathPattern = "/signup-items/order"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-						elem = origElem
-					}
-					// Param: "signupItemId"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
-					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
-
-					if len(elem) == 0 {
 						switch method {
 						case "DELETE":
-							r.name = StaffSignupItemsDeleteOperation
+							r.name = StaffSessionDeleteOperation
 							r.summary = ""
-							r.operationID = "StaffSignupItems_delete"
+							r.operationID = "StaffSession_delete"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{signupItemId}"
+							r.pathPattern = "/session"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
-						case "GET":
-							r.name = StaffSignupItemsGetOperation
+						case "POST":
+							r.name = StaffSessionCreateOperation
 							r.summary = ""
-							r.operationID = "StaffSignupItems_get"
+							r.operationID = "StaffSession_create"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{signupItemId}"
+							r.pathPattern = "/session"
 							r.args = args
-							r.count = 1
-							return r, true
-						case "PATCH":
-							r.name = StaffSignupItemsUpdateOperation
-							r.summary = ""
-							r.operationID = "StaffSignupItems_update"
-							r.operationGroup = ""
-							r.pathPattern = "/signup-items/{signupItemId}"
-							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
 						default:
 							return
@@ -2913,9 +2751,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 						switch elem[0] {
-						case 'd': // Prefix: "draft"
+						case 's': // Prefix: "second-factor"
 
-							if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
+							if l := len("second-factor"); len(elem) >= l && elem[0:l] == "second-factor" {
 								elem = elem[l:]
 							} else {
 								break
@@ -2924,52 +2762,243 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch method {
-								case "PUT":
-									r.name = StaffSignupItemsSaveDraftOperation
-									r.summary = ""
-									r.operationID = "StaffSignupItems_saveDraft"
-									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{signupItemId}/draft"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'v': // Prefix: "versions"
-
-							if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = StaffSignupItemsListVersionsOperation
-									r.summary = ""
-									r.operationID = "StaffSignupItems_listVersions"
-									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{signupItemId}/versions"
-									r.args = args
-									r.count = 1
-									return r, true
 								case "POST":
-									r.name = StaffSignupItemsPublishOperation
+									r.name = StaffSessionSecondFactorCreateOperation
 									r.summary = ""
-									r.operationID = "StaffSignupItems_publish"
+									r.operationID = "StaffSession_secondFactorCreate"
 									r.operationGroup = ""
-									r.pathPattern = "/signup-items/{signupItemId}/versions"
+									r.pathPattern = "/session/second-factor"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 't': // Prefix: "totp-confirmations"
+
+							if l := len("totp-confirmations"); len(elem) >= l && elem[0:l] == "totp-confirmations" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "POST":
+									r.name = StaffSessionTotpConfirmationCreateOperation
+									r.summary = ""
+									r.operationID = "StaffSession_totpConfirmationCreate"
+									r.operationGroup = ""
+									r.pathPattern = "/session/totp-confirmations"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'i': // Prefix: "ign-up-item"
+
+					if l := len("ign-up-item"); len(elem) >= l && elem[0:l] == "ign-up-item" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-order"
+
+						if l := len("-order"); len(elem) >= l && elem[0:l] == "-order" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "PUT":
+								r.name = StaffSignupItemOrderingReplaceOperation
+								r.summary = ""
+								r.operationID = "StaffSignupItemOrdering_replace"
+								r.operationGroup = ""
+								r.pathPattern = "/sign-up-item-order"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = StaffSignupItemsListOperation
+								r.summary = ""
+								r.operationID = "StaffSignupItems_list"
+								r.operationGroup = ""
+								r.pathPattern = "/sign-up-items"
+								r.args = args
+								r.count = 0
+								return r, true
+							case "POST":
+								r.name = StaffSignupItemsCreateOperation
+								r.summary = ""
+								r.operationID = "StaffSignupItems_create"
+								r.operationGroup = ""
+								r.pathPattern = "/sign-up-items"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "signupItemId"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "DELETE":
+									r.name = StaffSignupItemsDeleteOperation
+									r.summary = ""
+									r.operationID = "StaffSignupItems_delete"
+									r.operationGroup = ""
+									r.pathPattern = "/sign-up-items/{signupItemId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "GET":
+									r.name = StaffSignupItemsGetOperation
+									r.summary = ""
+									r.operationID = "StaffSignupItems_get"
+									r.operationGroup = ""
+									r.pathPattern = "/sign-up-items/{signupItemId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "PATCH":
+									r.name = StaffSignupItemsUpdateOperation
+									r.summary = ""
+									r.operationID = "StaffSignupItems_update"
+									r.operationGroup = ""
+									r.pathPattern = "/sign-up-items/{signupItemId}"
 									r.args = args
 									r.count = 1
 									return r, true
 								default:
 									return
 								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'd': // Prefix: "draft"
+
+									if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "PUT":
+											r.name = StaffSignupItemsSaveDraftOperation
+											r.summary = ""
+											r.operationID = "StaffSignupItems_saveDraft"
+											r.operationGroup = ""
+											r.pathPattern = "/sign-up-items/{signupItemId}/draft"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'v': // Prefix: "versions"
+
+									if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = StaffSignupItemsListVersionsOperation
+											r.summary = ""
+											r.operationID = "StaffSignupItems_listVersions"
+											r.operationGroup = ""
+											r.pathPattern = "/sign-up-items/{signupItemId}/versions"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "POST":
+											r.name = StaffSignupItemsPublishOperation
+											r.summary = ""
+											r.operationID = "StaffSignupItems_publish"
+											r.operationGroup = ""
+											r.pathPattern = "/sign-up-items/{signupItemId}/versions"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
 							}
 
 						}

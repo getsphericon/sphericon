@@ -244,7 +244,7 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodDelete} {
-		rec := request(t, h.env.Server, method, "/staff/signup-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
+		rec := request(t, h.env.Server, method, "/staff/sign-up-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, method)
 	}
 	after := h.readDocument(t, fixtures.ServiceTermsKey)

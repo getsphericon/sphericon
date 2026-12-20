@@ -14,7 +14,7 @@
     }
   ],
   "paths": {
-    "/signup-survey": {
+    "/sign-up-survey": {
       "get": {
         "operationId": "StaffSignupSurvey_counts",
         "description": "The Sign-up survey answers, counted per question. Read only.",
@@ -69,7 +69,7 @@
         "x-required-permissions": ["signup_survey.read"]
       }
     },
-    "/signup-survey/users/{userId}": {
+    "/sign-up-survey/users/{userId}": {
       "get": {
         "operationId": "StaffSignupSurvey_get",
         "description": "One User's answers. 404 when the User is unknown or has not answered the survey.",

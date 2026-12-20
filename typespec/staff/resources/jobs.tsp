@@ -72,12 +72,12 @@ namespace StaffJobs {
   @requiresStaffPermissions(#[StaffPermission.jobsRead])
   op listQueues(): StaffJobQueueList | Problem;
 
-  @put
+  @post
   @route("/queues/{queueName}/pause")
   @requiresStaffPermissions(#[StaffPermission.queuesWrite])
   op pauseQueue(@path queueName: string): NoContentResponse | Problem;
 
-  @put
+  @post
   @route("/queues/{queueName}/resume")
   @requiresStaffPermissions(#[StaffPermission.queuesWrite])
   op resumeQueue(@path queueName: string): NoContentResponse | Problem;

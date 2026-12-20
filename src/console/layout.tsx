@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
-import { staffAuthLogoutMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { staffSessionDeleteMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
@@ -26,7 +26,7 @@ import { Route as consoleInvitationsRoute } from '../routes/console/_authed/invi
 import { Route as consoleJobsRoute } from '../routes/console/_authed/jobs.tsx'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
-import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
+import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
@@ -97,7 +97,7 @@ function StaffMenu() {
   const { staff } = useRouteContext({ from: consoleAuthedRoute.id })
 
   const logoutMutation = useResourceMutation({
-    mutation: staffAuthLogoutMutation(),
+    mutation: staffSessionDeleteMutation(),
     errorTitle: t(($) => $.console.menu.logoutErrorTitle),
   })
 
