@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -105,6 +106,12 @@ func (_c *SegmentCreate) SetNillableCondition(v *conditiontree.Segment) *Segment
 	return _c
 }
 
+// SetVersion sets the "version" field.
+func (_c *SegmentCreate) SetVersion(v int64) *SegmentCreate {
+	_c.mutation.SetVersion(v)
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SegmentCreate) SetID(v int64) *SegmentCreate {
 	_c.mutation.SetID(v)
@@ -129,6 +136,21 @@ func (_c *SegmentCreate) AddAuthors(v ...*SegmentAuthor) *SegmentCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAuthorIDs(ids...)
+}
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (_c *SegmentCreate) AddVersionIDs(ids ...int64) *SegmentCreate {
+	_c.mutation.AddVersionIDs(ids...)
+	return _c
+}
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (_c *SegmentCreate) AddVersions(v ...*SegmentVersion) *SegmentCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddVersionIDs(ids...)
 }
 
 // Mutation returns the SegmentMutation object of the builder.
@@ -214,6 +236,14 @@ func (_c *SegmentCreate) check() error {
 	if _, ok := _c.mutation.Condition(); !ok {
 		return &ValidationError{Name: "condition", err: errors.New(`ent: missing required field "Segment.condition"`)}
 	}
+	if _, ok := _c.mutation.Version(); !ok {
+		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "Segment.version"`)}
+	}
+	if v, ok := _c.mutation.Version(); ok {
+		if err := segment.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "Segment.version": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Segment.workspace"`)}
 	}
@@ -273,6 +303,10 @@ func (_c *SegmentCreate) createSpec() (*Segment, *sqlgraph.CreateSpec) {
 		_spec.SetField(segment.FieldCondition, field.TypeJSON, value)
 		_node.Condition = value
 	}
+	if value, ok := _c.mutation.Version(); ok {
+		_spec.SetField(segment.FieldVersion, field.TypeInt64, value)
+		_node.Version = value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -299,6 +333,22 @@ func (_c *SegmentCreate) createSpec() (*Segment, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.VersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

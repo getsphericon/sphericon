@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/segments_item_request_builder"
+require_relative "./item/item_request_builder"
 require_relative "./preview/preview_request_builder"
 
 module Sphericon
@@ -17,13 +17,13 @@ module Sphericon
 
         # Gets an item from the Sphericon::Generated.segments.item collection
         # @param id Unique identifier
-        # @return a segments_item_request_builder
+        # @return a item_request_builder
         def by_id(id)
           raise StandardError, "id cannot be null" if id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Segments::Item::SegmentsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["%2Did"] = id
+          Sphericon::Generated::Segments::Item::ItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new SegmentsRequestBuilder and sets the default values.

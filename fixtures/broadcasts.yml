@@ -33,7 +33,7 @@
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -52,7 +52,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -71,7 +71,7 @@
   sending_started_at: '{{daysAgo 7}}'
   failed_at: '{{daysAgo 7}}'
   segment_id: 104
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 1
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 7}}'
@@ -169,7 +169,7 @@
   sent_at: '{{daysAgo 3}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
   link_preview: true
@@ -189,7 +189,7 @@
   sent_at: '{{daysAgo 9}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 9}}'
   link_preview: true
@@ -209,7 +209,7 @@
   sent_at: '{{daysAgo 16}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 17}}'
   updated_at: '{{daysAgo 16}}'
   link_preview: true
@@ -229,7 +229,7 @@
   sent_at: '{{daysAgo 24}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 25}}'
   updated_at: '{{daysAgo 24}}'
   link_preview: true
@@ -249,7 +249,7 @@
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -269,7 +269,7 @@
   sent_at: '{{daysAgo 70}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 71}}'
   updated_at: '{{daysAgo 70}}'
   link_preview: true
@@ -313,7 +313,7 @@
   sent_at: '{{daysAgo 40}}'
   archived_at: '{{daysAgo 5}}'
   segment_id: 106
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 5}}'
@@ -356,14 +356,14 @@
   integration_id: 6
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 60}}'
   link_preview: true
   link_tracking: true
 
-# Scheduled to its own Segment, with the Condition it copied from it then (ADR 0065); the Segment was
-# edited since, so the copy alone names the Tag renewal-due, which stays in use while this is armed.
+# Scheduled to its own Segment, pinning version 1 of it (ADR 0316); the Segment was edited since, so
+# that version alone names the Tag renewal-due, which stays in use while this is armed.
 - id: 109 # fixture: BroadcastScheduledRenewal
   channel: email
   revision: 1
@@ -377,7 +377,7 @@
   send_state: scheduled
   scheduled_at: '{{daysAhead 4}}'
   segment_id: 107
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"renewal-due","operator":"has"}]}'
+  segment_version: 1
   integration_id: 20
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -401,7 +401,7 @@
   integration_id: 20
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -461,7 +461,7 @@
   bounce_held_at: '{{hoursAgo 49}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -526,7 +526,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -550,7 +550,7 @@
   archived_at: '{{hoursAgo 1}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 31}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -592,7 +592,7 @@
   archived_at: '{{hoursAgo 1}}'
   workspace_id: 2
   segment_id: 60002
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -616,7 +616,7 @@
   archived_at: '{{daysAgo 400}}'
   workspace_id: 4
   segment_id: 60004
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 400}}'
   updated_at: '{{daysAgo 400}}'
   link_preview: true
@@ -636,7 +636,7 @@
   archived_at: '{{daysAgo 400}}'
   workspace_id: 85
   segment_id: 60085
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 400}}'
   updated_at: '{{daysAgo 400}}'
   link_preview: true
@@ -659,7 +659,7 @@
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 4
   segment_id: 60004
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
   link_preview: true
@@ -721,7 +721,7 @@
   sent_at: '2026-01-02 00:00:00'
   workspace_id: 3
   segment_id: 60003
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
   link_preview: true
@@ -744,7 +744,7 @@
   sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   segment_id: 60003
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
   link_preview: true
@@ -763,7 +763,7 @@
   sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   segment_id: 60003
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
   link_preview: true
@@ -785,7 +785,7 @@
   sent_at: '{{hoursAgo 1872}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 1920}}'
   updated_at: '{{hoursAgo 1872}}'
   link_preview: true
@@ -805,7 +805,7 @@
   sent_at: '{{hoursAgo 1248}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 1296}}'
   updated_at: '{{hoursAgo 1248}}'
   link_preview: true
@@ -825,7 +825,7 @@
   sent_at: '{{hoursAgo 792}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 840}}'
   updated_at: '{{hoursAgo 792}}'
   link_preview: true
@@ -845,7 +845,7 @@
   sent_at: '{{hoursAgo 456}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 504}}'
   updated_at: '{{hoursAgo 456}}'
   link_preview: true
@@ -865,7 +865,7 @@
   sent_at: '{{hoursAgo 216}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 264}}'
   updated_at: '{{hoursAgo 216}}'
   link_preview: true
@@ -885,7 +885,7 @@
   sent_at: '{{hoursAgo 72}}'
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 72}}'
   link_preview: true
@@ -903,7 +903,7 @@
   send_state: 'scheduled'
   scheduled_at: '{{daysAhead 4}}'
   segment_id: 20004
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"newsletter","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"team"}}]}'
+  segment_version: 1
   workspace_id: 20
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
@@ -945,7 +945,7 @@
   sent_at: '{{daysAgo 1}}'
   workspace_id: 1
   segment_id: 60001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -968,7 +968,7 @@
   sent_at: '2026-03-08 05:00:00+00'
   workspace_id: 61
   segment_id: 60061
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-03-08 05:00:00+00'
   link_preview: true
@@ -991,14 +991,14 @@
   integration_id: 20001
   workspace_id: 20
   segment_id: 60020
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 300}}'
   updated_at: '{{hoursAgo 299}}'
   link_preview: true
   link_tracking: true
 
 # Capton (workspace 63): two Broadcasts scheduled within the next day to the same three Contacts, with
-# the Condition they copied (ADR 0065). They draw from one Send cap bucket (#939).
+# the Segment version they pinned (ADR 0316). They draw from one Send cap bucket (#939).
 - id: 21100 # fixture: BroadcastCaptonSooner
   channel: email
   revision: 1
@@ -1010,7 +1010,7 @@
   send_state: scheduled
   scheduled_at: '{{hoursAhead 2}}'
   segment_id: 20010
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
+  segment_version: 1
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -1027,7 +1027,7 @@
   send_state: scheduled
   scheduled_at: '{{hoursAhead 3}}'
   segment_id: 20010
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
+  segment_version: 1
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -1047,7 +1047,7 @@
   sending_started_at: '{{daysAgo 1}}'
   hold_reason: workspace_suspended
   segment_id: 20010
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
+  segment_version: 1
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -1070,7 +1070,7 @@
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1088,7 +1088,7 @@
   hold_reason: workspace_suspended
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1106,7 +1106,7 @@
   integration_id: 7408
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1127,7 +1127,7 @@
   hold_reason: unverified_domain
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1148,7 +1148,7 @@
   hold_reason: no_integration
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1167,7 +1167,7 @@
   integration_id: 7401
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1183,7 +1183,7 @@
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 83
   segment_id: 60083
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1206,7 +1206,7 @@
   sent_at: '{{daysAgo 6}}'
   workspace_id: 75
   segment_id: 60075
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 6}}'
   link_preview: true
@@ -1226,7 +1226,7 @@
   sent_at: '{{daysAgo 40}}'
   workspace_id: 76
   segment_id: 60076
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -1246,7 +1246,7 @@
   sent_at: '{{daysAgo 6}}'
   workspace_id: 77
   segment_id: 60077
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 6}}'
   link_preview: true
@@ -1266,7 +1266,7 @@
   sent_at: '{{daysAgo 5}}'
   workspace_id: 78
   segment_id: 60078
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 5}}'
   link_preview: true
@@ -1471,7 +1471,7 @@
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   segment_id: 60060
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
   link_preview: true
@@ -1490,7 +1490,7 @@
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   segment_id: 60060
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
   link_preview: true
@@ -1510,7 +1510,7 @@
   archived_at: '{{daysAgo 2}}'
   workspace_id: 60
   segment_id: 60060
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 31}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -1537,7 +1537,7 @@
   sent_at: '{{daysAgo 1}}'
   workspace_id: 61
   segment_id: 60061
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1552,7 +1552,7 @@
   integration_id: 22001
   segment_id: 22001
   send_state: sent
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
+  segment_version: 1
   sending_started_at: '{{hoursAgo 48}}'
   sent_at: '{{hoursAgo 48}}'
   workspace_id: 20
@@ -1570,7 +1570,7 @@
   integration_id: 22002
   segment_id: 22002
   send_state: sent
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
+  segment_version: 1
   sending_started_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
   workspace_id: 20
@@ -1621,7 +1621,6 @@
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1555
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -1644,7 +1643,7 @@
   archived_at: '{{daysAgo 14}}'
   integration_id: 20009
   segment_id: 25001
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"}]}'
+  segment_version: 1
   workspace_id: 20
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 14}}'
@@ -1776,7 +1775,6 @@
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 970001
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -1795,7 +1793,6 @@
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 970002
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -1814,7 +1811,6 @@
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 970003
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -1851,7 +1847,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 904100
   segment_id: 904100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -1919,7 +1915,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 902000
   segment_id: 902000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -1938,7 +1934,7 @@
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 902000
   segment_id: 902000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
   link_preview: true
@@ -1959,7 +1955,7 @@
   sent_at: '{{daysAgo 3}}'
   workspace_id: 902000
   segment_id: 902000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
   link_preview: true
@@ -2013,7 +2009,7 @@
   sent_at: '{{daysAgo 43}}'
   workspace_id: 902200
   segment_id: 902200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 44}}'
   updated_at: '{{daysAgo 43}}'
   link_preview: true
@@ -2050,7 +2046,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2069,7 +2065,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2088,7 +2084,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2107,7 +2103,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2126,7 +2122,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2145,7 +2141,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2164,7 +2160,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2184,7 +2180,7 @@
   last_scheduled_at: '{{hoursAhead 2}}'
   workspace_id: 903100
   segment_id: 903100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2220,7 +2216,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903200
   segment_id: 903200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2239,7 +2235,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903200
   segment_id: 903200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2258,7 +2254,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903200
   segment_id: 903200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2294,7 +2290,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903400
   segment_id: 903400
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2371,7 +2367,7 @@
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
   send_state: scheduled
   scheduled_at: '{{hoursAhead 2}}'
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Scheduled"}}]}'
+  segment_version: 1
   segment_id: 980070
   workspace_id: 980070
   created_at: '{{daysAgo 1}}'
@@ -2390,7 +2386,7 @@
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
   send_state: scheduled
   scheduled_at: '{{hoursAhead 3}}'
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Scheduled"}}]}'
+  segment_version: 1
   segment_id: 980070
   workspace_id: 980070
   created_at: '{{daysAgo 1}}'
@@ -2577,7 +2573,7 @@
   link_preview: true
   link_tracking: true
 # BcRelay's queued plans: a scheduled Broadcast, one already sending that was scheduled (a retry of the job that
-# started its send), one sent at once (no schedule), a sending one whose Condition was never copied, and a
+# started its send), one sent at once (no schedule), a sending one that pinned no Segment version, and a
 # scheduled one whose From is on a domain that is not verified.
 - id: 920011 # fixture: BroadcastBcRelayScheduledNews
   channel: email
@@ -2593,7 +2589,7 @@
   scheduled_at: '{{hoursAhead 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2612,7 +2608,7 @@
   scheduled_at: '{{hoursAhead 3}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2632,7 +2628,7 @@
   sending_started_at: '{{hoursAgo 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2651,7 +2647,7 @@
   sending_started_at: '{{hoursAgo 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2692,7 +2688,7 @@
   hold_reason: workspace_suspended
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2711,7 +2707,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2730,7 +2726,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2750,7 +2746,7 @@
   integration_id: 920001
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2770,7 +2766,7 @@
   integration_id: 920002
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2790,7 +2786,7 @@
   integration_id: 920003
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2810,7 +2806,7 @@
   integration_id: 920004
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2831,7 +2827,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2851,7 +2847,7 @@
   integration_id: 920004
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2871,7 +2867,7 @@
   integration_id: 920008
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2891,7 +2887,7 @@
   integration_id: 920009
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2928,7 +2924,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920200
   segment_id: 920200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2965,7 +2961,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920300
   segment_id: 920300
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -2984,7 +2980,8 @@
   send_state: sending
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920400
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920409
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3003,7 +3000,8 @@
   send_state: sending
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920420
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920429
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3023,7 +3021,8 @@
   last_scheduled_at: '{{hoursAgo 1}}'
   integration_id: 920421
   workspace_id: 920420
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920429
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3042,7 +3041,8 @@
   sending_started_at: '{{daysAgo 1}}'
   last_scheduled_at: '{{hoursAhead 1}}'
   workspace_id: 920420
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920429
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3061,7 +3061,8 @@
   send_state: sending
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920440
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920449
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3079,7 +3080,7 @@
   style: *bcrelayStyle
   send_state: draft
   workspace_id: 920440
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
+  segment_id: 920448
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3097,7 +3098,7 @@
   style: *bcrelayStyle
   send_state: draft
   workspace_id: 920440
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920449
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3117,7 +3118,8 @@
   sending_started_at: '{{daysAgo 1}}'
   last_scheduled_at: '{{hoursAhead 1}}'
   workspace_id: 920460
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920469
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3138,7 +3140,8 @@
   last_scheduled_at: '{{hoursAgo 1}}'
   integration_id: 920481
   workspace_id: 920480
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_id: 920489
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3155,7 +3158,7 @@
   scheduled_at: '{{hoursAhead 2}}'
   workspace_id: 920500
   segment_id: 920500
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3172,7 +3175,7 @@
   scheduled_at: '{{hoursAhead 3}}'
   workspace_id: 920500
   segment_id: 920500
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3189,7 +3192,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 920500
   segment_id: 920500
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3207,7 +3210,7 @@
   hold_reason: no_integration
   workspace_id: 920520
   segment_id: 920520
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3224,7 +3227,7 @@
   scheduled_at: '{{hoursAhead 3}}'
   workspace_id: 920520
   segment_id: 920520
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3245,7 +3248,7 @@
   sent_at: '{{daysAgo 3}}'
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
   link_preview: true
@@ -3268,7 +3271,7 @@
   integration_id: 910101
   workspace_id: 910100
   segment_id: 910100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -3306,7 +3309,7 @@
   integration_id: 910103
   workspace_id: 910100
   segment_id: 910100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -3325,7 +3328,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 910100
   segment_id: 910100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -3361,7 +3364,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 910100
   segment_id: 910100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -3374,7 +3377,7 @@
   integration_id: 910300
   send_state: sending
   sending_started_at: '2026-01-01 00:00:00'
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 910300
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
@@ -3436,7 +3439,7 @@
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
   send_state: sending
   sending_started_at: '{{hoursAgo 1}}'
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 910200
   segment_id: 910200
   created_at: '{{daysAgo 10}}'
@@ -3473,7 +3476,7 @@
   sending_started_at: '{{hoursAgo 168}}'
   failed_at: '{{hoursAgo 167}}'
   segment_id: 910200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 910200
   created_at: '{{hoursAgo 168}}'
   updated_at: '{{hoursAgo 167}}'
@@ -3507,7 +3510,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950060
   segment_id: 950060
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3526,7 +3529,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950061
   segment_id: 950061
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3545,7 +3548,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950062
   segment_id: 950062
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3564,7 +3567,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950063
   segment_id: 950063
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3583,7 +3586,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950064
   segment_id: 950064
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3602,7 +3605,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950065
   segment_id: 950065
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3621,7 +3624,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950066
   segment_id: 950066
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3640,7 +3643,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950067
   segment_id: 950067
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3659,7 +3662,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950068
   segment_id: 950068
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3678,7 +3681,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950069
   segment_id: 950069
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3694,7 +3697,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 950062
   segment_id: 950062
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -3713,7 +3716,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950091
   segment_id: 950091
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3729,7 +3732,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 950091
   segment_id: 950091
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -3748,7 +3751,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950092
   segment_id: 950092
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3764,7 +3767,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 950092
   segment_id: 950092
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -3783,7 +3786,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 950093
   segment_id: 950093
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3818,7 +3821,7 @@
   hold_reason: unverified_domain
   workspace_id: 946000
   segment_id: 946000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3834,7 +3837,7 @@
   hold_reason: no_integration
   workspace_id: 946000
   segment_id: 946000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3853,7 +3856,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 946100
   segment_id: 946100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3872,7 +3875,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 946100
   segment_id: 946100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3892,7 +3895,7 @@
   last_scheduled_at: '{{hoursAhead 2}}'
   workspace_id: 946200
   segment_id: 946200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3913,7 +3916,7 @@
   hold_reason: unverified_domain
   workspace_id: 946200
   segment_id: 946200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3932,7 +3935,7 @@
   scheduled_at: '{{hoursAhead 2}}'
   workspace_id: 946300
   segment_id: 946300
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -3951,7 +3954,7 @@
   scheduled_at: '{{hoursAhead 32}}'
   workspace_id: 946300
   segment_id: 946300
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -4282,7 +4285,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 955100
   segment_id: 955100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -4302,7 +4305,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 955200
   segment_id: 955200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -4372,7 +4375,7 @@
   link_tracking: true
   body: "\u003c!DOCTYPE html\u003e\n\u003chtml xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e\n\u003cmeta name=\"x-apple-disable-message-reformatting\"\u003e\n\u003cmeta name=\"color-scheme\" content=\"light\"\u003e\n\u003cmeta name=\"supported-color-schemes\" content=\"light\"\u003e\n\u003ctitle\u003e\u003c/title\u003e\n\u003c/head\u003e\n\u003cbody style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\"\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"\u003e\u003ctr\u003e\u003ctd align=\"center\" style=\"padding:24px 0\"\u003e\n\u003c!--[if mso]\u003e\u003ctable role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"\u003e\u003ctr\u003e\u003ctd\u003e\u003c![endif]--\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\"\u003e\n\u003ctr\u003e\u003ctd style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"\u003e\u003cp style=\"margin:0 0 12px\"\u003eLorem ipsum learning content.\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\n\u003c/table\u003e\n\u003c!--[if mso]\u003e\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c![endif]--\u003e\n\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"
   doc: '[{"content":[{"styles":{},"text":"Lorem ipsum learning content.","type":"text"}],"type":"paragraph"}]'
-  condition: '{"combinator":"and","entries":[],"kind":"group"}'
+  segment_version: 1
   send_state: 'sent'
   sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
@@ -4392,7 +4395,7 @@
   link_tracking: true
   body: "\u003c!DOCTYPE html\u003e\n\u003chtml xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e\n\u003cmeta name=\"x-apple-disable-message-reformatting\"\u003e\n\u003cmeta name=\"color-scheme\" content=\"light\"\u003e\n\u003cmeta name=\"supported-color-schemes\" content=\"light\"\u003e\n\u003ctitle\u003e\u003c/title\u003e\n\u003c/head\u003e\n\u003cbody style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\"\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"\u003e\u003ctr\u003e\u003ctd align=\"center\" style=\"padding:24px 0\"\u003e\n\u003c!--[if mso]\u003e\u003ctable role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"\u003e\u003ctr\u003e\u003ctd\u003e\u003c![endif]--\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\"\u003e\n\u003ctr\u003e\u003ctd style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"\u003e\u003cp style=\"margin:0 0 12px\"\u003eThis week.\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\n\u003c/table\u003e\n\u003c!--[if mso]\u003e\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c![endif]--\u003e\n\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"
   doc: '[{"content":[{"styles":{},"text":"This week.","type":"text"}],"type":"paragraph"}]'
-  condition: '{"combinator":"and","entries":[],"kind":"group"}'
+  segment_version: 1
   send_state: 'sent'
   sending_started_at: '{{hoursAgo 30}}'
   sent_at: '{{hoursAgo 30}}'
@@ -4413,7 +4416,6 @@
   link_tracking: true
   body: "\u003c!DOCTYPE html\u003e\n\u003chtml xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e\n\u003cmeta name=\"x-apple-disable-message-reformatting\"\u003e\n\u003cmeta name=\"color-scheme\" content=\"light\"\u003e\n\u003cmeta name=\"supported-color-schemes\" content=\"light\"\u003e\n\u003ctitle\u003e\u003c/title\u003e\n\u003c/head\u003e\n\u003cbody style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\"\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"\u003e\u003ctr\u003e\u003ctd align=\"center\" style=\"padding:24px 0\"\u003e\n\u003c!--[if mso]\u003e\u003ctable role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"\u003e\u003ctr\u003e\u003ctd\u003e\u003c![endif]--\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\"\u003e\n\u003ctr\u003e\u003ctd style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"\u003e\u003cp style=\"margin:0 0 12px\"\u003eSale.\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\n\u003c/table\u003e\n\u003c!--[if mso]\u003e\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c![endif]--\u003e\n\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"
   doc: '[{"content":[{"styles":{},"text":"Sale.","type":"text"}],"type":"paragraph"}]'
-  condition: '{"combinator":"and","entries":[],"kind":"group"}'
   send_state: 'sent'
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
@@ -4434,7 +4436,6 @@
   link_tracking: true
   body: "\u003c!DOCTYPE html\u003e\n\u003chtml xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e\n\u003cmeta name=\"x-apple-disable-message-reformatting\"\u003e\n\u003cmeta name=\"color-scheme\" content=\"light\"\u003e\n\u003cmeta name=\"supported-color-schemes\" content=\"light\"\u003e\n\u003ctitle\u003e\u003c/title\u003e\n\u003c/head\u003e\n\u003cbody style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\"\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"\u003e\u003ctr\u003e\u003ctd align=\"center\" style=\"padding:24px 0\"\u003e\n\u003c!--[if mso]\u003e\u003ctable role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"\u003e\u003ctr\u003e\u003ctd\u003e\u003c![endif]--\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\"\u003e\n\u003ctr\u003e\u003ctd style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"\u003e\u003cp style=\"margin:0 0 12px\"\u003eSale.\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\n\u003c/table\u003e\n\u003c!--[if mso]\u003e\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c![endif]--\u003e\n\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"
   doc: '[{"content":[{"styles":{},"text":"Sale.","type":"text"}],"type":"paragraph"}]'
-  condition: '{"combinator":"and","entries":[],"kind":"group"}'
   send_state: 'sent'
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
@@ -4464,7 +4465,7 @@
   integration_id: 928030
   send_state: sending
   sending_started_at: '{{hoursAgo 1}}'
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   workspace_id: 928030
   segment_id: 928030
   created_at: '2026-01-01 00:00:00'
@@ -4717,7 +4718,7 @@
   hold_reason: no_integration
   workspace_id: 919100
   segment_id: 919100
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -4748,7 +4749,7 @@
   integration_id: 919401
   segment_id: 919800
   send_state: sent
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
+  segment_version: 1
   sending_started_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
   workspace_id: 919400
@@ -4886,7 +4887,7 @@
   integration_id: 995060
   workspace_id: 920200
   segment_id: 920200
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5069,7 +5070,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 998000
   segment_id: 998000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5089,7 +5090,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 998010
   segment_id: 998010
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5130,7 +5131,7 @@
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 1000400
   segment_id: 1000400
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
   link_preview: true
@@ -5152,7 +5153,7 @@
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 1000410
   segment_id: 1000410
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
   link_preview: true
@@ -5174,7 +5175,7 @@
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 1000420
   segment_id: 1000420
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
   link_preview: true
@@ -5209,7 +5210,7 @@
   sent_at: '{{daysAgo 40}}'
   workspace_id: 96
   segment_id: 60096
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -5230,7 +5231,7 @@
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1010000
   segment_id: 1010000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -5362,7 +5363,7 @@
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1040000
   segment_id: 1040000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
   link_preview: true
@@ -5532,7 +5533,7 @@
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 95
   segment_id: 7720
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
   link_preview: true
@@ -5571,7 +5572,7 @@
   archived_at: '{{hoursAgo 1}}'
   workspace_id: 1090000
   segment_id: 1090000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5591,7 +5592,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 1110022
   segment_id: 1110022
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5653,7 +5654,7 @@
   integration_id: 1100000
   workspace_id: 920000
   segment_id: 920000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5671,7 +5672,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 96
   segment_id: 60096
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5713,7 +5714,7 @@
   local_time: '10:00'
   workspace_id: 920700
   segment_id: 920700
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5734,7 +5735,7 @@
   local_time: '02:30'
   workspace_id: 920700
   segment_id: 920700
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5755,7 +5756,7 @@
   local_time: '02:30'
   workspace_id: 920700
   segment_id: 920700
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5778,7 +5779,7 @@
   integration_id: 920701
   workspace_id: 920700
   segment_id: 920700
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5803,7 +5804,7 @@
   integration_id: 920701
   workspace_id: 920700
   segment_id: 920700
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5826,7 +5827,7 @@
   local_time: '12:00'
   workspace_id: 920730
   segment_id: 920730
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -5847,7 +5848,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903500
   segment_id: 903500
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5866,7 +5867,7 @@
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 903500
   segment_id: 903500
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5885,7 +5886,7 @@
   style: *bcrelayStyle
   send_state: draft
   workspace_id: 903800
-  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}}]}'
+  segment_id: 903801
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5902,7 +5903,7 @@
   style: *bcrelayStyle
   send_state: draft
   workspace_id: 903800
-  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@four.surge.test"}}]}'
+  segment_id: 903802
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5919,7 +5920,7 @@
   style: *bcrelayStyle
   send_state: draft
   workspace_id: 903800
-  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}}]}'
+  segment_id: 903803
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5937,7 +5938,6 @@
   segment_id: 903800
   send_state: draft
   workspace_id: 903800
-  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
@@ -5954,7 +5954,7 @@
   sending_started_at: '{{daysAgo 60}}'
   workspace_id: 1310000
   segment_id: 1310000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 60}}'
   link_preview: true
@@ -5971,7 +5971,7 @@
   sending_started_at: '{{daysAgo 60}}'
   workspace_id: 1310000
   segment_id: 1310000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 60}}'
   link_preview: true
@@ -5988,7 +5988,7 @@
   sending_started_at: '{{daysAgo 60}}'
   workspace_id: 1310000
   segment_id: 1310000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 60}}'
   link_preview: true
@@ -6188,7 +6188,6 @@
   sending_started_at: '{{daysAgo 2}}'
   sent_at: '{{daysAgo 2}}'
   workspace_id: 928210
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true

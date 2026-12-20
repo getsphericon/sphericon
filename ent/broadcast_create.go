@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -280,9 +279,17 @@ func (_c *BroadcastCreate) SetNillableTopicID(v *int64) *BroadcastCreate {
 	return _c
 }
 
-// SetCondition sets the "condition" field.
-func (_c *BroadcastCreate) SetCondition(v *conditiontree.Segment) *BroadcastCreate {
-	_c.mutation.SetCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_c *BroadcastCreate) SetSegmentVersion(v int64) *BroadcastCreate {
+	_c.mutation.SetSegmentVersion(v)
+	return _c
+}
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableSegmentVersion(v *int64) *BroadcastCreate {
+	if v != nil {
+		_c.SetSegmentVersion(*v)
+	}
 	return _c
 }
 
@@ -810,9 +817,9 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldDoc, field.TypeJSON, value)
 		_node.Doc = value
 	}
-	if value, ok := _c.mutation.Condition(); ok {
-		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
-		_node.Condition = value
+	if value, ok := _c.mutation.SegmentVersion(); ok {
+		_spec.SetField(broadcast.FieldSegmentVersion, field.TypeInt64, value)
+		_node.SegmentVersion = &value
 	}
 	if value, ok := _c.mutation.SendState(); ok {
 		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
@@ -1349,21 +1356,27 @@ func (u *BroadcastUpsert) ClearTopicID() *BroadcastUpsert {
 	return u
 }
 
-// SetCondition sets the "condition" field.
-func (u *BroadcastUpsert) SetCondition(v *conditiontree.Segment) *BroadcastUpsert {
-	u.Set(broadcast.FieldCondition, v)
+// SetSegmentVersion sets the "segment_version" field.
+func (u *BroadcastUpsert) SetSegmentVersion(v int64) *BroadcastUpsert {
+	u.Set(broadcast.FieldSegmentVersion, v)
 	return u
 }
 
-// UpdateCondition sets the "condition" field to the value that was provided on create.
-func (u *BroadcastUpsert) UpdateCondition() *BroadcastUpsert {
-	u.SetExcluded(broadcast.FieldCondition)
+// UpdateSegmentVersion sets the "segment_version" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateSegmentVersion() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldSegmentVersion)
 	return u
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (u *BroadcastUpsert) ClearCondition() *BroadcastUpsert {
-	u.SetNull(broadcast.FieldCondition)
+// AddSegmentVersion adds v to the "segment_version" field.
+func (u *BroadcastUpsert) AddSegmentVersion(v int64) *BroadcastUpsert {
+	u.Add(broadcast.FieldSegmentVersion, v)
+	return u
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (u *BroadcastUpsert) ClearSegmentVersion() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldSegmentVersion)
 	return u
 }
 
@@ -2113,24 +2126,31 @@ func (u *BroadcastUpsertOne) ClearTopicID() *BroadcastUpsertOne {
 	})
 }
 
-// SetCondition sets the "condition" field.
-func (u *BroadcastUpsertOne) SetCondition(v *conditiontree.Segment) *BroadcastUpsertOne {
+// SetSegmentVersion sets the "segment_version" field.
+func (u *BroadcastUpsertOne) SetSegmentVersion(v int64) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.SetCondition(v)
+		s.SetSegmentVersion(v)
 	})
 }
 
-// UpdateCondition sets the "condition" field to the value that was provided on create.
-func (u *BroadcastUpsertOne) UpdateCondition() *BroadcastUpsertOne {
+// AddSegmentVersion adds v to the "segment_version" field.
+func (u *BroadcastUpsertOne) AddSegmentVersion(v int64) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateCondition()
+		s.AddSegmentVersion(v)
 	})
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (u *BroadcastUpsertOne) ClearCondition() *BroadcastUpsertOne {
+// UpdateSegmentVersion sets the "segment_version" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateSegmentVersion() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.ClearCondition()
+		s.UpdateSegmentVersion()
+	})
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (u *BroadcastUpsertOne) ClearSegmentVersion() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearSegmentVersion()
 	})
 }
 
@@ -3099,24 +3119,31 @@ func (u *BroadcastUpsertBulk) ClearTopicID() *BroadcastUpsertBulk {
 	})
 }
 
-// SetCondition sets the "condition" field.
-func (u *BroadcastUpsertBulk) SetCondition(v *conditiontree.Segment) *BroadcastUpsertBulk {
+// SetSegmentVersion sets the "segment_version" field.
+func (u *BroadcastUpsertBulk) SetSegmentVersion(v int64) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.SetCondition(v)
+		s.SetSegmentVersion(v)
 	})
 }
 
-// UpdateCondition sets the "condition" field to the value that was provided on create.
-func (u *BroadcastUpsertBulk) UpdateCondition() *BroadcastUpsertBulk {
+// AddSegmentVersion adds v to the "segment_version" field.
+func (u *BroadcastUpsertBulk) AddSegmentVersion(v int64) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateCondition()
+		s.AddSegmentVersion(v)
 	})
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (u *BroadcastUpsertBulk) ClearCondition() *BroadcastUpsertBulk {
+// UpdateSegmentVersion sets the "segment_version" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateSegmentVersion() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.ClearCondition()
+		s.UpdateSegmentVersion()
+	})
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (u *BroadcastUpsertBulk) ClearSegmentVersion() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearSegmentVersion()
 	})
 }
 

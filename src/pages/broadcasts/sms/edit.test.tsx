@@ -197,7 +197,7 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
     .toBeVisible()
   expect(asked).toEqual([
     {
-      condition: EVERYONE.condition,
+      segmentId: EVERYONE.id,
       channel: 'sms',
       schedule: { kind: 'moment', at: '2030-05-06T21:00' },
     },
@@ -231,7 +231,7 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
     .poll(() => asked)
     .toEqual([
       {
-        condition: EVERYONE.condition,
+        segmentId: EVERYONE.id,
         channel: 'sms',
         schedule: { kind: 'localTime', date: '2030-05-06', time: '21:00' },
       },
@@ -265,7 +265,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   await expect
     .element(dialog.getByText(/4 of them \(40%\) would wait for their sending window/))
     .toBeVisible()
-  expect(asked).toEqual([{ condition: EVERYONE.condition, channel: 'sms' }])
+  expect(asked).toEqual([{ segmentId: EVERYONE.id, channel: 'sms' }])
 })
 
 // Send now asks the server first, through the review its confirmation shows (ADR 0203, ADR 0272):

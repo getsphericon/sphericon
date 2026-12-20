@@ -903,18 +903,19 @@ export default interface Resources {
       },
       "searchPlaceholder": "Search by name",
       "segment": {
-        "archived": "The source segment is archived.",
-        "changed": "The source segment has changed.",
-        "entry": "Segment entry · revision {{revision}} · {{at}}",
+        "archived": "The segment is archived",
+        "cellNewer": "version {{version}}, a newer one is available",
+        "cellVersion": "version {{version}}",
+        "entry": "Segment entry · version {{version}} · {{at}}",
+        "follows": "Follows the latest version of the segment; publishing pins it",
         "gap": "Segment observation reset after a gap on {{at}}.",
         "initializing": "Establishing the Segment baseline",
         "label": "Segment",
-        "refresh": "Refresh reviewed segment",
-        "refreshPending": "Save to review the updated segment.",
+        "livePinned": "The live version observes {{name}} at version {{version}}",
+        "newer": "The segment has a newer version ({{version}}). Publishing the draft adopts it.",
+        "pinned": "Observing version {{version}} of the segment, pinned at Publish",
         "required": "Select a segment",
-        "reviewed": "Reviewed copy of {{name}} · revision {{revision}}",
-        "saveToReview": "Save to review the selected segment.",
-        "unavailable": "The source segment could not be read."
+        "unavailable": "The segment could not be read"
       },
       "sendBeforeWaitWarning": {
         "message": "This Step can send before a Wait. Add a Wait before it if Contacts need time to act.",
@@ -1145,8 +1146,9 @@ export default interface Resources {
       "actions": "Broadcast actions",
       "addBroadcast": "Add broadcast",
       "audience": {
+        "changedSince": "The segment has changed since (version {{version}})",
         "choicesFailed": "Could not load segment choices",
-        "copied": "Its audience is the segment's conditions as they were when it was scheduled or sent: editing the segment since changes nothing for it",
+        "condition": "Conditions: {{condition}}",
         "create": "Create a segment",
         "description": "To send to everyone, choose a segment with no conditions",
         "label": "Audience",
@@ -1155,6 +1157,7 @@ export default interface Resources {
         "lookupFailed": "Could not load selected segment",
         "more": "Load more segments",
         "noChoices": "No segments found",
+        "none": "—",
         "placeholder": "Choose a segment",
         "retryLookup": "Retry loading selected segment",
         "search": "Search segments",
@@ -2979,11 +2982,13 @@ export default interface Resources {
         "medium": "UTM medium",
         "never": "Never",
         "newVisit": "New Visitor",
+        "newerVersion": "The Segment has a newer version, {{version}}. Publishing adopts it.",
         "nextVisit": "On the next visit",
         "normal": "Normal",
         "notInSegment": "Outside the existing Segment",
         "open": "Open the popup",
         "pages": "Pages this visit",
+        "pinnedVersion": "Reads version {{version}} of the Segment, pinned at Publish",
         "priority": "Form priority",
         "priorityAndFrequency": "Priority and frequency",
         "referrer": "Entry referrer",
@@ -3616,7 +3621,28 @@ export default interface Resources {
       "subjectLastOrder": "Last Order placed",
       "subjectOrderRevenue": "Order revenue",
       "subjectOrders": "Orders",
-      "subjectTag": "Tag {{name}}"
+      "subjectTag": "Tag {{name}}",
+      "uses": {
+        "behind": "latest is {{latest}}",
+        "kind": "Used as",
+        "name": "Name",
+        "notice": "{{uses}} stays on version {{version}}" | "{{uses}} stay on version {{version}}",
+        "noticeAutomations": "{{count}} automation" | "{{count}} automations",
+        "noticeBroadcasts": "{{count}} broadcast" | "{{count}} broadcasts",
+        "noticeForms": "{{count}} on-site form" | "{{count}} on-site forms",
+        "noticeTitle": "Saving a changed condition makes version {{next}}",
+        "title": "Used by",
+        "version": "Version"
+      },
+      "versions": {
+        "author": "Made by",
+        "empty": "No versions",
+        "latest": "Latest",
+        "madeAt": "Made",
+        "noAuthor": "Nobody",
+        "number": "Version",
+        "title": "Versions"
+      }
     },
     "settings": {
       "agentConnections": {
@@ -5145,8 +5171,11 @@ export default interface Resources {
     "usedByKind": {
       "automation": "Automation",
       "broadcast": "Broadcast",
+      "enrollment": "Enrollment",
+      "onsiteForm": "On-site form",
       "rule": "Rule",
-      "segment": "Segment"
+      "segment": "Segment",
+      "segmentErasure": "Segment erasure"
     },
     "userMenu": {
       "account": "Account",

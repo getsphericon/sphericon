@@ -1139,25 +1139,24 @@ model DateTriggerInput {
   ...DateOccurrenceInput;
 }
 
-/** A reviewed copy of a saved Segment (ADR 0303). */
+/** A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version. */
 model SegmentTrigger {
   kind: "segment";
-  segmentId: EntityId;
-  segmentName: Name;
-  segmentRevision: Revision;
-  condition: SegmentCondition;
+
+  /** The segment the trigger observes, by its live reference */
+  segment: SegmentRef;
+
+  /** The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft */
+  segmentVersion: VersionNumber | null;
+
   entryPolicy: EntryPolicy;
   cooldownHours: EntryCooldownHours;
 }
 
-/** Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed. */
+/** Select a saved Segment. The draft follows the segment's latest version, and Publish pins it. */
 model SegmentTriggerInput {
   kind: "segment";
   segmentId: EntityId;
-
-  /** Replace the reviewed audience with the Segment's current Condition and source metadata. */
-  refresh?: boolean = false;
-
   entryPolicy?: EntryPolicy = EntryPolicy.once;
   cooldownHours?: EntryCooldownHours = 1;
 }

@@ -2,8 +2,9 @@
 // a row is removed, or changed in a way that would break what uses it (a Custom field's type), it
 // asks every module that may hold the row whether it does, and refuses with a *liveuse.Error naming
 // them. The Workspace's postal address is held the same way by the marketing email still to send
-// (ADR 0156), so it is not cleared while that work is live. A Tag and a Custom field are held through Definition use (a Segment's Condition, the live
-// version or the draft of a kept Automation or Rule, the Condition an armed Broadcast copied), an
+// (ADR 0156), so it is not cleared while that work is live. A Tag and a Custom field are held through Definition use (a Segment's Condition or the version a
+// running Contact erasure of it pinned, the live version or the draft of a kept Automation or Rule,
+// the Segment version an armed Broadcast pinned), an
 // Integration and a Sending domain through Live use (the work that will still send through them).
 //
 // It sits at the top of orchestration because the holders are the Segments below it and the
@@ -28,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms/onsiteformsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -42,6 +44,7 @@ type Module struct {
 	automations *automationsuse.Module
 	rules       *rulesuse.Module
 	broadcasts  *broadcastsuse.Module
+	forms       *onsiteformsuse.Module
 }
 
 // New builds the Removal check over the resolver a send builds its sender with: a Sending domain's
@@ -50,18 +53,23 @@ type Module struct {
 func New(senders *messaging.Resolver) *Module {
 	return &Module{
 		senders: senders, segments: segmentsuse.New(), automations: automationsuse.New(), rules: rulesuse.New(),
-		broadcasts: broadcastsuse.New(),
+		broadcasts: broadcastsuse.New(), forms: onsiteformsuse.New(),
 	}
 }
 
 // Tag checks that nothing holds the Tag with the name, in Definition use: a Segment's Condition
 // (archived ones too, a leaf or an event test's filter, ADR 0153), a step, the Trigger's filter or a
 // Branch's Condition of a kept Automation's live version or draft (ADR 0133, ADR 0124), a kept
-// Rule's live version or draft (a Condition leaf or a tag Action) and the Condition an armed
-// Broadcast copied from its Segment (ADR 0065). Each names the Tag, not its id, so it would
+// Rule's live version or draft (a Condition leaf or a tag Action), the Condition of the Segment
+// version an armed Broadcast pinned and the one a published On-site form pinned (ADR 0316). Each names
+// the Tag, not its id, so it would
 // silently stop matching or applying. It returns nil, or a *liveuse.Error naming them in that order.
 func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) error {
 	segs, err := m.segments.UsingTag(ctx, l, name)
+	if err != nil {
+		return err
+	}
+	erasing, err := m.segments.ErasingWithTag(ctx, l, name)
 	if err != nil {
 		return err
 	}
@@ -77,7 +85,11 @@ func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) e
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed)))
+	forms, err := m.forms.UsingTag(ctx, l, name)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms)))
 }
 
 // CustomFieldRetype checks that nothing holds the Custom field key against a retype to type t, in
@@ -96,6 +108,10 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 	if err != nil {
 		return err
 	}
+	erasing, err := m.segments.ErasingUnfitForCustomFieldType(ctx, l, key, t)
+	if err != nil {
+		return err
+	}
 	autos, err := m.automations.UsingCustomField(ctx, l, key, t)
 	if err != nil {
 		return err
@@ -108,7 +124,11 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed)))
+	forms, err := m.forms.UnfitForCustomFieldType(ctx, l, key, t)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms)))
 }
 
 // Topic checks that no Live use sends under the Topic with the id (ADR 0276, ADR 0099): an active

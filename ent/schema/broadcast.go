@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -31,7 +30,7 @@ import (
 // Its figures are read from its recipients and their Outbound messages (ADR 0015), at any age (ADR
 // 0215). Its content, name, Segment, Topic and
 // Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
-// approves it (ADR 0132); its lifecycle fields (send state, schedule, the copied Condition, archive) are
+// approves it (ADR 0132); its lifecycle fields (send state, schedule, the pinned Segment version, archive) are
 // not.
 type Broadcast struct {
 	ent.Schema
@@ -136,12 +135,14 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// The Segment's Condition, copied when the Broadcast leaves draft (schedule, send) and
-		// dropped when it returns to draft (ADR 0065): the plan resolves Recipients from it, so a
-		// later edit of the Segment changes nothing for an armed Broadcast, and segment_id stays
-		// as provenance. Nil on a draft; jsonb (ADR 0169).
-		field.JSON("condition", &conditiontree.Segment{}).
-			Optional(),
+		// The Segment version the Broadcast pinned when it left draft (schedule, send) and dropped
+		// when it returned to draft (ADR 0316, amending ADR 0065): the plan resolves Recipients from
+		// that version's Condition, so a later edit of the Segment changes nothing for an armed
+		// Broadcast. Nil on a draft, which follows the latest version.
+		field.Int64("segment_version").
+			Optional().
+			Nillable().
+			Annotations(NoKey{Reason: "The pin is read with segment_id as one pair; the version row is kept with its Segment."}),
 		// The Integration of the Broadcast's Channel it sends through; nil means that Channel's
 		// default.
 		field.Int64("integration_id").

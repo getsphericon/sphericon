@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersion is one copy of an Automation's definition: its Trigger, exit and goal matchers
@@ -78,10 +77,19 @@ func (AutomationVersion) Fields() []ent.Field {
 		field.JSON("trigger_date", &datetrigger.Date{}).
 			Annotations(Authored{}).
 			Optional(),
-		// A Segment Trigger keeps the reviewed Condition and its source (ADR 0303).
-		field.JSON("trigger_segment", &segmenttrigger.Snapshot{}).
+		// A Segment entry Trigger names its Segment (ADR 0316, amending ADR 0303); it keeps no copy of
+		// the Segment's Condition or name. NULL for an Event or a date Trigger.
+		field.Int64("trigger_segment_id").
 			Annotations(Authored{}).
-			Optional(),
+			Optional().
+			Nillable(),
+		// The number of the Segment version the live version pinned at Publish, which its observation
+		// reads; NULL in a draft, which follows the Segment's latest version.
+		field.Int64("trigger_segment_version").
+			Annotations(Attribute("pinned at Publish with the Segment version the Trigger observes, null in a draft")).
+			Positive().
+			Optional().
+			Nillable(),
 		// The Event matchers that end an active Enrollment on this version early (`exited`), a
 		// jsonb list (ADR 0169), and the one that ends it as having reached its goal
 		// (`goal_reached`), a jsonb object, NULL for none (ADR 0133, eventmatcher.Matcher). Each is
@@ -121,6 +129,13 @@ func (AutomationVersion) Fields() []ent.Field {
 func (AutomationVersion) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("runs", AutomationRun.Type),
+		// The Segment of a Segment entry Trigger. A Segment is archived, never deleted (ADR 0100), so
+		// the reference always resolves, as history too: only Workspace erasure purges it, after the
+		// versions.
+		edge.To("trigger_segment", Segment.Type).
+			Field("trigger_segment_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 
@@ -131,6 +146,8 @@ func (AutomationVersion) Indexes() []ent.Index {
 		index.Fields("workspace_id", "trigger_action").
 			Annotations(entsql.IndexWhere(PublicationStateColumn + " = 'live'")).
 			StorageKey("automation_versions_live_trigger_action"),
+		// The Automations that name a Segment: the Segment use and the Removal check read them.
+		index.Fields("workspace_id", "trigger_segment_id"),
 		// The date scheduler's tick: the live versions with a date Trigger, across Workspaces, a
 		// few among many.
 		index.Fields("workspace_id", "automation_id").

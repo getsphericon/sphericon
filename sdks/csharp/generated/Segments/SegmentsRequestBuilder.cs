@@ -26,14 +26,14 @@ namespace Sphericon.Generated.Segments
         }
         /// <summary>Gets an item from the Sphericon.Generated.segments.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.SegmentsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Segments.Item.SegmentsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.ItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Segments.Item.ItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Segments.Item.SegmentsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("%2Did", position);
+                return new global::Sphericon.Generated.Segments.Item.ItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -6,7 +6,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+      # The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
       class SegmentEnrollmentEntry
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -33,13 +33,13 @@ module Sphericon
           @backing_store.set("observedAt", value)
         end
 
-        # The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-        def revision
-          @backing_store.get("revision")
+        # The number of the Segment version the Trigger had pinned when the entry was observed
+        def version
+          @backing_store.get("version")
         end
 
-        def revision=(value)
-          @backing_store.set("revision", value)
+        def version=(value)
+          @backing_store.set("version", value)
         end
 
         # Instantiates a new SegmentEnrollmentEntry and sets the default values.
@@ -63,7 +63,7 @@ module Sphericon
         def get_field_deserializers
           {
             "observedAt" => ->(n) { @backing_store.set("observedAt", n.get_date_time_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) }
+            "version" => ->(n) { @backing_store.set("version", n.get_number_value) }
           }
         end
 
@@ -74,7 +74,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_date_time_value("observedAt", @backing_store.get("observedAt"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
+          writer.write_number_value("version", @backing_store.get("version"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

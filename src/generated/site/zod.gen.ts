@@ -4399,12 +4399,11 @@ export const zSavedEnrollmentTarget = z.object({
 });
 
 /**
- * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
  */
 export const zSegmentTriggerInput = z.strictObject({
   kind: z.enum(['segment']),
   segmentId: zEntityId,
-  refresh: z.boolean().optional().default(false),
   entryPolicy: zEntryPolicy.optional().default('once'),
   cooldownHours: zEntryCooldownHours.optional().default(1)
 });
@@ -6086,31 +6085,6 @@ export const zSiteOnsiteFormReadUrlRule = z.object({
   value: z.string()
 });
 
-export const zSiteOnsiteFormEditableDefinition = z.object({
-  content: z.unknown(),
-  audience: zSiteOnsiteFormAudience,
-  segmentId: zEntityId.exactOptional(),
-  delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
-  urlInclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
-  urlExclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
-  device: zSiteOnsiteFormDevice.exactOptional(),
-  visitor: zFormVisitKind.exactOptional(),
-  entryCampaign: zSiteOnsiteFormReadEntryCampaign.exactOptional(),
-  entryReferrer: zSiteOnsiteFormReadUrlRule.exactOptional(),
-  manual: z.boolean().exactOptional(),
-  showPopupDirectly: z.boolean().exactOptional(),
-  scrollPercent: z.int().gte(0).lte(100).exactOptional(),
-  exitIntent: z.boolean().exactOptional(),
-  clickSelector: z.string().exactOptional(),
-  minPages: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  event: z.string().exactOptional(),
-  placement: z.string().exactOptional(),
-  priority: zSiteOnsiteFormPriority.exactOptional(),
-  closeFrequency: zSiteOnsiteFormCloseFrequency.exactOptional(),
-  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  schedule: zSiteOnsiteFormReadSchedule.exactOptional()
-});
-
 export const zSiteOnsiteFormUrlRule = z.strictObject({
   operator: zSiteOnsiteFormUrlMatch,
   value: z.string()
@@ -7692,6 +7666,7 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   content: zSiteEmailBroadcastContentInput,
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
+  segmentVersion: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -7746,6 +7721,7 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   content: zSiteSmsBroadcastContentInput,
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
+  segmentVersion: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -9219,6 +9195,7 @@ export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
   content: zSiteTelegramBroadcastContentInput,
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
+  segmentVersion: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -10367,14 +10344,6 @@ export const zScheduleBroadcastInput = z.object({
 });
 
 /**
- * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
- */
-export const zSegmentEnrollmentEntry = z.object({
-  revision: zRevision,
-  observedAt: zTimestamp
-});
-
-/**
  * Observation of the current Segment Trigger. Present while that Trigger is active.
  */
 export const zSegmentObservation = z.object({
@@ -10612,21 +10581,6 @@ export const zSiteBroadcastFigures = z.object({
 });
 
 /**
- * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
- */
-export const zSiteBroadcastLifecycle = z.object({
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp
-});
-
-/**
  * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
  */
 export const zSiteBroadcastOutsideWindowResult = z.object({
@@ -10654,48 +10608,6 @@ export const zSiteBroadcastProgress = z.object({
 export const zSiteBroadcastRevenue = z.object({
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient
-});
-
-/**
- * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
- */
-export const zSiteBroadcastState = z.object({
-  id: zEntityId,
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp,
-  progress: zSiteBroadcastProgress.nullable()
-});
-
-/**
- * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
- * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
- */
-export const zSiteBroadcastSummary = z.object({
-  id: zEntityId,
-  name: zName,
-  channel: zBroadcastChannel,
-  segmentId: zEntityId.nullable(),
-  topicId: zEntityId.nullable(),
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp,
-  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  unsent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  stats: zBroadcastFigures
 });
 
 /**
@@ -10932,30 +10844,6 @@ export const zSiteEmailBroadcastFigures = z.object({
 });
 
 /**
- * An email broadcast as its editor and its report read it (ADR 0210)
- */
-export const zSiteEmailBroadcastResource = z.object({
-  id: zEntityId,
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp,
-  progress: zSiteBroadcastProgress.nullable(),
-  stats: zSiteEmailBroadcastFigures,
-  name: zName,
-  segmentId: zEntityId.nullable(),
-  topicId: zEntityId.nullable(),
-  integrationId: zEntityId.nullable(),
-  content: zSiteEmailBroadcastContent,
-  warnings: z.array(zLintFinding).exactOptional()
-});
-
-/**
  * Reusable email template used by the site UI
  */
 export const zSiteEmailTemplateResource = z.object({
@@ -11181,21 +11069,6 @@ export const zSiteMembershipResource = z.object({
   createdAt: zTimestamp
 });
 
-/**
- * Publication status and the draft definition, or the live definition when no draft exists.
- */
-export const zSiteOnsiteFormDetail = z.object({
-  id: zEntityId,
-  name: z.string(),
-  format: zSiteOnsiteFormFormat,
-  revision: zRevision,
-  activityState: zSiteOnsiteFormActivityState,
-  archivedAt: zTimestamp.nullable(),
-  liveVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  draftVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  definition: zSiteOnsiteFormEditableDefinition.exactOptional()
-});
-
 export const zSiteOnsiteFormListItem = z.object({
   id: zEntityId,
   name: z.string(),
@@ -11398,30 +11271,6 @@ export const zSiteSmsBroadcastFigures = z.object({
 });
 
 /**
- * An SMS broadcast as its editor and its report read it (ADR 0210)
- */
-export const zSiteSmsBroadcastResource = z.object({
-  id: zEntityId,
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp,
-  progress: zSiteBroadcastProgress.nullable(),
-  stats: zSiteSmsBroadcastFigures,
-  name: zName,
-  segmentId: zEntityId.nullable(),
-  topicId: zEntityId.nullable(),
-  integrationId: zEntityId.nullable(),
-  content: zSiteSmsBroadcastContent,
-  contentHeldAt: zTimestamp.exactOptional()
-});
-
-/**
  * Last activity observed for one connected store.
  */
 export const zSiteStoreActivity = z.object({
@@ -11491,29 +11340,6 @@ export const zSiteTelegramBroadcastFigures = z.object({
   firstDueAt: zTimestamp.nullable(),
   lastDueAt: zTimestamp.nullable(),
   notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
- * A Telegram broadcast as its editor and its report read it (ADR 0210)
- */
-export const zSiteTelegramBroadcastResource = z.object({
-  id: zEntityId,
-  sendState: zBroadcastSendState,
-  holdReason: zHoldReason.nullable(),
-  schedule: zBroadcastSchedule.nullable(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
-  archivedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp,
-  progress: zSiteBroadcastProgress.nullable(),
-  stats: zSiteTelegramBroadcastFigures,
-  name: zName,
-  segmentId: zEntityId.nullable(),
-  topicId: zEntityId.nullable(),
-  integrationId: zEntityId.nullable(),
-  content: zSiteTelegramBroadcastContent
 });
 
 /**
@@ -12230,8 +12056,10 @@ export const zUsedByKind = z.enum([
   'broadcast',
   'automation',
   'segment',
+  'segmentErasure',
   'rule',
-  'enrollment'
+  'enrollment',
+  'onsiteForm'
 ]);
 
 /**
@@ -12311,6 +12139,254 @@ export const zSiteUpdateMeInput = z.strictObject({
   emailVerified: z.unknown().exactOptional(),
   signupSurveyDue: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional()
+});
+
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export const zVersionNumber = z.int();
+
+/**
+ * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
+ */
+export const zSegmentEnrollmentEntry = z.object({
+  version: zVersionNumber,
+  observedAt: zTimestamp
+});
+
+/**
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ */
+export const zSegmentRef = z.object({
+  id: zEntityId,
+  name: zName,
+  archivedAt: zTimestamp.nullable(),
+  version: zVersionNumber
+});
+
+/**
+ * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
+ */
+export const zSegmentTrigger = z.object({
+  kind: z.enum(['segment']),
+  segment: zSegmentRef,
+  segmentVersion: zVersionNumber.nullable(),
+  entryPolicy: zEntryPolicy,
+  cooldownHours: zEntryCooldownHours
+});
+
+/**
+ * One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one
+ */
+export const zSegmentUse = z.object({
+  id: zEntityId,
+  kind: zUsedByKind,
+  name: zName,
+  channel: zBroadcastChannel.nullable(),
+  segmentVersion: zVersionNumber
+});
+
+/**
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ */
+export const zSegmentUseList = z.object({
+  items: z.array(zSegmentUse)
+});
+
+/**
+ * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
+ */
+export const zSiteBroadcastLifecycle = z.object({
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp
+});
+
+/**
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
+ */
+export const zSiteBroadcastOutsideWindowInput = z.strictObject({
+  segmentId: zEntityId,
+  segmentVersion: zVersionNumber.exactOptional(),
+  channel: zBroadcastChannel,
+  integrationId: zEntityId.nullable().exactOptional(),
+  schedule: zSiteBroadcastScheduleInput.exactOptional()
+});
+
+/**
+ * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
+ */
+export const zSiteBroadcastState = z.object({
+  id: zEntityId,
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  progress: zSiteBroadcastProgress.nullable()
+});
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ */
+export const zSiteBroadcastSummary = z.object({
+  id: zEntityId,
+  name: zName,
+  channel: zBroadcastChannel,
+  segment: zSegmentRef.nullable(),
+  topicId: zEntityId.nullable(),
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  unsent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  stats: zBroadcastFigures
+});
+
+/**
+ * An email broadcast as its editor and its report read it (ADR 0210)
+ */
+export const zSiteEmailBroadcastResource = z.object({
+  id: zEntityId,
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  progress: zSiteBroadcastProgress.nullable(),
+  stats: zSiteEmailBroadcastFigures,
+  name: zName,
+  segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  content: zSiteEmailBroadcastContent,
+  warnings: z.array(zLintFinding).exactOptional()
+});
+
+export const zSiteOnsiteFormEditableDefinition = z.object({
+  content: z.unknown(),
+  audience: zSiteOnsiteFormAudience,
+  segmentId: zEntityId.exactOptional(),
+  delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
+  urlInclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
+  urlExclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
+  device: zSiteOnsiteFormDevice.exactOptional(),
+  visitor: zFormVisitKind.exactOptional(),
+  entryCampaign: zSiteOnsiteFormReadEntryCampaign.exactOptional(),
+  entryReferrer: zSiteOnsiteFormReadUrlRule.exactOptional(),
+  manual: z.boolean().exactOptional(),
+  showPopupDirectly: z.boolean().exactOptional(),
+  scrollPercent: z.int().gte(0).lte(100).exactOptional(),
+  exitIntent: z.boolean().exactOptional(),
+  clickSelector: z.string().exactOptional(),
+  minPages: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  event: z.string().exactOptional(),
+  placement: z.string().exactOptional(),
+  priority: zSiteOnsiteFormPriority.exactOptional(),
+  closeFrequency: zSiteOnsiteFormCloseFrequency.exactOptional(),
+  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  schedule: zSiteOnsiteFormReadSchedule.exactOptional(),
+  segmentVersion: zVersionNumber.nullable()
+});
+
+/**
+ * The Segment version a published On-site form's audience pinned (ADR 0316)
+ */
+export const zSiteOnsiteFormLiveSegment = z.object({
+  segmentId: zEntityId,
+  segmentVersion: zVersionNumber
+});
+
+/**
+ * Publication status and the draft definition, or the live definition when no draft exists.
+ */
+export const zSiteOnsiteFormDetail = z.object({
+  id: zEntityId,
+  name: z.string(),
+  format: zSiteOnsiteFormFormat,
+  revision: zRevision,
+  activityState: zSiteOnsiteFormActivityState,
+  archivedAt: zTimestamp.nullable(),
+  liveVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  draftVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  definition: zSiteOnsiteFormEditableDefinition.exactOptional(),
+  liveSegment: zSiteOnsiteFormLiveSegment.nullable()
+});
+
+/**
+ * An SMS broadcast as its editor and its report read it (ADR 0210)
+ */
+export const zSiteSmsBroadcastResource = z.object({
+  id: zEntityId,
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  progress: zSiteBroadcastProgress.nullable(),
+  stats: zSiteSmsBroadcastFigures,
+  name: zName,
+  segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  content: zSiteSmsBroadcastContent,
+  contentHeldAt: zTimestamp.exactOptional()
+});
+
+/**
+ * A Telegram broadcast as its editor and its report read it (ADR 0210)
+ */
+export const zSiteTelegramBroadcastResource = z.object({
+  id: zEntityId,
+  sendState: zBroadcastSendState,
+  segmentVersion: zVersionNumber.nullable(),
+  holdReason: zHoldReason.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  progress: zSiteBroadcastProgress.nullable(),
+  stats: zSiteTelegramBroadcastFigures,
+  name: zName,
+  segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  content: zSiteTelegramBroadcastContent
 });
 
 /**
@@ -13020,7 +13096,7 @@ export const zAutomationTrigger = z.union([
   }).and(zDateTrigger),
   z.object({
     kind: z.literal('segment')
-  }).and(z.lazy((): any => zSegmentTrigger))
+  }).and(zSegmentTrigger)
 ]);
 
 /**
@@ -13981,16 +14057,13 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A reviewed copy of a saved Segment (ADR 0303).
+ * One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving a changed condition makes the next one; a rename, an archive and a save that changes nothing make none.
  */
-export const zSegmentTrigger = z.object({
-  kind: z.enum(['segment']),
-  segmentId: zEntityId,
-  segmentName: zName,
-  segmentRevision: zRevision,
+export const zSegmentVersionResource = z.object({
+  number: zVersionNumber,
   condition: zSegmentCondition,
-  entryPolicy: zEntryPolicy,
-  cooldownHours: zEntryCooldownHours
+  author: zAuthor.nullable(),
+  createdAt: zTimestamp
 });
 
 /**
@@ -14014,16 +14087,6 @@ export const zSiteAutomationResource = z.object({
   createdAt: zTimestamp,
   updatedAt: zTimestamp,
   ended: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment
- */
-export const zSiteBroadcastOutsideWindowInput = z.strictObject({
-  condition: zSegmentConditionInput,
-  channel: zBroadcastChannel,
-  integrationId: zEntityId.nullable().exactOptional(),
-  schedule: zSiteBroadcastScheduleInput.exactOptional()
 });
 
 /**
@@ -14106,6 +14169,7 @@ export const zSiteSegmentResource = z.object({
   name: z.string(),
   condition: zSegmentCondition,
   archivedAt: zTimestamp.nullable(),
+  version: zVersionNumber,
   authors: z.array(zAuthor),
   revision: zRevision,
   createdAt: zTimestamp,
@@ -14168,6 +14232,7 @@ export const zSiteUpdateSegmentInput = z.strictObject({
   condition: zSegmentConditionInput.exactOptional(),
   id: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
+  version: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
@@ -16083,6 +16148,17 @@ export const zSiteEmailBroadcastsTestSendPath = z.object({
  */
 export const zSiteEmailBroadcastsTestSendResponse = zTestSendEmailBroadcastResult;
 
+export const zSiteBroadcastsOutsideWindowBody = zSiteBroadcastOutsideWindowInput;
+
+export const zSiteBroadcastsOutsideWindowPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteBroadcastsOutsideWindowResponse = zSiteBroadcastOutsideWindowResult;
+
 export const zSiteSmsBroadcastsCreateBody = zSiteCreateSmsBroadcastInput;
 
 export const zSiteSmsBroadcastsCreatePath = z.object({
@@ -17913,6 +17989,16 @@ export const zSiteSegmentErasureOperationsStopPath = z.object({
  */
 export const zSiteSegmentErasureOperationsStopResponse = zSiteSegmentErasureJob;
 
+export const zSiteSegmentUsesListPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentUsesListResponse = zSegmentUseList;
+
 export const zSiteSendingDomainsListPath = z.object({
   workspaceId: zEntityId
 });
@@ -18641,17 +18727,6 @@ export const zSiteAutomationsUnarchivePath = z.object({
  */
 export const zSiteAutomationsUnarchiveResponse = zSiteAutomationResource;
 
-export const zSiteBroadcastsOutsideWindowBody = zSiteBroadcastOutsideWindowInput;
-
-export const zSiteBroadcastsOutsideWindowPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteBroadcastsOutsideWindowResponse = zSiteBroadcastOutsideWindowResult;
-
 export const zSiteRulesListPath = z.object({
   workspaceId: zEntityId
 });
@@ -18826,3 +18901,35 @@ export const zSiteSegmentsUnarchivePath = z.object({
  * The request has succeeded.
  */
 export const zSiteSegmentsUnarchiveResponse = zSiteSegmentResource;
+
+export const zSiteSegmentVersionsListPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId
+});
+
+export const zSiteSegmentVersionsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25)
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteSegmentVersionsListResponse = z.object({
+  items: z.array(zSegmentVersionResource),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSiteSegmentVersionsGetPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId,
+  number: zVersionNumber
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentVersionsGetResponse = zSegmentVersionResource;

@@ -107,6 +107,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -294,6 +295,7 @@ func checkColumn(t, c string) error {
 			segmentauthor.Table:                 segmentauthor.ValidColumn,
 			segmenterasure.Table:                segmenterasure.ValidColumn,
 			segmenterasurecandidate.Table:       segmenterasurecandidate.ValidColumn,
+			segmentversion.Table:                segmentversion.ValidColumn,
 			sendcaplimiter.Table:                sendcaplimiter.ValidColumn,
 			sendingdomain.Table:                 sendingdomain.ValidColumn,
 			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,

@@ -82,8 +82,8 @@ func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
 	assert.Equal(t, "Renamed", renamed.Name)
 }
 
-// A scheduled Broadcast holds a copy of its Segment's Condition (ADR 0065), so its Segment is
-// archived, and the Broadcast still names it as where its audience came from.
+// A scheduled Broadcast pins a version of its Segment (ADR 0316), so its Segment is archived, and the
+// Broadcast still names it and the version it goes on sending from.
 func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -95,7 +95,8 @@ func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, b.SendState)
-	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.SegmentId.Value)
+	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.Segment.Value.ID)
+	assert.Equal(t, siteapi.NewNilVersionNumber(1), b.SegmentVersion)
 }
 
 // A Segment that only a failed or sent Broadcast used is archived; the Broadcast keeps its
@@ -140,11 +141,11 @@ func TestSiteSentBroadcastStillNamesItsArchivedSegment(t *testing.T) {
 
 	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastArchivedID)})
 	require.NoError(t, err)
-	segmentID, ok := broadcast.SegmentId.Get()
+	segment, ok := broadcast.Segment.Get()
 	require.True(t, ok)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentArchivedID), segmentID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentArchivedID), segment.ID)
 
-	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: segmentID})
+	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: segment.ID})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.SegmentArchivedName, seg.Name)
 }

@@ -39,6 +39,7 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		ClickSelector:      convert.OptNonZero[siteapi.OptString](rules.ClickSelector),
 		MinPages:           convert.OptNonZero[siteapi.OptInt32](rules.MinPages),
 		Event:              convert.OptNonZero[siteapi.OptString](rules.Event),
+		SegmentVersion:     nilVersionNumber(version.SegmentVersion),
 	}
 	if segment := version.SegmentID; segment != nil {
 		def.SegmentId.SetTo(convert.ID[siteapi.EntityId](*segment))
@@ -56,6 +57,19 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		})
 	}
 	return siteapi.NewOptSiteOnsiteFormEditableDefinition(def)
+}
+
+// nilLiveSegment is the Segment version the live version of the form pinned at Publish, which a
+// draft hides (ADR 0316): null while nothing is published or the audience selects no Segment.
+func nilLiveSegment(form *ent.OnsiteForm) siteapi.NilSiteOnsiteFormLiveSegment {
+	live := form.LiveVersion()
+	if live == nil || live.SegmentID == nil || live.SegmentVersion == nil {
+		return siteapi.NilSiteOnsiteFormLiveSegment{Null: true}
+	}
+	return siteapi.NewNilSiteOnsiteFormLiveSegment(siteapi.SiteOnsiteFormLiveSegment{
+		SegmentId:      convert.ID[siteapi.EntityId](*live.SegmentID),
+		SegmentVersion: siteapi.VersionNumber(*live.SegmentVersion),
+	})
 }
 
 func editableFormURLRule(c Converter, rule onsiteformdef.URLRule) siteapi.OptSiteOnsiteFormReadURLRule {

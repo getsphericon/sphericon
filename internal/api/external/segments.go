@@ -96,3 +96,34 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	result := mapper.SegmentPreviewToResource(preview)
 	return &result, nil
 }
+
+// SegmentVersionsList lists a Segment's versions, newest first, by cursor (ADR 0316).
+func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.SegmentVersionsListParams) (*externalapi.SegmentVersionList, error) {
+	page, err := h.Segments.VersionsPage(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.SegmentVersionList(page)
+}
+
+// SegmentVersionsGet reads one version of a Segment by its number.
+func (h *Handlers) SegmentVersionsGet(ctx context.Context, params externalapi.SegmentVersionsGetParams) (*externalapi.SegmentVersionResource, error) {
+	v, err := h.Segments.Version(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId), int64(params.Number))
+	if err != nil {
+		return nil, err
+	}
+	res, err := mapper.SegmentVersionToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+// SegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).
+func (h *Handlers) SegmentUsesList(ctx context.Context, params externalapi.SegmentUsesListParams) (*externalapi.SegmentUseList, error) {
+	uses, err := h.SegmentUses.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId))
+	if err != nil {
+		return nil, err
+	}
+	return &externalapi.SegmentUseList{Items: mapper.SegmentUsesToResources(uses)}, nil
+}

@@ -243,8 +243,8 @@ func TestATelegramBroadcastDoesNotReachAContactThroughItsVisitorsBinding(t *test
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastTelegramDraftID)
-	// The Condition the Broadcast holds once armed: its Segment's, all contacts here.
-	b.Condition = &env.Unscoped.Segment.GetX(ctx, lo.FromPtr(b.SegmentID)).Condition
+	// The version the Broadcast pins once armed: its Segment's latest, all contacts here.
+	b.SegmentVersion = &env.Unscoped.Segment.GetX(ctx, lo.FromPtr(b.SegmentID)).Version
 
 	size, err := testhelper.Module[*broadcasts.Module](env).AudienceSize(ctx, s, b)
 

@@ -60,7 +60,7 @@ func (Audience) Values() []string {
 	return []string{string(Everyone), string(Anonymous), string(Known), string(InSegment), string(NotInSegment)}
 }
 
-// UsesSegment reports whether the version's Audience needs a copied Segment Condition.
+// UsesSegment reports whether the version's Audience needs a Segment.
 func (a Audience) UsesSegment() bool {
 	return a == InSegment || a == NotInSegment
 }

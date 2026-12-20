@@ -63,7 +63,12 @@ export function editedFlow(resource: SiteAutomationResource): Flow {
   if (!edited) {
     throw new Error('An Automation without a draft or a live version')
   }
-  return flowOf(edited)
+  const flow = flowOf(edited)
+  const live = resource.live?.trigger
+  if (resource.draft && live?.kind === 'segment') {
+    flow.trigger.liveSegment = live
+  }
+  return flow
 }
 
 // The Automation as stored: the one a Save answered, or the one read, whichever is newer.

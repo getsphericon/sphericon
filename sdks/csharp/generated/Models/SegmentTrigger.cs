@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A reviewed copy of a saved Segment (ADR 0303).
+    /// A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment&apos;s latest version.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SegmentTrigger : IAdditionalDataHolder, IBackedModel, IParsable
@@ -22,22 +22,6 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>A Segment&apos;s Condition: the tree of tests a Contact matches</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SegmentCondition? Condition
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentCondition?>("condition"); }
-            set { BackingStore?.Set("condition", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SegmentCondition Condition
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentCondition>("condition"); }
-            set { BackingStore?.Set("condition", value); }
-        }
-#endif
         /// <summary>The least time, in whole hours, from the beginning of a contact&apos;s previous enrollment in anautomation to the beginning of the next, under the `again` entry policy: at least one hour</summary>
         public int? CooldownHours
         {
@@ -56,44 +40,38 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentTrigger_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.</summary>
+        /// <summary>The segment the trigger observes, by its live reference</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SegmentId
+        public global::Sphericon.Generated.Models.SegmentRef? Segment
         {
-            get { return BackingStore?.Get<string?>("segmentId"); }
-            set { BackingStore?.Set("segmentId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentRef?>("segment"); }
+            set { BackingStore?.Set("segment", value); }
         }
 #nullable restore
 #else
-        public string SegmentId
+        public global::Sphericon.Generated.Models.SegmentRef Segment
         {
-            get { return BackingStore?.Get<string>("segmentId"); }
-            set { BackingStore?.Set("segmentId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentRef>("segment"); }
+            set { BackingStore?.Set("segment", value); }
         }
 #endif
-        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
+        /// <summary>The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SegmentName
+        public global::Sphericon.Generated.Models.VersionNumber? SegmentVersion
         {
-            get { return BackingStore?.Get<string?>("segmentName"); }
-            set { BackingStore?.Set("segmentName", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VersionNumber?>("segmentVersion"); }
+            set { BackingStore?.Set("segmentVersion", value); }
         }
 #nullable restore
 #else
-        public string SegmentName
+        public global::Sphericon.Generated.Models.VersionNumber SegmentVersion
         {
-            get { return BackingStore?.Get<string>("segmentName"); }
-            set { BackingStore?.Set("segmentName", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VersionNumber>("segmentVersion"); }
+            set { BackingStore?.Set("segmentVersion", value); }
         }
 #endif
-        /// <summary>The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.</summary>
-        public int? SegmentRevision
-        {
-            get { return BackingStore?.Get<int?>("segmentRevision"); }
-            set { BackingStore?.Set("segmentRevision", value); }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SegmentTrigger"/> and sets the default values.
         /// </summary>
@@ -120,13 +98,11 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentCondition>(global::Sphericon.Generated.Models.SegmentCondition.CreateFromDiscriminatorValue); } },
                 { "cooldownHours", n => { CooldownHours = n.GetIntValue(); } },
                 { "entryPolicy", n => { EntryPolicy = n.GetEnumValue<global::Sphericon.Generated.Models.EntryPolicy>(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SegmentTrigger_kind>(); } },
-                { "segmentId", n => { SegmentId = n.GetStringValue(); } },
-                { "segmentName", n => { SegmentName = n.GetStringValue(); } },
-                { "segmentRevision", n => { SegmentRevision = n.GetIntValue(); } },
+                { "segment", n => { Segment = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentRef>(global::Sphericon.Generated.Models.SegmentRef.CreateFromDiscriminatorValue); } },
+                { "segmentVersion", n => { SegmentVersion = n.GetObjectValue<global::Sphericon.Generated.Models.VersionNumber>(global::Sphericon.Generated.Models.VersionNumber.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -136,13 +112,11 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentCondition>("condition", Condition);
             writer.WriteIntValue("cooldownHours", CooldownHours);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryPolicy>("entryPolicy", EntryPolicy);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SegmentTrigger_kind>("kind", Kind);
-            writer.WriteStringValue("segmentId", SegmentId);
-            writer.WriteStringValue("segmentName", SegmentName);
-            writer.WriteIntValue("segmentRevision", SegmentRevision);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentRef>("segment", Segment);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.VersionNumber>("segmentVersion", SegmentVersion);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

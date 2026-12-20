@@ -33,8 +33,8 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module) *U
 
 // Delete removes a Tag from the catalogue, and from every Contact that has it, unless it is in
 // Definition use: a Segment's Condition, a step of a kept Automation's live version or draft, a
-// kept Rule or the Condition an armed Broadcast copied from its Segment names it (ADR 0049, ADR
-// 0065). Then the Removal check's *liveuse.Error names them, because each would silently stop
+// kept Rule or the Condition of the Segment version an armed Broadcast pinned names it (ADR 0049, ADR
+// 0316). Then the Removal check's *liveuse.Error names them, because each would silently stop
 // matching or applying. A missing Tag is tags.ErrNotFound. The check and the delete run in one
 // transaction under the Workspace's lock (ADR 0099), which saving a Segment, a Rule or an
 // Automation takes too, so none of them names the Tag between the check and the delete.

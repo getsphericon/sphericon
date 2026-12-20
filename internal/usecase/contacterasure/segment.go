@@ -305,7 +305,11 @@ func (u *UseCase) matches(ctx context.Context, s *ent.Scoped, job *ent.SegmentEr
 		// Retry from an unlocked snapshot rather than taking newly discovered keys out of order.
 		return false, errErasureDestinationsChanged
 	}
-	pred, err := u.segments.MatchingCondition(ctx, s, job.Condition)
+	pinned, err := u.segments.Version(ctx, s, job.SegmentID, job.SegmentVersion)
+	if err != nil {
+		return false, err
+	}
+	pred, err := u.segments.MatchingCondition(ctx, s, pinned.Condition)
 	if errors.Is(err, segments.ErrInvalidCondition) {
 		// The schema may have changed after confirmation. An uncheckable Condition authorizes no Erasure.
 		return false, nil
@@ -353,11 +357,11 @@ func recordSegmentErasureAudit(ctx context.Context, s *ent.Scoped, pub events.Pu
 		TargetType:  segment.Label,
 		TargetID:    strconv.FormatInt(job.SegmentID, 10),
 		Diff: map[string]any{
-			segmenterasure.FieldMemberID:      events.Became(job.MemberID),
-			segmenterasure.FieldCondition:     events.Became(job.Condition),
-			segmenterasure.FieldErased:        events.Became(job.Erased),
-			segmenterasure.FieldKept:          events.Became(job.Kept),
-			segmenterasure.FieldProgressState: events.Became(job.ProgressState),
+			segmenterasure.FieldMemberID:       events.Became(job.MemberID),
+			segmenterasure.FieldSegmentVersion: events.Became(job.SegmentVersion),
+			segmenterasure.FieldErased:         events.Became(job.Erased),
+			segmenterasure.FieldKept:           events.Became(job.Kept),
+			segmenterasure.FieldProgressState:  events.Became(job.ProgressState),
 		},
 	})
 }

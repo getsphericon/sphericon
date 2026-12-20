@@ -41,8 +41,8 @@ const (
 	FieldAudience = "audience"
 	// FieldSegmentID holds the string denoting the segment_id field in the database.
 	FieldSegmentID = "segment_id"
-	// FieldAudienceCondition holds the string denoting the audience_condition field in the database.
-	FieldAudienceCondition = "audience_condition"
+	// FieldSegmentVersion holds the string denoting the segment_version field in the database.
+	FieldSegmentVersion = "segment_version"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeOnsiteForm holds the string denoting the onsite_form edge name in mutations.
@@ -80,7 +80,7 @@ var Columns = []string{
 	FieldCompletionDeadline,
 	FieldAudience,
 	FieldSegmentID,
-	FieldAudienceCondition,
+	FieldSegmentVersion,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -102,6 +102,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	VersionValidator func(int) error
+	// SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
+	SegmentVersionValidator func(int64) error
 )
 
 // PublicationStateValidator is a validator for the "publication_state" field enum values. It is called by the builders before save.
@@ -180,6 +182,11 @@ func ByAudience(opts ...sql.OrderTermOption) OrderOption {
 // BySegmentID orders the results by the segment_id field.
 func BySegmentID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSegmentID, opts...).ToFunc()
+}
+
+// BySegmentVersion orders the results by the segment_version field.
+func BySegmentVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentVersion, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

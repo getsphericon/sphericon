@@ -362,7 +362,7 @@ func (e *Broadcast) auditFields() map[string]any {
 		"doc":                 e.Doc,
 		"segment_id":          derefAudit(e.SegmentID),
 		"topic_id":            derefAudit(e.TopicID),
-		"condition":           e.Condition,
+		"segment_version":     derefAudit(e.SegmentVersion),
 		"integration_id":      derefAudit(e.IntegrationID),
 		"send_state":          e.SendState,
 		"scheduled_at":        derefAudit(e.ScheduledAt),
@@ -912,6 +912,7 @@ func (e *Segment) auditFields() map[string]any {
 		"archived_at": derefAudit(e.ArchivedAt),
 		"name":        e.Name,
 		"condition":   e.Condition,
+		"version":     e.Version,
 	}
 }
 

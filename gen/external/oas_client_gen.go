@@ -254,22 +254,22 @@ type Invoker interface {
 	//
 	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
 	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
-	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
-	// condition: recipients are resolved at send time from that copy, so a later edit of the segment
-	// changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
-	// integration it sends through cannot send (disabled or archived, or no default): a draft may name
-	// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
-	// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
-	// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
-	// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
-	// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
-	// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
-	// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
-	// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
-	// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
-	// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
-	// broadcasts:send scope, and mcp:send over MCP.
+	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+	// latest version: recipients are resolved at send time from that version, so a later edit of the
+	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+	// version. An archived segment is refused. 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+	// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+	// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+	// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+	// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+	// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
 	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -300,8 +300,8 @@ type Invoker interface {
 	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
-	// scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
@@ -842,6 +842,28 @@ type Invoker interface {
 	//
 	// PATCH /rules/{id}
 	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
+	// SegmentUsesList invokes SegmentUses_list operation.
+	//
+	// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
+	// version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs
+	// the segments:read scope.
+	//
+	// GET /segments/{segmentId}/uses
+	SegmentUsesList(ctx context.Context, params SegmentUsesListParams) (*SegmentUseList, error)
+	// SegmentVersionsGet invokes SegmentVersions_get operation.
+	//
+	// Read one version of a segment by its number. A version of another workspace's segment is not found.
+	// Needs the segments:read scope.
+	//
+	// GET /segments/{segmentId}/versions/{number}
+	SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (*SegmentVersionResource, error)
+	// SegmentVersionsList invokes SegmentVersions_list operation.
+	//
+	// List a segment's versions, newest first: each with its number, time, author and condition (ADR
+	// 0316). Needs the segments:read scope.
+	//
+	// GET /segments/{segmentId}/versions
+	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionList, error)
 	// SegmentsArchive invokes Segments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -5578,22 +5600,22 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 //
 // Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
 // `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
-// `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
-// condition: recipients are resolved at send time from that copy, so a later edit of the segment
-// changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
-// integration it sends through cannot send (disabled or archived, or no default): a draft may name
-// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
-// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
-// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
-// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
-// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
-// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
-// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
-// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
-// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
-// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
-// broadcasts:send scope, and mcp:send over MCP.
+// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+// latest version: recipients are resolved at send time from that version, so a later edit of the
+// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+// version. An archived segment is refused. 409 when the integration it sends through cannot send
+// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error) {
@@ -6239,8 +6261,8 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 
 // BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 //
-// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
-// scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409.
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
@@ -16736,6 +16758,474 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesUpdateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SegmentUsesList invokes SegmentUses_list operation.
+//
+// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
+// version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs
+// the segments:read scope.
+//
+// GET /segments/{segmentId}/uses
+func (c *Client) SegmentUsesList(ctx context.Context, params SegmentUsesListParams) (*SegmentUseList, error) {
+	res, err := c.sendSegmentUsesList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesListParams) (res *SegmentUseList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SegmentUses_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/segments/{segmentId}/uses"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SegmentUsesListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/segments/"
+	{
+		// Encode "segmentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "segmentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SegmentId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/uses"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SegmentUsesListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSegmentUsesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SegmentVersionsGet invokes SegmentVersions_get operation.
+//
+// Read one version of a segment by its number. A version of another workspace's segment is not found.
+// Needs the segments:read scope.
+//
+// GET /segments/{segmentId}/versions/{number}
+func (c *Client) SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (*SegmentVersionResource, error) {
+	res, err := c.sendSegmentVersionsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (res *SegmentVersionResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SegmentVersions_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/segments/{segmentId}/versions/{number}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SegmentVersionsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/segments/"
+	{
+		// Encode "segmentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "segmentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SegmentId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/versions/"
+	{
+		// Encode "number" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "number",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.Number); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SegmentVersionsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSegmentVersionsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SegmentVersionsList invokes SegmentVersions_list operation.
+//
+// List a segment's versions, newest first: each with its number, time, author and condition (ADR
+// 0316). Needs the segments:read scope.
+//
+// GET /segments/{segmentId}/versions
+func (c *Client) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionList, error) {
+	res, err := c.sendSegmentVersionsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (res *SegmentVersionList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SegmentVersions_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/segments/{segmentId}/versions"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SegmentVersionsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/segments/"
+	{
+		// Encode "segmentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "segmentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SegmentId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/versions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SegmentVersionsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSegmentVersionsListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

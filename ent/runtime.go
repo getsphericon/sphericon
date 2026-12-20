@@ -100,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -414,8 +415,12 @@ func init() {
 	automationversionDescVersion := automationversionMixinFields2[1].Descriptor()
 	// automationversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	automationversion.VersionValidator = automationversionDescVersion.Validators[0].(func(int) error)
+	// automationversionDescTriggerSegmentVersion is the schema descriptor for trigger_segment_version field.
+	automationversionDescTriggerSegmentVersion := automationversionFields[8].Descriptor()
+	// automationversion.TriggerSegmentVersionValidator is a validator for the "trigger_segment_version" field. It is called by the builders before save.
+	automationversion.TriggerSegmentVersionValidator = automationversionDescTriggerSegmentVersion.Validators[0].(func(int64) error)
 	// automationversionDescExits is the schema descriptor for exits field.
-	automationversionDescExits := automationversionFields[8].Descriptor()
+	automationversionDescExits := automationversionFields[9].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
 	bindingMixin := schema.Binding{}.Mixin()
@@ -1769,6 +1774,10 @@ func init() {
 	onsiteformversionDescVersion := onsiteformversionMixinFields2[1].Descriptor()
 	// onsiteformversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	onsiteformversion.VersionValidator = onsiteformversionDescVersion.Validators[0].(func(int) error)
+	// onsiteformversionDescSegmentVersion is the schema descriptor for segment_version field.
+	onsiteformversionDescSegmentVersion := onsiteformversionFields[7].Descriptor()
+	// onsiteformversion.SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
+	onsiteformversion.SegmentVersionValidator = onsiteformversionDescSegmentVersion.Validators[0].(func(int64) error)
 	orderMixin := schema.Order{}.Mixin()
 	orderMixinFields0 := orderMixin[0].Fields()
 	_ = orderMixinFields0
@@ -2288,6 +2297,10 @@ func init() {
 	segmentDescCondition := segmentFields[2].Descriptor()
 	// segment.DefaultCondition holds the default value on creation for the condition field.
 	segment.DefaultCondition = segmentDescCondition.Default.(conditiontree.Segment)
+	// segmentDescVersion is the schema descriptor for version field.
+	segmentDescVersion := segmentFields[3].Descriptor()
+	// segment.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	segment.VersionValidator = segmentDescVersion.Validators[0].(func(int64) error)
 	segmentauthorMixin := schema.SegmentAuthor{}.Mixin()
 	segmentauthorMixinFields0 := segmentauthorMixin[0].Fields()
 	_ = segmentauthorMixinFields0
@@ -2318,6 +2331,10 @@ func init() {
 	segmenterasure.DefaultUpdatedAt = segmenterasureDescUpdatedAt.Default.(func() time.Time)
 	// segmenterasure.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	segmenterasure.UpdateDefaultUpdatedAt = segmenterasureDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// segmenterasureDescSegmentVersion is the schema descriptor for segment_version field.
+	segmenterasureDescSegmentVersion := segmenterasureFields[5].Descriptor()
+	// segmenterasure.SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
+	segmenterasure.SegmentVersionValidator = segmenterasureDescSegmentVersion.Validators[0].(func(int64) error)
 	// segmenterasureDescBatch is the schema descriptor for batch field.
 	segmenterasureDescBatch := segmenterasureFields[7].Descriptor()
 	// segmenterasure.BatchValidator is a validator for the "batch" field. It is called by the builders before save.
@@ -2355,6 +2372,29 @@ func init() {
 	segmenterasurecandidate.DefaultUpdatedAt = segmenterasurecandidateDescUpdatedAt.Default.(func() time.Time)
 	// segmenterasurecandidate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	segmenterasurecandidate.UpdateDefaultUpdatedAt = segmenterasurecandidateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	segmentversionMixin := schema.SegmentVersion{}.Mixin()
+	segmentversionMixinFields0 := segmentversionMixin[0].Fields()
+	_ = segmentversionMixinFields0
+	segmentversionFields := schema.SegmentVersion{}.Fields()
+	_ = segmentversionFields
+	// segmentversionDescCreatedAt is the schema descriptor for created_at field.
+	segmentversionDescCreatedAt := segmentversionMixinFields0[0].Descriptor()
+	// segmentversion.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segmentversion.DefaultCreatedAt = segmentversionDescCreatedAt.Default.(func() time.Time)
+	// segmentversionDescUpdatedAt is the schema descriptor for updated_at field.
+	segmentversionDescUpdatedAt := segmentversionMixinFields0[1].Descriptor()
+	// segmentversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	segmentversion.DefaultUpdatedAt = segmentversionDescUpdatedAt.Default.(func() time.Time)
+	// segmentversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	segmentversion.UpdateDefaultUpdatedAt = segmentversionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// segmentversionDescNumber is the schema descriptor for number field.
+	segmentversionDescNumber := segmentversionFields[2].Descriptor()
+	// segmentversion.NumberValidator is a validator for the "number" field. It is called by the builders before save.
+	segmentversion.NumberValidator = segmentversionDescNumber.Validators[0].(func(int64) error)
+	// segmentversionDescCondition is the schema descriptor for condition field.
+	segmentversionDescCondition := segmentversionFields[3].Descriptor()
+	// segmentversion.DefaultCondition holds the default value on creation for the condition field.
+	segmentversion.DefaultCondition = segmentversionDescCondition.Default.(conditiontree.Segment)
 	sendcaplimiterMixin := schema.SendCapLimiter{}.Mixin()
 	sendcaplimiterMixinFields0 := sendcaplimiterMixin[0].Fields()
 	_ = sendcaplimiterMixinFields0

@@ -5095,11 +5095,13 @@ func (s *UsedBy) SetCount(val OptInt32) {
 type UsedByKind string
 
 const (
-	UsedByKindBroadcast  UsedByKind = "broadcast"
-	UsedByKindAutomation UsedByKind = "automation"
-	UsedByKindSegment    UsedByKind = "segment"
-	UsedByKindRule       UsedByKind = "rule"
-	UsedByKindEnrollment UsedByKind = "enrollment"
+	UsedByKindBroadcast      UsedByKind = "broadcast"
+	UsedByKindAutomation     UsedByKind = "automation"
+	UsedByKindSegment        UsedByKind = "segment"
+	UsedByKindSegmentErasure UsedByKind = "segmentErasure"
+	UsedByKindRule           UsedByKind = "rule"
+	UsedByKindEnrollment     UsedByKind = "enrollment"
+	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
 )
 
 // AllValues returns all UsedByKind values.
@@ -5108,8 +5110,10 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindBroadcast,
 		UsedByKindAutomation,
 		UsedByKindSegment,
+		UsedByKindSegmentErasure,
 		UsedByKindRule,
 		UsedByKindEnrollment,
+		UsedByKindOnsiteForm,
 	}
 }
 
@@ -5122,9 +5126,13 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case UsedByKindSegment:
 		return []byte(s), nil
+	case UsedByKindSegmentErasure:
+		return []byte(s), nil
 	case UsedByKindRule:
 		return []byte(s), nil
 	case UsedByKindEnrollment:
+		return []byte(s), nil
+	case UsedByKindOnsiteForm:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5143,11 +5151,17 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	case UsedByKindSegment:
 		*s = UsedByKindSegment
 		return nil
+	case UsedByKindSegmentErasure:
+		*s = UsedByKindSegmentErasure
+		return nil
 	case UsedByKindRule:
 		*s = UsedByKindRule
 		return nil
 	case UsedByKindEnrollment:
 		*s = UsedByKindEnrollment
+		return nil
+	case UsedByKindOnsiteForm:
+		*s = UsedByKindOnsiteForm
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+ * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
 */
 class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -67,7 +67,7 @@ class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsa
         $o = $this;
         return  [
             'observedAt' => fn(ParseNode $n) => $o->setObservedAt($n->getDateTimeValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
+            'version' => fn(ParseNode $n) => $o->setVersion($n->getIntegerValue()),
         ];
     }
 
@@ -84,15 +84,15 @@ class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the revision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
+     * Gets the version property value. The number of the Segment version the Trigger had pinned when the entry was observed
      * @return int|null
     */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
+    public function getVersion(): ?int {
+        $val = $this->getBackingStore()->get('version');
         if (is_null($val) || is_int($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'version'");
     }
 
     /**
@@ -101,7 +101,7 @@ class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('observedAt', $this->getObservedAt());
-        $writer->writeIntegerValue('revision', $this->getRevision());
+        $writer->writeIntegerValue('version', $this->getVersion());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -130,11 +130,11 @@ class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the revision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @param int|null $value Value to set for the revision property.
+     * Sets the version property value. The number of the Segment version the Trigger had pinned when the entry was observed
+     * @param int|null $value Value to set for the version property.
     */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
+    public function setVersion(?int $value): void {
+        $this->getBackingStore()->set('version', $value);
     }
 
 }

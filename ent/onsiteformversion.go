@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -47,8 +46,8 @@ type OnsiteFormVersion struct {
 	Audience onsiteformdef.Audience `json:"audience,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
 	SegmentID *int64 `json:"segment_id,omitempty"`
-	// AudienceCondition holds the value of the "audience_condition" field.
-	AudienceCondition *conditiontree.Segment `json:"audience_condition,omitempty"`
+	// SegmentVersion holds the value of the "segment_version" field.
+	SegmentVersion *int64 `json:"segment_version,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OnsiteFormVersionQuery when eager-loading is set.
 	Edges        OnsiteFormVersionEdges `json:"edges"`
@@ -93,9 +92,9 @@ func (*OnsiteFormVersion) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case onsiteformversion.FieldContent, onsiteformversion.FieldDisplayRules, onsiteformversion.FieldAudienceCondition:
+		case onsiteformversion.FieldContent, onsiteformversion.FieldDisplayRules:
 			values[i] = new([]byte)
-		case onsiteformversion.FieldID, onsiteformversion.FieldWorkspaceID, onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldVersion, onsiteformversion.FieldSegmentID:
+		case onsiteformversion.FieldID, onsiteformversion.FieldWorkspaceID, onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldVersion, onsiteformversion.FieldSegmentID, onsiteformversion.FieldSegmentVersion:
 			values[i] = new(sql.NullInt64)
 		case onsiteformversion.FieldPublicationState, onsiteformversion.FieldAudience:
 			values[i] = new(sql.NullString)
@@ -201,13 +200,12 @@ func (_m *OnsiteFormVersion) assignValues(columns []string, values []any) error 
 				_m.SegmentID = new(int64)
 				*_m.SegmentID = value.Int64
 			}
-		case onsiteformversion.FieldAudienceCondition:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field audience_condition", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.AudienceCondition); err != nil {
-					return fmt.Errorf("unmarshal field audience_condition: %w", err)
-				}
+		case onsiteformversion.FieldSegmentVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field segment_version", values[i])
+			} else if value.Valid {
+				_m.SegmentVersion = new(int64)
+				*_m.SegmentVersion = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -297,8 +295,10 @@ func (_m *OnsiteFormVersion) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("audience_condition=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AudienceCondition))
+	if v := _m.SegmentVersion; v != nil {
+		builder.WriteString("segment_version=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

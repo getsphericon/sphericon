@@ -9,6 +9,7 @@ import {
   siteOnsiteFormsListOptions,
   siteRuleFiringsListOptions,
   siteRulesListOptions,
+  siteSegmentVersionsListOptions,
   siteSegmentsListOptions,
   siteSendingDomainsListOptions,
   siteSkippedEntriesListOptions,
@@ -93,6 +94,13 @@ export const broadcastsListQuery = (
       ...(search.channel && { channel: search.channel }),
       ...(search.sendState && { sendState: search.sendState }),
     },
+  })
+
+// The versions of a Segment (ADR 0316), newest first.
+export const segmentVersionsListQuery = (workspaceId: string, segmentId: string, page: number) =>
+  siteSegmentVersionsListOptions({
+    path: { workspaceId, segmentId },
+    query: paging({ page }),
   })
 
 export const capturedMessagesListQuery = (workspaceId: string, search: TextSearch) =>

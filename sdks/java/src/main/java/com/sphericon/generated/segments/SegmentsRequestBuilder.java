@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateSegmentInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SegmentList;
 import com.sphericon.generated.models.SegmentResource;
-import com.sphericon.generated.segments.item.SegmentsItemRequestBuilder;
+import com.sphericon.generated.segments.item.ItemRequestBuilder;
 import com.sphericon.generated.segments.preview.PreviewRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
@@ -35,14 +35,14 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.segments.item collection
      * @param id Unique identifier
-     * @return a {@link SegmentsItemRequestBuilder}
+     * @return a {@link ItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public SegmentsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
+    public ItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
         Objects.requireNonNull(id);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new SegmentsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("%2Did", id);
+        return new ItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link SegmentsRequestBuilder} and sets the default values.

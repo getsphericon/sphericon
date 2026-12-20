@@ -124,7 +124,8 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
             'recipients' => fn(ParseNode $n) => $o->setRecipients($n->getIntegerValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'schedule' => fn(ParseNode $n) => $o->setSchedule($n->getObjectValue([BroadcastSchedule::class, 'createFromDiscriminatorValue'])),
-            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'segment' => fn(ParseNode $n) => $o->setSegment($n->getObjectValue([SegmentRef::class, 'createFromDiscriminatorValue'])),
+            'segmentVersion' => fn(ParseNode $n) => $o->setSegmentVersion($n->getObjectValue([VersionNumber::class, 'createFromDiscriminatorValue'])),
             'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'stats' => fn(ParseNode $n) => $o->setStats($n->getObjectValue([BroadcastFigures::class, 'createFromDiscriminatorValue'])),
@@ -171,7 +172,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+     * Gets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
      * @return int|null
     */
     public function getRecipients(): ?int {
@@ -207,15 +208,27 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @return EntityId|null
+     * Gets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+     * @return SegmentRef|null
     */
-    public function getSegmentId(): ?EntityId {
-        $val = $this->getBackingStore()->get('segmentId');
-        if (is_null($val) || $val instanceof EntityId) {
+    public function getSegment(): ?SegmentRef {
+        $val = $this->getBackingStore()->get('segment');
+        if (is_null($val) || $val instanceof SegmentRef) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segment'");
+    }
+
+    /**
+     * Gets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @return VersionNumber|null
+    */
+    public function getSegmentVersion(): ?VersionNumber {
+        $val = $this->getBackingStore()->get('segmentVersion');
+        if (is_null($val) || $val instanceof VersionNumber) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentVersion'");
     }
 
     /**
@@ -305,7 +318,8 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('recipients', $this->getRecipients());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('schedule', $this->getSchedule());
-        $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('segment', $this->getSegment());
+        $writer->writeObjectValue('segmentVersion', $this->getSegmentVersion());
         $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeObjectValue('stats', $this->getStats());
@@ -388,7 +402,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+     * Sets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
      * @param int|null $value Value to set for the recipients property.
     */
     public function setRecipients(?int $value): void {
@@ -412,11 +426,19 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @param EntityId|null $value Value to set for the segmentId property.
+     * Sets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+     * @param SegmentRef|null $value Value to set for the segment property.
     */
-    public function setSegmentId(?EntityId $value): void {
-        $this->getBackingStore()->set('segmentId', $value);
+    public function setSegment(?SegmentRef $value): void {
+        $this->getBackingStore()->set('segment', $value);
+    }
+
+    /**
+     * Sets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @param VersionNumber|null $value Value to set for the segmentVersion property.
+    */
+    public function setSegmentVersion(?VersionNumber $value): void {
+        $this->getBackingStore()->set('segmentVersion', $value);
     }
 
     /**

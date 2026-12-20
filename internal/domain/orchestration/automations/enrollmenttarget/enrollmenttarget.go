@@ -32,8 +32,8 @@ var triggerRules = [...]struct {
 	{
 		reason:     SegmentEntry,
 		onDraft:    true,
-		hasTrigger: func(v *ent.AutomationVersion) bool { return v.TriggerSegment != nil },
-		predicate:  automationversion.TriggerSegmentNotNil(),
+		hasTrigger: func(v *ent.AutomationVersion) bool { return v.TriggerSegmentID != nil },
+		predicate:  automationversion.TriggerSegmentIDNotNil(),
 	},
 	{
 		reason:     DateTrigger,

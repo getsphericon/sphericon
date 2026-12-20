@@ -36,7 +36,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/broadcasts/{id}/unschedule", rawUrl);
     }
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment&apos;s condition: scheduling again copies the segment&apos;s current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @return a {@link BroadcastSummary}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -45,7 +45,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment&apos;s condition: scheduling again copies the segment&apos;s current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastSummary}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -58,7 +58,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
     }
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment&apos;s condition: scheduling again copies the segment&apos;s current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -66,7 +66,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment&apos;s condition: scheduling again copies the segment&apos;s current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

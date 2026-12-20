@@ -97,7 +97,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(18);
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -108,7 +108,8 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("recipients", (n) -> { this.setRecipients(n.getIntegerValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("schedule", (n) -> { this.setSchedule(n.getObjectValue(BroadcastSchedule::createFromDiscriminatorValue)); });
-        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("segment", (n) -> { this.setSegment(n.getObjectValue(SegmentRef::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentVersion", (n) -> { this.setSegmentVersion(n.getObjectValue(VersionNumber::createFromDiscriminatorValue)); });
         deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("stats", (n) -> { this.setStats(n.getObjectValue(BroadcastFigures::createFromDiscriminatorValue)); });
@@ -142,7 +143,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("name");
     }
     /**
-     * Gets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience&apos;s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+     * Gets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience&apos;s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -166,12 +167,20 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("schedule");
     }
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @return a {@link EntityId}
+     * Gets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment&apos;s latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment&apos;s own, current one (ADR 0316): a rename shows at once.
+     * @return a {@link SegmentRef}
      */
     @jakarta.annotation.Nullable
-    public EntityId getSegmentId() {
-        return this.backingStore.get("segmentId");
+    public SegmentRef getSegment() {
+        return this.backingStore.get("segment");
+    }
+    /**
+     * Gets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version&apos;s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment&apos;s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @return a {@link VersionNumber}
+     */
+    @jakarta.annotation.Nullable
+    public VersionNumber getSegmentVersion() {
+        return this.backingStore.get("segmentVersion");
     }
     /**
      * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
@@ -237,7 +246,8 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("recipients", this.getRecipients());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("schedule", this.getSchedule());
-        writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("segment", this.getSegment());
+        writer.writeObjectValue("segmentVersion", this.getSegmentVersion());
         writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeObjectValue("stats", this.getStats());
@@ -311,7 +321,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience&apos;s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+     * Sets the recipients property value. The recipients the broadcast would take at the moment it was scheduled: its audience&apos;s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
      * @param value Value to set for the recipients property.
      */
     public void setRecipients(@jakarta.annotation.Nullable final Integer value) {
@@ -332,11 +342,18 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("schedule", value);
     }
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @param value Value to set for the segmentId property.
+     * Sets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment&apos;s latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment&apos;s own, current one (ADR 0316): a rename shows at once.
+     * @param value Value to set for the segment property.
      */
-    public void setSegmentId(@jakarta.annotation.Nullable final EntityId value) {
-        this.backingStore.set("segmentId", value);
+    public void setSegment(@jakarta.annotation.Nullable final SegmentRef value) {
+        this.backingStore.set("segment", value);
+    }
+    /**
+     * Sets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version&apos;s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment&apos;s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @param value Value to set for the segmentVersion property.
+     */
+    public void setSegmentVersion(@jakarta.annotation.Nullable final VersionNumber value) {
+        this.backingStore.set("segmentVersion", value);
     }
     /**
      * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.

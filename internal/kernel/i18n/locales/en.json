@@ -377,6 +377,7 @@
   "errors.segment_condition_invalid": "invalid condition",
   "errors.segment_erasure_active": "a Segment Erasure is already running in this Workspace",
   "errors.segment_not_found": "segment not found",
+  "errors.segment_version_not_found": "segment version not found",
   "errors.segment_archived": "the segment is archived: unarchive it to change it",
   "errors.segment_revision_changed": "the segment changed since it was opened",
   "errors.segment_cursor_invalid": "the cursor is not one a page of the segment's contacts returned",

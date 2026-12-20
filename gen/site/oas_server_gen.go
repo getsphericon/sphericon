@@ -517,30 +517,32 @@ type Handler interface {
 	//
 	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
 	// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
-	// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
-	// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
-	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
-	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
-	// is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-	// no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
-	// while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email
-	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
-	// naming `content.fromEmail` (ADR 0233).
+	// A draft pins its segment's latest version: recipients are resolved at send time from that version,
+	// so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which
+	// pins the then latest version. An archived segment is refused. 409 when the integration it sends
+	// through cannot send (disabled or archived, or no default): a draft may name such an integration,
+	// only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and
+	// scheduled, and an email broadcast while the Workspace has no postal address
+	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
+	// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
+	// own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
+	// (ADR 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsSend implements SiteBroadcasts_send operation.
 	//
-	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
-	// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past
-	// draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
-	// sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
-	// broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
-	// 409 consent_statement_required while a Workspace of a `saas` Instance that does not require
-	// confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through
-	// cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From
-	// (its own, else the integration's) is on no verified sending domain, and a 400 for content its
-	// channel cannot send (blank SMS text, Telegram text over its limit).
+	// Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which
+	// its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409,
+	// and so is one past draft and scheduled, and one changed since the `revision` it names
+	// (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and
+	// counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no
+	// postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
+	// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
+	// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
+	// `content.fromEmail` while its From (its own, else the integration's) is on no verified sending
+	// domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
+	// limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
 	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
@@ -1748,6 +1750,24 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
 	SiteSegmentErasureOperationsStop(ctx context.Context, params SiteSegmentErasureOperationsStopParams) (*SiteSegmentErasureJob, error)
+	// SiteSegmentUsesList implements SiteSegmentUses_list operation.
+	//
+	// List where a segment is used: its armed uses with the version each pinned (ADR 0316).
+	//
+	// GET /workspaces/{workspaceId}/segments/{segmentId}/uses
+	SiteSegmentUsesList(ctx context.Context, params SiteSegmentUsesListParams) (*SegmentUseList, error)
+	// SiteSegmentVersionsGet implements SiteSegmentVersions_get operation.
+	//
+	// Read one version of a segment by its number.
+	//
+	// GET /workspaces/{workspaceId}/segments/{segmentId}/versions/{number}
+	SiteSegmentVersionsGet(ctx context.Context, params SiteSegmentVersionsGetParams) (*SegmentVersionResource, error)
+	// SiteSegmentVersionsList implements SiteSegmentVersions_list operation.
+	//
+	// List a segment's versions, newest first (ADR 0316).
+	//
+	// GET /workspaces/{workspaceId}/segments/{segmentId}/versions
+	SiteSegmentVersionsList(ctx context.Context, params SiteSegmentVersionsListParams) (*SiteSegmentVersionsListOK, error)
 	// SiteSegmentsArchive implements SiteSegments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused

@@ -220,7 +220,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("resumeAt"); }
             set { BackingStore?.Set("resumeAt", value); }
         }
-        /// <summary>The reviewed Segment revision and observation that started this Enrollment.</summary>
+        /// <summary>The Segment version and observation that started this Enrollment (ADR 0316).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SegmentEnrollmentEntry? SegmentEntry

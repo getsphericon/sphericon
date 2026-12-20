@@ -24,12 +24,17 @@ type Mutation struct {
 	addrevision      *int64
 	name             *string
 	condition        *conditiontree.Segment
+	version          *int64
+	addversion       *int64
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
 	authors          map[int64]struct{}
 	removedauthors   map[int64]struct{}
 	clearedauthors   bool
+	versions         map[int64]struct{}
+	removedversions  map[int64]struct{}
+	clearedversions  bool
 	predicates       []predicate.Segment
 }
 
@@ -213,6 +218,45 @@ func (m *Mutation) ResetCondition() {
 	m.condition = nil
 }
 
+// SetVersion sets the "version" field.
+func (m *Mutation) SetVersion(i int64) {
+	m.version = &i
+	m.addversion = nil
+}
+
+// Version returns the value of the "version" field in the mutation.
+func (m *Mutation) Version() (r int64, exists bool) {
+	v := m.version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddVersion adds i to the "version" field.
+func (m *Mutation) AddVersion(i int64) {
+	if m.addversion != nil {
+		*m.addversion += i
+	} else {
+		m.addversion = &i
+	}
+}
+
+// AddedVersion returns the value that was added to the "version" field in this mutation.
+func (m *Mutation) AddedVersion() (r int64, exists bool) {
+	v := m.addversion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetVersion resets all changes to the "version" field.
+func (m *Mutation) ResetVersion() {
+	m.version = nil
+	m.addversion = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -294,6 +338,60 @@ func (m *Mutation) ResetAuthors() {
 	m.removedauthors = nil
 }
 
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by ids.
+func (m *Mutation) AddVersionIDs(ids ...int64) {
+	if m.versions == nil {
+		m.versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.versions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearVersions clears the "versions" edge to the SegmentVersion entity.
+func (m *Mutation) ClearVersions() {
+	m.clearedversions = true
+}
+
+// VersionsCleared reports if the "versions" edge to the SegmentVersion entity was cleared.
+func (m *Mutation) VersionsCleared() bool {
+	return m.clearedversions
+}
+
+// RemoveVersionIDs removes the "versions" edge to the SegmentVersion entity by IDs.
+func (m *Mutation) RemoveVersionIDs(ids ...int64) {
+	if m.removedversions == nil {
+		m.removedversions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.versions, ids[i])
+		m.removedversions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedVersions returns the removed IDs of the "versions" edge to the SegmentVersion entity.
+func (m *Mutation) RemovedVersionsIDs() (ids []int64) {
+	for id := range m.removedversions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// VersionsIDs returns the "versions" edge IDs in the mutation.
+func (m *Mutation) VersionsIDs() (ids []int64) {
+	for id := range m.versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetVersions resets all changes to the "versions" edge.
+func (m *Mutation) ResetVersions() {
+	m.versions = nil
+	m.clearedversions = false
+	m.removedversions = nil
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Segment) {
 	m.predicates = append(m.predicates, ps...)
@@ -328,7 +426,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -349,6 +447,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.condition != nil {
 		fields = append(fields, FieldCondition)
+	}
+	if m.version != nil {
+		fields = append(fields, FieldVersion)
 	}
 	return fields
 }
@@ -372,6 +473,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldCondition:
 		return m.Condition()
+	case FieldVersion:
+		return m.Version()
 	}
 	return nil, false
 }
@@ -437,6 +540,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCondition(v)
 		return nil
+	case FieldVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVersion(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Segment field %s", name)
 }
@@ -448,6 +558,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
+	if m.addversion != nil {
+		fields = append(fields, FieldVersion)
+	}
 	return fields
 }
 
@@ -458,6 +571,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldRevision:
 		return m.AddedRevision()
+	case FieldVersion:
+		return m.AddedVersion()
 	}
 	return nil, false
 }
@@ -473,6 +588,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRevision(v)
+		return nil
+	case FieldVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVersion(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Segment numeric field %s", name)
@@ -531,18 +653,24 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldCondition:
 		m.ResetCondition()
 		return nil
+	case FieldVersion:
+		m.ResetVersion()
+		return nil
 	}
 	return fmt.Errorf("unknown Segment field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.authors != nil {
 		edges = append(edges, EdgeAuthors)
+	}
+	if m.versions != nil {
+		edges = append(edges, EdgeVersions)
 	}
 	return edges
 }
@@ -561,15 +689,24 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeVersions:
+		ids := make([]ent.Value, 0, len(m.versions))
+		for id := range m.versions {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.removedauthors != nil {
 		edges = append(edges, EdgeAuthors)
+	}
+	if m.removedversions != nil {
+		edges = append(edges, EdgeVersions)
 	}
 	return edges
 }
@@ -584,18 +721,27 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeVersions:
+		ids := make([]ent.Value, 0, len(m.removedversions))
+		for id := range m.removedversions {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedauthors {
 		edges = append(edges, EdgeAuthors)
+	}
+	if m.clearedversions {
+		edges = append(edges, EdgeVersions)
 	}
 	return edges
 }
@@ -608,6 +754,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeAuthors:
 		return m.clearedauthors
+	case EdgeVersions:
+		return m.clearedversions
 	}
 	return false
 }
@@ -632,6 +780,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAuthors:
 		m.ResetAuthors()
+		return nil
+	case EdgeVersions:
+		m.ResetVersions()
 		return nil
 	}
 	return fmt.Errorf("unknown Segment edge %s", name)

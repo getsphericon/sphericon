@@ -33,6 +33,8 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
 import { SegmentStatusLine } from './SegmentStatusLine.tsx'
+import { SegmentUses } from './SegmentUses.tsx'
+import { SegmentVersions } from './SegmentVersions.tsx'
 
 const PAGE_SIZE = 25
 
@@ -125,6 +127,28 @@ function SegmentDetail() {
           <SegmentErasure path={erasurePath} opened={erasureOpened} onClose={closeErasure} />
         </QueryBoundary>
       )}
+
+      <QueryBoundary
+        fallback={<Skeleton height={80} />}
+        errorTitle={t(($) => $.alerts.loadErrorTitle)}
+      >
+        <SegmentUses
+          workspaceId={workspaceId}
+          segmentId={segmentId}
+          latest={segmentQuery.data.version}
+        />
+      </QueryBoundary>
+
+      <QueryBoundary
+        fallback={<Skeleton height={80} />}
+        errorTitle={t(($) => $.alerts.loadErrorTitle)}
+      >
+        <SegmentVersions
+          workspaceId={workspaceId}
+          segmentId={segmentId}
+          latest={segmentQuery.data.version}
+        />
+      </QueryBoundary>
 
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
         <SegmentContacts

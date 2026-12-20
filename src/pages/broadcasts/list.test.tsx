@@ -97,13 +97,14 @@ test('each row shows when, recipients and click rate by its state', async () => 
   await expect
     .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
     .toEqual([null, 'Spring launch', 'Winter recap', 'Flash sale', 'Outage'])
-  // The name, Channel, status, when, recipients and click rate of a row; the actions are left out.
+  // The name, audience, Channel, status, when, recipients and click rate of a row; the actions are left out.
   const cells = (index: number) =>
     [...(rows.elements()[index]?.querySelectorAll('td') ?? [])]
-      .slice(0, 6)
+      .slice(0, 7)
       .map((td) => td.textContent.trim())
   expect(cells(1)).toEqual([
     'Spring launch',
+    '—',
     'Email',
     'Draft',
     `Edited ${formatRelative(editedAt, 'en')}`,
@@ -112,14 +113,23 @@ test('each row shows when, recipients and click rate by its state', async () => 
   ])
   expect(cells(2)).toEqual([
     'Winter recap',
+    '—',
     'Email',
     'Sent',
     formatRelative(sentAt, 'en'),
     '120',
     '12%',
   ])
-  expect(cells(3)).toEqual(['Flash sale', 'Email', 'Sending', '-', '30 of 120', '-'])
-  expect(cells(4)).toEqual(['Outage', 'Email', 'Failed', formatRelative(failedAt, 'en'), '-', '-'])
+  expect(cells(3)).toEqual(['Flash sale', '—', 'Email', 'Sending', '-', '30 of 120', '-'])
+  expect(cells(4)).toEqual([
+    'Outage',
+    '—',
+    'Email',
+    'Failed',
+    formatRelative(failedAt, 'en'),
+    '-',
+    '-',
+  ])
 })
 
 // A scheduled Broadcast's row says when it goes: a local time as the Recipient's own, a moment as
@@ -528,4 +538,37 @@ test('one chip clears its column and Clear filters clears every chip, Archived t
   await expect.poll(() => router.state.location.search).toEqual({ extra: 'retained' })
   expect(router.state.location.pathname).toBe(pathname)
   await expect.element(clear).not.toBeInTheDocument()
+})
+
+// The audience column names the Segment as a link, marks an archived one and shows a dash for a
+// draft whose audience is not chosen (ADR 0316).
+test('the Audience column names the Segment, marks an archived one and dashes an unchosen one', async () => {
+  worker.use(
+    handleSiteBroadcastsList(() =>
+      HttpResponse.json(
+        page([
+          {
+            ...DRAFT,
+            segment: { id: testId(30), name: 'Pro plan', archivedAt: null },
+          },
+          {
+            ...HELD,
+            segment: { id: testId(31), name: 'Old buyers', archivedAt: '2026-03-01T10:00:00Z' },
+          },
+          { ...DRAFT, id: testId(3), name: 'Unaddressed', segment: null },
+        ]),
+      ),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+
+  const named = screen.getByRole('row', { name: /Spring launch/ })
+  const archived = screen.getByRole('row', { name: /Autumn digest/ })
+  const unchosen = screen.getByRole('row', { name: /Unaddressed/ })
+  await expect.element(named.getByRole('link', { name: 'Pro plan' })).toBeVisible()
+  await expect.element(named.getByText('Archived')).not.toBeInTheDocument()
+  await expect.element(archived.getByRole('link', { name: 'Old buyers' })).toBeVisible()
+  await expect.element(archived.getByText('Archived')).toBeVisible()
+  await expect.element(unchosen.getByText('—')).toBeVisible()
 })

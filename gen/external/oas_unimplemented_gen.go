@@ -325,22 +325,22 @@ func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params Broadca
 //
 // Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
 // `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
-// `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
-// condition: recipients are resolved at send time from that copy, so a later edit of the segment
-// changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
-// integration it sends through cannot send (disabled or archived, or no default): a draft may name
-// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
-// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
-// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
-// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
-// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
-// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
-// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
-// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
-// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
-// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
-// broadcasts:send scope, and mcp:send over MCP.
+// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+// latest version: recipients are resolved at send time from that version, so a later edit of the
+// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+// version. An archived segment is refused. 409 when the integration it sends through cannot send
+// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (r *BroadcastSummaryHeaders, _ error) {
@@ -383,8 +383,8 @@ func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params Broa
 
 // BroadcastsUnschedule implements Broadcasts_unschedule operation.
 //
-// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
-// scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409.
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
@@ -1141,6 +1141,37 @@ func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewP
 //
 // PATCH /rules/{id}
 func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (r *RulesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SegmentUsesList implements SegmentUses_list operation.
+//
+// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
+// version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs
+// the segments:read scope.
+//
+// GET /segments/{segmentId}/uses
+func (UnimplementedHandler) SegmentUsesList(ctx context.Context, params SegmentUsesListParams) (r *SegmentUseList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SegmentVersionsGet implements SegmentVersions_get operation.
+//
+// Read one version of a segment by its number. A version of another workspace's segment is not found.
+// Needs the segments:read scope.
+//
+// GET /segments/{segmentId}/versions/{number}
+func (UnimplementedHandler) SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (r *SegmentVersionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SegmentVersionsList implements SegmentVersions_list operation.
+//
+// List a segment's versions, newest first: each with its number, time, author and condition (ADR
+// 0316). Needs the segments:read scope.
+//
+// GET /segments/{segmentId}/versions
+func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

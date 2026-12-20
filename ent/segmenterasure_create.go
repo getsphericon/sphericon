@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -90,9 +89,9 @@ func (_c *SegmentErasureCreate) SetNillableActorName(v *string) *SegmentErasureC
 	return _c
 }
 
-// SetCondition sets the "condition" field.
-func (_c *SegmentErasureCreate) SetCondition(v conditiontree.Segment) *SegmentErasureCreate {
-	_c.mutation.SetCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_c *SegmentErasureCreate) SetSegmentVersion(v int64) *SegmentErasureCreate {
+	_c.mutation.SetSegmentVersion(v)
 	return _c
 }
 
@@ -249,8 +248,13 @@ func (_c *SegmentErasureCreate) check() error {
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "SegmentErasure.user_id"`)}
 	}
-	if _, ok := _c.mutation.Condition(); !ok {
-		return &ValidationError{Name: "condition", err: errors.New(`ent: missing required field "SegmentErasure.condition"`)}
+	if _, ok := _c.mutation.SegmentVersion(); !ok {
+		return &ValidationError{Name: "segment_version", err: errors.New(`ent: missing required field "SegmentErasure.segment_version"`)}
+	}
+	if v, ok := _c.mutation.SegmentVersion(); ok {
+		if err := segmenterasure.SegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "segment_version", err: fmt.Errorf(`ent: validator failed for field "SegmentErasure.segment_version": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.ProgressState(); !ok {
 		return &ValidationError{Name: "progress_state", err: errors.New(`ent: missing required field "SegmentErasure.progress_state"`)}
@@ -359,9 +363,9 @@ func (_c *SegmentErasureCreate) createSpec() (*SegmentErasure, *sqlgraph.CreateS
 		_spec.SetField(segmenterasure.FieldActorName, field.TypeString, value)
 		_node.ActorName = value
 	}
-	if value, ok := _c.mutation.Condition(); ok {
-		_spec.SetField(segmenterasure.FieldCondition, field.TypeJSON, value)
-		_node.Condition = value
+	if value, ok := _c.mutation.SegmentVersion(); ok {
+		_spec.SetField(segmenterasure.FieldSegmentVersion, field.TypeInt64, value)
+		_node.SegmentVersion = value
 	}
 	if value, ok := _c.mutation.ProgressState(); ok {
 		_spec.SetField(segmenterasure.FieldProgressState, field.TypeEnum, value)

@@ -328,11 +328,8 @@ func (c *InputsImpl) BroadcastChannel(source site.BroadcastChannel) channels.Cha
 func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
-		conditiontreeSegment, err := windowConditionIn((*source).Condition)
-		if err != nil {
-			return broadcastsWindowInput, err
-		}
-		broadcastsWindowInput.Condition = conditiontreeSegment
+		broadcastsWindowInput.SegmentID = EntityKey((*source).SegmentId)
+		broadcastsWindowInput.SegmentVersion = optVersionIn((*source).SegmentVersion)
 		broadcastsWindowInput.Channel = c.BroadcastChannel((*source).Channel)
 		broadcastsWindowInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 		broadcastsWindowInput.Schedule = optLocalScheduleIn((*source).Schedule)

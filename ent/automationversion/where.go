@@ -87,6 +87,16 @@ func TriggerAction(v string) predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerAction, v))
 }
 
+// TriggerSegmentID applies equality check predicate on the "trigger_segment_id" field. It's identical to TriggerSegmentIDEQ.
+func TriggerSegmentID(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerSegmentID, v))
+}
+
+// TriggerSegmentVersion applies equality check predicate on the "trigger_segment_version" field. It's identical to TriggerSegmentVersionEQ.
+func TriggerSegmentVersion(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerSegmentVersion, v))
+}
+
 // CooldownSeconds applies equality check predicate on the "cooldown_seconds" field. It's identical to CooldownSecondsEQ.
 func CooldownSeconds(v int) predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldEQ(FieldCooldownSeconds, v))
@@ -392,14 +402,84 @@ func TriggerDateNotNil() predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerDate))
 }
 
-// TriggerSegmentIsNil applies the IsNil predicate on the "trigger_segment" field.
-func TriggerSegmentIsNil() predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerSegment))
+// TriggerSegmentIDEQ applies the EQ predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDEQ(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerSegmentID, v))
 }
 
-// TriggerSegmentNotNil applies the NotNil predicate on the "trigger_segment" field.
-func TriggerSegmentNotNil() predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerSegment))
+// TriggerSegmentIDNEQ applies the NEQ predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDNEQ(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNEQ(FieldTriggerSegmentID, v))
+}
+
+// TriggerSegmentIDIn applies the In predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDIn(vs ...int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIn(FieldTriggerSegmentID, vs...))
+}
+
+// TriggerSegmentIDNotIn applies the NotIn predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDNotIn(vs ...int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotIn(FieldTriggerSegmentID, vs...))
+}
+
+// TriggerSegmentIDIsNil applies the IsNil predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDIsNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerSegmentID))
+}
+
+// TriggerSegmentIDNotNil applies the NotNil predicate on the "trigger_segment_id" field.
+func TriggerSegmentIDNotNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerSegmentID))
+}
+
+// TriggerSegmentVersionEQ applies the EQ predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionEQ(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionNEQ applies the NEQ predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionNEQ(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNEQ(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionIn applies the In predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionIn(vs ...int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIn(FieldTriggerSegmentVersion, vs...))
+}
+
+// TriggerSegmentVersionNotIn applies the NotIn predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionNotIn(vs ...int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotIn(FieldTriggerSegmentVersion, vs...))
+}
+
+// TriggerSegmentVersionGT applies the GT predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionGT(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldGT(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionGTE applies the GTE predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionGTE(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldGTE(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionLT applies the LT predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionLT(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldLT(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionLTE applies the LTE predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionLTE(v int64) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldLTE(FieldTriggerSegmentVersion, v))
+}
+
+// TriggerSegmentVersionIsNil applies the IsNil predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionIsNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerSegmentVersion))
+}
+
+// TriggerSegmentVersionNotNil applies the NotNil predicate on the "trigger_segment_version" field.
+func TriggerSegmentVersionNotNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerSegmentVersion))
 }
 
 // GoalIsNil applies the IsNil predicate on the "goal" field.
@@ -618,6 +698,29 @@ func HasRuns() predicate.AutomationVersion {
 func HasRunsWith(preds ...predicate.AutomationRun) predicate.AutomationVersion {
 	return predicate.AutomationVersion(func(s *sql.Selector) {
 		step := newRunsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTriggerSegment applies the HasEdge predicate on the "trigger_segment" edge.
+func HasTriggerSegment() predicate.AutomationVersion {
+	return predicate.AutomationVersion(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TriggerSegmentTable, TriggerSegmentColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTriggerSegmentWith applies the HasEdge predicate on the "trigger_segment" edge with a given conditions (other predicates).
+func HasTriggerSegmentWith(preds ...predicate.Segment) predicate.AutomationVersion {
+	return predicate.AutomationVersion(func(s *sql.Selector) {
+		step := newTriggerSegmentStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

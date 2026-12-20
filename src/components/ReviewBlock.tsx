@@ -78,7 +78,7 @@ function Section({ title, items }: { title: string; items: ReactNode[] }) {
   )
 }
 
-function AuthorLine({ author }: { author: Author }) {
+export function AuthorLine({ author }: { author: Author }) {
   const { t } = useTranslation()
   const user = author.user?.name ?? ''
   const token = author.token?.name ?? ''

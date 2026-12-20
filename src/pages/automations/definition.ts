@@ -280,7 +280,10 @@ export interface TriggerDraft {
   cooldownHours: number | null
   enrollmentKey: string
   date: DateDraft
-  segment?: { id: string; reviewed?: SegmentTrigger; refresh?: boolean } | undefined
+  segment?: { id: string; trigger?: SegmentTrigger } | undefined
+  // The Segment Trigger of the live version while a draft is edited: the version it pinned, which
+  // the draft's own Trigger (null until Publish) hides (ADR 0316).
+  liveSegment?: SegmentTrigger | undefined
   exits: EndingDraft[]
   goal: EndingDraft | null
 }
@@ -539,7 +542,7 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
       cooldownHours: trigger.cooldownHours,
       enrollmentKey: '',
       date: newDateDraft(),
-      segment: { id: trigger.segmentId, reviewed: trigger },
+      segment: { id: trigger.segment.id, trigger },
       ...endings,
     }
   }
@@ -810,7 +813,6 @@ function triggerOf(draft: TriggerDraft): {
         ? {
             kind: 'segment',
             segmentId: segment.id,
-            ...(segment.refresh && { refresh: true }),
             entryPolicy: draft.entryPolicy,
             ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
           }

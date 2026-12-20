@@ -12,6 +12,9 @@ model BroadcastLifecycle {
   /** Where the broadcast is in its sending. Broadcasts created here are always drafts. */
   sendState: BroadcastSendState;
 
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
 
@@ -53,8 +56,8 @@ model BroadcastSummary {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: BroadcastChannel;
 
-  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
-  segmentId: EntityId | null;
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once. */
+  segment: SegmentRef | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
   topicId: EntityId | null;
@@ -64,7 +67,7 @@ model BroadcastSummary {
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
 
-  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
+  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
   recipients?: int32;
 
   /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
@@ -85,7 +88,7 @@ model BroadcastOf<Content> {
   /** What the broadcast says, in the shape of its Channel */
   content: Content;
 
-  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
   segmentId: EntityId | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
@@ -563,7 +566,7 @@ interface Broadcasts {
     @body body: SetBroadcastSegmentInput,
   ): ETagged<BroadcastSummary> | ApiProblem;
 
-  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("schedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
@@ -575,7 +578,7 @@ interface Broadcasts {
     @body body: ScheduleBroadcastInput,
   ): ETagged<BroadcastSummary> | ApiProblem;
 
-  /** Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition: scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  /** Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("unschedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
@@ -617,9 +620,15 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   name: "Spring sale",
   channel: BroadcastChannel.email,
-  segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  segment: #{
+    id: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+    name: "Subscribers",
+    archivedAt: null,
+    version: 1,
+  },
   topicId: null,
   sendState: BroadcastSendState.sent,
+  segmentVersion: 1,
   schedule: #{ kind: "moment", at: "2026-03-20T08:00:00Z" },
   sentAt: "2026-03-20T08:05:00Z",
   failedAt: null,
@@ -655,6 +664,7 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,
+  segmentVersion: null,
   schedule: null,
   sentAt: null,
   failedAt: null,
@@ -677,6 +687,7 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,
+  segmentVersion: null,
   schedule: null,
   sentAt: null,
   failedAt: null,
@@ -702,6 +713,7 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,
+  segmentVersion: null,
   schedule: null,
   sentAt: null,
   failedAt: null,

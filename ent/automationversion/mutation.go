@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // Mutation represents an operation that mutates the AutomationVersion nodes in the graph.
@@ -37,7 +36,8 @@ type Mutation struct {
 	appendtrigger_channel_snapshot []channels.Channel
 	trigger_filter                 **conditiontree.EventFilter
 	trigger_date                   **datetrigger.Date
-	trigger_segment                **segmenttrigger.Snapshot
+	trigger_segment_version        *int64
+	addtrigger_segment_version     *int64
 	exits                          *[]eventmatcher.Matcher
 	appendexits                    []eventmatcher.Matcher
 	goal                           **eventmatcher.Matcher
@@ -53,6 +53,8 @@ type Mutation struct {
 	runs                           map[int64]struct{}
 	removedruns                    map[int64]struct{}
 	clearedruns                    bool
+	trigger_segment                *int64
+	clearedtrigger_segment         bool
 	predicates                     []predicate.AutomationVersion
 }
 
@@ -402,13 +404,13 @@ func (m *Mutation) ResetTriggerDate() {
 	delete(m.clearedFields, FieldTriggerDate)
 }
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (m *Mutation) SetTriggerSegment(s *segmenttrigger.Snapshot) {
-	m.trigger_segment = &s
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (m *Mutation) SetTriggerSegmentID(i int64) {
+	m.trigger_segment = &i
 }
 
-// TriggerSegment returns the value of the "trigger_segment" field in the mutation.
-func (m *Mutation) TriggerSegment() (r *segmenttrigger.Snapshot, exists bool) {
+// TriggerSegmentID returns the value of the "trigger_segment_id" field in the mutation.
+func (m *Mutation) TriggerSegmentID() (r int64, exists bool) {
 	v := m.trigger_segment
 	if v == nil {
 		return
@@ -416,22 +418,75 @@ func (m *Mutation) TriggerSegment() (r *segmenttrigger.Snapshot, exists bool) {
 	return *v, true
 }
 
-// ClearTriggerSegment clears the value of the "trigger_segment" field.
-func (m *Mutation) ClearTriggerSegment() {
+// ClearTriggerSegmentID clears the value of the "trigger_segment_id" field.
+func (m *Mutation) ClearTriggerSegmentID() {
 	m.trigger_segment = nil
-	m.clearedFields[FieldTriggerSegment] = struct{}{}
+	m.clearedFields[FieldTriggerSegmentID] = struct{}{}
 }
 
-// TriggerSegmentCleared returns if the "trigger_segment" field was cleared in this mutation.
-func (m *Mutation) TriggerSegmentCleared() bool {
-	_, ok := m.clearedFields[FieldTriggerSegment]
+// TriggerSegmentIDCleared returns if the "trigger_segment_id" field was cleared in this mutation.
+func (m *Mutation) TriggerSegmentIDCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerSegmentID]
 	return ok
 }
 
-// ResetTriggerSegment resets all changes to the "trigger_segment" field.
-func (m *Mutation) ResetTriggerSegment() {
+// ResetTriggerSegmentID resets all changes to the "trigger_segment_id" field.
+func (m *Mutation) ResetTriggerSegmentID() {
 	m.trigger_segment = nil
-	delete(m.clearedFields, FieldTriggerSegment)
+	delete(m.clearedFields, FieldTriggerSegmentID)
+}
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (m *Mutation) SetTriggerSegmentVersion(i int64) {
+	m.trigger_segment_version = &i
+	m.addtrigger_segment_version = nil
+}
+
+// TriggerSegmentVersion returns the value of the "trigger_segment_version" field in the mutation.
+func (m *Mutation) TriggerSegmentVersion() (r int64, exists bool) {
+	v := m.trigger_segment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddTriggerSegmentVersion adds i to the "trigger_segment_version" field.
+func (m *Mutation) AddTriggerSegmentVersion(i int64) {
+	if m.addtrigger_segment_version != nil {
+		*m.addtrigger_segment_version += i
+	} else {
+		m.addtrigger_segment_version = &i
+	}
+}
+
+// AddedTriggerSegmentVersion returns the value that was added to the "trigger_segment_version" field in this mutation.
+func (m *Mutation) AddedTriggerSegmentVersion() (r int64, exists bool) {
+	v := m.addtrigger_segment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTriggerSegmentVersion clears the value of the "trigger_segment_version" field.
+func (m *Mutation) ClearTriggerSegmentVersion() {
+	m.trigger_segment_version = nil
+	m.addtrigger_segment_version = nil
+	m.clearedFields[FieldTriggerSegmentVersion] = struct{}{}
+}
+
+// TriggerSegmentVersionCleared returns if the "trigger_segment_version" field was cleared in this mutation.
+func (m *Mutation) TriggerSegmentVersionCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerSegmentVersion]
+	return ok
+}
+
+// ResetTriggerSegmentVersion resets all changes to the "trigger_segment_version" field.
+func (m *Mutation) ResetTriggerSegmentVersion() {
+	m.trigger_segment_version = nil
+	m.addtrigger_segment_version = nil
+	delete(m.clearedFields, FieldTriggerSegmentVersion)
 }
 
 // SetExits sets the "exits" field.
@@ -698,6 +753,33 @@ func (m *Mutation) ResetRuns() {
 	m.removedruns = nil
 }
 
+// ClearTriggerSegment clears the "trigger_segment" edge to the Segment entity.
+func (m *Mutation) ClearTriggerSegment() {
+	m.clearedtrigger_segment = true
+	m.clearedFields[FieldTriggerSegmentID] = struct{}{}
+}
+
+// TriggerSegmentCleared reports if the "trigger_segment" edge to the Segment entity was cleared.
+func (m *Mutation) TriggerSegmentCleared() bool {
+	return m.TriggerSegmentIDCleared() || m.clearedtrigger_segment
+}
+
+// TriggerSegmentIDs returns the "trigger_segment" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TriggerSegmentID instead. It exists only for internal usage by the builders.
+func (m *Mutation) TriggerSegmentIDs() (ids []int64) {
+	if id := m.trigger_segment; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTriggerSegment resets all changes to the "trigger_segment" edge.
+func (m *Mutation) ResetTriggerSegment() {
+	m.trigger_segment = nil
+	m.clearedtrigger_segment = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.AutomationVersion) {
 	m.predicates = append(m.predicates, ps...)
@@ -732,7 +814,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -770,7 +852,10 @@ func (m *Mutation) Fields() []string {
 		fields = append(fields, FieldTriggerDate)
 	}
 	if m.trigger_segment != nil {
-		fields = append(fields, FieldTriggerSegment)
+		fields = append(fields, FieldTriggerSegmentID)
+	}
+	if m.trigger_segment_version != nil {
+		fields = append(fields, FieldTriggerSegmentVersion)
 	}
 	if m.exits != nil {
 		fields = append(fields, FieldExits)
@@ -819,8 +904,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TriggerFilter()
 	case FieldTriggerDate:
 		return m.TriggerDate()
-	case FieldTriggerSegment:
-		return m.TriggerSegment()
+	case FieldTriggerSegmentID:
+		return m.TriggerSegmentID()
+	case FieldTriggerSegmentVersion:
+		return m.TriggerSegmentVersion()
 	case FieldExits:
 		return m.Exits()
 	case FieldGoal:
@@ -931,12 +1018,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTriggerDate(v)
 		return nil
-	case FieldTriggerSegment:
-		v, ok := value.(*segmenttrigger.Snapshot)
+	case FieldTriggerSegmentID:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetTriggerSegment(v)
+		m.SetTriggerSegmentID(v)
+		return nil
+	case FieldTriggerSegmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggerSegmentVersion(v)
 		return nil
 	case FieldExits:
 		v, ok := value.([]eventmatcher.Matcher)
@@ -984,6 +1078,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addversion != nil {
 		fields = append(fields, FieldVersion)
 	}
+	if m.addtrigger_segment_version != nil {
+		fields = append(fields, FieldTriggerSegmentVersion)
+	}
 	if m.addcooldown_seconds != nil {
 		fields = append(fields, FieldCooldownSeconds)
 	}
@@ -997,6 +1094,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldVersion:
 		return m.AddedVersion()
+	case FieldTriggerSegmentVersion:
+		return m.AddedTriggerSegmentVersion()
 	case FieldCooldownSeconds:
 		return m.AddedCooldownSeconds()
 	}
@@ -1014,6 +1113,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddVersion(v)
+		return nil
+	case FieldTriggerSegmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTriggerSegmentVersion(v)
 		return nil
 	case FieldCooldownSeconds:
 		v, ok := value.(int)
@@ -1042,8 +1148,11 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTriggerDate) {
 		fields = append(fields, FieldTriggerDate)
 	}
-	if m.FieldCleared(FieldTriggerSegment) {
-		fields = append(fields, FieldTriggerSegment)
+	if m.FieldCleared(FieldTriggerSegmentID) {
+		fields = append(fields, FieldTriggerSegmentID)
+	}
+	if m.FieldCleared(FieldTriggerSegmentVersion) {
+		fields = append(fields, FieldTriggerSegmentVersion)
 	}
 	if m.FieldCleared(FieldGoal) {
 		fields = append(fields, FieldGoal)
@@ -1077,8 +1186,11 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldTriggerDate:
 		m.ClearTriggerDate()
 		return nil
-	case FieldTriggerSegment:
-		m.ClearTriggerSegment()
+	case FieldTriggerSegmentID:
+		m.ClearTriggerSegmentID()
+		return nil
+	case FieldTriggerSegmentVersion:
+		m.ClearTriggerSegmentVersion()
 		return nil
 	case FieldGoal:
 		m.ClearGoal()
@@ -1130,8 +1242,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldTriggerDate:
 		m.ResetTriggerDate()
 		return nil
-	case FieldTriggerSegment:
-		m.ResetTriggerSegment()
+	case FieldTriggerSegmentID:
+		m.ResetTriggerSegmentID()
+		return nil
+	case FieldTriggerSegmentVersion:
+		m.ResetTriggerSegmentVersion()
 		return nil
 	case FieldExits:
 		m.ResetExits()
@@ -1154,7 +1269,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1163,6 +1278,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.runs != nil {
 		edges = append(edges, EdgeRuns)
+	}
+	if m.trigger_segment != nil {
+		edges = append(edges, EdgeTriggerSegment)
 	}
 	return edges
 }
@@ -1185,13 +1303,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTriggerSegment:
+		if id := m.trigger_segment; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removedruns != nil {
 		edges = append(edges, EdgeRuns)
 	}
@@ -1214,7 +1336,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1223,6 +1345,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedruns {
 		edges = append(edges, EdgeRuns)
+	}
+	if m.clearedtrigger_segment {
+		edges = append(edges, EdgeTriggerSegment)
 	}
 	return edges
 }
@@ -1237,6 +1362,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedautomation
 	case EdgeRuns:
 		return m.clearedruns
+	case EdgeTriggerSegment:
+		return m.clearedtrigger_segment
 	}
 	return false
 }
@@ -1250,6 +1377,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeAutomation:
 		m.ClearAutomation()
+		return nil
+	case EdgeTriggerSegment:
+		m.ClearTriggerSegment()
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationVersion unique edge %s", name)
@@ -1267,6 +1397,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeRuns:
 		m.ResetRuns()
+		return nil
+	case EdgeTriggerSegment:
+		m.ResetTriggerSegment()
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationVersion edge %s", name)

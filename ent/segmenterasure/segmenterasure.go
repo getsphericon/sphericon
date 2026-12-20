@@ -30,8 +30,8 @@ const (
 	FieldUserID = "user_id"
 	// FieldActorName holds the string denoting the actor_name field in the database.
 	FieldActorName = "actor_name"
-	// FieldCondition holds the string denoting the condition field in the database.
-	FieldCondition = "condition"
+	// FieldSegmentVersion holds the string denoting the segment_version field in the database.
+	FieldSegmentVersion = "segment_version"
 	// FieldProgressState holds the string denoting the progress_state field in the database.
 	FieldProgressState = "progress_state"
 	// FieldBatch holds the string denoting the batch field in the database.
@@ -78,7 +78,7 @@ var Columns = []string{
 	FieldMemberID,
 	FieldUserID,
 	FieldActorName,
-	FieldCondition,
+	FieldSegmentVersion,
 	FieldProgressState,
 	FieldBatch,
 	FieldRecoveries,
@@ -105,6 +105,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
+	SegmentVersionValidator func(int64) error
 	// BatchValidator is a validator for the "batch" field. It is called by the builders before save.
 	BatchValidator func(int) error
 	// DefaultRecoveries holds the default value on creation for the "recoveries" field.
@@ -170,6 +172,11 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByActorName orders the results by the actor_name field.
 func ByActorName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActorName, opts...).ToFunc()
+}
+
+// BySegmentVersion orders the results by the segment_version field.
+func BySegmentVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentVersion, opts...).ToFunc()
 }
 
 // ByProgressState orders the results by the progress_state field.

@@ -51,7 +51,7 @@ func (m *Module) DateDue(ctx context.Context, client *ent.Unscoped) ([]*ent.Auto
 			automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 			automation.ArchivedAtIsNil(),
 			automation.HasLiveVersionWith(automationversion.Or(
-				automationversion.TriggerDateNotNil(), automationversion.TriggerSegmentNotNil(),
+				automationversion.TriggerDateNotNil(), automationversion.TriggerSegmentIDNotNil(),
 			)),
 		).
 		Select(automation.FieldID, automation.FieldWorkspaceID).
@@ -111,7 +111,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 		return err
 	}
 	live := a.LiveVersion()
-	if active(a) && live != nil && live.TriggerSegment != nil {
+	if active(a) && live != nil && live.TriggerSegmentID != nil {
 		return m.observeSegment(ctx, s, a, now.UTC().Truncate(time.Microsecond))
 	}
 	if !active(a) || live == nil || live.TriggerDate == nil {

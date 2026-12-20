@@ -136,6 +136,7 @@ class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, Parsabl
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'schedule' => fn(ParseNode $n) => $o->setSchedule($n->getObjectValue([BroadcastSchedule::class, 'createFromDiscriminatorValue'])),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'segmentVersion' => fn(ParseNode $n) => $o->setSegmentVersion($n->getObjectValue([VersionNumber::class, 'createFromDiscriminatorValue'])),
             'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
@@ -192,7 +193,7 @@ class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from.
      * @return EntityId|null
     */
     public function getSegmentId(): ?EntityId {
@@ -201,6 +202,18 @@ class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, Parsabl
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
+    }
+
+    /**
+     * Gets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @return VersionNumber|null
+    */
+    public function getSegmentVersion(): ?VersionNumber {
+        $val = $this->getBackingStore()->get('segmentVersion');
+        if (is_null($val) || $val instanceof VersionNumber) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentVersion'");
     }
 
     /**
@@ -266,6 +279,7 @@ class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('schedule', $this->getSchedule());
         $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('segmentVersion', $this->getSegmentVersion());
         $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeObjectValue('topicId', $this->getTopicId());
@@ -362,11 +376,19 @@ class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from.
      * @param EntityId|null $value Value to set for the segmentId property.
     */
     public function setSegmentId(?EntityId $value): void {
         $this->getBackingStore()->set('segmentId', $value);
+    }
+
+    /**
+     * Sets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @param VersionNumber|null $value Value to set for the segmentVersion property.
+    */
+    public function setSegmentVersion(?VersionNumber $value): void {
+        $this->getBackingStore()->set('segmentVersion', $value);
     }
 
     /**

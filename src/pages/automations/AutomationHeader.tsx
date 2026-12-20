@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
+import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { AutomationVersion, SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -25,7 +26,7 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
           </StatusLineValue>
         </Text>
       ) : null}
-      {version.trigger.kind === 'segment' && <Text size="sm">{version.trigger.segmentName}</Text>}
+      {version.trigger.kind === 'segment' && <SegmentName segment={version.trigger.segment} />}
       {version.trigger.kind === 'date' && (
         <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
       )}

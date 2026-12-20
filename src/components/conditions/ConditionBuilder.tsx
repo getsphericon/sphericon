@@ -53,6 +53,7 @@ import {
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
+import type { SegmentRef } from '../../generated/site/types.gen.ts'
 import {
   zSiteAutomationsListQuery,
   zSiteBroadcastsListQuery,
@@ -599,11 +600,7 @@ const TAG_ACTIONS = new Set<string>([
 
 // A Broadcast or an Automation as a sent-by test offers it: its id and its name, marked when it is
 // archived.
-interface Sender {
-  id: string
-  name: string
-  archivedAt?: string | null
-}
+type Sender = Pick<SegmentRef, 'id' | 'name'> & { archivedAt?: string | null }
 
 // senderField is the field of the test that a sender of the kind sent the message, offering the
 // senders given.

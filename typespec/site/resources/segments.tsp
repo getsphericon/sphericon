@@ -31,6 +31,9 @@ model SiteSegmentResource {
   /** When the segment was archived; null while it is kept */
   archivedAt: Timestamp | null;
 
+  /** The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves */
+  version: VersionNumber;
+
   /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
   authors: Author[];
 
@@ -192,4 +195,40 @@ namespace SiteSegmentErasureOperations {
     @path segmentId: EntityId,
     @path erasureId: EntityId,
   ): SiteSegmentErasureJob | Problem;
+}
+
+@route("/workspaces/{workspaceId}/segments/{segmentId}/versions")
+@tag("Site Segments")
+namespace SiteSegmentVersions {
+  /** List a segment's versions, newest first (ADR 0316) */
+  @get
+  @requiresPermissions(#[])
+  op list(
+    @path workspaceId: EntityId,
+    @path segmentId: EntityId,
+    ...PageQuery,
+  ): Page<SegmentVersionResource> | Problem;
+
+  /** Read one version of a segment by its number */
+  @get
+  @route("/{number}")
+  @requiresPermissions(#[])
+  op get(
+    @path workspaceId: EntityId,
+    @path segmentId: EntityId,
+
+    /** The version's number within the segment */
+    @path number: VersionNumber,
+  ): SegmentVersionResource | Problem;
+}
+
+@route("/workspaces/{workspaceId}/segments/{segmentId}/uses")
+@tag("Site Segments")
+namespace SiteSegmentUses {
+  /** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+  @get
+  @requiresPermissions(#[])
+  op list(@path workspaceId: EntityId, @path segmentId: EntityId):
+    | SegmentUseList
+    | Problem;
 }

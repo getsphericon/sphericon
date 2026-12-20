@@ -10,6 +10,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { conditionSubjects } from '../../components/segments/conditionSubjects.ts'
 import {
   siteSegmentsArchiveMutation,
   siteSegmentsUnarchiveMutation,
@@ -23,7 +24,6 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { segmentsListQuery } from '../../utils/listQueries.ts'
-import { conditionSubjects } from './conditionSubjects.ts'
 
 export function SegmentsListPage() {
   const { t } = useTranslation()

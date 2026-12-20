@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -27,7 +26,8 @@ type Mutation struct {
 	user_id                     *int64
 	adduser_id                  *int64
 	actor_name                  *string
-	condition                   *conditiontree.Segment
+	segment_version             *int64
+	addsegment_version          *int64
 	progress_state              *erasureprogress.State
 	batch                       *int
 	addbatch                    *int
@@ -270,23 +270,43 @@ func (m *Mutation) ResetActorName() {
 	delete(m.clearedFields, FieldActorName)
 }
 
-// SetCondition sets the "condition" field.
-func (m *Mutation) SetCondition(c conditiontree.Segment) {
-	m.condition = &c
+// SetSegmentVersion sets the "segment_version" field.
+func (m *Mutation) SetSegmentVersion(i int64) {
+	m.segment_version = &i
+	m.addsegment_version = nil
 }
 
-// Condition returns the value of the "condition" field in the mutation.
-func (m *Mutation) Condition() (r conditiontree.Segment, exists bool) {
-	v := m.condition
+// SegmentVersion returns the value of the "segment_version" field in the mutation.
+func (m *Mutation) SegmentVersion() (r int64, exists bool) {
+	v := m.segment_version
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetCondition resets all changes to the "condition" field.
-func (m *Mutation) ResetCondition() {
-	m.condition = nil
+// AddSegmentVersion adds i to the "segment_version" field.
+func (m *Mutation) AddSegmentVersion(i int64) {
+	if m.addsegment_version != nil {
+		*m.addsegment_version += i
+	} else {
+		m.addsegment_version = &i
+	}
+}
+
+// AddedSegmentVersion returns the value that was added to the "segment_version" field in this mutation.
+func (m *Mutation) AddedSegmentVersion() (r int64, exists bool) {
+	v := m.addsegment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSegmentVersion resets all changes to the "segment_version" field.
+func (m *Mutation) ResetSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
 }
 
 // SetProgressState sets the "progress_state" field.
@@ -693,8 +713,8 @@ func (m *Mutation) Fields() []string {
 	if m.actor_name != nil {
 		fields = append(fields, FieldActorName)
 	}
-	if m.condition != nil {
-		fields = append(fields, FieldCondition)
+	if m.segment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	if m.progress_state != nil {
 		fields = append(fields, FieldProgressState)
@@ -739,8 +759,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case FieldActorName:
 		return m.ActorName()
-	case FieldCondition:
-		return m.Condition()
+	case FieldSegmentVersion:
+		return m.SegmentVersion()
 	case FieldProgressState:
 		return m.ProgressState()
 	case FieldBatch:
@@ -820,12 +840,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActorName(v)
 		return nil
-	case FieldCondition:
-		v, ok := value.(conditiontree.Segment)
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCondition(v)
+		m.SetSegmentVersion(v)
 		return nil
 	case FieldProgressState:
 		v, ok := value.(erasureprogress.State)
@@ -893,6 +913,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.adduser_id != nil {
 		fields = append(fields, FieldUserID)
 	}
+	if m.addsegment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
+	}
 	if m.addbatch != nil {
 		fields = append(fields, FieldBatch)
 	}
@@ -925,6 +948,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedMemberID()
 	case FieldUserID:
 		return m.AddedUserID()
+	case FieldSegmentVersion:
+		return m.AddedSegmentVersion()
 	case FieldBatch:
 		return m.AddedBatch()
 	case FieldRecoveries:
@@ -966,6 +991,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddUserID(v)
+		return nil
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSegmentVersion(v)
 		return nil
 	case FieldBatch:
 		v, ok := value.(int)
@@ -1072,8 +1104,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldActorName:
 		m.ResetActorName()
 		return nil
-	case FieldCondition:
-		m.ResetCondition()
+	case FieldSegmentVersion:
+		m.ResetSegmentVersion()
 		return nil
 	case FieldProgressState:
 		m.ResetProgressState()

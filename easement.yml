@@ -567,6 +567,7 @@ components:
       [
         internal/domain/orchestration/automations/automationsuse,
         internal/domain/orchestration/broadcasts/broadcastsuse,
+        internal/domain/orchestration/onsiteforms/onsiteformsuse,
         internal/domain/orchestration/rules/rulesuse,
       ]
     allow_importers: *removalcheck

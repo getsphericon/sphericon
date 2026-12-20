@@ -29998,7 +29998,7 @@ type EnrollmentResource struct {
 	// anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a rule's enroll
 	// action began.
 	Occurrence OptEnrollmentOccurrence `json:"occurrence"`
-	// The reviewed Segment revision and observation that started this Enrollment.
+	// The Segment version and observation that started this Enrollment (ADR 0316).
 	SegmentEntry OptSegmentEnrollmentEntry `json:"segmentEntry"`
 	// Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step
 	// it ended on once it ended; absent only for a version of no Steps.
@@ -38372,6 +38372,72 @@ func (o NilAuditCredential) Ptr() *AuditCredential {
 	return &v
 }
 
+// NewNilAuthor returns new NilAuthor with value set to v.
+func NewNilAuthor(v Author) NilAuthor {
+	return NilAuthor{
+		Value: v,
+	}
+}
+
+// NilAuthor is nullable Author.
+type NilAuthor struct {
+	Value Author
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAuthor) SetTo(v Author) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAuthor) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAuthor) SetToNull() {
+	o.Null = true
+	var v Author
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAuthor) Get() (v Author, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAuthor) Or(d Author) Author {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAuthorFromPtr returns new NilAuthor with value set to *v.
+//
+// A nil v is null.
+func NewNilAuthorFromPtr(v *Author) NilAuthor {
+	if v == nil {
+		return NilAuthor{
+			Null: true,
+		}
+	}
+	return NewNilAuthor(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAuthor) Ptr() *Author {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAutomationEnrollmentCounts returns new NilAutomationEnrollmentCounts with value set to v.
 func NewNilAutomationEnrollmentCounts(v AutomationEnrollmentCounts) NilAutomationEnrollmentCounts {
 	return NilAutomationEnrollmentCounts{
@@ -38629,6 +38695,72 @@ func NewNilBoolFromPtr(v *bool) NilBool {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastChannel returns new NilBroadcastChannel with value set to v.
+func NewNilBroadcastChannel(v BroadcastChannel) NilBroadcastChannel {
+	return NilBroadcastChannel{
+		Value: v,
+	}
+}
+
+// NilBroadcastChannel is nullable BroadcastChannel.
+type NilBroadcastChannel struct {
+	Value BroadcastChannel
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastChannel) SetTo(v BroadcastChannel) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastChannel) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastChannel) SetToNull() {
+	o.Null = true
+	var v BroadcastChannel
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastChannel) Get() (v BroadcastChannel, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastChannel) Or(d BroadcastChannel) BroadcastChannel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastChannelFromPtr returns new NilBroadcastChannel with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastChannelFromPtr(v *BroadcastChannel) NilBroadcastChannel {
+	if v == nil {
+		return NilBroadcastChannel{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastChannel) Ptr() *BroadcastChannel {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -41936,6 +42068,72 @@ func (o NilRetentionDays) Ptr() *RetentionDays {
 	return &v
 }
 
+// NewNilSegmentRef returns new NilSegmentRef with value set to v.
+func NewNilSegmentRef(v SegmentRef) NilSegmentRef {
+	return NilSegmentRef{
+		Value: v,
+	}
+}
+
+// NilSegmentRef is nullable SegmentRef.
+type NilSegmentRef struct {
+	Value SegmentRef
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSegmentRef) SetTo(v SegmentRef) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSegmentRef) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSegmentRef) SetToNull() {
+	o.Null = true
+	var v SegmentRef
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSegmentRef) Get() (v SegmentRef, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSegmentRef) Or(d SegmentRef) SegmentRef {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSegmentRefFromPtr returns new NilSegmentRef with value set to *v.
+//
+// A nil v is null.
+func NewNilSegmentRefFromPtr(v *SegmentRef) NilSegmentRef {
+	if v == nil {
+		return NilSegmentRef{
+			Null: true,
+		}
+	}
+	return NewNilSegmentRef(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSegmentRef) Ptr() *SegmentRef {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSendCap returns new NilSendCap with value set to v.
 func NewNilSendCap(v SendCap) NilSendCap {
 	return NilSendCap{
@@ -42589,6 +42787,72 @@ func NewNilSiteInboundFromPtr(v *SiteInbound) NilSiteInbound {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteInbound) Ptr() *SiteInbound {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteOnsiteFormLiveSegment returns new NilSiteOnsiteFormLiveSegment with value set to v.
+func NewNilSiteOnsiteFormLiveSegment(v SiteOnsiteFormLiveSegment) NilSiteOnsiteFormLiveSegment {
+	return NilSiteOnsiteFormLiveSegment{
+		Value: v,
+	}
+}
+
+// NilSiteOnsiteFormLiveSegment is nullable SiteOnsiteFormLiveSegment.
+type NilSiteOnsiteFormLiveSegment struct {
+	Value SiteOnsiteFormLiveSegment
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteOnsiteFormLiveSegment) SetTo(v SiteOnsiteFormLiveSegment) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteOnsiteFormLiveSegment) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteOnsiteFormLiveSegment) SetToNull() {
+	o.Null = true
+	var v SiteOnsiteFormLiveSegment
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteOnsiteFormLiveSegment) Get() (v SiteOnsiteFormLiveSegment, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteOnsiteFormLiveSegment) Or(d SiteOnsiteFormLiveSegment) SiteOnsiteFormLiveSegment {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteOnsiteFormLiveSegmentFromPtr returns new NilSiteOnsiteFormLiveSegment with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteOnsiteFormLiveSegmentFromPtr(v *SiteOnsiteFormLiveSegment) NilSiteOnsiteFormLiveSegment {
+	if v == nil {
+		return NilSiteOnsiteFormLiveSegment{
+			Null: true,
+		}
+	}
+	return NewNilSiteOnsiteFormLiveSegment(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteOnsiteFormLiveSegment) Ptr() *SiteOnsiteFormLiveSegment {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -43711,6 +43975,72 @@ func NewNilTrackingDecisionEventPropertiesFromPtr(v *TrackingDecisionEventProper
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTrackingDecisionEventProperties) Ptr() *TrackingDecisionEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilVersionNumber returns new NilVersionNumber with value set to v.
+func NewNilVersionNumber(v VersionNumber) NilVersionNumber {
+	return NilVersionNumber{
+		Value: v,
+	}
+}
+
+// NilVersionNumber is nullable VersionNumber.
+type NilVersionNumber struct {
+	Value VersionNumber
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilVersionNumber) SetTo(v VersionNumber) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilVersionNumber) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilVersionNumber) SetToNull() {
+	o.Null = true
+	var v VersionNumber
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilVersionNumber) Get() (v VersionNumber, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilVersionNumber) Or(d VersionNumber) VersionNumber {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilVersionNumberFromPtr returns new NilVersionNumber with value set to *v.
+//
+// A nil v is null.
+func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
+	if v == nil {
+		return NilVersionNumber{
+			Null: true,
+		}
+	}
+	return NewNilVersionNumber(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilVersionNumber) Ptr() *VersionNumber {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -55073,6 +55403,71 @@ func (o OptUserName) Ptr() *UserName {
 	return &v
 }
 
+// NewOptVersionNumber returns new OptVersionNumber with value set to v.
+func NewOptVersionNumber(v VersionNumber) OptVersionNumber {
+	return OptVersionNumber{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptVersionNumber is optional VersionNumber.
+type OptVersionNumber struct {
+	Value VersionNumber
+	Set   bool
+}
+
+// IsSet returns true if OptVersionNumber was set.
+func (o OptVersionNumber) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptVersionNumber) Reset() {
+	var v VersionNumber
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptVersionNumber) SetTo(v VersionNumber) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptVersionNumber) Get() (v VersionNumber, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptVersionNumber) Or(d VersionNumber) VersionNumber {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptVersionNumberFromPtr returns new OptVersionNumber with value set to *v.
+//
+// A nil v is not set.
+func NewOptVersionNumberFromPtr(v *VersionNumber) OptVersionNumber {
+	if v == nil {
+		return OptVersionNumber{}
+	}
+	return NewOptVersionNumber(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWaitForEventCondition returns new OptWaitForEventCondition with value set to v.
 func NewOptWaitForEventCondition(v WaitForEventCondition) OptWaitForEventCondition {
 	return OptWaitForEventCondition{
@@ -64541,16 +64936,18 @@ func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
 	return s
 }
 
-// The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+// The observation that started an Enrollment or produced a recorded skip, with the version of the
+// Segment it was observed on (ADR 0316).
 // Ref: #/components/schemas/SegmentEnrollmentEntry
 type SegmentEnrollmentEntry struct {
-	Revision   Revision  `json:"revision"`
-	ObservedAt Timestamp `json:"observedAt"`
+	// The number of the Segment version the Trigger had pinned when the entry was observed.
+	Version    VersionNumber `json:"version"`
+	ObservedAt Timestamp     `json:"observedAt"`
 }
 
-// GetRevision returns the value of Revision.
-func (s *SegmentEnrollmentEntry) GetRevision() Revision {
-	return s.Revision
+// GetVersion returns the value of Version.
+func (s *SegmentEnrollmentEntry) GetVersion() VersionNumber {
+	return s.Version
 }
 
 // GetObservedAt returns the value of ObservedAt.
@@ -64558,9 +64955,9 @@ func (s *SegmentEnrollmentEntry) GetObservedAt() Timestamp {
 	return s.ObservedAt
 }
 
-// SetRevision sets the value of Revision.
-func (s *SegmentEnrollmentEntry) SetRevision(val Revision) {
-	s.Revision = val
+// SetVersion sets the value of Version.
+func (s *SegmentEnrollmentEntry) SetVersion(val VersionNumber) {
+	s.Version = val
 }
 
 // SetObservedAt sets the value of ObservedAt.
@@ -64609,16 +65006,76 @@ func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
 	s.GapAt = val
 }
 
-// A reviewed copy of a saved Segment (ADR 0303).
+// A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
+// entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps
+// no copy of it.
+// Ref: #/components/schemas/SegmentRef
+type SegmentRef struct {
+	// Unique identifier of the segment.
+	ID EntityId `json:"id"`
+	// The segment's current name.
+	Name Name `json:"name"`
+	// When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and
+	// a use that pinned one of its versions goes on reading it.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The number of the segment's latest version: a use that pinned an older one is behind it.
+	Version VersionNumber `json:"version"`
+}
+
+// GetID returns the value of ID.
+func (s *SegmentRef) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SegmentRef) GetName() Name {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SegmentRef) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetVersion returns the value of Version.
+func (s *SegmentRef) GetVersion() VersionNumber {
+	return s.Version
+}
+
+// SetID sets the value of ID.
+func (s *SegmentRef) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SegmentRef) SetName(val Name) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SegmentRef) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetVersion sets the value of Version.
+func (s *SegmentRef) SetVersion(val VersionNumber) {
+	s.Version = val
+}
+
+// A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
+// copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
+// follows the segment's latest version.
 // Ref: #/components/schemas/SegmentTrigger
 type SegmentTrigger struct {
-	Kind            SegmentTriggerKind `json:"kind"`
-	SegmentId       EntityId           `json:"segmentId"`
-	SegmentName     Name               `json:"segmentName"`
-	SegmentRevision Revision           `json:"segmentRevision"`
-	Condition       SegmentCondition   `json:"condition"`
-	EntryPolicy     EntryPolicy        `json:"entryPolicy"`
-	CooldownHours   EntryCooldownHours `json:"cooldownHours"`
+	Kind SegmentTriggerKind `json:"kind"`
+	// The segment the trigger observes, by its live reference.
+	Segment SegmentRef `json:"segment"`
+	// The number of the segment version the live version pinned at Publish, the one whose condition
+	// decides who enters; null in a draft, which follows the latest version. A newer version of the
+	// segment than this one is adopted by publishing the draft.
+	SegmentVersion NilVersionNumber   `json:"segmentVersion"`
+	EntryPolicy    EntryPolicy        `json:"entryPolicy"`
+	CooldownHours  EntryCooldownHours `json:"cooldownHours"`
 }
 
 // GetKind returns the value of Kind.
@@ -64626,24 +65083,14 @@ func (s *SegmentTrigger) GetKind() SegmentTriggerKind {
 	return s.Kind
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SegmentTrigger) GetSegmentId() EntityId {
-	return s.SegmentId
+// GetSegment returns the value of Segment.
+func (s *SegmentTrigger) GetSegment() SegmentRef {
+	return s.Segment
 }
 
-// GetSegmentName returns the value of SegmentName.
-func (s *SegmentTrigger) GetSegmentName() Name {
-	return s.SegmentName
-}
-
-// GetSegmentRevision returns the value of SegmentRevision.
-func (s *SegmentTrigger) GetSegmentRevision() Revision {
-	return s.SegmentRevision
-}
-
-// GetCondition returns the value of Condition.
-func (s *SegmentTrigger) GetCondition() SegmentCondition {
-	return s.Condition
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SegmentTrigger) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetEntryPolicy returns the value of EntryPolicy.
@@ -64661,24 +65108,14 @@ func (s *SegmentTrigger) SetKind(val SegmentTriggerKind) {
 	s.Kind = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SegmentTrigger) SetSegmentId(val EntityId) {
-	s.SegmentId = val
+// SetSegment sets the value of Segment.
+func (s *SegmentTrigger) SetSegment(val SegmentRef) {
+	s.Segment = val
 }
 
-// SetSegmentName sets the value of SegmentName.
-func (s *SegmentTrigger) SetSegmentName(val Name) {
-	s.SegmentName = val
-}
-
-// SetSegmentRevision sets the value of SegmentRevision.
-func (s *SegmentTrigger) SetSegmentRevision(val Revision) {
-	s.SegmentRevision = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *SegmentTrigger) SetCondition(val SegmentCondition) {
-	s.Condition = val
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SegmentTrigger) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetEntryPolicy sets the value of EntryPolicy.
@@ -64691,15 +65128,13 @@ func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
 	s.CooldownHours = val
 }
 
-// Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+// Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
 // Ref: #/components/schemas/SegmentTriggerInput
 type SegmentTriggerInput struct {
-	Kind      SegmentTriggerInputKind `json:"kind"`
-	SegmentId EntityId                `json:"segmentId"`
-	// Replace the reviewed audience with the Segment's current Condition and source metadata.
-	Refresh       OptBool               `json:"refresh"`
-	EntryPolicy   OptEntryPolicy        `json:"entryPolicy"`
-	CooldownHours OptEntryCooldownHours `json:"cooldownHours"`
+	Kind          SegmentTriggerInputKind `json:"kind"`
+	SegmentId     EntityId                `json:"segmentId"`
+	EntryPolicy   OptEntryPolicy          `json:"entryPolicy"`
+	CooldownHours OptEntryCooldownHours   `json:"cooldownHours"`
 }
 
 // GetKind returns the value of Kind.
@@ -64710,11 +65145,6 @@ func (s *SegmentTriggerInput) GetKind() SegmentTriggerInputKind {
 // GetSegmentId returns the value of SegmentId.
 func (s *SegmentTriggerInput) GetSegmentId() EntityId {
 	return s.SegmentId
-}
-
-// GetRefresh returns the value of Refresh.
-func (s *SegmentTriggerInput) GetRefresh() OptBool {
-	return s.Refresh
 }
 
 // GetEntryPolicy returns the value of EntryPolicy.
@@ -64735,11 +65165,6 @@ func (s *SegmentTriggerInput) SetKind(val SegmentTriggerInputKind) {
 // SetSegmentId sets the value of SegmentId.
 func (s *SegmentTriggerInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
-}
-
-// SetRefresh sets the value of Refresh.
-func (s *SegmentTriggerInput) SetRefresh(val OptBool) {
-	s.Refresh = val
 }
 
 // SetEntryPolicy sets the value of EntryPolicy.
@@ -64818,6 +65243,148 @@ func (s *SegmentTriggerKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is
+// disarmed or adopts a newer one.
+// Ref: #/components/schemas/SegmentUse
+type SegmentUse struct {
+	// The id of the broadcast, automation or on-site form, by its kind.
+	ID EntityId `json:"id"`
+	// What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live
+	// version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in
+	// or outside the segment. No other kind is a use.
+	Kind UsedByKind `json:"kind"`
+	// The name of the broadcast, automation or on-site form.
+	Name Name `json:"name"`
+	// The channel of a broadcast; null for an automation and an on-site form.
+	Channel NilBroadcastChannel `json:"channel"`
+	// The number of the segment version the use pinned.
+	SegmentVersion VersionNumber `json:"segmentVersion"`
+}
+
+// GetID returns the value of ID.
+func (s *SegmentUse) GetID() EntityId {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *SegmentUse) GetKind() UsedByKind {
+	return s.Kind
+}
+
+// GetName returns the value of Name.
+func (s *SegmentUse) GetName() Name {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SegmentUse) GetChannel() NilBroadcastChannel {
+	return s.Channel
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SegmentUse) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// SetID sets the value of ID.
+func (s *SegmentUse) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *SegmentUse) SetKind(val UsedByKind) {
+	s.Kind = val
+}
+
+// SetName sets the value of Name.
+func (s *SegmentUse) SetName(val Name) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SegmentUse) SetChannel(val NilBroadcastChannel) {
+	s.Channel = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SegmentUse) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
+}
+
+// Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live
+// version pins it and the published on-site forms, each with the version it pinned. A sent broadcast,
+// an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+// Ref: #/components/schemas/SegmentUseList
+type SegmentUseList struct {
+	Items []SegmentUse `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *SegmentUseList) GetItems() []SegmentUse {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *SegmentUseList) SetItems(val []SegmentUse) {
+	s.Items = val
+}
+
+// One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving
+// a changed condition makes the next one; a rename, an archive and a save that changes nothing make
+// none.
+// Ref: #/components/schemas/SegmentVersionResource
+type SegmentVersionResource struct {
+	// The version's number within its segment: 1 for the first state, then 2, 3.
+	Number VersionNumber `json:"number"`
+	// The condition of this state: the tree of tests.
+	Condition SegmentCondition `json:"condition"`
+	// Who made the version; null for the first version of a segment that existed before versions were
+	// kept, and for a version a job made. Both its times are the version's `createdAt`.
+	Author NilAuthor `json:"author"`
+	// When the version was made.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetNumber returns the value of Number.
+func (s *SegmentVersionResource) GetNumber() VersionNumber {
+	return s.Number
+}
+
+// GetCondition returns the value of Condition.
+func (s *SegmentVersionResource) GetCondition() SegmentCondition {
+	return s.Condition
+}
+
+// GetAuthor returns the value of Author.
+func (s *SegmentVersionResource) GetAuthor() NilAuthor {
+	return s.Author
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SegmentVersionResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetNumber sets the value of Number.
+func (s *SegmentVersionResource) SetNumber(val VersionNumber) {
+	s.Number = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SegmentVersionResource) SetCondition(val SegmentCondition) {
+	s.Condition = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *SegmentVersionResource) SetAuthor(val NilAuthor) {
+	s.Author = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SegmentVersionResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
 }
 
 // The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across all
@@ -73091,12 +73658,15 @@ func (s *SiteBroadcastLinkClicksList) SetItems(val []LinkClicks) {
 	s.Items = val
 }
 
-// Request body for the share of a broadcast's audience outside its Sending window: the audience, as
-// the segment preview names it, and a moment.
+// Request body for the share of a broadcast's audience outside its Sending window: the segment it goes
+// to, as the console names it, and a moment.
 // Ref: #/components/schemas/SiteBroadcastOutsideWindowInput
 type SiteBroadcastOutsideWindowInput struct {
-	// The condition of the broadcast's segment.
-	Condition SegmentConditionInput `json:"condition"`
+	// The segment the broadcast goes to; the server reads its condition.
+	SegmentId EntityId `json:"segmentId"`
+	// The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's
+	// latest, which a draft follows (ADR 0316).
+	SegmentVersion OptVersionNumber `json:"segmentVersion"`
 	// The broadcast's Channel.
 	Channel BroadcastChannel `json:"channel"`
 	// The Integration the broadcast routes through; null or absent is the Channel's default.
@@ -73107,9 +73677,14 @@ type SiteBroadcastOutsideWindowInput struct {
 	Schedule OptSiteBroadcastScheduleInput `json:"schedule"`
 }
 
-// GetCondition returns the value of Condition.
-func (s *SiteBroadcastOutsideWindowInput) GetCondition() SegmentConditionInput {
-	return s.Condition
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteBroadcastOutsideWindowInput) GetSegmentId() EntityId {
+	return s.SegmentId
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteBroadcastOutsideWindowInput) GetSegmentVersion() OptVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetChannel returns the value of Channel.
@@ -73127,9 +73702,14 @@ func (s *SiteBroadcastOutsideWindowInput) GetSchedule() OptSiteBroadcastSchedule
 	return s.Schedule
 }
 
-// SetCondition sets the value of Condition.
-func (s *SiteBroadcastOutsideWindowInput) SetCondition(val SegmentConditionInput) {
-	s.Condition = val
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteBroadcastOutsideWindowInput) SetSegmentId(val EntityId) {
+	s.SegmentId = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteBroadcastOutsideWindowInput) SetSegmentVersion(val OptVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetChannel sets the value of Channel.
@@ -73347,11 +73927,16 @@ type SiteBroadcastSummary struct {
 	// Channel's.
 	Channel BroadcastChannel `json:"channel"`
 	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0202).
-	SegmentId NilEntityId `json:"segmentId"`
+	Segment NilSegmentRef `json:"segment"`
 	// The topic the broadcast belongs to (ADR 0276); null for none.
 	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -73373,7 +73958,7 @@ type SiteBroadcastSummary struct {
 	// The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with
 	// a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by
 	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
-	// the condition copied then (ADR 0065).
+	// the pinned segment version (ADR 0316).
 	Recipients OptInt32 `json:"recipients"`
 	// The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message
 	// already handed to the provider goes out and is not counted. Answered by Cancel only.
@@ -73397,9 +73982,9 @@ func (s *SiteBroadcastSummary) GetChannel() BroadcastChannel {
 	return s.Channel
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteBroadcastSummary) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegment returns the value of Segment.
+func (s *SiteBroadcastSummary) GetSegment() NilSegmentRef {
+	return s.Segment
 }
 
 // GetTopicId returns the value of TopicId.
@@ -73410,6 +73995,11 @@ func (s *SiteBroadcastSummary) GetTopicId() NilEntityId {
 // GetSendState returns the value of SendState.
 func (s *SiteBroadcastSummary) GetSendState() BroadcastSendState {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteBroadcastSummary) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -73482,9 +74072,9 @@ func (s *SiteBroadcastSummary) SetChannel(val BroadcastChannel) {
 	s.Channel = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteBroadcastSummary) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegment sets the value of Segment.
+func (s *SiteBroadcastSummary) SetSegment(val NilSegmentRef) {
+	s.Segment = val
 }
 
 // SetTopicId sets the value of TopicId.
@@ -73495,6 +74085,11 @@ func (s *SiteBroadcastSummary) SetTopicId(val NilEntityId) {
 // SetSendState sets the value of SendState.
 func (s *SiteBroadcastSummary) SetSendState(val BroadcastSendState) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteBroadcastSummary) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -78816,6 +79411,11 @@ type SiteEmailBroadcastResource struct {
 	ID EntityId `json:"id"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -78841,9 +79441,9 @@ type SiteEmailBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -78868,6 +79468,11 @@ func (s *SiteEmailBroadcastResource) GetID() EntityId {
 // GetSendState returns the value of SendState.
 func (s *SiteEmailBroadcastResource) GetSendState() BroadcastSendState {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteEmailBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -78958,6 +79563,11 @@ func (s *SiteEmailBroadcastResource) SetID(val EntityId) {
 // SetSendState sets the value of SendState.
 func (s *SiteEmailBroadcastResource) SetSendState(val BroadcastSendState) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteEmailBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -83172,7 +83782,8 @@ type SiteOnsiteFormDefinition struct {
 	// The ordered capture and success blocks and copied theme in Puck Data.
 	Content  jx.Raw                 `json:"content"`
 	Audience SiteOnsiteFormAudience `json:"audience"`
-	// The Segment selected for a membership or exclusion audience.
+	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
+	// version it pinned at Publish, not its latest.
 	SegmentId     OptEntityId              `json:"segmentId"`
 	DelaySeconds  OptInt32                 `json:"delaySeconds"`
 	UrlInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
@@ -83435,6 +84046,9 @@ type SiteOnsiteFormDetail struct {
 	// The unpublished version number, or null when there are no draft changes.
 	DraftVersion NilInt32                            `json:"draftVersion"`
 	Definition   OptSiteOnsiteFormEditableDefinition `json:"definition"`
+	// The segment version the live version pinned, which the draft's own `segmentVersion` (null until it
+	// is published) hides; null while nothing is published or its audience selects no segment.
+	LiveSegment NilSiteOnsiteFormLiveSegment `json:"liveSegment"`
 }
 
 // GetID returns the value of ID.
@@ -83482,6 +84096,11 @@ func (s *SiteOnsiteFormDetail) GetDefinition() OptSiteOnsiteFormEditableDefiniti
 	return s.Definition
 }
 
+// GetLiveSegment returns the value of LiveSegment.
+func (s *SiteOnsiteFormDetail) GetLiveSegment() NilSiteOnsiteFormLiveSegment {
+	return s.LiveSegment
+}
+
 // SetID sets the value of ID.
 func (s *SiteOnsiteFormDetail) SetID(val EntityId) {
 	s.ID = val
@@ -83525,6 +84144,11 @@ func (s *SiteOnsiteFormDetail) SetDraftVersion(val NilInt32) {
 // SetDefinition sets the value of Definition.
 func (s *SiteOnsiteFormDetail) SetDefinition(val OptSiteOnsiteFormEditableDefinition) {
 	s.Definition = val
+}
+
+// SetLiveSegment sets the value of LiveSegment.
+func (s *SiteOnsiteFormDetail) SetLiveSegment(val NilSiteOnsiteFormLiveSegment) {
+	s.LiveSegment = val
 }
 
 // The device type determined by the browser's primary pointer.
@@ -83575,7 +84199,8 @@ type SiteOnsiteFormEditableDefinition struct {
 	// The ordered capture and success blocks and copied theme in Puck Data.
 	Content  jx.Raw                 `json:"content"`
 	Audience SiteOnsiteFormAudience `json:"audience"`
-	// The Segment selected for a membership or exclusion audience.
+	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
+	// version it pinned at Publish, not its latest.
 	SegmentId     OptEntityId                        `json:"segmentId"`
 	DelaySeconds  OptInt32                           `json:"delaySeconds"`
 	UrlInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
@@ -83601,6 +84226,10 @@ type SiteOnsiteFormEditableDefinition struct {
 	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
 	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
 	Schedule OptSiteOnsiteFormReadSchedule `json:"schedule"`
+	// The version of the selected Segment this published version pinned at Publish, which the audience
+	// reads (ADR 0316). Null in a draft, which pins when it is published, and when the audience names no
+	// Segment. A write never takes it.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 }
 
 // GetContent returns the value of Content.
@@ -83713,6 +84342,11 @@ func (s *SiteOnsiteFormEditableDefinition) GetSchedule() OptSiteOnsiteFormReadSc
 	return s.Schedule
 }
 
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteOnsiteFormEditableDefinition) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
 // SetContent sets the value of Content.
 func (s *SiteOnsiteFormEditableDefinition) SetContent(val jx.Raw) {
 	s.Content = val
@@ -83821,6 +84455,11 @@ func (s *SiteOnsiteFormEditableDefinition) SetCloseFrequencyDays(val OptInt32) {
 // SetSchedule sets the value of Schedule.
 func (s *SiteOnsiteFormEditableDefinition) SetSchedule(val OptSiteOnsiteFormReadSchedule) {
 	s.Schedule = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteOnsiteFormEditableDefinition) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // How the On-site form occupies the page, fixed at creation.
@@ -84072,6 +84711,35 @@ func (s *SiteOnsiteFormListItem) SetSubmitRate(val NilFloat64) {
 // SetNewContacts sets the value of NewContacts.
 func (s *SiteOnsiteFormListItem) SetNewContacts(val int64) {
 	s.NewContacts = val
+}
+
+// The Segment version a published On-site form's audience pinned (ADR 0316).
+// Ref: #/components/schemas/SiteOnsiteFormLiveSegment
+type SiteOnsiteFormLiveSegment struct {
+	// The id of the segment the live version's audience selects.
+	SegmentId EntityId `json:"segmentId"`
+	// The number of the segment version the live version pinned at Publish.
+	SegmentVersion VersionNumber `json:"segmentVersion"`
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteOnsiteFormLiveSegment) GetSegmentId() EntityId {
+	return s.SegmentId
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteOnsiteFormLiveSegment) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteOnsiteFormLiveSegment) SetSegmentId(val EntityId) {
+	s.SegmentId = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteOnsiteFormLiveSegment) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
 }
 
 // A temporary reference to a saved On-site form draft.
@@ -90460,6 +91128,9 @@ type SiteSegmentResource struct {
 	Condition SegmentCondition `json:"condition"`
 	// When the segment was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each
+	// save that changes its condition. Separate from `revision`, which every write moves.
+	Version VersionNumber `json:"version"`
 	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
 	// 0132): a segment is never approved.
 	Authors []Author `json:"authors"`
@@ -90490,6 +91161,11 @@ func (s *SiteSegmentResource) GetCondition() SegmentCondition {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteSegmentResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
+}
+
+// GetVersion returns the value of Version.
+func (s *SiteSegmentResource) GetVersion() VersionNumber {
+	return s.Version
 }
 
 // GetAuthors returns the value of Authors.
@@ -90532,6 +91208,11 @@ func (s *SiteSegmentResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
 }
 
+// SetVersion sets the value of Version.
+func (s *SiteSegmentResource) SetVersion(val VersionNumber) {
+	s.Version = val
+}
+
 // SetAuthors sets the value of Authors.
 func (s *SiteSegmentResource) SetAuthors(val []Author) {
 	s.Authors = val
@@ -90550,6 +91231,70 @@ func (s *SiteSegmentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteSegmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// Paginated response.
+type SiteSegmentVersionsListOK struct {
+	// List of items.
+	Items []SegmentVersionResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteSegmentVersionsListOK) GetItems() []SegmentVersionResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteSegmentVersionsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteSegmentVersionsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteSegmentVersionsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteSegmentVersionsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteSegmentVersionsListOK) SetItems(val []SegmentVersionResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteSegmentVersionsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteSegmentVersionsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteSegmentVersionsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteSegmentVersionsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Paginated response.
@@ -94931,6 +95676,11 @@ type SiteSmsBroadcastResource struct {
 	ID EntityId `json:"id"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -94956,9 +95706,9 @@ type SiteSmsBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -94982,6 +95732,11 @@ func (s *SiteSmsBroadcastResource) GetID() EntityId {
 // GetSendState returns the value of SendState.
 func (s *SiteSmsBroadcastResource) GetSendState() BroadcastSendState {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteSmsBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -95072,6 +95827,11 @@ func (s *SiteSmsBroadcastResource) SetID(val EntityId) {
 // SetSendState sets the value of SendState.
 func (s *SiteSmsBroadcastResource) SetSendState(val BroadcastSendState) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteSmsBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -96236,6 +96996,11 @@ type SiteTelegramBroadcastResource struct {
 	ID EntityId `json:"id"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -96261,9 +97026,9 @@ type SiteTelegramBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -96285,6 +97050,11 @@ func (s *SiteTelegramBroadcastResource) GetID() EntityId {
 // GetSendState returns the value of SendState.
 func (s *SiteTelegramBroadcastResource) GetSendState() BroadcastSendState {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteTelegramBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -96370,6 +97140,11 @@ func (s *SiteTelegramBroadcastResource) SetID(val EntityId) {
 // SetSendState sets the value of SendState.
 func (s *SiteTelegramBroadcastResource) SetSendState(val BroadcastSendState) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteTelegramBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -98310,9 +99085,9 @@ type SiteUpdateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -98328,6 +99103,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `sendState` as read: taken and ignored.
 	SendState jx.Raw `json:"sendState"`
+	// The resource's `segmentVersion` as read: taken and ignored.
+	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `schedule` as read: taken and ignored.
@@ -98385,6 +99162,11 @@ func (s *SiteUpdateEmailBroadcastInput) GetID() jx.Raw {
 // GetSendState returns the value of SendState.
 func (s *SiteUpdateEmailBroadcastInput) GetSendState() jx.Raw {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteUpdateEmailBroadcastInput) GetSegmentVersion() jx.Raw {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -98475,6 +99257,11 @@ func (s *SiteUpdateEmailBroadcastInput) SetID(val jx.Raw) {
 // SetSendState sets the value of SendState.
 func (s *SiteUpdateEmailBroadcastInput) SetSendState(val jx.Raw) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteUpdateEmailBroadcastInput) SetSegmentVersion(val jx.Raw) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -99294,6 +100081,8 @@ type SiteUpdateSegmentInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `archivedAt` as read: taken and ignored.
 	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `version` as read: taken and ignored.
+	Version jx.Raw `json:"version"`
 	// The resource's `authors` as read: taken and ignored.
 	Authors jx.Raw `json:"authors"`
 	// The resource's `revision` as read: taken and ignored.
@@ -99322,6 +100111,11 @@ func (s *SiteUpdateSegmentInput) GetID() jx.Raw {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteUpdateSegmentInput) GetArchivedAt() jx.Raw {
 	return s.ArchivedAt
+}
+
+// GetVersion returns the value of Version.
+func (s *SiteUpdateSegmentInput) GetVersion() jx.Raw {
+	return s.Version
 }
 
 // GetAuthors returns the value of Authors.
@@ -99364,6 +100158,11 @@ func (s *SiteUpdateSegmentInput) SetArchivedAt(val jx.Raw) {
 	s.ArchivedAt = val
 }
 
+// SetVersion sets the value of Version.
+func (s *SiteUpdateSegmentInput) SetVersion(val jx.Raw) {
+	s.Version = val
+}
+
 // SetAuthors sets the value of Authors.
 func (s *SiteUpdateSegmentInput) SetAuthors(val jx.Raw) {
 	s.Authors = val
@@ -99391,9 +100190,9 @@ type SiteUpdateSmsBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -99409,6 +100208,8 @@ type SiteUpdateSmsBroadcastInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `sendState` as read: taken and ignored.
 	SendState jx.Raw `json:"sendState"`
+	// The resource's `segmentVersion` as read: taken and ignored.
+	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `schedule` as read: taken and ignored.
@@ -99466,6 +100267,11 @@ func (s *SiteUpdateSmsBroadcastInput) GetID() jx.Raw {
 // GetSendState returns the value of SendState.
 func (s *SiteUpdateSmsBroadcastInput) GetSendState() jx.Raw {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteUpdateSmsBroadcastInput) GetSegmentVersion() jx.Raw {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -99558,6 +100364,11 @@ func (s *SiteUpdateSmsBroadcastInput) SetSendState(val jx.Raw) {
 	s.SendState = val
 }
 
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteUpdateSmsBroadcastInput) SetSegmentVersion(val jx.Raw) {
+	s.SegmentVersion = val
+}
+
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateSmsBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
@@ -99620,9 +100431,9 @@ type SiteUpdateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
-	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
@@ -99638,6 +100449,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `sendState` as read: taken and ignored.
 	SendState jx.Raw `json:"sendState"`
+	// The resource's `segmentVersion` as read: taken and ignored.
+	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `schedule` as read: taken and ignored.
@@ -99693,6 +100506,11 @@ func (s *SiteUpdateTelegramBroadcastInput) GetID() jx.Raw {
 // GetSendState returns the value of SendState.
 func (s *SiteUpdateTelegramBroadcastInput) GetSendState() jx.Raw {
 	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteUpdateTelegramBroadcastInput) GetSegmentVersion() jx.Raw {
+	return s.SegmentVersion
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -99778,6 +100596,11 @@ func (s *SiteUpdateTelegramBroadcastInput) SetID(val jx.Raw) {
 // SetSendState sets the value of SendState.
 func (s *SiteUpdateTelegramBroadcastInput) SetSendState(val jx.Raw) {
 	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteUpdateTelegramBroadcastInput) SetSegmentVersion(val jx.Raw) {
+	s.SegmentVersion = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -110564,11 +111387,13 @@ func (s *UsedBy) SetCount(val OptInt32) {
 type UsedByKind string
 
 const (
-	UsedByKindBroadcast  UsedByKind = "broadcast"
-	UsedByKindAutomation UsedByKind = "automation"
-	UsedByKindSegment    UsedByKind = "segment"
-	UsedByKindRule       UsedByKind = "rule"
-	UsedByKindEnrollment UsedByKind = "enrollment"
+	UsedByKindBroadcast      UsedByKind = "broadcast"
+	UsedByKindAutomation     UsedByKind = "automation"
+	UsedByKindSegment        UsedByKind = "segment"
+	UsedByKindSegmentErasure UsedByKind = "segmentErasure"
+	UsedByKindRule           UsedByKind = "rule"
+	UsedByKindEnrollment     UsedByKind = "enrollment"
+	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
 )
 
 // AllValues returns all UsedByKind values.
@@ -110577,8 +111402,10 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindBroadcast,
 		UsedByKindAutomation,
 		UsedByKindSegment,
+		UsedByKindSegmentErasure,
 		UsedByKindRule,
 		UsedByKindEnrollment,
+		UsedByKindOnsiteForm,
 	}
 }
 
@@ -110591,9 +111418,13 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case UsedByKindSegment:
 		return []byte(s), nil
+	case UsedByKindSegmentErasure:
+		return []byte(s), nil
 	case UsedByKindRule:
 		return []byte(s), nil
 	case UsedByKindEnrollment:
+		return []byte(s), nil
+	case UsedByKindOnsiteForm:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -110612,11 +111443,17 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	case UsedByKindSegment:
 		*s = UsedByKindSegment
 		return nil
+	case UsedByKindSegmentErasure:
+		*s = UsedByKindSegmentErasure
+		return nil
 	case UsedByKindRule:
 		*s = UsedByKindRule
 		return nil
 	case UsedByKindEnrollment:
 		*s = UsedByKindEnrollment
+		return nil
+	case UsedByKindOnsiteForm:
+		*s = UsedByKindOnsiteForm
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -110624,6 +111461,8 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 }
 
 type UserName string
+
+type VersionNumber int
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher

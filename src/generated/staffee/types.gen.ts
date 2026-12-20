@@ -1299,8 +1299,10 @@ export const UsedByKind = {
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   SEGMENT: 'segment',
+  SEGMENT_ERASURE: 'segmentErasure',
   RULE: 'rule',
-  ENROLLMENT: 'enrollment'
+  ENROLLMENT: 'enrollment',
+  ONSITE_FORM: 'onsiteForm'
 } as const;
 
 /**
@@ -1308,6 +1310,12 @@ export const UsedByKind = {
  * of live user a removal can find, so a client branches on it without parsing text.
  */
 export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
+
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export type VersionNumber = number;
 
 /**
  * Page number (1-based)

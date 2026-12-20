@@ -235,7 +235,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("resumeAt");
     }
     /**
-     * Gets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * Gets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
      * @return a {@link SegmentEnrollmentEntry}
      */
     @jakarta.annotation.Nullable
@@ -429,7 +429,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("resumeAt", value);
     }
     /**
-     * Sets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * Sets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
      * @param value Value to set for the segmentEntry property.
      */
     public void setSegmentEntry(@jakarta.annotation.Nullable final SegmentEnrollmentEntry value) {

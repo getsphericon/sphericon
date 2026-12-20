@@ -15,7 +15,7 @@ import (
 )
 
 // test writes: create a Segment-triggered Automation to verify its contract and the scope selecting it requires.
-func TestExternalSegmentTriggerChecksSegmentReadAndReturnsTheReviewedCopy(t *testing.T) {
+func TestExternalSegmentTriggerChecksSegmentReadAndNamesTheSegmentLive(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	sourceID := entityIDString(fixtures.SegmentNewsletterReadersID)
@@ -32,9 +32,11 @@ func TestExternalSegmentTriggerChecksSegmentReadAndReturnsTheReviewedCopy(t *tes
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	created, err := c.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	snapshot := created.Response.Draft.Value.Trigger.OneOf.SegmentTrigger
-	assert.Equal(t, sourceID, snapshot.SegmentId)
-	assert.Equal(t, fixtures.SegmentNewsletterReadersName, string(snapshot.SegmentName))
-	assert.EqualValues(t, 24, snapshot.CooldownHours)
-	assert.Equal(t, externalapi.EntryPolicyAgain, snapshot.EntryPolicy)
+	trigger := created.Response.Draft.Value.Trigger.OneOf.SegmentTrigger
+	assert.Equal(t, sourceID, trigger.Segment.ID)
+	assert.Equal(t, fixtures.SegmentNewsletterReadersName, string(trigger.Segment.Name))
+	assert.True(t, trigger.Segment.ArchivedAt.Null)
+	assert.True(t, trigger.SegmentVersion.Null, "a draft follows the latest version")
+	assert.EqualValues(t, 24, trigger.CooldownHours)
+	assert.Equal(t, externalapi.EntryPolicyAgain, trigger.EntryPolicy)
 }

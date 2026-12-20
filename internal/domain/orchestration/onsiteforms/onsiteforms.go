@@ -237,7 +237,8 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		}
 	}
 	write := l.OnsiteFormVersion().UpdateOneID(version.ID).SetPublishedAt(now).ClearCompletionDeadline()
-	// Reactivation keeps the Condition of the previously approved version.
+	// A draft pins the Segment's latest version when it is published, so publishing again adopts
+	// it (ADR 0316); reactivating a version that was published keeps the pin it has.
 	if version.PublishedAt == nil && version.SegmentID != nil {
 		segment, err := v.segments.Get(ctx, l.Scope(), *version.SegmentID)
 		if err != nil {
@@ -246,7 +247,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		if err := segments.RefuseArchived(segment); err != nil {
 			return err
 		}
-		write.SetAudienceCondition(&segment.Condition)
+		write.SetSegmentVersion(segment.Version)
 	}
 	return write.Exec(ctx)
 }

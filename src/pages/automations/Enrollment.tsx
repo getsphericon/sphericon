@@ -56,7 +56,7 @@ function Enrollment() {
       {enrollment.segmentEntry && (
         <Text size="sm">
           {t(($) => $.automations.segment.entry, {
-            revision: enrollment.segmentEntry.revision,
+            version: enrollment.segmentEntry.version,
             at: formatDateTime(enrollment.segmentEntry.observedAt),
           })}
         </Text>

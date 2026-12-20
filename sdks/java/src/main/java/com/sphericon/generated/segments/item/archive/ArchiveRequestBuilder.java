@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /segments/{id}/archive
+ * Builds and executes requests for operations under /segments/{-id}/archive
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ArchiveRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{id}/archive", pathParameters);
+        super(requestAdapter, "{+baseurl}/segments/{%2Did}/archive", pathParameters);
     }
     /**
      * Instantiates a new {@link ArchiveRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{id}/archive", rawUrl);
+        super(requestAdapter, "{+baseurl}/segments/{%2Did}/archive", rawUrl);
     }
     /**
      * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.

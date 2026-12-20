@@ -1,0 +1,845 @@
+# Version 1 of every Segment in segments.yml (ADR 0316): its Condition as the fixture gives it.
+- segment_id: 1
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 2
+  workspace_id: 1
+  number: 1
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- segment_id: 100
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- segment_id: 101
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"neq","value":"0"}}]}'
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 45}}'
+- segment_id: 102
+  workspace_id: 1
+  number: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- segment_id: 103
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"__none__"}}]}'
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- segment_id: 104
+  workspace_id: 1
+  number: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- segment_id: 105
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"newsletter","operator":"has"}]}]}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- segment_id: 7400
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]}]}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- segment_id: 106
+  workspace_id: 1
+  number: 1
+  created_at: '{{daysAgo 50}}'
+  updated_at: '{{daysAgo 50}}'
+- segment_id: 107
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"renewal-due","operator":"has"}]}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- segment_id: 107
+  workspace_id: 1
+  number: 2
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- segment_id: 108
+  workspace_id: 1
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- segment_id: 900
+  workspace_id: 2
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 20001
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}},{"kind":"event","selection":{"kind":"customer","action":"viewed_pricing"},"operator":"atLeast","times":1,"withinDays":14},{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":30}]}'
+  created_at: '{{hoursAgo 1080}}'
+  updated_at: '{{hoursAgo 1080}}'
+- segment_id: 20002
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
+  created_at: '{{hoursAgo 1680}}'
+  updated_at: '{{hoursAgo 1680}}'
+- segment_id: 20003
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"neq","value":"0"}}]}'
+  created_at: '{{hoursAgo 1440}}'
+  updated_at: '{{hoursAgo 1440}}'
+- segment_id: 20004
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"newsletter","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"team"}}]}'
+  created_at: '{{hoursAgo 144}}'
+  updated_at: '{{hoursAgo 144}}'
+- segment_id: 20005
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}}]}'
+  created_at: '{{hoursAgo 600}}'
+  updated_at: '{{hoursAgo 600}}'
+- segment_id: 20006
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"churn-risk","operator":"has"},{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"free"}},{"kind":"event","selection":{"kind":"customer","action":"lesson_completed"},"operator":"atMost","times":0,"withinDays":30}]}]}'
+  created_at: '{{hoursAgo 288}}'
+  updated_at: '{{hoursAgo 288}}'
+- segment_id: 20010
+  workspace_id: 63
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7500
+  workspace_id: 56
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7501
+  workspace_id: 56
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive"]}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7700
+  workspace_id: 94
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"ends_on","test":{"kind":"moment","operator":"after","day":"2025-12-31"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7701
+  workspace_id: 94
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"has_it","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7720
+  workspace_id: 95
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"phone","test":{"kind":"text","operator":"beginsWith","value":"+1415555"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7740
+  workspace_id: 96
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Textham"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 7741
+  workspace_id: 96
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chatham"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 5800
+  workspace_id: 58
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60001
+  workspace_id: 1
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60002
+  workspace_id: 2
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60003
+  workspace_id: 3
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60004
+  workspace_id: 4
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60005
+  workspace_id: 5
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60020
+  workspace_id: 20
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60060
+  workspace_id: 60
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60061
+  workspace_id: 61
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60075
+  workspace_id: 75
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60076
+  workspace_id: 76
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60077
+  workspace_id: 77
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60078
+  workspace_id: 78
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60083
+  workspace_id: 83
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60085
+  workspace_id: 85
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60096
+  workspace_id: 96
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 22001
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- segment_id: 22002
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- segment_id: 25001
+  workspace_id: 20
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"}]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- segment_id: 900100
+  workspace_id: 900100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 900200
+  workspace_id: 900200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 900300
+  workspace_id: 900300
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 900400
+  workspace_id: 900400
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 904000
+  workspace_id: 904000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 904100
+  workspace_id: 904100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 901000
+  workspace_id: 901000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 902000
+  workspace_id: 902000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 902100
+  workspace_id: 902100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 902200
+  workspace_id: 902200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903100
+  workspace_id: 903100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903200
+  workspace_id: 903200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903400
+  workspace_id: 903400
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 980020
+  workspace_id: 980020
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 980060
+  workspace_id: 980060
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 980070
+  workspace_id: 980070
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Scheduled"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920000
+  workspace_id: 920000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920200
+  workspace_id: 920200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920300
+  workspace_id: 920300
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920500
+  workspace_id: 920500
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920520
+  workspace_id: 920520
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 910100
+  workspace_id: 910100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 910101
+  workspace_id: 910100
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"unset"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 910300
+  workspace_id: 910300
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 910301
+  workspace_id: 910300
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chatham"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 910200
+  workspace_id: 910200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950016
+  workspace_id: 950016
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950060
+  workspace_id: 950060
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950061
+  workspace_id: 950061
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950062
+  workspace_id: 950062
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950063
+  workspace_id: 950063
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950064
+  workspace_id: 950064
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950065
+  workspace_id: 950065
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950066
+  workspace_id: 950066
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950067
+  workspace_id: 950067
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950068
+  workspace_id: 950068
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950069
+  workspace_id: 950069
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950091
+  workspace_id: 950091
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950092
+  workspace_id: 950092
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 950093
+  workspace_id: 950093
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 946000
+  workspace_id: 946000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 946100
+  workspace_id: 946100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 946200
+  workspace_id: 946200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 946300
+  workspace_id: 946300
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 946900
+  workspace_id: 946900
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 947101
+  workspace_id: 947100
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 947102
+  workspace_id: 947100
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"nope"}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 947900
+  workspace_id: 947900
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 947950
+  workspace_id: 947950
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 955100
+  workspace_id: 955100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 955200
+  workspace_id: 955200
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 944101
+  workspace_id: 944100
+  number: 1
+  created_at: '{{daysAgo 25}}'
+  updated_at: '{{daysAgo 25}}'
+- segment_id: 944102
+  workspace_id: 944100
+  number: 1
+  created_at: '{{daysAgo 24}}'
+  updated_at: '{{daysAgo 24}}'
+- segment_id: 985000
+  workspace_id: 985000
+  number: 1
+  condition: '{"combinator":"and","entries":[{"key":"courses_completed","kind":"customField","test":{"kind":"text","operator":"neq","value":"0"}}],"kind":"group"}'
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 45}}'
+- segment_id: 985001
+  workspace_id: 985000
+  number: 1
+  condition: '{"combinator":"and","entries":[{"attribute":"email","kind":"attribute","test":{"kind":"presence","operator":"set"}}],"kind":"group"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 985002
+  workspace_id: 985000
+  number: 1
+  condition: '{"combinator":"and","entries":[],"kind":"group"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 928030
+  workspace_id: 928030
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 938051
+  workspace_id: 938050
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Textham"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 938060
+  workspace_id: 938060
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 919100
+  workspace_id: 919100
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 919700
+  workspace_id: 928230
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 919800
+  workspace_id: 919400
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 992010
+  workspace_id: 992010
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 998000
+  workspace_id: 998000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 998010
+  workspace_id: 998010
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1000000
+  workspace_id: 1000000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1000400
+  workspace_id: 1000400
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1000410
+  workspace_id: 1000410
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1000420
+  workspace_id: 1000420
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1010000
+  workspace_id: 1010000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1020000
+  workspace_id: 1020001
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Refusal"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1020001
+  workspace_id: 1020001
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Grant"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1020002
+  workspace_id: 1020001
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chat"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1020003
+  workspace_id: 1020004
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1040000
+  workspace_id: 1040000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1040002
+  workspace_id: 1040002
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1060000
+  workspace_id: 1060000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1060030
+  workspace_id: 1060030
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1060031
+  workspace_id: 1060031
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1060032
+  workspace_id: 1060032
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1090000
+  workspace_id: 1090000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1110022
+  workspace_id: 1110022
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1150000
+  workspace_id: 1150000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920700
+  workspace_id: 920700
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920730
+  workspace_id: 920730
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903500
+  workspace_id: 903500
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903800
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60012
+  workspace_id: 3
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"initech-shared","operator":"has"}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60013
+  workspace_id: 3
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@empty.example.com"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 60014
+  workspace_id: 3
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"ben@initech.test"}},{"kind":"channelState","channel":"email","operator":"isNot","states":["suppressed"]}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 1310000
+  workspace_id: 1310000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 900500
+  workspace_id: 900500
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 900600
+  workspace_id: 900600
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 2786001
+  workspace_id: 2786000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.confirmed","channels":["email"]},"operator":"atLeast","times":2,"withinDays":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 971000
+  workspace_id: 971000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 974030
+  workspace_id: 974030
+  number: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- segment_id: 940000
+  workspace_id: 940000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920409
+  workspace_id: 920400
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920429
+  workspace_id: 920420
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920449
+  workspace_id: 920440
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920469
+  workspace_id: 920460
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920489
+  workspace_id: 920480
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 938059
+  workspace_id: 938050
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920609
+  workspace_id: 920600
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920629
+  workspace_id: 920620
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 992009
+  workspace_id: 992000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 992009
+  workspace_id: 992000
+  number: 2
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"phone","test":{"kind":"text","operator":"eq","value":"+16175559200"}}]}'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- segment_id: 903801
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903802
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@four.surge.test"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903803
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 920448
+  workspace_id: 920440
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

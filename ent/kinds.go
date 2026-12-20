@@ -118,6 +118,7 @@ var Kinds = map[string]Kind{
 	"SegmentAuthor":                 {Table: "segment_authors", Kind: schema.Kind{WorkspaceOwned: true}},
 	"SegmentErasure":                {Table: "segment_erasures", Kind: schema.Kind{WorkspaceOwned: true}},
 	"SegmentErasureCandidate":       {Table: "segment_erasure_candidates", Kind: schema.Kind{WorkspaceOwned: true}},
+	"SegmentVersion":                {Table: "segment_versions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"SendCapLimiter":                {Table: "send_cap_limiters", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"SendingDomain":                 {Table: "sending_domains", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true}},
 	"SendingDomainEnvelope":         {Table: "sending_domain_envelopes", Kind: schema.Kind{WorkspaceOwned: true}},

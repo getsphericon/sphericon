@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -48,9 +49,9 @@ func New() *Module { return &Module{} }
 // event test's filter (ADR 0124, ADR 0153), in id order (spec #767, "In use"). An archived
 // Automation takes no part in new work.
 func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.Automation, error) {
-	return using(ctx, l, func(v *ent.AutomationVersion) bool {
+	return using(ctx, l, func(v *ent.AutomationVersion, pins pinned) bool {
 		return stepsTag(v, name) || slices.ContainsFunc(matcherNames(v).Tags, func(n string) bool { return tagname.Same(n, name) }) ||
-			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.NamesTag(g, name) })
+			slices.ContainsFunc(stepConditions(v, pins), func(g conditiontree.Group) bool { return condition.NamesTag(g, name) })
 	})
 }
 
@@ -63,9 +64,9 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // check a Rule's Condition holds a field by (condition.HoldsCustomField); or a Set field step writes
 // it (ADR 0125), which any retype breaks, as the Set field of a Rule does.
 func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Automation, error) {
-	return using(ctx, l, func(v *ent.AutomationVersion) bool {
+	return using(ctx, l, func(v *ent.AutomationVersion, pins pinned) bool {
 		return datesField(v, key) || setsField(v, key) || slices.Contains(matcherNames(v).CustomFields, key) ||
-			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.HoldsCustomField(g, key, t) })
+			slices.ContainsFunc(stepConditions(v, pins), func(g conditiontree.Group) bool { return condition.HoldsCustomField(g, key, t) })
 	})
 }
 
@@ -109,12 +110,17 @@ func datesField(v *ent.AutomationVersion, key string) bool {
 	return false
 }
 
-// stepConditions are the Conditions the version's Steps hold, at any depth: those of the paths of
-// every Branch, and of every Wait for event (ADR 0124).
-func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
+// pinned holds the Condition of each Segment version the live versions of the Workspace pinned
+// (ADR 0316).
+type pinned = map[segments.Pin]conditiontree.Segment
+
+// stepConditions are the Conditions the version holds, at any depth: the pinned version's Condition
+// of a live Segment entry Trigger (a draft follows the Segment's latest version, which Segment use
+// holds), those of the paths of every Branch, and of every Wait for event (ADR 0124).
+func stepConditions(v *ent.AutomationVersion, pins pinned) []conditiontree.Group {
 	var out []conditiontree.Group
-	if v.TriggerSegment != nil {
-		out = append(out, v.TriggerSegment.Condition.Group)
+	if v.TriggerSegmentID != nil && v.TriggerSegmentVersion != nil {
+		out = append(out, pins[segments.Pin{SegmentID: *v.TriggerSegmentID, Number: *v.TriggerSegmentVersion}].Group)
 	}
 	for _, st := range automationstep.All(v.Steps) {
 		switch p := st.Payload.(type) {
@@ -133,14 +139,31 @@ func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
 
 // using returns the Workspace's kept Automations whose live version or draft names holds of, in
 // id order.
-func using(ctx context.Context, l *ent.WorkspaceLocked, names func(*ent.AutomationVersion) bool) ([]*ent.Automation, error) {
+func using(ctx context.Context, l *ent.WorkspaceLocked, names func(*ent.AutomationVersion, pinned) bool) ([]*ent.Automation, error) {
 	all, err := l.Automation().Query().WithLiveAndDraftVersions().Order(ent.Asc(automation.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
+	pins, err := pinnedConditions(ctx, l, all)
+	if err != nil {
+		return nil, err
+	}
 	return lo.Filter(all, func(a *ent.Automation, _ int) bool {
-		return lo.SomeBy(versioneddefinition.Versions(a), names)
+		return lo.SomeBy(versioneddefinition.Versions(a), func(v *ent.AutomationVersion) bool { return names(v, pins) })
 	}), nil
+}
+
+// pinnedConditions reads the Condition of every Segment version the Automations' versions pinned.
+func pinnedConditions(ctx context.Context, l *ent.WorkspaceLocked, autos []*ent.Automation) (pinned, error) {
+	var asked []segments.Pin
+	for _, a := range autos {
+		for _, v := range versioneddefinition.Versions(a) {
+			if v.TriggerSegmentID != nil && v.TriggerSegmentVersion != nil {
+				asked = append(asked, segments.Pin{SegmentID: *v.TriggerSegmentID, Number: *v.TriggerSegmentVersion})
+			}
+		}
+	}
+	return segments.NewVersions().PinnedConditions(ctx, l.Scope(), lo.Uniq(asked))
 }
 
 // stepsTag reports whether a step of the version applies or removes the Tag.

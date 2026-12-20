@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Review is what a Schedule or a Send of a Broadcast would approve and answer (ADR 0132, ADR 0272):
@@ -90,20 +91,20 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if err := refuse(canTransition(ctx, b, change{trigger: triggerSchedule})); err != nil {
 		return nil, nil, err
 	}
-	// A Broadcast past draft holds the copy of the Condition it was armed with; a draft is counted on
-	// its Segment's, the one Schedule would copy.
+	// A draft and a scheduled Broadcast are counted on their Segment's latest version, the one Schedule
+	// would pin (a scheduled one adopts it, ADR 0316); a Broadcast past them holds the version it pinned.
 	counted := *b
 	var recipients *int
-	if b.Condition == nil {
+	if b.SegmentVersion == nil || b.SendState == sendstate.Scheduled {
 		seg, err := keptAudience(ctx, m.segments, s, b)
 		if err := refuse(err); err != nil {
 			return nil, nil, err
 		}
 		if seg != nil {
-			counted.Condition = &seg.Condition
+			counted.SegmentVersion = &seg.Version
 		}
 	}
-	if counted.Condition != nil {
+	if counted.SegmentVersion != nil {
 		n, err := m.AudienceSize(ctx, s, &counted)
 		if errors.Is(err, ErrNoAudience) {
 			err = ErrAudienceUncountable.With(err.Error())

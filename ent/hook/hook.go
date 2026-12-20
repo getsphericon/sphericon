@@ -1149,6 +1149,18 @@ func (f SegmentErasureCandidateFunc) Mutate(ctx context.Context, m ent.Mutation)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentErasureCandidateMutation", m)
 }
 
+// The SegmentVersionFunc type is an adapter to allow the use of ordinary
+// function as SegmentVersion mutator.
+type SegmentVersionFunc func(context.Context, *ent.SegmentVersionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentVersionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentVersionMutation", m)
+}
+
 // The SendCapLimiterFunc type is an adapter to allow the use of ordinary
 // function as SendCapLimiter mutator.
 type SendCapLimiterFunc func(context.Context, *ent.SendCapLimiterMutation) (ent.Value, error)

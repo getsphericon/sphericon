@@ -4201,10 +4201,14 @@ func (s *UsedByKind) Decode(d *jx.Decoder) error {
 		*s = UsedByKindAutomation
 	case UsedByKindSegment:
 		*s = UsedByKindSegment
+	case UsedByKindSegmentErasure:
+		*s = UsedByKindSegmentErasure
 	case UsedByKindRule:
 		*s = UsedByKindRule
 	case UsedByKindEnrollment:
 		*s = UsedByKindEnrollment
+	case UsedByKindOnsiteForm:
+		*s = UsedByKindOnsiteForm
 	default:
 		*s = UsedByKind(v)
 	}

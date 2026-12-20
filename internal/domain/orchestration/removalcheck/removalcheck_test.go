@@ -46,9 +46,9 @@ func TestATagNamedByDefinitionsIsRefusedNamingThemInOrder(t *testing.T) {
 	}}, newsletter)
 }
 
-// The Condition an armed Broadcast copied from its Segment keeps the Tag's name, so it holds the
-// Tag on its own (ADR 0065).
-func TestATagNamedOnlyInAnArmedBroadcastsCopyIsRefused(t *testing.T) {
+// The Segment version an armed Broadcast pinned keeps the Tag's name, so it holds the Tag on its own
+// (ADR 0316).
+func TestATagNamedOnlyInAnArmedBroadcastsPinnedVersionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	refused := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {

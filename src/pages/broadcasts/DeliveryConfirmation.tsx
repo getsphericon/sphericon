@@ -7,10 +7,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import {
   siteBroadcastsOutsideWindowOptions,
   siteBroadcastsReviewOptions,
-  siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { ProblemCode } from '../../generated/site/types.gen.ts'
 import type {
@@ -30,7 +30,7 @@ import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
 // What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
-type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
+type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id' | 'segmentVersion'> &
   Pick<SiteBroadcastFields, 'segmentId' | 'integrationId'>
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
@@ -91,6 +91,11 @@ export function DeliveryConfirmation({
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
         >
           {schedule?.kind === 'moment' && <Moment at={schedule.at} />}
+          <SegmentAudience
+            workspaceId={workspaceId}
+            segmentId={broadcast.segmentId ?? null}
+            segmentVersion={broadcast.segmentVersion}
+          />
           {broadcast.segmentId && recipients !== undefined ? (
             <Recipients
               broadcast={broadcast}
@@ -148,8 +153,8 @@ function Review({ broadcastId }: { broadcastId: string }) {
 }
 
 // The count is the review's: the figure Schedule answers too. It is the count at Schedule; who
-// receives it is settled when it sends. The Segment's condition, as it is now, is only what the
-// Sending window question is asked of.
+// receives it is settled when it sends. The Sending window question names the Segment and, once the
+// Broadcast has pinned a version, that version; the server reads its condition (ADR 0316).
 function Recipients({
   broadcast,
   channel,
@@ -164,12 +169,9 @@ function Recipients({
   schedule: SiteBroadcastScheduleInput | null
 }) {
   const { t } = useTranslation()
-  const { workspaceId } = workspaceRoute.useParams()
-  const { data: segment } = useSuspenseQuery(
-    siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
-  )
   const audience = {
-    condition: segment.condition,
+    segmentId,
+    ...(broadcast.segmentVersion !== null ? { segmentVersion: broadcast.segmentVersion } : {}),
     channel,
     ...(broadcast.integrationId ? { integrationId: broadcast.integrationId } : {}),
   }

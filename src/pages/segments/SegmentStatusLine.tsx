@@ -1,11 +1,11 @@
 import { Badge, Text, Tooltip } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { conditionText } from '../../components/segments/conditionText.ts'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { conditionText } from './conditionText.ts'
 
 // A Segment's status line, on its page and its edit page (docs/standards/ui.md, "Page header"):
 // Archived while it is archived (ADR 0100), then its Condition in words, so the page says whom it

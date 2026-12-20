@@ -171,7 +171,8 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechOwnerOlgaID)}, actors)
 	assert.Equal(t, events.Became(float64(1)), entries[0].Diff["erased"])
 	assert.Equal(t, events.Became(float64(1)), entries[0].Diff["kept"])
-	assert.NotEmpty(t, entries[0].Diff["condition"])
+	assert.Equal(t, events.Became(float64(1)), entries[0].Diff["segment_version"])
+	assert.NotContains(t, entries[0].Diff, "condition")
 	replayed := env.QueuedMessages(t, systemevent.ContactErased)
 	assert.Equal(t, messages, replayed)
 
@@ -256,7 +257,8 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechOwnerOlgaID)}, actors)
 	assert.Equal(t, events.Became(float64(0)), entries[0].Diff["erased"])
 	assert.Equal(t, events.Became(float64(2)), entries[0].Diff["kept"])
-	assert.NotEmpty(t, entries[0].Diff["condition"])
+	assert.Equal(t, events.Became(float64(1)), entries[0].Diff["segment_version"])
+	assert.NotContains(t, entries[0].Diff, "condition")
 	messages := env.QueuedMessages(t, systemevent.ContactErased)
 	assert.Empty(t, messages)
 
@@ -395,4 +397,45 @@ func TestSegmentErasureRechecksAfterAnAddressSuppressionCommits(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, idStr(fixtures.ContactBystanderID), kept.ID)
+}
+
+// ADR 0316: the erasure pins the version it started on, so an edit of the Segment while it runs
+// widens nothing, and the Tag only that version names stays held until the erasure ends.
+func TestSegmentErasureKeepsItsPinnedVersionWhenTheSegmentIsEdited(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	started, err := owner.SiteSegmentErasureOperationsStart(ctx,
+		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
+	require.NoError(t, err)
+	job, set := started.Job.Get()
+	require.True(t, set)
+
+	untagged, err := owner.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
+		Email: siteapi.NewOptString("untagged@example.com"),
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: erasureParams.WorkspaceId})
+	require.NoError(t, err)
+	widened := `{"kind":"group","combinator":"and","entries":[]}`
+	_, err = owner.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, widened)),
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: erasureParams.WorkspaceId, ID: erasureParams.SegmentId})
+	require.NoError(t, err)
+
+	// The Tag is named by the pinned version only, and the erasure still runs.
+	err = owner.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{
+		WorkspaceId: erasureParams.WorkspaceId, ID: idStr(fixtures.TagInitechID),
+	})
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegmentErasure: {fixtures.SegmentErasureInitechName}}, usedBy(refused))
+
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	finished, err := owner.SiteSegmentErasureOperationsGet(ctx, siteapi.SiteSegmentErasureOperationsGetParams(erasureParams))
+	require.NoError(t, err)
+	done, set := finished.Job.Get()
+	require.True(t, set)
+	assert.Equal(t, job.ID, done.ID)
+	assert.EqualValues(t, 2, done.Erased)
+	assert.Zero(t, done.Kept)
+	_, err = owner.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: erasureParams.WorkspaceId, ID: untagged.ID})
+	require.NoError(t, err)
 }

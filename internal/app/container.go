@@ -172,6 +172,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
@@ -1416,6 +1417,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
 		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*segmentuses.UseCase, error) {
+		return segmentuses.New(do.MustInvoke[*segments.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1672,6 +1676,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Segments:             do.MustInvoke[*segments.Module](i),
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
+		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),

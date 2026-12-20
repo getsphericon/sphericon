@@ -4820,7 +4820,7 @@
 - id: 940012
   automation_id: 940002
   trigger_action: ''
-  trigger_segment: '{"segmentId":940000,"name":"Enrollment target audience","revision":1,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  trigger_segment_id: 940000
   version: 2
   publication_state: draft
   workspace_id: 940000
@@ -4855,7 +4855,7 @@
 - id: 940004
   automation_id: 940004
   trigger_action: ''
-  trigger_segment: '{"segmentId":940000,"name":"Enrollment target audience","revision":1,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  trigger_segment_id: 940000
   version: 1
   publication_state: draft
   workspace_id: 940000

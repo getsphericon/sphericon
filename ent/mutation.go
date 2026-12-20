@@ -106,6 +106,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -314,6 +315,7 @@ const (
 	TypeSegmentAuthor                 = "SegmentAuthor"
 	TypeSegmentErasure                = "SegmentErasure"
 	TypeSegmentErasureCandidate       = "SegmentErasureCandidate"
+	TypeSegmentVersion                = "SegmentVersion"
 	TypeSendCapLimiter                = "SendCapLimiter"
 	TypeSendingDomain                 = "SendingDomain"
 	TypeSendingDomainEnvelope         = "SendingDomainEnvelope"
@@ -5048,21 +5050,38 @@ func (m *AutomationVersionMutation) OldTriggerDate(ctx context.Context) (v *date
 	return oldValue.TriggerDate, nil
 }
 
-// OldTriggerSegment returns the old "trigger_segment" field's value of the AutomationVersion entity.
+// OldTriggerSegmentID returns the old "trigger_segment_id" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldTriggerSegment(ctx context.Context) (v *segmenttrigger.Snapshot, err error) {
+func (m *AutomationVersionMutation) OldTriggerSegmentID(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldTriggerSegment is only allowed on UpdateOne operations")
+		return v, errors.New("OldTriggerSegmentID is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldTriggerSegment requires an ID field in the mutation")
+		return v, errors.New("OldTriggerSegmentID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTriggerSegment: %w", err)
+		return v, fmt.Errorf("querying old value for OldTriggerSegmentID: %w", err)
 	}
-	return oldValue.TriggerSegment, nil
+	return oldValue.TriggerSegmentID, nil
+}
+
+// OldTriggerSegmentVersion returns the old "trigger_segment_version" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerSegmentVersion(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerSegmentVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerSegmentVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerSegmentVersion: %w", err)
+	}
+	return oldValue.TriggerSegmentVersion, nil
 }
 
 // OldExits returns the old "exits" field's value of the AutomationVersion entity.
@@ -5179,8 +5198,10 @@ func (m *AutomationVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldTriggerFilter(ctx)
 	case automationversion.FieldTriggerDate:
 		return m.OldTriggerDate(ctx)
-	case automationversion.FieldTriggerSegment:
-		return m.OldTriggerSegment(ctx)
+	case automationversion.FieldTriggerSegmentID:
+		return m.OldTriggerSegmentID(ctx)
+	case automationversion.FieldTriggerSegmentVersion:
+		return m.OldTriggerSegmentVersion(ctx)
 	case automationversion.FieldExits:
 		return m.OldExits(ctx)
 	case automationversion.FieldGoal:
@@ -6376,21 +6397,21 @@ func (m *BroadcastMutation) OldTopicID(ctx context.Context) (v *int64, err error
 	return oldValue.TopicID, nil
 }
 
-// OldCondition returns the old "condition" field's value of the Broadcast entity.
+// OldSegmentVersion returns the old "segment_version" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldCondition(ctx context.Context) (v *conditiontree.Segment, err error) {
+func (m *BroadcastMutation) OldSegmentVersion(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCondition is only allowed on UpdateOne operations")
+		return v, errors.New("OldSegmentVersion is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCondition requires an ID field in the mutation")
+		return v, errors.New("OldSegmentVersion requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCondition: %w", err)
+		return v, fmt.Errorf("querying old value for OldSegmentVersion: %w", err)
 	}
-	return oldValue.Condition, nil
+	return oldValue.SegmentVersion, nil
 }
 
 // OldIntegrationID returns the old "integration_id" field's value of the Broadcast entity.
@@ -6748,8 +6769,8 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSegmentID(ctx)
 	case broadcast.FieldTopicID:
 		return m.OldTopicID(ctx)
-	case broadcast.FieldCondition:
-		return m.OldCondition(ctx)
+	case broadcast.FieldSegmentVersion:
+		return m.OldSegmentVersion(ctx)
 	case broadcast.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
 	case broadcast.FieldSendState:
@@ -23377,21 +23398,21 @@ func (m *OnsiteFormVersionMutation) OldSegmentID(ctx context.Context) (v *int64,
 	return oldValue.SegmentID, nil
 }
 
-// OldAudienceCondition returns the old "audience_condition" field's value of the OnsiteFormVersion entity.
+// OldSegmentVersion returns the old "segment_version" field's value of the OnsiteFormVersion entity.
 // If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OnsiteFormVersionMutation) OldAudienceCondition(ctx context.Context) (v *conditiontree.Segment, err error) {
+func (m *OnsiteFormVersionMutation) OldSegmentVersion(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldAudienceCondition is only allowed on UpdateOne operations")
+		return v, errors.New("OldSegmentVersion is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldAudienceCondition requires an ID field in the mutation")
+		return v, errors.New("OldSegmentVersion requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAudienceCondition: %w", err)
+		return v, fmt.Errorf("querying old value for OldSegmentVersion: %w", err)
 	}
-	return oldValue.AudienceCondition, nil
+	return oldValue.SegmentVersion, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -23423,8 +23444,8 @@ func (m *OnsiteFormVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldAudience(ctx)
 	case onsiteformversion.FieldSegmentID:
 		return m.OldSegmentID(ctx)
-	case onsiteformversion.FieldAudienceCondition:
-		return m.OldAudienceCondition(ctx)
+	case onsiteformversion.FieldSegmentVersion:
+		return m.OldSegmentVersion(ctx)
 	}
 	return nil, fmt.Errorf("unknown OnsiteFormVersion field %s", name)
 }
@@ -29954,6 +29975,23 @@ func (m *SegmentMutation) OldCondition(ctx context.Context) (v conditiontree.Seg
 	return oldValue.Condition, nil
 }
 
+// OldVersion returns the old "version" field's value of the Segment entity.
+// If the Segment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentMutation) OldVersion(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -29973,6 +30011,8 @@ func (m *SegmentMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldName(ctx)
 	case segment.FieldCondition:
 		return m.OldCondition(ctx)
+	case segment.FieldVersion:
+		return m.OldVersion(ctx)
 	}
 	return nil, fmt.Errorf("unknown Segment field %s", name)
 }
@@ -30555,21 +30595,21 @@ func (m *SegmentErasureMutation) OldActorName(ctx context.Context) (v string, er
 	return oldValue.ActorName, nil
 }
 
-// OldCondition returns the old "condition" field's value of the SegmentErasure entity.
+// OldSegmentVersion returns the old "segment_version" field's value of the SegmentErasure entity.
 // If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SegmentErasureMutation) OldCondition(ctx context.Context) (v conditiontree.Segment, err error) {
+func (m *SegmentErasureMutation) OldSegmentVersion(ctx context.Context) (v int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCondition is only allowed on UpdateOne operations")
+		return v, errors.New("OldSegmentVersion is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCondition requires an ID field in the mutation")
+		return v, errors.New("OldSegmentVersion requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCondition: %w", err)
+		return v, fmt.Errorf("querying old value for OldSegmentVersion: %w", err)
 	}
-	return oldValue.Condition, nil
+	return oldValue.SegmentVersion, nil
 }
 
 // OldProgressState returns the old "progress_state" field's value of the SegmentErasure entity.
@@ -30710,8 +30750,8 @@ func (m *SegmentErasureMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldUserID(ctx)
 	case segmenterasure.FieldActorName:
 		return m.OldActorName(ctx)
-	case segmenterasure.FieldCondition:
-		return m.OldCondition(ctx)
+	case segmenterasure.FieldSegmentVersion:
+		return m.OldSegmentVersion(ctx)
 	case segmenterasure.FieldProgressState:
 		return m.OldProgressState(ctx)
 	case segmenterasure.FieldBatch:
@@ -30943,6 +30983,373 @@ func (m *SegmentErasureCandidateMutation) OldField(ctx context.Context, name str
 		return m.OldCandidateID(ctx)
 	}
 	return nil, fmt.Errorf("unknown SegmentErasureCandidate field %s", name)
+}
+
+// SegmentVersionMutation represents an operation that mutates the SegmentVersion nodes in the graph.
+type SegmentVersionMutation struct {
+	segmentversion.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*SegmentVersion, error)
+}
+
+var _ ent.Mutation = (*SegmentVersionMutation)(nil)
+
+// segmentversionOption allows management of the mutation configuration using functional options.
+type segmentversionOption func(*SegmentVersionMutation)
+
+// newSegmentVersionMutation creates new mutation for the SegmentVersion entity.
+func newSegmentVersionMutation(c config, op Op, opts ...segmentversionOption) *SegmentVersionMutation {
+	m := &SegmentVersionMutation{
+		Mutation: *segmentversion.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SegmentVersion entities.
+func (m *SegmentVersionMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentVersionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withSegmentVersionID sets the ID field of the mutation.
+func withSegmentVersionID(id int64) segmentversionOption {
+	return func(m *SegmentVersionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentVersion
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentVersion, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentVersion.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentVersion sets the old SegmentVersion of the mutation.
+func withSegmentVersion(node *SegmentVersion) segmentversionOption {
+	return func(m *SegmentVersionMutation) {
+		m.oldValue = func(context.Context) (*SegmentVersion, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentVersionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentVersionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentVersionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().SegmentVersion.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldSegmentID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// OldNumber returns the old "number" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldNumber(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNumber is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNumber: %w", err)
+	}
+	return oldValue.Number, nil
+}
+
+// OldCondition returns the old "condition" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldCondition(ctx context.Context) (v conditiontree.Segment, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCondition is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCondition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCondition: %w", err)
+	}
+	return oldValue.Condition, nil
+}
+
+// OldKind returns the old "kind" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldKind(ctx context.Context) (v *authorkind.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// OldUserID returns the old "user_id" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// OldUserName returns the old "user_name" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// OldTokenID returns the old "token_id" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// OldTokenName returns the old "token_name" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// OldClientName returns the old "client_name" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// OldClientHost returns the old "client_host" field's value of the SegmentVersion entity.
+// If the SegmentVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentVersionMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentVersionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmentversion.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case segmentversion.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case segmentversion.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case segmentversion.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case segmentversion.FieldNumber:
+		return m.OldNumber(ctx)
+	case segmentversion.FieldCondition:
+		return m.OldCondition(ctx)
+	case segmentversion.FieldKind:
+		return m.OldKind(ctx)
+	case segmentversion.FieldUserID:
+		return m.OldUserID(ctx)
+	case segmentversion.FieldUserName:
+		return m.OldUserName(ctx)
+	case segmentversion.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case segmentversion.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case segmentversion.FieldClientName:
+		return m.OldClientName(ctx)
+	case segmentversion.FieldClientHost:
+		return m.OldClientHost(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentVersion field %s", name)
 }
 
 // SendCapLimiterMutation represents an operation that mutates the SendCapLimiter nodes in the graph.

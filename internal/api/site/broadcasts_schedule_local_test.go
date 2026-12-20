@@ -94,8 +94,9 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 
 	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
-		Channel:   siteapi.BroadcastChannelSMS,
+		SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+		SegmentVersion: siteapi.NewOptVersionNumber(1),
+		Channel:        siteapi.BroadcastChannelSMS,
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 
 	require.NoError(t, err)

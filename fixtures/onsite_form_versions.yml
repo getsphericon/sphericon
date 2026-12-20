@@ -122,7 +122,7 @@
   publication_state: live
   audience: inSegment
   segment_id: 974030
-  audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   content: >-
     {"root": {"props": {
       "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
@@ -142,7 +142,7 @@
   publication_state: live
   audience: notInSegment
   segment_id: 974030
-  audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
+  segment_version: 1
   content: >-
     {"root": {"props": {
       "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
@@ -244,7 +244,7 @@
   publication_state: live
   audience: inSegment
   segment_id: 20002
-  audience_condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
+  segment_version: 1
   content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Members get early access"}}, {"type": "Text", "props": {"id": "text", "text": "Join the beta of our new course format."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Join the beta", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "You''re on the beta list."}}]}}, "content": []}'
   display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/members"}, "priority": "normal", "closeFrequency": "nextVisit"}'
   published_at: '{{daysAgo 10}}'
@@ -257,7 +257,7 @@
   publication_state: live
   audience: notInSegment
   segment_id: 20002
-  audience_condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
+  segment_version: 1
   content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Leaving already?"}}, {"type": "Text", "props": {"id": "text", "text": "Take a free lesson with you before you go."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Send the lesson", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "Your free lesson is on its way."}}]}}, "content": []}'
   display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/leaving"}, "exitIntent": true, "priority": "normal", "closeFrequency": "nextVisit"}'
   published_at: '{{daysAgo 10}}'

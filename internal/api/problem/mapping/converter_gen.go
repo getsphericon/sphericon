@@ -246,10 +246,14 @@ func (c *ConverterImpl) CollectUsedByKind(source site.UsedByKind) collect.UsedBy
 		collectapiUsedByKind = collect.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		collectapiUsedByKind = collect.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		collectapiUsedByKind = collect.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		collectapiUsedByKind = collect.UsedByKindRule
 	case site.UsedByKindSegment:
 		collectapiUsedByKind = collect.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		collectapiUsedByKind = collect.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -390,10 +394,14 @@ func (c *ConverterImpl) ExternalUsedByKind(source site.UsedByKind) external.Used
 		externalapiUsedByKind = external.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		externalapiUsedByKind = external.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		externalapiUsedByKind = external.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		externalapiUsedByKind = external.UsedByKindRule
 	case site.UsedByKindSegment:
 		externalapiUsedByKind = external.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		externalapiUsedByKind = external.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -534,10 +542,14 @@ func (c *ConverterImpl) FormsUsedByKind(source site.UsedByKind) forms.UsedByKind
 		formsapiUsedByKind = forms.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		formsapiUsedByKind = forms.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		formsapiUsedByKind = forms.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		formsapiUsedByKind = forms.UsedByKindRule
 	case site.UsedByKindSegment:
 		formsapiUsedByKind = forms.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		formsapiUsedByKind = forms.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -678,10 +690,14 @@ func (c *ConverterImpl) ServiceUsedByKind(source site.UsedByKind) service.UsedBy
 		serviceapiUsedByKind = service.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		serviceapiUsedByKind = service.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		serviceapiUsedByKind = service.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		serviceapiUsedByKind = service.UsedByKindRule
 	case site.UsedByKindSegment:
 		serviceapiUsedByKind = service.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		serviceapiUsedByKind = service.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -838,10 +854,14 @@ func (c *ConverterImpl) StaffUsedByKind(source site.UsedByKind) staff.UsedByKind
 		staffapiUsedByKind = staff.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		staffapiUsedByKind = staff.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		staffapiUsedByKind = staff.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		staffapiUsedByKind = staff.UsedByKindRule
 	case site.UsedByKindSegment:
 		staffapiUsedByKind = staff.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		staffapiUsedByKind = staff.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -982,10 +1002,14 @@ func (c *ConverterImpl) StaffeeUsedByKind(source site.UsedByKind) staffee.UsedBy
 		staffeeapiUsedByKind = staffee.UsedByKindBroadcast
 	case site.UsedByKindEnrollment:
 		staffeeapiUsedByKind = staffee.UsedByKindEnrollment
+	case site.UsedByKindOnsiteForm:
+		staffeeapiUsedByKind = staffee.UsedByKindOnsiteForm
 	case site.UsedByKindRule:
 		staffeeapiUsedByKind = staffee.UsedByKindRule
 	case site.UsedByKindSegment:
 		staffeeapiUsedByKind = staffee.UsedByKindSegment
+	case site.UsedByKindSegmentErasure:
+		staffeeapiUsedByKind = staffee.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1000,10 +1024,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) site.UsedByKind {
 		siteapiUsedByKind = site.UsedByKindBroadcast
 	case liveuse.Enrollment:
 		siteapiUsedByKind = site.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		siteapiUsedByKind = site.UsedByKindOnsiteForm
 	case liveuse.Rule:
 		siteapiUsedByKind = site.UsedByKindRule
 	case liveuse.Segment:
 		siteapiUsedByKind = site.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		siteapiUsedByKind = site.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

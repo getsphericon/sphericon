@@ -87,7 +87,7 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+        # The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
         def recipients
           @backing_store.get("recipients")
         end
@@ -114,13 +114,22 @@ module Sphericon
           @backing_store.set("schedule", value)
         end
 
-        # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-        def segment_id
-          @backing_store.get("segmentId")
+        # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+        def segment
+          @backing_store.get("segment")
         end
 
-        def segment_id=(value)
-          @backing_store.set("segmentId", value)
+        def segment=(value)
+          @backing_store.set("segment", value)
+        end
+
+        # The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+        def segment_version
+          @backing_store.get("segmentVersion")
+        end
+
+        def segment_version=(value)
+          @backing_store.set("segmentVersion", value)
         end
 
         # Where the broadcast is in its sending. Broadcasts created here are always drafts.
@@ -207,7 +216,8 @@ module Sphericon
             "recipients" => ->(n) { @backing_store.set("recipients", n.get_number_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "schedule" => ->(n) { @backing_store.set("schedule", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastSchedule.create_from_discriminator_value(pn) })) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "segment" => ->(n) { @backing_store.set("segment", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentRef.create_from_discriminator_value(pn) })) },
+            "segmentVersion" => ->(n) { @backing_store.set("segmentVersion", n.get_object_value(->(pn) { Sphericon::Generated::Models::VersionNumber.create_from_discriminator_value(pn) })) },
             "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "stats" => ->(n) { @backing_store.set("stats", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastFigures.create_from_discriminator_value(pn) })) },
@@ -233,7 +243,8 @@ module Sphericon
           writer.write_number_value("recipients", @backing_store.get("recipients"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("schedule", @backing_store.get("schedule"))
-          writer.write_object_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_object_value("segment", @backing_store.get("segment"))
+          writer.write_object_value("segmentVersion", @backing_store.get("segmentVersion"))
           writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_object_value("stats", @backing_store.get("stats"))

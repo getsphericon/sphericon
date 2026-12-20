@@ -34,6 +34,8 @@ type Segment struct {
 	Name string `json:"name,omitempty"`
 	// Condition holds the value of the "condition" field.
 	Condition conditiontree.Segment `json:"condition,omitempty"`
+	// Version holds the value of the "version" field.
+	Version int64 `json:"version,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SegmentQuery when eager-loading is set.
 	Edges        SegmentEdges `json:"edges"`
@@ -46,9 +48,11 @@ type SegmentEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Authors holds the value of the authors edge.
 	Authors []*SegmentAuthor `json:"authors,omitempty"`
+	// Versions holds the value of the versions edge.
+	Versions []*SegmentVersion `json:"versions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -71,6 +75,15 @@ func (e SegmentEdges) AuthorsOrErr() ([]*SegmentAuthor, error) {
 	return nil, &NotLoadedError{edge: "authors"}
 }
 
+// VersionsOrErr returns the Versions value or an error if the edge
+// was not loaded in eager-loading.
+func (e SegmentEdges) VersionsOrErr() ([]*SegmentVersion, error) {
+	if e.loadedTypes[2] {
+		return e.Versions, nil
+	}
+	return nil, &NotLoadedError{edge: "versions"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Segment) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -78,7 +91,7 @@ func (*Segment) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case segment.FieldCondition:
 			values[i] = new([]byte)
-		case segment.FieldID, segment.FieldWorkspaceID, segment.FieldRevision:
+		case segment.FieldID, segment.FieldWorkspaceID, segment.FieldRevision, segment.FieldVersion:
 			values[i] = new(sql.NullInt64)
 		case segment.FieldName:
 			values[i] = new(sql.NullString)
@@ -150,6 +163,12 @@ func (_m *Segment) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field condition: %w", err)
 				}
 			}
+		case segment.FieldVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field version", values[i])
+			} else if value.Valid {
+				_m.Version = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -171,6 +190,11 @@ func (_m *Segment) QueryWorkspace() *WorkspaceQuery {
 // QueryAuthors queries the "authors" edge of the Segment entity.
 func (_m *Segment) QueryAuthors() *SegmentAuthorQuery {
 	return NewSegmentClient(_m.config).QueryAuthors(_m)
+}
+
+// QueryVersions queries the "versions" edge of the Segment entity.
+func (_m *Segment) QueryVersions() *SegmentVersionQuery {
+	return NewSegmentClient(_m.config).QueryVersions(_m)
 }
 
 // Update returns a builder for updating this Segment.
@@ -218,6 +242,9 @@ func (_m *Segment) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("condition=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Condition))
+	builder.WriteString(", ")
+	builder.WriteString("version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Version))
 	builder.WriteByte(')')
 	return builder.String()
 }

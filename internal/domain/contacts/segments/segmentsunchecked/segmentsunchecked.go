@@ -9,6 +9,8 @@ package segmentsunchecked
 
 import (
 	"context"
+	"encoding/json"
+	"reflect"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segment"
@@ -52,8 +54,11 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 		if err := m.segments.Validate(ctx, wl.Scope(), cond); err != nil {
 			return err
 		}
-		seg, err = wl.Segment().Create().SetName(name).SetCondition(cond).Save(ctx)
-		return err
+		seg, err = wl.Segment().Create().SetName(name).SetCondition(cond).SetVersion(1).Save(ctx)
+		if err != nil {
+			return err
+		}
+		return m.appendVersion(ctx, wl, seg)
 	})
 	if err != nil {
 		return nil, err
@@ -80,15 +85,89 @@ func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segmen
 				return err
 			}
 		}
+		changed := false
+		var current *ent.Segment
+		if cond, ok := in.Condition.Get(); ok {
+			current, err = wl.Segment().Get(ctx, id)
+			if err != nil {
+				return db.NotFoundAs(err, segments.ErrNotFound)
+			}
+			changed, err = changesCondition(current.Condition, cond)
+			if err != nil {
+				return err
+			}
+		}
 		q := wl.Segment().EditAt(id, in.Revision).Where(segment.ArchivedAtIsNil()).
 			Refusing(segments.ErrNotFound, segments.ErrRevisionChanged, segments.RefuseArchived)
 		in.Name.ApplySet(q.SetName)
 		in.Condition.ApplySet(q.SetCondition)
+		if changed {
+			q.SetVersion(current.Version + 1)
+		}
 		seg, err = q.Save(ctx)
-		return err
+		if err != nil || !changed {
+			return err
+		}
+		return m.appendVersion(ctx, wl, seg)
 	})
 	if err != nil {
 		return nil, db.NotFoundAs(err, segments.ErrNotFound)
 	}
 	return m.segments.Get(ctx, ws, seg.ID)
+}
+
+// changesCondition reports whether a save of next over the stored Condition changes it. A leaf
+// keeps the spelling it was written in, so the two are compared as the JSON values they hold, as
+// Postgres compares a jsonb column (ADR 0169): the same Condition in another key order or spacing is
+// no change, and the revision hook treats the write as none too (ADR 0119).
+func changesCondition(stored, next conditiontree.Segment) (bool, error) {
+	was, err := jsonValue(stored)
+	if err != nil {
+		return false, err
+	}
+	now, err := jsonValue(next)
+	if err != nil {
+		return false, err
+	}
+	return !reflect.DeepEqual(was, now), nil
+}
+
+// jsonValue is a Condition as the generic JSON value its document holds.
+func jsonValue(c conditiontree.Segment) (any, error) {
+	raw, err := json.Marshal(c)
+	if err != nil {
+		return nil, err
+	}
+	var v any
+	err = json.Unmarshal(raw, &v)
+	return v, err
+}
+
+// appendVersion writes the Segment version a save made (ADR 0316): the Segment's number and its
+// Condition as the save left them, with the scope's Author, none for a write that has one not.
+// The Segment's own row holds the number; the version row is immutable.
+func (m *Module) appendVersion(ctx context.Context, wl *ent.WorkspaceLocked, seg *ent.Segment) error {
+	author, err := wl.Scope().Author()
+	if err != nil {
+		return err
+	}
+	c := wl.SegmentVersion().Create().SetSegmentID(seg.ID).SetNumber(seg.Version).SetCondition(seg.Condition)
+	if author.Kind != "" {
+		c.SetKind(author.Kind).
+			SetNillableUserID(author.UserID).
+			SetNillableUserName(nonEmpty(author.UserName)).
+			SetNillableTokenID(author.TokenID).
+			SetNillableTokenName(nonEmpty(author.TokenName)).
+			SetNillableClientName(nonEmpty(author.ClientName)).
+			SetNillableClientHost(nonEmpty(author.ClientHost))
+	}
+	return c.Exec(ctx)
+}
+
+// nonEmpty is a name as a version stores it: nil for none.
+func nonEmpty(v string) *string {
+	if v == "" {
+		return nil
+	}
+	return &v
 }

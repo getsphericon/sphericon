@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
@@ -23,9 +22,6 @@ import (
 // fixture window of each Workspace is 8:00 to 20:00 every day, and each test names its moment as the
 // console does, a local date and time on the Workspace's clock (ADR 0206), which it gives as New
 // York's (newYorkClock). 2027-01-15 is a Friday.
-
-// The condition of a Segment with no tests, which every Contact matches (ADR 0169).
-var everyone = conditiontree.Segment{Group: conditiontree.Empty()}
 
 var (
 	newYork    = lo.Must(time.LoadLocation("America/New_York"))
@@ -46,7 +42,7 @@ func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T)
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
+		SegmentID: fixtures.SegmentOrWindowNYAllID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 4, got.Held, "Ada, Bea, Cyd and Dot; Uma has no Confirmation and Sal is suppressed")
@@ -58,7 +54,7 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T14:00"}, WorkspaceZone: newYorkClock,
+		SegmentID: fixtures.SegmentOrWindowNYAllID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T14:00"}, WorkspaceZone: newYorkClock,
 	})
 
 	assert.Zero(t, got.Held)
@@ -68,10 +64,9 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 // Textham's only number that can be texted is Bea's.
 func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 	env := testhelper.Setup(t)
-	textham := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentOrWindowNYTexthamID)
 
 	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
-		Condition: textham.Condition, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
+		SegmentID: fixtures.SegmentOrWindowNYTexthamID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 1, got.Held)
@@ -82,7 +77,7 @@ func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.BcWindowLAID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
+		SegmentID: fixtures.SegmentBcWindowLAAllID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 4, got.Held, "Ada, Bea, Cyd and Dot")
@@ -96,7 +91,7 @@ func TestARecipientWithNoLocalTimeIsNotHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.BcWindowBkkID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
+		SegmentID: fixtures.SegmentBcWindowBkkAllID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T21:00"}, WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 3, got.Held)
@@ -109,7 +104,7 @@ func TestAnEmailBroadcastHoldsNoneAtAnyHour(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{At: "2027-01-16T03:00"},
+		SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{At: "2027-01-16T03:00"},
 	})
 
 	assert.Zero(t, got.Held)
@@ -122,7 +117,7 @@ func TestTheMomentIsReadInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-16T02:00"},
+		SegmentID: fixtures.SegmentOrWindowNYAllID, Channel: channels.SMS, Schedule: broadcasts.LocalSchedule{At: "2027-01-16T02:00"},
 	})
 
 	assert.Equal(t, 4, got.Held)
@@ -136,7 +131,7 @@ func TestAMomentPastItsMonthsEndIsRefusedAtItsField(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := testhelper.Module[*broadcasts.Module](env).OutsideWindow(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{At: "2027-02-30T09:30"},
+		SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{At: "2027-02-30T09:30"},
 	})
 
 	require.ErrorIs(t, err, validation.ErrPatternMismatch)
@@ -152,7 +147,7 @@ func TestUnderALocalTimeEachRecipientIsJudgedAtItsDueMomentInItsOwnZone(t *testi
 	env := testhelper.Setup(t)
 	ask := func(timeOfDay string) broadcasts.OutsideWindow {
 		return outsideWindow(t, env, fixtures.BcWindowLAID, broadcasts.WindowInput{
-			Condition: everyone, Channel: channels.SMS, WorkspaceZone: newYorkClock,
+			SegmentID: fixtures.SegmentBcWindowLAAllID, Channel: channels.SMS, WorkspaceZone: newYorkClock,
 			Schedule: broadcasts.LocalSchedule{LocalTime: &broadcasts.LocalTime{Date: localcalendar.NewDate(2027, time.January, 15), Time: timeOfDay}},
 		})
 	}
@@ -177,9 +172,9 @@ func TestTheQuestionAnswersTheScheduleItReadOnAnyChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	local := broadcasts.LocalTime{Date: localcalendar.NewDate(2027, time.January, 15), Time: "10:00"}
 
-	atLocalTime := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{Condition: everyone, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{LocalTime: &local}})
-	atMoment := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{Condition: everyone, Channel: channels.Email, WorkspaceZone: newYorkClock, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T09:30"}})
-	now := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{Condition: everyone, Channel: channels.Email})
+	atLocalTime := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{LocalTime: &local}})
+	atMoment := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, WorkspaceZone: newYorkClock, Schedule: broadcasts.LocalSchedule{At: "2027-01-15T09:30"}})
+	now := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email})
 
 	assert.Zero(t, atLocalTime.Held)
 	assert.Equal(t, local, atLocalTime.Schedule, "the span is read from it")
@@ -195,7 +190,7 @@ func TestALocalTimeThatHasPassedIsStillAnswered(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2027, time.January, 20, 12, 0, 0, 0, time.UTC) }))
 	local := broadcasts.LocalTime{Date: localcalendar.NewDate(2027, time.January, 15), Time: "10:00"}
 
-	got := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{Condition: everyone, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{LocalTime: &local}})
+	got := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{LocalTime: &local}})
 
 	assert.Equal(t, local, got.Schedule)
 }

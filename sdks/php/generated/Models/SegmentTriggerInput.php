@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
 */
 class SegmentTriggerInput implements BackedModel, Parsable 
 {
@@ -26,7 +26,6 @@ class SegmentTriggerInput implements BackedModel, Parsable
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
         $this->setCooldownHours(1);
         $this->setEntryPolicy(new EntryPolicy('once'));
-        $this->setRefresh(false);
     }
 
     /**
@@ -80,7 +79,6 @@ class SegmentTriggerInput implements BackedModel, Parsable
             'cooldownHours' => fn(ParseNode $n) => $o->setCooldownHours($n->getIntegerValue()),
             'entryPolicy' => fn(ParseNode $n) => $o->setEntryPolicy($n->getEnumValue(EntryPolicy::class)),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SegmentTriggerInput_kind::class)),
-            'refresh' => fn(ParseNode $n) => $o->setRefresh($n->getBooleanValue()),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
         ];
     }
@@ -95,18 +93,6 @@ class SegmentTriggerInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
-    }
-
-    /**
-     * Gets the refresh property value. Replace the reviewed audience with the Segment's current Condition and source metadata.
-     * @return bool|null
-    */
-    public function getRefresh(): ?bool {
-        $val = $this->getBackingStore()->get('refresh');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'refresh'");
     }
 
     /**
@@ -129,7 +115,6 @@ class SegmentTriggerInput implements BackedModel, Parsable
         $writer->writeIntegerValue('cooldownHours', $this->getCooldownHours());
         $writer->writeEnumValue('entryPolicy', $this->getEntryPolicy());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeBooleanValue('refresh', $this->getRefresh());
         $writer->writeStringValue('segmentId', $this->getSegmentId());
     }
 
@@ -163,14 +148,6 @@ class SegmentTriggerInput implements BackedModel, Parsable
     */
     public function setKind(?SegmentTriggerInput_kind $value): void {
         $this->getBackingStore()->set('kind', $value);
-    }
-
-    /**
-     * Sets the refresh property value. Replace the reviewed audience with the Segment's current Condition and source metadata.
-     * @param bool|null $value Value to set for the refresh property.
-    */
-    public function setRefresh(?bool $value): void {
-        $this->getBackingStore()->set('refresh', $value);
     }
 
     /**

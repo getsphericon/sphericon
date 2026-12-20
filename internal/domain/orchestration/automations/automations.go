@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -904,7 +905,7 @@ func sameTrigger(a, b Trigger) bool {
 		return ok && a.Date == b.Date
 	case SegmentTrigger:
 		b, ok := b.(SegmentTrigger)
-		return ok && jsonvalue.Same(a.Snapshot, b.Snapshot)
+		return ok && a.SegmentID == b.SegmentID && lo.FromPtr(a.Version) == lo.FromPtr(b.Version)
 	}
 	return false
 }
@@ -1098,7 +1099,7 @@ type UpdateInput struct {
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
 // still addressable (viewed, unarchived, its Enrollments listed).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
-	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions().WithOccurrenceCursor().Only(ctx)
+	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions(withTriggerSegment).WithOccurrenceCursor().Only(ctx)
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -1235,7 +1236,7 @@ type definition struct {
 type versioned struct{ m *Module }
 
 func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Automation, ent.AutomationVersion] {
-	return s.Automation().VersionedStore()
+	return s.Automation().VersionedStore(withTriggerSegment)
 }
 
 // Merge lays the edit over the base version (nil for a new Automation) and validates what it
@@ -1256,11 +1257,11 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 	}
 	if e.trigger != nil {
 		if selected, ok := e.trigger.(SegmentTrigger); ok {
-			reviewed, err := v.m.reviewSegment(ctx, ts, def.trigger, selected)
+			chosen, err := v.m.chooseSegment(ctx, ts, def.trigger, selected)
 			if err != nil {
 				return definition{}, err
 			}
-			def.trigger = reviewed
+			def.trigger = chosen
 		} else {
 			def.trigger = normalizeTrigger(e.trigger)
 		}
@@ -1490,8 +1491,8 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 
 // TriggerOf returns the version's Segment, date or Event Trigger.
 func TriggerOf(v *ent.AutomationVersion) Trigger {
-	if v.TriggerSegment != nil {
-		return SegmentTrigger{Snapshot: *v.TriggerSegment}
+	if v.TriggerSegmentID != nil {
+		return SegmentTrigger{SegmentID: *v.TriggerSegmentID, Version: v.TriggerSegmentVersion}
 	}
 	if v.TriggerDate != nil {
 		return DateTrigger{Date: *v.TriggerDate}
@@ -1520,7 +1521,11 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 	case DateTrigger:
 		return m.checkDate(ctx, s, t.Date)
 	case SegmentTrigger:
-		return m.checkSegment(ctx, s, t.Snapshot.Condition)
+		cond, err := segments.NewVersions().ConditionOf(ctx, s, t.SegmentID, nil)
+		if err != nil {
+			return err
+		}
+		return m.checkSegment(ctx, s, cond)
 	}
 	return nil
 }
@@ -1574,7 +1579,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 		create.SetTriggerDate(date)
 	}
 	if segment, ok := def.trigger.(SegmentTrigger); ok {
-		create.SetTriggerSegment(&segment.Snapshot)
+		create.SetTriggerSegmentID(segment.SegmentID)
 	}
 	if def.goal != nil {
 		create.SetGoal(def.goal)
@@ -1603,9 +1608,9 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 		upd.SetTriggerDate(date)
 	}
 	if segment, ok := def.trigger.(SegmentTrigger); ok {
-		upd.SetTriggerSegment(&segment.Snapshot)
+		upd.SetTriggerSegmentID(segment.SegmentID).ClearTriggerSegmentVersion()
 	} else {
-		upd.ClearTriggerSegment()
+		upd.ClearTriggerSegmentID().ClearTriggerSegmentVersion()
 	}
 	if def.entry.key == nil {
 		upd.ClearEnrollmentKey()
@@ -1796,6 +1801,11 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, previous *ent.AutomationVersion, wasActive bool) error {
+	if version.TriggerSegmentID != nil {
+		if err := pinSegment(ctx, l, version); err != nil {
+			return err
+		}
+	}
 	update := l.AutomationVersion().UpdateOneID(version.ID)
 	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
 		update.SetTriggerChannelSnapshot(selectedChannels(eventMatcherOf(version)))

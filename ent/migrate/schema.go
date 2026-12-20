@@ -773,13 +773,14 @@ var (
 		{Name: "trigger_channel_snapshot", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_filter", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_date", Type: field.TypeJSON, Nullable: true},
-		{Name: "trigger_segment", Type: field.TypeJSON, Nullable: true},
+		{Name: "trigger_segment_version", Type: field.TypeInt64, Nullable: true},
 		{Name: "exits", Type: field.TypeJSON, Default: "[]"},
 		{Name: "goal", Type: field.TypeJSON, Nullable: true},
 		{Name: "entry_policy", Type: field.TypeEnum, Enums: []string{"once", "again"}},
 		{Name: "cooldown_seconds", Type: field.TypeInt},
 		{Name: "enrollment_key", Type: field.TypeString, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64},
+		{Name: "trigger_segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// AutomationVersionsTable holds the schema information for the "automation_versions" table.
@@ -795,8 +796,14 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 			{
-				Symbol:     "automation_versions_workspaces_automation_versions",
+				Symbol:     "automation_versions_segments_trigger_segment",
 				Columns:    []*schema.Column{AutomationVersionsColumns[18]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "automation_versions_workspaces_automation_versions",
+				Columns:    []*schema.Column{AutomationVersionsColumns[19]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -805,12 +812,12 @@ var (
 			{
 				Name:    "automation_versions_workspace_id_automation_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17], AutomationVersionsColumns[3]},
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[17], AutomationVersionsColumns[3]},
 			},
 			{
 				Name:    "automation_versions_one_live",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -818,7 +825,7 @@ var (
 			{
 				Name:    "automation_versions_one_draft",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'draft'",
 				},
@@ -826,15 +833,20 @@ var (
 			{
 				Name:    "automation_versions_live_trigger_action",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[6]},
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
 			},
 			{
+				Name:    "automationversion_workspace_id_trigger_segment_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[18]},
+			},
+			{
 				Name:    "automation_versions_date_trigger",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
+				Columns: []*schema.Column{AutomationVersionsColumns[19], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live' AND trigger_date IS NOT NULL",
 				},
@@ -965,7 +977,7 @@ var (
 		{Name: "link_tracking", Type: field.TypeBool},
 		{Name: "body", Type: field.TypeString, Nullable: true},
 		{Name: "doc", Type: field.TypeJSON, Nullable: true},
-		{Name: "condition", Type: field.TypeJSON, Nullable: true},
+		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
 		{Name: "send_state", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "local_date", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
@@ -3626,7 +3638,7 @@ var (
 		{Name: "completion_deadline", Type: field.TypeTime, Nullable: true},
 		{Name: "audience", Type: field.TypeEnum, Enums: []string{"everyone", "anonymous", "known", "inSegment", "notInSegment"}},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "audience_condition", Type: field.TypeJSON, Nullable: true},
+		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
 		{Name: "onsite_form_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -4682,6 +4694,7 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "condition", Type: field.TypeJSON, Default: "{\"kind\":\"group\",\"combinator\":\"and\",\"entries\":[]}"},
+		{Name: "version", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// SegmentsTable holds the schema information for the "segments" table.
@@ -4692,7 +4705,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "segments_workspaces_segments",
-				Columns:    []*schema.Column{SegmentsColumns[7]},
+				Columns:    []*schema.Column{SegmentsColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4701,7 +4714,7 @@ var (
 			{
 				Name:    "segment_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{SegmentsColumns[7], SegmentsColumns[1], SegmentsColumns[0]},
+				Columns: []*schema.Column{SegmentsColumns[8], SegmentsColumns[1], SegmentsColumns[0]},
 			},
 		},
 	}
@@ -4793,7 +4806,7 @@ var (
 		{Name: "member_id", Type: field.TypeInt64},
 		{Name: "user_id", Type: field.TypeInt64},
 		{Name: "actor_name", Type: field.TypeString, Nullable: true},
-		{Name: "condition", Type: field.TypeJSON},
+		{Name: "segment_version", Type: field.TypeInt64},
 		{Name: "progress_state", Type: field.TypeEnum, Enums: []string{"running", "completed", "stopping", "stopped"}},
 		{Name: "batch", Type: field.TypeInt},
 		{Name: "recoveries", Type: field.TypeInt, Default: 0},
@@ -4865,6 +4878,77 @@ var (
 				Name:    "segment_erasure_candidates_by_job",
 				Unique:  true,
 				Columns: []*schema.Column{SegmentErasureCandidatesColumns[5], SegmentErasureCandidatesColumns[4], SegmentErasureCandidatesColumns[3]},
+			},
+		},
+	}
+	// SegmentVersionsColumns holds the columns for the "segment_versions" table.
+	SegmentVersionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "number", Type: field.TypeInt64},
+		{Name: "condition", Type: field.TypeJSON, Default: "{\"kind\":\"group\",\"combinator\":\"and\",\"entries\":[]}"},
+		{Name: "kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"user", "api_token", "agent_connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "segment_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// SegmentVersionsTable holds the schema information for the "segment_versions" table.
+	SegmentVersionsTable = &schema.Table{
+		Name:       "segment_versions",
+		Columns:    SegmentVersionsColumns,
+		PrimaryKey: []*schema.Column{SegmentVersionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "segment_versions_segments_versions",
+				Columns:    []*schema.Column{SegmentVersionsColumns[10]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "segment_versions_users_user",
+				Columns:    []*schema.Column{SegmentVersionsColumns[11]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "segment_versions_api_tokens_token",
+				Columns:    []*schema.Column{SegmentVersionsColumns[12]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "segment_versions_workspaces_segment_versions",
+				Columns:    []*schema.Column{SegmentVersionsColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segment_versions_by_number",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentVersionsColumns[10], SegmentVersionsColumns[3]},
+			},
+			{
+				Name:    "segmentversion_workspace_id_segment_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentVersionsColumns[13], SegmentVersionsColumns[10]},
+			},
+			{
+				Name:    "segmentversion_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentVersionsColumns[11]},
+			},
+			{
+				Name:    "segmentversion_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentVersionsColumns[12]},
 			},
 		},
 	}
@@ -6271,6 +6355,7 @@ var (
 		SegmentAuthorsTable,
 		SegmentErasuresTable,
 		SegmentErasureCandidatesTable,
+		SegmentVersionsTable,
 		SendCapLimitersTable,
 		SendingDomainsTable,
 		SendingDomainEnvelopesTable,
@@ -6364,7 +6449,8 @@ func init() {
 		Table: "automation_step_records",
 	}
 	AutomationVersionsTable.ForeignKeys[0].RefTable = AutomationsTable
-	AutomationVersionsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AutomationVersionsTable.ForeignKeys[1].RefTable = SegmentsTable
+	AutomationVersionsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	AutomationVersionsTable.Annotation = &entsql.Annotation{
 		Table: "automation_versions",
 	}
@@ -6769,6 +6855,13 @@ func init() {
 	SegmentErasureCandidatesTable.ForeignKeys[1].RefTable = WorkspacesTable
 	SegmentErasureCandidatesTable.Annotation = &entsql.Annotation{
 		Table: "segment_erasure_candidates",
+	}
+	SegmentVersionsTable.ForeignKeys[0].RefTable = SegmentsTable
+	SegmentVersionsTable.ForeignKeys[1].RefTable = UsersTable
+	SegmentVersionsTable.ForeignKeys[2].RefTable = APITokensTable
+	SegmentVersionsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	SegmentVersionsTable.Annotation = &entsql.Annotation{
+		Table: "segment_versions",
 	}
 	SendCapLimitersTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendCapLimitersTable.Annotation = &entsql.Annotation{

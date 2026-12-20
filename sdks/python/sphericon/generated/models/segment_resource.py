@@ -37,6 +37,8 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+    version: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SegmentResource:
@@ -71,6 +73,7 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "version": lambda n : setattr(self, 'version', n.get_int_value()),
         }
         return fields
     
@@ -90,6 +93,7 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("name", self.name)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_int_value("version", self.version)
         writer.write_additional_data_value(self.additional_data)
     
 

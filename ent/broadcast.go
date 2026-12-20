@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -74,8 +73,8 @@ type Broadcast struct {
 	SegmentID *int64 `json:"segment_id,omitempty"`
 	// TopicID holds the value of the "topic_id" field.
 	TopicID *int64 `json:"topic_id,omitempty"`
-	// Condition holds the value of the "condition" field.
-	Condition *conditiontree.Segment `json:"condition,omitempty"`
+	// SegmentVersion holds the value of the "segment_version" field.
+	SegmentVersion *int64 `json:"segment_version,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
 	// SendState holds the value of the "send_state" field.
@@ -206,11 +205,11 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition:
+		case broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc:
 			values[i] = new([]byte)
 		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
-		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
+		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
@@ -386,13 +385,12 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.TopicID = new(int64)
 				*_m.TopicID = value.Int64
 			}
-		case broadcast.FieldCondition:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field condition", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Condition); err != nil {
-					return fmt.Errorf("unmarshal field condition: %w", err)
-				}
+		case broadcast.FieldSegmentVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field segment_version", values[i])
+			} else if value.Valid {
+				_m.SegmentVersion = new(int64)
+				*_m.SegmentVersion = value.Int64
 			}
 		case broadcast.FieldIntegrationID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -673,8 +671,10 @@ func (_m *Broadcast) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("condition=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Condition))
+	if v := _m.SegmentVersion; v != nil {
+		builder.WriteString("segment_version=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.IntegrationID; v != nil {
 		builder.WriteString("integration_id=")

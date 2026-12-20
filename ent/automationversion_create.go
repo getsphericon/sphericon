@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -21,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersionCreate is the builder for creating a AutomationVersion entity.
@@ -119,9 +119,31 @@ func (_c *AutomationVersionCreate) SetTriggerDate(v *datetrigger.Date) *Automati
 	return _c
 }
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (_c *AutomationVersionCreate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionCreate {
-	_c.mutation.SetTriggerSegment(v)
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (_c *AutomationVersionCreate) SetTriggerSegmentID(v int64) *AutomationVersionCreate {
+	_c.mutation.SetTriggerSegmentID(v)
+	return _c
+}
+
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (_c *AutomationVersionCreate) SetNillableTriggerSegmentID(v *int64) *AutomationVersionCreate {
+	if v != nil {
+		_c.SetTriggerSegmentID(*v)
+	}
+	return _c
+}
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (_c *AutomationVersionCreate) SetTriggerSegmentVersion(v int64) *AutomationVersionCreate {
+	_c.mutation.SetTriggerSegmentVersion(v)
+	return _c
+}
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (_c *AutomationVersionCreate) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionCreate {
+	if v != nil {
+		_c.SetTriggerSegmentVersion(*v)
+	}
 	return _c
 }
 
@@ -192,6 +214,11 @@ func (_c *AutomationVersionCreate) AddRuns(v ...*AutomationRun) *AutomationVersi
 		ids[i] = v[i].ID
 	}
 	return _c.AddRunIDs(ids...)
+}
+
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (_c *AutomationVersionCreate) SetTriggerSegment(v *Segment) *AutomationVersionCreate {
+	return _c.SetTriggerSegmentID(v.ID)
 }
 
 // Mutation returns the AutomationVersionMutation object of the builder.
@@ -278,6 +305,11 @@ func (_c *AutomationVersionCreate) check() error {
 	}
 	if _, ok := _c.mutation.TriggerAction(); !ok {
 		return &ValidationError{Name: "trigger_action", err: errors.New(`ent: missing required field "AutomationVersion.trigger_action"`)}
+	}
+	if v, ok := _c.mutation.TriggerSegmentVersion(); ok {
+		if err := automationversion.TriggerSegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "trigger_segment_version", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.trigger_segment_version": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Exits(); !ok {
 		return &ValidationError{Name: "exits", err: errors.New(`ent: missing required field "AutomationVersion.exits"`)}
@@ -371,9 +403,9 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 		_spec.SetField(automationversion.FieldTriggerDate, field.TypeJSON, value)
 		_node.TriggerDate = value
 	}
-	if value, ok := _c.mutation.TriggerSegment(); ok {
-		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
-		_node.TriggerSegment = value
+	if value, ok := _c.mutation.TriggerSegmentVersion(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64, value)
+		_node.TriggerSegmentVersion = &value
 	}
 	if value, ok := _c.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)
@@ -443,6 +475,23 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TriggerSegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationversion.TriggerSegmentTable,
+			Columns: []string{automationversion.TriggerSegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TriggerSegmentID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

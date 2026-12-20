@@ -2,9 +2,11 @@ package jobs_test
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -77,7 +79,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	runContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	require.Equal(t, []siteapi.EntityId{bob}, runContacts)
 	require.True(t, runs[0].SegmentEntry.Set)
-	assert.Equal(t, source.Revision, runs[0].SegmentEntry.Value.Revision)
+	assert.Equal(t, int(source.Version), int(runs[0].SegmentEntry.Value.Version))
 	assert.Equal(t, clock.Now().Add(-time.Minute).Unix(), time.Time(runs[0].SegmentEntry.Value.ObservedAt).Unix())
 
 	people := testhelper.Module[*contacts.Module](env)
@@ -151,4 +153,94 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)
+}
+
+// test writes: rename and edit the Segment, and publish the Automation again after each, to read
+// whether the observation stood or began again.
+func TestSegmentObservationSurvivesARenameAndBeginsSilentlyOnANewVersion(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	const oldTag, newTag = "pinned version one", "pinned version two"
+	// test writes: the Segment the Trigger pins
+	source, err := actor.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
+		Name: "Pinned audience",
+		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"pinned version one","operator":"has"}]}`),
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
+	selected := testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
+		fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID))
+	// test writes: the Trigger under test
+	draft, err := actor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Pinned follow-up", Trigger: selected},
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
+	// test writes: publishing starts the observation
+	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+	require.NoError(t, err)
+	tick := func() {
+		t.Helper()
+		clock.Advance(time.Minute)
+		env.EnqueueJob(t, jobs.DateTickArgs{})
+		env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
+	}
+	enrolled := func() []siteapi.EntityId {
+		t.Helper()
+		page, err := actor.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceId: ws, AutomationId: draft.ID})
+		require.NoError(t, err)
+		return lo.Map(page.Items, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
+	}
+	republish := func(from siteapi.Revision) siteapi.SiteAutomationResource {
+		t.Helper()
+		// test writes: a draft saved from the live version
+		edited, err := actor.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+			Revision: jx.Raw(strconv.FormatInt(int64(from), 10)), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: draft.ID})
+		require.NoError(t, err)
+		// test writes: publishing again is the pin under test
+		out, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: edited.Revision},
+			siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		require.NoError(t, err)
+		return *out
+	}
+	tick()
+	tick()
+	started := published.SegmentObservation.Value.StartedAt
+
+	// A rename makes no version: publishing again keeps the observation, so what it saw stands.
+	// test writes: a new Segment version is the change under test
+	_, err = actor.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed audience")},
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: source.ID})
+	require.NoError(t, err)
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactBobID, oldTag)
+	tick()
+	tick()
+	bob := testhelper.EID[siteapi.EntityId](fixtures.ContactBobID)
+	require.Equal(t, []siteapi.EntityId{bob}, enrolled())
+	kept := republish(published.Revision)
+	assert.True(t, kept.SegmentObservation.Value.ObservedAt.Set, "the observation went on")
+	assert.Equal(t, started, kept.SegmentObservation.Value.StartedAt)
+
+	// A new version is a new observation: a Contact inside it at Publish is the silent baseline, and
+	// only one who crosses after it enrolls.
+	// test writes: the Contacts entering decide what the new baseline holds
+	_, err = actor.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"pinned version two","operator":"has"}]}`)),
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: source.ID})
+	require.NoError(t, err)
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, newTag)
+	adopted := republish(kept.Revision)
+	assert.False(t, adopted.SegmentObservation.Value.ObservedAt.Set, "a new baseline starts at Publish")
+	tick()
+	tick()
+	assert.Equal(t, []siteapi.EntityId{bob}, enrolled(), "the Contact inside at Publish is the baseline, not an entry")
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactCarolID, newTag)
+	tick()
+	tick()
+	carol := testhelper.EID[siteapi.EntityId](fixtures.ContactCarolID)
+	assert.ElementsMatch(t, []siteapi.EntityId{bob, carol}, enrolled())
 }

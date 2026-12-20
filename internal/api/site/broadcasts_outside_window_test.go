@@ -14,9 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The condition of a Segment with no conditions, which every Contact matches.
-const everyone = `{"kind":"group","combinator":"and","entries":[]}`
-
 // The editor asks, before Schedule, how many of an SMS Broadcast's recipients its Sending window
 // would hold at the moment chosen (ADR 0134). Windowed's four texters have Boston numbers; its window
 // is narrowed to 8:00 to 20:00, so at 21:00 in New York all of them wait until 8:00 there.
@@ -26,9 +23,10 @@ func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *te
 	newYork := lo.Must(time.LoadLocation("America/New_York"))
 
 	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteBroadcastsOutsideWindow(ctx, &siteapi.SiteBroadcastOutsideWindowInput{
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
-		Channel:   siteapi.BroadcastChannelSMS,
-		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
+		SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+		SegmentVersion: siteapi.NewOptVersionNumber(1),
+		Channel:        siteapi.BroadcastChannelSMS,
+		Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 	require.NoError(t, err)
 
@@ -43,7 +41,7 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
+		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID),
 		Channel:   siteapi.BroadcastChannelEmail,
 		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -53,19 +51,41 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 	assert.False(t, got.ReachedAt.Set)
 }
 
-// The audience is the segment preview's: a condition that does not fit its field (a text test on
-// Dunder's number field seats) cannot be counted, and is refused as the preview refuses it.
-func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
+// The audience is read from the Segment by the server: one whose Condition does not fit its fields
+// (Cracked's names a custom field that is gone) cannot be counted, and is refused as the preview
+// refuses it.
+func TestSiteOutsideWindowRefusesASegmentWhoseConditionDoesNotCompile(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteActor(t, fixtures.DunderOwnerDwightEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"seats","test":{"kind":"text","operator":"contains","value":"1"}}]}`),
-		Channel:  siteapi.BroadcastChannelSMS,
-		Schedule: siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
+	_, err := env.SiteActor(t, fixtures.CrackedOwnerEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentCrackedMissingFieldID),
+		Channel:   siteapi.BroadcastChannelSMS,
+		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CrackedID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// A draft follows its Segment's latest version, which the request gets by naming none; a Broadcast
+// already armed names the version it pinned (ADR 0316). Windowed's Segment was edited from all of its
+// four texters to Ada alone.
+func TestSiteOutsideWindowReadsTheLatestVersionUnlessOneIsNamed(t *testing.T) {
+	env := testhelper.Setup(t)
+	actor := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail)
+	newYork := lo.Must(time.LoadLocation("America/New_York"))
+	ask := func(version siteapi.OptVersionNumber) int32 {
+		got, err := actor.SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+			SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+			SegmentVersion: version,
+			Channel:        siteapi.BroadcastChannelSMS,
+			Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
+		}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+		require.NoError(t, err)
+		return got.Held
+	}
+
+	assert.Equal(t, int32(1), ask(siteapi.OptVersionNumber{}), "the latest version holds Ada alone")
+	assert.Equal(t, int32(4), ask(siteapi.NewOptVersionNumber(1)), "the pinned first version holds all four")
 }
 
 // Under a Local-time schedule (ADR 0157) each recipient is judged at its own due moment: Windowed has
@@ -76,9 +96,10 @@ func TestSiteOutsideWindowJudgesEachRecipientAtItsDueMomentUnderALocalTime(t *te
 	actor := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail)
 	ask := func(timeOfDay string) *siteapi.SiteBroadcastOutsideWindowResult {
 		got, err := actor.SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
-			Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
-			Channel:   siteapi.BroadcastChannelSMS,
-			Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteLocalTime(time.Date(2027, time.January, 15, 0, 0, 0, 0, time.UTC), timeOfDay)),
+			SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+			SegmentVersion: siteapi.NewOptVersionNumber(1),
+			Channel:        siteapi.BroadcastChannelSMS,
+			Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteLocalTime(time.Date(2027, time.January, 15, 0, 0, 0, 0, time.UTC), timeOfDay)),
 		}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 		require.NoError(t, err)
 		return got
@@ -102,7 +123,7 @@ func TestSiteOutsideWindowAnswersTheSpanOfALocalTimeOnEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
+		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID),
 		Channel:   siteapi.BroadcastChannelEmail,
 		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteLocalTime(time.Date(2020, time.January, 15, 0, 0, 0, 0, time.UTC), "10:00")),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

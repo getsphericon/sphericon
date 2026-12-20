@@ -1,0 +1,6 @@
+- id: 1
+  revision: 1
+  name: Segment pins
+  collect_key: omck_test_segment_pin_collect_key
+  engagement_tracking_default: track
+  attribution_window_days: 5

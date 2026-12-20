@@ -236,6 +236,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"OnsiteFormAuthor.user+workspace":                   consentStater,
 		"RuleAuthor.user+workspace":                         consentStater,
 		"SegmentAuthor.user+workspace":                      consentStater,
+		"SegmentVersion.user+workspace":                     consentStater,
 		"CapturedMessage.topic+outbound_message":            "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",

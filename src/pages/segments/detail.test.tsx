@@ -9,12 +9,15 @@ import {
   handleSiteSegmentsArchive,
   handleSiteSegmentsGet,
   handleSiteSegmentsUnarchive,
+  handleSiteSegmentUsesList,
+  handleSiteSegmentVersionsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   ElementFilterNode,
   SiteContactResource,
   SiteSegmentErasureJob,
+  SegmentVersionResource,
   SiteSegmentResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
@@ -37,9 +40,29 @@ import { SegmentDetailPage } from './detail.tsx'
 
 const MOUNT = routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(1) })
 
+function version(number: number, overrides: Partial<SegmentVersionResource> = {}) {
+  const body: SegmentVersionResource = {
+    number,
+    condition: EMPTY_CONDITION,
+    author: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    ...overrides,
+  }
+  return body
+}
+
+// The versions a Segment has: its first, the one it was made with.
+const FIRST_VERSION = handleSiteSegmentVersionsList({
+  body: { items: [version(1)], page: 1, pageSize: 10, totalItems: 1, totalPages: 1 },
+})
+
 // The Workspace as its Owner sees it, who may export the Segment's contacts.
 beforeEach(() => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:export'] })] }))
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:export'] })] }),
+    FIRST_VERSION,
+    handleSiteSegmentUsesList({ body: { items: [] } }),
+  )
 })
 
 function contact(id: number, email: string): SiteContactResource {
@@ -53,6 +76,7 @@ const SEGMENT_BODY: SiteSegmentResource = {
   condition: EMPTY_CONDITION,
   authors: [],
   revision: 1,
+  version: 1,
   ...TIMESTAMPS,
 }
 
@@ -214,7 +238,8 @@ test('the table refreshes the matching contacts and opens the segment export', a
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
   await expect.element(screen.getByText('vip-1@example.com')).toBeVisible()
-  await screen.getByRole('button', { name: 'Refresh' }).click()
+  // The versions table has a Refresh of its own, above the contacts table's.
+  await screen.getByRole('button', { name: 'Refresh' }).last().click()
   await expect.element(screen.getByText('vip-2@example.com')).toBeVisible()
   await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
@@ -396,4 +421,99 @@ test('stops the active erasure and displays its final counts', async () => {
   await expect
     .element(screen.getByRole('menuitem', { name: 'Erase matching contacts' }))
     .toBeEnabled()
+})
+
+test('lists the versions of the segment newest first, with their conditions, and marks the latest', async () => {
+  const first: SiteSegmentResource['condition'] = and({
+    kind: 'tag',
+    name: 'newsletter',
+    operator: 'has',
+  })
+  const second: SiteSegmentResource['condition'] = and({
+    kind: 'tag',
+    name: 'vip',
+    operator: 'has',
+  })
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition: second, version: 2 } }),
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
+    handleSiteSegmentVersionsList({
+      body: {
+        items: [
+          version(2, {
+            condition: second,
+            author: {
+              kind: 'user',
+              user: { id: testId(3), name: 'Ann Lee' },
+              firstWriteAt: '2026-02-01T00:00:00Z',
+              lastWriteAt: '2026-02-01T00:00:00Z',
+            },
+          }),
+          version(1, { condition: first }),
+        ],
+        page: 1,
+        pageSize: 10,
+        totalItems: 2,
+        totalPages: 1,
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  const latest = screen.getByRole('row', { name: /Has tag "vip"/ })
+  const earlier = screen.getByRole('row', { name: /Has tag "newsletter"/ })
+  await expect.element(latest.getByText('Latest')).toBeVisible()
+  await expect.element(latest.getByText('Ann Lee', { exact: false })).toBeVisible()
+  await expect.element(earlier.getByText('Latest')).not.toBeInTheDocument()
+})
+
+test('lists where the segment is used, each linked and with the version it pinned', async () => {
+  worker.use(
+    SEGMENT,
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
+    handleSiteSegmentUsesList({
+      body: {
+        items: [
+          {
+            id: testId(5),
+            kind: 'broadcast',
+            name: 'Spring sale',
+            channel: 'sms',
+            segmentVersion: 1,
+          },
+          { id: testId(6), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 1 },
+          {
+            id: testId(8),
+            kind: 'onsiteForm',
+            name: 'Footer form',
+            channel: null,
+            segmentVersion: 1,
+          },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect.element(screen.getByText('Used by', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Spring sale' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(5)}/report`)
+  await expect
+    .element(screen.getByRole('link', { name: 'Welcome' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(6)}/report`)
+  await expect
+    .element(screen.getByRole('link', { name: 'Footer form' }))
+    .toHaveAttribute('href', `/workspaces/101/onsite-forms/${testId(8)}`)
+})
+
+test('shows no uses section for a segment nothing uses', async () => {
+  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
+  expect(screen.getByText('Used by', { exact: true }).elements()).toEqual([])
 })

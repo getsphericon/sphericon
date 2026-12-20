@@ -54,7 +54,8 @@ type Delivery struct {
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
 // send module, and the scheduler it hands a planned Broadcast's sends to.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segments.New(bus, now)}
+	segs := segments.New(bus, now)
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segs}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if

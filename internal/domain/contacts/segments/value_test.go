@@ -30,6 +30,7 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.EqualValues(t, 1, saved.Revision, "the revision stays")
+	assert.EqualValues(t, 1, saved.Version, "no version is made")
 	afterSave := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, audited, afterSave, "no Audit entry")
 }

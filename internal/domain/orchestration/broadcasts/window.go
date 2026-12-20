@@ -7,9 +7,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // windowPage is how many of an audience's Contacts the share outside the Sending window reads at a
@@ -17,13 +17,16 @@ import (
 const windowPage = 1000
 
 // WindowInput is the audience of a Broadcast being written and the moment it would be scheduled
-// at: the Contacts Condition matches (the empty one: every Contact) that a Broadcast on Channel, routed
+// at: the Contacts the Segment's Condition matches (the empty one: every Contact) that a Broadcast on Channel, routed
 // through the Integration IntegrationID names (nil: the Channel's default), would take, as the
 // audience count of ADR 0149 counts them.
 type WindowInput struct {
-	Condition     conditiontree.Segment
-	Channel       channels.Channel
-	IntegrationID *int64
+	// SegmentID is the Segment the audience is; SegmentVersion the version of it to read, nil for the
+	// latest, which a draft follows (ADR 0316). A Broadcast already armed names the one it pinned.
+	SegmentID      int64
+	SegmentVersion *int64
+	Channel        channels.Channel
+	IntegrationID  *int64
 	// Schedule is what the Broadcast would be scheduled by, as the console's Schedule names it (ADR
 	// 0206, ADR 0157); none is now. Under a Local-time schedule each of the audience is judged at its
 	// own due moment.
@@ -50,7 +53,8 @@ type OutsideWindow struct {
 // reached, each judged as Outbound send judges a text: by every zone its number may be in and the
 // Contact's own time zone. A Recipient whose zones share no open moment is Skipped (no_local_time),
 // not held, so it counts in neither. A Channel no window holds (email, Telegram) holds none. A
-// Condition that does not compile is ErrAudienceUncountable.
+// Condition that does not compile is ErrAudienceUncountable, a Segment or version that is not there
+// the refusal of the Segments module.
 func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInput) (OutsideWindow, error) {
 	// The schedule is read before the Channel is weighed: a value that names no moment is refused on
 	// every Channel, one no window holds too.
@@ -69,7 +73,11 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	if !in.Channel.HasSendingWindow() {
 		return out, nil
 	}
-	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, in.Condition) // only an SMS has a window, which no Topic changes
+	cond, err := segments.NewVersions().ConditionOf(ctx, s, in.SegmentID, in.SegmentVersion)
+	if err != nil {
+		return OutsideWindow{}, err
+	}
+	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, cond) // only an SMS has a window, which no Topic changes
 	if errors.Is(err, ErrNoAudience) {
 		return OutsideWindow{}, ErrAudienceUncountable.With(err.Error())
 	}

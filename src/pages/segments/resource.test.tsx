@@ -16,6 +16,7 @@ import {
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteSegmentsUpdate,
+  handleSiteSegmentUsesList,
 } from '../../generated/site/msw.gen.ts'
 import { NumberOperator, PresenceOperator, TextOperator } from '../../generated/site/types.gen.ts'
 import type { ElementFilterNode, SegmentCondition } from '../../generated/site/types.gen.ts'
@@ -96,6 +97,7 @@ function serveCatalogue() {
       body: eventActions(),
     }),
     handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteSegmentUsesList({ body: { items: [] } }),
   )
 }
 
@@ -264,6 +266,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
         condition,
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
       },
     }),
@@ -311,6 +314,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
         },
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
       },
     ])
@@ -359,6 +363,7 @@ test('leaving with an edit not saved asks first', async () => {
         condition: RULE,
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
       },
     }),
@@ -380,6 +385,7 @@ test('leaving while Save is pending does not ask when nothing was edited since',
     condition: RULE,
     authors: [],
     revision: 1,
+    version: 1,
     archivedAt: null,
     ...TIMESTAMPS,
   }
@@ -497,6 +503,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         condition: EVERY_LEAF,
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
       },
     }),
@@ -529,6 +536,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         name: 'Buyers',
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
         condition: {
           ...EVERY_LEAF,
@@ -603,6 +611,7 @@ test('a stored Channel state test reads as its Channel, is or is not, and its st
         },
         authors: [],
         revision: 1,
+        version: 1,
         ...TIMESTAMPS,
       },
     }),
@@ -640,6 +649,7 @@ const BUYERS = {
   condition: BOUGHT_TWICE,
   authors: [],
   revision: 1,
+  version: 1,
   ...TIMESTAMPS,
 }
 
@@ -722,6 +732,7 @@ test.each([
     condition,
     authors: [],
     revision: 1,
+    version: 1,
     ...TIMESTAMPS,
   }
   const bodies: unknown[] = []
@@ -767,6 +778,7 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
     archivedAt: null,
     authors: [],
     revision: 1,
+    version: 1,
     ...TIMESTAMPS,
     condition: purchasesWithQuantityOver(1),
   }
@@ -829,4 +841,51 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   await events.getByRole('button', { name: 'Done' }).click()
   await screen.getByRole('button', { name: 'Save', exact: true }).click()
   await expect.poll(() => updates).toEqual([{ ...stored, condition: purchasesWithQuantityOver(3) }])
+})
+
+// Saving a changed Condition makes the next version, and the uses on the current one stay on it
+// (ADR 0316): the editor says so before the Save, and does not block it.
+test('a changed Condition says which uses stay on the current version; a rename says nothing; Save still goes through', async () => {
+  const bodies: unknown[] = []
+  const stored = {
+    archivedAt: null,
+    id: testId(7),
+    name: 'Mail users',
+    condition: RULE,
+    authors: [],
+    revision: 1,
+    version: 2,
+    ...TIMESTAMPS,
+  }
+  serveCatalogue()
+  worker.use(
+    handleSiteSegmentsGet(() => HttpResponse.json(stored)),
+    handleSiteSegmentUsesList({
+      body: {
+        items: [
+          { id: testId(1), kind: 'broadcast', name: 'Sale', channel: 'email', segmentVersion: 2 },
+          { id: testId(2), kind: 'broadcast', name: 'Old', channel: 'email', segmentVersion: 1 },
+          { id: testId(3), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 2 },
+        ],
+      },
+    }),
+    handleSiteSegmentsUpdate(recording(bodies, { ...stored, revision: 2 })),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@x')
+
+  await screen.getByLabelText('Name', { exact: false }).fill('Renamed')
+  expect(screen.getByText('Saving a changed condition', { exact: false }).elements()).toEqual([])
+
+  await screen.getByRole('textbox', { name: 'Value' }).fill('@y')
+  await expect.element(screen.getByText('Saving a changed condition makes version 3')).toBeVisible()
+  await expect
+    .element(screen.getByText('1 broadcast and 1 automation stay on version 2'))
+    .toBeVisible()
+
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...stored, name: 'Renamed', condition: containing('@y') }])
 })

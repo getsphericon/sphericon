@@ -50,12 +50,13 @@ type ErasureCapture struct {
 	CandidateIDs []int64
 }
 
-// CaptureErasure stores the Condition and matching identities from a confirmed snapshot.
+// CaptureErasure stores the Segment version current in the locked Workspace, which every candidate is
+// re-checked against (ADR 0316), and the matching identities from a confirmed snapshot.
 func (s *Module) CaptureErasure(ctx context.Context, locked *ent.WorkspaceLocked, in ErasureCapture) (*ent.SegmentErasure, error) {
 	ws := locked.Scope()
 	job, err := ws.SegmentErasure().Create().SetSegmentID(in.Segment.ID).
 		SetMemberID(in.Actor.MemberID).SetUserID(in.Actor.UserID).SetActorName(ws.Actor().Name).
-		SetCondition(in.Segment.Condition).SetTotal(len(in.CandidateIDs)).SetBatch(0).SetErased(0).SetKept(0).
+		SetSegmentVersion(in.Segment.Version).SetTotal(len(in.CandidateIDs)).SetBatch(0).SetErased(0).SetKept(0).
 		SetProgressState(erasureprogress.Running).Save(ctx)
 	if err != nil {
 		return nil, err

@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -379,15 +378,30 @@ func (_u *BroadcastUpdate) ClearTopicID() *BroadcastUpdate {
 	return _u
 }
 
-// SetCondition sets the "condition" field.
-func (_u *BroadcastUpdate) SetCondition(v *conditiontree.Segment) *BroadcastUpdate {
-	_u.mutation.SetCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_u *BroadcastUpdate) SetSegmentVersion(v int64) *BroadcastUpdate {
+	_u.mutation.ResetSegmentVersion()
+	_u.mutation.SetSegmentVersion(v)
 	return _u
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (_u *BroadcastUpdate) ClearCondition() *BroadcastUpdate {
-	_u.mutation.ClearCondition()
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableSegmentVersion(v *int64) *BroadcastUpdate {
+	if v != nil {
+		_u.SetSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (_u *BroadcastUpdate) AddSegmentVersion(v int64) *BroadcastUpdate {
+	_u.mutation.AddSegmentVersion(v)
+	return _u
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (_u *BroadcastUpdate) ClearSegmentVersion() *BroadcastUpdate {
+	_u.mutation.ClearSegmentVersion()
 	return _u
 }
 
@@ -1031,11 +1045,14 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(broadcast.FieldDoc, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.Condition(); ok {
-		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
+	if value, ok := _u.mutation.SegmentVersion(); ok {
+		_spec.SetField(broadcast.FieldSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.ConditionCleared() {
-		_spec.ClearField(broadcast.FieldCondition, field.TypeJSON)
+	if value, ok := _u.mutation.AddedSegmentVersion(); ok {
+		_spec.AddField(broadcast.FieldSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(broadcast.FieldSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.SendState(); ok {
 		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
@@ -1650,15 +1667,30 @@ func (_u *BroadcastUpdateOne) ClearTopicID() *BroadcastUpdateOne {
 	return _u
 }
 
-// SetCondition sets the "condition" field.
-func (_u *BroadcastUpdateOne) SetCondition(v *conditiontree.Segment) *BroadcastUpdateOne {
-	_u.mutation.SetCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_u *BroadcastUpdateOne) SetSegmentVersion(v int64) *BroadcastUpdateOne {
+	_u.mutation.ResetSegmentVersion()
+	_u.mutation.SetSegmentVersion(v)
 	return _u
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (_u *BroadcastUpdateOne) ClearCondition() *BroadcastUpdateOne {
-	_u.mutation.ClearCondition()
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableSegmentVersion(v *int64) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (_u *BroadcastUpdateOne) AddSegmentVersion(v int64) *BroadcastUpdateOne {
+	_u.mutation.AddSegmentVersion(v)
+	return _u
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (_u *BroadcastUpdateOne) ClearSegmentVersion() *BroadcastUpdateOne {
+	_u.mutation.ClearSegmentVersion()
 	return _u
 }
 
@@ -2332,11 +2364,14 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(broadcast.FieldDoc, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.Condition(); ok {
-		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
+	if value, ok := _u.mutation.SegmentVersion(); ok {
+		_spec.SetField(broadcast.FieldSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.ConditionCleared() {
-		_spec.ClearField(broadcast.FieldCondition, field.TypeJSON)
+	if value, ok := _u.mutation.AddedSegmentVersion(); ok {
+		_spec.AddField(broadcast.FieldSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(broadcast.FieldSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.SendState(); ok {
 		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)

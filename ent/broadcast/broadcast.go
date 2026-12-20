@@ -62,8 +62,8 @@ const (
 	FieldSegmentID = "segment_id"
 	// FieldTopicID holds the string denoting the topic_id field in the database.
 	FieldTopicID = "topic_id"
-	// FieldCondition holds the string denoting the condition field in the database.
-	FieldCondition = "condition"
+	// FieldSegmentVersion holds the string denoting the segment_version field in the database.
+	FieldSegmentVersion = "segment_version"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
 	// FieldSendState holds the string denoting the send_state field in the database.
@@ -183,7 +183,7 @@ var Columns = []string{
 	FieldDoc,
 	FieldSegmentID,
 	FieldTopicID,
-	FieldCondition,
+	FieldSegmentVersion,
 	FieldIntegrationID,
 	FieldSendState,
 	FieldScheduledAt,
@@ -362,6 +362,11 @@ func BySegmentID(opts ...sql.OrderTermOption) OrderOption {
 // ByTopicID orders the results by the topic_id field.
 func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
+// BySegmentVersion orders the results by the segment_version field.
+func BySegmentVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentVersion, opts...).ToFunc()
 }
 
 // ByIntegrationID orders the results by the integration_id field.

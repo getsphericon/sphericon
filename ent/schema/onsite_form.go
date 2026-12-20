@@ -6,7 +6,6 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -60,8 +59,10 @@ func (OnsiteFormVersion) Fields() []ent.Field {
 		field.Time("published_at").Optional().Nillable().Annotations(Attribute("the clock of the publication that made the version available on the customer site")),
 		field.Time("completion_deadline").Optional().Nillable(),
 		field.Enum("audience").GoType(onsiteformdef.Audience("")).Annotations(Authored{}),
-		// Provenance survives removal of the Segment once its Condition has been copied.
-		field.Int64("segment_id").Optional().Nillable().Annotations(Authored{}, NoKey{Reason: "provenance for a copied Segment Condition"}),
-		field.JSON("audience_condition", &conditiontree.Segment{}).Optional(),
+		field.Int64("segment_id").Optional().Nillable().Annotations(Authored{}, NoKey{Reason: "the pin below names a Segment version by number and outlives whatever happens to the Segment row"}),
+		// The number of the Segment version the form pinned when a version was first published (ADR 0316):
+		// the audience reads that version's Condition. Null in a draft, and for a version whose
+		// audience names no Segment. It is the system's pin, never authored.
+		field.Int64("segment_version").Optional().Nillable().Positive(),
 	}
 }

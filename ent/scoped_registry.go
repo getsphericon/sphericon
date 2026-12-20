@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -1158,8 +1159,17 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.TriggerDate).IsZero() {
 					b.SetTriggerDate(src.TriggerDate)
 				}
-				if !reflect.ValueOf(src.TriggerSegment).IsZero() {
-					b.SetTriggerSegment(src.TriggerSegment)
+				{
+					var stored int64
+					if src.TriggerSegmentID != nil {
+						stored = *src.TriggerSegmentID
+					}
+					if to := remap("trigger_segment", "Segment", stored); to != 0 {
+						b.SetTriggerSegmentID(to)
+					}
+				}
+				if src.TriggerSegmentVersion != nil {
+					b.SetTriggerSegmentVersion(*src.TriggerSegmentVersion)
 				}
 				b.SetExits(src.Exits)
 				if !reflect.ValueOf(src.Goal).IsZero() {
@@ -1197,6 +1207,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationVersion().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "trigger_segment", Target: "Segment", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AutomationVersion().UpdateOneID(id).SetTriggerSegmentID(target).Exec(ctx)
 					},
 				},
 			},
@@ -1448,8 +1464,8 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetTopicID(to)
 					}
 				}
-				if !reflect.ValueOf(src.Condition).IsZero() {
-					b.SetCondition(src.Condition)
+				if src.SegmentVersion != nil {
+					b.SetSegmentVersion(*src.SegmentVersion)
 				}
 				{
 					var stored int64
@@ -4759,8 +4775,8 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SegmentID != nil {
 					b.SetSegmentID(*src.SegmentID)
 				}
-				if !reflect.ValueOf(src.AudienceCondition).IsZero() {
-					b.SetAudienceCondition(src.AudienceCondition)
+				if src.SegmentVersion != nil {
+					b.SetSegmentVersion(*src.SegmentVersion)
 				}
 				switch via {
 				case ReplantBulk:
@@ -5912,6 +5928,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetCondition(src.Condition)
+				b.SetVersion(src.Version)
 				switch via {
 				case ReplantBulk:
 					created, err := s.Segment().CreateBulk(b).Save(ctx)
@@ -5933,6 +5950,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "authors", Target: "SegmentAuthor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Segment().UpdateOneID(id).AddAuthorIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "versions", Target: "SegmentVersion", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Segment().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
 					},
 				},
 			},
@@ -6063,7 +6086,7 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ActorName).IsZero() {
 					b.SetActorName(src.ActorName)
 				}
-				b.SetCondition(src.Condition)
+				b.SetSegmentVersion(src.SegmentVersion)
 				b.SetProgressState(src.ProgressState)
 				b.SetBatch(src.Batch)
 				b.SetRecoveries(src.Recoveries)
@@ -6134,6 +6157,85 @@ func ScopedEntities() []*ScopedEntity {
 				switch via {
 				case ReplantBulk:
 					created, err := s.SegmentErasureCandidate().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["SegmentVersion"],
+			Name:           "SegmentVersion",
+			Wrapper:        reflect.TypeFor[*SegmentVersionScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentVersionUpdate](), reflect.TypeFor[*SegmentVersionUpdateOne](), reflect.TypeFor[*SegmentVersionScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.SegmentVersion.Query().Where(segmentversion.WorkspaceID(ws)).Order(Asc(segmentversion.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.SegmentVersion().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentVersion().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentVersion().Update().Where(segmentversion.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentVersion().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentVersion().Delete().Where(segmentversion.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.SegmentVersion.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.SegmentVersion().Create()
+				b.SetSegmentID(remap("segment", "Segment", src.SegmentID))
+				b.SetNumber(src.Number)
+				b.SetCondition(src.Condition)
+				if src.Kind != nil {
+					b.SetKind(*src.Kind)
+				}
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.SegmentVersion().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}

@@ -97,7 +97,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentCondition::createFromDiscriminatorValue)); });
@@ -106,6 +106,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("version", (n) -> { this.setVersion(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
@@ -141,6 +142,14 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("updatedAt");
     }
     /**
+     * Gets the version property value. The number of the segment&apos;s latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getVersion() {
+        return this.backingStore.get("version");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -154,6 +163,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
+        writer.writeIntegerValue("version", this.getVersion());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -226,5 +236,12 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setUpdatedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("updatedAt", value);
+    }
+    /**
+     * Sets the version property value. The number of the segment&apos;s latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+     * @param value Value to set for the version property.
+     */
+    public void setVersion(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("version", value);
     }
 }

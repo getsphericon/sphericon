@@ -141,7 +141,8 @@ type Module struct {
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132); revenues reads what its Broadcasts earned.
 func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module, now func() time.Time) *Module {
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates, segments: segments.New(bus, now), topics: topics.New(now)}
+	segs := segments.New(bus, now)
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates, segments: segs, topics: topics.New(now)}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -163,7 +164,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*
 // An email Broadcast of a Workspace with no postal address is refused as Send refuses it. The
 // input's Revision is the one of what the person scheduling was shown, as for Send. The answer carries the Recipients
 // the Broadcast would take at that moment (ADR 0149), counted in the claim's transaction on the
-// Condition it has just copied, so a Broadcast whose audience cannot be resolved is not scheduled
+// version it has just pinned, so a Broadcast whose audience cannot be resolved is not scheduled
 // (ErrAudienceUncountable).
 func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (Scheduled, error) {
 	var recipients int
@@ -559,7 +560,7 @@ var (
 	// date the time of day can still take.
 	ErrLocalTimePassed = validation.Conflict("broadcasts: the local time has already come in the first time zone", i18n.ErrorsBroadcastLocalTimePassed).Coded(validation.CodeLocalTimePassed)
 	// ErrAudienceUncountable: Schedule cannot count the Recipients of the Broadcast (ADR 0149), since
-	// the Condition it copied no longer compiles (ErrNoAudience). Its plan would fail it, so it is
+	// the Condition of the version it pinned no longer compiles (ErrNoAudience). Its plan would fail it, so it is
 	// not scheduled; the refusal names the reason.
 	ErrAudienceUncountable = validation.Refuse("broadcasts: the audience cannot be counted", i18n.ErrorsBroadcastAudienceUncountable)
 	// ErrAudienceNotChosen: a draft leaves draft, or is reviewed to, before its Segment is chosen
@@ -802,7 +803,7 @@ func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	return keptTopic(ctx, m.topics, s, *b.TopicID)
 }
 
-// keptAudience is the Segment a draft Broadcast goes to, which leaving draft copies the Condition
+// keptAudience is the Segment a draft Broadcast goes to, which leaving draft pins the latest version
 // of: ErrAudienceNotChosen while it names none (ADR 0202), the refusal of keptSegment for one that is
 // gone or archived. The move out of draft and the review both ask it, so they cannot drift.
 func keptAudience(ctx context.Context, owner *segments.Module, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {

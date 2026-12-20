@@ -312,7 +312,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * Gets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
      * @return SegmentEnrollmentEntry|null
     */
     public function getSegmentEntry(): ?SegmentEnrollmentEntry {
@@ -539,7 +539,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * Sets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
      * @param SegmentEnrollmentEntry|null $value Value to set for the segmentEntry property.
     */
     public function setSegmentEntry(?SegmentEnrollmentEntry $value): void {
