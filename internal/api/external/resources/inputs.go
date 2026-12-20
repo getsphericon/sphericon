@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -243,6 +244,14 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
+	// The Contact a Data export names by its id.
+	// goverter:map ContactId ID | entityKeyPtrIn
+	// goverter:ignore Email
+	ContactDataExport(source externalapi.ContactDataExportsCreateParams) dataexport.OpenInput
+	// The Contact a Data export names by the email address it holds.
+	// goverter:map Email | emailAddressPtrIn
+	// goverter:ignore ID
+	PrivacyDataExport(source *externalapi.PrivacyRequestInput) dataexport.OpenInput
 	// goverter:map TemplateId TemplateID
 	// goverter:map Variables | transactionalVariablesIn
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
@@ -556,10 +565,18 @@ func stringIn(o externalapi.OptString) string                             { retu
 
 // limitIn is the most items a page of a list read by cursor holds, 0 (the module's default) when
 // the request leaves it out.
-func limitIn(o externalapi.OptInt32) int                          { return int(o.Or(0)) }
-func emailIn(o externalapi.OptEmailAddress) string                { return string(o.Or("")) }
-func signingSecretIn(o externalapi.OptSigningSecret) string       { return string(o.Or("")) }
-func stringPtrIn(o externalapi.OptString) *string                 { return o.Ptr() }
+func limitIn(o externalapi.OptInt32) int                    { return int(o.Or(0)) }
+func emailIn(o externalapi.OptEmailAddress) string          { return string(o.Or("")) }
+func signingSecretIn(o externalapi.OptSigningSecret) string { return string(o.Or("")) }
+func stringPtrIn(o externalapi.OptString) *string           { return o.Ptr() }
+func entityKeyPtrIn(id externalapi.EntityId) *int64 {
+	key := convert.Key(id)
+	return &key
+}
+func emailAddressPtrIn(e externalapi.EmailAddress) *string {
+	address := string(e)
+	return &address
+}
 func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return convert.KeyPtr[externalapi.EntityId](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
 func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }

@@ -15,6 +15,7 @@ import (
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -332,6 +333,12 @@ func (c *InputsImpl) ContactCreate(source *external.CreateContactInput) contacts
 		// contactsCreateInput.Tags: ignore
 	}
 	return contactsCreateInput
+}
+func (c *InputsImpl) ContactDataExport(source external.ContactDataExportsCreateParams) dataexport.OpenInput {
+	var dataexportOpenInput dataexport.OpenInput
+	dataexportOpenInput.ID = entityKeyPtrIn(source.ContactId)
+	// dataexportOpenInput.Email: ignore
+	return dataexportOpenInput
 }
 func (c *InputsImpl) ContactEngagementTracking(source external.ContactEngagementTrackingInput) engagementtracking.ContactObservations {
 	var engagementtrackingContactObservations engagementtracking.ContactObservations
@@ -854,6 +861,14 @@ func (c *InputsImpl) PreviewWaitOutcome(source external.PreviewWaitOutcome) auto
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return automationsWaitOutcome
+}
+func (c *InputsImpl) PrivacyDataExport(source *external.PrivacyRequestInput) dataexport.OpenInput {
+	var dataexportOpenInput dataexport.OpenInput
+	if source != nil {
+		// dataexportOpenInput.ID: ignore
+		dataexportOpenInput.Email = emailAddressPtrIn((*source).Email)
+	}
+	return dataexportOpenInput
 }
 func (c *InputsImpl) RemoveTagStepIn(source external.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag

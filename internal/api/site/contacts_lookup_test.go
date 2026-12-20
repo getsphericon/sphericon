@@ -16,6 +16,7 @@ import (
 
 func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, address string) *siteapi.SiteContactHoldings {
 	t.Helper()
+	// test writes: the lookup is a POST that stores nothing: its answer is what every caller checks
 	res, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: address}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return inUTC(*res)
