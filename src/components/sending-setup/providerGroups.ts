@@ -1,25 +1,14 @@
 import type {
   ConnectionResource,
   IntegrationChannel,
-  ProviderCapability,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 
-// The Channel each sending Capability sends on: a Provider's Channels are what its adapter can send
-// (the catalog), not which senders exist yet, so an account with no sender still says what it is for.
-const CHANNEL_OF_CAPABILITY: Partial<Record<ProviderCapability, IntegrationChannel>> = {
-  emailSend: 'email',
-  smsSend: 'sms',
-  telegramBot: 'telegram',
-}
-
-// The Channels a Provider's catalog entry can send on, in the catalog's order.
+// The Channels a Provider can send on, as the server reports them (the catalog entry's
+// `sendingChannels`): an account with no sender still says what it is for.
 export function sendingChannels(provider: SiteProviderCatalogEntry | undefined) {
-  return (provider?.capabilities ?? []).flatMap((capability) => {
-    const channel = CHANNEL_OF_CAPABILITY[capability]
-    return channel ? [channel] : []
-  })
+  return provider?.sendingChannels ?? []
 }
 
 function sendsMessages(provider: SiteProviderCatalogEntry | undefined) {
@@ -34,16 +23,6 @@ export function connectionIdOf(sender: SiteIntegrationResource) {
 // server puts on it.
 export function senderAddress({ config, provider }: SiteIntegrationResource) {
   return config.address || provider
-}
-
-// Whether a sender needs a Member's attention, as the server reports it: its Provider refused the
-// authorization, its settings carry a warning or its Provider limit does (ADR 0305).
-function senderNeedsAttention(sender: SiteIntegrationResource) {
-  return (
-    sender.authorizationRefused === true ||
-    sender.warnings.length > 0 ||
-    sender.providerLimit.warnings.some((warning) => warning !== 'unlimited')
-  )
 }
 
 export interface ProviderAccount {
@@ -86,7 +65,7 @@ export function providerGroups(
       builtIn: provider?.builtIn ?? false,
       accounts: [],
       senders: [],
-      channels: sendingChannels(provider),
+      channels: [...sendingChannels(provider)],
       paused: 0,
       attention: 0,
     }
@@ -104,7 +83,7 @@ export function providerGroups(
       continue
     }
     const group = groupOf(connection.providerId)
-    const attention = own.some((sender) => senderNeedsAttention(sender))
+    const attention = own.some((sender) => sender.needsAttention)
     group.accounts.push({ connection, senders: own, attention })
     group.paused += connection.paused ? 1 : 0
     group.attention += attention ? 1 : 0

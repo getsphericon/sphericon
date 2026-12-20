@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -54,6 +55,33 @@ func (m *Module) SetupSenders(ctx context.Context, s *ent.Scoped) ([]SetupSender
 		out = append(out, sender)
 	}
 	return out, nil
+}
+
+// MarkSetupAttention marks the enabled senders among views, in place, that have a setup step not
+// done: the Sending domain of their From not verified, or the Workspace's business details missing
+// from marketing email (ADR 0305). A sender of a Built-in provider has no setup to do.
+func (m *Module) MarkSetupAttention(ctx context.Context, s *ent.Scoped, views []integrations.View) error {
+	var ws *ent.Workspace
+	for i := range views {
+		row := views[i].Row
+		if row.ConnectionID == nil || !row.Enabled {
+			continue
+		}
+		if ws == nil {
+			var err error
+			if ws, err = m.workspace(ctx, s); err != nil {
+				return err
+			}
+		}
+		sender, err := m.setupSender(ctx, s, ws, row)
+		if err != nil {
+			return fmt.Errorf("check the setup of sender %d: %w", row.ID, err)
+		}
+		if sender.Status == SetupPendingDNS || sender.Status == SetupMissingBusinessDetails {
+			views[i].NeedsAttention = true
+		}
+	}
+	return nil
 }
 
 func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, row *ent.Integration) (SetupSender, error) {

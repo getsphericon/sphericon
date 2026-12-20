@@ -10,6 +10,7 @@ import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack
 import { ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 
 export function ConnectionCheckModal({
@@ -110,7 +111,7 @@ function EditAuthorizedConnectionForm({ workspaceId, record, onDone }: EditConne
   const { data: catalog } = useSuspenseQuery(
     siteConnectionsCatalogOptions({ path: { workspaceId } }),
   )
-  const entry = catalog.find((provider) => provider.providerId === record.providerId)
+  const entry = catalogEntry(catalog, record.providerId)
   return (
     <ConnectionForm
       workspaceId={workspaceId}

@@ -27,13 +27,18 @@ import (
 // guardRoots are the app's backend, console and TypeSpec (ADR 0319).
 var guardRoots = []string{"internal", "cmd", "config", "ent/schema", "src", "typespec"}
 
-// The scan skips what ADR 0319 lets name a Provider: generated code, tests and fixtures, and the
-// Built-in provider's own implementation, which is the app's code for its own adapter. The System
-// sender's settings (`config`) are the operator's own deployment variables (ADR 0041).
+// The scan skips what ADR 0319 lets name a Provider: generated code, tests and fixtures, the
+// Built-in provider's own implementation (the app's code for its own adapter), and the wiring that
+// builds the embedded adapters into the app, the same files the ast-grep rule `adapter-import-is-wiring`
+// lets import an adapter. `config` names the System sender's Provider (SPHERICON_SYSTEM_EMAIL_PROVIDER):
+// an operator's deployment choice of the Instance's own outbound mail (ADR 0041), not a Provider of a
+// Workspace, so the app's one literal of it is there and nowhere else.
 var (
 	guardSkipDirs = []string{
 		"src/generated", "internal/testhelper", "internal/fixtures", "internal/infra/messaging/inbox",
 		"src/locales", "internal/server/assets", "src/test",
+		"internal/infra/messaging/registry", "internal/infra/messaging/smtp", "internal/infra/messaging/ses",
+		"internal/infra/messaging/telegram", "internal/infra/messaging/systemmail",
 		"config",
 	}
 	guardSkipName  = regexp.MustCompile(`(_test\.go|_gen\.go|\.gen\.ts|\.test\.tsx?|\.stories\.tsx|\.d\.ts)$`)
@@ -155,6 +160,12 @@ func goHits(t *testing.T, path string, ids map[string]bool) []string {
 				if s, err := strconv.Unquote(n.Value); err == nil && ids[s] {
 					hits = append(hits, strconv.Itoa(fset.Position(n.Pos()).Line)+" "+n.Value)
 				}
+			}
+		case *ast.SelectorExpr:
+			// A Provider id an adapter package exports (`sharedses.ID`, `smtp.MailgunID`) is the id
+			// under another spelling: importing an adapter is wiring, naming its id is not.
+			if x, ok := n.X.(*ast.Ident); ok && adapters[x.Name] && strings.HasSuffix(n.Sel.Name, "ID") {
+				hits = append(hits, strconv.Itoa(fset.Position(n.Pos()).Line)+" "+x.Name+"."+n.Sel.Name)
 			}
 		case *ast.Ident:
 			if ids[strings.ToLower(n.Name)] && !adapters[n.Name] {

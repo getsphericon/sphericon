@@ -1,0 +1,11 @@
+id: adapter-import-is-wiring
+valid:
+  - |
+    import "github.com/getsphericon/integrations"
+  - |
+    import "github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+invalid:
+  - |
+    import "github.com/getsphericon/integrations/providers/ses/shared"
+  - |
+    import sharedses "github.com/getsphericon/integrations/providers/ses/shared"

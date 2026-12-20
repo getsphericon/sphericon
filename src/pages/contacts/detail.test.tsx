@@ -541,6 +541,8 @@ const BOT: SiteIntegrationResource = {
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
   warnings: [],
+  builtIn: false,
+  needsAttention: false,
   inboundAdapters: [],
   revision: 1,
   hookUrl: 'https://app.test/hooks/omik_nine',

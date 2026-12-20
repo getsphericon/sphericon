@@ -216,6 +216,7 @@ var (
 	ErrorsConnectionOauthCallback                         = ID{key: "errors.connection_oauth_callback"}
 	ErrorsConnectionOauthRequired                         = ID{key: "errors.connection_oauth_required"}
 	ErrorsConnectionReplacementRejected                   = ID{key: "errors.connection_replacement_rejected"}
+	ErrorsConnectionSenderRequired                        = ID{key: "errors.connection_sender_required"}
 	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}
 	ErrorsConnectionVerificationUnavailable               = ID{key: "errors.connection_verification_unavailable"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
@@ -324,6 +325,7 @@ var (
 	ErrorsInboundAdapterNotTaken                          = ID{key: "errors.inbound_adapter_not_taken"}
 	ErrorsInboundSettingInvalid                           = ID{key: "errors.inbound_setting_invalid"}
 	ErrorsInboundSettingRequired                          = ID{key: "errors.inbound_setting_required"}
+	ErrorsIntegrationAccountHasSender                     = ID{key: "errors.integration_account_has_sender"}
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
 	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}
@@ -331,6 +333,7 @@ var (
 	ErrorsIntegrationHookErrorCode                        = ID{key: "errors.integration_hook_error_code"}
 	ErrorsIntegrationHookRefused                          = ID{key: "errors.integration_hook_refused"}
 	ErrorsIntegrationHookUnreachable                      = ID{key: "errors.integration_hook_unreachable"}
+	ErrorsIntegrationIdentifyUnreachable                  = ID{key: "errors.integration_identify_unreachable"}
 	ErrorsIntegrationInvalid                              = ID{key: "errors.integration_invalid"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}

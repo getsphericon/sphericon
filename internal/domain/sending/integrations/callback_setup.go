@@ -5,7 +5,6 @@ import (
 	"errors"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -41,31 +40,20 @@ func (c callbackRefusedError) Error() string { return errCallbackRefused.Error()
 
 func (callbackRefusedError) Is(target error) bool { return target == errCallbackRefused }
 
-// smsCallbackCall asks the adapter that declares Callback setup, bounded by callbackTimeout; a
-// deployment without such an executor has no Provider to ask.
-func smsCallbackCall[R any](ctx context.Context, m *Module, call func(context.Context, providerexec.SMSCallbackConfigurer) (R, error)) (R, error) {
-	if m.smsCallbacks == nil {
-		var none R
-		return none, messaging.ErrNoProvider
-	}
-	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
-	defer cancel()
-	return call(ctx, m.smsCallbacks)
-}
-
 // configureSMSCallback points the sender's callbacks at the hook of key, for the adapter that
-// declares Callback setup (ADR 0308), and answers the sender's state. An adapter that does not is
-// never asked: its sender is manual. A write the Provider forbids is manual too, and `UNSUPPORTED`
-// is a sender with no callback.
+// declares Callback setup (ADR 0308), through the one ConfigureHook operation every Provider that
+// registers a hook URL is asked (ADR 0319), and answers the sender's state. An adapter that does not
+// declare it is never asked: its sender is manual. A write the Provider forbids is manual too, and
+// `UNSUPPORTED` is a sender with no callback.
 func (m *Module) configureSMSCallback(ctx context.Context, account connections.SMSAccount, values map[string]string, key string) (smsroute.CallbackSetup, error) {
 	if !account.Setup.CallbackSetup {
 		return smsroute.CallbacksManual, nil
 	}
-	reply, err := smsCallbackCall(ctx, m, func(ctx context.Context, c providerexec.SMSCallbackConfigurer) (*v1.ConfigureSMSCallbackResponse, error) {
-		return c.ConfigureSMSCallback(ctx, &v1.ConfigureSMSCallbackRequest{
-			ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-			Settings: values, Url: m.hookURL(key),
-		})
+	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
+	defer cancel()
+	reply, err := m.hooks.ConfigureHook(ctx, &v1.ConfigureHookRequest{
+		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
+		Settings: values, Capability: v1.Capability_CAPABILITY_SMS_SEND, Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: m.hookURL(key),
 	})
 	if err != nil {
 		return "", err
@@ -135,7 +123,7 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 		err = errCallbackNotMoved
 	}
 	if err != nil {
-		return nil, smsCallbackRefusal(err, account, cfg.Values[providers.SMSSenderSetting])
+		return nil, smsCallbackRefusal(err, account, cfg.Values[providers.SenderSetting])
 	}
 	sealed, err := secrets.SealJSON(m.cipher, cfg)
 	return &sealed, err

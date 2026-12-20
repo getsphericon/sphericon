@@ -458,20 +458,19 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		accounts := do.MustInvoke[*connections.Module](i)
-		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.SMSAuthorization, error) {
+		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
 			auth, err := accounts.Authorize(ctx, s, id, true)
 			if errors.Is(err, connections.ErrNotFound) {
-				return messaging.SMSAuthorization{}, messaging.ErrNoProvider
+				return messaging.AccountAuthorization{}, messaging.ErrNoProvider
 			}
 			if err != nil {
-				return messaging.SMSAuthorization{}, err
+				return messaging.AccountAuthorization{}, err
 			}
-			return messaging.SMSAuthorization{Provider: auth.Provider, SettingsVersion: auth.Version, Credentials: auth.SendCredentials(), DeliveryReports: len(auth.CallbackCredentials()) != 0}, nil
+			return integrations.AuthorizationOf(auth), nil
 		}
 		executor := do.MustInvoke[providerexec.Executor](i)
-		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			messaging.WithCapturers(captured.Capturer),
-			messaging.WithProviderExecutor(executor, authorize)), nil
+		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), executor, authorize,
+			messaging.WithCapturers(captured.Capturer)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		// The platform's own SMTP relay is self-hoster-configured, not tenant input, so it may
@@ -1157,6 +1156,7 @@ var sendingPackage = do.Package(
 			Bots:       do.MustInvoke[*messaging.Resolver](i),
 			SMS:        do.MustInvoke[*messaging.Resolver](i),
 			TestBudget: do.MustInvoke[*throttle.Attempts](i),
+			Echoes:     do.MustInvoke[*messaging.Resolver](i),
 			// Nil on an Instance with no outbound mail.
 			System: do.MustInvoke[SystemSender](i).EmailSender,
 		}
@@ -1198,10 +1198,9 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		smsCallbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.SMSCallbackConfigurer)
-		hooks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		hooks := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i), hooks), nil
+			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.

@@ -29,9 +29,7 @@ func (m *Module) emailSender(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 	if err != nil {
 		return nil, err
 	}
-	deps.SMSAuthorization = messaging.SMSAuthorization{
-		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-	}
+	deps.AccountAuthorization = AuthorizationOf(account)
 	return m.catalog.BuildEmail("", config, deps)
 }
 

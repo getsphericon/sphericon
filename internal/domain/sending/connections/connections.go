@@ -11,7 +11,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -123,7 +122,7 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	sealed, err := m.sealSettings(provider, setup, authorization)
+	sealed, err := m.sealSettings(setup, authorization)
 	if err != nil {
 		return preparedCreate{}, err
 	}
@@ -157,12 +156,9 @@ func (m *Module) refuseRejected(ctx context.Context, setup providercatalog.Setup
 	return nil
 }
 
-func (m *Module) sealSettings(provider providers.ID, setup providercatalog.Setup, authorization map[string]string) (string, error) {
+func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[string]string) (string, error) {
 	if err := setup.ValidateAccount(authorization); err != nil {
 		return "", err
-	}
-	if provider == sharedses.ID && !sharedses.ValidEndpoint(authorization["endpoint"]) {
-		return "", setup.Account.Refuse("endpoint", i18n.ErrorsProviderSettingInvalid).Under(fieldname.Authorization)
 	}
 	return secrets.SealJSON(m.cipher, authorization)
 }
@@ -241,22 +237,9 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 	return row, err
 }
 
-// accountSettingsVersion is the one settings version openAccount reads. AuthorizeSMS reads the version
+// accountSettingsVersion is the one settings version Authorization reads. Authorize reads the version
 // of the catalog.
 const accountSettingsVersion = 1
-
-// openAccount opens the settings of a Connection to one of the providers and says which one it is.
-func (m *Module) openAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, accepted ...providers.ID) (provider providers.ID, settings map[string]string, err error) {
-	row, err := readAccount(ctx, s, id, active, connection.ProviderIDIn(accepted...))
-	if err != nil {
-		return "", nil, err
-	}
-	if row.SettingsVersion != accountSettingsVersion {
-		return "", nil, errSettingsChanged
-	}
-	settings, err = secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
-	return row.ProviderID, settings, err
-}
 
 // Authorization opens the settings of a Connection of any Provider and says which one it is: what
 // an adapter is called with when a sender of the account is registered at its Provider or sends
@@ -335,7 +318,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if setup.Account.IdentityValue(authorization) != before {
 		return nil, errDifferentAccount
 	}
-	sealed, err := m.sealSettings(current.ProviderID, setup, authorization)
+	sealed, err := m.sealSettings(setup, authorization)
 	if err != nil {
 		return nil, err
 	}
@@ -491,11 +474,4 @@ func orderSubscriptionInUse(current *ent.Connection) bool {
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {
 	return s.Integration().Query().Where(integration.ConnectionIDEQ(id))
-}
-
-// Withdraw physically removes an account whose creation was not completed: one saved for a first
-// sender that was then refused. It has no sender, order subscription or history, so nothing refers
-// to it.
-func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, id int64) error {
-	return s.Connection().PurgeOneID(id).Exec(ctx)
 }

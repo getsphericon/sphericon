@@ -12,7 +12,7 @@ import (
 // ExecutorSMSSender sends app-rendered SMS through the selected provider executor.
 type ExecutorSMSSender struct {
 	Settings          map[string]string
-	Authorization     SMSAuthorization
+	Authorization     AccountAuthorization
 	Executor          providerexec.Executor
 	NoDeliveryReports bool
 }

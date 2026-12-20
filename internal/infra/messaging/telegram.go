@@ -20,6 +20,9 @@ type TelegramBot interface {
 	// AnswerCallbackQuery tells Telegram a button press was received, so the person's client stops
 	// waiting. It shows the person nothing.
 	AnswerCallbackQuery(ctx context.Context, callbackID string) error
+	// GetMe says which bot the account's token is of: its @username is the address a sender of it
+	// is shown by.
+	GetMe(ctx context.Context) (TelegramBotInfo, error)
 }
 
 // TelegramUnsubscribePayload is the fixed payload of the unsubscribe button's callback (ADR 0076).

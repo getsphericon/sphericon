@@ -17,6 +17,7 @@ import type { IntegrationChannel } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, addableChannels } from './accountSenders.ts'
@@ -67,7 +68,7 @@ function NewSender({
         workspaceOptions(workspaceId),
       ],
     })
-  const provider = catalog.find(({ providerId }) => providerId === connection.providerId)
+  const provider = catalogEntry(catalog, connection.providerId)
   const channels = provider ? addableChannels(provider, accountSenders(senders, accountId)) : []
   const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
   const channel = channels.find((item) => item === picked) ?? channels[0]

@@ -10558,7 +10558,7 @@
       },
       "post": {
         "operationId": "SiteConnections_create",
-        "description": "Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all.",
+        "description": "Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceParentKey"
@@ -30720,7 +30720,8 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
-          "orderSubscriptionState"
+          "orderSubscriptionState",
+          "needsAttention"
         ],
         "properties": {
           "id": {
@@ -30770,6 +30771,10 @@
           "oauthMetadata": {
             "$ref": "#/components/schemas/ConnectionOAuthMetadata",
             "description": "Present for a Connection tied to an OAuth account."
+          },
+          "needsAttention": {
+            "type": "boolean",
+            "description": "Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention)."
           }
         }
       },
@@ -50965,6 +50970,8 @@
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
+          "builtIn",
+          "needsAttention",
           "config",
           "warnings",
           "inbound",
@@ -51032,6 +51039,14 @@
           "authorizationRefused": {
             "type": "boolean",
             "description": "True when the provider refused this sender's authorization and sending waits for its Connection to get new credentials or for a save of the sender."
+          },
+          "builtIn": {
+            "type": "boolean",
+            "description": "True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it."
+          },
+          "needsAttention": {
+            "type": "boolean",
+            "description": "Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup."
           },
           "config": {
             "$ref": "#/components/schemas/SiteIntegrationConfig",
@@ -53206,6 +53221,7 @@
           "setup",
           "accountSchema",
           "useSchemas",
+          "sendingChannels",
           "sendersPerAccount",
           "accountNoun",
           "accountNounPlural",
@@ -53272,6 +53288,13 @@
               "type": "string"
             },
             "description": "The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability."
+          },
+          "sendingChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationChannel"
+            },
+            "description": "The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet."
           },
           "sendersPerAccount": {
             "$ref": "#/components/schemas/ProviderSendersPerAccount"
@@ -57697,6 +57720,12 @@
           },
           "authorizationRefused": {
             "description": "The resource's `authorizationRefused` as read: taken and ignored"
+          },
+          "builtIn": {
+            "description": "The resource's `builtIn` as read: taken and ignored"
+          },
+          "needsAttention": {
+            "description": "The resource's `needsAttention` as read: taken and ignored"
           },
           "config": {
             "description": "The resource's `config` as read: taken and ignored"

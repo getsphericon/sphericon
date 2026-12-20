@@ -581,47 +581,6 @@ func TestSendNamesTheConfigurationSet(t *testing.T) {
 	})
 }
 
-func setChecker(t *testing.T, endpoint, set string) messaging.ConfigurationSetChecker {
-	t.Helper()
-	checker, ok := messaging.AsConfigurationSetChecker(buildWithSet(t, endpoint, set))
-	require.True(t, ok, "the SES sender can tell whether its configuration set exists")
-	return checker
-}
-
-// Saving an Integration asks SES whether its configuration set exists: only SES's own "not
-// found" is a missing set, and any other failure is no answer.
-func TestConfigurationSetMissing(t *testing.T) {
-	t.Run("a set SES does not have is missing", func(t *testing.T) {
-		api := newSESAPIWithErrorType(t, http.StatusNotFound, "NotFoundException", `{"message":"Configuration set <marketing> does not exist."}`)
-		missing, err := setChecker(t, api.srv.URL, "marketing").ConfigurationSetMissing(t.Context())
-		require.NoError(t, err)
-		assert.True(t, missing)
-		assert.Equal(t, "/v2/email/configuration-sets/marketing", api.path)
-	})
-
-	t.Run("a set SES has is not missing", func(t *testing.T) {
-		api := newSESAPI(t, http.StatusOK, `{"ConfigurationSetName":"marketing"}`)
-		missing, err := setChecker(t, api.srv.URL, "marketing").ConfigurationSetMissing(t.Context())
-		require.NoError(t, err)
-		assert.False(t, missing)
-	})
-
-	t.Run("a denied check is no answer", func(t *testing.T) {
-		api := newSESAPIWithErrorType(t, http.StatusForbidden, "AccessDeniedException", `{"message":"not authorized to perform ses:GetConfigurationSet"}`)
-		_, err := setChecker(t, api.srv.URL, "marketing").ConfigurationSetMissing(t.Context())
-		require.ErrorContains(t, err, "ses: get configuration set")
-		assert.ErrorContains(t, err, "CHECK_ISSUE_PERMISSION_DENIED", "the log says why the check failed")
-	})
-
-	t.Run("an Integration without a set asks nothing", func(t *testing.T) {
-		api := newSESAPI(t, http.StatusOK, okBody)
-		missing, err := setChecker(t, api.srv.URL, "").ConfigurationSetMissing(t.Context())
-		require.NoError(t, err)
-		assert.False(t, missing)
-		assert.Zero(t, api.hits)
-	})
-}
-
 func mailFromReader(t *testing.T, endpoint string) messaging.MailFromReader {
 	t.Helper()
 	reader, ok := messaging.AsMailFromReader(build(t, endpoint))

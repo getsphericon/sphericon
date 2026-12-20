@@ -32,7 +32,7 @@ import (
 // (internal/app).
 type core interface {
 	ConnectionWithdrawal() (*connections.Withdrawal, error)
-	ProvisionManagedVonage(ctx context.Context, workspaceID int64, input integrations.ManagedVonageInput) (integrations.View, error)
+	ProvisionManaged(ctx context.Context, workspaceID int64, input integrations.ManagedInput) (integrations.View, error)
 	Suspender() (*suspension.Suspender, error)
 	SecondFactors() (*secondfactors.Module, error)
 	SignUp() (*signup.Module, error)

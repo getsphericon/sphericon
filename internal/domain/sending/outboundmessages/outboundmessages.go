@@ -263,6 +263,12 @@ type Senders interface {
 	EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
 }
 
+// Echoes says what the Inbound adapter that reads an Integration's delivery reports needs its
+// messages to carry. *messaging.Resolver satisfies it.
+type Echoes interface {
+	Echo(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EchoHeaders, error)
+}
+
 // TestSendBudget meters Test sends from the System sender, per User and per Workspace
 // (ADR 0041, ADR 0025). TakeTestSend reserves one slot of each and returns the zero Refusal
 // when it was granted; otherwise the Refusal says how long until a slot frees and which cap
@@ -313,6 +319,8 @@ type Module struct {
 	system messaging.EmailSender
 	// testBudget caps Test sends from the System sender; nil means uncapped.
 	testBudget TestSendBudget
+	// echoes gives a Test send the header its Provider echoes back; nil, it carries none.
+	echoes Echoes
 	// users finds the User a Test send is asked by.
 	users *users.Module
 	// now is the clock the Provider limit and the claim lease are read at.
@@ -375,6 +383,8 @@ type Deps struct {
 	System messaging.EmailSender
 	// TestBudget caps the Test sends made from the System sender; nil leaves them uncapped.
 	TestBudget TestSendBudget
+	// Echoes gives a Test send the header its Provider echoes back; nil, a Test send carries none.
+	Echoes Echoes
 }
 
 // Config is what the module needs besides its collaborators.
@@ -401,7 +411,7 @@ type Config struct {
 func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoken.Tracker, mods Modules, deps Deps, cfg Config, now func() time.Time) *Module {
 	m := &Module{
 		bus: bus, holds: hs, senders: senders, tracker: tracker, workspaces: mods.Workspaces,
-		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
+		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget, echoes: deps.Echoes,
 		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
 		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lockTwoFactorOnMarketingArming: cfg.LockTwoFactorOnMarketingArming, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,

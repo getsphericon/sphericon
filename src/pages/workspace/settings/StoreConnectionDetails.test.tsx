@@ -41,6 +41,7 @@ const store: ConnectionDetails = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  needsAttention: false,
   oauthMetadata: {
     account: 'example-store.myshopify.com',
     hasAuthorization: true,

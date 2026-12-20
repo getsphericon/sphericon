@@ -35,7 +35,7 @@ func TestExecutorSMSSenderTracesARefusedSendWithItsCallerContext(t *testing.T) {
 	require.NoError(t, executor.Register(shared.New(httptelemetry.New(), srv.URL)))
 	sender := messaging.ExecutorSMSSender{
 		Executor: executor, Settings: map[string]string{"from": "+15017250604", "senderKind": "number"},
-		Authorization: messaging.SMSAuthorization{
+		Authorization: messaging.AccountAuthorization{
 			Provider: shared.ID, SettingsVersion: 1,
 			Credentials: map[string]string{"accountSid": "AC00000000000000000000000000000000", "authToken": "test"},
 		},

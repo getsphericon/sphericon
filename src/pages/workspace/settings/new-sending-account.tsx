@@ -20,6 +20,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -47,7 +48,7 @@ function NewSendingAccount() {
   const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
     queries: [siteConnectionsCatalogOptions({ path }), siteConnectionsListOptions({ path })],
   })
-  const provider = catalog.find((entry) => entry.providerId === providerId)
+  const provider = catalogEntry(catalog, providerId)
   if (!provider || provider.builtIn) {
     return <NotFoundPage />
   }

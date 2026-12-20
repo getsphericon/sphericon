@@ -12,6 +12,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { catalogEntry } from '../../utils/catalogEntry.ts'
 import { dataSourceKind, dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 
@@ -40,7 +41,7 @@ export function ProviderOAuthPage() {
     ...siteConnectionsCatalogOptions({ path: { workspaceId: workspaceId ?? '' } }),
     enabled: workspaceId !== undefined && providerId !== undefined,
   })
-  const provider = catalog.data?.find((entry) => entry.providerId === providerId)
+  const provider = catalogEntry(catalog.data, providerId)
   const interrupted = query.has('error') || finish.isError
 
   function returnLink(id: string) {

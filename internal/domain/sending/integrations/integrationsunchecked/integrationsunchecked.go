@@ -71,8 +71,9 @@ func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *D
 	if err := l.Integration().Discard(ctx, d.row.ID, m.now()); err != nil {
 		return err
 	}
-	if !m.integrations.HoldsWebhook(ctx, d.row) {
-		return nil
+	holds, err := m.integrations.HoldsWebhook(ctx, d.row)
+	if err != nil || !holds {
+		return err
 	}
 	release := integrations.ReleaseWebhookArgs{WorkspaceID: d.row.WorkspaceID, IntegrationID: d.row.ID}
 	return m.bus.EnqueueIn(ctx, l, release, nil)

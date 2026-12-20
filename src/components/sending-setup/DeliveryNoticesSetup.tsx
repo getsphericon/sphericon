@@ -1,5 +1,6 @@
 import { Alert, Button, Stack } from '@mantine/core'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
@@ -32,43 +33,49 @@ export function DeliveryNoticesSetup({
         ? t(($) => $.settings.integrations.smsCallbacks.none, { provider })
         : t(($) => $.settings.integrations.smsCallbacks.registered, { provider })
   }
-  let body
+  const title = t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })
+  const section = (body: ReactNode) => (
+    <SetupSection title={title} done={done} doneText={doneText}>
+      {body}
+    </SetupSection>
+  )
+  if (done) {
+    return section(null)
+  }
   if (!canManage) {
-    body = <Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>
-  } else if (isConnectedSms(sender)) {
-    body = <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
-  } else if (left) {
-    body = (
+    return section(<Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>)
+  }
+  if (isConnectedSms(sender)) {
+    return section(<SmsCallbackDetails workspaceId={workspaceId} sender={sender} />)
+  }
+  if (left) {
+    return section(
       <Stack align="start" gap="xs">
         <Alert color="yellow">{t(($) => $.settings.integrations.feedback.missing)}</Alert>
         <Button variant="default" onClick={() => setLeft(false)}>
           {t(($) => $.settings.integrations.feedback.repair)}
         </Button>
-      </Stack>
-    )
-  } else {
-    body = (
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <InboundForm
-          workspaceId={workspaceId}
-          id={sender.id}
-          onClose={() => setLeft(true)}
-          onSaved={() => undefined}
-          onSkip={() => setLeft(true)}
-        />
-      </QueryBoundary>
+      </Stack>,
     )
   }
+  // The form's actions (Skip, Regenerate) are the section's, in its header.
   return (
-    <SetupSection
-      title={t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })}
-      done={done}
-      doneText={doneText}
+    <QueryBoundary
+      fallback={section(<BlockSkeleton />)}
+      errorTitle={t(($) => $.settings.integrations.loadError)}
     >
-      {body}
-    </SetupSection>
+      <InboundForm
+        workspaceId={workspaceId}
+        id={sender.id}
+        onClose={() => setLeft(true)}
+        onSaved={() => undefined}
+        onSkip={() => setLeft(true)}
+        frame={({ actions, body }) => (
+          <SetupSection title={title} done={done} doneText={doneText} actions={actions}>
+            {body}
+          </SetupSection>
+        )}
+      />
+    </QueryBoundary>
   )
 }

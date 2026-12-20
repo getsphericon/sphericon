@@ -5,7 +5,9 @@ package main
 const (
 	flagWorkspaceID    = "workspace-id"
 	flagConnectionName = "connection-name"
-	flagSender         = "sender"
+	flagProvider       = "provider"
+	flagChannel        = "channel"
+	flagSenderSetting  = "sender-setting"
 	flagDefault        = "default"
 	flagAllowRotation  = "allow-rotation"
 	flagAllowPause     = "allow-pause"

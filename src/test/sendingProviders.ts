@@ -1,4 +1,5 @@
 import type {
+  ConnectionDetails,
   ConnectionResource,
   IntegrationChannel,
   SiteIntegrationResource,
@@ -62,7 +63,7 @@ export function connection(
   id: number,
   providerId: string,
   extra: Partial<ConnectionResource> = {},
-): ConnectionResource {
+): ConnectionDetails {
   return {
     id: testId(id),
     name: `${providerId} account`,
@@ -74,6 +75,7 @@ export function connection(
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    needsAttention: false,
     ...extra,
   }
 }
@@ -93,6 +95,8 @@ export function genericSender(
   return emailIntegration(testId(id), address || providerId, {
     provider: 'generic',
     channel,
+    // The server reports a sender with no account as the Built-in provider's.
+    builtIn: connectionId === undefined,
     config: {
       kind: 'generic',
       providerId,

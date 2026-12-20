@@ -124,9 +124,6 @@ func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 		// A Built-in provider's sender reports its own ceiling, built from its stored config alone.
 		return m.builtInQuotaReader(integ)
 	}
-	if m.providerCatalog == nil {
-		return nil, false, nil
-	}
 	account, err := m.accountProvider(integ)
 	if err != nil {
 		return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)

@@ -6265,6 +6265,7 @@ export const zSiteProviderCatalogEntry = z.object({
   unsupported: zProviderUnsupported.exactOptional(),
   accountSchema: z.string(),
   useSchemas: z.record(z.string(), z.string()),
+  sendingChannels: z.array(zIntegrationChannel),
   sendersPerAccount: zProviderSendersPerAccount,
   accountNoun: z.string(),
   accountNounPlural: z.string(),
@@ -7378,6 +7379,8 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   provider: z.unknown().exactOptional(),
   providerLimit: z.unknown().exactOptional(),
   authorizationRefused: z.unknown().exactOptional(),
+  builtIn: z.unknown().exactOptional(),
+  needsAttention: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
   editableSettings: z.unknown().exactOptional(),
@@ -9139,7 +9142,8 @@ export const zConnectionDetails = z.object({
   canDelete: z.boolean(),
   orderSubscriptionState: zOrderSubscriptionState,
   lastOrderConflictAt: zTimestamp.exactOptional(),
-  oauthMetadata: zConnectionOAuthMetadata.exactOptional()
+  oauthMetadata: zConnectionOAuthMetadata.exactOptional(),
+  needsAttention: z.boolean()
 });
 
 /**
@@ -10288,6 +10292,8 @@ export const zSiteIntegrationResource = z.object({
   maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   providerLimit: zProviderLimitStatus,
   authorizationRefused: z.boolean().exactOptional(),
+  builtIn: z.boolean(),
+  needsAttention: z.boolean(),
   config: zSiteIntegrationConfig,
   warnings: z.array(zSenderWarning),
   editableSettings: zEditableSenderSettings.exactOptional(),

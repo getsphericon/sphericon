@@ -64,9 +64,10 @@ func (MXFailureBehavior) Values() []string {
 
 // ID is an adapter's id in the provider catalog: what a Connection, a catalog Entry and a Setup name
 // their adapter by. It is an open set (an executor adds adapters this app does not name), so it is
-// not an enum; the Providers this app names are members, and ID yields theirs.
+// not an enum, and the app names no member: an id is read from a manifest (ADR 0319).
 type ID string
 
-// SMSSenderSetting is the key of the sender in the settings an SMS use schema describes (ADR 0307):
-// the number or name a message goes out from, which the other settings of the schema may select.
-const SMSSenderSetting = "from"
+// SenderSetting is the key of the sender in the settings a sender's use schema describes (ADR 0307,
+// ADR 0319): the number or name an SMS goes out from, the address of an email's From, which the other
+// settings of the schema may select.
+const SenderSetting = "from"

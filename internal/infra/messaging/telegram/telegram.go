@@ -27,10 +27,10 @@ func Descriptor(executor providerexec.TelegramExecutor) messaging.ProviderDescri
 	return messaging.ProviderDescriptor{
 		Channel: channels.Telegram,
 		Build: func(_ []byte, deps messaging.Deps) (any, error) {
-			if deps.SMSAuthorization.Provider == "" || executor == nil {
+			if deps.AccountAuthorization.Provider == "" || executor == nil {
 				return nil, messaging.ErrUnusableConfig
 			}
-			return &Bot{executor: executor, provider: string(deps.SMSAuthorization.Provider), credentials: deps.SMSAuthorization.Credentials}, nil
+			return &Bot{executor: executor, provider: string(deps.AccountAuthorization.Provider), credentials: deps.AccountAuthorization.Credentials}, nil
 		},
 	}
 }

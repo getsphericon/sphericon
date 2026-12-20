@@ -916,6 +916,7 @@ type Converter interface {
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
 	// goverter:map OAuthMetadata OauthMetadata | optConnectionOAuthMetadata
+	// goverter:ignore NeedsAttention
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
@@ -3405,10 +3406,10 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
-	if cfg.Kind() == integrations.KindGeneric {
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteGenericConfigSiteIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
+	if cfg.Generic == nil {
+		return siteapi.SiteIntegrationConfig{}, errors.New("integration config names no provider")
 	}
-	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
+	return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteGenericConfigSiteIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 }
 
 // savedTemplateAuthors are the authors the Template was read with.

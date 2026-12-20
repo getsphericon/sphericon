@@ -24,6 +24,9 @@ model ConnectionDetails {
 
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
+
+  /** Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention). */
+  needsAttention: boolean;
 }
 
 /** The first business rule preventing a Connection from being deleted. */
@@ -54,7 +57,7 @@ namespace SiteConnections {
       }
     | Problem;
 
-  /** Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all. */
+  /** Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none. */
   @createsResource(ConnectionResource)
   @post
   @autoRoute
@@ -216,6 +219,9 @@ model SiteProviderCatalogEntry {
 
   /** The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability. */
   useSchemas: Record<string>;
+
+  /** The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet. */
+  sendingChannels: IntegrationChannel[];
 
   sendersPerAccount: ProviderSendersPerAccount;
 

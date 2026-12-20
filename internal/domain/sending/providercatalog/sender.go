@@ -2,6 +2,7 @@ package providercatalog
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -42,7 +43,7 @@ type SenderUse struct {
 func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel channels.Channel) (SenderUse, error) {
 	capability, ok := SenderCapability(channel)
 	if !ok {
-		return SenderUse{}, errSetupUnsupported
+		return SenderUse{}, ErrSetupUnsupported
 	}
 	entries, err := m.entries(ctx, false)
 	if err != nil {
@@ -58,18 +59,18 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 		}
 		raw := entry.UseSchemas[capability]
 		if raw == "" {
-			return SenderUse{}, errSetupUnsupported
+			return SenderUse{}, ErrSetupUnsupported
 		}
 		schema, err := parseUseSchema(raw)
-		if err != nil || schema == nil {
-			return SenderUse{}, errSetupUnsupported
+		if err != nil {
+			return SenderUse{}, fmt.Errorf("read the %s use schema of provider %s: %w", capability, provider, err)
 		}
 		return SenderUse{
 			Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: entry.settings,
 			SendPerSecond: entry.SendPerSecond,
 		}, nil
 	}
-	return SenderUse{}, errSetupUnsupported
+	return SenderUse{}, ErrSetupUnsupported
 }
 
 // Address is the address a sender with these values is shown by: the value of the field the
@@ -133,6 +134,43 @@ func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, erro
 	return hooked, nil
 }
 
+// SendingName is the display name of the Provider when it sends: its manifest gives a use schema for
+// a sending Capability. A Provider that is not installed, or sends nothing (a store, an event
+// source), says ok false.
+func (m *Module) SendingName(ctx context.Context, provider providers.ID) (name string, ok bool, err error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return "", false, err
+	}
+	for i := range entries {
+		if entries[i].ProviderID != provider {
+			continue
+		}
+		for _, channel := range channels.All() {
+			if capability, ok := SenderCapability(channel); ok && entries[i].UseSchemas[capability] != "" {
+				return entries[i].DisplayName, true, nil
+			}
+		}
+	}
+	return "", false, nil
+}
+
+// BuiltInProviders are the Providers whose manifest says they are the app's own: a sender of one has
+// no Connection.
+func (m *Module) BuiltInProviders(ctx context.Context) (map[providers.ID]bool, error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	builtIn := make(map[providers.ID]bool, len(entries))
+	for i := range entries {
+		if entries[i].BuiltIn {
+			builtIn[entries[i].ProviderID] = true
+		}
+	}
+	return builtIn, nil
+}
+
 // InboundAdapters are the Inbound adapters each Provider's manifest lists, by Provider (ADR 0319);
 // a Provider that is not installed, or lists none, has no entry.
 func (m *Module) InboundAdapters(ctx context.Context) (map[providers.ID][]InboundAdapter, error) {
@@ -153,8 +191,11 @@ func (m *Module) InboundAdapters(ctx context.Context) (map[providers.ID][]Inboun
 // take is a setup the app does not support.
 func (a InboundAdapter) Schema() (*Schema, error) {
 	schema, err := parseSchema(a.SecretSchema)
-	if err != nil || schema == nil {
-		return nil, errSetupUnsupported
+	if err != nil {
+		return nil, fmt.Errorf("read the schema of inbound adapter %s: %w", a.Name, err)
+	}
+	if schema == nil {
+		return nil, fmt.Errorf("inbound adapter %s has no schema: %w", a.Name, ErrSetupUnsupported)
 	}
 	return schema, nil
 }

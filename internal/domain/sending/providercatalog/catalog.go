@@ -20,15 +20,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
+// ErrSetupUnsupported is a Provider that is not installed, cannot be set up this way or has no use
+// schema for what is asked: a refusal, where a manifest the app cannot read is a fault.
+var ErrSetupUnsupported = validation.Refuse("provider setup unsupported", i18n.ErrorsProviderSetupUnsupported)
+
 var (
 	errCatalogUnavailable = validation.Unavailable("provider catalog unavailable", i18n.ErrorsProviderCatalogUnavailable)
 	errEventSourceUnknown = validation.InvalidReference("unknown event source platform", i18n.ErrorsProviderSetupUnsupported)
-	errSetupUnsupported   = validation.Refuse("provider setup unsupported", i18n.ErrorsProviderSetupUnsupported)
 )
 
 type Module struct {
@@ -51,28 +55,43 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, er
 // manifest's reads_mail_from), each with the permission its account needs to read it (the
 // manifest's mail_from_permission), on the same current snapshot.
 func (m *Module) MailFromProviders(ctx context.Context) (map[providers.ID]string, error) {
-	observations, err := m.observations(ctx, false)
+	manifests, err := m.current(ctx)
 	if err != nil {
-		return nil, errCatalogUnavailable
+		return nil, err
 	}
 	result := map[providers.ID]string{}
-	for _, item := range observations {
-		if item.Status == "" && item.Manifest.GetReadsMailFrom() {
-			result[ManifestID(item.Manifest)] = item.Manifest.GetMailFromPermission()
+	for _, manifest := range manifests {
+		if manifest.GetReadsMailFrom() {
+			result[ManifestID(manifest)] = manifest.GetMailFromPermission()
 		}
 	}
 	return result, nil
 }
 
 func (m *Module) providersWhere(ctx context.Context, opted func(*integrationv1.ProviderManifest) bool) ([]providers.ID, error) {
+	manifests, err := m.current(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var result []providers.ID
+	for _, manifest := range manifests {
+		if opted(manifest) {
+			result = append(result, ManifestID(manifest))
+		}
+	}
+	return result, nil
+}
+
+// current is the manifests of the selected adapters' current snapshot.
+func (m *Module) current(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
 	observations, err := m.observations(ctx, false)
 	if err != nil {
 		return nil, errCatalogUnavailable
 	}
-	var result []providers.ID
+	var result []*integrationv1.ProviderManifest
 	for _, item := range observations {
-		if item.Status == "" && opted(item.Manifest) {
-			result = append(result, ManifestID(item.Manifest))
+		if item.Status == "" {
+			result = append(result, item.Manifest)
 		}
 	}
 	return result, nil
@@ -106,9 +125,11 @@ type Entry struct {
 	// Unsupported is why Setup is SetupUnsupportedProvider, when a setup schema is the cause.
 	Unsupported   *Unsupported
 	AccountSchema string
-	SmsSendSchema string
 	// UseSchemas are the sender schemas of the sending Capabilities, keyed by Capability.
-	UseSchemas        map[Capability]string
+	UseSchemas map[Capability]string
+	// SendingChannels are the Channels the Provider sends on, in the Channels' order: the ones its use
+	// schemas are for.
+	SendingChannels   []channels.Channel
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
@@ -152,6 +173,18 @@ func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
 		steps = append(steps, StepBusinessDetails)
 	}
 	return steps
+}
+
+// sendingChannels are the Channels the use schemas are for, in the Channels' order: what the
+// Provider can send, whether or not any sender of it exists yet.
+func sendingChannels(uses map[Capability]string) []channels.Channel {
+	out := []channels.Channel{}
+	for _, channel := range channels.All() {
+		if capability, ok := SenderCapability(channel); ok && uses[capability] != "" {
+			out = append(out, channel)
+		}
+	}
+	return out
 }
 
 // SendersPerAccount is how many senders one account of a Provider takes.
@@ -292,7 +325,6 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 	isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
 	id := ManifestID(manifest)
 	accountJSON := manifest.GetAccountSchemaJson()
-	smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
 	reading := readManifest(manifest)
 	settings, status := reading.settings, reading.status
 	var unsupported *Unsupported
@@ -310,7 +342,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 			status = SetupOAuthNotConfigured
 		}
 	} else if !UsesAccountSettings(status) {
-		accountJSON, smsJSON = "", ""
+		accountJSON = ""
 	}
 	uses := useSchemas(manifest)
 	if status != SetupOAuth && !UsesAccountSettings(status) && !manifest.GetBuiltIn() {
@@ -359,8 +391,8 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		Setup:                status,
 		Unsupported:          unsupported,
 		AccountSchema:        accountJSON,
-		SmsSendSchema:        smsJSON,
 		UseSchemas:           uses,
+		SendingChannels:      sendingChannels(uses),
 		SendersPerAccount:    sendersPerAccount,
 		AccountNoun:          noun,
 		AccountNounPlural:    nounPlural,
@@ -431,7 +463,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 		case SetupExecutorUnavailable:
 			return errCatalogUnavailable
 		default:
-			return errSetupUnsupported
+			return ErrSetupUnsupported
 		}
 	}
 	if router, ok := m.executor.(*providerexecutor.Router); ok && router.ResolutionStatus(ctx, platform) == providerexecutor.Unavailable {
@@ -447,7 +479,7 @@ func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, er
 		return Setup{}, err
 	}
 	if setup.SMS == nil {
-		return Setup{}, errSetupUnsupported
+		return Setup{}, ErrSetupUnsupported
 	}
 	return setup, nil
 }
@@ -477,7 +509,7 @@ func (m *Module) accountSetup(ctx context.Context, provider providers.ID, suppor
 			return entry.settings, nil
 		}
 	}
-	return Setup{}, errSetupUnsupported
+	return Setup{}, ErrSetupUnsupported
 }
 
 // Maturity is how far an adapter is along, as the catalog names it.

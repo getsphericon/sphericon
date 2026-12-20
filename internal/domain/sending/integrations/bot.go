@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
@@ -18,7 +19,14 @@ func (m *Module) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 	if err != nil {
 		return nil, err
 	}
-	return m.catalog.BuildTelegram(messaging.Deps{SMSAuthorization: messaging.SMSAuthorization{
+	return m.catalog.BuildTelegram(messaging.Deps{AccountAuthorization: AuthorizationOf(account)})
+}
+
+// AuthorizationOf is what a sender is built with to send through an account of any Provider: its
+// credentials and whether the account's Provider reports deliveries back.
+func AuthorizationOf(account connections.SMSAccount) messaging.AccountAuthorization {
+	return messaging.AccountAuthorization{
 		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-	}})
+		DeliveryReports: len(account.CallbackCredentials()) != 0,
+	}
 }

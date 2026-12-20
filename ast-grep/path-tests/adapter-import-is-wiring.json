@@ -1,0 +1,16 @@
+{
+  "id": "adapter-import-is-wiring",
+  "code": "package p\nimport \"github.com/getsphericon/integrations/providers/smtp\"\n",
+  "flagged": [
+    "internal/domain/sending/integrations/hook.go",
+    "internal/api/site/connections.go",
+    "cmd/sphericon/providers.go",
+    "config/config.go"
+  ],
+  "passes": [
+    "internal/app/provider_executor.go",
+    "internal/infra/messaging/smtp/smtp.go",
+    "internal/infra/messaging/systemmail/systemmail.go",
+    "internal/domain/sending/integrations/hook_test.go"
+  ]
+}

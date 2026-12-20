@@ -42,6 +42,7 @@ import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$work
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SenderRowActions } from './SenderRowActions.tsx'
@@ -73,7 +74,7 @@ function ProviderPage() {
       siteIntegrationsListOptions({ path }),
     ],
   })
-  const provider = catalog.find((entry) => entry.providerId === providerId)
+  const provider = catalogEntry(catalog, providerId)
   if (!provider) {
     return <NotFoundPage />
   }

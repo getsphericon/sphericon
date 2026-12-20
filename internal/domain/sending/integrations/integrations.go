@@ -111,7 +111,6 @@ type Module struct {
 	catalog         *messaging.Catalog
 	providerCatalog *providercatalog.Module
 	accounts        *connections.Module
-	smsCallbacks    providerexec.SMSCallbackConfigurer
 	// hooks registers and releases a sender's hook URL at its Provider (ConfigureHook).
 	hooks providerexec.HookConfigurer
 	// handler passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
@@ -127,10 +126,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, hooks: hooks,
+		limits: limits, chats: chats, accounts: accounts, now: now, providerCatalog: providerCatalog, hooks: hooks,
 	}
 }
 
@@ -201,7 +200,14 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	return m.create(ctx, s, in, nil)
 }
 
-func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage) (View, error) {
+// createOnAccount stores the sender with the account it sends through, which the same transaction
+// inserts.
+func (m *Module) createOnAccount(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
+	in.Config = withPendingAccount(in.Config, account)
+	return m.create(ctx, s, in, account)
+}
+
+func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
@@ -209,11 +215,11 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err != nil {
 		return View{}, err
 	}
-	kind := kindOf()
-	if in.Config.Generic != nil {
-		kind = m.genericKind(ctx, in.Config.Generic.ProviderID, channel)
+	kind, err := m.genericKind(ctx, in.Config.Generic.ProviderID, channel)
+	if err != nil {
+		return View{}, err
 	}
-	config, err := kind.redact(plaintext)
+	config, err := redactGeneric(plaintext)
 	if err != nil {
 		return View{}, err
 	}
@@ -228,11 +234,18 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err != nil {
 		return View{}, err
 	}
+	use, err := m.providerCatalog.SenderUse(ctx, providerID, channel)
+	if err != nil {
+		return View{}, err
+	}
 	key := credentials.GenerateIngestKey()
 	var undo func()
 
 	var row *ent.Integration
 	insert := func(ts *ent.Scoped, q events.Enqueuer, resolveDefault func() (bool, error)) error {
+		if err := m.refuseSecondSender(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
+			return err
+		}
 		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
 		if err != nil {
@@ -268,8 +281,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil && managed == nil,
-		managed: managed,
+		input: &in, channel: channel, builtIn: in.Config.Generic.ConnectionID == nil && account == nil, account: account,
 	}, insert)
 	if err != nil {
 		if undo != nil {
@@ -286,7 +298,8 @@ type senderWrite struct {
 	channel channels.Channel
 	// builtIn is a sender of a Built-in provider: its Provider has no Connection to give it.
 	builtIn bool
-	managed *connections.PreparedManagedVonage
+	// account is the account the sender sends through when this write inserts it too.
+	account *connections.PreparedAccount
 }
 
 // writeSender holds the Workspace lock while choosing the default and committing the sender.
@@ -296,8 +309,8 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
 		return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-			if plan.managed != nil {
-				account, err := m.accounts.InsertManagedVonage(ctx, wl, plan.managed)
+			if plan.account != nil {
+				account, err := m.accounts.InsertAccount(ctx, wl, plan.account)
 				if err != nil {
 					return err
 				}
@@ -581,9 +594,6 @@ func (m *Module) discoverQuota(ctx context.Context, q events.Enqueuer, row *ent.
 // reportsQuota reports whether the Integration's provider can say what it allows: whether its
 // sender is a messaging.QuotaReader.
 func (m *Module) reportsQuota(ctx context.Context, row *ent.Integration) bool {
-	if m.catalog == nil {
-		return false
-	}
 	_, ok, err := m.quotaReader(ctx, nil, row)
 	return err == nil && ok
 }
@@ -655,8 +665,7 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 	if err != nil {
 		return RedactedConfig{}, err
 	}
-	kind := kindOf()
-	cfg, err := kind.redact(plaintext)
+	cfg, err := redactGeneric(plaintext)
 	if cfg.Generic != nil {
 		cfg.Generic.ConnectionID = row.ConnectionID
 	}
@@ -699,6 +708,15 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, edit *configEdit) (*int64, error) {
 	connectionID := senderConnection(cfg)
+	if connectionID != nil && (row.ConnectionID == nil || *row.ConnectionID != *connectionID) {
+		use, err := m.providerCatalog.SenderUse(ctx, cfg.Generic.ProviderID, row.Channel)
+		if err != nil {
+			return nil, err
+		}
+		if err := m.refuseSecondSender(ctx, scope, use, connectionID, row.ID); err != nil {
+			return nil, err
+		}
+	}
 	if cfg != nil && cfg.Generic != nil && cfg.Generic.Channel.SetsUpSMSAccount() && connectionID != nil {
 		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
 			return nil, err
@@ -750,4 +768,21 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 	row.Edges.ProviderState = state
 
 	return row, nil
+}
+
+// refuseSecondSender refuses a sender on an account that already has one, when its Provider takes
+// one sender per account (the account is the sender, ADR 0319): the account of a Provider with one is
+// written with its sender, and no other is added to it. except is the sender that is being moved.
+func (m *Module) refuseSecondSender(ctx context.Context, s *ent.Scoped, use providercatalog.SenderUse, connectionID *int64, except int64) error {
+	if connectionID == nil || use.Setup.SendersPerAccount != providercatalog.SendersOne {
+		return nil
+	}
+	taken, err := s.Integration().Query().Where(integration.ConnectionIDEQ(*connectionID), integration.IDNEQ(except)).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if taken {
+		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationAccountHasSender, map[string]any{providerKey: use.DisplayName})
+	}
+	return nil
 }

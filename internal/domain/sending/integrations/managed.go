@@ -3,28 +3,33 @@ package integrations
 import (
 	"context"
 
-	"github.com/getsphericon/integrations/providers/vonage"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-type ManagedVonageInput struct {
-	Account   connections.ManagedVonageInput
+// ManagedInput is an operator-managed account of any Provider, with its first sender.
+type ManagedInput struct {
+	Account connections.ManagedInput
+	// Channel is what the first sender sends on, and Sender its values in the Provider's use schema
+	// for the Channel's Capability.
+	Channel   channels.Channel
+	Sender    map[string]string
 	IsDefault bool
 }
 
-// ProvisionManagedVonage creates an operator-managed account and its first approved sender atomically.
-func (m *Module) ProvisionManagedVonage(ctx context.Context, s *ent.Scoped, in ManagedVonageInput) (View, error) {
-	account, err := m.accounts.PrepareManagedVonage(ctx, in.Account)
+// ProvisionManaged creates an operator-managed account and its first sender in one write. The
+// Provider is the account's own: the Channel's use schema in its manifest decides what the sender
+// takes.
+func (m *Module) ProvisionManaged(ctx context.Context, s *ent.Scoped, in ManagedInput) (View, error) {
+	account, err := m.accounts.PrepareManaged(ctx, in.Account)
 	if err != nil {
 		return View{}, err
 	}
-	return m.create(ctx, s, CreateInput{
+	return m.createOnAccount(ctx, s, CreateInput{
 		IsDefault: in.IsDefault,
 		Config: ConfigInput{Generic: &GenericConfig{
-			ProviderID: vonage.ID, Channel: channels.SMS, Values: in.Account.Sender.Settings, accountPending: true,
+			ProviderID: in.Account.ProviderID, Channel: in.Channel, Values: in.Sender,
 		}},
 	}, account)
 }

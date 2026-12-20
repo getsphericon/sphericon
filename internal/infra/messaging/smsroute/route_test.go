@@ -35,7 +35,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			require.NoError(t, err)
 			built, err := smsroute.Descriptor().Build([]byte(`{"values":{"from":"Example"}}`), messaging.Deps{
 				ProviderExecutor: router,
-				SMSAuthorization: messaging.SMSAuthorization{
+				AccountAuthorization: messaging.AccountAuthorization{
 					Provider: vonage.ID, SettingsVersion: 1,
 					Credentials: map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 				},

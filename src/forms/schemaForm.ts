@@ -88,7 +88,7 @@ export function useSchemaParts() {
 }
 
 // The part of the schema a form draws: the properties named (all when none is), and for a form
-// that edits, none required and no default. Write-only fields never take manifest defaults.
+// that edits, none required and no default; a read-only property is left out. Write-only fields never take manifest defaults.
 export function partSchema({
   schema,
   names,
@@ -103,6 +103,8 @@ export function partSchema({
   const properties = Object.fromEntries(
     Object.entries(schema.properties ?? {})
       .filter(([name]) => names?.includes(name) ?? true)
+      // A read-only property is the server's to fill (Telegram's bot username): never drawn.
+      .filter(([, property]) => typeof property === 'boolean' || !property.readOnly)
       .map(([name, property]) => {
         if (typeof property === 'boolean') {
           return [name, property]

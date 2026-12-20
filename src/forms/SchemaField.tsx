@@ -82,8 +82,12 @@ function SchemaPart({
   const attempts = useSelector(field.form.store, (state) => state.submissionAttempts)
   const handle = useRef<FormRef<Data> | null>(null)
   const [drawn] = useState(() => {
-    const part = partSchema({ schema: parseSchema(manifest), names, whole, editing })
-    return { schema: part, uiSchema: uiSchemaOf(part) }
+    const schema = parseSchema(manifest)
+    const part = partSchema({ schema, names, whole, editing })
+    const readOnly = Object.entries(schema.properties ?? {}).flatMap(([name, property]) =>
+      typeof property !== 'boolean' && property.readOnly ? [name] : [],
+    )
+    return { schema: part, uiSchema: uiSchemaOf(part), readOnly }
   })
   const transformErrors = useMemo(
     () =>
@@ -117,7 +121,9 @@ function SchemaPart({
     }
   }, [attempts])
   const value = field.state.value
-  const shown: Data = names ? pick(value, [...names]) : value
+  // A read-only property is the server's: not drawn, so neither shown to the form nor written back.
+  const { readOnly } = drawn
+  const shown: Data = omit(names ? pick(value, [...names]) : value, readOnly)
   // What the options widget reads: the Connection and the other fields' values (RJSF's `formContext`).
   const workspaceId = connection?.workspaceId ?? ''
   const connectionId = connection && 'connectionId' in connection ? connection.connectionId : ''
@@ -150,7 +156,7 @@ function SchemaPart({
       onChange={({ formData }) =>
         field.handleChange({
           ...(names ? omit(value, [...names]) : {}),
-          ...withoutStaleChoices(drawn.schema, value, stringsOf(formData)),
+          ...omit(withoutStaleChoices(drawn.schema, value, stringsOf(formData)), readOnly),
         })
       }
       liveValidate={attempts > 0 ? 'onChange' : undefined}

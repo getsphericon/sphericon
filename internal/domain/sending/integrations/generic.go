@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -26,9 +27,9 @@ type GenericConfig struct {
 	ConnectionID *int64
 	Channel      channels.Channel
 	Values       map[string]string
-	// accountPending is a sender written with the account it sends through, which the same
-	// transaction inserts: it has no Connection to look up yet (ProvisionManagedVonage).
-	accountPending bool
+	// pending is the account the sender is written with, which the same transaction inserts: it has
+	// no Connection to look up yet (CreateAccount, ProvisionManaged).
+	pending *connections.PreparedAccount
 }
 
 // RedactedGeneric is a generic sender as a read shows it. Address is the value of the use schema's
@@ -51,10 +52,11 @@ type RedactedGeneric struct {
 // because a read opens the row with no call to the Provider's catalog: it is the identity field the
 // manifest named when the sender was saved.
 type genericStored struct {
-	ProviderID providers.ID      `json:"providerId"`
-	Channel    channels.Channel  `json:"channel"`
-	Values     map[string]string `json:"values"`
-	Address    string            `json:"address"`
+	// StoredProvider is the Provider the sender is of, which the messaging catalog reads too.
+	messaging.StoredProvider
+	Channel channels.Channel  `json:"channel"`
+	Values  map[string]string `json:"values"`
+	Address string            `json:"address"`
 	// DisplayName is the Provider's name when the sender was saved, for the same reason as Address.
 	DisplayName string          `json:"displayName,omitempty"`
 	Warnings    []storedWarning `json:"warnings,omitempty"`
@@ -95,42 +97,51 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	if err != nil {
 		return "", nil, err
 	}
-	// A sender whose account is inserted with it (accountPending) needs no Connection yet: its
-	// Provider checked the sender already.
-	if in.ConnectionID == nil {
-		if !use.BuiltIn && !in.accountPending {
-			return "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationFieldRequired, nil)
+	account := validation.Nested(fieldname.Config, fieldname.ConnectionID)
+	switch {
+	case in.pending != nil:
+		// The account is inserted with the sender, so there is no Connection to look up yet.
+		if in.pending.Provider() != in.ProviderID {
+			return "", nil, refuse(account, i18n.ErrorsIntegrationKindMismatch, nil)
 		}
-	} else {
-		account, err := m.accounts.Get(ctx, s, *in.ConnectionID)
+	case in.ConnectionID == nil:
+		if !use.BuiltIn {
+			return "", nil, refuse(account, i18n.ErrorsIntegrationFieldRequired, nil)
+		}
+	default:
+		row, err := m.accounts.Get(ctx, s, *in.ConnectionID)
 		if err != nil {
 			return "", nil, err
 		}
-		if account.ProviderID != in.ProviderID {
-			return "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationKindMismatch, nil)
+		if row.ProviderID != in.ProviderID {
+			return "", nil, refuse(account, i18n.ErrorsIntegrationKindMismatch, nil)
 		}
 	}
 	values := make(map[string]string, len(in.Values))
 	for name, value := range in.Values {
 		values[name] = strings.TrimSpace(value)
 	}
+	if err := m.identifySender(ctx, s, in, use, values); err != nil {
+		return "", nil, err
+	}
 	if err := m.validateValues(ctx, s, in, use, values); err != nil {
 		return "", nil, err
 	}
 	switch in.Channel {
 	case channels.Email:
-		if from := values[providers.SMSSenderSetting]; from != "" {
+		if from := values[providers.SenderSetting]; from != "" {
 			// The From of an email sender is an address, in its Email case with its domain in ASCII (ADR 0244).
 			address, err := validation.ParseEmail(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, fieldname.From)), from)
 			if err != nil {
 				return "", nil, err
 			}
-			values[providers.SMSSenderSetting] = address.String()
+			values[providers.SenderSetting] = address.String()
 		}
 	case channels.SMS, channels.Telegram:
 	}
 	stored := genericStored{
-		ProviderID: in.ProviderID, Channel: in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
+		StoredProvider: messaging.StoredProvider{ProviderID: in.ProviderID},
+		Channel:        in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
 	}
 	if in.ConnectionID != nil {
 		stored.Warnings = m.settingWarnings(ctx, s, *in.ConnectionID, use.Schema, values)
@@ -190,14 +201,16 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 // validateValues checks the values against the Provider's use schema. An SMS sender of a Connection
 // is checked with the account too: a sender the Provider lists for it must be one it offers.
 func (m *Module) validateValues(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
-	var err error
-	if in.Channel.SetsUpSMSAccount() && in.ConnectionID != nil {
-		err = m.accounts.ValidateSender(ctx, s, *in.ConnectionID, connections.SMSSenderOptions{Settings: values})
-	} else {
-		err = use.Schema.Validate(values)
-		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return form.Under(fieldname.Values).Under(fieldname.Config)
-		}
+	options := connections.SMSSenderOptions{Settings: values}
+	switch {
+	case in.Channel.SetsUpSMSAccount() && in.pending != nil:
+		return m.accounts.ValidateSenderOn(ctx, in.pending.SMSAccount(), options)
+	case in.Channel.SetsUpSMSAccount() && in.ConnectionID != nil:
+		return m.accounts.ValidateSender(ctx, s, *in.ConnectionID, options)
+	}
+	err := use.Schema.Validate(values)
+	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return form.Under(fieldname.Values).Under(fieldname.Config)
 	}
 	return err
 }

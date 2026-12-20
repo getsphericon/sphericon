@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -15,6 +16,9 @@ import (
 func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteIntegrationsListParams) ([]siteapi.SiteIntegrationResource, error) {
 	views, err := h.Integrations.All(ctx, workspaceScope(ctx))
 	if err != nil {
+		return nil, err
+	}
+	if err := h.Outbound.MarkSetupAttention(ctx, workspaceScope(ctx), views); err != nil {
 		return nil, err
 	}
 	return mapper.IntegrationsToResources(views, canManageIntegrations(ctx))
@@ -31,11 +35,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v, true)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return h.senderResource(ctx, v, true)
 }
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
@@ -44,7 +44,17 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v, canManageIntegrations(ctx))
+	return h.senderResource(ctx, v, canManageIntegrations(ctx))
+}
+
+// senderResource is a sender's View as the contract shows it, with the setup attention only the
+// Workspace knows (outboundmessages.Module.MarkSetupAttention).
+func (h *Handlers) senderResource(ctx context.Context, v integrations.View, canManage bool) (*siteapi.SiteIntegrationResource, error) {
+	views := []integrations.View{v}
+	if err := h.Outbound.MarkSetupAttention(ctx, workspaceScope(ctx), views); err != nil {
+		return nil, err
+	}
+	res, err := mapper.IntegrationToResource(views[0], canManage)
 	if err != nil {
 		return nil, err
 	}
@@ -66,11 +76,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v, true)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return h.senderResource(ctx, v, true)
 }
 
 // SiteIntegrationsSaveCredentials updates the Connection and settings of an existing sender.
@@ -83,11 +89,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v, true)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return h.senderResource(ctx, v, true)
 }
 
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
@@ -97,11 +99,7 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v, true)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return h.senderResource(ctx, v, true)
 }
 
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives

@@ -20,7 +20,7 @@ type OptionsPage struct {
 func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (OptionsPage, error) {
 	lister, ok := m.executor.(providerexec.OptionLister)
 	if !ok {
-		return OptionsPage{}, errSetupUnsupported
+		return OptionsPage{}, ErrSetupUnsupported
 	}
 	page, err := lister.ListOptions(ctx, request)
 	if err != nil || page == nil || page.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
