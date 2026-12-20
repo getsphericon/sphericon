@@ -64,7 +64,7 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 		// test writes: a duplicate of the same submission must have the same effect as one submission.
 		submitted := submitDisplayedForm(t, env, formID, version, fixtures.AcmeCollectKey,
 			"first-welcome-form", "", fixtures.ContactAliceEmail, false)
-		require.Equal(t, http.StatusNoContent, submitted.Code, submitted.Body.String())
+		require.Equal(t, http.StatusOK, submitted.Code, submitted.Body.String())
 	}
 	// test writes: execute the form Trigger evaluation whose Enrollment the test asserts.
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
@@ -120,8 +120,9 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 
 	clock.Advance(time.Hour - time.Second)
 	accepted := post(fixtures.AcmeCollectKey, "filling-without-tracker", "", "visitor@example.com", false)
-	require.Equal(t, http.StatusNoContent, accepted.Code, accepted.Body.String())
-	require.Equal(t, http.StatusNoContent, post(fixtures.AcmeCollectKey, "filling-without-tracker", "", "visitor@example.com", false).Code)
+	require.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
+	assert.JSONEq(t, `{"outcome":"accepted"}`, accepted.Body.String())
+	require.Equal(t, http.StatusOK, post(fixtures.AcmeCollectKey, "filling-without-tracker", "", "visitor@example.com", false).Code)
 
 	knownDevice := "form-known-device"
 	// test writes: the test exercises a browser that submits after it already identified a different contact.
@@ -129,8 +130,8 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 		VisitorId: knownDevice, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
 	require.NoError(t, err)
-	require.Equal(t, http.StatusNoContent, post(fixtures.AcmeCollectKey, "filling-known-visitor", knownDevice, "second@example.com", false).Code)
-	require.Equal(t, http.StatusNoContent, post(fixtures.AcmeCollectKey, "filling-anonymous-visitor", "form-anonymous-device", "third@example.com", false).Code)
+	require.Equal(t, http.StatusOK, post(fixtures.AcmeCollectKey, "filling-known-visitor", knownDevice, "second@example.com", false).Code)
+	require.Equal(t, http.StatusOK, post(fixtures.AcmeCollectKey, "filling-anonymous-visitor", "form-anonymous-device", "third@example.com", false).Code)
 	// test writes: the later event reveals which contact the visitor remains bound to after the form submission.
 	err = env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorId: knownDevice, Action: "after_form"}},
@@ -169,7 +170,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
 	require.NoError(t, err)
 	accepted = post(fixtures.AcmeCollectKey, "filling-after-deactivation", "", "deactivated@example.com", false)
-	require.Equal(t, http.StatusNoContent, accepted.Code, accepted.Body.String())
+	require.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
 	clock.Advance(time.Second)
 	require.Equal(t, http.StatusGone, post(fixtures.AcmeCollectKey, "filling-after-edit", "", "after-edit@closed.example", false).Code)
 	all = testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
@@ -292,7 +293,7 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 		response := submitFormAnswers(t, env, id, version, key, filling.submission, map[string]any{
 			"email": filling.address, "permission": filling.permission, "device": "mobile",
 		}, false)
-		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 
 	// test writes: turning confirmed opt-in off exercises the returning address under single opt-in.
@@ -302,7 +303,7 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 	const returning = fixtures.ContactSqConfirmerLeftEmail
 	response := submitFormAnswers(t, env, id, version, key, "popup-filling-returning",
 		map[string]any{"email": returning}, false)
-	require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	beforeReturn := readFormEmailConsent(t, owner, workspace, fixtures.ContactSqConfirmerLeftID)
 	assert.Equal(t, siteapi.ChannelStateOptedOut, beforeReturn.State)
 	assert.True(t, beforeReturn.Confirmation.Null)
@@ -412,7 +413,7 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 	for filling, address := range map[string]string{"popup-filling-grant": newAddress, "popup-filling-refusal": fixtures.ContactAliceEmail} {
 		response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, filling,
 			map[string]any{"email": address, "firstName": "Alex", "permission": true}, false)
-		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
 	grantDestinations := lo.Map(grants, func(grant *contactevents.EngagementTrackingGranted, _ int) string { return grant.Destination })
@@ -448,7 +449,7 @@ func TestFormHostAcceptsAnOptedOutAddressWhenConfirmationMailIsUnavailable(t *te
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
 	response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, "filling-returning-address",
 		map[string]any{"email": fixtures.ContactUnsubscribedEverythingEmail, "reviewedEmail": fixtures.ContactUnsubscribedEverythingEmail, "permission": true}, false)
-	require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 
 	email := readFormEmailConsent(t, owner, workspace, fixtures.ContactUnsubscribedEverythingID)
 	assert.Equal(t, siteapi.ChannelStateOptedOut, email.State)
@@ -567,7 +568,7 @@ func formFillingQuery(id siteapi.EntityId, version, key, filling string) url.Val
 // when ip is empty.
 func postFormSubmit(t *testing.T, env *testhelper.TestEnv, body []byte, ip string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submit", bytes.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submissions", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(fromClientAddress(req, ip))
 }

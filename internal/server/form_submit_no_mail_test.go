@@ -87,7 +87,7 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 		"disposable": "visitor@mailinator.com",
 	} {
 		res := send(filling, email)
-		require.Equal(t, http.StatusNoContent, res.Code, "%s: %s", email, res.Body.String())
+		require.Equal(t, http.StatusOK, res.Code, "%s: %s", email, res.Body.String())
 	}
 	accepted := submitted()
 	assert.ElementsMatch(t, []string{

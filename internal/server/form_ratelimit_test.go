@@ -52,7 +52,7 @@ func TestFormRequestsFromAnAddressThatSpentItsCollectBudgetAreRefused(t *testing
 	refused := rateLimitAnswerOf(t, refusedResponse)
 	assert.Equal(t, collect, refused)
 	accepted := postFormSubmit(t, env, submission, anotherAddr)
-	assert.Equal(t, http.StatusNoContent, accepted.Code, accepted.Body.String())
+	assert.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
 }
 
 func TestAFormSubmitUnderAWorkspaceThatSpentItsCollectBudgetIsRefused(t *testing.T) {
@@ -81,7 +81,7 @@ func TestAFormSubmitUnderAWorkspaceThatSpentItsCollectBudgetIsRefused(t *testing
 	// test writes: another Workspace's submit, which its own budget accepts
 	accepted := submitDisplayedForm(t, env, guide, guideVersion, fixtures.BrightpathCollectKey, "another-workspace-filling",
 		"", "another-workspace@example.com", false)
-	assert.Equal(t, http.StatusNoContent, accepted.Code, accepted.Body.String())
+	assert.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
 }
 
 // rateLimitAnswer is what a client reads from a refusal by a rate limit: the status, the problem

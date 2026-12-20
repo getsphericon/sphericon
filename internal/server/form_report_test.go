@@ -93,12 +93,12 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	require.NotEqual(t, version, replacement)
 
 	clock.Advance(2 * time.Minute)
-	require.Equal(t, http.StatusNoContent, post("popup-new-filling", email, false))
-	require.Equal(t, http.StatusNoContent, post("popup-known-filling", fixtures.ContactSqConfirmerAliceEmail, false))
+	require.Equal(t, http.StatusOK, post("popup-new-filling", email, false))
+	require.Equal(t, http.StatusOK, post("popup-known-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	original := version
 	version = replacement
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-capture-click", "clicked", "capture", "desktop"))
-	require.Equal(t, http.StatusNoContent, post("popup-replacement-filling", fixtures.ContactSqConfirmerAliceEmail, false))
+	require.Equal(t, http.StatusOK, post("popup-replacement-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	require.Equal(t, http.StatusBadRequest, post("popup-refused-filling", "refused@example.com", true))
 
 	for _, action := range []string{systemevent.OnsiteFormSubmitted, systemevent.OnsiteFormShown, systemevent.OnsiteFormClosed, systemevent.OnsiteFormClicked} {

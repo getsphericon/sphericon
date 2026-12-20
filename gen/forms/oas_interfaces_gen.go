@@ -8,7 +8,3 @@ type FormConfigReadRes interface {
 type FormContentReadRes interface {
 	formContentReadRes()
 }
-
-type FormSubmitCreateRes interface {
-	formSubmitCreateRes()
-}
