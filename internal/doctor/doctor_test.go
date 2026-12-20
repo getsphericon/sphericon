@@ -58,7 +58,7 @@ func healthy(t *testing.T) doctor.Input {
 			SMTPHost:                 "smtp.example.test",
 			SMTPPort:                 587,
 			SMTPUser:                 "mailer",
-			SystemEmailProvider:      providers.SMTP,
+			SystemEmailProvider:      providers.ID("smtp"),
 			RequireEmailVerification: true,
 		},
 		DB:       sqlDB,

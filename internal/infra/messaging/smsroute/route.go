@@ -50,8 +50,7 @@ func (s sender) RequiresUnsubscribeLink() bool { return s.callbackSetup != Callb
 // Provider's Connection it sends through.
 func Descriptor() messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
-		Provider: providers.Generic,
-		Channel:  channels.SMS,
+		Channel: channels.SMS,
 		Build: func(raw []byte, deps messaging.Deps) (any, error) {
 			var cfg Config
 			if err := json.Unmarshal(raw, &cfg); err != nil {

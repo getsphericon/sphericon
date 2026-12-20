@@ -115,7 +115,7 @@ func (a *sesAPI) Do(r *http.Request) (*http.Response, error) {
 func TestSenderMailsThroughSESFromTheSystemAddress(t *testing.T) {
 	api := &sesAPI{}
 	cfg := &config.Config{
-		SystemEmailProvider: providers.SES, SystemEmailFrom: "noreply@example.test", SystemEmailFromName: "Example Mail",
+		SystemEmailProvider: providers.ID("ses"), SystemEmailFrom: "noreply@example.test", SystemEmailFromName: "Example Mail",
 		SystemEmailReplyTo: "replies@example.test",
 		SESRegion:          "eu-west-1", SESAccessKeyID: "AKIA", SESSecretAccessKey: "shh",
 	}
@@ -169,7 +169,7 @@ func TestSenderRefusesAnInvalidReplyToAsAnInvalidSenderConfiguration(t *testing.
 // sesConfig is a system mail configuration for the SES route with the given Reply-To setting.
 func sesConfig(replyTo string) *config.Config {
 	return &config.Config{
-		SystemEmailProvider: providers.SES, SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: replyTo,
+		SystemEmailProvider: providers.ID("ses"), SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: replyTo,
 		SESRegion: "eu-west-1", SESAccessKeyID: "AKIA", SESSecretAccessKey: "shh",
 	}
 }
@@ -204,7 +204,7 @@ func TestSystemSESRemainsEmbeddedDuringWorkspaceExecutorOutage(t *testing.T) {
 		providerexecutor.Policy{Routes: map[string]string{sharedses.ID: "remote"}})
 	require.NoError(t, err)
 	workspaceDescriptor := ses.RoutedDescriptor(router)
-	workspace, err := messaging.NewCatalog(workspaceDescriptor).BuildEmail(providers.SES,
+	workspace, err := messaging.NewCatalog(workspaceDescriptor).BuildEmail(providers.ID("ses"),
 		[]byte(`{"region":"eu-west-1","accessKeyId":"fixture","secretAccessKey":"fixture","from":"workspace@example.test"}`),
 		messaging.Deps{})
 	require.NoError(t, err)

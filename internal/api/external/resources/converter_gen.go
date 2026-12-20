@@ -2728,20 +2728,6 @@ func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[integration
 	externalapiIntegrationList.NextCursor = omitEmpty(source.Next)
 	return &externalapiIntegrationList, nil
 }
-func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) external.IntegrationProvider {
-	var externalapiIntegrationProvider external.IntegrationProvider
-	switch source {
-	case providers.Generic:
-		externalapiIntegrationProvider = external.IntegrationProviderGeneric
-	case providers.SES:
-		externalapiIntegrationProvider = external.IntegrationProviderSes
-	case providers.SMTP:
-		externalapiIntegrationProvider = external.IntegrationProviderSMTP
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiIntegrationProvider
-}
 func (c *ConverterImpl) IntegrationToResource(source integrations.View) (external.IntegrationResource, error) {
 	var externalapiIntegrationResource external.IntegrationResource
 	var pInt64 *int64
@@ -4039,7 +4025,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.En
 	var externalapiSendingDomainEnvelope external.SendingDomainEnvelope
 	externalapiSendingDomainEnvelope.IntegrationId = EntityID(source.IntegrationID)
 	externalapiSendingDomainEnvelope.IntegrationName = source.IntegrationName
-	externalapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
+	externalapiSendingDomainEnvelope.Provider = providerIDOut(source.Provider)
 	externalapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
 	externalapiSendingDomainEnvelope.MailFrom = envelopeMailFrom(c, source.MailFrom)
 	externalapiSendingDomainEnvelope.Records = c.MailFromRecordsToResource(source.Records)

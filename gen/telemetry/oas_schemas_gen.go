@@ -189,48 +189,6 @@ func (s *TelemetryEdition) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/TelemetryIntegrationKind
-type TelemetryIntegrationKind string
-
-const (
-	TelemetryIntegrationKindSMTP TelemetryIntegrationKind = "smtp"
-	TelemetryIntegrationKindSes  TelemetryIntegrationKind = "ses"
-)
-
-// AllValues returns all TelemetryIntegrationKind values.
-func (TelemetryIntegrationKind) AllValues() []TelemetryIntegrationKind {
-	return []TelemetryIntegrationKind{
-		TelemetryIntegrationKindSMTP,
-		TelemetryIntegrationKindSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelemetryIntegrationKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelemetryIntegrationKindSMTP:
-		return []byte(s), nil
-	case TelemetryIntegrationKindSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelemetryIntegrationKind) UnmarshalText(data []byte) error {
-	switch TelemetryIntegrationKind(data) {
-	case TelemetryIntegrationKindSMTP:
-		*s = TelemetryIntegrationKindSMTP
-		return nil
-	case TelemetryIntegrationKindSes:
-		*s = TelemetryIntegrationKindSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/TelemetryLocale
 type TelemetryLocale string
 
@@ -304,8 +262,8 @@ type TelemetryReport struct {
 	UsedExternalApi30d bool `json:"usedExternalApi30d"`
 	// At least one webhook endpoint is configured.
 	WebhooksConfigured bool `json:"webhooksConfigured"`
-	// The kinds of sending Integration in use, each at most once.
-	IntegrationKinds []TelemetryIntegrationKind `json:"integrationKinds"`
+	// The Channels a kept sending Integration sends on, each at most once.
+	SendingChannels []TelemetrySendingChannel `json:"sendingChannels"`
 }
 
 // GetSchemaVersion returns the value of SchemaVersion.
@@ -398,9 +356,9 @@ func (s *TelemetryReport) GetWebhooksConfigured() bool {
 	return s.WebhooksConfigured
 }
 
-// GetIntegrationKinds returns the value of IntegrationKinds.
-func (s *TelemetryReport) GetIntegrationKinds() []TelemetryIntegrationKind {
-	return s.IntegrationKinds
+// GetSendingChannels returns the value of SendingChannels.
+func (s *TelemetryReport) GetSendingChannels() []TelemetrySendingChannel {
+	return s.SendingChannels
 }
 
 // SetSchemaVersion sets the value of SchemaVersion.
@@ -493,10 +451,59 @@ func (s *TelemetryReport) SetWebhooksConfigured(val bool) {
 	s.WebhooksConfigured = val
 }
 
-// SetIntegrationKinds sets the value of IntegrationKinds.
-func (s *TelemetryReport) SetIntegrationKinds(val []TelemetryIntegrationKind) {
-	s.IntegrationKinds = val
+// SetSendingChannels sets the value of SendingChannels.
+func (s *TelemetryReport) SetSendingChannels(val []TelemetrySendingChannel) {
+	s.SendingChannels = val
 }
 
 // TelemetryReportsSubmitNoContent is response for TelemetryReportsSubmit operation.
 type TelemetryReportsSubmitNoContent struct{}
+
+// Ref: #/components/schemas/TelemetrySendingChannel
+type TelemetrySendingChannel string
+
+const (
+	TelemetrySendingChannelEmail    TelemetrySendingChannel = "email"
+	TelemetrySendingChannelSMS      TelemetrySendingChannel = "sms"
+	TelemetrySendingChannelTelegram TelemetrySendingChannel = "telegram"
+)
+
+// AllValues returns all TelemetrySendingChannel values.
+func (TelemetrySendingChannel) AllValues() []TelemetrySendingChannel {
+	return []TelemetrySendingChannel{
+		TelemetrySendingChannelEmail,
+		TelemetrySendingChannelSMS,
+		TelemetrySendingChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelemetrySendingChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelemetrySendingChannelEmail:
+		return []byte(s), nil
+	case TelemetrySendingChannelSMS:
+		return []byte(s), nil
+	case TelemetrySendingChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelemetrySendingChannel) UnmarshalText(data []byte) error {
+	switch TelemetrySendingChannel(data) {
+	case TelemetrySendingChannelEmail:
+		*s = TelemetrySendingChannelEmail
+		return nil
+	case TelemetrySendingChannelSMS:
+		*s = TelemetrySendingChannelSMS
+		return nil
+	case TelemetrySendingChannelTelegram:
+		*s = TelemetrySendingChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}

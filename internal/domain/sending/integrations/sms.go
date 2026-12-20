@@ -92,7 +92,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 	if err != nil {
 		return err
 	}
-	rows, err := client.Integration.Query().Where(integration.ProviderEQ(providers.Generic), integration.ChannelEQ(channels.SMS),
+	rows, err := client.Integration.Query().Where(integration.ChannelEQ(channels.SMS),
 		integration.DiscardedAtIsNil(), integration.IDNEQ(id)).
 		Select(integration.FieldConfigEncrypted).All(ctx)
 	if err != nil {

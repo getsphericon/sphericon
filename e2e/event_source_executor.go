@@ -72,14 +72,14 @@ func startEventSourceExecutor() (_ *eventSourceExecutor, execution, cache string
 	if err := os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: key}), 0o600); err != nil {
 		return nil, "", "", nil, err
 	}
-	service := func(transport *httptest.Server) config.VonageExecutor {
-		return config.VonageExecutor{
+	service := func(transport *httptest.Server) config.RemoteExecutor {
+		return config.RemoteExecutor{
 			Address: strings.TrimPrefix(transport.URL, "https://"),
 			CAFile:  certFile, CertFile: certFile, KeyFile: keyFile,
 		}
 	}
 	policy, err := json.Marshal(map[string]any{
-		"services": map[string]config.VonageExecutor{
+		"services": map[string]config.RemoteExecutor{
 			"primary": service(primary), "alternative": service(alternative),
 		},
 		"routes": map[string]string{examplecdp.ID: "primary"},

@@ -50,7 +50,6 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
   categories: ['sms'],
   capabilities: ['smsSend'],
   setup: 'accountSchema',
-  senderSetupMode: 'afterAccount',
   accountSchema: '',
   useSchemas: {
     smsSend: JSON.stringify({
@@ -91,7 +90,6 @@ test('keeps blank credentials on edit and requires new credentials on creation',
       body: [
         {
           ...vonage,
-          senderSetupMode: 'afterAccount',
           accountSchema: JSON.stringify({
             type: 'object',
             required: ['apiKey'],

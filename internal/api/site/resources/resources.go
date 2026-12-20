@@ -982,7 +982,6 @@ type Converter interface {
 	// goverter:map . EventSourcePaths | eventSourcePaths
 	// goverter:map IconURL IconUrl | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
-	// goverter:map . SenderSetupMode | senderSetupMode
 	// goverter:map EventSourceSetup | optEventSourceSetup
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
@@ -1732,8 +1731,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
 	// goverter:enum:transform value
-	IntegrationProviderToResource(source providers.Provider) siteapi.IntegrationProvider
-	// goverter:enum:transform value
 	SendingDomainEnvelopeStateToResource(source sendingdomains.EnvelopeState) siteapi.SendingDomainEnvelopeState
 	// goverter:enum:transform value
 	MailFromStatusToResource(source providers.MailFromStatus) siteapi.MailFromStatus
@@ -1950,16 +1947,6 @@ func useSchemasOut(schemas map[providercatalog.Capability]string) siteapi.SitePr
 
 func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
 	return c.ProviderSetupKindToResource(entry.Kind())
-}
-
-func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
-	if !providercatalog.UsesAccountSettings(entry.Setup) {
-		return siteapi.OptSenderSetupMode{}
-	}
-	if entry.SenderOptionsRequired() {
-		return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount)
-	}
-	return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeKnown)
 }
 
 func genericConfigKind(integrations.RedactedGeneric) siteapi.SiteGenericConfigKind {

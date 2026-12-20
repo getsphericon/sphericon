@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ID filters vertices based on their ID field.
@@ -417,36 +416,6 @@ func ChannelNotIn(vs ...channels.Channel) predicate.Integration {
 		v[i] = vs[i]
 	}
 	return predicate.Integration(sql.FieldNotIn(FieldChannel, v...))
-}
-
-// ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v providers.Provider) predicate.Integration {
-	vc := v
-	return predicate.Integration(sql.FieldEQ(FieldProvider, vc))
-}
-
-// ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v providers.Provider) predicate.Integration {
-	vc := v
-	return predicate.Integration(sql.FieldNEQ(FieldProvider, vc))
-}
-
-// ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...providers.Provider) predicate.Integration {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Integration(sql.FieldIn(FieldProvider, v...))
-}
-
-// ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...providers.Provider) predicate.Integration {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Integration(sql.FieldNotIn(FieldProvider, v...))
 }
 
 // ConfigEncryptedEQ applies the EQ predicate on the "config_encrypted" field.

@@ -57955,48 +57955,6 @@ func (s *IntegrationOptionDependencies) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes IntegrationProvider as json.
-func (s IntegrationProvider) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes IntegrationProvider from json.
-func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IntegrationProvider to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch IntegrationProvider(v) {
-	case IntegrationProviderSMTP:
-		*s = IntegrationProviderSMTP
-	case IntegrationProviderSes:
-		*s = IntegrationProviderSes
-	case IntegrationProviderGeneric:
-		*s = IntegrationProviderGeneric
-	default:
-		*s = IntegrationProvider(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s IntegrationProvider) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IntegrationProvider) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *IntegrationResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -91216,7 +91174,7 @@ func (s *SendingDomainEnvelope) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("provider")
-		s.Provider.Encode(e)
+		e.Str(s.Provider)
 	}
 	{
 		e.FieldStart("state")
@@ -91289,7 +91247,9 @@ func (s *SendingDomainEnvelope) Decode(d *jx.Decoder) error {
 		case "provider":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Provider.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Provider = string(v)
+				if err != nil {
 					return err
 				}
 				return nil

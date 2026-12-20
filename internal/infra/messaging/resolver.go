@@ -147,12 +147,12 @@ func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integr
 	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
 }
 
-// CatalogProvider is the key the catalog builds the sender of row by: its Provider, or for a Built-in
-// provider's sender (a generic sender with no Connection) the Provider id its config carries
-// (ADR 0319).
-func CatalogProvider(row *ent.Integration, config []byte) (providers.Provider, error) {
-	if !providers.BuiltIn(row.Provider, row.ConnectionID) {
-		return row.Provider, nil
+// CatalogProvider is the key the catalog builds the sender of row by: for a Built-in provider's
+// sender (one with no Connection) the Provider id its config carries, and for any other a generic
+// sender, whose key is empty (ADR 0319).
+func CatalogProvider(row *ent.Integration, config []byte) (providers.ID, error) {
+	if !providers.BuiltIn(row.ConnectionID) {
+		return "", nil
 	}
 	var stored struct {
 		ProviderID providers.ID `json:"providerId"`
@@ -160,5 +160,5 @@ func CatalogProvider(row *ent.Integration, config []byte) (providers.Provider, e
 	if err := json.Unmarshal(config, &stored); err != nil {
 		return "", err
 	}
-	return providers.Provider(stored.ProviderID), nil
+	return stored.ProviderID, nil
 }

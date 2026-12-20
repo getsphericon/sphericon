@@ -33813,56 +33813,6 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 	return m
 }
 
-// Concrete sending provider.
-// Ref: #/components/schemas/IntegrationProvider
-type IntegrationProvider string
-
-const (
-	IntegrationProviderSMTP    IntegrationProvider = "smtp"
-	IntegrationProviderSes     IntegrationProvider = "ses"
-	IntegrationProviderGeneric IntegrationProvider = "generic"
-)
-
-// AllValues returns all IntegrationProvider values.
-func (IntegrationProvider) AllValues() []IntegrationProvider {
-	return []IntegrationProvider{
-		IntegrationProviderSMTP,
-		IntegrationProviderSes,
-		IntegrationProviderGeneric,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s IntegrationProvider) MarshalText() ([]byte, error) {
-	switch s {
-	case IntegrationProviderSMTP:
-		return []byte(s), nil
-	case IntegrationProviderSes:
-		return []byte(s), nil
-	case IntegrationProviderGeneric:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *IntegrationProvider) UnmarshalText(data []byte) error {
-	switch IntegrationProvider(data) {
-	case IntegrationProviderSMTP:
-		*s = IntegrationProviderSMTP
-		return nil
-	case IntegrationProviderSes:
-		*s = IntegrationProviderSes
-		return nil
-	case IntegrationProviderGeneric:
-		*s = IntegrationProviderGeneric
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Request body for issuing a Telegram start link.
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
 type IssueTelegramStartLinkInput struct {
@@ -51392,71 +51342,6 @@ func (o OptSenderAttachmentSettings) Ptr() *SenderAttachmentSettings {
 	return &v
 }
 
-// NewOptSenderSetupMode returns new OptSenderSetupMode with value set to v.
-func NewOptSenderSetupMode(v SenderSetupMode) OptSenderSetupMode {
-	return OptSenderSetupMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSenderSetupMode is optional SenderSetupMode.
-type OptSenderSetupMode struct {
-	Value SenderSetupMode
-	Set   bool
-}
-
-// IsSet returns true if OptSenderSetupMode was set.
-func (o OptSenderSetupMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSenderSetupMode) Reset() {
-	var v SenderSetupMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSenderSetupMode) SetTo(v SenderSetupMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSenderSetupMode) Get() (v SenderSetupMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSenderSetupMode) Or(d SenderSetupMode) SenderSetupMode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSenderSetupModeFromPtr returns new OptSenderSetupMode with value set to *v.
-//
-// A nil v is not set.
-func NewOptSenderSetupModeFromPtr(v *SenderSetupMode) OptSenderSetupMode {
-	if v == nil {
-		return OptSenderSetupMode{}
-	}
-	return NewOptSenderSetupMode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSenderSetupMode) Ptr() *SenderSetupMode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSendingSource returns new OptSendingSource with value set to v.
 func NewOptSendingSource(v SendingSource) OptSendingSource {
 	return OptSendingSource{
@@ -64983,49 +64868,6 @@ func NewGenericAttachmentSettingsSenderAttachmentSettingsSum(v GenericAttachment
 	return s
 }
 
-// When the first sender can be supplied.
-// Ref: #/components/schemas/SenderSetupMode
-type SenderSetupMode string
-
-const (
-	SenderSetupModeKnown        SenderSetupMode = "known"
-	SenderSetupModeAfterAccount SenderSetupMode = "afterAccount"
-)
-
-// AllValues returns all SenderSetupMode values.
-func (SenderSetupMode) AllValues() []SenderSetupMode {
-	return []SenderSetupMode{
-		SenderSetupModeKnown,
-		SenderSetupModeAfterAccount,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SenderSetupMode) MarshalText() ([]byte, error) {
-	switch s {
-	case SenderSetupModeKnown:
-		return []byte(s), nil
-	case SenderSetupModeAfterAccount:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SenderSetupMode) UnmarshalText(data []byte) error {
-	switch SenderSetupMode(data) {
-	case SenderSetupModeKnown:
-		*s = SenderSetupModeKnown
-		return nil
-	case SenderSetupModeAfterAccount:
-		*s = SenderSetupModeAfterAccount
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A warning about one setting: a code from a closed set and the property of the Provider's schema it
 // concerns.
 // Ref: #/components/schemas/SenderWarning
@@ -65101,8 +64943,8 @@ type SendingDomainEnvelope struct {
 	IntegrationId EntityId `json:"integrationId"`
 	// The Integration's name.
 	IntegrationName string `json:"integrationName"`
-	// Its provider.
-	Provider IntegrationProvider `json:"provider"`
+	// The id of its account's Provider.
+	Provider string `json:"provider"`
 	// Where the envelope is set.
 	State SendingDomainEnvelopeState `json:"state"`
 	// The custom MAIL FROM; null unless `state` is `custom`.
@@ -65128,7 +64970,7 @@ func (s *SendingDomainEnvelope) GetIntegrationName() string {
 }
 
 // GetProvider returns the value of Provider.
-func (s *SendingDomainEnvelope) GetProvider() IntegrationProvider {
+func (s *SendingDomainEnvelope) GetProvider() string {
 	return s.Provider
 }
 
@@ -65168,7 +65010,7 @@ func (s *SendingDomainEnvelope) SetIntegrationName(val string) {
 }
 
 // SetProvider sets the value of Provider.
-func (s *SendingDomainEnvelope) SetProvider(val IntegrationProvider) {
+func (s *SendingDomainEnvelope) SetProvider(val string) {
 	s.Provider = val
 }
 
@@ -84604,9 +84446,8 @@ type SiteProviderCatalogEntry struct {
 	Capabilities []ProviderCapability `json:"capabilities"`
 	Setup        ProviderSetup        `json:"setup"`
 	// Present when `setup` is `unsupportedProvider` because of a setup schema.
-	Unsupported     OptProviderUnsupported `json:"unsupported"`
-	AccountSchema   string                 `json:"accountSchema"`
-	SenderSetupMode OptSenderSetupMode     `json:"senderSetupMode"`
+	Unsupported   OptProviderUnsupported `json:"unsupported"`
+	AccountSchema string                 `json:"accountSchema"`
 	// The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by
 	// Capability.
 	UseSchemas        SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
@@ -84699,11 +84540,6 @@ func (s *SiteProviderCatalogEntry) GetUnsupported() OptProviderUnsupported {
 // GetAccountSchema returns the value of AccountSchema.
 func (s *SiteProviderCatalogEntry) GetAccountSchema() string {
 	return s.AccountSchema
-}
-
-// GetSenderSetupMode returns the value of SenderSetupMode.
-func (s *SiteProviderCatalogEntry) GetSenderSetupMode() OptSenderSetupMode {
-	return s.SenderSetupMode
 }
 
 // GetUseSchemas returns the value of UseSchemas.
@@ -84844,11 +84680,6 @@ func (s *SiteProviderCatalogEntry) SetUnsupported(val OptProviderUnsupported) {
 // SetAccountSchema sets the value of AccountSchema.
 func (s *SiteProviderCatalogEntry) SetAccountSchema(val string) {
 	s.AccountSchema = val
-}
-
-// SetSenderSetupMode sets the value of SenderSetupMode.
-func (s *SiteProviderCatalogEntry) SetSenderSetupMode(val OptSenderSetupMode) {
-	s.SenderSetupMode = val
 }
 
 // SetUseSchemas sets the value of UseSchemas.

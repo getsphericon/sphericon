@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // providerKind is what the life of an Integration does differently per provider: the Inbound
@@ -71,17 +70,11 @@ type configEdit struct {
 	afterCommit func(ctx context.Context, s *ent.Scoped, saved *ent.Integration)
 }
 
-// kindOf is the provider's kind; a value that names no provider is errUnknownProvider.
-func kindOf(p providers.Provider) (providerKind, error) {
-	switch p {
-	case providers.Generic:
-		// A generic sender of the SMS Channel points its Provider's callbacks at the hook (ADR 0308).
-		return providerKind{redact: redactGeneric, repoint: (*Module).repointGeneric}, nil
-	case providers.SMTP, providers.SES:
-		// Their senders are generic ones now (ADR 0319); none is stored under these providers.
-		return providerKind{}, errUnknownProvider
-	}
-	return providerKind{}, errUnknownProvider
+// kindOf is the kind of every sender: a generic one (ADR 0319). What a Provider that takes a hook
+// URL adds to it comes from its manifest (genericKind).
+func kindOf() providerKind {
+	// A generic sender of the SMS Channel points its Provider's callbacks at the hook (ADR 0308).
+	return providerKind{redact: redactGeneric, repoint: (*Module).repointGeneric}
 }
 
 // ConfigKind names what a stored config is.

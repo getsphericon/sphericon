@@ -54,7 +54,7 @@ func TestSiteSendingDomainShowsACustomMailFromOfSES(t *testing.T) {
 
 	ses := envelopeOf(t, res, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateCustom, ses.State)
-	assert.Equal(t, siteapi.IntegrationProviderGeneric, ses.Provider)
+	assert.Equal(t, "ses", ses.Provider)
 	require.False(t, ses.MailFrom.Null, "a custom envelope carries its MAIL FROM")
 	assert.Equal(t, "bounce.news.acme.com", ses.MailFrom.Value.Domain)
 	assert.Equal(t, siteapi.MailFromStatusFailed, ses.MailFrom.Value.Status)
@@ -104,7 +104,7 @@ func TestSiteSendingDomainShowsAnSMTPRelayAsSetAtItsProviderAndNoTestInbox(t *te
 
 	smtp := envelopeOf(t, res, fixtures.IntegrationAcmeDefaultID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateSetAtProvider, smtp.State)
-	assert.Equal(t, siteapi.IntegrationProviderGeneric, smtp.Provider)
+	assert.Equal(t, "smtp", smtp.Provider)
 	assert.True(t, smtp.MailFrom.Null, "no record for an SMTP relay")
 	assert.True(t, smtp.CheckedAt.Null, "an SMTP relay is asked nothing")
 	// A Built-in provider's sender, the Test inbox, is a generic one with no Connection.

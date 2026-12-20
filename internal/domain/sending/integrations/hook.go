@@ -57,10 +57,7 @@ func capabilityOf(channel channels.Channel) integrationv1.Capability {
 // genericKind is the kind of a generic sender of the Provider on the Channel: what the life of a
 // sender does differently for a Provider that takes a hook URL, from its manifest and nothing else.
 func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel channels.Channel) providerKind {
-	kind, err := kindOf(providers.Generic)
-	if err != nil {
-		return kind
-	}
+	kind := kindOf()
 	if channel.SetsUpSMSAccount() {
 		// An SMS sender claims its number and points the Provider's callbacks at the hook itself
 		// (ADR 0308), with the outcome stored as its Callback setup, not through ConfigureHook.
@@ -94,13 +91,8 @@ func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel
 	return kind
 }
 
-// kindOfRow is the kind of the sender row: its typed kind, or for a generic sender what its
-// Provider's manifest makes of it.
+// kindOfRow is the kind of the sender row: what its Provider's manifest makes of it.
 func (m *Module) kindOfRow(ctx context.Context, row *ent.Integration) (providerKind, error) {
-	kind, err := kindOf(row.Provider)
-	if err != nil || row.Provider != providers.Generic {
-		return kind, err
-	}
 	cfg, err := m.Redact(row)
 	if err != nil {
 		return providerKind{}, err

@@ -559,7 +559,7 @@ var TransportOnly = []TransportBound{
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceId", Doc: telemetryDoc},
-	{Spec: telemetry, Schema: telemetryReport, Property: "integrationKinds", Doc: telemetryDoc},
+	{Spec: telemetry, Schema: telemetryReport, Property: "sendingChannels", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "os", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "postgresMajor", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "schemaVersion", Doc: telemetryDoc},

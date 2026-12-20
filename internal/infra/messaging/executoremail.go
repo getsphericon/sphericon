@@ -210,7 +210,7 @@ type genericEmailConfig struct {
 func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescriptor {
 	checker, _ := executor.(providerexec.ConnectionChecker)
 	return ProviderDescriptor{
-		Provider: providers.Generic, Channel: channels.Email,
+		Channel: channels.Email,
 		Build: func(raw []byte, deps Deps) (any, error) {
 			var cfg genericEmailConfig
 			if err := json.Unmarshal(raw, &cfg); err != nil {

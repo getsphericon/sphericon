@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"encoding/pem"
 	"net"
 	"os"
@@ -36,8 +37,12 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cfg.DatabaseURL = testhelper.RealDBURL(t)
-	cfg.ProviderExecution = ""
-	cfg.VonageExecutor = transport
+	execution, err := json.Marshal(map[string]any{
+		"services": map[string]config.RemoteExecutor{"sms": transport}, "routes": map[string]string{"vonage": "sms"},
+	})
+	require.NoError(t, err)
+	cfg.ProviderExecution = string(execution)
+	cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 	executor, err := do.Invoke[providerexec.Executor](injector)
@@ -71,7 +76,7 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	require.Equal(t, caller.SpanContext().TraceID(), rpcClient.SpanContext().TraceID())
 }
 
-func providerExecutorServer(t *testing.T, provider providerexec.Provider, options ...grpc.ServerOption) (clientConfig config.VonageExecutor, stop func()) {
+func providerExecutorServer(t *testing.T, provider providerexec.Provider, options ...grpc.ServerOption) (clientConfig config.RemoteExecutor, stop func()) {
 	t.Helper()
 	listener := listen(t)
 	host, _, err := net.SplitHostPort(listener.Addr().String())
@@ -95,7 +100,7 @@ func providerExecutorServer(t *testing.T, provider providerexec.Provider, option
 		require.NoError(t, <-done)
 	})
 
-	return config.VonageExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}, server.Stop
+	return config.RemoteExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}, server.Stop
 }
 
 type senderOptionFixture struct{}

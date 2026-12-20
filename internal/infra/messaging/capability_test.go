@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -34,18 +35,20 @@ func (r *recordingCapturer) Capture(_ context.Context, c messaging.Captured) err
 func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
 	catalog := messaging.NewCatalog(
 		messaging.ProviderDescriptor{
-			Provider: providers.SMTP,
+			Provider: providers.ID("smtp"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return silentSender{}, nil },
 		},
 		messaging.ProviderDescriptor{
-			Provider: providers.SES,
+			Provider: providers.ID("ses"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return keepingSender{}, nil },
 		},
 	)
 
-	silent, err := catalog.BuildEmail(providers.SMTP, nil, messaging.Deps{})
+	silent, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
 	require.NoError(t, err)
-	kept, err := catalog.BuildEmail(providers.SES, nil, messaging.Deps{})
+	kept, err := catalog.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
 	require.NoError(t, err)
 
 	assert.True(t, messaging.DeliversOutside(silent), "a sender that says nothing delivers outside")
@@ -57,14 +60,15 @@ func TestBuilderReceivesItsDependencies(t *testing.T) {
 	capturer := &recordingCapturer{}
 	var got messaging.Deps
 	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.SMTP,
+		Provider: providers.ID("smtp"),
+		Channel:  channels.Email,
 		Build: func(_ []byte, deps messaging.Deps) (any, error) {
 			got = deps
 			return silentSender{}, nil
 		},
 	})
 
-	_, err := catalog.BuildEmail(providers.SMTP, nil, messaging.Deps{Capturer: capturer})
+	_, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{Capturer: capturer})
 	require.NoError(t, err)
 
 	require.NoError(t, got.Capturer.Capture(t.Context(), messaging.Captured{Message: messaging.EmailMessage{Subject: "kept"}}))

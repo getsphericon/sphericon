@@ -162,12 +162,6 @@ model SiteEventSourcePaths {
   testDelivery: string;
 }
 
-/** When the first sender can be supplied. */
-enum SenderSetupMode {
-  known,
-  afterAccount,
-}
-
 /** Ordered, plain-text instructions supplied by the Provider. */
 model SiteProviderSetupSection {
   title: string;
@@ -219,7 +213,6 @@ model SiteProviderInboundAdapter {
 
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
-  senderSetupMode?: SenderSetupMode;
 
   /** The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability. */
   useSchemas: Record<string>;

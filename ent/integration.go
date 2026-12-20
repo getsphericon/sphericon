@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Integration is the model entity for the Integration schema.
@@ -38,8 +37,6 @@ type Integration struct {
 	Name string `json:"name,omitempty"`
 	// Channel holds the value of the "channel" field.
 	Channel channels.Channel `json:"channel,omitempty"`
-	// Provider holds the value of the "provider" field.
-	Provider providers.Provider `json:"provider,omitempty"`
 	// ConfigEncrypted holds the value of the "config_encrypted" field.
 	ConfigEncrypted string `json:"-"`
 	// ConnectionID holds the value of the "connection_id" field.
@@ -187,7 +184,7 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
+		case integration.FieldName, integration.FieldChannel, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
 			values[i] = new(sql.NullString)
 		case integration.FieldCreatedAt, integration.FieldUpdatedAt, integration.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
@@ -254,12 +251,6 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = channels.Channel(value.String)
-			}
-		case integration.FieldProvider:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider", values[i])
-			} else if value.Valid {
-				_m.Provider = providers.Provider(value.String)
 			}
 		case integration.FieldConfigEncrypted:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -422,9 +413,6 @@ func (_m *Integration) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("channel=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Channel))
-	builder.WriteString(", ")
-	builder.WriteString("provider=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Provider))
 	builder.WriteString(", ")
 	builder.WriteString("config_encrypted=<sensitive>")
 	builder.WriteString(", ")

@@ -102,12 +102,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("permissionNeeded", value); }
         }
 #endif
-        /// <summary>Its provider</summary>
-        public global::Sphericon.Generated.Models.IntegrationProvider? Provider
+        /// <summary>The id of its account&apos;s Provider</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Provider
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationProvider?>("provider"); }
+            get { return BackingStore?.Get<string?>("provider"); }
             set { BackingStore?.Set("provider", value); }
         }
+#nullable restore
+#else
+        public string Provider
+        {
+            get { return BackingStore?.Get<string>("provider"); }
+            set { BackingStore?.Set("provider", value); }
+        }
+#endif
         /// <summary>Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -161,7 +171,7 @@ namespace Sphericon.Generated.Models
                 { "integrationName", n => { IntegrationName = n.GetStringValue(); } },
                 { "mailFrom", n => { MailFrom = n.GetObjectValue<global::Sphericon.Generated.Models.SendingDomainMailFrom>(global::Sphericon.Generated.Models.SendingDomainMailFrom.CreateFromDiscriminatorValue); } },
                 { "permissionNeeded", n => { PermissionNeeded = n.GetObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded>(global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded.CreateFromDiscriminatorValue); } },
-                { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>(); } },
+                { "provider", n => { Provider = n.GetStringValue(); } },
                 { "records", n => { Records = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.MailFromRecord>(global::Sphericon.Generated.Models.MailFromRecord.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.SendingDomainEnvelopeState>(); } },
             };
@@ -178,7 +188,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("integrationName", IntegrationName);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainMailFrom>("mailFrom", MailFrom);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded>("permissionNeeded", PermissionNeeded);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>("provider", Provider);
+            writer.WriteStringValue("provider", Provider);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.MailFromRecord>("records", Records);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SendingDomainEnvelopeState>("state", State);
             writer.WriteAdditionalData(AdditionalData);

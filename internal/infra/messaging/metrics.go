@@ -58,7 +58,7 @@ func RecordSendOutcome(ctx context.Context, provider string, status SendStatus) 
 type instrumentedSender struct {
 	EmailSender
 
-	provider providers.Provider
+	provider providers.ID
 }
 
 // providerAs reports the provider's own C behind sender, looking through the decorator: a type

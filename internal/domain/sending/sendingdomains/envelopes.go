@@ -36,7 +36,7 @@ const (
 type Envelope struct {
 	IntegrationID   int64
 	IntegrationName string
-	Provider        providers.Provider
+	Provider        providers.ID
 	State           EnvelopeState
 	Records         []MailFromRecord
 	// MailFrom is the custom MAIL FROM; set only when State is EnvelopeCustom.
@@ -136,7 +136,7 @@ func envelopeStateOf(s sendingenvelope.State) EnvelopeState {
 // envelopeOf is the envelope of integ as row, the last read of it for the domain (nil when none
 // was made), says.
 func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEnvelope) Envelope {
-	env := Envelope{IntegrationID: integ.Row.ID, IntegrationName: integ.Row.Name, Provider: integ.Row.Provider}
+	env := Envelope{IntegrationID: integ.Row.ID, IntegrationName: integ.Row.Name, Provider: integ.ProviderID}
 	switch {
 	case !integ.KeepsEnvelope:
 		env.State = EnvelopeSetAtProvider

@@ -242,7 +242,7 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	}
 	*e = MessageDelivery{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		StatusCode: "5.1.1", BounceKind: systemevent.BounceKindHard, Provider: "ses", SendingDomain: "mail.example.com",
+		StatusCode: "5.1.1", BounceKind: systemevent.BounceKindHard, Provider: "example-mail", SendingDomain: "mail.example.com",
 		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
 		Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
 		AutomationID: sampleAutomation,

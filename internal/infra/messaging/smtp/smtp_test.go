@@ -603,8 +603,8 @@ func TestDefaultFrom(t *testing.T) {
 
 func TestDescriptorValidate(t *testing.T) {
 	d := smtp.Descriptor()
-	assert.Equal(t, channels.Email, d.Provider.Channel())
-	assert.Equal(t, providers.SMTP, d.Provider)
+	assert.Equal(t, channels.Email, d.Channel)
+	assert.Equal(t, providers.ID("smtp"), d.Provider)
 
 	cases := map[string]struct {
 		cfg     string

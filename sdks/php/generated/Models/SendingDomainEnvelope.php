@@ -83,7 +83,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
             'integrationName' => fn(ParseNode $n) => $o->setIntegrationName($n->getStringValue()),
             'mailFrom' => fn(ParseNode $n) => $o->setMailFrom($n->getObjectValue([SendingDomainMailFrom::class, 'createFromDiscriminatorValue'])),
             'permissionNeeded' => fn(ParseNode $n) => $o->setPermissionNeeded($n->getObjectValue([SendingDomainEnvelope_permissionNeeded::class, 'createFromDiscriminatorValue'])),
-            'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(IntegrationProvider::class)),
+            'provider' => fn(ParseNode $n) => $o->setProvider($n->getStringValue()),
             'records' => fn(ParseNode $n) => $o->setRecords($n->getCollectionOfObjectValues([MailFromRecord::class, 'createFromDiscriminatorValue'])),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(SendingDomainEnvelopeState::class)),
         ];
@@ -138,12 +138,12 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the provider property value. Its provider
-     * @return IntegrationProvider|null
+     * Gets the provider property value. The id of its account's Provider
+     * @return string|null
     */
-    public function getProvider(): ?IntegrationProvider {
+    public function getProvider(): ?string {
         $val = $this->getBackingStore()->get('provider');
-        if (is_null($val) || $val instanceof IntegrationProvider) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'provider'");
@@ -185,7 +185,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
         $writer->writeStringValue('integrationName', $this->getIntegrationName());
         $writer->writeObjectValue('mailFrom', $this->getMailFrom());
         $writer->writeObjectValue('permissionNeeded', $this->getPermissionNeeded());
-        $writer->writeEnumValue('provider', $this->getProvider());
+        $writer->writeStringValue('provider', $this->getProvider());
         $writer->writeCollectionOfObjectValues('records', $this->getRecords());
         $writer->writeEnumValue('state', $this->getState());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -248,10 +248,10 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the provider property value. Its provider
-     * @param IntegrationProvider|null $value Value to set for the provider property.
+     * Sets the provider property value. The id of its account's Provider
+     * @param string|null $value Value to set for the provider property.
     */
-    public function setProvider(?IntegrationProvider $value): void {
+    public function setProvider(?string $value): void {
         $this->getBackingStore()->set('provider', $value);
     }
 

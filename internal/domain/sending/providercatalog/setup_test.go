@@ -121,7 +121,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 	}
 	require.Empty(t, read(), "the remote manifest overrides the embedded opt-in")
 	remote.manifest.PeriodicSendQuota = true
-	require.Equal(t, []providers.ID{providers.SES.ID()}, read())
+	require.Equal(t, []providers.ID{providers.ID("ses")}, read())
 	remote.manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
 	require.Empty(t, read(), "a restricted provider cannot receive background checks")
 }

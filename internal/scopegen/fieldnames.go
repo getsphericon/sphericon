@@ -179,7 +179,7 @@ var wordBoundary = regexp.MustCompile(`[_.\-]+|([a-z0-9])([A-Z])`)
 var initialisms = map[string]string{
 	"id": "ID", "ids": "IDs", "url": "URL", "urls": "URLs", "uri": "URI", "uris": "URIs", "ip": "IP",
 	"api": "API", "http": "HTTP", "html": "HTML", "json": "JSON", "dns": "DNS", "ttl": "TTL",
-	"uuid": "UUID", "smtp": "SMTP", "dkim": "DKIM", "jwt": "JWT",
+	"uuid": "UUID", "dkim": "DKIM", "jwt": "JWT",
 }
 
 // goName is the Go name of a json field name: `redirect_uris` is `RedirectURIs`, `logoUrl` is

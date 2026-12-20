@@ -1,7 +1,7 @@
 import type { ButtonProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 
-import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { ButtonLink } from '../RouterLink.tsx'
 import { senderPageLink } from './senderLink.ts'
 
@@ -10,19 +10,17 @@ import { senderPageLink } from './senderLink.ts'
 export function ContinueSetupLink({
   workspaceId,
   sender,
-  connections,
   children,
   ...button
 }: ButtonProps & {
   workspaceId: string
   sender: SiteIntegrationResource
-  connections: ConnectionResource[]
   target?: '_blank'
   rel?: string
   children: ReactNode
 }) {
   return (
-    <ButtonLink {...button} {...senderPageLink(workspaceId, sender, connections)}>
+    <ButtonLink {...button} {...senderPageLink(workspaceId, sender)}>
       {children}
     </ButtonLink>
   )

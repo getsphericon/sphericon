@@ -68,7 +68,7 @@ module Sphericon
           @backing_store.set("permissionNeeded", value)
         end
 
-        # Its provider
+        # The id of its account's Provider
         def provider
           @backing_store.get("provider")
         end
@@ -120,7 +120,7 @@ module Sphericon
             "integrationName" => ->(n) { @backing_store.set("integrationName", n.get_string_value) },
             "mailFrom" => ->(n) { @backing_store.set("mailFrom", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingDomainMailFrom.create_from_discriminator_value(pn) })) },
             "permissionNeeded" => ->(n) { @backing_store.set("permissionNeeded", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingDomainEnvelopePermissionNeeded.create_from_discriminator_value(pn) })) },
-            "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::IntegrationProvider)) },
+            "provider" => ->(n) { @backing_store.set("provider", n.get_string_value) },
             "records" => ->(n) { @backing_store.set("records", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::MailFromRecord.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::SendingDomainEnvelopeState)) }
           }
@@ -137,7 +137,7 @@ module Sphericon
           writer.write_string_value("integrationName", @backing_store.get("integrationName"))
           writer.write_object_value("mailFrom", @backing_store.get("mailFrom"))
           writer.write_object_value("permissionNeeded", @backing_store.get("permissionNeeded"))
-          writer.write_enum_value("provider", @backing_store.get("provider"))
+          writer.write_string_value("provider", @backing_store.get("provider"))
           writer.write_collection_of_object_values("records", @backing_store.get("records"))
           writer.write_enum_value("state", @backing_store.get("state"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

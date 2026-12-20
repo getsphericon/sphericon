@@ -170,7 +170,6 @@ module Sphericon
       autoload :IntegrationChannel, ::File.expand_path("integration_channel", __dir__)
       autoload :IntegrationConfigInputKind, ::File.expand_path("integration_config_input_kind", __dir__)
       autoload :IntegrationConfigKind, ::File.expand_path("integration_config_kind", __dir__)
-      autoload :IntegrationProvider, ::File.expand_path("integration_provider", __dir__)
       autoload :LineFilterInputKind, ::File.expand_path("line_filter_input_kind", __dir__)
       autoload :LineFilterKind, ::File.expand_path("line_filter_kind", __dir__)
       autoload :LineFilterPropertyLeafInputKind, ::File.expand_path("line_filter_property_leaf_input_kind", __dir__)

@@ -16,7 +16,6 @@ import { siteProvider, testId, workspace as workspacePayload } from '../../../te
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { docsLink } from '../../../utils/docs.ts'
 import { NewSendingAccountPage } from './new-sending-account.tsx'
 
 const object = (required: string[], properties: Record<string, unknown>) =>
@@ -218,11 +217,18 @@ test('looks the sender choices up with the access of the first step and saves no
 test('links to the setup guide of the Provider the account is for', async () => {
   worker.use(
     handleSiteConnectionsCatalog({
-      body: [{ ...madeUp, providerId: 'ses', displayName: 'Amazon SES', setup: 'accountSchema' }],
+      body: [
+        {
+          ...madeUp,
+          displayName: 'Example Mail',
+          documentationUrl: 'https://docs.example.com/example-mail',
+          setup: 'accountSchema',
+        },
+      ],
     }),
   )
-  const { screen } = await render('ses')
+  const { screen } = await render(madeUp.providerId)
   await expect
-    .element(screen.getByRole('link', { name: 'How to connect Amazon SES' }))
-    .toHaveAttribute('href', docsLink('integration-ses'))
+    .element(screen.getByRole('link', { name: 'How to connect Example Mail' }))
+    .toHaveAttribute('href', 'https://docs.example.com/example-mail')
 })

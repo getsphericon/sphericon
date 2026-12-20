@@ -24,7 +24,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",
 		IsDefault: true,
-		Config:    emailSender(providers.SMTP.ID(), fixtures.ConnectionAcmeSmtpID, "news@example.com"),
+		Config:    emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@example.com"),
 	})
 
 	require.ErrorIs(t, err, integrations.ErrDefaultConflict)
@@ -43,7 +43,7 @@ func defaultSavedJustBefore() ent.Hook {
 				raced = true
 				// test writes: the default a concurrent request saves between this one's clear and its insert
 				testhelper.UnscopedOf(im.Client()).Integration.Create().SetWorkspaceID(fixtures.AcmeID).SetName("Saved meanwhile").
-					SetChannel(channels.Email).SetProvider(providers.SMTP).SetConfigEncrypted("{}").
+					SetChannel(channels.Email).SetConfigEncrypted("{}").
 					SetIngestKey("omik_test_savedmeanwhile").SetEnabled(true).SetIsDefault(true).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)

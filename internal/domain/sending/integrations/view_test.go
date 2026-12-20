@@ -27,7 +27,7 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.IntegrationAcmeSesID), v.Row.ID)
 	require.NotNil(t, v.Config.Generic)
-	assert.Equal(t, providers.SES.ID(), v.Config.Generic.ProviderID)
+	assert.Equal(t, providers.ID("ses"), v.Config.Generic.ProviderID)
 	assert.Equal(t, map[string]string{"from": "hello@codebasics.dev"}, v.Config.Generic.Values, "the sender shows its settings, the credentials stay with the Connection")
 	assert.Equal(t, "hello@codebasics.dev", v.Config.Generic.Address, "a sender is shown by the field its use schema names")
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmeses", v.HookURL)

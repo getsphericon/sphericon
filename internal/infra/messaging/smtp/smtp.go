@@ -15,6 +15,7 @@ import (
 	transport "github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -59,7 +60,8 @@ func RoutedDescriptor(allowPrivate bool, executor providerexec.EmailExecutor) me
 
 func descriptor(allowPrivate bool, executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
-		Provider: providers.SMTP,
+		Provider: transport.ID,
+		Channel:  channels.Email,
 		Validate: func(raw []byte) error { return validate(raw, allowPrivate) },
 		Build: func(raw []byte, deps messaging.Deps) (any, error) {
 			cfg, err := parse(raw)

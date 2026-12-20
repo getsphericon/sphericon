@@ -22,29 +22,24 @@ func (m *Module) emailSender(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 	if integ.InboundAdapter != nil {
 		deps.InboundAdapter = *integ.InboundAdapter
 	}
-	if integ.Provider == providers.Generic {
-		if integ.ConnectionID == nil {
-			return nil, messaging.ErrNoProvider
-		}
-		account, err := m.accounts.Authorize(ctx, s, *integ.ConnectionID, true)
-		if errors.Is(err, connections.ErrNotFound) {
-			return nil, messaging.ErrNoProvider
-		}
-		if err != nil {
-			return nil, err
-		}
-		deps.SMSAuthorization = messaging.SMSAuthorization{
-			Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-		}
+	if integ.ConnectionID == nil {
+		return nil, messaging.ErrNoProvider
 	}
-	return m.catalog.BuildEmail(integ.Provider, config, deps)
+	account, err := m.accounts.Authorize(ctx, s, *integ.ConnectionID, true)
+	if errors.Is(err, connections.ErrNotFound) {
+		return nil, messaging.ErrNoProvider
+	}
+	if err != nil {
+		return nil, err
+	}
+	deps.SMSAuthorization = messaging.SMSAuthorization{
+		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(),
+	}
+	return m.catalog.BuildEmail("", config, deps)
 }
 
-// accountProvider is the Provider of a generic sender's account; blank for any other Integration.
+// accountProvider is the Provider of a sender's account.
 func (m *Module) accountProvider(integ *ent.Integration) (providers.ID, error) {
-	if integ.Provider != providers.Generic {
-		return "", nil
-	}
 	stored, err := m.storedGeneric(integ)
 	return stored.ProviderID, err
 }

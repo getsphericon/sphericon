@@ -1560,8 +1560,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
-	IntegrationProviderToResource(source providers.Provider) externalapi.IntegrationProvider
-	// goverter:enum:transform value
 	SendingDomainEnvelopeStateToResource(source sendingdomains.EnvelopeState) externalapi.SendingDomainEnvelopeState
 	// goverter:enum:transform value
 	MailFromStatusToResource(source providers.MailFromStatus) externalapi.MailFromStatus

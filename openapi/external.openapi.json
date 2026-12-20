@@ -25501,7 +25501,7 @@
               {
                 "id": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
                 "name": "SMS account",
-                "providerId": "vonage",
+                "providerId": "example-sms",
                 "settingsVersion": 1,
                 "paused": false,
                 "managed": false,
@@ -25655,7 +25655,7 @@
           {
             "id": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
             "name": "SMS account",
-            "providerId": "vonage",
+            "providerId": "example-sms",
             "settingsVersion": 1,
             "paused": false,
             "managed": false,
@@ -28978,7 +28978,7 @@
         "examples": [
           {
             "name": "SMS account",
-            "providerId": "vonage",
+            "providerId": "example-sms",
             "authorization": {
               "apiKey": "example-key",
               "apiSecret": "example-secret"
@@ -29284,7 +29284,7 @@
             "maxPerSecond": 10,
             "config": {
               "kind": "generic",
-              "providerId": "smtp",
+              "providerId": "example-mail",
               "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
               "channel": "email",
               "values": {
@@ -31842,7 +31842,7 @@
                 "type": "null"
               }
             ],
-            "description": "The provider that reported it, such as `ses`"
+            "description": "The provider that reported it, its id in the provider catalog"
           },
           "reason": {
             "anyOf": [
@@ -35810,7 +35810,7 @@
                 },
                 "config": {
                   "kind": "generic",
-                  "providerId": "smtp",
+                  "providerId": "example-mail",
                   "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
                   "channel": "email",
                   "values": {
@@ -35839,11 +35839,6 @@
           "type": "string"
         },
         "description": "The upstream settings that determine the available resources."
-      },
-      "IntegrationProvider": {
-        "type": "string",
-        "enum": ["smtp", "ses", "generic"],
-        "description": "Concrete sending provider"
       },
       "IntegrationResource": {
         "type": "object",
@@ -36003,7 +35998,7 @@
             },
             "config": {
               "kind": "generic",
-              "providerId": "smtp",
+              "providerId": "example-mail",
               "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
               "channel": "email",
               "values": {
@@ -42997,8 +42992,8 @@
             "description": "The Integration's name"
           },
           "provider": {
-            "$ref": "#/components/schemas/IntegrationProvider",
-            "description": "Its provider"
+            "type": "string",
+            "description": "The id of its account's Provider"
           },
           "state": {
             "$ref": "#/components/schemas/SendingDomainEnvelopeState",

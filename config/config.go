@@ -280,8 +280,6 @@ type Environment struct {
 	// with its first label `messaging` instead of `api`; a base whose host does not start with
 	// `api.` (a proxy, a test's fake) takes both APIs' calls.
 	TwilioAPIURL string `env:"SPHERICON_TWILIO_API_URL" envDefault:"https://api.twilio.com"`
-	// The optional mutually authenticated remote executor for Vonage SMS.
-	VonageExecutor VonageExecutor
 	// JSON object for Provider execution. The "services" map gives each named remote its
 	// "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 	// or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
@@ -318,7 +316,7 @@ type Environment struct {
 
 	// The provider of the Instance's own mail (verification, password reset, invitations): `smtp`,
 	// through `SPHERICON_SMTP_HOST`, or `ses`, through the `SPHERICON_SES_*` credentials.
-	SystemEmailProvider providers.Provider `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER" envDefault:"smtp"`
+	SystemEmailProvider providers.ID `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER" envDefault:"smtp"`
 	// The bare From address of the Instance's own mail, such as `noreply@example.com`.
 	SystemEmailFrom string `env:"SPHERICON_SYSTEM_EMAIL_FROM" envDefault:"noreply@sphericon.localhost"`
 	// The display name of the From of the Instance's own mail; empty sends the bare address.
@@ -335,17 +333,18 @@ type Environment struct {
 	SESSecretAccessKey string `env:"SPHERICON_SES_SECRET_ACCESS_KEY"`
 }
 
-// VonageExecutor configures the app's private gRPC connection to an integrations daemon.
-type VonageExecutor struct {
-	// Private gRPC endpoint as `host:port` for Vonage SMS, such as `executor.example.com:8443`.
-	// The server certificate must match the host. Route Telegram through SPHERICON_PROVIDER_EXECUTION.
-	Address string `env:"SPHERICON_VONAGE_EXECUTOR_ADDRESS" json:"address"`
-	// Path to the PEM trust bundle for the executor's server certificate. Required with the address.
-	CAFile string `env:"SPHERICON_VONAGE_EXECUTOR_CA_FILE" json:"caFile"`
-	// Path to the app's PEM client certificate chain. Required with the address.
-	CertFile string `env:"SPHERICON_VONAGE_EXECUTOR_CERT_FILE" json:"certFile"`
-	// Path to the PEM private key for the app's client certificate. Required with the address.
-	KeyFile string `env:"SPHERICON_VONAGE_EXECUTOR_KEY_FILE" json:"keyFile"`
+// RemoteExecutor is one named remote of SPHERICON_PROVIDER_EXECUTION: the app's private, mutually
+// authenticated gRPC connection to an integrations daemon.
+type RemoteExecutor struct {
+	// Private gRPC endpoint as `host:port`, such as `executor.example.com:8443`. The server
+	// certificate must match the host.
+	Address string `json:"address"`
+	// Path to the PEM trust bundle for the executor's server certificate.
+	CAFile string `json:"caFile"`
+	// Path to the app's PEM client certificate chain.
+	CertFile string `json:"certFile"`
+	// Path to the PEM private key for the app's client certificate.
+	KeyFile string `json:"keyFile"`
 }
 
 // Listener is the public listener's variable, which the container health check reads on its own
@@ -516,8 +515,12 @@ func (c *Config) SecureCookies() bool { return c.AppURL.Secure() }
 // SystemMailConfigured reports whether the Instance has outbound mail, that is, a System
 // sender: the SES provider, or SMTP with a host. Without it there is none (ADR 0041).
 func (c *Config) SystemMailConfigured() bool {
-	return c.SystemEmailProvider == providers.SES || c.SMTPHost != ""
+	return c.SystemMailViaSES() || c.SMTPHost != ""
 }
+
+// SystemMailViaSES reports whether the System sender sends through SES, and not through the SMTP
+// relay the other values of SPHERICON_SYSTEM_EMAIL_PROVIDER name.
+func (c *Config) SystemMailViaSES() bool { return c.SystemEmailProvider == "ses" }
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.

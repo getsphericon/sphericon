@@ -26,7 +26,7 @@ func (m *Module) VerificationLost(ctx context.Context, s *ent.Scoped) ([]*ent.Se
 
 // BrokenEnvelope is a kept envelope of a kept Sending domain whose MAIL FROM its last check
 // found broken: SES's custom MAIL FROM, SES being the one provider that keeps an envelope
-// (providers.Provider.KeepsEnvelope).
+// (providers.ID.KeepsEnvelope).
 type BrokenEnvelope struct {
 	ID int64
 	// MailFromDomain is the envelope's MAIL FROM domain, and IntegrationName the name of the SES
@@ -40,7 +40,7 @@ type BrokenEnvelope struct {
 
 // BrokenEnvelopes reads the last check of each kept envelope of a kept Sending domain, in id
 // order. Only an Integration whose provider keeps an envelope has one stored
-// (providers.Provider.KeepsEnvelope), so the query names no provider. A timeout reading a record
+// (providers.ID.KeepsEnvelope), so the query names no provider. A timeout reading a record
 // leaves its presence unknown, so only SES's failure of the MAIL FROM setup or a confirmed absence
 // of its MX or SPF record makes it broken.
 func (m *Module) BrokenEnvelopes(ctx context.Context, s *ent.Scoped) ([]BrokenEnvelope, error) {

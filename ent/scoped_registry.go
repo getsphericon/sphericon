@@ -3936,7 +3936,6 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetChannel(src.Channel)
-				b.SetProvider(src.Provider)
 				b.SetConfigEncrypted(src.ConfigEncrypted)
 				{
 					var stored int64

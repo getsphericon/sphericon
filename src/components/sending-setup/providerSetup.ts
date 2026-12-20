@@ -6,7 +6,6 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
-import { docsLink } from '../../utils/docs.ts'
 
 const SENDER_CHANNELS = zIntegrationChannel.options
 
@@ -44,20 +43,4 @@ export function accountFieldSections(raw: string) {
     main: names.filter((entry) => isMain(entry)).map(([name]) => name),
     advanced: names.filter((entry) => !isMain(entry)).map(([name]) => name),
   }
-}
-
-const setupGuides = new Map([
-  ['mailgun', docsLink('integration-mailgun')],
-  ['plivo', docsLink('integration-plivo')],
-  ['postmark', docsLink('integration-postmark')],
-  ['ses', docsLink('integration-ses')],
-  ['shopify', docsLink('integration-shopify')],
-  ['smtp', docsLink('integration-smtp')],
-  ['twilio', docsLink('integration-twilio')],
-  ['vonage', docsLink('integration-vonage')],
-])
-
-// setupGuide is our page about a Provider, or the manifest's own for one we do not ship.
-export function setupGuide(entry: { providerId: string; documentationUrl: string }) {
-  return setupGuides.get(entry.providerId) ?? entry.documentationUrl
 }

@@ -55169,14 +55169,6 @@ func (x *IntegrationScopedCreate) SetChannel(v channels.Channel) *IntegrationSco
 
 const RoleOf_IntegrationScopedCreate_SetChannel = RoleStep
 
-// SetProvider sets the "provider" field.
-func (x *IntegrationScopedCreate) SetProvider(v providers.Provider) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetProvider(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetProvider = RoleStep
-
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (x *IntegrationScopedCreate) SetConfigEncrypted(v string) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetConfigEncrypted(v) })

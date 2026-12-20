@@ -76,12 +76,10 @@ func TestEffectiveOfReportsTheAccountStanding(t *testing.T) {
 }
 
 func TestEffectiveOfWarnsOfNoCeilingExceptOnABuiltInProvidersSender(t *testing.T) {
-	smtp := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.SMTP}, ent.IntegrationProviderState{}))
-	builtIn := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.Generic}, ent.IntegrationProviderState{}))
-	generic := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.Generic, ConnectionID: new(int64(1))}, ent.IntegrationProviderState{}))
+	builtIn := providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{}))
+	generic := providerlimit.EffectiveOf(integ(ent.Integration{ConnectionID: new(int64(1))}, ent.IntegrationProviderState{}))
 
-	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, smtp.Warnings())
-	assert.Empty(t, builtIn.Warnings(), "a generic sender with no Connection is a Built-in provider's")
+	assert.Empty(t, builtIn.Warnings(), "a sender with no Connection is a Built-in provider's")
 	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, generic.Warnings())
 }
 

@@ -58,17 +58,6 @@ func (s TelemetryEdition) Validate() error {
 	}
 }
 
-func (s TelemetryIntegrationKind) Validate() error {
-	switch s {
-	case "smtp":
-		return nil
-	case "ses":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s TelemetryLocale) Validate() error {
 	switch s {
 	case "en":
@@ -306,7 +295,7 @@ func (s *TelemetryReport) Validate() error {
 		})
 	}
 	if err := func() error {
-		if s.IntegrationKinds == nil {
+		if s.SendingChannels == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
@@ -314,11 +303,11 @@ func (s *TelemetryReport) Validate() error {
 			MinLengthSet: false,
 			MaxLength:    8,
 			MaxLengthSet: true,
-		}).ValidateLength(len(s.IntegrationKinds)); err != nil {
+		}).ValidateLength(len(s.SendingChannels)); err != nil {
 			return errors.Wrap(err, "array")
 		}
 		var failures []validate.FieldError
-		for i, elem := range s.IntegrationKinds {
+		for i, elem := range s.SendingChannels {
 			if err := func() error {
 				if err := elem.Validate(); err != nil {
 					return err
@@ -337,7 +326,7 @@ func (s *TelemetryReport) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "integrationKinds",
+			Name:  "sendingChannels",
 			Error: err,
 		})
 	}
@@ -345,4 +334,17 @@ func (s *TelemetryReport) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s TelemetrySendingChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "sms":
+		return nil
+	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }

@@ -299,12 +299,6 @@ is reached at: Twilio's own API by default, or a regional edge such as
 `https://api.dublin.ie1.twilio.com`. The Messaging Services API is reached at the same host
 with its first label `messaging` instead of `api`; a base whose host does not start with
 `api.` (a proxy, a test's fake) takes both APIs' calls.
- - The optional mutually authenticated remote executor for Vonage SMS.
-   - `SPHERICON_VONAGE_EXECUTOR_ADDRESS` - Private gRPC endpoint as `host:port` for Vonage SMS, such as `executor.example.com:8443`.
-The server certificate must match the host. Route Telegram through SPHERICON_PROVIDER_EXECUTION.
-   - `SPHERICON_VONAGE_EXECUTOR_CA_FILE` - Path to the PEM trust bundle for the executor's server certificate. Required with the address.
-   - `SPHERICON_VONAGE_EXECUTOR_CERT_FILE` - Path to the app's PEM client certificate chain. Required with the address.
-   - `SPHERICON_VONAGE_EXECUTOR_KEY_FILE` - Path to the PEM private key for the app's client certificate. Required with the address.
  - `SPHERICON_PROVIDER_EXECUTION` - JSON object for Provider execution. The "services" map gives each named remote its
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list

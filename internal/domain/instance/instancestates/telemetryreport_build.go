@@ -8,7 +8,7 @@ import (
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/orderofmagnitude"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // schemaVersion is the version of the Telemetry report schema the builder implements
@@ -41,18 +41,18 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 		return telemetryapi.TelemetryReport{}, err
 	}
 	row := f.State
-	kinds := make([]telemetryapi.TelemetryIntegrationKind, 0, len(f.Providers))
-	for _, p := range f.Providers {
-		switch p {
-		case providers.SMTP:
-			kinds = append(kinds, telemetryapi.TelemetryIntegrationKindSMTP)
-		case providers.SES:
-			kinds = append(kinds, telemetryapi.TelemetryIntegrationKindSes)
-		case providers.Generic:
-			// The Telemetry report lists email providers; any other kind is a change of its schema.
+	sending := make([]telemetryapi.TelemetrySendingChannel, 0, len(f.Channels))
+	for _, c := range f.Channels {
+		switch c {
+		case channels.Email:
+			sending = append(sending, telemetryapi.TelemetrySendingChannelEmail)
+		case channels.SMS:
+			sending = append(sending, telemetryapi.TelemetrySendingChannelSMS)
+		case channels.Telegram:
+			sending = append(sending, telemetryapi.TelemetrySendingChannelTelegram)
 		}
 	}
-	slices.Sort(kinds)
+	slices.Sort(sending)
 
 	return telemetryapi.TelemetryReport{
 		SchemaVersion:      schemaVersion,
@@ -73,6 +73,6 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 		UsedTracker30d:     f.UsedTracker,
 		UsedExternalApi30d: f.UsedExternalAPI,
 		WebhooksConfigured: f.WebhooksConfigured,
-		IntegrationKinds:   kinds,
+		SendingChannels:    sending,
 	}, nil
 }

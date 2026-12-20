@@ -21,7 +21,7 @@ import (
 
 func TestRefreshSendQuotasWorkerFansOutOneJobPerSESIntegration(t *testing.T) {
 	e := newRiverEnv(t)
-	ses, err := e.Unscoped.Integration.Query().Where(integration.HasConnectionWith(connection.ProviderID(providers.SES.ID())), integration.DiscardedAtIsNil()).IDs(t.Context())
+	ses, err := e.Unscoped.Integration.Query().Where(integration.HasConnectionWith(connection.ProviderID(providers.ID("ses"))), integration.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 

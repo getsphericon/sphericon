@@ -751,7 +751,6 @@ func (e *Integration) auditFields() map[string]any {
 		"discarded_at":               derefAudit(e.DiscardedAt),
 		"name":                       e.Name,
 		"channel":                    e.Channel,
-		"provider":                   e.Provider,
 		"config_encrypted":           e.ConfigEncrypted,
 		"connection_id":              derefAudit(e.ConnectionID),
 		"inbound_adapter":            derefAudit(e.InboundAdapter),

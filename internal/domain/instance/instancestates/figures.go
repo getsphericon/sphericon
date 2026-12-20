@@ -3,14 +3,12 @@ package instancestates
 import (
 	"cmp"
 	"context"
-	"slices"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -22,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -53,8 +50,8 @@ type figures struct {
 	UsedExternalAPI bool
 	// WebhooksConfigured is whether a Webhook endpoint exists.
 	WebhooksConfigured bool
-	// Providers is the providers of the kept Integrations, each once.
-	Providers []providers.Provider
+	// Channels is the Channels of the kept Integrations, each once.
+	Channels []channels.Channel
 	// PostgresMajor is the major version of the database server.
 	PostgresMajor int
 }
@@ -84,9 +81,9 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	f.UsedTracker = q.exists(client.Visitor.Query().Where(visitor.LastSeenAtGTE(since)).Exist(ctx))
 	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))
 	f.WebhooksConfigured = q.exists(client.WebhookEndpoint.Query().Exist(ctx))
-	// The providers in use are those of kept Integrations: a deleted one is not set up (ADR 0099).
-	var inUse []providers.Provider
-	err = client.Integration.Query().Where(integration.DiscardedAtIsNil()).Unique(true).Select(integration.FieldProvider).Scan(ctx, &inUse)
+	// The Channels in use are those of kept Integrations: a deleted one is not set up (ADR 0099).
+	var inUse []channels.Channel
+	err = client.Integration.Query().Where(integration.DiscardedAtIsNil()).Unique(true).Select(integration.FieldChannel).Scan(ctx, &inUse)
 	if err != nil {
 		return figures{}, err
 	}
@@ -97,25 +94,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	if err != nil {
 		return figures{}, err
 	}
-	f.Providers = append(f.Providers, inUse...)
-	// A generic email sender is reported as the kind of its account: SES, or an SMTP relay for any
-	// other Provider, which sends through one.
-	var accounts []providers.ID
-	err = client.Connection.Query().
-		Where(connection.HasIntegrationsWith(integration.DiscardedAtIsNil(), integration.ChannelEQ(channels.Email))).
-		Unique(true).Select(connection.FieldProviderID).Scan(ctx, &accounts)
-	if err != nil {
-		return figures{}, err
-	}
-	for _, account := range accounts {
-		kind := providers.SMTP
-		if named, ok := account.Named(); ok && named == providers.SES {
-			kind = providers.SES
-		}
-		if !slices.Contains(f.Providers, kind) {
-			f.Providers = append(f.Providers, kind)
-		}
-	}
+	f.Channels = inUse
 	return f, nil
 }
 

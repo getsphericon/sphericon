@@ -21,22 +21,24 @@ func TestCatalogValidate(t *testing.T) {
 	boom := errors.New("boom")
 	cat := messaging.NewCatalog(
 		messaging.ProviderDescriptor{
-			Provider: providers.SMTP,
+			Provider: providers.ID("smtp"),
+			Channel:  channels.Email,
 			Validate: func([]byte) error { return boom },
 		},
-		messaging.ProviderDescriptor{Provider: providers.SES},
+		messaging.ProviderDescriptor{Provider: providers.ID("ses"), Channel: channels.Email},
 	)
 
-	require.ErrorIs(t, cat.Validate(providers.SMTP, nil), boom)
-	require.NoError(t, cat.Validate(providers.SES, nil), "no Validate hook means nothing to check")
-	assert.ErrorContains(t, cat.Validate(providers.Provider("made-up"), nil), "unknown provider")
+	require.ErrorIs(t, cat.Validate(providers.ID("smtp"), nil), boom)
+	require.NoError(t, cat.Validate(providers.ID("ses"), nil), "no Validate hook means nothing to check")
+	assert.ErrorContains(t, cat.Validate(providers.ID("made-up"), nil), "unknown provider")
 }
 
 func TestCatalogBuildEmail(t *testing.T) {
 	boom := errors.New("build failed")
 	cat := messaging.NewCatalog(
 		messaging.ProviderDescriptor{
-			Provider: providers.SMTP,
+			Provider: providers.ID("smtp"),
+			Channel:  channels.Email,
 			Build: func([]byte, messaging.Deps) (any, error) {
 				return &EmailSenderMock{SendFunc: func(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
 					return messaging.Receipt{MessageID: "stub"}, nil
@@ -44,27 +46,28 @@ func TestCatalogBuildEmail(t *testing.T) {
 			},
 		},
 		messaging.ProviderDescriptor{
-			Provider: providers.SES,
+			Provider: providers.ID("ses"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return nil, boom },
 		},
 		messaging.ProviderDescriptor{
-			Provider: providers.Provider("made-up"),
+			Provider: providers.ID("made-up"),
 			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return "not a sender", nil },
 		},
 	)
 
-	sender, err := cat.BuildEmail(providers.SMTP, nil, messaging.Deps{})
+	sender, err := cat.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
 	require.NoError(t, err)
 	assert.NotNil(t, sender, "built sender is wrapped by the outcome counter, so assert behaviour in metrics_test.go")
 
-	_, err = cat.BuildEmail(providers.SES, nil, messaging.Deps{})
+	_, err = cat.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
 	require.ErrorIs(t, err, boom)
 
-	_, err = cat.BuildEmail(providers.Provider("made-up"), nil, messaging.Deps{})
+	_, err = cat.BuildEmail(providers.ID("made-up"), nil, messaging.Deps{})
 	require.ErrorContains(t, err, "did not build an EmailSender")
 
-	_, err = cat.BuildEmail(providers.Provider("missing"), nil, messaging.Deps{})
+	_, err = cat.BuildEmail(providers.ID("missing"), nil, messaging.Deps{})
 	assert.ErrorContains(t, err, "unknown provider")
 }
 

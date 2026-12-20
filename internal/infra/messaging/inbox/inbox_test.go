@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 type recordingCapturer struct{ got []messaging.Captured }
@@ -25,7 +24,7 @@ func (r *recordingCapturer) Capture(_ context.Context, c messaging.Captured) err
 func build(t *testing.T, capturer messaging.Capturer) messaging.EmailSender {
 	t.Helper()
 	catalog := messaging.NewCatalog(inbox.Descriptor())
-	sender, err := catalog.BuildEmail(providers.Provider(inbox.ID), []byte("{}"), messaging.Deps{Capturer: capturer})
+	sender, err := catalog.BuildEmail(inbox.ID, []byte("{}"), messaging.Deps{Capturer: capturer})
 	require.NoError(t, err)
 	return sender
 }

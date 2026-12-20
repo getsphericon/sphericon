@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Bot is the bot a sender of the Telegram Channel is, built from the credentials of its account: what
@@ -25,5 +24,5 @@ func (m *Module) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 	if err != nil {
 		return nil, err
 	}
-	return m.catalog.BuildTelegram(providers.Provider(account.Provider), raw)
+	return m.catalog.BuildTelegram(raw)
 }

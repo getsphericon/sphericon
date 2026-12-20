@@ -80,7 +80,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         deserializerMap.put("integrationName", (n) -> { this.setIntegrationName(n.getStringValue()); });
         deserializerMap.put("mailFrom", (n) -> { this.setMailFrom(n.getObjectValue(SendingDomainMailFrom::createFromDiscriminatorValue)); });
         deserializerMap.put("permissionNeeded", (n) -> { this.setPermissionNeeded(n.getObjectValue(SendingDomainEnvelopePermissionNeeded::createFromDiscriminatorValue)); });
-        deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(IntegrationProvider::forValue)); });
+        deserializerMap.put("provider", (n) -> { this.setProvider(n.getStringValue()); });
         deserializerMap.put("records", (n) -> { this.setRecords(n.getCollectionOfObjectValues(MailFromRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(SendingDomainEnvelopeState::forValue)); });
         return deserializerMap;
@@ -118,11 +118,11 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("permissionNeeded");
     }
     /**
-     * Gets the provider property value. Its provider
-     * @return a {@link IntegrationProvider}
+     * Gets the provider property value. The id of its account&apos;s Provider
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public IntegrationProvider getProvider() {
+    public String getProvider() {
         return this.backingStore.get("provider");
     }
     /**
@@ -152,7 +152,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         writer.writeStringValue("integrationName", this.getIntegrationName());
         writer.writeObjectValue("mailFrom", this.getMailFrom());
         writer.writeObjectValue("permissionNeeded", this.getPermissionNeeded());
-        writer.writeEnumValue("provider", this.getProvider());
+        writer.writeStringValue("provider", this.getProvider());
         writer.writeCollectionOfObjectValues("records", this.getRecords());
         writer.writeEnumValue("state", this.getState());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -208,10 +208,10 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("permissionNeeded", value);
     }
     /**
-     * Sets the provider property value. Its provider
+     * Sets the provider property value. The id of its account&apos;s Provider
      * @param value Value to set for the provider property.
      */
-    public void setProvider(@jakarta.annotation.Nullable final IntegrationProvider value) {
+    public void setProvider(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("provider", value);
     }
     /**

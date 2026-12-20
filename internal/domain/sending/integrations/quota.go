@@ -46,7 +46,7 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, l
 	// The moment of the last check is the Integration's provider state (ADR 0168): the read orders
 	// the states and names each one's Integration.
 	states, err := client.IntegrationProviderState.Query().
-		Where(integrationproviderstate.HasIntegrationWith(integration.ProviderEQ(providers.Generic), integration.HasConnectionWith(accounts), integration.DiscardedAtIsNil())).
+		Where(integrationproviderstate.HasIntegrationWith(integration.HasConnectionWith(accounts), integration.DiscardedAtIsNil())).
 		Order(integrationproviderstate.ByProviderQuotaCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst()), integrationproviderstate.ByID()).
 		Limit(limit).
 		Select(integrationproviderstate.FieldIntegrationID, integrationproviderstate.FieldWorkspaceID).
@@ -120,10 +120,7 @@ func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 	case channels.SMS, channels.Telegram:
 		return nil, false, nil // These Channels have no email quota reader.
 	}
-	if integ.Provider != providers.Generic {
-		return nil, false, nil // Every email sender is a generic one (ADR 0319).
-	}
-	if providers.BuiltIn(integ.Provider, integ.ConnectionID) {
+	if providers.BuiltIn(integ.ConnectionID) {
 		// A Built-in provider's sender reports its own ceiling, built from its stored config alone.
 		return m.builtInQuotaReader(integ)
 	}

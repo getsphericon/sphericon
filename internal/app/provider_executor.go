@@ -62,7 +62,7 @@ func (r remoteProviderExecutor) Close() error {
 }
 
 type providerExecutionConfig struct {
-	Services     map[string]config.VonageExecutor `json:"services"`
+	Services     map[string]config.RemoteExecutor `json:"services"`
 	Routes       map[string]string                `json:"routes"`
 	Allowed      []string                         `json:"allowed"`
 	Experimental []string                         `json:"experimental"`
@@ -119,13 +119,6 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 			return nil, errors.New("remote Provider services require SPHERICON_PROVIDER_CATALOG_CACHE")
 		}
 	}
-	if cfg.VonageExecutor != (config.VonageExecutor{}) {
-		if cfg.ProviderExecution != "" {
-			return nil, errors.New("configure Vonage in SPHERICON_PROVIDER_EXECUTION or through SPHERICON_VONAGE_EXECUTOR_ADDRESS")
-		}
-		policy.Services = map[string]config.VonageExecutor{"vonage": cfg.VonageExecutor}
-		policy.Routes = map[string]string{"vonage": "vonage"}
-	}
 
 	remote := make(map[string]providerexec.Executor, len(policy.Services))
 	for name, service := range policy.Services {
@@ -157,7 +150,7 @@ func closeExecutors(executors map[string]providerexec.Executor) error {
 	return errors.Join(errs...)
 }
 
-func newRemoteProviderExecutor(cfg config.VonageExecutor) (remoteProviderExecutor, error) {
+func newRemoteProviderExecutor(cfg config.RemoteExecutor) (remoteProviderExecutor, error) {
 	host, port, err := net.SplitHostPort(cfg.Address)
 	portNumber, portErr := strconv.ParseUint(port, 10, 16)
 	if err != nil || host == "" || portErr != nil || portNumber == 0 {

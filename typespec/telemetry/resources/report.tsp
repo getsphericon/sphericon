@@ -30,9 +30,10 @@ enum TelemetryLocale {
   en,
 }
 
-enum TelemetryIntegrationKind {
-  smtp,
-  ses,
+enum TelemetrySendingChannel {
+  email,
+  sms,
+  telegram,
 }
 
 /**
@@ -103,9 +104,9 @@ model TelemetryReport {
   /** At least one webhook endpoint is configured. */
   webhooksConfigured: boolean;
 
-  /** The kinds of sending Integration in use, each at most once. */
+  /** The Channels a kept sending Integration sends on, each at most once. */
   @maxItems(8)
-  integrationKinds: TelemetryIntegrationKind[];
+  sendingChannels: TelemetrySendingChannel[];
 }
 
 @route("/v1/reports")

@@ -2695,15 +2695,6 @@ export const zConnectionOptionsInput = z.strictObject({
 });
 
 /**
- * Concrete sending provider
- */
-export const zIntegrationProvider = z.enum([
-  'smtp',
-  'ses',
-  'generic'
-]);
-
-/**
  * Request body for issuing a Telegram start link
  */
 export const zIssueTelegramStartLinkInput = z.strictObject({
@@ -4312,11 +4303,6 @@ export const zSendScope = z.enum([
   'confirmations:send',
   'mcp:send'
 ]);
-
-/**
- * When the first sender can be supplied.
- */
-export const zSenderSetupMode = z.enum(['known', 'afterAccount']);
 
 /**
  * The values of a sender's fields, by the property names of the Provider's use schema.
@@ -6278,7 +6264,6 @@ export const zSiteProviderCatalogEntry = z.object({
   setup: zProviderSetup,
   unsupported: zProviderUnsupported.exactOptional(),
   accountSchema: z.string(),
-  senderSetupMode: zSenderSetupMode.exactOptional(),
   useSchemas: z.record(z.string(), z.string()),
   sendersPerAccount: zProviderSendersPerAccount,
   accountNoun: z.string(),
@@ -9688,7 +9673,7 @@ export const zSegmentObservation = z.object({
 export const zSendingDomainEnvelope = z.object({
   integrationId: zEntityId,
   integrationName: z.string(),
-  provider: zIntegrationProvider,
+  provider: z.string(),
   state: zSendingDomainEnvelopeState,
   mailFrom: zSendingDomainMailFrom.nullable(),
   records: z.array(zMailFromRecord),

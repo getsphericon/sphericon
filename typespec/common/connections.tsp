@@ -57,7 +57,7 @@ model ConnectionSettings is Record<string>;
 /** Authorize a Provider account without enabling a sender. */
 @example(#{
   name: "SMS account",
-  providerId: "vonage",
+  providerId: "example-sms",
   authorization: #{ apiKey: "example-key", apiSecret: "example-secret" },
 })
 model CreateConnectionInput {
@@ -420,7 +420,7 @@ model StoreOrderEventHistory {
 const exampleConnection: ConnectionResource = #{
   id: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
   name: "SMS account",
-  providerId: "vonage",
+  providerId: "example-sms",
   settingsVersion: 1,
   paused: false,
   managed: false,

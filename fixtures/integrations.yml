@@ -11,7 +11,6 @@
   ingest_key: omik_test_integrationacmedefault
   name: Mailpit (dev SMTP)
   channel: email
-  provider: generic
   connection_id: 31000000
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -24,7 +23,6 @@
   ingest_key: omik_test_integrationacmeses
   name: Amazon SES (disabled)
   channel: email
-  provider: generic
   connection_id: 31000001
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: sns
@@ -39,7 +37,6 @@
   ingest_key: omik_test_integrationacmesesnoadapter
   name: Amazon SES (names no Inbound adapter)
   channel: email
-  provider: generic
   connection_id: 31000002
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: false
@@ -55,7 +52,6 @@
   ingest_key: omik_test_integrationacmearchived
   name: Old relay (archived)
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -74,7 +70,6 @@
   ingest_key: omik_test_integrationumbrelladefault
   name: Umbrella SMTP
   channel: email
-  provider: generic
   connection_id: 31000004
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@umbrella.test\"},\"address\":\"hello@umbrella.test\"}" }}'
   enabled: true
@@ -90,7 +85,6 @@
   ingest_key: omik_test_integrationglobexinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -102,7 +96,6 @@
   ingest_key: omik_test_integrationglobex
   name: Globex SMTP
   channel: email
-  provider: generic
   connection_id: 31000005
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@globex.test\"},\"address\":\"hello@globex.test\"}" }}'
   enabled: true
@@ -117,7 +110,6 @@
   ingest_key: omik_test_integrationglobexsesnotopic
   name: Globex SES (stored without an SNS topic)
   channel: email
-  provider: generic
   connection_id: 31000006
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@globex.test\"},\"address\":\"hello@globex.test\"}" }}'
   inbound_adapter: sns
@@ -134,7 +126,6 @@
   ingest_key: omik_test_integrationumbrellainbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -149,7 +140,6 @@
   ingest_key: omik_test_integrationacmeinboxarchived
   name: Test inbox (archived)
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -165,7 +155,6 @@
   ingest_key: omik_test_integrationacmegenerica
   name: Relay A (SES feedback)
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -180,7 +169,6 @@
   ingest_key: omik_test_integrationacmegenericb
   name: Relay B (SES feedback)
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -199,7 +187,6 @@
   ingest_key: omik_test_integrationacmesmtplogin
   name: Relay with a login
   channel: email
-  provider: generic
   connection_id: 31000007
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"sender@acme.test\"},\"address\":\"sender@acme.test\"}" }}'
   enabled: true
@@ -215,7 +202,6 @@
   ingest_key: omik_test_integrationacmepostmark
   name: Postmark relay
   channel: email
-  provider: generic
   connection_id: 31000008
   config_encrypted: '{{ encrypt "{\"providerId\":\"postmark\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: postmark
@@ -230,7 +216,6 @@
   ingest_key: omik_test_integrationacmemailgun
   name: Mailgun relay
   channel: email
-  provider: generic
   connection_id: 31000009
   config_encrypted: '{{ encrypt "{\"providerId\":\"mailgun\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: mailgun
@@ -247,7 +232,6 @@
   ingest_key: omik_test_brightpath_20001
   name: 'Amazon SES · eu-west-1'
   channel: email
-  provider: generic
   connection_id: 20001
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
   enabled: true
@@ -262,7 +246,6 @@
   ingest_key: omik_test_brightpath_20002
   name: 'Postmark · transactional'
   channel: email
-  provider: generic
   connection_id: 20002
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
   enabled: true
@@ -280,7 +263,6 @@
   ingest_key: omik_test_brightpath_20003
   name: 'Mailpit (dev SMTP)'
   channel: email
-  provider: generic
   connection_id: 20003
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
   enabled: true
@@ -295,7 +277,6 @@
   ingest_key: omik_test_brightpath_21001
   name: 'Test inbox'
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -312,7 +293,6 @@
   ingest_key: omik_test_integrationacmesms
   name: Acme Twilio
   channel: sms
-  provider: generic
   connection_id: 8
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -331,7 +311,6 @@
   ingest_key: omik_test_integrationacmesecondtelegram
   name: Acme second bot
   channel: telegram
-  provider: generic
   connection_id: 6007806
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"acme_second_fixture_bot\"},\"address\":\"acme_second_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -346,7 +325,6 @@
   ingest_key: omik_test_integrationacmetelegram
   name: Acme bot
   channel: telegram
-  provider: generic
   connection_id: 6000009
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"acme_fixture_bot\"},\"address\":\"acme_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -361,7 +339,6 @@
   ingest_key: omik_test_integrationglobextelegram
   name: Globex bot
   channel: telegram
-  provider: generic
   connection_id: 6000903
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"globex_fixture_bot\"},\"address\":\"globex_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -378,7 +355,6 @@
   ingest_key: omik_test_integrationsabretelegram
   name: Sabre bot
   channel: telegram
-  provider: generic
   connection_id: 6007301
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"sabre_fixture_bot\"},\"address\":\"sabre_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -398,7 +374,6 @@
   ingest_key: omik_test_integrationmeridiandefault
   name: Meridian SMTP
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@meridian.test\"},\"address\":\"hello@meridian.test\"}" }}'
   enabled: true
@@ -411,7 +386,6 @@
   ingest_key: omik_test_integrationmeridianrelay
   name: Meridian relay
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relay.meridian.test\"},\"address\":\"hello@relay.meridian.test\"}" }}'
   enabled: true
@@ -424,7 +398,6 @@
   ingest_key: omik_test_integrationmeridiantelegram
   name: Meridian bot
   channel: telegram
-  provider: generic
   connection_id: 6007402
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"meridian_fixture_bot\"},\"address\":\"meridian_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -441,7 +414,6 @@
   ingest_key: omik_test_integrationmeridiandraftonly
   name: Relay of a draft
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -454,7 +426,6 @@
   ingest_key: omik_test_integrationmeridiannoemail
   name: Relay of HTTP and Tag steps
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -467,7 +438,6 @@
   ingest_key: omik_test_integrationmeridianinactive
   name: Relay of an inactive Automation
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -480,7 +450,6 @@
   ingest_key: omik_test_integrationmeridianarchived
   name: Relay of an archived Automation
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -494,7 +463,6 @@
   ingest_key: omik_test_integrationmeridianenrolled
   name: Relay of an Enrollment
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -508,7 +476,6 @@
   ingest_key: omik_test_integrationmeridiannamed
   name: Relay a Broadcast names
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: true
@@ -522,7 +489,6 @@
   ingest_key: omik_test_integrationmeridiandisabled
   name: Disabled relay
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@elsewhere.test\"},\"address\":\"hello@elsewhere.test\"}" }}'
   enabled: false
@@ -536,7 +502,6 @@
   ingest_key: omik_test_integrationmeridianstopped
   name: Stopped relay
   channel: email
-  provider: generic
   connection_id: 31000010
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@kept.meridian.test\"},\"address\":\"hello@kept.meridian.test\"}" }}'
   enabled: true
@@ -551,7 +516,6 @@
   ingest_key: omik_test_integrationpinewoodinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -566,7 +530,6 @@
   ingest_key: omik_test_integrationdufftelegram
   name: Duff bot
   channel: telegram
-  provider: generic
   connection_id: 6007700
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"duff_fixture_bot\"},\"address\":\"duff_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -584,7 +547,6 @@
   ingest_key: omik_test_integrationkrustysms
   name: Krusty Twilio
   channel: sms
-  provider: generic
   connection_id: 7720
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -602,7 +564,6 @@
   ingest_key: omik_test_integrationlacunasms
   name: Lacuna Twilio
   channel: sms
-  provider: generic
   connection_id: 7740
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -615,7 +576,6 @@
   ingest_key: omik_test_integrationlacunatelegram
   name: Lacuna bot
   channel: telegram
-  provider: generic
   connection_id: 6007741
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_fixture_bot\"},\"address\":\"lacuna_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -630,7 +590,6 @@
   ingest_key: omik_test_integrationlacunaothertelegram
   name: Lacuna other bot
   channel: telegram
-  provider: generic
   connection_id: 6007742
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_other_fixture_bot\"},\"address\":\"lacuna_other_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -645,7 +604,6 @@
   ingest_key: omik_test_integrationlacunathirdtelegram
   name: Lacuna third bot
   channel: telegram
-  provider: generic
   connection_id: 6007743
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_third_fixture_bot\"},\"address\":\"lacuna_third_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -662,7 +620,6 @@
   ingest_key: omik_test_brightpath_22001
   name: Workshop reminders
   channel: sms
-  provider: generic
   connection_id: 22001
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"address\":\"+13125550100\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -675,7 +632,6 @@
   ingest_key: omik_test_brightpath_22002
   name: Study club bot
   channel: telegram
-  provider: generic
   connection_id: 22002
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"brightpath_study_fixture_bot\"},\"address\":\"brightpath_study_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -691,7 +647,6 @@
   ingest_key: omik_test_integrationvantagetelegram
   name: Vantage bot
   channel: telegram
-  provider: generic
   connection_id: 6002232
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"vantage_fixture_bot\"},\"address\":\"vantage_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -708,7 +663,6 @@
   ingest_key: omik_test_brightpath_20009
   name: Old SMTP relay
   channel: email
-  provider: generic
   connection_id: 31000011
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@webinars.brightpath.localhost\"},\"address\":\"hello@webinars.brightpath.localhost\"}" }}'
   enabled: false
@@ -723,7 +677,6 @@
   ingest_key: omik_test_integrationpostlessdefault
   name: Postless SMTP
   channel: email
-  provider: generic
   connection_id: 31000012
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\"}" }}'
   enabled: true
@@ -736,7 +689,6 @@
   ingest_key: omik_test_integrationpostlesssmstwilio
   name: Postless Twilio
   channel: sms
-  provider: generic
   connection_id: 900300
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -749,7 +701,6 @@
   ingest_key: omik_test_integrationlapseddefault
   name: Lapsed SMTP
   channel: email
-  provider: generic
   connection_id: 31000013
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Lapsed\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -763,7 +714,6 @@
   ingest_key: omik_test_integrationquietsmtp
   name: Quiet SMTP
   channel: email
-  provider: generic
   connection_id: 31000014
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quiet.test\"},\"address\":\"hello@quiet.test\"}" }}'
   enabled: true
@@ -776,7 +726,6 @@
   ingest_key: omik_test_integrationquiettelegram
   name: Quiet bot
   channel: telegram
-  provider: generic
   connection_id: 6970003
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"quiet_fixture_bot\"},\"address\":\"quiet_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -792,7 +741,6 @@
   ingest_key: omik_test_integrationquotadefault
   name: Quota SMTP relay
   channel: email
-  provider: generic
   connection_id: 31000015
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quota.test\",\"fromName\":\"Quota\"},\"address\":\"hello@quota.test\"}" }}'
   enabled: true
@@ -805,7 +753,6 @@
   ingest_key: omik_test_integrationquotases
   name: Quota Amazon SES
   channel: email
-  provider: generic
   connection_id: 31000016
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quota.test\"},\"address\":\"hello@quota.test\"}" }}'
   inbound_adapter: sns
@@ -821,7 +768,6 @@
   ingest_key: omik_test_integrationinboxesinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -834,7 +780,6 @@
   ingest_key: omik_test_integrationreachdefault
   name: Reach SMTP
   channel: email
-  provider: generic
   connection_id: 31000017
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.reach.test\",\"fromName\":\"Reach\"},\"address\":\"hello@mail.reach.test\"}" }}'
   enabled: true
@@ -847,7 +792,6 @@
   ingest_key: omik_test_integrationcontrolleddefault
   name: Controlled SMTP
   channel: email
-  provider: generic
   connection_id: 31000018
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.controlled.test\",\"fromName\":\"Controlled\"},\"address\":\"hello@mail.controlled.test\"}" }}'
   enabled: true
@@ -860,7 +804,6 @@
   ingest_key: omik_test_integrationcontrolledtelegram
   name: Controlled bot
   channel: telegram
-  provider: generic
   connection_id: 6904101
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"controlled_fixture_bot\"},\"address\":\"controlled_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -876,7 +819,6 @@
   ingest_key: omik_test_integrationnobotdefault
   name: Nobot SMTP
   channel: email
-  provider: generic
   connection_id: 31000019
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Nobot\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -889,7 +831,6 @@
   ingest_key: omik_test_integrationnobottelegram
   name: Nobot bot
   channel: telegram
-  provider: generic
   connection_id: 6901001
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"nobot_fixture_bot\"},\"address\":\"nobot_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -905,7 +846,6 @@
   ingest_key: omik_test_integrationfrozendefault
   name: Frozen SMTP
   channel: email
-  provider: generic
   connection_id: 31000020
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.frozen.test\",\"fromName\":\"Frozen\"},\"address\":\"hello@mail.frozen.test\"}" }}'
   enabled: true
@@ -918,7 +858,6 @@
   ingest_key: omik_test_integrationdoomeddefault
   name: Doomed SMTP
   channel: email
-  provider: generic
   connection_id: 31000021
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.doomed.test\",\"fromName\":\"Doomed\"},\"address\":\"hello@mail.doomed.test\"}" }}'
   enabled: true
@@ -931,7 +870,6 @@
   ingest_key: omik_test_integrationdoomedgeneric
   name: Doomed relay (SES feedback)
   channel: email
-  provider: generic
   connection_id: 31000022
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.doomed.test\"},\"address\":\"hello@mail.doomed.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -946,7 +884,6 @@
   ingest_key: omik_test_integrationrazeddefault
   name: Razed SMTP
   channel: email
-  provider: generic
   connection_id: 31000023
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.razed.test\",\"fromName\":\"Razed\"},\"address\":\"hello@mail.razed.test\"}" }}'
   enabled: true
@@ -959,7 +896,6 @@
   ingest_key: omik_test_integrationrazedinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -972,7 +908,6 @@
   ingest_key: omik_test_integrationdispatchdefault
   name: Dispatch SMTP
   channel: email
-  provider: generic
   connection_id: 31000024
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.dispatch.test\",\"fromName\":\"Dispatch\"},\"address\":\"hello@mail.dispatch.test\"}" }}'
   enabled: true
@@ -985,7 +920,6 @@
   ingest_key: omik_test_integrationdispatchmailgun
   name: Mailgun relay
   channel: email
-  provider: generic
   connection_id: 31000025
   config_encrypted: '{{ encrypt "{\"providerId\":\"mailgun\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.dispatch.test\"},\"address\":\"hello@mail.dispatch.test\"}" }}'
   inbound_adapter: mailgun
@@ -1000,7 +934,6 @@
   ingest_key: omik_test_integrationdispatchses
   name: Amazon SES (disabled)
   channel: email
-  provider: generic
   connection_id: 31000026
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.dispatch.test\"},\"address\":\"hello@mail.dispatch.test\"}" }}'
   inbound_adapter: sns
@@ -1015,7 +948,6 @@
   ingest_key: omik_test_integrationmuteddefault
   name: Muted SMTP
   channel: email
-  provider: generic
   connection_id: 31000027
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.muted.test\",\"fromName\":\"Muted\"},\"address\":\"hello@mail.muted.test\"}" }}'
   enabled: true
@@ -1028,7 +960,6 @@
   ingest_key: omik_test_integrationpatientdefault
   name: Patient SMTP
   channel: email
-  provider: generic
   connection_id: 31000028
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.patient.test\",\"fromName\":\"Patient\"},\"address\":\"hello@mail.patient.test\"}" }}'
   enabled: true
@@ -1041,7 +972,6 @@
   ingest_key: omik_test_integrationinflightdefault
   name: Inflight SMTP
   channel: email
-  provider: generic
   connection_id: 31000029
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.inflight.test\",\"fromName\":\"Inflight\"},\"address\":\"hello@mail.inflight.test\"}" }}'
   enabled: true
@@ -1055,7 +985,6 @@
   ingest_key: omik_test_integrationsilencedstopped
   name: IntegrationSilencedStopped
   channel: email
-  provider: generic
   connection_id: 31000030
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@kept.integrationsilencedstopped.test\"},\"address\":\"hello@kept.integrationsilencedstopped.test\"}" }}'
   enabled: true
@@ -1069,7 +998,6 @@
   ingest_key: omik_test_integrationrestingdisabled
   name: IntegrationRestingDisabled
   channel: email
-  provider: generic
   connection_id: 31000031
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@kept.integrationrestingdisabled.test\"},\"address\":\"hello@kept.integrationrestingdisabled.test\"}" }}'
   enabled: false
@@ -1083,7 +1011,6 @@
   ingest_key: omik_test_integrationpostmaster
   name: Postmaster SMTP
   channel: email
-  provider: generic
   connection_id: 31000032
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postmaster.test\"},\"address\":\"hello@mail.postmaster.test\"}" }}'
   enabled: true
@@ -1096,7 +1023,6 @@
   ingest_key: omik_test_integrationretireddefault
   name: Retired SMTP
   channel: email
-  provider: generic
   connection_id: 31000033
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.retired.test\"},\"address\":\"hello@mail.retired.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -1110,7 +1036,6 @@
   ingest_key: omik_test_integrationretiredrelay
   name: Retired Mailgun relay
   channel: email
-  provider: generic
   connection_id: 31000034
   config_encrypted: '{{ encrypt "{\"providerId\":\"mailgun\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.retired.test\"},\"address\":\"hello@mail.retired.test\"}" }}'
   inbound_adapter: mailgun
@@ -1126,7 +1051,6 @@
   ingest_key: omik_test_integrationretiredsms
   name: Retired Twilio
   channel: sms
-  provider: generic
   connection_id: 980032
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250605\",\"senderKind\":\"number\"},\"address\":\"+15017250605\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -1139,7 +1063,6 @@
   ingest_key: omik_test_integrationrefuseddefault
   name: Refused SMTP
   channel: email
-  provider: generic
   connection_id: 31000035
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.refused.test\"},\"address\":\"hello@mail.refused.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -1153,7 +1076,6 @@
   ingest_key: omik_test_integrationrefusedrelay
   name: Refused Mailgun relay
   channel: email
-  provider: generic
   connection_id: 31000036
   config_encrypted: '{{ encrypt "{\"providerId\":\"mailgun\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.refused.test\"},\"address\":\"hello@mail.refused.test\"}" }}'
   inbound_adapter: mailgun
@@ -1168,7 +1090,6 @@
   ingest_key: omik_test_integrationstraineddefault
   name: Strained SMTP
   channel: email
-  provider: generic
   connection_id: 31000037
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.strained.test\"},\"address\":\"hello@mail.strained.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -1183,7 +1104,6 @@
   ingest_key: omik_test_integrationbencheddisabledbot
   name: Benched disabled bot
   channel: telegram
-  provider: generic
   connection_id: 6980080
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"benched_980080_fixture_bot\"},\"address\":\"benched_980080_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1198,7 +1118,6 @@
   ingest_key: omik_test_integrationbenchedbot
   name: Benched bot
   channel: telegram
-  provider: generic
   connection_id: 6980081
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"benched_980081_fixture_bot\"},\"address\":\"benched_980081_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1213,7 +1132,6 @@
   ingest_key: omik_test_integrationnoadapterdefault
   name: No-adapter SMTP
   channel: email
-  provider: generic
   connection_id: 31000038
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.noadapter.test\"},\"address\":\"hello@mail.noadapter.test\"}" }}'
   enabled: true
@@ -1228,7 +1146,6 @@
   ingest_key: omik_test_integrationbcrelaydefault
   name: BcRelay SMTP
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1241,7 +1158,6 @@
   ingest_key: omik_test_integrationbcrelaymailgun
   name: Mailgun bcrelay
   channel: email
-  provider: generic
   connection_id: 31000040
   config_encrypted: '{{ encrypt "{\"providerId\":\"mailgun\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   inbound_adapter: mailgun
@@ -1256,7 +1172,6 @@
   ingest_key: omik_test_integrationbcrelayoff
   name: Stopped bcrelay
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: false
@@ -1270,7 +1185,6 @@
   ingest_key: omik_test_integrationbcrelayslow1
   name: BcRelay 1 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1284,7 +1198,6 @@
   ingest_key: omik_test_integrationbcrelayslow2
   name: BcRelay 2 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1298,7 +1211,6 @@
   ingest_key: omik_test_integrationbcrelayslow40
   name: BcRelay 40 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1312,7 +1224,6 @@
   ingest_key: omik_test_integrationbcrelaydaily
   name: BcRelay 86400 per day
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1326,7 +1237,6 @@
   ingest_key: omik_test_integrationbcrelayfast
   name: BcRelay 100 per second, 4 by the provider
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1340,7 +1250,6 @@
   ingest_key: omik_test_integrationbcrelayceilprovider
   name: BcRelay provider ceiling 4
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1353,7 +1262,6 @@
   ingest_key: omik_test_integrationbcrelayceilboth
   name: BcRelay 10 per second, 1 by the provider
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -1367,7 +1275,6 @@
   ingest_key: omik_test_integrationbcthrottledefault
   name: BcThrottle SMTP
   channel: email
-  provider: generic
   connection_id: 31000041
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\"}" }}'
   enabled: true
@@ -1381,7 +1288,6 @@
   ingest_key: omik_test_integrationbcpacerdefault
   name: BcPacer SMTP
   channel: email
-  provider: generic
   connection_id: 31000042
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcpacer.test\",\"fromName\":\"BcPacer\"},\"address\":\"hello@mail.bcpacer.test\"}" }}'
   enabled: true
@@ -1395,7 +1301,6 @@
   ingest_key: omik_test_integrationcap1default
   name: BcCap1 SMTP
   channel: email
-  provider: generic
   connection_id: 31000043
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap1.test\",\"fromName\":\"BcCap1\"},\"address\":\"hello@mail.bccap1.test\"}" }}'
   enabled: true
@@ -1408,7 +1313,6 @@
   ingest_key: omik_test_integrationcap2default
   name: BcCap2 SMTP
   channel: email
-  provider: generic
   connection_id: 31000044
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\"}" }}'
   enabled: true
@@ -1421,7 +1325,6 @@
   ingest_key: omik_test_integrationcap2slow1
   name: BcCap2 1 per second
   channel: email
-  provider: generic
   connection_id: 31000044
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\"}" }}'
   enabled: true
@@ -1435,7 +1338,6 @@
   ingest_key: omik_test_integrationbccap2spentdefault
   name: BcCap2Spent SMTP
   channel: email
-  provider: generic
   connection_id: 31000045
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcbccap2spent.test\",\"fromName\":\"BcCap2Spent\"},\"address\":\"hello@mail.bcbccap2spent.test\"}" }}'
   enabled: true
@@ -1448,7 +1350,6 @@
   ingest_key: omik_test_integrationcap3default
   name: BcCap3 SMTP
   channel: email
-  provider: generic
   connection_id: 31000046
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap3.test\",\"fromName\":\"BcCap3\"},\"address\":\"hello@mail.bccap3.test\"}" }}'
   enabled: true
@@ -1461,7 +1362,6 @@
   ingest_key: omik_test_integrationcap100default
   name: BcCap100 SMTP
   channel: email
-  provider: generic
   connection_id: 31000047
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\"}" }}'
   enabled: true
@@ -1474,7 +1374,6 @@
   ingest_key: omik_test_integrationcap100slow1
   name: BcCap100 1 per second
   channel: email
-  provider: generic
   connection_id: 31000047
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\"}" }}'
   enabled: true
@@ -1489,7 +1388,6 @@
   ingest_key: omik_test_integrationpaceddefault
   name: Paced SMTP Default
   channel: email
-  provider: generic
   connection_id: 31000048
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1502,7 +1400,6 @@
   ingest_key: omik_test_integrationpacedtwo
   name: Paced SMTP Two
   channel: email
-  provider: generic
   connection_id: 31000048
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1516,7 +1413,6 @@
   ingest_key: omik_test_integrationpacedone
   name: Paced SMTP One
   channel: email
-  provider: generic
   connection_id: 31000048
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1530,7 +1426,6 @@
   ingest_key: omik_test_integrationpacedfast
   name: Paced SMTP Fast
   channel: email
-  provider: generic
   connection_id: 31000048
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1544,7 +1439,6 @@
   ingest_key: omik_test_integrationpacersms
   name: Pacer Twilio
   channel: sms
-  provider: generic
   connection_id: 910300
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -1558,7 +1452,6 @@
   ingest_key: omik_test_integrationpacertelegram
   name: Pacer bot
   channel: telegram
-  provider: generic
   connection_id: 6910301
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"pacer_fixture_bot\"},\"address\":\"pacer_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1574,7 +1467,6 @@
   ingest_key: omik_test_integrationcappeddefault
   name: Capped SMTP Default
   channel: email
-  provider: generic
   connection_id: 31000049
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Capped\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1588,7 +1480,6 @@
   ingest_key: omik_test_integrationpacerfreetelegram
   name: Pacer free bot
   channel: telegram
-  provider: generic
   connection_id: 6910302
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"pacer_free_fixture_bot\"},\"address\":\"pacer_free_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1603,7 +1494,6 @@
   ingest_key: omik_test_integrationgonedefault
   name: Gone Default
   channel: email
-  provider: generic
   connection_id: 31000050
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1616,7 +1506,6 @@
   ingest_key: omik_test_integrationgonerelaydisabled
   name: Gone RelayDisabled
   channel: email
-  provider: generic
   connection_id: 31000050
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: false
@@ -1629,7 +1518,6 @@
   ingest_key: omik_test_integrationgonerelayarchived
   name: Gone RelayArchived
   channel: email
-  provider: generic
   connection_id: 31000050
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -1643,7 +1531,6 @@
   ingest_key: omik_test_integrationgonetelegram
   name: Gone bot
   channel: telegram
-  provider: generic
   connection_id: 6910403
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"gone_fixture_bot\"},\"address\":\"gone_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1659,7 +1546,6 @@
   ingest_key: omik_test_integrationgoneses
   name: Gone SES
   channel: email
-  provider: generic
   connection_id: 31000051
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: sns
@@ -1676,7 +1562,6 @@
   ingest_key: omik_test_integrationchatstelegram
   name: Chats bot
   channel: telegram
-  provider: generic
   connection_id: 6950012
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"chats_fixture_bot\"},\"address\":\"chats_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1692,7 +1577,6 @@
   ingest_key: omik_test_integrationlimitsroomy
   name: Roomy relay
   channel: email
-  provider: generic
   connection_id: 31000052
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@limits.test\"},\"address\":\"hello@limits.test\"}" }}'
   enabled: true
@@ -1706,7 +1590,6 @@
   ingest_key: omik_test_integrationlimitsspent
   name: Spent relay
   channel: email
-  provider: generic
   connection_id: 31000053
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@limits.test\"},\"address\":\"hello@limits.test\"}" }}'
   enabled: true
@@ -1721,7 +1604,6 @@
   ingest_key: omik_test_integrationbygoneses
   name: Amazon SES (deleted)
   channel: email
-  provider: generic
   connection_id: 31000054
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@bygone.test\"},\"address\":\"hello@bygone.test\"}" }}'
   inbound_adapter: sns
@@ -1738,7 +1620,6 @@
   ingest_key: omik_test_integrationquotaspersecond
   name: Amazon SES (5 per second)
   channel: email
-  provider: generic
   connection_id: 31000055
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quotas.test\"},\"address\":\"hello@quotas.test\"}" }}'
   inbound_adapter: sns
@@ -1754,7 +1635,6 @@
   ingest_key: omik_test_integrationquotasperday
   name: Amazon SES (1000 per day)
   channel: email
-  provider: generic
   connection_id: 31000056
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quotas.test\"},\"address\":\"hello@quotas.test\"}" }}'
   inbound_adapter: sns
@@ -1771,7 +1651,6 @@
   ingest_key: omik_test_integrationunpluggedtelegram
   name: Unplugged bot
   channel: telegram
-  provider: generic
   connection_id: 6950047
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"unplugged_fixture_bot\"},\"address\":\"unplugged_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -1787,7 +1666,6 @@
   ingest_key: omik_test_integrationquotasboth
   name: Amazon SES (5 per second, 1000 per day)
   channel: email
-  provider: generic
   connection_id: 31000057
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quotas.test\"},\"address\":\"hello@quotas.test\"}" }}'
   inbound_adapter: sns
@@ -1805,7 +1683,6 @@
   ingest_key: omik_test_integrationdomoptin
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000058
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domoptin.test\"},\"address\":\"hello@domoptin.test\"}" }}'
   enabled: true
@@ -1818,7 +1695,6 @@
   ingest_key: omik_test_integrationdomcap1
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000059
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domcap1.test\"},\"address\":\"hello@domcap1.test\"}" }}'
   enabled: true
@@ -1831,7 +1707,6 @@
   ingest_key: omik_test_integrationdomcap2
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000060
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domcap2.test\"},\"address\":\"hello@domcap2.test\"}" }}'
   enabled: true
@@ -1844,7 +1719,6 @@
   ingest_key: omik_test_integrationdomcap1day2
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000061
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domcap1day2.test\"},\"address\":\"hello@domcap1day2.test\"}" }}'
   enabled: true
@@ -1858,7 +1732,6 @@
   ingest_key: omik_test_integrationdomcap2sec1
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000062
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domcap2sec1.test\"},\"address\":\"hello@domcap2sec1.test\"}" }}'
   enabled: true
@@ -1872,7 +1745,6 @@
   ingest_key: omik_test_integrationdomnocap
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000063
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domnocap.test\"},\"address\":\"hello@domnocap.test\"}" }}'
   enabled: true
@@ -1885,7 +1757,6 @@
   ingest_key: omik_test_integrationdominboxcap
   name: Relay
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -1897,7 +1768,6 @@
   ingest_key: omik_test_integrationdominboxlimit
   name: Relay
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -1911,7 +1781,6 @@
   ingest_key: omik_test_integrationacmelimits2
   name: Limited relay S2
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -1926,7 +1795,6 @@
   ingest_key: omik_test_integrationacmelimits1
   name: Limited relay S1
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -1941,7 +1809,6 @@
   ingest_key: omik_test_integrationacmelimitd2
   name: Limited relay D2
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -1956,7 +1823,6 @@
   ingest_key: omik_test_integrationacmelimits1d2
   name: Limited relay S1D2
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -1972,7 +1838,6 @@
   ingest_key: omik_test_integrationacmelimits10
   name: Limited relay S10
   channel: email
-  provider: generic
   connection_id: 31000003
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -1987,7 +1852,6 @@
   ingest_key: omik_test_integrationdomroute
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000064
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domroute.test\"},\"address\":\"hello@domroute.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -2003,7 +1867,6 @@
   ingest_key: omik_test_integrationdomcap1sms
   name: Twilio
   channel: sms
-  provider: generic
   connection_id: 950080
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2016,7 +1879,6 @@
   ingest_key: omik_test_integrationdomwindow820
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000065
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domwindow820.test\"},\"address\":\"hello@domwindow820.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -2030,7 +1892,6 @@
   ingest_key: omik_test_integrationdomwindow820sms
   name: Twilio
   channel: sms
-  provider: generic
   connection_id: 950101
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2043,7 +1904,6 @@
   ingest_key: omik_test_integrationdomwindowlate
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000066
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domwindowlate.test\"},\"address\":\"hello@domwindowlate.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -2057,7 +1917,6 @@
   ingest_key: omik_test_integrationdomwindowlatesms
   name: Twilio
   channel: sms
-  provider: generic
   connection_id: 950102
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2070,7 +1929,6 @@
   ingest_key: omik_test_integrationdomtelegram
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000067
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@domtelegram.test\"},\"address\":\"hello@domtelegram.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -2084,7 +1942,6 @@
   ingest_key: omik_test_integrationdomtelegrambot
   name: Bot
   channel: telegram
-  provider: generic
   connection_id: 6950103
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"domtelegram_fixture_bot\"},\"address\":\"domtelegram_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -2100,7 +1957,6 @@
   ingest_key: omik_test_integrationceilingdefault
   name: Ceiling SMTP
   channel: email
-  provider: generic
   connection_id: 31000068
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.ceiling.test\",\"fromName\":\"Ceiling\"},\"address\":\"hello@mail.ceiling.test\"}" }}'
   enabled: true
@@ -2113,7 +1969,6 @@
   ingest_key: omik_test_integrationthrottleddefault
   name: Throttled SMTP
   channel: email
-  provider: generic
   connection_id: 31000069
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.throttled.test\",\"fromName\":\"Throttled\"},\"address\":\"hello@mail.throttled.test\"}" }}'
   enabled: true
@@ -2126,7 +1981,6 @@
   ingest_key: omik_test_integrationovercapdefault
   name: Overcap SMTP
   channel: email
-  provider: generic
   connection_id: 31000070
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.overcap.test\",\"fromName\":\"Overcap\"},\"address\":\"hello@mail.overcap.test\"}" }}'
   enabled: true
@@ -2139,7 +1993,6 @@
   ingest_key: omik_test_integrationallowancedefault
   name: Allowance SMTP
   channel: email
-  provider: generic
   connection_id: 31000071
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.allowance.test\",\"fromName\":\"Allowance\"},\"address\":\"hello@mail.allowance.test\"}" }}'
   enabled: true
@@ -2152,7 +2005,6 @@
   ingest_key: omik_test_integrationallowanceses
   name: Allowance SES
   channel: email
-  provider: generic
   connection_id: 31000072
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.allowance.test\"},\"address\":\"hello@mail.allowance.test\"}" }}'
   inbound_adapter: sns
@@ -2167,7 +2019,6 @@
   ingest_key: omik_test_integrationmetereddefault
   name: Metered SMTP
   channel: email
-  provider: generic
   connection_id: 31000073
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.metered.test\",\"fromName\":\"Metered\"},\"address\":\"hello@mail.metered.test\"}" }}'
   max_per_second: 14
@@ -2182,7 +2033,6 @@
   ingest_key: omik_test_integrationmeteredses
   name: Metered SES
   channel: email
-  provider: generic
   connection_id: 31000074
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.metered.test\"},\"address\":\"hello@mail.metered.test\"}" }}'
   inbound_adapter: sns
@@ -2198,7 +2048,6 @@
   ingest_key: omik_test_integrationacmeseslive
   name: Amazon SES (live)
   channel: email
-  provider: generic
   connection_id: 31000001
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: sns
@@ -2214,7 +2063,6 @@
   ingest_key: omik_test_integrationacmeseseventpublishing
   name: Amazon SES (event publishing)
   channel: email
-  provider: generic
   connection_id: 31000001
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -2229,7 +2077,6 @@
   ingest_key: omik_test_integrationacmeseseventpublishingrotating
   name: Amazon SES (event publishing, rotating)
   channel: email
-  provider: generic
   connection_id: 31000001
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -2244,7 +2091,6 @@
   ingest_key: omik_test_integrationoddregiondefault
   name: Oddregion SMTP
   channel: email
-  provider: generic
   connection_id: 31000075
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.oddregion.test\",\"fromName\":\"Oddregion\"},\"address\":\"hello@mail.oddregion.test\"}" }}'
   enabled: true
@@ -2257,7 +2103,6 @@
   ingest_key: omik_test_integrationhollowinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -2269,7 +2114,6 @@
   ingest_key: omik_test_integrationhollowarchived
   name: Hollow SMTP
   channel: email
-  provider: generic
   connection_id: 31000076
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.hollow.test\",\"fromName\":\"Hollow\"},\"address\":\"hello@mail.hollow.test\"}" }}'
   discarded_at: '{{daysAgo 5}}'
@@ -2283,7 +2127,6 @@
   ingest_key: omik_test_integrationcrackeddefault
   name: Cracked SMTP
   channel: email
-  provider: generic
   connection_id: 31000077
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.cracked.test\",\"fromName\":\"Cracked\"},\"address\":\"hello@mail.cracked.test\"}" }}'
   enabled: true
@@ -2296,7 +2139,6 @@
   ingest_key: omik_test_integrationholdingdefault
   name: Holding SMTP
   channel: email
-  provider: generic
   connection_id: 31000078
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.holding.test\",\"fromName\":\"Holding\"},\"address\":\"hello@mail.holding.test\"}" }}'
   max_per_day: 1
@@ -2310,7 +2152,6 @@
   ingest_key: omik_test_integrationhistoricdefault
   name: Historic SMTP
   channel: email
-  provider: generic
   connection_id: 31000079
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\"}" }}'
   enabled: true
@@ -2323,7 +2164,6 @@
   ingest_key: omik_test_integrationhistoricnamed
   name: Historic SMTP
   channel: email
-  provider: generic
   connection_id: 31000079
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\"}" }}'
   enabled: true
@@ -2336,7 +2176,6 @@
   ingest_key: omik_test_integrationarchivingdefault
   name: Archiving SMTP
   channel: email
-  provider: generic
   connection_id: 31000080
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.archiving.test\",\"fromName\":\"Archiving\"},\"address\":\"hello@mail.archiving.test\"}" }}'
   enabled: true
@@ -2350,7 +2189,6 @@
   ingest_key: omik_test_integrationdmtextersms
   name: DmTexter Twilio
   channel: sms
-  provider: generic
   connection_id: 955100
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2363,7 +2201,6 @@
   ingest_key: omik_test_integrationdmtexterday1
   name: DmTexter Twilio, one text a day
   channel: sms
-  provider: generic
   connection_id: 950081
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2378,7 +2215,6 @@
   ingest_key: omik_test_integrationdmsuspended
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000081
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@dmsuspended.test\"},\"address\":\"hello@dmsuspended.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -2393,7 +2229,6 @@
   ingest_key: omik_test_sxcursorinbox
   name: SxCursor test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -2405,7 +2240,6 @@
   ingest_key: omik_test_sxcursorsmtp
   name: SxCursor SMTP
   channel: email
-  provider: generic
   connection_id: 31000082
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@example.com\"},\"address\":\"hello@example.com\"}" }}'
   enabled: true
@@ -2420,7 +2254,6 @@
   revision: 1
   name: 'Mailpit (dev SMTP)'
   channel: 'email'
-  provider: 'generic'
   connection_id: 31000121
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@example.com\"},\"address\":\"hello@example.com\"}" }}'
   ingest_key: 'omik_test_integrationacmedefault-inrazedall'
@@ -2433,7 +2266,6 @@
   revision: 1
   name: 'Amazon SES (disabled)'
   channel: 'email'
-  provider: 'generic'
   connection_id: 31000122
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@example.com\"},\"address\":\"hello@example.com\"}" }}'
   inbound_adapter: sns
@@ -2449,7 +2281,6 @@
   revision: 1
   name: 'Test inbox (archived)'
   channel: 'email'
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   ingest_key: 'omik_test_integrationacmeinboxarchived-inrazedall'
   enabled: true
@@ -2461,7 +2292,6 @@
   revision: 1
   name: 'Acme bot'
   channel: 'telegram'
-  provider: 'telegram'
   config_encrypted: 'AZnMUwY9FhSmvVBszVkCQ5hJg4/rLrvZZGnFjLuCRi/99Y/XaxGH/wceCkwpgc7Dvv4hDezlftA4lsB2w/c7C/+0v4c4fuKiofuNoKjfXj4X5l/vVKN3YV+0MGoqtithpExE33XmzabhSHXORboiS8Cd7l5InHG9pECrPtk6hSYw'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-acme-webhook-secret\"}}}" }}'
@@ -2476,7 +2306,6 @@
   revision: 1
   name: 'Quiet SMTP'
   channel: 'email'
-  provider: 'generic'
   connection_id: 31000123
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@example.com\"},\"address\":\"hello@example.com\"}" }}'
   ingest_key: 'omik_test_integrationquietsmtp-quiet'
@@ -2489,7 +2318,6 @@
   revision: 1
   name: 'Quiet bot'
   channel: 'telegram'
-  provider: 'telegram'
   config_encrypted: 'AZnMUwbtpwIQMMcyOv7YvH96Wrp2Vk0TqZXnWqHDS2UBruW9YYQwGQPOiXfRBqBxYqFTNOZOw4tzUiF2zxziYegBRhIZft779XHfkGNfscFzwIBVohsysPzlofP0hgDMVsSd7z3nlxol1VxYl8o/XMn+qyryVX6neAhjGZrAWrkLUg=='
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-quiet-webhook-secret\"}}}" }}'
@@ -2503,7 +2331,6 @@
   ingest_key: omik_test_integrationjcpostlessobserveddefault
   name: Jc postless observed SMTP
   channel: email
-  provider: generic
   connection_id: 31000083
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\"}" }}'
   enabled: true
@@ -2517,7 +2344,6 @@
   ingest_key: omik_test_integrationjcdrained
   name: Jc drained SMTP
   channel: email
-  provider: generic
   connection_id: 31000084
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc drained\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2531,7 +2357,6 @@
   ingest_key: omik_test_integrationjcsmsnumber
   name: Jc sms Twilio
   channel: sms
-  provider: generic
   connection_id: 928020
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2544,7 +2369,6 @@
   ingest_key: omik_test_integrationjcsmsservice
   name: Jc sms Twilio service
   channel: sms
-  provider: generic
   connection_id: 928020
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"MG00000000000000000000000000928021\",\"senderKind\":\"service\"},\"address\":\"MG00000000000000000000000000928021\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2558,7 +2382,6 @@
   name: Jc sms Twilio key
   channel: sms
   # A sender of the Connection ConnectionJcSmsTwilioKey.
-  provider: generic
   connection_id: 928022
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"address\":\"+12025550192\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2571,7 +2394,6 @@
   ingest_key: omik_test_integrationjcsmsemail
   name: Jc sms SMTP
   channel: email
-  provider: generic
   connection_id: 31000085
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc sms\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2585,7 +2407,6 @@
   ingest_key: omik_test_integrationjcwindowsms
   name: Jc window Twilio
   channel: sms
-  provider: generic
   connection_id: 928030
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2599,7 +2420,6 @@
   ingest_key: omik_test_integrationjcwindowautosms
   name: Jc window auto Twilio
   channel: sms
-  provider: generic
   connection_id: 928040
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2613,7 +2433,6 @@
   ingest_key: omik_test_integrationorrelayfrozendefault
   name: OrRelayFrozen SMTP
   channel: email
-  provider: generic
   connection_id: 31000086
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.orrelayfrozen.test\",\"fromName\":\"OrRelayFrozen\"},\"address\":\"hello@mail.orrelayfrozen.test\"}" }}'
   enabled: true
@@ -2627,7 +2446,6 @@
   ingest_key: omik_test_integrationbcrelayrate3
   name: BcRelay 3 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2641,7 +2459,6 @@
   ingest_key: omik_test_integrationbcrelayrate7
   name: BcRelay 7 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2655,7 +2472,6 @@
   ingest_key: omik_test_integrationbcrelayrate1000
   name: BcRelay 1000 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2670,7 +2486,6 @@
   ingest_key: omik_test_integrationorsmstwilio
   name: OrSms Twilio
   channel: sms
-  provider: generic
   connection_id: 938081
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2684,7 +2499,6 @@
   ingest_key: omik_test_integrationjctrack
   name: JcTrack SMTP
   channel: email
-  provider: generic
   connection_id: 31000087
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcTrack\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2698,7 +2512,6 @@
   ingest_key: omik_test_integrationjcnotrack
   name: JcNoTrack SMTP
   channel: email
-  provider: generic
   connection_id: 31000088
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcNoTrack\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2712,7 +2525,6 @@
   ingest_key: omik_test_integrationjcattention
   name: JcAttention SMTP
   channel: email
-  provider: generic
   connection_id: 31000089
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcAttention\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2725,7 +2537,6 @@
   ingest_key: omik_test_integrationjccapnumber
   name: Jc cap Twilio
   channel: sms
-  provider: generic
   connection_id: 928230
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2740,7 +2551,6 @@
   ingest_key: omik_test_integrationorscenariosdefault
   name: OrScenarios SMTP
   channel: email
-  provider: generic
   connection_id: 31000090
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2753,7 +2563,6 @@
   ingest_key: omik_test_integrationorscenariossms
   name: OrScenarios Twilio
   channel: sms
-  provider: generic
   connection_id: 938202
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2766,7 +2575,6 @@
   ingest_key: omik_test_integrationorscenariostelegram
   name: OrScenarios bot
   channel: telegram
-  provider: generic
   connection_id: 6938203
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"orscenarios_fixture_bot\"},\"address\":\"orscenarios_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -2782,7 +2590,6 @@
   ingest_key: omik_test_integrationbcrelayrate6
   name: BcRelay 6 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2796,7 +2603,6 @@
   ingest_key: omik_test_integrationbcrelayrate13
   name: BcRelay 13 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2810,7 +2616,6 @@
   ingest_key: omik_test_integrationbcrelayrate99
   name: BcRelay 99 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2824,7 +2629,6 @@
   ingest_key: omik_test_integrationbcrelayrate250
   name: BcRelay 250 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2838,7 +2642,6 @@
   ingest_key: omik_test_integrationbcrelayrate999
   name: BcRelay 999 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -2853,7 +2656,6 @@
   ingest_key: omik_test_integrationorscenariosdisabled
   name: OrScenarios SMTP (disabled)
   channel: email
-  provider: generic
   connection_id: 31000090
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: false
@@ -2867,7 +2669,6 @@
   ingest_key: omik_test_integrationjtattnheldrelay
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000091
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -2883,7 +2684,6 @@
   ingest_key: omik_test_integrationjttelegrambota
   name: JtTelegram bot A
   channel: telegram
-  provider: generic
   connection_id: 6919400
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jttelegram_a_fixture_bot\"},\"address\":\"jttelegram_a_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -2898,7 +2698,6 @@
   ingest_key: omik_test_integrationjttelegrambotb
   name: JtTelegram bot B
   channel: telegram
-  provider: generic
   connection_id: 6919401
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jttelegram_b_fixture_bot\"},\"address\":\"jttelegram_b_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -2914,7 +2713,6 @@
   ingest_key: omik_test_integrationjttelegrammail
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000092
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -2929,7 +2727,6 @@
   ingest_key: omik_test_integrationsqconfirmeremail
   name: Sq confirmer SMTP
   channel: email
-  provider: generic
   connection_id: 31000093
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq confirmer\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2942,7 +2739,6 @@
   ingest_key: omik_test_integrationsqtwilio
   name: Sq Twilio
   channel: sms
-  provider: generic
   connection_id: 974010
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -2956,7 +2752,6 @@
   ingest_key: omik_test_integrationjeheld
   name: Je held SMTP
   channel: email
-  provider: generic
   connection_id: 31000094
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je held\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2969,7 +2764,6 @@
   ingest_key: omik_test_integrationjeinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -2982,7 +2776,6 @@
   ingest_key: omik_test_integrationjedated
   name: Je dated SMTP
   channel: email
-  provider: generic
   connection_id: 31000095
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je dated\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -2996,7 +2789,6 @@
   ingest_key: omik_test_integrationjenewyork
   name: Je new york SMTP
   channel: email
-  provider: generic
   connection_id: 31000096
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je new york\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3010,7 +2802,6 @@
   ingest_key: omik_test_integrationjeberlin
   name: Je berlin SMTP
   channel: email
-  provider: generic
   connection_id: 31000097
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je berlin\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3024,7 +2815,6 @@
   ingest_key: omik_test_integrationjlwaituntil
   name: Jl wait until SMTP
   channel: email
-  provider: generic
   connection_id: 31000098
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jl wait until\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3039,7 +2829,6 @@
   ingest_key: omik_test_integrationjltelegram922101
   name: Jl bot 922101
   channel: telegram
-  provider: generic
   connection_id: 6922101
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922101\"},\"address\":\"jl_fixture_bot_922101\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3054,7 +2843,6 @@
   ingest_key: omik_test_integrationjltelegram922102
   name: Jl bot 922102
   channel: telegram
-  provider: generic
   connection_id: 6922102
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922102\"},\"address\":\"jl_fixture_bot_922102\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3069,7 +2857,6 @@
   ingest_key: omik_test_integrationjltelegram922110
   name: Jl bot 922110
   channel: telegram
-  provider: generic
   connection_id: 6922110
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922110\"},\"address\":\"jl_fixture_bot_922110\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3084,7 +2871,6 @@
   ingest_key: omik_test_integrationjltelegram922111
   name: Jl bot 922111
   channel: telegram
-  provider: generic
   connection_id: 6922111
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922111\"},\"address\":\"jl_fixture_bot_922111\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3099,7 +2885,6 @@
   ingest_key: omik_test_integrationjltelegram922120
   name: Jl bot 922120
   channel: telegram
-  provider: generic
   connection_id: 6922120
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922120\"},\"address\":\"jl_fixture_bot_922120\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3114,7 +2899,6 @@
   ingest_key: omik_test_integrationjltelegram922121
   name: Jl bot 922121
   channel: telegram
-  provider: generic
   connection_id: 6922121
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922121\"},\"address\":\"jl_fixture_bot_922121\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3129,7 +2913,6 @@
   ingest_key: omik_test_integrationjltelegram922130
   name: Jl bot 922130
   channel: telegram
-  provider: generic
   connection_id: 6922130
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922130\"},\"address\":\"jl_fixture_bot_922130\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3144,7 +2927,6 @@
   ingest_key: omik_test_integrationjltelegram922140
   name: Jl bot 922140
   channel: telegram
-  provider: generic
   connection_id: 6922140
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922140\"},\"address\":\"jl_fixture_bot_922140\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3160,7 +2942,6 @@
   ingest_key: omik_test_integrationjltgbobmail
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000099
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   inbound_adapter: eventPublishing
@@ -3175,7 +2956,6 @@
   ingest_key: omik_test_integrationtrackerasure995010
   name: Track erasure bot
   channel: telegram
-  provider: generic
   connection_id: 6995010
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"track_erasure_fixture_bot\"},\"address\":\"track_erasure_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3191,7 +2971,6 @@
   ingest_key: omik_test_integrationbcthrottlespent
   name: BcThrottle spent SMTP
   channel: email
-  provider: generic
   connection_id: 31000041
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\"}" }}'
   enabled: true
@@ -3206,7 +2985,6 @@
   ingest_key: 'omik_test_pennantsms'
   name: 'Pennant Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturepennanttwilioauthtoken996000\"}}}" }}'
@@ -3220,7 +2998,6 @@
   ingest_key: 'omik_test_pennantbaresms'
   name: 'PennantBare Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturepennantbaretwilioauthtoken996001\"}}}" }}'
@@ -3235,7 +3012,6 @@
   ingest_key: 'omik_test_cartwheelsms'
   name: 'Cartwheel Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturecartwheeltwilioauthtoken996100\"}}}" }}'
@@ -3249,7 +3025,6 @@
   ingest_key: 'omik_test_cartwheelbaresms'
   name: 'CartwheelBare Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturecartwheelbaretwilioauthtoken996101\"}}}" }}'
@@ -3264,7 +3039,6 @@
   ingest_key: 'omik_test_lumensms'
   name: 'Lumen Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturelumentwilioauthtoken996200\"}}}" }}'
@@ -3278,7 +3052,6 @@
   ingest_key: 'omik_test_lumentelegram'
   name: 'Lumen bot'
   channel: 'telegram'
-  provider: 'telegram'
   config_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\",\"bot_id\":996201,\"username\":\"lumen_fixture_bot\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-lumen-webhook-secret\"}}}" }}'
@@ -3293,7 +3066,6 @@
   ingest_key: omik_test_integrationcapemail1
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000100
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@capemail1.test\"},\"address\":\"hello@capemail1.test\"}" }}'
   enabled: true
@@ -3307,7 +3079,6 @@
   ingest_key: omik_test_integrationcapemail3
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000101
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@capemail3.test\"},\"address\":\"hello@capemail3.test\"}" }}'
   enabled: true
@@ -3321,7 +3092,6 @@
   ingest_key: omik_test_integrationfrozenstaff
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000102
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.frozenstaff.test\"},\"address\":\"hello@mail.frozenstaff.test\"}" }}'
   enabled: true
@@ -3335,7 +3105,6 @@
   ingest_key: omik_test_integrationholdlapsing
   name: Relay
   channel: email
-  provider: generic
   connection_id: 31000103
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.holdlapsing.test\"},\"address\":\"hello@mail.holdlapsing.test\"}" }}'
   enabled: true
@@ -3349,7 +3118,6 @@
   ingest_key: omik_test_integrationtgoneoftwo
   name: Bot
   channel: telegram
-  provider: generic
   connection_id: 6998200
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgoneoftwo_fixture_bot\"},\"address\":\"tgoneoftwo_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3365,7 +3133,6 @@
   ingest_key: omik_test_integrationtgbothgranted
   name: Bot
   channel: telegram
-  provider: generic
   connection_id: 6998210
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgbothgranted_fixture_bot\"},\"address\":\"tgbothgranted_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3381,7 +3148,6 @@
   ingest_key: omik_test_integrationtgonedenied
   name: Bot
   channel: telegram
-  provider: generic
   connection_id: 6998220
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgonedenied_fixture_bot\"},\"address\":\"tgonedenied_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3397,7 +3163,6 @@
   ingest_key: omik_test_integrationtgvisitor
   name: Bot
   channel: telegram
-  provider: generic
   connection_id: 6998230
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgvisitor_fixture_bot\"},\"address\":\"tgvisitor_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3414,7 +3179,6 @@
   ingest_key: omik_test_integrationtestinboxdraftinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -3427,7 +3191,6 @@
   ingest_key: omik_test_integrationtrackconsentautomation
   name: Mailpit (dev SMTP)
   channel: email
-  provider: generic
   connection_id: 31000104
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3441,7 +3204,6 @@
   ingest_key: omik_test_integrationtrackchannelssms
   name: Track channels Twilio
   channel: sms
-  provider: generic
   connection_id: 1020001
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -3454,7 +3216,6 @@
   ingest_key: omik_test_integrationtrackchannelstelegram
   name: Track channels bot
   channel: telegram
-  provider: generic
   connection_id: 7020002
   config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"trackchannels_fixture_bot\"},\"address\":\"trackchannels_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
@@ -3470,7 +3231,6 @@
   ingest_key: omik_test_integrationtextscheduledsms
   name: Text scheduled Twilio
   channel: sms
-  provider: generic
   connection_id: 1020003
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -3484,7 +3244,6 @@
   ingest_key: omik_test_integrationenvelopebrokenses
   name: Envelope broken SES
   channel: email
-  provider: generic
   connection_id: 31000105
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@envelopebroken.test\"},\"address\":\"hello@envelopebroken.test\"}" }}'
   inbound_adapter: sns
@@ -3500,7 +3259,6 @@
   ingest_key: omik_test_sendracerelay
   name: Send race relay
   channel: email
-  provider: generic
   connection_id: 31000106
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3514,7 +3272,6 @@
   ingest_key: 'omik_test_grantingsms'
   name: 'Granting Twilio'
   channel: 'sms'
-  provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturegrantingtwilioauthtoken1050000\"}}}" }}'
@@ -3528,7 +3285,6 @@
   ingest_key: 'omik_test_grantingtelegram'
   name: 'Granting bot'
   channel: 'telegram'
-  provider: 'telegram'
   config_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot00000000000\",\"bot_id\":1050001,\"username\":\"granting_fixture_bot\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-granting-webhook-secret\"}}}" }}'
@@ -3543,7 +3299,6 @@
   ingest_key: omik_test_integrationsqidnemail
   name: Sq idn SMTP
   channel: email
-  provider: generic
   connection_id: 31000107
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq idn\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3557,7 +3312,6 @@
   ingest_key: omik_test_integrationsqconsentdeniedinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -3569,7 +3323,6 @@
   ingest_key: omik_test_integrationsqconsentdonttrackinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -3581,7 +3334,6 @@
   ingest_key: omik_test_integrationsqconsentgrantedinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -3594,7 +3346,6 @@
   ingest_key: omik_test_integrationdeclarednone
   name: DeclaredNone
   channel: email
-  provider: generic
   connection_id: 31000108
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   enabled: true
@@ -3607,7 +3358,6 @@
   ingest_key: omik_test_integrationdeclaredcomplaints
   name: DeclaredComplaints
   channel: email
-  provider: generic
   connection_id: 31000109
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -3622,7 +3372,6 @@
   ingest_key: omik_test_integrationdeclareddeliveries
   name: DeclaredDeliveries
   channel: email
-  provider: generic
   connection_id: 31000109
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   inbound_adapter: eventPublishing
@@ -3637,7 +3386,6 @@
   ingest_key: omik_test_integrationdeclareddeliverythencomplaint
   name: DeclaredDeliveryThenComplaint
   channel: email
-  provider: generic
   connection_id: 31000108
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   enabled: true
@@ -3650,7 +3398,6 @@
   ingest_key: omik_test_integrationdeclaredcomplaintthendelivery
   name: DeclaredComplaintThenDelivery
   channel: email
-  provider: generic
   connection_id: 31000108
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   enabled: true
@@ -3663,7 +3410,6 @@
   ingest_key: omik_test_integrationdeclareddisabled
   name: DeclaredDisabled
   channel: email
-  provider: generic
   connection_id: 31000108
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@news.declared.test\"},\"address\":\"hello@news.declared.test\"}" }}'
   enabled: false
@@ -3676,7 +3422,6 @@
   ingest_key: omik_test_integrationdeclaredsms
   name: Declared Twilio
   channel: sms
-  provider: generic
   connection_id: 1070012
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -3691,7 +3436,6 @@
   ingest_key: omik_test_integrationsqwithdrawinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
@@ -3704,7 +3448,6 @@
   ingest_key: omik_test_integrationsessetmissing
   name: Marketing
   channel: email
-  provider: generic
   connection_id: 1110020
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"news@acme.test\",\"configurationSet\":\"marketing\"},\"address\":\"news@acme.test\",\"warnings\":[{\"code\":\"settingNotFound\",\"property\":\"configurationSet\"}]}" }}'
   enabled: true
@@ -3718,7 +3461,6 @@
   ingest_key: omik_test_integrationinboxfirstinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -3730,7 +3472,6 @@
   ingest_key: omik_test_integrationinboxfirstsmtp
   name: InboxFirst SMTP
   channel: email
-  provider: generic
   connection_id: 31000111
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@inboxfirst.test\"},\"address\":\"hello@inboxfirst.test\"}" }}'
   enabled: true
@@ -3745,7 +3486,6 @@
   ingest_key: omik_test_integrationbcrelaylowered
   name: BcRelay lowered to 1 per second
   channel: email
-  provider: generic
   connection_id: 31000039
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
   enabled: true
@@ -3761,7 +3501,6 @@
   ingest_key: omik_test_integrationpaygoaldefault
   name: Mailpit (dev SMTP)
   channel: email
-  provider: generic
   connection_id: 31000112
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@paygoal.test\",\"fromName\":\"PayGoal\"},\"address\":\"hello@paygoal.test\"}" }}'
   enabled: true
@@ -3775,7 +3514,6 @@
   ingest_key: omik_test_integrationkantoinbox
   name: Test inbox
   channel: email
-  provider: generic
   config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
@@ -3788,7 +3526,6 @@
   ingest_key: omik_test_integrationbczoneddefault
   name: BcZoned SMTP Default
   channel: email
-  provider: generic
   connection_id: 31000113
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3801,7 +3538,6 @@
   ingest_key: omik_test_integrationbczonedslow
   name: BcZoned SMTP Slow
   channel: email
-  provider: generic
   connection_id: 31000113
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3816,7 +3552,6 @@
   ingest_key: omik_test_integrationbczonedcapdefault
   name: BcZonedCap SMTP Default
   channel: email
-  provider: generic
   connection_id: 31000114
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@bczonedcap.example.com\",\"fromName\":\"BcZonedCap\"},\"address\":\"hello@bczonedcap.example.com\"}" }}'
   enabled: true
@@ -3830,7 +3565,6 @@
   ingest_key: omik_test_integrationbounceddefault
   name: Bounced SES
   channel: email
-  provider: generic
   connection_id: 31000115
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bounced.test\"},\"address\":\"hello@mail.bounced.test\"}" }}'
   inbound_adapter: sns
@@ -3846,7 +3580,6 @@
   ingest_key: omik_test_integrationsurgedefault
   name: Surge SES
   channel: email
-  provider: generic
   connection_id: 31000116
   config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.surge.test\"},\"address\":\"hello@mail.surge.test\"}" }}'
   enabled: true
@@ -3860,7 +3593,6 @@
   ingest_key: omik_test_integrationsmscontenthold
   name: SMS content Hold Twilio
   channel: sms
-  provider: generic
   connection_id: 1310000
   config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
@@ -3874,7 +3606,6 @@
   ingest_key: omik_test_integrationunstateddefault
   name: Unstated SMTP
   channel: email
-  provider: generic
   connection_id: 31000117
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Unstated\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
@@ -3888,7 +3619,6 @@
   ingest_key: omik_test_integrationunstatedconfirmingdefault
   name: UnstatedConfirming SMTP
   channel: email
-  provider: generic
   connection_id: 31000118
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.unstatedconfirming.test\",\"fromName\":\"UnstatedConfirming\"},\"address\":\"hello@mail.unstatedconfirming.test\"}" }}'
   enabled: true
@@ -3902,7 +3632,6 @@
   ingest_key: omik_test_integrationjcstatementobserveddefault
   name: Jc statement observed SMTP
   channel: email
-  provider: generic
   connection_id: 31000119
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.jcstatementobserved.test\",\"fromName\":\"Jc statement observed\"},\"address\":\"hello@mail.jcstatementobserved.test\"}" }}'
   enabled: true
@@ -3916,7 +3645,6 @@
   ingest_key: omik_test_integrationbctopicdefault
   name: BcTopic SMTP
   channel: email
-  provider: generic
   connection_id: 31000120
   config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
   enabled: true
