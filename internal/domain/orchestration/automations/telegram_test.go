@@ -92,7 +92,7 @@ func TestABlankTelegramStepIsRefusedAtPublish(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }
 
-func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing.T) {
+func TestTelegramEventsStartExitAndCompleteButMessageSentDoesNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)

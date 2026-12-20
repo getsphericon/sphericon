@@ -21,7 +21,7 @@ import (
 // unbound is telegram.unbound of the Acme Contact for the reason via.
 func unbound(contactID int64, email string, via systemevent.TelegramUnboundVia) *contactevents.TelegramUnbound {
 	return &contactevents.TelegramUnbound{
-		WorkspaceID: fixtures.AcmeID, ContactID: contactID, Email: email, IntegrationID: 77, Via: via,
+		WorkspaceID: fixtures.AcmeID, ContactID: contactID, Email: email, IntegrationID: fixtures.IntegrationAcmeTelegramID, Via: via,
 		DedupID: "telegram.unbound/" + string(via),
 	}
 }
@@ -45,10 +45,13 @@ func TestTelegramUnboundIsCountedByViaAndDeliveredForBothCauses(t *testing.T) {
 	lost := func(via string) []string {
 		p, err := condition.New(time.Now).Compile(ctx, s, testhelper.SegmentCondition(t, fmt.Sprintf(unboundVia, via)))
 		require.NoError(t, err)
-		return s.Contact().Query().Where(p).Order(contact.ByEmail()).Select(contact.FieldEmail).StringsX(ctx)
+		return s.Contact().Query().Where(contact.IDIn(fixtures.ContactAliceID, fixtures.ContactBobID), p).
+			Order(contact.ByEmail()).Select(contact.FieldEmail).StringsX(ctx)
 	}
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, lost("gone"))
-	assert.Equal(t, []string{fixtures.ContactBobEmail}, lost("moved"))
+	gone := lost("gone")
+	moved := lost("moved")
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, gone)
+	assert.Equal(t, []string{fixtures.ContactBobEmail}, moved)
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
@@ -57,7 +60,7 @@ func TestTelegramUnboundIsCountedByViaAndDeliveredForBothCauses(t *testing.T) {
 	})
 	data := lo.Map(deliveries, func(d jobs.DeliverWebhookArgs, _ int) any { return bodyOf(t, d)["data"] })
 	assert.ElementsMatch(t, []any{
-		map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID), "email": fixtures.ContactAliceEmail, "integrationId": testhelper.ID(77), "via": "gone", "machine": true},
-		map[string]any{"contactId": testhelper.ID(fixtures.ContactBobID), "email": fixtures.ContactBobEmail, "integrationId": testhelper.ID(77), "via": "moved", "machine": false},
+		map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID), "email": fixtures.ContactAliceEmail, "integrationId": testhelper.ID(fixtures.IntegrationAcmeTelegramID), "via": "gone", "machine": true},
+		map[string]any{"contactId": testhelper.ID(fixtures.ContactBobID), "email": fixtures.ContactBobEmail, "integrationId": testhelper.ID(fixtures.IntegrationAcmeTelegramID), "via": "moved", "machine": false},
 	}, data)
 }

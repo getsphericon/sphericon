@@ -45,6 +45,10 @@ func ReceivedText(s string) string {
 	return s[:n]
 }
 
+// ViaProperty is the property of a Contact's Event that says how its fact came about: how the
+// person stopped or returned, or why the Contact lost a Telegram chat.
+const ViaProperty = "via"
+
 // Ways a Contact stops marketing on a Channel, the `via` property of email.unsubscribed,
 // telegram.unsubscribed and sms.unsubscribed.
 const (

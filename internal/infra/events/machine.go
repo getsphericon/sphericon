@@ -6,9 +6,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// MachineProperty is the key of the Event property that marks an open or click made by software
-// (ADR 0053, GLOSSARY: Machine engagement). The Event's `machine` column holds the same fact for
-// queries; the property is there for segment conditions.
+// MachineProperty is the key of the Event property that marks a machine observation: an open or
+// click made by software (ADR 0053, GLOSSARY: Machine engagement), whose fact the Event's `machine`
+// column also holds for queries, and a Telegram chat lost because Telegram no longer reaches it
+// (telegram.unbound gone, ADR 0301), a record no reaction selects, which leaves the column unset
+// so History shows it.
 const MachineProperty = "machine"
 
 // IsEngagement reports whether action is an open or a click, the Events a machine can make.
