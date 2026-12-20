@@ -17,7 +17,7 @@ import (
 )
 
 // rejectingExecutor is a Provider registry whose connection check refuses the secret "wrong-secret".
-type rejectingExecutor struct{ providerexec.Executor }
+type rejectingExecutor struct{ *providerexec.Registry }
 
 func (e rejectingExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
