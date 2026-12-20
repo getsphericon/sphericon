@@ -3,11 +3,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-@route("/workspaces/{workspaceId}/automations/{automationId}/enrollments")
+@route("/workspaces/{workspaceId}")
 @tag("Site Automations")
 namespace SiteEnrollments {
   /** List an Automation's Enrollments, newest first */
   @get
+  @route("/automations/{automationId}/enrollments")
   @requiresPermissions(#[])
   op list(
     @path workspaceId: EntityId,
@@ -24,15 +25,13 @@ namespace SiteEnrollments {
     @query withFailure?: boolean,
   ): Page<EnrollmentResource> | Problem;
 
-  /** Get one Enrollment of an Automation */
+  /** Get one Enrollment */
   @get
-  @route("/{enrollmentId}")
+  @route("/enrollments/{enrollmentId}")
   @requiresPermissions(#[])
-  op get(
-    @path workspaceId: EntityId,
-    @path automationId: EntityId,
-    @path enrollmentId: EntityId,
-  ): EnrollmentResource | Problem;
+  op get(@path workspaceId: EntityId, @path enrollmentId: EntityId):
+    | EnrollmentResource
+    | Problem;
 }
 
 @route("/workspaces/{workspaceId}/automations/{automationId}/skipped-entries")

@@ -18,8 +18,8 @@ if TYPE_CHECKING:
     from ...models.rule_resource import RuleResource
     from ...models.update_rule_input import UpdateRuleInput
     from .deactivate.deactivate_request_builder import DeactivateRequestBuilder
-    from .dry_run.dry_run_request_builder import DryRunRequestBuilder
     from .firings.firings_request_builder import FiringsRequestBuilder
+    from .firing_previews.firing_previews_request_builder import FiringPreviewsRequestBuilder
     from .publish.publish_request_builder import PublishRequestBuilder
     from .revert.revert_request_builder import RevertRequestBuilder
     from .review.review_request_builder import ReviewRequestBuilder
@@ -155,13 +155,13 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
         return DeactivateRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def dry_run(self) -> DryRunRequestBuilder:
+    def firing_previews(self) -> FiringPreviewsRequestBuilder:
         """
-        The dryRun property
+        The firingPreviews property
         """
-        from .dry_run.dry_run_request_builder import DryRunRequestBuilder
+        from .firing_previews.firing_previews_request_builder import FiringPreviewsRequestBuilder
 
-        return DryRunRequestBuilder(self.request_adapter, self.path_parameters)
+        return FiringPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def firings(self) -> FiringsRequestBuilder:

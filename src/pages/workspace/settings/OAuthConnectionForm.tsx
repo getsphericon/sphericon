@@ -8,7 +8,7 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteConnectionsStartOAuthMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteConnectionsCreateOAuthAttemptMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import {
   zConnectionSettings,
   zSiteStartConnectionOAuthInput,
@@ -62,7 +62,7 @@ export function OAuthConnectionForm({
     },
   })
   const start = useResourceMutation({
-    mutation: siteConnectionsStartOAuthMutation(),
+    mutation: siteConnectionsCreateOAuthAttemptMutation(),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
     form,
     onDone: ({ authorizationUrl }, { body }) => {

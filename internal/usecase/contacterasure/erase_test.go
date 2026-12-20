@@ -85,7 +85,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	require.True(t, copies.Clone().ExistX(ctx), "the erasable run holds a copy of its triggering Event")
 	// The Enrollment's Step records, read as the automations module shows them (ADR 0124).
 	enrollment := func() (*ent.AutomationRun, error) {
-		return testhelper.Module[*automations.Module](env).Enrollment(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.AutomationInitechID, fixtures.AutomationRunErasableID)
+		return testhelper.Module[*automations.Module](env).Enrollment(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.AutomationRunErasableID)
 	}
 	kept, err := enrollment()
 	require.NoError(t, err)

@@ -26,11 +26,17 @@ use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
 use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
+use Sphericon\Generated\EmailLintReports\EmailLintReportsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingGrants\EngagementTrackingGrantsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingRefusals\EngagementTrackingRefusalsRequestBuilder;
+use Sphericon\Generated\Enrollments\EnrollmentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
+use Sphericon\Generated\HttpStepPreviews\HttpStepPreviewsRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
+use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
 use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
@@ -135,6 +141,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The emailLintReports property
+    */
+    public function emailLintReports(): EmailLintReportsRequestBuilder {
+        return new EmailLintReportsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The emails property
     */
     public function emails(): EmailsRequestBuilder {
@@ -149,10 +162,38 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The engagementTrackingGrants property
+    */
+    public function engagementTrackingGrants(): EngagementTrackingGrantsRequestBuilder {
+        return new EngagementTrackingGrantsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The engagementTrackingRefusals property
+    */
+    public function engagementTrackingRefusals(): EngagementTrackingRefusalsRequestBuilder {
+        return new EngagementTrackingRefusalsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The enrollments property
+    */
+    public function enrollments(): EnrollmentsRequestBuilder {
+        return new EnrollmentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The events property
     */
     public function events(): EventsRequestBuilder {
         return new EventsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The httpStepPreviews property
+    */
+    public function httpStepPreviews(): HttpStepPreviewsRequestBuilder {
+        return new HttpStepPreviewsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -167,6 +208,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function messages(): MessagesRequestBuilder {
         return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The orderEvents property
+    */
+    public function orderEvents(): OrderEventsRequestBuilder {
+        return new OrderEventsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

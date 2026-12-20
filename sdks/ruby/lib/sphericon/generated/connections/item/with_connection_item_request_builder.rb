@@ -2,17 +2,16 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
+require_relative "./authorization/authorization_request_builder"
 require_relative "./check/check_request_builder"
+require_relative "./customer_import/customer_import_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
 require_relative "./order_events/order_events_request_builder"
 require_relative "./order_import/order_import_request_builder"
-require_relative "./preview_customer_import/preview_customer_import_request_builder"
-require_relative "./revoke_oauth/revoke_oauth_request_builder"
-require_relative "./run_customer_import/run_customer_import_request_builder"
+require_relative "./order_subscription/order_subscription_request_builder"
+require_relative "./pause/pause_request_builder"
+require_relative "./resume/resume_request_builder"
 require_relative "./sender_options/sender_options_request_builder"
-require_relative "./set_customer_import/set_customer_import_request_builder"
-require_relative "./set_order_subscription/set_order_subscription_request_builder"
-require_relative "./set_pause/set_pause_request_builder"
 
 module Sphericon
   module Generated
@@ -20,9 +19,19 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #connections#{connectionId}
         class WithConnectionItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The authorization property
+          def authorization
+            Sphericon::Generated::Connections::Item::Authorization::AuthorizationRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # The check property
           def check
             Sphericon::Generated::Connections::Item::Check::CheckRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The customerImport property
+          def customer_import
+            Sphericon::Generated::Connections::Item::CustomerImport::CustomerImportRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The dependencies property
@@ -40,39 +49,24 @@ module Sphericon
             Sphericon::Generated::Connections::Item::OrderImport::OrderImportRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The previewCustomerImport property
-          def preview_customer_import
-            Sphericon::Generated::Connections::Item::PreviewCustomerImport::PreviewCustomerImportRequestBuilder.new(@path_parameters, @request_adapter)
+          # The orderSubscription property
+          def order_subscription
+            Sphericon::Generated::Connections::Item::OrderSubscription::OrderSubscriptionRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The revokeOauth property
-          def revoke_oauth
-            Sphericon::Generated::Connections::Item::RevokeOauth::RevokeOauthRequestBuilder.new(@path_parameters, @request_adapter)
+          # The pause property
+          def pause
+            Sphericon::Generated::Connections::Item::Pause::PauseRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The runCustomerImport property
-          def run_customer_import
-            Sphericon::Generated::Connections::Item::RunCustomerImport::RunCustomerImportRequestBuilder.new(@path_parameters, @request_adapter)
+          # The resume property
+          def resume
+            Sphericon::Generated::Connections::Item::Resume::ResumeRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The senderOptions property
           def sender_options
             Sphericon::Generated::Connections::Item::SenderOptions::SenderOptionsRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The setCustomerImport property
-          def set_customer_import
-            Sphericon::Generated::Connections::Item::SetCustomerImport::SetCustomerImportRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The setOrderSubscription property
-          def set_order_subscription
-            Sphericon::Generated::Connections::Item::SetOrderSubscription::SetOrderSubscriptionRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The setPause property
-          def set_pause
-            Sphericon::Generated::Connections::Item::SetPause::SetPauseRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithConnectionItemRequestBuilder and sets the default values.
@@ -107,10 +101,10 @@ module Sphericon
           # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of connection_resource
-          def put(body, request_configuration = nil)
+          def patch(body, request_configuration = nil)
             raise StandardError, "body cannot be null" if body.nil?
 
-            request_info = to_put_request_information(body, request_configuration)
+            request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionResource.create_from_discriminator_value(pn) }, error_mapping)
@@ -152,7 +146,7 @@ module Sphericon
           # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
-          def to_put_request_information(body, request_configuration = nil)
+          def to_patch_request_information(body, request_configuration = nil)
             raise StandardError, "body cannot be null" if body.nil?
 
             request_info = MicrosoftKiotaAbstractions::RequestInformation.new
@@ -160,10 +154,10 @@ module Sphericon
               request_info.add_headers_from_raw_object(request_configuration.headers)
               request_info.add_request_options(request_configuration.options)
             end
-            request_info.set_content_from_parsable(@request_adapter, "application/json", body)
+            request_info.set_content_from_parsable(@request_adapter, "application/merge-patch+json", body)
             request_info.url_template = @url_template
             request_info.path_parameters = @path_parameters
-            request_info.http_method = :PUT
+            request_info.http_method = :PATCH
             request_info.headers.try_add("Accept", "application/json")
             request_info
           end

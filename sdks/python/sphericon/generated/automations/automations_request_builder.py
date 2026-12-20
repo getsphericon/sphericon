@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from ..models.automation_resource import AutomationResource
     from ..models.create_automation_input import CreateAutomationInput
     from ..models.problem_details import ProblemDetails
-    from .dry_run_http_step.dry_run_http_step_request_builder import DryRunHttpStepRequestBuilder
     from .item.with_automation_item_request_builder import WithAutomationItemRequestBuilder
 
 class AutomationsRequestBuilder(BaseRequestBuilder):
@@ -126,15 +125,6 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return AutomationsRequestBuilder(self.request_adapter, raw_url)
-    
-    @property
-    def dry_run_http_step(self) -> DryRunHttpStepRequestBuilder:
-        """
-        The dryRunHttpStep property
-        """
-        from .dry_run_http_step.dry_run_http_step_request_builder import DryRunHttpStepRequestBuilder
-
-        return DryRunHttpStepRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class AutomationsRequestBuilderGetQueryParameters():

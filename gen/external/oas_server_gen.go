@@ -88,12 +88,6 @@ type Handler interface {
 	//
 	// POST /automations/{automationId}/deactivate
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
-	// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsGet implements Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -106,6 +100,12 @@ type Handler interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /http-step-previews
+	AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -323,16 +323,17 @@ type Handler interface {
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 	// a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
 	// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-	// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
-	// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
-	// naming which: soliciting a person who left is itself a violation, and only the person returns,
-	// through a form or the Preference page. 400 when the contact has no email address. At most 3
-	// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
-	// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
-	// the confirmations:send scope, and mcp:send over MCP.
+	// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
+	// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
+	// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
+	// which: soliciting a person who left is itself a violation, and only the person returns, through a
+	// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
+	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+	// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
+	// scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
-	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (ConfirmationRequestsCreateRes, error)
+	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
 	// ConfirmationsCreate implements Confirmations_create operation.
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
@@ -379,12 +380,31 @@ type Handler interface {
 	//
 	// POST /connections
 	ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
+	// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /connections/{connectionId}/customer-import/previews
+	ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
 	// ConnectionsDelete implements Connections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
 	//
 	// DELETE /connections/{connectionId}
 	ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error
+	// ConnectionsDeleteAuthorization implements Connections_deleteAuthorization operation.
+	//
+	// Revoke the Provider authorization for a Connection after releasing its live subscription.
+	//
+	// DELETE /connections/{connectionId}/authorization
+	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error
+	// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
+	//
+	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+	// nothing.
+	//
+	// DELETE /connections/{connectionId}/order-subscription
+	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error
 	// ConnectionsDependencies implements Connections_dependencies operation.
 	//
 	// List uses that must be moved or removed before deleting the Connection.
@@ -397,12 +417,24 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}
 	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
+	// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
+	//
+	// Read the saved import mode and the fields selected for manual import.
+	//
+	// GET /connections/{connectionId}/customer-import
+	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
 	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /connections/{connectionId}/order-import
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
+	//
+	// Read where this Connection's paid order subscription stands.
+	//
+	// GET /connections/{connectionId}/order-subscription
+	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, newest first. Credentials are write-only.
@@ -415,35 +447,43 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
-	// ConnectionsPreviewCustomerImport implements Connections_previewCustomerImport operation.
+	// ConnectionsPause implements Connections_pause operation.
 	//
-	// Preview the fields in a page from the connected store.
+	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
-	// POST /connections/{connectionId}/preview-customer-import
-	ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// POST /connections/{connectionId}/pause
+	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
+	// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
+	//
+	// Register this Connection's live paid order subscription with the Provider. Registering an active
+	// subscription changes nothing.
+	//
+	// PUT /connections/{connectionId}/order-subscription
+	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	// ConnectionsResume implements Connections_resume operation.
+	//
+	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+	// nothing.
+	//
+	// POST /connections/{connectionId}/resume
+	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
 	// ConnectionsRetryStoreOrderEvent implements Connections_retryStoreOrderEvent operation.
 	//
 	// Requeue a store order delivery that exhausted its processing retries.
 	//
-	// POST /connections/{connectionId}/order-events/{orderEventId}/retry
+	// POST /order-events/{orderEventId}/retry
 	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error
-	// ConnectionsRevokeOAuth implements Connections_revokeOAuth operation.
-	//
-	// Revoke the Provider authorization for a Connection after releasing its live subscription.
-	//
-	// POST /connections/{connectionId}/revoke-oauth
-	ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error
 	// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
-	// POST /connections/{connectionId}/run-customer-import
+	// POST /connections/{connectionId}/customer-import/run
 	ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
 	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
-	// POST /connections/{connectionId}/order-import
+	// POST /connections/{connectionId}/order-import/run
 	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
@@ -451,31 +491,20 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/sender-options
 	ConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
-	// ConnectionsSetCustomerImport implements Connections_setCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import.
-	//
-	// POST /connections/{connectionId}/set-customer-import
-	ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error
-	// ConnectionsSetOrderSubscription implements Connections_setOrderSubscription operation.
-	//
-	// Register or release this Connection's live paid order subscription.
-	//
-	// POST /connections/{connectionId}/set-order-subscription
-	ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
-	// ConnectionsSetPause implements Connections_setPause operation.
-	//
-	// Pause or resume all attached uses.
-	//
-	// POST /connections/{connectionId}/set-pause
-	ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (*ConnectionResource, error)
 	// ConnectionsUpdate implements Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
-	// PUT /connections/{connectionId}
+	// PATCH /connections/{connectionId}
 	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
+	// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import. The answer reads back what was
+	// saved.
+	//
+	// PATCH /connections/{connectionId}/customer-import
+	ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -598,7 +627,7 @@ type Handler interface {
 	// its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 	// result.
 	//
-	// POST /emails/lint
+	// POST /email-lint-reports
 	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
 	// EmailSchemaGet implements EmailSchema_get operation.
 	//
@@ -628,23 +657,22 @@ type Handler interface {
 	//
 	// POST /emails
 	EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error)
-	// EngagementTrackingCreate implements EngagementTracking_create operation.
-	//
-	// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
-	// collected outside sphericon (a consent banner, an account setting). A `denied` always applies, and
-	// is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted` is kept in
-	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing `denied`:
-	// only the person can lift a refusal. An observation that occurred before the consent standing changes
-	// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
-	//
-	// POST /engagement-tracking-consents
-	EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingGet implements EngagementTracking_get operation.
 	//
 	// Read an Engagement tracking consent by its id, the one a create answered.
 	//
 	// GET /engagement-tracking-consents/{engagementTrackingConsentId}
 	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error)
+	// EngagementTrackingGrantsCreate implements EngagementTrackingGrants_create operation.
+	//
+	// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon (a consent banner, an account setting). It is kept in
+	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing refusal: only
+	// the person can lift one. An observation that occurred before the consent standing changes nothing
+	// and is answered as `superseded`.
+	//
+	// POST /engagement-tracking-grants
+	EngagementTrackingGrantsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingList implements EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
@@ -652,11 +680,21 @@ type Handler interface {
 	//
 	// GET /engagement-tracking-consents
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
+	//
+	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon. A refusal always applies, and is kept in the immutable
+	// `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+	// standing changes nothing and is answered as `superseded`; of two of the same moment the refusal
+	// wins.
+	//
+	// POST /engagement-tracking-refusals
+	EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
-	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}
+	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
 	// EnrollmentsList implements Enrollments_list operation.
 	//
@@ -668,7 +706,7 @@ type Handler interface {
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)
 	// EventActionsList implements EventActions_list operation.
 	//
@@ -769,13 +807,6 @@ type Handler interface {
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams) error
-	// RulesDryRun implements Rules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing. Needs the automations:read scope.
-	//
-	// POST /rules/{ruleId}/dry-run
-	RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error)
 	// RulesGet implements Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -788,6 +819,13 @@ type Handler interface {
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	// RulesPreviewFiring implements Rules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing. Needs the automations:read scope.
+	//
+	// POST /rules/{ruleId}/firing-previews
+	RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its

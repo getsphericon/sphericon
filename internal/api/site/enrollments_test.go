@@ -43,7 +43,6 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 
 	_, err = c.SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
 		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
 		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
@@ -84,7 +83,6 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 
 	dated, err := c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{
 		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationBirthdayGreetingID),
 		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	require.NoError(t, err)

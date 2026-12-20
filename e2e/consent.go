@@ -200,7 +200,8 @@ func (w *Workspace) RequestConfirmation(email string) {
 	contactID, found := result[0].ContactId.Get()
 	require.True(w.t, found, "the contact of %s", email)
 	asked, err := w.api.ConfirmationRequestsCreate(w.t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: contactID})
-	ok[externalapi.ConfirmationRequestsCreateAccepted](w.t, "request a confirmation email", asked, err)
+	require.NoError(w.t, err, "request a confirmation email")
+	require.Equal(w.t, externalapi.ConfirmationRequestOutcomeSent, asked.Outcome, "request a confirmation email")
 }
 
 // ConfirmFromEmail is the recipient pressing the Confirm button of a confirmation email: the link

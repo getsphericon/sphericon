@@ -938,7 +938,7 @@ func (c *InputsImpl) EngagementTrackingByMember(source *site.SiteRecordEngagemen
 	if source != nil {
 		engagementtrackingMemberInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingMemberInput.Destination = (*source).Destination
-		engagementtrackingMemberInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingMemberInput.State: ignore
 	}
 	return engagementtrackingMemberInput
 }
@@ -1434,14 +1434,6 @@ func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return orderoriginFeed
-}
-func (c *InputsImpl) OrderSubscription(source *site.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
-	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
-	if source != nil {
-		connectionsOrderSubscriptionInput.Active = (*source).Active
-		// connectionsOrderSubscriptionInput.Origin: ignore
-	}
-	return connectionsOrderSubscriptionInput
 }
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput

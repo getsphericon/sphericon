@@ -129,15 +129,6 @@ func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params Au
 	return r, ht.ErrNotImplemented
 }
 
-// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /automations/dry-run-http-step
-func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // AutomationsGet implements Automations_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -153,6 +144,15 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /http-step-previews
+func (UnimplementedHandler) AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -445,16 +445,17 @@ func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params Cap
 // Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 // a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
 // `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
-// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
-// naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 400 when the contact has no email address. At most 3
-// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
-// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
-// the confirmations:send scope, and mcp:send over MCP.
+// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
+// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
+// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
+// which: soliciting a person who left is itself a violation, and only the person returns, through a
+// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
+// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
+// scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
-func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (r ConfirmationRequestsCreateRes, _ error) {
+func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (r *ConfirmationRequestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -522,12 +523,40 @@ func (UnimplementedHandler) ConnectionsCreate(ctx context.Context, req *CreateCo
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
+//
+// Preview the fields in a page from the connected store.
+//
+// POST /connections/{connectionId}/customer-import/previews
+func (UnimplementedHandler) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsDelete implements Connections_delete operation.
 //
 // Remove an unused Connection and its authorization.
 //
 // DELETE /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// ConnectionsDeleteAuthorization implements Connections_deleteAuthorization operation.
+//
+// Revoke the Provider authorization for a Connection after releasing its live subscription.
+//
+// DELETE /connections/{connectionId}/authorization
+func (UnimplementedHandler) ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error {
+	return ht.ErrNotImplemented
+}
+
+// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
+//
+// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+// nothing.
+//
+// DELETE /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -549,12 +578,30 @@ func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params Connectio
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
+//
+// Read the saved import mode and the fields selected for manual import.
+//
+// GET /connections/{connectionId}/customer-import
+func (UnimplementedHandler) ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (r *CustomerImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 //
 // Read the saved progress of this store's historical order import.
 //
 // GET /connections/{connectionId}/order-import
 func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
+//
+// Read where this Connection's paid order subscription stands.
+//
+// GET /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (r *OrderSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -576,12 +623,32 @@ func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsPreviewCustomerImport implements Connections_previewCustomerImport operation.
+// ConnectionsPause implements Connections_pause operation.
 //
-// Preview the fields in a page from the connected store.
+// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
-// POST /connections/{connectionId}/preview-customer-import
-func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
+// POST /connections/{connectionId}/pause
+func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
+//
+// Register this Connection's live paid order subscription with the Provider. Registering an active
+// subscription changes nothing.
+//
+// PUT /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (r *OrderSubscription, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsResume implements Connections_resume operation.
+//
+// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+// nothing.
+//
+// POST /connections/{connectionId}/resume
+func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -589,17 +656,8 @@ func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /connections/{connectionId}/order-events/{orderEventId}/retry
+// POST /order-events/{orderEventId}/retry
 func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ConnectionsRevokeOAuth implements Connections_revokeOAuth operation.
-//
-// Revoke the Provider authorization for a Connection after releasing its live subscription.
-//
-// POST /connections/{connectionId}/revoke-oauth
-func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -607,7 +665,7 @@ func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params C
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /connections/{connectionId}/run-customer-import
+// POST /connections/{connectionId}/customer-import/run
 func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -616,7 +674,7 @@ func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, re
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /connections/{connectionId}/order-import
+// POST /connections/{connectionId}/order-import/run
 func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -630,40 +688,23 @@ func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *C
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsSetCustomerImport implements Connections_setCustomerImport operation.
-//
-// Save the import mode and the fields selected for manual import.
-//
-// POST /connections/{connectionId}/set-customer-import
-func (UnimplementedHandler) ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ConnectionsSetOrderSubscription implements Connections_setOrderSubscription operation.
-//
-// Register or release this Connection's live paid order subscription.
-//
-// POST /connections/{connectionId}/set-order-subscription
-func (UnimplementedHandler) ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsSetPause implements Connections_setPause operation.
-//
-// Pause or resume all attached uses.
-//
-// POST /connections/{connectionId}/set-pause
-func (UnimplementedHandler) ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsUpdate implements Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /connections/{connectionId}
+// PATCH /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
+//
+// Save the import mode and the fields selected for manual import. The answer reads back what was
+// saved.
+//
+// PATCH /connections/{connectionId}/customer-import
+func (UnimplementedHandler) ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -831,7 +872,7 @@ func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupD
 // its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 // result.
 //
-// POST /emails/lint
+// POST /email-lint-reports
 func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -870,26 +911,25 @@ func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransaction
 	return r, ht.ErrNotImplemented
 }
 
-// EngagementTrackingCreate implements EngagementTracking_create operation.
-//
-// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
-// collected outside sphericon (a consent banner, an account setting). A `denied` always applies, and
-// is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted` is kept in
-// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing `denied`:
-// only the person can lift a refusal. An observation that occurred before the consent standing changes
-// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
-//
-// POST /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // EngagementTrackingGet implements EngagementTracking_get operation.
 //
 // Read an Engagement tracking consent by its id, the one a create answered.
 //
 // GET /engagement-tracking-consents/{engagementTrackingConsentId}
 func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EngagementTrackingGrantsCreate implements EngagementTrackingGrants_create operation.
+//
+// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
+// collected outside sphericon (a consent banner, an account setting). It is kept in
+// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing refusal: only
+// the person can lift one. An observation that occurred before the consent standing changes nothing
+// and is answered as `superseded`.
+//
+// POST /engagement-tracking-grants
+func (UnimplementedHandler) EngagementTrackingGrantsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -903,11 +943,24 @@ func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params E
 	return r, ht.ErrNotImplemented
 }
 
+// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
+//
+// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
+// collected outside sphericon. A refusal always applies, and is kept in the immutable
+// `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+// standing changes nothing and is answered as `superseded`; of two of the same moment the refusal
+// wins.
+//
+// POST /engagement-tracking-refusals
+func (UnimplementedHandler) EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // EnrollmentsGet implements Enrollments_get operation.
 //
-// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}
+// GET /enrollments/{enrollmentId}
 func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -925,7 +978,7 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 //
 // Read an Enrollment's recorded path. Needs the automations:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+// GET /enrollments/{enrollmentId}/timeline
 func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (r *EnrollmentTimeline, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1071,16 +1124,6 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 	return ht.ErrNotImplemented
 }
 
-// RulesDryRun implements Rules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing. Needs the automations:read scope.
-//
-// POST /rules/{ruleId}/dry-run
-func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RulesGet implements Rules_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -1096,6 +1139,16 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RulesPreviewFiring implements Rules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing. Needs the automations:read scope.
+//
+// POST /rules/{ruleId}/firing-previews
+func (UnimplementedHandler) RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

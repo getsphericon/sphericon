@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./deactivate/deactivate_request_builder"
-require_relative "./dry_run/dry_run_request_builder"
+require_relative "./firing_previews/firing_previews_request_builder"
 require_relative "./firings/firings_request_builder"
 require_relative "./publish/publish_request_builder"
 require_relative "./revert/revert_request_builder"
@@ -20,9 +20,9 @@ module Sphericon
             Sphericon::Generated::Rules::Item::Deactivate::DeactivateRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The dryRun property
-          def dry_run
-            Sphericon::Generated::Rules::Item::DryRun::DryRunRequestBuilder.new(@path_parameters, @request_adapter)
+          # The firingPreviews property
+          def firing_previews
+            Sphericon::Generated::Rules::Item::FiringPreviews::FiringPreviewsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The firings property

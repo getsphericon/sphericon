@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+ * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RecordEngagementTrackingInput implements BackedModel, Parsable {
@@ -65,11 +65,10 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(EngagementTrackingChannel::forValue)); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
         deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
-        deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(EngagementTrackingState::forValue)); });
         return deserializerMap;
     }
     /**
@@ -81,14 +80,6 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
         return this.backingStore.get("occurredAt");
     }
     /**
-     * Gets the state property value. Whether the person agreed to have their opens and clicks tracked, or refused
-     * @return a {@link EngagementTrackingState}
-     */
-    @jakarta.annotation.Nullable
-    public EngagementTrackingState getState() {
-        return this.backingStore.get("state");
-    }
-    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -97,7 +88,6 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("destination", this.getDestination());
         writer.writeObjectValue("occurredAt", this.getOccurredAt());
-        writer.writeEnumValue("state", this.getState());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -127,12 +117,5 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
      */
     public void setOccurredAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("occurredAt", value);
-    }
-    /**
-     * Sets the state property value. Whether the person agreed to have their opens and clicks tracked, or refused
-     * @param value Value to set for the state property.
-     */
-    public void setState(@jakarta.annotation.Nullable final EngagementTrackingState value) {
-        this.backingStore.set("state", value);
     }
 }

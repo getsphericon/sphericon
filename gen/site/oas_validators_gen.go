@@ -6581,6 +6581,17 @@ func (s ConfirmationProvenance) Validate() error {
 	}
 }
 
+func (s ConfirmationRequestOutcome) Validate() error {
+	switch s {
+	case "sent":
+		return nil
+	case "alreadyConfirmed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ConfirmationRequestResult) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -6588,13 +6599,13 @@ func (s *ConfirmationRequestResult) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.Outcome.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "outcome",
 			Error: err,
 		})
 	}
@@ -6602,17 +6613,6 @@ func (s *ConfirmationRequestResult) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s ConfirmationRequestStatus) Validate() error {
-	switch s {
-	case "accepted":
-		return nil
-	case "confirmed":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *ConnectionAccountBalance) Validate() error {
@@ -21498,6 +21498,29 @@ func (s OrderRevenueTestMeasure) Validate() error {
 	}
 }
 
+func (s *OrderSubscription) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s OrderSubscriptionState) Validate() error {
 	switch s {
 	case "inactive":
@@ -30137,22 +30160,6 @@ func (s *SiteCapturedMessagesListOK) Validate() error {
 	return nil
 }
 
-func (s *SiteConfirmationRequestsCreateAccepted) Validate() error {
-	alias := (*ConfirmationRequestResult)(s)
-	if err := alias.Validate(); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (s *SiteConfirmationRequestsCreateOK) Validate() error {
-	alias := (*ConfirmationRequestResult)(s)
-	if err := alias.Validate(); err != nil {
-		return err
-	}
-	return nil
-}
-
 func (s *SiteConfirmedOptInResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -38057,17 +38064,6 @@ func (s *SiteRecordEngagementTrackingInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "destination",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
 			Error: err,
 		})
 	}

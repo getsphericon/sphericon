@@ -270,9 +270,9 @@ test('submits a form from the installed snippet while the Tracking origin is blo
     http.get(`${formOrigin}/forms/challenge`, () =>
       HttpResponse.json({ algorithm: 'SHA-256', salt, challenge, signature: 'test', maxNumber: 0 }),
     ),
-    http.post(`${formOrigin}/forms/submit`, async ({ request }) => {
+    http.post(`${formOrigin}/forms/submissions`, async ({ request }) => {
       submissions.push(await request.json())
-      return new HttpResponse(null, { status: 204 })
+      return HttpResponse.json({ outcome: 'accepted' })
     }),
     http.post(`${trackerUrl}/collect/events`, ({ request }) => {
       trackingAttempts.push(request.url)

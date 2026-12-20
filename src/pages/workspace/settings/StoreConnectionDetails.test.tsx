@@ -5,15 +5,15 @@ import { userEvent } from 'vitest/browser'
 import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
-  handleSiteConnectionsStartOAuth,
+  handleSiteConnectionsCreateOAuthAttempt,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsGet,
   handleSiteConnectionsList,
-  handleSiteConnectionsSetPause,
+  handleSiteConnectionsPause,
   handleSiteConnectionsGetOrderImport,
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsRunOrderImport,
-  handleSiteConnectionsSetOrderSubscription,
+  handleSiteConnectionsPutOrderSubscription,
   handleSiteDataSourcesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -22,7 +22,7 @@ import type {
   ConnectionResource,
   OrderImportProgress,
 } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -53,7 +53,8 @@ async function openStore(providerId = store.providerId) {
   worker.use(handleSiteDataSourcesList({ body: [] }))
   return renderWithRouter(
     <ConnectStorePage />,
-    withSearch(routeMount(Route, { workspaceId: '101', providerId }), {
+    withSearch(routeMount(Route, { workspaceId: '101' }), {
+      providerId,
       connectionId: JSON.stringify(store.id),
     }),
   )
@@ -89,10 +90,9 @@ test('starts live order delivery independently and resumes a failed historical i
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsList(() => HttpResponse.json([record])),
     handleSiteConnectionsGet(() => HttpResponse.json(record)),
-    handleSiteConnectionsSetOrderSubscription(async ({ request }) => {
-      expect(await request.json()).toEqual({ active: true })
+    handleSiteConnectionsPutOrderSubscription(() => {
       record = { ...store, orderSubscriptionState: 'active' }
-      return HttpResponse.json(record)
+      return HttpResponse.json({ state: 'active' })
     }),
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
     handleSiteConnectionsGetOrderImport(() => HttpResponse.json(progress)),
@@ -194,8 +194,7 @@ test('reviews all affected store and sending uses before pausing the account', a
         ],
       },
     }),
-    handleSiteConnectionsSetPause(async ({ request }) => {
-      expect(await request.json()).toEqual({ paused: true })
+    handleSiteConnectionsPause(() => {
       record = { ...record, paused: true }
       return HttpResponse.json(record)
     }),
@@ -252,7 +251,7 @@ test('offers to reauthorize the same store when the connection check reports a m
         ],
       },
     }),
-    handleSiteConnectionsStartOAuth(async ({ request }) => {
+    handleSiteConnectionsCreateOAuthAttempt(async ({ request }) => {
       requests.push(await request.json())
       return HttpResponse.json(
         { detail: 'Reauthorize request stopped for this test' },
