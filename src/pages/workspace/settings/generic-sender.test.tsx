@@ -10,7 +10,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
-  ConnectionResource,
+  ConnectionDetails,
   SiteIntegrationResource,
 } from '../../../generated/site/types.gen.ts'
 import { zProviderCapability } from '../../../generated/site/zod.gen.ts'
@@ -52,7 +52,7 @@ const madeUp = siteProvider({
   accountNounPlural: 'workspaces',
 })
 
-const account: ConnectionResource = {
+const account: ConnectionDetails = {
   id: testId(10),
   name: 'Fixture Sender',
   providerId: 'fixture-sender',
@@ -63,6 +63,7 @@ const account: ConnectionResource = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  needsAttention: false,
 }
 
 const workspaceId = '101'
@@ -144,4 +145,38 @@ test('shows a value the server refuses under its field', async () => {
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(screen.getByText('From address is not valid.')).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'From address' })).toHaveValue('nobody')
+})
+
+test('draws no field the server fills (a read-only property) and sends none', async () => {
+  const created: unknown[] = []
+  const withBotName = {
+    ...madeUp,
+    useSchemas: {
+      emailSend: object(['from', 'botName'], {
+        from: { type: 'string', title: 'From address' },
+        botName: { type: 'string', title: 'Bot name', readOnly: true },
+      }),
+    },
+    capabilities: ['emailSend' as const],
+    sendingChannels: ['email' as const],
+  }
+  const { screen } = await mount([
+    handleSiteConnectionsCatalog({ body: [withBotName] }),
+    handleSiteIntegrationsCreate(async ({ request }) => {
+      created.push(await request.json())
+      return new Response(JSON.stringify(emailIntegration(testId(1), 'hello@example.com')), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      })
+    }),
+  ])
+  await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Bot name' })).not.toBeInTheDocument()
+
+  await screen.getByRole('textbox', { name: 'From address' }).fill('hello@example.com')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
+  await expect
+    .poll(() => created)
+    .toMatchObject([{ config: { values: { from: 'hello@example.com' } } }])
+  expect(JSON.stringify(created)).not.toContain('botName')
 })

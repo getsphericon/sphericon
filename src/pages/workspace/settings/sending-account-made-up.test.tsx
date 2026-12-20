@@ -27,7 +27,12 @@ import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { connection, genericSender, madeUpProvider } from '../../../test/sendingProviders.ts'
+import {
+  connection,
+  genericSender,
+  madeUpBotProvider,
+  madeUpProvider,
+} from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
@@ -292,4 +297,56 @@ test('a sender row of the table opens its modal, and its menu sets the default a
       `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}/senders/${second.id}`,
     )
   await expect.element(screen.getByRole('dialog', { name: 'Second' })).toBeVisible()
+})
+
+test('an account the server says needs attention shows it in place of a working access', async () => {
+  serve([news], { body: available })
+  worker.use(handleSiteConnectionsGet({ body: { ...account, needsAttention: true } }))
+  const { screen } = await renderAccount()
+
+  await screen.getByRole('button', { name: 'Needs attention' }).click()
+  await expect
+    .element(
+      screen.getByText(
+        'A setup step of this account is not done, or one of its senders needs a look.',
+      ),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText('Access works')).not.toBeInTheDocument()
+})
+
+test('an account of a Provider that takes one sender offers no second sender once it has one', async () => {
+  const bot = connection(11, madeUpBotProvider.providerId, { name: 'News bot' })
+  const botSender = genericSender(
+    2,
+    {
+      providerId: madeUpBotProvider.providerId,
+      connectionId: bot.id,
+      address: '@news_bot',
+      channel: 'telegram',
+    },
+    { isDefault: true },
+  )
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsCatalog({ body: [madeUpBotProvider] }),
+    handleSiteConnectionsList({ body: [bot] }),
+    handleSiteConnectionsGet({ body: bot }),
+    handleSiteConnectionsCheck({ body: available }),
+    handleSiteIntegrationsList({ body: [botSender] }),
+    handleSiteAuditList(() => problem(402)),
+    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingAccountPage />,
+    routeMount(accountRoute, {
+      workspaceId,
+      providerId: madeUpBotProvider.providerId,
+      accountId: bot.id,
+    }),
+  )
+
+  const senders = screen.getByRole('region', { name: 'Senders' })
+  await expect.element(senders.getByRole('row', { name: /@news_bot/ })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
 })

@@ -23,6 +23,7 @@ import type { SiteIntegrationResource } from '../../../generated/site/types.gen.
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { accountSenders } from './accountSenders.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
@@ -39,10 +40,12 @@ function AccountStatus({
   access,
   paused,
   refused,
+  needsAttention,
 }: {
   access: AccountAccess
   paused: boolean
   refused: boolean
+  needsAttention: boolean
 }) {
   const { t } = useTranslation()
   const { state, checking } = access
@@ -65,11 +68,18 @@ function AccountStatus({
     )
   }
   const statuses = {
-    working: {
-      color: 'green',
-      label: t(($) => $.settings.sendingProviders.account.accessWorks),
-      details: undefined,
-    },
+    // The server decides what needs attention (ADR 0305): a working access is green only without it.
+    working: needsAttention
+      ? {
+          color: 'yellow',
+          label: t(($) => $.settings.sendingProviders.account.needsAttention),
+          details: t(($) => $.settings.sendingProviders.account.needsAttentionDetails),
+        }
+      : {
+          color: 'green',
+          label: t(($) => $.settings.sendingProviders.account.accessWorks),
+          details: undefined,
+        },
     refused: {
       color: 'red',
       label: t(($) => $.settings.sendingProviders.account.accessRefused),
@@ -114,7 +124,7 @@ function SendingAccount() {
       siteIntegrationsListOptions({ path }),
     ],
   })
-  const provider = catalog.find((entry) => entry.providerId === connection.providerId)
+  const provider = catalogEntry(catalog, connection.providerId)
   return (
     <>
       <SettingsFrame
@@ -140,6 +150,7 @@ function SendingAccount() {
             workspace={workspace}
             connection={connection}
             provider={provider}
+            needsAttention={connection.needsAttention}
             senders={accountSenders(senders, connection.id)}
           />
         )}
@@ -156,7 +167,11 @@ function AccountSections({
   connection,
   provider,
   senders,
-}: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
+  needsAttention,
+}: Omit<SendingAccountSectionProps, 'canManage'> & {
+  senders: SiteIntegrationResource[]
+  needsAttention: boolean
+}) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const section = { workspace, connection, provider, canManage }
@@ -170,7 +185,14 @@ function AccountSections({
   return (
     <Stack gap="lg">
       <StatusLine
-        status={<AccountStatus access={access} paused={connection.paused} refused={refused} />}
+        status={
+          <AccountStatus
+            access={access}
+            paused={connection.paused}
+            refused={refused}
+            needsAttention={needsAttention}
+          />
+        }
       >
         <Text size="sm">
           {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}

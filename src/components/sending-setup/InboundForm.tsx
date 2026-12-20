@@ -3,6 +3,7 @@ import { IconPencil } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -26,8 +27,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { CodeBlock } from '../CodeBlock.tsx'
-import { CopyTextButton } from '../CopyTextButton.tsx'
+import { ReadOnlyValue } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { callbackSetupOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
 
@@ -55,6 +55,15 @@ function useInboundTexts(telegram: boolean) {
   }
 }
 
+function plainFrame({ actions, body }: { actions: ReactNode; body: ReactNode }) {
+  return (
+    <Stack>
+      {actions}
+      {body}
+    </Stack>
+  )
+}
+
 // The inbound side of the Integration as read (ADR 0254, ADR 0319): its hook URL with the operations
 // on it, and the Inbound adapter its provider callbacks are read with, which a pencil opens in a
 // dialog. The adapter's name and fields come from its Provider's manifest, so the console knows no
@@ -65,12 +74,15 @@ export function InboundForm({
   onClose,
   onSaved = onClose,
   onSkip,
+  frame = plainFrame,
 }: {
   workspaceId: string
   id: string
   onClose: () => void
   onSaved?: (sender: SiteIntegrationResource) => void
   onSkip?: (sender: SiteIntegrationResource) => void
+  // Where the form's actions (Skip, Regenerate) go: a setup section puts them in its header.
+  frame?: (parts: { actions: ReactNode; body: ReactNode }) => ReactNode
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -108,86 +120,96 @@ export function InboundForm({
     })
   }
 
-  return (
-    <>
-      <Stack>
-        {onSkip && !saved && (
-          <Alert color="yellow" title={t(($) => $.settings.integrations.feedback.missing)}>
-            {t(($) => $.settings.integrations.feedback.missingBody)}
-          </Alert>
-        )}
-        <Text c="dimmed" size="sm">
-          {texts.description}
+  const actions = (
+    <Group gap="xs">
+      {onSkip && !telegram && (
+        <Button variant="default" size="compact-sm" onClick={() => onSkip(data)}>
+          {t(($) => $.settings.integrations.feedback.skip)}
+        </Button>
+      )}
+      <Button
+        size="compact-sm"
+        variant="light"
+        loading={regenerate.isPending}
+        disabled={busy}
+        onClick={onRegenerate}
+      >
+        {t(($) => $.settings.integrations.inbound.regenerate)}
+      </Button>
+    </Group>
+  )
+  const body = (
+    <Stack>
+      {onSkip && !saved && (
+        <Alert color="yellow" title={t(($) => $.settings.integrations.feedback.missing)}>
+          {t(($) => $.settings.integrations.feedback.missingBody)}
+        </Alert>
+      )}
+      <Text c="dimmed" size="sm">
+        {texts.description}
+      </Text>
+      <Stack gap={4}>
+        <Text size="sm" fw={500}>
+          {t(($) => $.settings.integrations.inbound.hookUrl)}
         </Text>
-        <Stack gap={4}>
-          <Text size="sm" fw={500}>
-            {t(($) => $.settings.integrations.inbound.hookUrl)}
-          </Text>
-          <CodeBlock>{data.hookUrl}</CodeBlock>
-          <Group>
-            <CopyTextButton value={data.hookUrl} size="compact-sm" />
+        <ReadOnlyValue
+          value={data.hookUrl}
+          copyLabel={t(($) => $.settings.copyValue, {
+            value: t(($) => $.settings.integrations.inbound.hookUrl),
+          })}
+        />
+      </Stack>
+      {!telegram && <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />}
+      {retiring.length > 0 ? (
+        <Alert
+          color="yellow"
+          variant="light"
+          title={t(($) => $.settings.integrations.inbound.rotating)}
+        >
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">
+              {t(($) => $.settings.integrations.inbound.rotatingDescription, {
+                names: retiring.join(', '),
+              })}
+            </Text>
             <Button
               size="compact-sm"
               variant="light"
-              loading={regenerate.isPending}
+              loading={retire.isPending}
               disabled={busy}
-              onClick={onRegenerate}
+              onClick={() => retire.mutate({ path, body: { retireSecrets: true } })}
             >
-              {t(($) => $.settings.integrations.inbound.regenerate)}
+              {t(($) => $.settings.integrations.inbound.retire)}
             </Button>
-          </Group>
-        </Stack>
-        {!telegram && <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />}
-        {retiring.length > 0 ? (
-          <Alert
-            color="yellow"
-            variant="light"
-            title={t(($) => $.settings.integrations.inbound.rotating)}
-          >
-            <Stack gap="xs" align="flex-start">
-              <Text size="sm">
-                {t(($) => $.settings.integrations.inbound.rotatingDescription, {
-                  names: retiring.join(', '),
-                })}
-              </Text>
-              <Button
-                size="compact-sm"
-                variant="light"
-                loading={retire.isPending}
-                disabled={busy}
-                onClick={() => retire.mutate({ path, body: { retireSecrets: true } })}
-              >
-                {t(($) => $.settings.integrations.inbound.retire)}
-              </Button>
-            </Stack>
-          </Alert>
-        ) : null}
-        {telegram ? null : (
-          <Group gap="xs">
-            <Text size="sm" fw={500}>
-              {t(($) => $.settings.integrations.inbound.adapter)}
-            </Text>
-            <Text size="sm">
-              {saved?.adapter ?? t(($) => $.settings.integrations.inbound.noAdapter)}
-            </Text>
-            {data.inboundAdapters.length > 0 && (
-              <ActionIcon
-                variant="subtle"
-                aria-label={t(($) => $.settings.integrations.inbound.change)}
-                disabled={busy}
-                onClick={() => setEditing(true)}
-              >
-                <IconPencil size={16} />
-              </ActionIcon>
-            )}
-            {onSkip && (
-              <Button variant="default" ml="auto" onClick={() => onSkip(data)}>
-                {t(($) => $.settings.integrations.feedback.skip)}
-              </Button>
-            )}
-          </Group>
-        )}
-      </Stack>
+          </Stack>
+        </Alert>
+      ) : null}
+      {telegram ? null : (
+        <Group gap="xs">
+          <Text size="sm" fw={500}>
+            {t(($) => $.settings.integrations.inbound.adapter)}
+          </Text>
+          <Text size="sm">
+            {saved?.adapter ?? t(($) => $.settings.integrations.inbound.noAdapter)}
+          </Text>
+          {data.inboundAdapters.length > 0 && (
+            <ActionIcon
+              variant="subtle"
+              aria-label={t(($) => $.settings.integrations.inbound.change)}
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              <IconPencil size={16} />
+            </ActionIcon>
+          )}
+        </Group>
+      )}
+    </Stack>
+  )
+
+  return (
+    <>
+      {frame({ actions, body })}
       <Modal
         opened={editing}
         onClose={() => setEditing(false)}
@@ -338,8 +360,12 @@ export function SmsCallbackDetails({
           <Text size="sm" fw={500}>
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
-          <CodeBlock maw="100%">{sender.hookUrl}</CodeBlock>
-          <CopyTextButton value={sender.hookUrl} size="compact-sm" />
+          <ReadOnlyValue
+            value={sender.hookUrl}
+            copyLabel={t(($) => $.settings.copyValue, {
+              value: t(($) => $.settings.integrations.inbound.hookUrl),
+            })}
+          />
         </Stack>
       )}
       <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />

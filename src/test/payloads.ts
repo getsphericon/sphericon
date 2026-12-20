@@ -1,5 +1,6 @@
 import type {
   Author,
+  IntegrationChannel,
   AutomationTrigger,
   ChannelConsent,
   ConsentHistoryEntry,
@@ -416,8 +417,19 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     setupSteps: [],
     setupKind: 'accountSchema',
     logoHash: '',
+    sendingChannels: sendingChannelsOf(entry.capabilities ?? []),
     ...entry,
   }
+}
+
+// The Channels the server reports for a Provider with these Capabilities.
+function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities']) {
+  const channels: Partial<Record<(typeof capabilities)[number], IntegrationChannel>> = {
+    emailSend: 'email',
+    smsSend: 'sms',
+    telegramBot: 'telegram',
+  }
+  return capabilities.flatMap((capability) => channels[capability] ?? [])
 }
 
 export const SMTP_SETUP_PROVIDER = siteProvider({
@@ -442,6 +454,7 @@ export const SMTP_SETUP_PROVIDER = siteProvider({
   builtIn: false,
   inboundAdapters: [],
   logoHash: '',
+  sendingChannels: ['email'],
 })
 
 // A generic email sender's config as the API returns it: its Provider's use schema values, shown
@@ -493,6 +506,8 @@ export function emailIntegration(
     inbound: null,
     lastDeliveryNoticeAt: null,
     warnings: [],
+    builtIn: false,
+    needsAttention: false,
     inboundAdapters: [SNS_ADAPTER, POSTMARK_ADAPTER, MAILGUN_ADAPTER],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,

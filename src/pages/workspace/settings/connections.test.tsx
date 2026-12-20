@@ -430,6 +430,7 @@ test('previews a store field selection before activating and running the custome
     orderSubscriptionState: 'inactive' as const,
     canSetPause: true,
     canDelete: true,
+    needsAttention: false,
   }
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),

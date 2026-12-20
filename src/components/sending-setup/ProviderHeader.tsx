@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteProviderCatalogEntry } from '../../generated/site/types.gen.ts'
+import { catalogEntry } from '../../utils/catalogEntry.ts'
 import { ProviderLogo } from '../ProviderLogo.tsx'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
 
@@ -19,7 +20,7 @@ export function ProviderHeader({
 }) {
   const { t } = useTranslation()
   const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
-  const provider = catalog.data?.find((entry) => entry.providerId === providerId)
+  const provider = catalogEntry(catalog.data, providerId)
   return provider ? (
     <SetupHeader
       logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}

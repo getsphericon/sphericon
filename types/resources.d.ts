@@ -4562,6 +4562,8 @@ export default interface Resources {
           "credentials": "Credentials",
           "editName": "Edit account name",
           "masked": "••••••••",
+          "needsAttention": "Needs attention",
+          "needsAttentionDetails": "A setup step of this account is not done, or one of its senders needs a look.",
           "noSenders": "This account has no senders yet.",
           "pausedDetails": "Nothing sends through this account while it is paused.",
           "sendersHeading": "Senders",

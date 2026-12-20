@@ -3419,7 +3419,7 @@ export const siteConnectionsListOptions = (options: Options<SiteConnectionsListD
 export const siteConnectionsCreateMutationKey = (options?: Partial<Options<SiteConnectionsCreateData>>) => createMutationKey('siteConnectionsCreate', options, ['Site Connections']);
 
 /**
- * Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all.
+ * Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none.
  */
 export const siteConnectionsCreateMutation = (options?: Partial<Options<SiteConnectionsCreateData>>): UseMutationOptions<SiteConnectionsCreateResponse, SiteConnectionsCreateError, Options<SiteConnectionsCreateData>> => {
   const mutationOptions: UseMutationOptions<SiteConnectionsCreateResponse, SiteConnectionsCreateError, Options<SiteConnectionsCreateData>> = {

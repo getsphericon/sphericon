@@ -2983,7 +2983,7 @@ export const siteConnectionsList = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all.
+ * Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none.
  */
 export const siteConnectionsCreate = <ThrowOnError extends boolean = false>(options: Options<SiteConnectionsCreateData, ThrowOnError>): RequestResult<SiteConnectionsCreateResponses, SiteConnectionsCreateErrors, ThrowOnError> => (options.client ?? client).post<SiteConnectionsCreateResponses, SiteConnectionsCreateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

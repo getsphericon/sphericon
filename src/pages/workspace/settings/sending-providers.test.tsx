@@ -65,7 +65,7 @@ test('lists one row per Provider, a made-up one and a Built-in one', async () =>
       genericSender(
         1,
         { providerId: 'fixture-sender', connectionId: relay.id, address: 'news@example.com' },
-        { authorizationRefused: true },
+        { authorizationRefused: true, needsAttention: true },
       ),
       genericSender(2, {
         providerId: 'fixture-sender',
@@ -92,6 +92,26 @@ test('lists one row per Provider, a made-up one and a Built-in one', async () =>
   // A Provider that sends nothing, such as a store, is no sending provider.
   await expect.element(screen.getByRole('row', { name: /Shopify/ })).not.toBeInTheDocument()
   await expectAccessible()
+})
+
+test('a sender the server does not flag adds no attention, whatever else it says', async () => {
+  const relay = connection(10, 'fixture-sender', { name: 'Main relay' })
+  serve(manager, {
+    catalog: [madeUpProvider],
+    connections: [relay],
+    senders: [
+      genericSender(
+        1,
+        { providerId: 'fixture-sender', connectionId: relay.id, address: 'news@example.com' },
+        { authorizationRefused: true, needsAttention: false },
+      ),
+    ],
+  })
+  const screen = await renderList(manager)
+
+  const row = screen.getByRole('row', { name: /Fixture Sender/ })
+  await expect.element(row.getByText('Email, SMS')).toBeVisible()
+  await expect.element(row.getByText('needs attention')).not.toBeInTheDocument()
 })
 
 test('searches the providers by name', async () => {

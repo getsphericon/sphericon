@@ -129,6 +129,7 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    needsAttention: false,
     oauthMetadata: { account: 'north.example.com', hasAuthorization: true, grantedScopes: [] },
   }
   const second: ConnectionDetails = {

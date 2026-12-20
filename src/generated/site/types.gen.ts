@@ -3358,6 +3358,10 @@ export type ConnectionDetails = {
    * Present for a Connection tied to an OAuth account.
    */
   oauthMetadata?: ConnectionOAuthMetadata;
+  /**
+   * Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention).
+   */
+  needsAttention: boolean;
 };
 
 export type ConnectionFeatureCheck = {
@@ -16435,6 +16439,14 @@ export type SiteIntegrationResource = {
    */
   authorizationRefused?: boolean;
   /**
+   * True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it.
+   */
+  builtIn: boolean;
+  /**
+   * Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup.
+   */
+  needsAttention: boolean;
+  /**
    * Provider config, its secrets blank
    */
   config: SiteIntegrationConfig;
@@ -18083,6 +18095,10 @@ export type SiteProviderCatalogEntry = {
   useSchemas: {
     [key: string]: string;
   };
+  /**
+   * The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet.
+   */
+  sendingChannels: Array<IntegrationChannel>;
   sendersPerAccount: ProviderSendersPerAccount;
   /**
    * The Provider's word for an account, singular.
@@ -21562,6 +21578,14 @@ export type SiteUpdateIntegrationInput = {
    * The resource's `authorizationRefused` as read: taken and ignored
    */
   authorizationRefused?: unknown;
+  /**
+   * The resource's `builtIn` as read: taken and ignored
+   */
+  builtIn?: unknown;
+  /**
+   * The resource's `needsAttention` as read: taken and ignored
+   */
+  needsAttention?: unknown;
   /**
    * The resource's `config` as read: taken and ignored
    */

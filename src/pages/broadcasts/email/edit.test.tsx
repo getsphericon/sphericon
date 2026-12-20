@@ -467,6 +467,7 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
         ...INTEGRATIONS,
         emailIntegration(testId(40), 'Inbox', {
           provider: 'generic',
+          builtIn: true,
           config: {
             kind: 'generic',
             providerId: 'inbox',
@@ -503,6 +504,7 @@ test('a Broadcast naming no Integration shows no hint when the Channel default i
       body: [
         emailIntegration(testId(40), 'Inbox', {
           provider: 'generic',
+          builtIn: true,
           isDefault: true,
           config: {
             kind: 'generic',
