@@ -480,7 +480,15 @@ func readFormEmailConsent(t *testing.T, actor *siteapi.Client, workspace siteapi
 
 func getFormHost(t *testing.T, env *testhelper.TestEnv, path string, query url.Values) *httptest.ResponseRecorder {
 	t.Helper()
-	return env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+path+"?"+query.Encode(), nil))
+	return getFormHostFrom(t, env, path, query, "")
+}
+
+// getFormHostFrom reads the Form host from the client address ip, or from the harness's own address
+// when ip is empty.
+func getFormHostFrom(t *testing.T, env *testhelper.TestEnv, path string, query url.Values, ip string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+path+"?"+query.Encode(), nil)
+	return env.Serve(fromClientAddress(req, ip))
 }
 
 func requireHiddenForm(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, reason string) {
@@ -507,6 +515,12 @@ func displayedFormVersion(t *testing.T, env *testhelper.TestEnv, key string, id 
 
 func submitDisplayedForm(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling, visitor, email string, corruptProof bool, reviewedEmail ...string) *httptest.ResponseRecorder {
 	t.Helper()
+	return submitFormAnswers(t, env, id, version, key, filling, displayedFormAnswers(visitor, email, reviewedEmail...), corruptProof)
+}
+
+// displayedFormAnswers are the answers a Visitor gives the displayed form: an email, a first name
+// and the page they were on.
+func displayedFormAnswers(visitor, email string, reviewedEmail ...string) map[string]any {
 	answers := map[string]any{
 		"visitorId": visitor, "email": email, "firstName": "Form name",
 		"device": "desktop", "context": map[string]any{
@@ -520,12 +534,19 @@ func submitDisplayedForm(t *testing.T, env *testhelper.TestEnv, id siteapi.Entit
 	if len(reviewedEmail) > 0 && reviewedEmail[0] != "" {
 		answers["reviewedEmail"] = reviewedEmail[0]
 	}
-	return submitFormAnswers(t, env, id, version, key, filling, answers, corruptProof)
+	return answers
 }
 
 func submitFormAnswers(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling string, answers map[string]any, corruptProof bool) *httptest.ResponseRecorder {
 	t.Helper()
-	query := url.Values{"key": {key}, "id": {string(id)}, "version": {version}, "submissionId": {filling}}
+	return postFormSubmit(t, env, formSubmission(t, env, id, version, key, filling, answers, corruptProof), "")
+}
+
+// formSubmission asks the Form host for the challenge of a filling, solves it and returns the body
+// of the submit that carries the answers with its proof.
+func formSubmission(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling string, answers map[string]any, corruptProof bool) []byte {
+	t.Helper()
+	query := formFillingQuery(id, version, key, filling)
 	challengeResponse := getFormHost(t, env, "/forms/challenge", query)
 	require.Equal(t, http.StatusOK, challengeResponse.Code, challengeResponse.Body.String())
 	proof := solveFormChallenge(t, challengeResponse.Body.Bytes())
@@ -535,9 +556,27 @@ func submitFormAnswers(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityI
 	answers["key"], answers["id"], answers["version"], answers["submissionId"], answers["proof"] = key, id, version, filling, proof
 	body, err := json.Marshal(answers)
 	require.NoError(t, err)
+	return body
+}
+
+func formFillingQuery(id siteapi.EntityId, version, key, filling string) url.Values {
+	return url.Values{"key": {key}, "id": {string(id)}, "version": {version}, "submissionId": {filling}}
+}
+
+// postFormSubmit posts a submission from the client address ip, or from the harness's own address
+// when ip is empty.
+func postFormSubmit(t *testing.T, env *testhelper.TestEnv, body []byte, ip string) *httptest.ResponseRecorder {
+	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submit", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	return env.Serve(req)
+	return env.Serve(fromClientAddress(req, ip))
+}
+
+func fromClientAddress(req *http.Request, ip string) *http.Request {
+	if ip != "" {
+		req.Header.Set("X-Forwarded-For", ip)
+	}
+	return req
 }
 
 func solveFormChallenge(t *testing.T, body []byte) map[string]any {
