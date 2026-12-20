@@ -48,9 +48,20 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, er
 }
 
 // MailFromProviders are the Providers whose accounts keep a Sending domain's envelope (the
-// manifest's reads_mail_from), on the same current snapshot.
-func (m *Module) MailFromProviders(ctx context.Context) ([]providers.ID, error) {
-	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetReadsMailFrom() })
+// manifest's reads_mail_from), each with the permission its account needs to read it (the
+// manifest's mail_from_permission), on the same current snapshot.
+func (m *Module) MailFromProviders(ctx context.Context) (map[providers.ID]string, error) {
+	observations, err := m.observations(ctx, false)
+	if err != nil {
+		return nil, errCatalogUnavailable
+	}
+	result := map[providers.ID]string{}
+	for _, item := range observations {
+		if item.Status == "" && item.Manifest.GetReadsMailFrom() {
+			result[ManifestID(item.Manifest)] = item.Manifest.GetMailFromPermission()
+		}
+	}
+	return result, nil
 }
 
 func (m *Module) providersWhere(ctx context.Context, opted func(*integrationv1.ProviderManifest) bool) ([]providers.ID, error) {

@@ -69,7 +69,7 @@ func (r *bounceRun) bounce(i int, hard bool, code string) {
 	}
 	// test writes: the Broadcast hold is the consequence of accepting this bounce.
 	err = testhelper.Module[*callbackinterpretation.Module](r.env).Interpret(r.t.Context(), r.s, callbackinterpretation.InterpretInput{
-		Integration: integration, Adapter: inboundadapter.SNS, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
+		Integration: integration, Adapter: inboundadapter.Adapter("sns"), Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
 	})
 	require.NoError(r.t, err)
 	r.env.PerformEnqueuedJobs(r.t, jobs.MessageObservationArgs{})

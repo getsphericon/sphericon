@@ -36,14 +36,6 @@ var (
 		"src/locales", "internal/server/assets", "src/test",
 		"config",
 	}
-	// guardDebt are the files that still name a Provider, each for a difference between Providers
-	// the integrations module's manifest does not carry yet (ADR 0319 moves it there). A file leaves
-	// the list when its hits go; the test fails on an entry with none.
-	guardDebt = map[string]string{
-		"internal/domain/sending/sendingdomains/envelopes.go":  "the permission a Provider needs to read a custom MAIL FROM",
-		"internal/infra/messaging/mime.go":                     "the headers a Provider's callbacks echo a message's origin from",
-		"internal/vocabulary/inboundadapter/inboundadapter.go": "the Inbound adapter names mime.go acts on",
-	}
 	guardSkipName  = regexp.MustCompile(`(_test\.go|_gen\.go|\.gen\.ts|\.test\.tsx?|\.stories\.tsx|\.d\.ts)$`)
 	guardSkipPath  = regexp.MustCompile(`(^|/)(testdata|__tests__|node_modules|generated|fixtures)(/|$)`)
 	guardGenerated = regexp.MustCompile(`Code generated|@ts-nocheck`)
@@ -68,10 +60,7 @@ func TestNoProviderIdInTheApp(t *testing.T) {
 	require.NotEmpty(t, ids)
 	require.Contains(t, ids, "smtp", "the installed manifests are read")
 
-	found, owedHits := scanApp(t, ids)
-	for file, reason := range guardDebt {
-		require.Positive(t, owedHits[file], "%s no longer names a Provider (%s): take it off guardDebt", file, reason)
-	}
+	found := scanApp(t, ids)
 	require.Empty(t, strings.Join(found, "\n"), "a Provider id is the data of its manifest, never the app's code (ADR 0319)")
 }
 
@@ -95,12 +84,11 @@ func sendingProviderIDs(manifests []*integrationv1.ProviderManifest) map[string]
 	return ids
 }
 
-// scanApp is every hit of an id in the app's files, and the hit count of each file of guardDebt.
-func scanApp(t *testing.T, ids map[string]bool) (found []string, owedHits map[string]int) {
+// scanApp is every hit of an id in the app's files.
+func scanApp(t *testing.T, ids map[string]bool) (found []string) {
 	t.Helper()
 	root, err := filepath.Abs("../..")
 	require.NoError(t, err)
-	owedHits = map[string]int{}
 	for _, dir := range guardRoots {
 		require.NoError(t, filepath.WalkDir(filepath.Join(root, dir), func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
@@ -126,17 +114,13 @@ func scanApp(t *testing.T, ids map[string]bool) (found []string, owedHits map[st
 			case ".ts", ".tsx", ".tsp":
 				hits = textHits(t, path, ids)
 			}
-			if _, owed := guardDebt[rel]; owed {
-				owedHits[rel] = len(hits)
-				return nil
-			}
 			for _, h := range hits {
 				found = append(found, rel+":"+h)
 			}
 			return nil
 		}))
 	}
-	return found, owedHits
+	return found
 }
 
 func goHits(t *testing.T, path string, ids map[string]bool) []string {

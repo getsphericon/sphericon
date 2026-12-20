@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
@@ -41,7 +40,7 @@ type Envelope struct {
 	Records         []MailFromRecord
 	// MailFrom is the custom MAIL FROM; set only when State is EnvelopeCustom.
 	MailFrom *messaging.MailFrom
-	// PermissionNeeded is ses.MailFromPermission when State is EnvelopeUnknown, empty otherwise.
+	// PermissionNeeded is the permission its Provider names (the manifest) when State is EnvelopeUnknown, empty otherwise.
 	PermissionNeeded string
 	// CheckedAt is when the envelope was read; nil for an SMTP relay and before the first read.
 	CheckedAt *time.Time
@@ -141,7 +140,7 @@ func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEn
 	case !integ.KeepsEnvelope:
 		env.State = EnvelopeSetAtProvider
 	case row == nil:
-		env.State, env.PermissionNeeded = EnvelopeUnknown, ses.MailFromPermission
+		env.State, env.PermissionNeeded = EnvelopeUnknown, integ.PermissionNeeded
 	default:
 		env.State, env.CheckedAt = envelopeStateOf(row.State), &row.CheckedAt
 		env.Records = recordsOf(row)
@@ -151,7 +150,7 @@ func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEn
 				Domain: *row.MailFromDomain, Status: *row.MailFromStatus, OnMXFailure: *row.MailFromOnMxFailure,
 			}
 		case EnvelopeUnknown:
-			env.PermissionNeeded = ses.MailFromPermission
+			env.PermissionNeeded = integ.PermissionNeeded
 		case EnvelopeProviderDefault, EnvelopeSetAtProvider:
 		}
 	}

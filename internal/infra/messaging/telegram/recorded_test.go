@@ -71,8 +71,7 @@ func recorded(t *testing.T) recording {
 			requireNoSecrets(t, name+".yaml", secrets)
 		}
 	})
-	b, err := telegram.New(telegram.DefaultAPIURL, token, telegram.WithTransport(rec))
-	require.NoError(t, err)
+	b := telegram.New(telegram.DefaultAPIURL, "telegram", map[string]string{"token": token}, telegram.WithTransport(rec))
 	return recording{bot: b, chatID: chatID, botID: me.ID, botUsername: me.Username, transport: rec}
 }
 

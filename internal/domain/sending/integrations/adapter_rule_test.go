@@ -39,7 +39,7 @@ func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.Updat
 func TestAnSMSSenderTakesNoInboundAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}})})
+	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: inboundadapter.Adapter("sns"), Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}})})
 
 	field, text := refusal(t, err)
 	assert.Equal(t, "inbound.adapter", field)

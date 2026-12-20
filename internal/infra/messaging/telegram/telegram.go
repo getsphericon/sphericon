@@ -3,7 +3,6 @@ package telegram
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -20,48 +19,26 @@ import (
 
 const DefaultAPIURL = provider.DefaultAPIURL
 
-// Config is the encrypted bot token and the last verified identity.
-type Config struct {
-	Token    string `json:"token"`
-	BotID    int64  `json:"bot_id,omitempty"`
-	Username string `json:"username,omitempty"`
-}
-
-var ErrTokenFormat = errors.New("this is not a Telegram bot token: it looks like 123456789:AA… as @BotFather gives it")
 var errUnconfirmed = errors.New("telegram: provider operation unconfirmed")
 
-func ValidToken(token string) bool { return provider.ValidToken(token) }
-
+// Descriptor is the generic sender of the Telegram Channel: a bot reached through the adapter of the
+// Provider of its Connection, with that account's credentials.
 func Descriptor(executor providerexec.TelegramExecutor) messaging.ProviderDescriptor {
-	parse := func(raw []byte) (Config, error) {
-		var c Config
-		if err := json.Unmarshal(raw, &c); err != nil {
-			return c, fmt.Errorf("telegram: read config: %w", err)
-		}
-		if !ValidToken(c.Token) {
-			return c, ErrTokenFormat
-		}
-		return c, nil
-	}
 	return messaging.ProviderDescriptor{
 		Channel: channels.Telegram,
-		Validate: func(raw []byte) error {
-			_, err := parse(raw)
-			return err
-		},
-		Build: func(raw []byte, _ messaging.Deps) (any, error) {
-			c, err := parse(raw)
-			if err != nil {
-				return nil, err
+		Build: func(_ []byte, deps messaging.Deps) (any, error) {
+			if deps.SMSAuthorization.Provider == "" || executor == nil {
+				return nil, messaging.ErrUnusableConfig
 			}
-			return &Bot{executor: executor, token: c.Token}, nil
+			return &Bot{executor: executor, provider: string(deps.SMSAuthorization.Provider), credentials: deps.SMSAuthorization.Credentials}, nil
 		},
 	}
 }
 
 type Bot struct {
-	executor providerexec.TelegramExecutor
-	token    string
+	executor    providerexec.TelegramExecutor
+	provider    string
+	credentials map[string]string
 }
 
 // Embedded supplies an HTTP client with destination attributes disabled because
@@ -77,19 +54,18 @@ func WithTransport(rt http.RoundTripper) Option {
 	return func(c *http.Client) { c.Transport = rt }
 }
 
-func New(apiURL, token string, opts ...Option) (*Bot, error) {
-	if !ValidToken(token) {
-		return nil, ErrTokenFormat
-	}
+// New is a bot of the Provider whose adapter is the embedded Bot API one at apiURL, for the account
+// the credentials open.
+func New(apiURL, providerID string, credentials map[string]string, opts ...Option) *Bot {
 	plain := &http.Client{}
 	for _, opt := range opts {
 		opt(plain)
 	}
-	return &Bot{executor: Embedded(apiURL, plain.Transport), token: token}, nil
+	return &Bot{executor: Embedded(apiURL, plain.Transport), provider: providerID, credentials: credentials}
 }
 
 func (b *Bot) execute(ctx context.Context, req *v1.TelegramRequest) (*v1.TelegramResponse, error) {
-	req.Token = b.token
+	req.ProviderId, req.Credentials = b.provider, b.credentials
 	if b.executor == nil {
 		return nil, errUnconfirmed
 	}

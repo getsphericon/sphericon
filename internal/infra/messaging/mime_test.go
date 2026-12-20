@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
@@ -113,40 +112,43 @@ func TestBuildMIMEReplyTo(t *testing.T) {
 	require.ErrorContains(t, err, "reply-to")
 }
 
-// A Test send carries the origin in the form the provider behind the relay echoes back in its
-// notification: Postmark's metadata header, Mailgun's variables and SES's message tag.
-func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
-	for source, want := range map[inboundadapter.Adapter]string{
-		inboundadapter.Postmark: "X-PM-Metadata-Sphericon-Origin: test",
-		inboundadapter.Mailgun:  `X-Mailgun-Variables: {"sphericon-origin":"test"}`,
-		inboundadapter.SNS:      "X-SES-MESSAGE-TAGS: sphericon-origin=test",
-	} {
-		t.Run(string(source), func(t *testing.T) {
-			raw := render(t, messaging.EmailMessage{
-				From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
-				Origin: &messaging.Origin{Surface: messagesurface.Test}, FeedbackAdapter: source,
-			})
-			require.Contains(t, raw, "X-Sphericon-Origin: test")
-			require.Contains(t, raw, want)
-		})
-	}
+// A Test send carries the origin in the headers its Inbound adapter's manifest names for the callbacks
+// to echo, and a message with no such headers carries none (ADR 0319).
+func TestBuildMIMETestSendOriginHeadersComeFromTheEcho(t *testing.T) {
+	echo := messaging.EchoHeaders{Origin: []messaging.Header{
+		{Name: "X-Echo-Tag", Value: "origin={origin}"},
+		{Name: "X-Echo-Json", Value: `{"origin":"{origin}"}`},
+	}}
+	raw := render(t, messaging.EmailMessage{
+		From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
+		Origin: &messaging.Origin{Surface: messagesurface.Test}, Echo: echo,
+	})
+	require.Contains(t, raw, "X-Sphericon-Origin: test")
+	require.Contains(t, raw, "X-Echo-Tag: origin=test")
+	require.Contains(t, raw, `X-Echo-Json: {"origin":"test"}`)
+
 	t.Run("none", func(t *testing.T) {
 		raw := render(t, messaging.EmailMessage{
 			From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
 			Origin: &messaging.Origin{Surface: messagesurface.Test},
 		})
 		require.Contains(t, raw, "X-Sphericon-Origin: test")
-		require.NotContains(t, raw, "Metadata")
-		require.NotContains(t, raw, "Mailgun")
-		require.NotContains(t, raw, "Message-Tags")
+		require.NotContains(t, raw, "X-Echo")
+	})
+	t.Run("not a Test send", func(t *testing.T) {
+		raw := render(t, messaging.EmailMessage{
+			From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi", Echo: echo,
+		})
+		require.NotContains(t, raw, "X-Echo")
 	})
 }
 
-func TestBuildMIMEAddsPostmarkCorrelationMetadata(t *testing.T) {
+func TestBuildMIMEEchoesTheMessageID(t *testing.T) {
 	raw := render(t, messaging.EmailMessage{
 		From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
-		Origin: &messaging.Origin{OutboundMessageID: 42}, FeedbackAdapter: inboundadapter.Postmark,
+		Origin: &messaging.Origin{OutboundMessageID: 42},
+		Echo:   messaging.EchoHeaders{MessageID: []messaging.Header{{Name: "X-Echo-Message-Id", Value: "{message_id}"}}},
 	})
 	require.Contains(t, raw, "Message-ID: <om-42@example.com>")
-	require.Contains(t, raw, "X-PM-Metadata-Sphericon-Message-Id: <om-42@example.com>")
+	require.Contains(t, raw, "X-Echo-Message-Id: <om-42@example.com>")
 }

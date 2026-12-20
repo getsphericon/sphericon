@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -31,9 +30,9 @@ type ExecutorEmailSender struct {
 	Authorization SMSAuthorization
 	Executor      providerexec.EmailExecutor
 	Checker       providerexec.ConnectionChecker
-	// Feedback is the Inbound adapter that reads the sender's delivery reports, which a relay that
-	// echoes the message's own headers needs the message to name.
-	Feedback inboundadapter.Adapter
+	// Echo is what the Inbound adapter that reads the sender's delivery reports needs a message to
+	// carry, for a relay that echoes the message's own headers.
+	Echo EchoHeaders
 }
 
 var (
@@ -52,9 +51,7 @@ func (s ExecutorEmailSender) DefaultFrom() (address emailaddress.Address, name s
 func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.Address)
 	msg.FromName = cmp.Or(msg.FromName, s.Name)
-	if s.Feedback != "" {
-		msg.FeedbackAdapter = s.Feedback
-	}
+	msg.Echo = s.Echo
 	wire, err := BuildSignedMessage(msg)
 	if err != nil {
 		return Receipt{}, err
@@ -221,7 +218,7 @@ func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescrip
 			}
 			return ExecutorEmailSender{
 				Address: cfg.Address, Name: cfg.Values["fromName"], Settings: cfg.Values,
-				Authorization: deps.SMSAuthorization, Executor: executor, Checker: checker, Feedback: deps.InboundAdapter,
+				Authorization: deps.SMSAuthorization, Executor: executor, Checker: checker, Echo: deps.Echo,
 			}, nil
 		},
 	}

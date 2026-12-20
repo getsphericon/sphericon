@@ -2292,7 +2292,8 @@
   revision: 1
   name: 'Acme bot'
   channel: 'telegram'
-  config_encrypted: 'AZnMUwY9FhSmvVBszVkCQ5hJg4/rLrvZZGnFjLuCRi/99Y/XaxGH/wceCkwpgc7Dvv4hDezlftA4lsB2w/c7C/+0v4c4fuKiofuNoKjfXj4X5l/vVKN3YV+0MGoqtithpExE33XmzabhSHXORboiS8Cd7l5InHG9pECrPtk6hSYw'
+  connection_id: 100985003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"inrazedall_fixture_bot\"},\"address\":\"inrazedall_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-acme-webhook-secret\"}}}" }}'
   ingest_key: 'omik_test_integrationacmetelegram-inrazedall'
@@ -2318,7 +2319,8 @@
   revision: 1
   name: 'Quiet bot'
   channel: 'telegram'
-  config_encrypted: 'AZnMUwbtpwIQMMcyOv7YvH96Wrp2Vk0TqZXnWqHDS2UBruW9YYQwGQPOiXfRBqBxYqFTNOZOw4tzUiF2zxziYegBRhIZft779XHfkGNfscFzwIBVohsysPzlofP0hgDMVsSd7z3nlxol1VxYl8o/XMn+qyryVX6neAhjGZrAWrkLUg=='
+  connection_id: 100988101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"quiet_fixture_bot\"},\"address\":\"quiet_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-quiet-webhook-secret\"}}}" }}'
   ingest_key: 'omik_test_integrationquiettelegram-quiet'
@@ -2985,9 +2987,8 @@
   ingest_key: 'omik_test_pennantsms'
   name: 'Pennant Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturepennanttwilioauthtoken996000\"}}}" }}'
+  connection_id: 100996000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 996000
@@ -2998,9 +2999,8 @@
   ingest_key: 'omik_test_pennantbaresms'
   name: 'PennantBare Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturepennantbaretwilioauthtoken996001\"}}}" }}'
+  connection_id: 100996001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 996001
@@ -3012,9 +3012,8 @@
   ingest_key: 'omik_test_cartwheelsms'
   name: 'Cartwheel Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturecartwheeltwilioauthtoken996100\"}}}" }}'
+  connection_id: 100996100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 996100
@@ -3025,9 +3024,8 @@
   ingest_key: 'omik_test_cartwheelbaresms'
   name: 'CartwheelBare Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturecartwheelbaretwilioauthtoken996101\"}}}" }}'
+  connection_id: 100996101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 996101
@@ -3039,9 +3037,8 @@
   ingest_key: 'omik_test_lumensms'
   name: 'Lumen Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturelumentwilioauthtoken996200\"}}}" }}'
+  connection_id: 100996200
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 996200
@@ -3052,7 +3049,8 @@
   ingest_key: 'omik_test_lumentelegram'
   name: 'Lumen bot'
   channel: 'telegram'
-  config_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\",\"bot_id\":996201,\"username\":\"lumen_fixture_bot\"}" }}'
+  connection_id: 100996201
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lumen_fixture_bot\"},\"address\":\"lumen_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-lumen-webhook-secret\"}}}" }}'
   enabled: true
@@ -3272,9 +3270,8 @@
   ingest_key: 'omik_test_grantingsms'
   name: 'Granting Twilio'
   channel: 'sms'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\"}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"authToken\":{\"current\":\"fixturegrantingtwilioauthtoken1050000\"}}}" }}'
+  connection_id: 101050000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"address\":\"+15017250604\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 1050000
@@ -3285,7 +3282,8 @@
   ingest_key: 'omik_test_grantingtelegram'
   name: 'Granting bot'
   channel: 'telegram'
-  config_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot00000000000\",\"bot_id\":1050001,\"username\":\"granting_fixture_bot\"}" }}'
+  connection_id: 101050001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"granting_fixture_bot\"},\"address\":\"granting_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: 'telegram'
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-granting-webhook-secret\"}}}" }}'
   enabled: true

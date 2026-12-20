@@ -32,7 +32,7 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	assert.Equal(t, "hello@codebasics.dev", v.Config.Generic.Address, "a sender is shown by the field its use schema names")
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmeses", v.HookURL)
 	require.NotNil(t, v.Inbound, "the SES Integration reads its callbacks with an SES adapter")
-	assert.Equal(t, inbound.Settings{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
+	assert.Equal(t, inbound.Settings{Adapter: inboundadapter.Adapter("sns"), Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
 	assert.Empty(t, v.Inbound.SecretsRetiring)
 	assert.Equal(t, providerlimit.Status{Sent24h: 1, Warnings: []providerlimit.Warning{providerlimit.WarningUnlimited}}, v.ProviderLimit,
 		"the SES Integration sent one message over the last 24 hours and has no ceiling")
