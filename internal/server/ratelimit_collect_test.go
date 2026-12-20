@@ -190,8 +190,9 @@ func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
 	assert.Equal(t, int32(60), limited.RetryAfter.Value)
 }
 
-// A harness actor's requests carry an address, so the per-IP bucket is keyed as in production:
-// two clients at different addresses have a bucket each, and two requests from one address share it.
+// A harness actor's requests carry an address, so the per-IP bucket is keyed as in production.
+// Beyond the X-Forwarded-For test above: the key is the connection's own address (direct peers), and
+// an actor that names none comes from the harness's default address, ProxyAddr, with a bucket of its own.
 func TestActorsAtDifferentAddressesHaveSeparatePerIPBuckets(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: 1}))
 	first, sameAsFirst := env.CollectAcmeFrom(t, "203.0.113.70"), env.CollectAcmeFrom(t, "203.0.113.70")

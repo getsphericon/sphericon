@@ -917,12 +917,6 @@ func (env *TestEnv) Transport(extraHeaders map[string]string) ht.Client {
 	return injectClient{handler: env.Server, headers: extraHeaders}
 }
 
-// TransportFrom is Transport for a client at addr, not behind the proxy: its requests carry addr as
-// their connection's address, so a test of a per-IP behavior gets a second client.
-func (env *TestEnv) TransportFrom(addr string, extraHeaders map[string]string) ht.Client {
-	return injectClient{handler: env.Server, headers: extraHeaders, addr: addr}
-}
-
 // injectClient serves each request straight from handler with headers set, as an ogen client
 // (Do) and as an http.RoundTripper (the MCP client's). The request comes from addr, ProxyAddr when
 // it is empty.

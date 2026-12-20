@@ -22,8 +22,8 @@ const (
 // any other token is refused like Cloudflare refuses a forged or spent one, and so is a request with
 // the wrong secret, or without an idempotency key, which the Instance always sends: a test asserts
 // the outcome, never what was asked. Like Cloudflare it takes a request without `remoteip`, which is
-// optional there. Down makes it answer nothing, Failing
-// makes it answer a 5xx and Rejecting a 4xx, for the fail-closed cases.
+// optional there. Down makes it
+// answer nothing, Failing makes it answer a 5xx and Rejecting a 4xx, for the fail-closed cases.
 type FakeTurnstile struct {
 	Server *httptest.Server
 	// SiteKey and SecretKey are what the Instance is configured with.

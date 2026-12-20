@@ -22,6 +22,7 @@ const ProxyAddr = "192.0.2.1"
 // as a client builds it, gets ProxyAddr's, as one a server accepts always has.
 func ServeHandler(h http.Handler, req *http.Request) *httptest.ResponseRecorder {
 	if req.RemoteAddr == "" {
+		req = req.Clone(req.Context())
 		req.RemoteAddr = net.JoinHostPort(ProxyAddr, "1234")
 	}
 	rec := httptest.NewRecorder()
