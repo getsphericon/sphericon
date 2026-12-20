@@ -1,3 +1,6 @@
+// Package inbound holds what an Integration's Inbound adapter is given and keeps: the request that
+// arrived at the hook, the adapter's settings and what the source behind it reports (ADR 0254,
+// ADR 0319).
 package inbound
 
 import "net/http"

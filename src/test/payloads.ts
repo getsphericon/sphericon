@@ -49,17 +49,17 @@ import { automationStartSelection } from '../pages/automations/eventSelection.ts
 const SCHEMA = '"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"'
 
 // The Inbound adapters a manifest lists, as an Integration reads them (ADR 0319).
-export const SNS_ADAPTER = {
+const SNS_ADAPTER = {
   name: 'sns',
   signingScheme: 'sns-signature',
   secretSchema: `{${SCHEMA},"required":["topic"],"properties":{"topic":{"type":"string","title":"SNS topic ARN"}}}`,
 }
-export const POSTMARK_ADAPTER = {
+const POSTMARK_ADAPTER = {
   name: 'postmark',
   signingScheme: 'basic-auth',
   secretSchema: `{${SCHEMA},"required":["user","password"],"properties":{"user":{"type":"string","title":"Webhook username"},"password":{"type":"string","title":"Webhook password","writeOnly":true}}}`,
 }
-export const MAILGUN_ADAPTER = {
+const MAILGUN_ADAPTER = {
   name: 'mailgun',
   signingScheme: 'hmac-sha256',
   secretSchema: `{${SCHEMA},"required":["signingKey"],"properties":{"signingKey":{"type":"string","title":"Webhook signing key","writeOnly":true}}}`,

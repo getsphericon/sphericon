@@ -1,10 +1,10 @@
 package site_test
 
 import (
-	"github.com/samber/lo"
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 

@@ -31,6 +31,7 @@ import (
 // Telegram and Twilio are checked against their fakes.
 type offlineChecks struct {
 	*providerexec.Registry
+
 	// certs are where the `ses` adapter gets an SNS signing certificate: the offline fixtures'.
 	certs inbound.Certificates
 }

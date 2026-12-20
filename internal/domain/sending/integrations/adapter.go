@@ -54,14 +54,20 @@ func (m *Module) InboundSettings(row *ent.Integration) (inbound.Settings, error)
 	return inbound.Decode(*row.InboundAdapter, raw)
 }
 
-// Handle passes a callback to the Integration's Inbound adapter and reads the facts of its answer;
-// provider is the Integration's Provider (ProviderOf).
-func (m *Module) Handle(ctx context.Context, row *ent.Integration, provider providers.ID, in inbound.Request) (inboundfacts.Result, error) {
+// HandleInput is a request that came to an Integration's hook, with the Integration's Provider
+// (ProviderOf).
+type HandleInput struct {
+	Provider providers.ID
+	Request  inbound.Request
+}
+
+// Handle passes a callback to the Integration's Inbound adapter and reads the facts of its answer.
+func (m *Module) Handle(ctx context.Context, row *ent.Integration, in HandleInput) (inboundfacts.Result, error) {
 	settings, err := m.InboundSettings(row)
 	if err != nil {
 		return inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
-	return m.handler.Handle(ctx, in, handler.Source{ProviderID: string(provider), Channel: row.Channel, Settings: settings})
+	return m.handler.Handle(ctx, in.Request, handler.Source{ProviderID: string(in.Provider), Channel: row.Channel, Settings: settings})
 }
 
 // InboundReporting is what the Integration's configured source reports (ADR 0232): an email
@@ -72,10 +78,16 @@ func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, erro
 	if err != nil {
 		return inbound.Reporting{}, fmt.Errorf("read the inbound settings of integration %d: %w", row.ID, err)
 	}
-	if settings.IsZero() || row.Channel != channels.Email {
+	if settings.IsZero() {
 		return inbound.Reporting{}, nil
 	}
-	return inbound.Reporting{Deliveries: true, Complaints: true}, nil
+	switch row.Channel {
+	case channels.Email:
+		return inbound.Reporting{Deliveries: true, Complaints: true}, nil
+	case channels.SMS, channels.Telegram:
+		return inbound.Reporting{}, nil
+	}
+	return inbound.Reporting{}, nil
 }
 
 // inboundView reads the adapter side of a row: nil when it names no adapter.
