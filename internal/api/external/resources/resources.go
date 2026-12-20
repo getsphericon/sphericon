@@ -1875,10 +1875,7 @@ func nilStepID(v *automationstep.ID) externalapi.NilStepId {
 
 // nextBefore is the id to read the next page before, absent on the last page.
 func nextBefore(key int64) externalapi.OptEntityId {
-	if key == 0 {
-		return externalapi.OptEntityId{}
-	}
-	return externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](key))
+	return convert.OptID[externalapi.OptEntityId, externalapi.EntityId](key)
 }
 
 // optEntityID is an id absent when there is none.

@@ -119,6 +119,11 @@ func TestOptNonZeroLeavesOutTheZeroValue(t *testing.T) {
 	assert.Equal(t, optText{}, convert.OptNonZero[optText](""))
 }
 
+func TestOptIDLeavesOutTheZeroKey(t *testing.T) {
+	assert.Equal(t, optText{v: "42", set: true}, convert.OptID[optText](42))
+	assert.Equal(t, optText{}, convert.OptID[optText](0))
+}
+
 type object map[string]jx.Raw
 
 type optObject struct {

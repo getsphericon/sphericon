@@ -21,7 +21,7 @@ rule:
       all:
         - has:
             field: type
-            regex: 'Scope\}?$'
+            regex: 'Scope$'
         - has:
             field: body
             has:

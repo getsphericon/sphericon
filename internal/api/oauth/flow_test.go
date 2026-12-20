@@ -133,7 +133,7 @@ func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 func TestConsentAnAdminMayApprove(t *testing.T) {
 	env := testhelper.Setup(t)
 	admin := fixtures.AdminAliceEmail
-	in := approval(string(tokenscope.GrantableScopeContactsWrite), false)
+	in := approval("contacts:write", false)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, admin).SiteOAuthDecide(t.Context(), &in)
