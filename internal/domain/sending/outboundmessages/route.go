@@ -29,7 +29,8 @@ var ErrRouteHeld = validation.Conflict("outbound: the send route cannot send", i
 // holds the send, never the default in its place" is written once, in Route.
 type Route struct {
 	// Integration is the Integration the send goes through: the one named, else its Channel's
-	// default. Nil when the route is held.
+	// default. Nil only when the route is held for want of one (holdreason.NoIntegration); a route
+	// held because the provider stopped or refused its account keeps it.
 	Integration *ent.Integration
 	// Sender is the Channel's provider adapter built for the Integration; nil when the route is held.
 	Sender Adapter

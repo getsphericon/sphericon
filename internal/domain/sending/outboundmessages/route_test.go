@@ -150,9 +150,9 @@ func TestTheRouteNeverGoesThroughAnotherChannelsIntegration(t *testing.T) {
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
-// The harness resolves a sender as production does: a Workspace with no default email Integration
-// (Globex) has no sender to ask, so the send is held for it and nothing goes out.
-func TestAWorkspaceWithNoDefaultIntegrationHoldsItsSendInTheHarness(t *testing.T) {
+// A Workspace with no default email Integration (Globex) has nothing to send through: the send is
+// held for it and nothing goes out.
+func TestASendInAWorkspaceWithNoDefaultIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*outboundmessages.Module](env)
 	globex := env.DB.Scoped(fixtures.GlobexID)

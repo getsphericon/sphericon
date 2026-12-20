@@ -43,7 +43,7 @@ func TestTestSendThroughASenderThatDeliversNowhereIsCapturedNotRoutedToTheSystem
 	env := testhelper.Setup(t)
 	kept := &keepingSender{}
 
-	res, err := globexTestSend(env, senders{sender: kept}, "someone-else@example.com", new(int64(fixtures.IntegrationGlobexID)))
+	res, err := globexTestSend(env, senders{sender: kept}, "someone-else@example.com", new(int64(fixtures.IntegrationGlobexInboxID)))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -53,17 +53,21 @@ func TestTestSendThroughASenderThatDeliversNowhereIsCapturedNotRoutedToTheSystem
 }
 
 func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDeliversOutside(t *testing.T) {
-	cases := map[string]func(*testhelper.TestEnv) senders{
-		"an Integration that delivers outside (SMTP, SES)": func(env *testhelper.TestEnv) senders {
-			return senders{sender: env.CustomerMail}
+	cases := map[string]struct {
+		via           func(*testhelper.TestEnv) senders
+		integrationID *int64
+	}{
+		"an Integration that delivers outside (SMTP, SES)": {
+			via:           func(env *testhelper.TestEnv) senders { return senders{sender: env.CustomerMail} },
+			integrationID: new(int64(fixtures.IntegrationGlobexID)),
 		},
-		"no Integration": func(*testhelper.TestEnv) senders { return senders{err: messaging.ErrNoProvider} },
+		"no Integration": {via: func(*testhelper.TestEnv) senders { return senders{err: messaging.ErrNoProvider} }},
 	}
-	for name, via := range cases {
+	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			res, err := globexTestSend(env, via(env), fixtures.OwnerJaneEmail, nil)
+			res, err := globexTestSend(env, c.via(env), fixtures.OwnerJaneEmail, c.integrationID)
 			require.NoError(t, err)
 
 			assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -73,7 +77,7 @@ func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDelivers
 			assert.Equal(t, notices[0].From.String(), res.From)
 			assert.Empty(t, env.CustomerMail.Messages())
 
-			other, err := globexTestSend(env, via(env), "stranger@example.com", nil)
+			other, err := globexTestSend(env, c.via(env), "stranger@example.com", c.integrationID)
 			require.NoError(t, err)
 			assert.Equal(t, outboundmessages.Refused, other.Outcome, "only the asker's own address")
 			assert.Equal(t, outboundmessages.RefuseOtherRecipient, other.Refusal)
