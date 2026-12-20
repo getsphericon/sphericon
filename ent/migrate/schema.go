@@ -3371,6 +3371,11 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{MembershipsColumns[9], MembershipsColumns[10]},
 			},
+			{
+				Name:    "membership_deactivated_by",
+				Unique:  false,
+				Columns: []*schema.Column{MembershipsColumns[8]},
+			},
 		},
 	}
 	// NotifiesColumns holds the columns for the "notifies" table.

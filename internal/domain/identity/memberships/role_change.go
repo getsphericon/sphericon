@@ -3,14 +3,13 @@ package memberships
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"strconv"
-
-	"github.com/getsphericon/sphericon/internal/infra/db"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"

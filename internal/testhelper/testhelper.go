@@ -1102,13 +1102,3 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	// sequences, which a rollback does not restore, stay as they are.
 	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
 }
-
-// EndJoinLinks ends every Join link at once: the days a link stands (30) passing, without moving the
-// clock that the shorter-lived verification links of the same test read. A Join link's expiry is
-// immutable in the schema, so this is the one way to age it past that.
-func (env *TestEnv) EndJoinLinks(t *testing.T) {
-	t.Helper()
-	// raw sql: the expiry is immutable in the schema, so ent has no update that moves it
-	_, err := env.SQLDB.ExecContext(t.Context(), `UPDATE join_links SET expires_at = now() - interval '1 minute'`)
-	require.NoError(t, err)
-}

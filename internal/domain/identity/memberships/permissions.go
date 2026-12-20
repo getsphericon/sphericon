@@ -1,13 +1,13 @@
 package memberships
 
 import (
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"slices"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"

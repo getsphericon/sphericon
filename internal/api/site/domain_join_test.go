@@ -313,7 +313,7 @@ func TestSwitchingDomainJoinIsAuditedAsAWorkspaceUpdate(t *testing.T) {
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	diff, err := json.Marshal(got[0].Diff.Value)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}, "domain_join_notify": {"from": true, "to": false}, "domain_join_opener_id": {"from": null, "to": 1}}`, string(diff))
+	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}, "domain_join_opener_id": {"from": null, "to": 1}}`, string(diff))
 }
 
 func TestAnAdminReadsAndSwitchesDomainJoin(t *testing.T) {

@@ -1690,3 +1690,20 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
+# Initech's admin who was deactivated three days ago (ADR 0318): no access, and their address is
+# skipped by an invitation. They made Initech's Join link (join_links.yml).
+- id: 1310001 # fixture: InitechLapsedLou
+  name: Lou
+  email: lou@initech.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Signed up a day ago from Soylent's Join link, which has ended since, and has not verified the
+# address: the verification admits nobody to Soylent (ADR 0317).
+- id: 1310002 # fixture: LinkedUnverifiedLena
+  name: Lena
+  email: lena@unverified.test
+  pending_join_link_id: 986003
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

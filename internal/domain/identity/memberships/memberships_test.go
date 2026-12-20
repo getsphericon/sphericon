@@ -115,8 +115,8 @@ func TestDeactivateMembershipInvariants(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
-	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}
-	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}
+	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechAdminAdaID, Role: memberrole.Admin}}
+	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
 
 	deactivated := func(id int64) bool {
 		m, err := env.Unscoped.Membership.Get(ctx, id)
@@ -167,8 +167,8 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
-	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}
-	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}
+	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechAdminAdaID, Role: memberrole.Admin}}
+	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
 
 	// An active member is neither reactivated nor deleted for good.
 	_, err := ms.Reactivate(ctx, s, admin, fixtures.InitechMemberMembershipID)

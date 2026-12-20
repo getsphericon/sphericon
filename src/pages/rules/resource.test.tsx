@@ -426,6 +426,7 @@ const OWNER = {
   email: 'ann@example.com',
   role: 'owner' as const,
   source: 'creator' as const,
+  deactivatedAt: null,
   createdAt: '2026-01-01T00:00:00Z',
 }
 

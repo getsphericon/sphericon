@@ -14,20 +14,18 @@ package memberships
 
 import (
 	"context"
-	entsql "entgo.io/ent/dialect/sql"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"strconv"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/infra/db"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -176,7 +174,7 @@ func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID i
 func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
 	return s.Membership().Query().
 		WithUser().
-		Order(membership.ByDeactivatedAt(entsql.OrderAsc(), entsql.OrderNullsFirst()), ent.Asc(membership.FieldID)).
+		Order(membership.ByDeactivatedAt(sql.OrderAsc(), sql.OrderNullsFirst()), ent.Asc(membership.FieldID)).
 		All(ctx)
 }
 

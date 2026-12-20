@@ -3,10 +3,10 @@ package workspaces
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"

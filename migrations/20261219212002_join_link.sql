@@ -13,16 +13,12 @@ CREATE UNIQUE INDEX "joinlink_token_hash" ON "join_links" ("token_hash");
 CREATE UNIQUE INDEX "joinlink_workspace_id" ON "join_links" ("workspace_id");
 -- modify "pending_signups" table
 ALTER TABLE "pending_signups" ADD CONSTRAINT "pending_signups_join_links_pending_signups" FOREIGN KEY ("join_link_id") REFERENCES "join_links" ("id") ON UPDATE NO ACTION ON DELETE CASCADE NOT VALID;
--- modify "users" table
-ALTER TABLE "users" ADD CONSTRAINT "users_join_links_pending_users" FOREIGN KEY ("pending_join_link_id") REFERENCES "join_links" ("id") ON UPDATE NO ACTION ON DELETE SET NULL NOT VALID;
 -- modify "join_links" table
 ALTER TABLE "join_links" ADD CONSTRAINT "join_links_users_created_join_links" FOREIGN KEY ("created_by") REFERENCES "users" ("id") ON UPDATE NO ACTION ON DELETE SET NULL, ADD CONSTRAINT "join_links_workspaces_join_links" FOREIGN KEY ("workspace_id") REFERENCES "workspaces" ("id") ON UPDATE NO ACTION ON DELETE NO ACTION;
 
 -- +goose Down
 -- reverse: modify "join_links" table
 ALTER TABLE "join_links" DROP CONSTRAINT "join_links_workspaces_join_links", DROP CONSTRAINT "join_links_users_created_join_links";
--- reverse: modify "users" table
-ALTER TABLE "users" DROP CONSTRAINT "users_join_links_pending_users";
 -- reverse: modify "pending_signups" table
 ALTER TABLE "pending_signups" DROP CONSTRAINT "pending_signups_join_links_pending_signups";
 -- reverse: create index "joinlink_workspace_id" to table: "join_links"

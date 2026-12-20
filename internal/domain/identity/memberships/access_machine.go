@@ -30,12 +30,12 @@ const (
 	reactivate accessTrigger = "reactivate"
 )
 
-// accessTable is the legal moves of the Membership row as read, over write: the one place that says
+// accessTable is the legal moves of the Membership row as read, over the write of storage (its Read is not called): the one place that says
 // that a member with access is deactivated, a Deactivated one reactivated, and why any other move is
 // refused (ADR 0208). The Owner rules that decide whether a move may be made at all are checked
 // under the lock of the Workspace's Owner rows, by the operation that fires it. Fire it once.
-func accessTable(row *ent.Membership, write lifecycle.Write[accessState]) *stateless.StateMachine {
-	m, _ := lifecycle.Loaded(accessStateOf(row), write)
+func accessTable(row *ent.Membership, storage lifecycle.Storage[accessState]) *stateless.StateMachine {
+	m, _ := lifecycle.Loaded(accessStateOf(row), storage.Write)
 	refuse := lifecycle.Refusing(m)
 	m.Configure(hasAccess).
 		Permit(deactivate, deactivated).
@@ -57,7 +57,7 @@ func accessStateOf(row *ent.Membership) accessState {
 // the moment at and who (by) in the same compare-and-swap, a Reactivation clears both. A refused
 // move is the refusal the table names, a lost race lifecycle.ErrInvalidTransition.
 func moveAccess(ctx context.Context, ts *ent.Scoped, row *ent.Membership, t accessTrigger, at time.Time, by int64) error {
-	return accessTable(row, func(ctx context.Context, _, to accessState) (bool, error) {
+	return accessTable(row, lifecycle.Storage[accessState]{Write: func(ctx context.Context, _, to accessState) (bool, error) {
 		upd := ts.Membership().Update()
 		if to == deactivated {
 			upd.Where(membership.ID(row.ID), access.Active()).SetDeactivatedAt(at).SetDeactivatedBy(by)
@@ -66,5 +66,5 @@ func moveAccess(ctx context.Context, ts *ent.Scoped, row *ent.Membership, t acce
 		}
 		n, err := upd.Save(ctx)
 		return n == 1, err
-	}).FireCtx(ctx, t)
+	}}).FireCtx(ctx, t)
 }

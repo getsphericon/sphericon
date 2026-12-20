@@ -248,7 +248,7 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 // and its revocation.
 func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
 	t.Helper()
-	_, linkToken := makeJoinLink(t, owner, true)
+	_, linkToken := makeJoinLink(t, owner, acmeID, true)
 	signUpErr := joinSignUp(t, env, linkToken, "linker@example.com")
 	require.NoError(t, signUpErr)
 	verifyJoiner(t, env)

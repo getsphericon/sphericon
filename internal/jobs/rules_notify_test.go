@@ -173,7 +173,7 @@ func TestANotifyWhoseMembersAreAllDeactivatedIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
 	// test writes: the Member is deactivated after the Rule was saved; a Notify naming a Deactivated member reaches nobody
 	_, err := testhelper.Module[*memberdeactivation.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
@@ -189,7 +189,7 @@ func TestAMemberDeactivatedBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID, fixtures.AcmeOwnerMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	fireNotify(t, env, contactID, "evt-1", nil)
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
 	// test writes: the Member is deactivated between the Firing and the Notice's delivery
 	_, err := testhelper.Module[*memberdeactivation.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)

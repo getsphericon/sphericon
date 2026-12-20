@@ -237,6 +237,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"Contact.user+workspace":                            consentStater,
 		"EmailTemplateAuthor.user+workspace":                consentStater,
 		"JoinLink.creator+workspace":                        consentStater,
+		"Membership.deactivator+workspace":                  "the Membership names the User who deactivated it (deactivated_by), who need not be its own User or a member of the Workspace by then; it is no parent of the row",
 		"Invitation.inviter+workspace":                      consentStater,
 		"KnownHost.user+workspace":                          consentStater,
 		"Membership.user+workspace":                         consentStater,

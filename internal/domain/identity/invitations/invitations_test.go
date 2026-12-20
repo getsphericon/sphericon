@@ -9,9 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -191,18 +188,8 @@ func TestAnInvalidAddressRefusesTheWholeBatch(t *testing.T) {
 	assert.Equal(t, "emails[2]", field)
 	pending, err := invites.PendingInvitations(t.Context(), s)
 	require.NoError(t, err)
-	for _, inv := range pending {
-		assert.NotEqual(t, "ok@acme.test", inv.Email.String(), "nothing was invited")
-	}
-}
-
-// invitedInADay is how many of the Workspace's Invitations were made or renewed in the 24 hours
-// before now, the fixtures' included.
-func invitedInADay(t *testing.T, s *ent.Scoped, now time.Time) int {
-	t.Helper()
-	n, err := s.Invitation().Query().Where(invitation.UpdatedAtGT(now.Add(-24 * time.Hour))).Count(t.Context())
-	require.NoError(t, err)
-	return n
+	addresses := lo.Map(pending, func(inv *ent.Invitation, _ int) string { return inv.Email.String() })
+	assert.NotContains(t, addresses, "ok@acme.test", "nothing was invited")
 }
 
 func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
@@ -210,9 +197,8 @@ func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 	now := time.Now()
-	// Three more than the Workspace already invited today are allowed, none more.
-	used := invitedInADay(t, s, now)
-	invites := invitations.New(env.Unscoped, env.Bus, func() time.Time { return now }, used+3)
+	// Acme has issued nothing today (no InvitationIssue fixture): three are allowed, none more.
+	invites := invitations.New(env.Unscoped, env.Bus, func() time.Time { return now }, 3)
 	invite := func(emails ...string) (invitations.Invited, error) {
 		return invites.Invite(t.Context(), s, actor, invitations.InviteInput{Emails: emails, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 	}
@@ -261,7 +247,8 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	})
 
 	t.Run("past the limit it is refused", func(t *testing.T) {
-		full := invitations.New(env.Unscoped, env.Bus, time.Now, invitedInADay(t, s, time.Now()))
+		// The create and the renewal above are two issues of the day.
+		full := invitations.New(env.Unscoped, env.Bus, time.Now, 2)
 		_, err = full.Resend(t.Context(), s, actor, old.Invitation.ID)
 		require.ErrorIs(t, err, invitations.ErrInvitationLimit)
 	})
@@ -270,23 +257,17 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 func TestADeactivatedMembersAddressIsSkippedAndNamed(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := invitations.New(env.Unscoped, env.Bus, time.Now, perDay)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the member is deactivated to see how an invite of their address answers
-	_, err := s.Membership().Update().
-		Where(membership.HasUserWith(user.Email(fixtures.MemberMaryEmail))).
-		SetDeactivatedAt(time.Now()).
-		Save(t.Context())
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.InitechID)
 
 	invited, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
-		Emails: []string{fixtures.MemberMaryEmail, fixtures.OwnerJohnEmail, "fresh@acme.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID,
+		Emails: []string{fixtures.InitechLapsedLouEmail, fixtures.InitechOwnerOlgaEmail, "fresh@initech.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.InitechOwnerOlgaID,
 	})
 
 	require.NoError(t, err, "a Deactivated member's address does not refuse the batch")
 	assert.Equal(t, []invitations.Skipped{
-		{Email: fixtures.MemberMaryEmail, Reason: invitations.SkipDeactivatedMember},
-		{Email: fixtures.OwnerJohnEmail, Reason: invitations.SkipAlreadyMember},
+		{Email: fixtures.InitechLapsedLouEmail, Reason: invitations.SkipDeactivatedMember},
+		{Email: fixtures.InitechOwnerOlgaEmail, Reason: invitations.SkipAlreadyMember},
 	}, invited.Skipped)
 	addresses := lo.Map(invited.Issued, func(issued invitations.Issued, _ int) string { return issued.Invitation.Email.String() })
-	assert.Equal(t, []string{"fresh@acme.test"}, addresses)
+	assert.Equal(t, []string{"fresh@initech.test"}, addresses)
 }
