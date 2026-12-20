@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { SignUpForm } from '../../components/SignUpForm.tsx'
 import {
   sitePublicJoinLinksAcceptMutation,
   sitePublicJoinLinksLookupOptions,
@@ -18,7 +19,6 @@ import { requiresEmailVerification } from '../../instance.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { SignUpForm } from '../auth/sign-up.tsx'
 
 // JoinLoading shows while the link is looked up and the session probed.
 function JoinLoading() {
