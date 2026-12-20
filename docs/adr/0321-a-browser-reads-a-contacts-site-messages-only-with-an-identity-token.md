@@ -5,8 +5,8 @@ build: none
 
 # A browser reads a Contact's Site messages only with an Identity token
 
-> **Amended by [[0329-a-browser-keeps-site-messages-current-by-polling-while-visible]]:** a personal
-> read is a plain read of everything live, never conditional, once a minute while the tab is visible.
+> **Amended by [[0329-a-browser-reads-site-messages-once-per-page-view]]:** a personal read is a plain
+> read of everything live, never conditional, once per page view.
 
 Amends [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]
 (the tracker's token gains a renewal hook, and `reset()` reaches every tab) and
