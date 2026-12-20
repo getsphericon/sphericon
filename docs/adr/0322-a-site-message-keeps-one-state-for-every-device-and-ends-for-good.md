@@ -11,7 +11,7 @@ terms: [End event]
 > matches; where it shows is its Page rules'.
 
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
-> gone, since no product has them.
+> gone, since no product has them, and a Presentation no longer changes the other's state.
 
 Amends [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]] (what a
 close, a read, a removal, a purchase and time do to its Display and its Inbox item).
@@ -40,11 +40,12 @@ CleverTap), and Knock says to archive the old one and trigger again.
 - **One state per Site message, on the server.** Closed, read, removed and ended hold for every
   device and tab of the Contact; a browser keeps none of it (ADR 0321).
 - **A Display returns until it is done with.** It shows on every visit, on any device, until the
-  person closes it or clicks the message (on the Display or in the Inbox), or the message ends. A Display seen and left alone is not done with. How often it returns within a
-  visit, and where on a page, is decided with the page rules.
-- **Unread and read, nothing else.** An Inbox item is unread until the person opens it or clicks the
-  message's Display; the person marks it read or unread at will, and marking it unread brings no
-  Display back. Showing or closing the Display reads nothing. The Inbox's count is its unread items
+  person closes or clicks it, or the message ends. A Display seen and left alone is not done with.
+  How often it returns within a visit, and where on a page, is decided with the page rules.
+- **Unread and read, nothing else.** An Inbox item is unread until the person opens it; the person
+  marks it read or unread at will. Each Presentation keeps its own state, as Customer.io's inline
+  message and Inbox do: showing, closing or clicking the Display reads nothing, and opening or
+  clicking the Inbox item leaves the Display. The Inbox's count is its unread items
   that have not ended. No seen, archived or snoozed state.
 - **Removing ends the message.** The person removes an Inbox item for good, on every device, and the
   Display goes with it.

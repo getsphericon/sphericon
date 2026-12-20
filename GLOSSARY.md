@@ -551,16 +551,16 @@ _Avoid_: Copy, format, placement (a **Placement** is an element the site names)
 
 **Display** (of a Site message):
 The Presentation of a Site message on a page of the customer's site, inline or over the page. It
-returns on every visit, on any device, until the person closes it or clicks the message, or the
-message has **Ended**; closing it leaves the message's Inbox item
+returns on every visit, on any device, until the person closes or clicks it, or the message has
+**Ended**; closing it leaves the message's Inbox item
 (ADR 0322). It has an On-site form's Formats, shows where its **Page rules** match and shares the
 page with On-site forms by one **On-site priority**; once on screen it stays until it is closed
 (ADR 0328).
 _Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
 
 **Inbox item**:
-The Presentation of a Site message in its Contact's **Inbox**: unread until the person opens it or
-clicks the message's Display, and marked read or unread by the person at will. Removing it ends the
+The Presentation of a Site message in its Contact's **Inbox**: unread until the person opens it, and
+marked read or unread by the person at will; the Display does not change it. Removing it ends the
 message (ADR 0322).
 _Avoid_: Card, feed item, notification; seen, archived, dismissed
 
