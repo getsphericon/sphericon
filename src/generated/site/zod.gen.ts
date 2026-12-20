@@ -2774,11 +2774,6 @@ export const zKeptResponse = z.object({
 });
 
 /**
- * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
- */
-export const zKeptSecret = z.string();
-
-/**
  * The label a Staff member gives a published Legal document version, unique per item
  */
 export const zLegalDocumentLabel = z.string().min(1).max(64);
@@ -3368,11 +3363,6 @@ export const zEnrollmentTarget = z.object({
   id: zEntityId,
   name: zName
 });
-
-/**
- * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
- */
-export const zNewSecret = z.string().min(1);
 
 /**
  * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the

@@ -8,13 +8,6 @@ namespace Sphericon;
 @maxValue(10000)
 scalar MaxPerSecond extends int32;
 
-/** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
-@minLength(1)
-scalar NewSecret extends string;
-
-/** A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234) */
-scalar KeptSecret extends string;
-
 /** The values of a sender's fields, by the property names of the Provider's use schema. */
 @openMap
 model SenderValues is Record<string>;
