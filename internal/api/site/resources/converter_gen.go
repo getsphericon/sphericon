@@ -23,6 +23,7 @@ import (
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -3070,6 +3071,7 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 	if source != nil {
 		var siteapiSiteDomainJoinResource site.SiteDomainJoinResource
 		siteapiSiteDomainJoinResource.Enabled = (*source).DomainJoinEnabled
+		siteapiSiteDomainJoinResource.NotifyMe = (*source).DomainJoinNotify
 		siteapiSiteDomainJoinResource.Revision = revision((*source).Revision)
 		pSiteapiSiteDomainJoinResource = &siteapiSiteDomainJoinResource
 	}
@@ -4217,11 +4219,29 @@ func (c *ConverterImpl) InvitableRoleToResource(source memberrole.Invited) site.
 	}
 	return siteapiSiteInvitableRole
 }
-func (c *ConverterImpl) InvitationIssuedToResource(source InvitationIssued) site.SiteCreateInvitationResponse {
-	var siteapiSiteCreateInvitationResponse site.SiteCreateInvitationResponse
-	siteapiSiteCreateInvitationResponse.InviteUrl = source.URL
-	siteapiSiteCreateInvitationResponse.Resource = c.InvitationToResource(source.Invitation)
-	return siteapiSiteCreateInvitationResponse
+func (c *ConverterImpl) InvitationIssuedToResource(source InvitationIssued) site.SiteIssuedInvitation {
+	var siteapiSiteIssuedInvitation site.SiteIssuedInvitation
+	siteapiSiteIssuedInvitation.InviteUrl = source.URL
+	siteapiSiteIssuedInvitation.Resource = c.InvitationToResource(source.Invitation)
+	return siteapiSiteIssuedInvitation
+}
+func (c *ConverterImpl) InvitationSkipReasonToResource(source invitations.SkipReason) site.SiteInvitationSkipReason {
+	var siteapiSiteInvitationSkipReason site.SiteInvitationSkipReason
+	switch source {
+	case invitations.SkipAlreadyMember:
+		siteapiSiteInvitationSkipReason = site.SiteInvitationSkipReasonAlreadyMember
+	case invitations.SkipDeactivatedMember:
+		siteapiSiteInvitationSkipReason = site.SiteInvitationSkipReasonDeactivatedMember
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteInvitationSkipReason
+}
+func (c *ConverterImpl) InvitationSkippedToResource(source invitations.Skipped) site.SiteSkippedInvitation {
+	var siteapiSiteSkippedInvitation site.SiteSkippedInvitation
+	siteapiSiteSkippedInvitation.Email = site.EmailAddress(source.Email)
+	siteapiSiteSkippedInvitation.Reason = c.InvitationSkipReasonToResource(source.Reason)
+	return siteapiSiteSkippedInvitation
 }
 func (c *ConverterImpl) InvitationToLookupResult(source *ent.Invitation) *site.SiteInvitationLookupResult {
 	var pSiteapiSiteInvitationLookupResult *site.SiteInvitationLookupResult
@@ -4250,6 +4270,18 @@ func (c *ConverterImpl) InvitationToResource(source *ent.Invitation) site.SiteIn
 		siteapiSiteInvitationResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSiteInvitationResource
+}
+func (c *ConverterImpl) InvitationsIssuedToResponse(source InvitationsIssued) site.SiteCreateInvitationsResponse {
+	var siteapiSiteCreateInvitationsResponse site.SiteCreateInvitationsResponse
+	siteapiSiteCreateInvitationsResponse.Invitations = make([]site.SiteIssuedInvitation, len(source.Issued))
+	for i := 0; i < len(source.Issued); i++ {
+		siteapiSiteCreateInvitationsResponse.Invitations[i] = c.InvitationIssuedToResource(source.Issued[i])
+	}
+	siteapiSiteCreateInvitationsResponse.Skipped = make([]site.SiteSkippedInvitation, len(source.Skipped))
+	for j := 0; j < len(source.Skipped); j++ {
+		siteapiSiteCreateInvitationsResponse.Skipped[j] = c.InvitationSkippedToResource(source.Skipped[j])
+	}
+	return siteapiSiteCreateInvitationsResponse
 }
 func (c *ConverterImpl) InvitationsToResources(source []*ent.Invitation) []site.SiteInvitationResource {
 	var siteapiSiteInvitationResourceList []site.SiteInvitationResource
@@ -4280,6 +4312,28 @@ func (c *ConverterImpl) JoinDomainsToResources(source []*ent.JoinDomain) []site.
 		siteapiSiteJoinDomainResourceList[i] = c.JoinDomainToResource(source[i])
 	}
 	return siteapiSiteJoinDomainResourceList
+}
+func (c *ConverterImpl) JoinLinkToLookupResult(source *ent.JoinLink) *site.SiteJoinLinkLookupResult {
+	var pSiteapiSiteJoinLinkLookupResult *site.SiteJoinLinkLookupResult
+	if source != nil {
+		var siteapiSiteJoinLinkLookupResult site.SiteJoinLinkLookupResult
+		var pString *string
+		if (*source).Edges.Workspace != nil {
+			pString = &(*source).Edges.Workspace.Name
+		}
+		if pString != nil {
+			siteapiSiteJoinLinkLookupResult.WorkspaceName = *pString
+		}
+		pSiteapiSiteJoinLinkLookupResult = &siteapiSiteJoinLinkLookupResult
+	}
+	return pSiteapiSiteJoinLinkLookupResult
+}
+func (c *ConverterImpl) JoinLinkToResource(source JoinLink) site.SiteJoinLinkResource {
+	var siteapiSiteJoinLinkResource site.SiteJoinLinkResource
+	siteapiSiteJoinLinkResource.URL = optNonEmpty(source.URL)
+	siteapiSiteJoinLinkResource.ExpiresAt = optTimestamp(source.ExpiresAt)
+	siteapiSiteJoinLinkResource.NotifyMe = optBoolPtr(source.NotifyMe)
+	return siteapiSiteJoinLinkResource
 }
 func (c *ConverterImpl) KeptEventToResource(source automations.KeptEvent) site.KeptEvent {
 	var siteapiKeptEvent site.KeptEvent
@@ -4496,6 +4550,8 @@ func (c *ConverterImpl) MembershipSourceToResource(source membershipsource.Sourc
 		siteapiSiteMembershipSource = site.SiteMembershipSourceDomain
 	case membershipsource.Invitation:
 		siteapiSiteMembershipSource = site.SiteMembershipSourceInvitation
+	case membershipsource.Link:
+		siteapiSiteMembershipSource = site.SiteMembershipSourceLink
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4523,6 +4579,7 @@ func (c *ConverterImpl) MembershipToResource(source *ent.Membership) site.SiteMe
 		siteapiSiteMembershipResource.Role = c.MembershipRoleToResource((*source).Role)
 		siteapiSiteMembershipResource.Source = c.MembershipSourceToResource((*source).Source)
 		siteapiSiteMembershipResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteMembershipResource.DeactivatedAt = nilTimestamp((*source).DeactivatedAt)
 	}
 	return siteapiSiteMembershipResource
 }
@@ -8465,6 +8522,15 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiWeekday
+}
+func (c *ConverterImpl) WorkspaceToJoined(source *ent.Workspace) *site.SiteJoinedWorkspace {
+	var pSiteapiSiteJoinedWorkspace *site.SiteJoinedWorkspace
+	if source != nil {
+		var siteapiSiteJoinedWorkspace site.SiteJoinedWorkspace
+		siteapiSiteJoinedWorkspace.WorkspaceId = EntityID((*source).ID)
+		pSiteapiSiteJoinedWorkspace = &siteapiSiteJoinedWorkspace
+	}
+	return pSiteapiSiteJoinedWorkspace
 }
 func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context Instance) site.SiteWorkspaceResource {
 	var siteapiSiteWorkspaceResource site.SiteWorkspaceResource

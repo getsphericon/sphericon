@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -67,7 +68,7 @@ func (m *Module) lockSecondFactorRequirementIn(ctx context.Context, l *ent.Works
 	}
 
 	// Capture the Memberships present at arming so a later join does not receive this Notice.
-	memberIDs, err := s.Membership().Query().IDs(ctx)
+	memberIDs, err := s.Membership().Query().Where(membership.DeactivatedAtIsNil()).IDs(ctx)
 	if err != nil {
 		return err
 	}

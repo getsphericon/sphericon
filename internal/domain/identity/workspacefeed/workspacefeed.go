@@ -155,7 +155,10 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 			return nil, err
 		}
 	case m.Op().Is(ent.OpUpdate | ent.OpUpdateOne):
-		if _, changesRole := m.Role(); !changesRole {
+		// A Role change, and a Deactivation or Reactivation, which make or unmake an Owner.
+		_, changesRole := m.Role()
+		_, deactivates := m.DeactivatedAt()
+		if !changesRole && !deactivates && !m.DeactivatedAtCleared() {
 			return next.Mutate(ctx, m)
 		}
 		ids, err := m.IDs(ctx)

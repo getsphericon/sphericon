@@ -106,9 +106,9 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 	// test writes: the offer's own Audit entry is asserted to name no address, and its acceptance to keep none
 	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
-		invitations.InviteInput{Email: fixtures.OutsiderOscarEmail, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
+		invitations.InviteInput{Emails: []string{fixtures.OutsiderOscarEmail}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
-	inv := issued.Invitation
+	inv := issued.Issued[0].Invitation
 
 	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{SessionEmail: fixtures.OutsiderOscarEmail}))
 

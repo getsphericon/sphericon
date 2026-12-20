@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -365,6 +366,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
 		stepOf((*ent.Scoped).IdentitySecret, identitysecret.IDIn),
 		stepOf((*ent.Scoped).Invitation, invitation.IDIn),
+		stepOf((*ent.Scoped).JoinLink, joinlink.IDIn),
 		stepOf((*ent.Scoped).OAuthCode, oauthcode.IDIn),
 		stepOf((*ent.Scoped).ApiToken, apitoken.IDIn),
 		stepOf((*ent.Scoped).DownloadLink, downloadlink.IDIn),

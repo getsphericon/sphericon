@@ -87,6 +87,11 @@ func (User) Fields() []ent.Field {
 		// by internal/userfeed.
 		field.Int64("feed_position").
 			Default(0),
+		// The Join link an Unverified User signed up from (ADR 0317), nil for none. Deleting the link
+		// clears it, so a link revoked or replaced before the address is verified admits nobody.
+		field.Int64("pending_join_link_id").
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -94,6 +99,8 @@ func (User) Indexes() []ent.Index {
 	return []ent.Index{
 		// The feed pages by (feed_position, id).
 		index.Fields("feed_position", "id"),
+		// Backs the key to the Join link a sign-up on it waits on.
+		index.Fields("pending_join_link_id"),
 	}
 }
 
@@ -105,6 +112,13 @@ func (User) Edges() []ent.Edge {
 		edge.To("internal_contacts", Contact.Type).
 			Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("sent_invitations", Invitation.Type),
+		edge.To("created_join_links", JoinLink.Type),
+		// The Join link the User signed up from and has not verified the address for: its follow-up
+		// joins the Workspace when the address is verified, if the link still stands (ADR 0317).
+		edge.From("pending_join_link", JoinLink.Type).
+			Ref("pending_users").
+			Field("pending_join_link_id").
+			Unique(),
 		// The User's Second factor and Recovery codes go with the User (ADR 0020).
 		edge.To("second_factor", SecondFactor.Type).
 			Unique().

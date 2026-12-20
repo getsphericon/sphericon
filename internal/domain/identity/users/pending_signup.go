@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -51,6 +52,9 @@ func (a *Module) HoldPending(ctx context.Context, in ProviderLogin) (*ent.Pendin
 			SetCreatedAt(now)
 		if in.Invitation != nil {
 			create = create.SetInvitationID(in.Invitation.ID)
+		}
+		if in.JoinLink != nil {
+			create = create.SetJoinLinkID(in.JoinLink.ID)
 		}
 		err := create.OnConflictColumns(pendingsignup.FieldProvider, pendingsignup.FieldSubject).DoNothing().Exec(ctx)
 		_, err = db.Inserted(err)
@@ -127,10 +131,26 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 			return CompletedSignup{}, db.NotFoundAs(err, ErrPendingSignupGone)
 		}
 	}
+	var link *ent.JoinLink
+	if p.JoinLinkID != nil {
+		// A link revoked, replaced or ended while the person answered admits nobody.
+		unscoped, err := a.bus.UnscopedIn(tx)
+		if err != nil {
+			return CompletedSignup{}, err
+		}
+		link, err = a.mods.JoinLinks.StandingByID(ctx, unscoped, *p.JoinLinkID)
+		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
+			return CompletedSignup{}, ErrPendingSignupGone
+		}
+		if err != nil {
+			return CompletedSignup{}, err
+		}
+	}
 	u, err := a.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
-		SurveyDue:  surveyDue && inv == nil,
+		SurveyDue:  surveyDue && inv == nil && link == nil,
 		Invitation: inv,
+		JoinLink:   link,
 	}, now)
 	if errors.Is(err, ErrEmailTaken) || errors.Is(err, ErrIdentityInUse) {
 		// Another sign-up took the address or the provider account first.

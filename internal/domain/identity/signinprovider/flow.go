@@ -27,6 +27,8 @@ type Flow struct {
 	LinkUserID int64
 	// Invitation is the raw token of the Invitation link the flow began from, "" for none.
 	Invitation string
+	// JoinLink is the raw token of the Join link the flow began from, "" for none (ADR 0317).
+	JoinLink string
 }
 
 // ErrFlow is a flow cookie that cannot be used: missing, forged, expired, or another
@@ -66,13 +68,14 @@ type flowClaims struct {
 	ReturnTo string `json:"r,omitempty"`
 	LinkUser int64  `json:"u,omitempty"`
 	Invite   string `json:"i,omitempty"`
+	Join     string `json:"j,omitempty"`
 }
 
 // Seal signs the flow, valid for ttl.
 func (c *FlowCodec) Seal(f Flow, ttl time.Duration) (string, error) {
 	claims := flowClaims{
 		ExpiresAt: jwt.NewNumericDate(c.now().Add(ttl)),
-		Provider:  f.Provider, State: f.State, Verifier: f.Verifier, Nonce: f.Nonce, ReturnTo: f.ReturnTo, LinkUser: f.LinkUserID, Invite: f.Invitation,
+		Provider:  f.Provider, State: f.State, Verifier: f.Verifier, Nonce: f.Nonce, ReturnTo: f.ReturnTo, LinkUser: f.LinkUserID, Invite: f.Invitation, Join: f.JoinLink,
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, &claims).SignedString(c.key)
 }
@@ -86,7 +89,7 @@ func (c *FlowCodec) Open(raw, provider string) (Flow, error) {
 	if err != nil || claims.Provider != provider || claims.State == "" {
 		return Flow{}, ErrFlow
 	}
-	return Flow{Provider: claims.Provider, State: claims.State, Verifier: claims.Verifier, Nonce: claims.Nonce, ReturnTo: claims.ReturnTo, LinkUserID: claims.LinkUser, Invitation: claims.Invite}, nil
+	return Flow{Provider: claims.Provider, State: claims.State, Verifier: claims.Verifier, Nonce: claims.Nonce, ReturnTo: claims.ReturnTo, LinkUserID: claims.LinkUser, Invitation: claims.Invite, JoinLink: claims.Join}, nil
 }
 
 // StateMatches compares the state the provider echoed with the flow's, in constant time.

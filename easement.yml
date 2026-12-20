@@ -142,6 +142,7 @@ forbid_symbol:
       - internal/domain/identity/idempotencykeys/*.go
       - internal/domain/identity/invitations/*.go
       - internal/domain/identity/joindomains/*.go
+      - internal/domain/identity/joinlinks/*.go
       - internal/domain/identity/oauthclients/*.go
       - internal/domain/identity/secondfactors/*.go
       - internal/domain/identity/signup/*.go

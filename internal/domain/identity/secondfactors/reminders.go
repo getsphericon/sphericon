@@ -27,7 +27,7 @@ const ReminderLead = 24 * time.Hour
 func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 	now := m.now()
 	members, err := u.Membership.Query().
-		Where(membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
+		Where(membership.DeactivatedAtIsNil(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
 		WithWorkspace().
 		All(ctx)
 	if err != nil {

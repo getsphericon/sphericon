@@ -117,6 +117,11 @@ func FeedPosition(v int64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldFeedPosition, v))
 }
 
+// PendingJoinLinkID applies equality check predicate on the "pending_join_link_id" field. It's identical to PendingJoinLinkIDEQ.
+func PendingJoinLinkID(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPendingJoinLinkID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -801,6 +806,36 @@ func FeedPositionLTE(v int64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldFeedPosition, v))
 }
 
+// PendingJoinLinkIDEQ applies the EQ predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPendingJoinLinkID, v))
+}
+
+// PendingJoinLinkIDNEQ applies the NEQ predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDNEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldPendingJoinLinkID, v))
+}
+
+// PendingJoinLinkIDIn applies the In predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldPendingJoinLinkID, vs...))
+}
+
+// PendingJoinLinkIDNotIn applies the NotIn predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDNotIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldPendingJoinLinkID, vs...))
+}
+
+// PendingJoinLinkIDIsNil applies the IsNil predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldPendingJoinLinkID))
+}
+
+// PendingJoinLinkIDNotNil applies the NotNil predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldPendingJoinLinkID))
+}
+
 // HasMemberships applies the HasEdge predicate on the "memberships" edge.
 func HasMemberships() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
@@ -862,6 +897,52 @@ func HasSentInvitations() predicate.User {
 func HasSentInvitationsWith(preds ...predicate.Invitation) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newSentInvitationsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasCreatedJoinLinks applies the HasEdge predicate on the "created_join_links" edge.
+func HasCreatedJoinLinks() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, CreatedJoinLinksTable, CreatedJoinLinksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCreatedJoinLinksWith applies the HasEdge predicate on the "created_join_links" edge with a given conditions (other predicates).
+func HasCreatedJoinLinksWith(preds ...predicate.JoinLink) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newCreatedJoinLinksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPendingJoinLink applies the HasEdge predicate on the "pending_join_link" edge.
+func HasPendingJoinLink() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, PendingJoinLinkTable, PendingJoinLinkColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPendingJoinLinkWith applies the HasEdge predicate on the "pending_join_link" edge with a given conditions (other predicates).
+func HasPendingJoinLinkWith(preds ...predicate.JoinLink) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newPendingJoinLinkStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

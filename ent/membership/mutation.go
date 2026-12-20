@@ -23,6 +23,9 @@ type Mutation struct {
 	setup_dismissed_at        *time.Time
 	role                      *memberrole.Role
 	source                    *membershipsource.Source
+	deactivated_at            *time.Time
+	deactivated_by            *int64
+	adddeactivated_by         *int64
 	second_factor_reminded_at *time.Time
 	clearedFields             map[string]struct{}
 	workspace                 *int64
@@ -202,6 +205,91 @@ func (m *Mutation) Source() (r membershipsource.Source, exists bool) {
 // ResetSource resets all changes to the "source" field.
 func (m *Mutation) ResetSource() {
 	m.source = nil
+}
+
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (m *Mutation) SetDeactivatedAt(t time.Time) {
+	m.deactivated_at = &t
+}
+
+// DeactivatedAt returns the value of the "deactivated_at" field in the mutation.
+func (m *Mutation) DeactivatedAt() (r time.Time, exists bool) {
+	v := m.deactivated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (m *Mutation) ClearDeactivatedAt() {
+	m.deactivated_at = nil
+	m.clearedFields[FieldDeactivatedAt] = struct{}{}
+}
+
+// DeactivatedAtCleared returns if the "deactivated_at" field was cleared in this mutation.
+func (m *Mutation) DeactivatedAtCleared() bool {
+	_, ok := m.clearedFields[FieldDeactivatedAt]
+	return ok
+}
+
+// ResetDeactivatedAt resets all changes to the "deactivated_at" field.
+func (m *Mutation) ResetDeactivatedAt() {
+	m.deactivated_at = nil
+	delete(m.clearedFields, FieldDeactivatedAt)
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (m *Mutation) SetDeactivatedBy(i int64) {
+	m.deactivated_by = &i
+	m.adddeactivated_by = nil
+}
+
+// DeactivatedBy returns the value of the "deactivated_by" field in the mutation.
+func (m *Mutation) DeactivatedBy() (r int64, exists bool) {
+	v := m.deactivated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddDeactivatedBy adds i to the "deactivated_by" field.
+func (m *Mutation) AddDeactivatedBy(i int64) {
+	if m.adddeactivated_by != nil {
+		*m.adddeactivated_by += i
+	} else {
+		m.adddeactivated_by = &i
+	}
+}
+
+// AddedDeactivatedBy returns the value that was added to the "deactivated_by" field in this mutation.
+func (m *Mutation) AddedDeactivatedBy() (r int64, exists bool) {
+	v := m.adddeactivated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (m *Mutation) ClearDeactivatedBy() {
+	m.deactivated_by = nil
+	m.adddeactivated_by = nil
+	m.clearedFields[FieldDeactivatedBy] = struct{}{}
+}
+
+// DeactivatedByCleared returns if the "deactivated_by" field was cleared in this mutation.
+func (m *Mutation) DeactivatedByCleared() bool {
+	_, ok := m.clearedFields[FieldDeactivatedBy]
+	return ok
+}
+
+// ResetDeactivatedBy resets all changes to the "deactivated_by" field.
+func (m *Mutation) ResetDeactivatedBy() {
+	m.deactivated_by = nil
+	m.adddeactivated_by = nil
+	delete(m.clearedFields, FieldDeactivatedBy)
 }
 
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
@@ -540,7 +628,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -561,6 +649,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, FieldSource)
+	}
+	if m.deactivated_at != nil {
+		fields = append(fields, FieldDeactivatedAt)
+	}
+	if m.deactivated_by != nil {
+		fields = append(fields, FieldDeactivatedBy)
 	}
 	if m.second_factor_reminded_at != nil {
 		fields = append(fields, FieldSecondFactorRemindedAt)
@@ -587,6 +681,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Role()
 	case FieldSource:
 		return m.Source()
+	case FieldDeactivatedAt:
+		return m.DeactivatedAt()
+	case FieldDeactivatedBy:
+		return m.DeactivatedBy()
 	case FieldSecondFactorRemindedAt:
 		return m.SecondFactorRemindedAt()
 	}
@@ -654,6 +752,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSource(v)
 		return nil
+	case FieldDeactivatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeactivatedAt(v)
+		return nil
+	case FieldDeactivatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeactivatedBy(v)
+		return nil
 	case FieldSecondFactorRemindedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -669,6 +781,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.adddeactivated_by != nil {
+		fields = append(fields, FieldDeactivatedBy)
+	}
 	return fields
 }
 
@@ -677,6 +792,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldDeactivatedBy:
+		return m.AddedDeactivatedBy()
 	}
 	return nil, false
 }
@@ -686,6 +803,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldDeactivatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDeactivatedBy(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Membership numeric field %s", name)
 }
@@ -696,6 +820,12 @@ func (m *Mutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(FieldSetupDismissedAt) {
 		fields = append(fields, FieldSetupDismissedAt)
+	}
+	if m.FieldCleared(FieldDeactivatedAt) {
+		fields = append(fields, FieldDeactivatedAt)
+	}
+	if m.FieldCleared(FieldDeactivatedBy) {
+		fields = append(fields, FieldDeactivatedBy)
 	}
 	if m.FieldCleared(FieldSecondFactorRemindedAt) {
 		fields = append(fields, FieldSecondFactorRemindedAt)
@@ -716,6 +846,12 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldSetupDismissedAt:
 		m.ClearSetupDismissedAt()
+		return nil
+	case FieldDeactivatedAt:
+		m.ClearDeactivatedAt()
+		return nil
+	case FieldDeactivatedBy:
+		m.ClearDeactivatedBy()
 		return nil
 	case FieldSecondFactorRemindedAt:
 		m.ClearSecondFactorRemindedAt()
@@ -748,6 +884,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSource:
 		m.ResetSource()
+		return nil
+	case FieldDeactivatedAt:
+		m.ResetDeactivatedAt()
+		return nil
+	case FieldDeactivatedBy:
+		m.ResetDeactivatedBy()
 		return nil
 	case FieldSecondFactorRemindedAt:
 		m.ResetSecondFactorRemindedAt()

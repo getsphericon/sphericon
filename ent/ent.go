@@ -71,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
@@ -258,6 +259,7 @@ func checkColumn(t, c string) error {
 			integrationproviderstate.Table:      integrationproviderstate.ValidColumn,
 			invitation.Table:                    invitation.ValidColumn,
 			joindomain.Table:                    joindomain.ValidColumn,
+			joinlink.Table:                      joinlink.ValidColumn,
 			knownhost.Table:                     knownhost.ValidColumn,
 			legaldocumentdraft.Table:            legaldocumentdraft.ValidColumn,
 			legaldocumentversion.Table:          legaldocumentversion.ValidColumn,

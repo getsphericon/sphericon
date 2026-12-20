@@ -211,18 +211,24 @@ func TestLeavingEndsTheUsersAgentConnections(t *testing.T) {
 	assertMelsAgentConnectionEnded(t, env)
 }
 
-// An Agent connection ends when an Owner or Admin removes its User's Membership.
-func TestRemovalEndsTheUsersAgentConnections(t *testing.T) {
+// An Agent connection is revoked when an Owner or Admin deactivates its User's Membership (ADR 0318).
+func TestDeactivationRevokesTheUsersAgentConnections(t *testing.T) {
 	env := testhelper.Setup(t)
 	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
-	// test writes: removing the Membership is the operation whose end of the Agent connection the test checks
-	err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
-		siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
+	// test writes: deactivating the Membership is the operation whose revocation of the Agent connection the test checks
+	_, err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDeactivate(t.Context(),
+		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
 
-	assertMelsAgentConnectionEnded(t, env)
+	status = mcpStatus(t, env, melsAgentConnection)
+	assert.Equal(t, http.StatusUnauthorized, status)
+	refresh := decodeToken(t, exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken)))
+	assert.Equal(t, "invalid_grant", refresh.Error)
+	active, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID), apitoken.RevokedAtIsNil()).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, active, "every credential of the member is revoked")
 }
 
 // An Agent connection ends when its User deletes themself.

@@ -113,14 +113,25 @@ const (
 	ActionConnectionOrderEventRetry     = "connection.order_event_retry"
 	ActionConnectionAuthorizationUpdate = "connection.authorization_update"
 	ActionMembershipUpdate              = "membership.update"
-	// ActionMembershipDelete: a Membership was removed: by an Owner or Admin, or by the User leaving (ADR 0050).
+	// ActionMembershipDeactivate: an Owner or Admin deactivated a member, who lost access until a Reactivation (ADR 0318).
+	ActionMembershipDeactivate = "membership.deactivate"
+	// ActionMembershipReactivate: an Owner or Admin gave a Deactivated member their access back (ADR 0318).
+	ActionMembershipReactivate = "membership.reactivate"
+	// ActionMembershipDelete: a Membership was deleted: for good by an Owner or Admin, or by the User leaving (ADR 0050, ADR 0318).
 	ActionMembershipDelete = "membership.delete"
 	// ActionMembershipDomainJoin: a User became a member because they proved an address on a Join domain (ADR 0051); the
 	// actor is the system and the diff names the domain.
 	ActionMembershipDomainJoin = "membership.domain_join"
-	ActionInvitationCreate     = "invitation.create"
-	ActionInvitationAccept     = "invitation.accept"
-	ActionInvitationRevoke     = "invitation.revoke"
+	// ActionMembershipLinkJoin: a User became a member by following the Workspace's Join link (ADR 0317); the actor is
+	// the joiner and the diff names the link's creator.
+	ActionMembershipLinkJoin = "membership.link_join"
+	// ActionJoinLinkCreate: the Workspace's Join link was made, or replaced by a new one (ADR 0317).
+	ActionJoinLinkCreate = "join_link.create"
+	// ActionJoinLinkRevoke: the Workspace's Join link was revoked, so nobody joins by it any more (ADR 0317).
+	ActionJoinLinkRevoke   = "join_link.revoke"
+	ActionInvitationCreate = "invitation.create"
+	ActionInvitationAccept = "invitation.accept"
+	ActionInvitationRevoke = "invitation.revoke"
 	// ActionUserLogin: a successful sign-in; its diff names the method: "password" or a Sign-in provider (ADR 0048).
 	ActionUserLogin = "user.login"
 	// ActionUserIdentityLink: a Sign-in provider account was linked to, or unlinked from, the User (ADR 0048); the
@@ -175,8 +186,13 @@ var ExplicitAuditActions = []string{
 	ActionConnectionOrderEventRetry,
 	ActionConnectionAuthorizationUpdate,
 	ActionMembershipUpdate,
+	ActionMembershipDeactivate,
+	ActionMembershipReactivate,
 	ActionMembershipDelete,
 	ActionMembershipDomainJoin,
+	ActionMembershipLinkJoin,
+	ActionJoinLinkCreate,
+	ActionJoinLinkRevoke,
 	ActionInvitationCreate,
 	ActionInvitationAccept,
 	ActionInvitationRevoke,

@@ -28,10 +28,14 @@ const (
 	FieldName = "name"
 	// FieldInvitationID holds the string denoting the invitation_id field in the database.
 	FieldInvitationID = "invitation_id"
+	// FieldJoinLinkID holds the string denoting the join_link_id field in the database.
+	FieldJoinLinkID = "join_link_id"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// EdgeInvitation holds the string denoting the invitation edge name in mutations.
 	EdgeInvitation = "invitation"
+	// EdgeJoinLink holds the string denoting the join_link edge name in mutations.
+	EdgeJoinLink = "join_link"
 	// Table holds the table name of the pendingsignup in the database.
 	Table = "pending_signups"
 	// InvitationTable is the table that holds the invitation relation/edge.
@@ -41,6 +45,13 @@ const (
 	InvitationInverseTable = "invitations"
 	// InvitationColumn is the table column denoting the invitation relation/edge.
 	InvitationColumn = "invitation_id"
+	// JoinLinkTable is the table that holds the join_link relation/edge.
+	JoinLinkTable = "pending_signups"
+	// JoinLinkInverseTable is the table name for the JoinLink entity.
+	// It exists in this package in order to avoid circular dependency with the "joinlink" package.
+	JoinLinkInverseTable = "join_links"
+	// JoinLinkColumn is the table column denoting the join_link relation/edge.
+	JoinLinkColumn = "join_link_id"
 )
 
 // Columns holds all SQL columns for pendingsignup fields.
@@ -53,6 +64,7 @@ var Columns = []string{
 	FieldEmail,
 	FieldName,
 	FieldInvitationID,
+	FieldJoinLinkID,
 	FieldExpiresAt,
 }
 
@@ -126,6 +138,11 @@ func ByInvitationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInvitationID, opts...).ToFunc()
 }
 
+// ByJoinLinkID orders the results by the join_link_id field.
+func ByJoinLinkID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldJoinLinkID, opts...).ToFunc()
+}
+
 // ByExpiresAt orders the results by the expires_at field.
 func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiresAt, opts...).ToFunc()
@@ -137,11 +154,25 @@ func ByInvitationField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newInvitationStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByJoinLinkField orders the results by join_link field.
+func ByJoinLinkField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newJoinLinkStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newInvitationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(InvitationInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, InvitationTable, InvitationColumn),
+	)
+}
+func newJoinLinkStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(JoinLinkInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, JoinLinkTable, JoinLinkColumn),
 	)
 }
 
@@ -151,4 +182,7 @@ const (
 	ReadsOf_HasInvitation     = ""
 	ReadsOf_HasInvitationWith = "Invitation"
 	ReadsOf_ByInvitationField = "Invitation"
+	ReadsOf_HasJoinLink       = ""
+	ReadsOf_HasJoinLinkWith   = "JoinLink"
+	ReadsOf_ByJoinLinkField   = "JoinLink"
 )

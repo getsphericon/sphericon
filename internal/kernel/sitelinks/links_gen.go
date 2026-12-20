@@ -362,6 +362,11 @@ func JoinDomainsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/join-domains").Link(workspaceId)
 }
 
+// JoinLinkGet is the link of GET /site/workspaces/{workspaceId}/join-link (SiteJoinLink_get).
+func JoinLinkGet(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/join-link").Link(workspaceId)
+}
+
 // LegalDocumentsGet is the link of GET /site/legal-documents/{key} (SiteLegalDocuments_get).
 func LegalDocumentsGet(key string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/legal-documents/{key}").Link(key)
@@ -445,6 +450,11 @@ func PublicConfirmationsRead(token string) applink.Link {
 // PublicInvitationsLookup is the link of GET /site/invitations/{token} (SitePublicInvitations_lookup).
 func PublicInvitationsLookup(token string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/invitations/{token}").Link(token)
+}
+
+// PublicJoinLinksLookup is the link of GET /site/join-links/{token} (SitePublicJoinLinks_lookup).
+func PublicJoinLinksLookup(token string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/join-links/{token}").Link(token)
 }
 
 // PublicPreferencesRead is the link of GET /site/preferences/{token} (SitePublicPreferences_read).

@@ -2515,8 +2515,13 @@ const (
 	AuditActionConnectionOrderEventRetry     AuditAction = "connection.order_event_retry"
 	AuditActionConnectionAuthorizationUpdate AuditAction = "connection.authorization_update"
 	AuditActionMembershipUpdate              AuditAction = "membership.update"
+	AuditActionMembershipDeactivate          AuditAction = "membership.deactivate"
+	AuditActionMembershipReactivate          AuditAction = "membership.reactivate"
 	AuditActionMembershipDelete              AuditAction = "membership.delete"
 	AuditActionMembershipDomainJoin          AuditAction = "membership.domain_join"
+	AuditActionMembershipLinkJoin            AuditAction = "membership.link_join"
+	AuditActionJoinLinkCreate                AuditAction = "join_link.create"
+	AuditActionJoinLinkRevoke                AuditAction = "join_link.revoke"
 	AuditActionInvitationCreate              AuditAction = "invitation.create"
 	AuditActionInvitationAccept              AuditAction = "invitation.accept"
 	AuditActionInvitationRevoke              AuditAction = "invitation.revoke"
@@ -2649,8 +2654,13 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionOrderEventRetry,
 		AuditActionConnectionAuthorizationUpdate,
 		AuditActionMembershipUpdate,
+		AuditActionMembershipDeactivate,
+		AuditActionMembershipReactivate,
 		AuditActionMembershipDelete,
 		AuditActionMembershipDomainJoin,
+		AuditActionMembershipLinkJoin,
+		AuditActionJoinLinkCreate,
+		AuditActionJoinLinkRevoke,
 		AuditActionInvitationCreate,
 		AuditActionInvitationAccept,
 		AuditActionInvitationRevoke,
@@ -2789,9 +2799,19 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionMembershipUpdate:
 		return []byte(s), nil
+	case AuditActionMembershipDeactivate:
+		return []byte(s), nil
+	case AuditActionMembershipReactivate:
+		return []byte(s), nil
 	case AuditActionMembershipDelete:
 		return []byte(s), nil
 	case AuditActionMembershipDomainJoin:
+		return []byte(s), nil
+	case AuditActionMembershipLinkJoin:
+		return []byte(s), nil
+	case AuditActionJoinLinkCreate:
+		return []byte(s), nil
+	case AuditActionJoinLinkRevoke:
 		return []byte(s), nil
 	case AuditActionInvitationCreate:
 		return []byte(s), nil
@@ -3060,11 +3080,26 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
 		return nil
+	case AuditActionMembershipDeactivate:
+		*s = AuditActionMembershipDeactivate
+		return nil
+	case AuditActionMembershipReactivate:
+		*s = AuditActionMembershipReactivate
+		return nil
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
 		return nil
 	case AuditActionMembershipDomainJoin:
 		*s = AuditActionMembershipDomainJoin
+		return nil
+	case AuditActionMembershipLinkJoin:
+		*s = AuditActionMembershipLinkJoin
+		return nil
+	case AuditActionJoinLinkCreate:
+		*s = AuditActionJoinLinkCreate
+		return nil
+	case AuditActionJoinLinkRevoke:
+		*s = AuditActionJoinLinkRevoke
 		return nil
 	case AuditActionInvitationCreate:
 		*s = AuditActionInvitationCreate

@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
@@ -93,6 +94,8 @@ type Deps struct {
 	Users *users.Module
 	// Invitations issues, revokes and looks up the Invitations of a Workspace (ADR 0102).
 	Invitations *invitations.Module
+	// JoinLinks keeps, creates and revokes the Join link of a Workspace and looks one up by token (ADR 0317).
+	JoinLinks *joinlinks.Module
 	// Memberships is the lookup of a scope, the Roles and their changes (ADR 0102).
 	Memberships *memberships.Module
 	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an

@@ -208,15 +208,9 @@ func assertPersonalTokenEnded(t *testing.T, env *testhelper.TestEnv) {
 	assert.False(t, left)
 }
 
-// A Personal token ends with its Membership: its User removed, leaving, or deleting themself.
+// A Personal token ends with its Membership: its User leaving, or deleting themself.
 func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv){
-		"removal": func(t *testing.T, env *testhelper.TestEnv) {
-			t.Helper()
-			err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
-				siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
-			require.NoError(t, err)
-		},
 		"leaving": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
 			err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID)})
@@ -241,6 +235,30 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 			assertPersonalTokenEnded(t, env)
 		})
 	}
+}
+
+// Deactivating a member revokes their Personal token and keeps the Membership (ADR 0318): the token
+// is refused from then on, and a Reactivation does not bring it back.
+func TestDeactivationRevokesThePersonalTokenForGood(t *testing.T) {
+	env := testhelper.Setup(t)
+	before := env.ListContactsWith(t, melsToken)
+	require.NoError(t, before)
+	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
+	vehement := testhelper.EID[siteapi.EntityId](fixtures.VehementID)
+	member := testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)
+
+	// test writes: the Deactivation and the Reactivation are the operations under test: neither returns the token
+	_, err := admin.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: vehement, ID: member})
+	require.NoError(t, err)
+	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
+	// test writes: see above
+	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams{WorkspaceId: vehement, ID: member})
+	require.NoError(t, err)
+
+	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
+	token, err := env.Unscoped.ApiToken.Get(t.Context(), fixtures.VehementMemberPersonalTokenID)
+	require.NoError(t, err)
+	assert.NotNil(t, token.RevokedAt, "the token is revoked, not deleted")
 }
 
 // What a Personal token does is recorded in the Audit log as done by its User, with the token as the

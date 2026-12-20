@@ -179,6 +179,10 @@ undefined everywhere, and the abuse detector (`staff` license) does not judge it
  - `SPHERICON_NOTIFY_CAP_PER_HOUR` (default: `100`) - How many Notifies (a Rule's or an Automation's mail to chosen Members about a Contact) a
 Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 lasts. A safety valve: two Notifies at once may pass it by a few.
+ - `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY` (default: `100`) - How many addresses a Workspace may invite in 24 hours: every Invitation created or renewed
+counts, a Resend too. An invite that would pass it is refused whole and says how many remain
+(ADR 0317). Every Invitation mails a stranger from the Instance's System sender, so the limit is
+the Instance's and a Workspace cannot raise it.
  - `SPHERICON_ABUSE_VOLUME_FLOOR` (default: `1000`) - The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
 license, ADR 0026) to judge its Bounce rate; below it nothing is frozen on bounces.
 The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.

@@ -57,6 +57,11 @@ func (PendingSignup) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The Join link the sign-up joins the Workspace by on submit, none for another sign-up.
+		field.Int64("join_link_id").
+			Optional().
+			Nillable().
+			Immutable(),
 		// When the answers can no longer be submitted.
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)).
@@ -72,6 +77,11 @@ func (PendingSignup) Edges() []ent.Edge {
 			Field("invitation_id").
 			Unique().
 			Immutable(),
+		edge.From("join_link", JoinLink.Type).
+			Ref("pending_signups").
+			Field("join_link_id").
+			Unique().
+			Immutable(),
 	}
 }
 
@@ -80,6 +90,7 @@ func (PendingSignup) Indexes() []ent.Index {
 		// One pending sign-up per provider account: a new sign-in replaces it.
 		index.Fields("provider", "subject").Unique(),
 		index.Fields("invitation_id"),
+		index.Fields("join_link_id"),
 		index.Fields("expires_at"),
 	}
 }

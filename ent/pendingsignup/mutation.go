@@ -27,6 +27,8 @@ type Mutation struct {
 	clearedFields     map[string]struct{}
 	invitation        *int64
 	clearedinvitation bool
+	join_link         *int64
+	clearedjoin_link  bool
 	predicates        []predicate.PendingSignup
 }
 
@@ -190,6 +192,38 @@ func (m *Mutation) ResetInvitationID() {
 	delete(m.clearedFields, FieldInvitationID)
 }
 
+// SetJoinLinkID sets the "join_link_id" field.
+func (m *Mutation) SetJoinLinkID(i int64) {
+	m.join_link = &i
+}
+
+// JoinLinkID returns the value of the "join_link_id" field in the mutation.
+func (m *Mutation) JoinLinkID() (r int64, exists bool) {
+	v := m.join_link
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearJoinLinkID clears the value of the "join_link_id" field.
+func (m *Mutation) ClearJoinLinkID() {
+	m.join_link = nil
+	m.clearedFields[FieldJoinLinkID] = struct{}{}
+}
+
+// JoinLinkIDCleared returns if the "join_link_id" field was cleared in this mutation.
+func (m *Mutation) JoinLinkIDCleared() bool {
+	_, ok := m.clearedFields[FieldJoinLinkID]
+	return ok
+}
+
+// ResetJoinLinkID resets all changes to the "join_link_id" field.
+func (m *Mutation) ResetJoinLinkID() {
+	m.join_link = nil
+	delete(m.clearedFields, FieldJoinLinkID)
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (m *Mutation) SetExpiresAt(t time.Time) {
 	m.expires_at = &t
@@ -236,6 +270,33 @@ func (m *Mutation) ResetInvitation() {
 	m.clearedinvitation = false
 }
 
+// ClearJoinLink clears the "join_link" edge to the JoinLink entity.
+func (m *Mutation) ClearJoinLink() {
+	m.clearedjoin_link = true
+	m.clearedFields[FieldJoinLinkID] = struct{}{}
+}
+
+// JoinLinkCleared reports if the "join_link" edge to the JoinLink entity was cleared.
+func (m *Mutation) JoinLinkCleared() bool {
+	return m.JoinLinkIDCleared() || m.clearedjoin_link
+}
+
+// JoinLinkIDs returns the "join_link" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// JoinLinkID instead. It exists only for internal usage by the builders.
+func (m *Mutation) JoinLinkIDs() (ids []int64) {
+	if id := m.join_link; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetJoinLink resets all changes to the "join_link" edge.
+func (m *Mutation) ResetJoinLink() {
+	m.join_link = nil
+	m.clearedjoin_link = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.PendingSignup) {
 	m.predicates = append(m.predicates, ps...)
@@ -270,7 +331,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -291,6 +352,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.invitation != nil {
 		fields = append(fields, FieldInvitationID)
+	}
+	if m.join_link != nil {
+		fields = append(fields, FieldJoinLinkID)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, FieldExpiresAt)
@@ -317,6 +381,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldInvitationID:
 		return m.InvitationID()
+	case FieldJoinLinkID:
+		return m.JoinLinkID()
 	case FieldExpiresAt:
 		return m.ExpiresAt()
 	}
@@ -384,6 +450,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetInvitationID(v)
 		return nil
+	case FieldJoinLinkID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJoinLinkID(v)
+		return nil
 	case FieldExpiresAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -427,6 +500,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldInvitationID) {
 		fields = append(fields, FieldInvitationID)
 	}
+	if m.FieldCleared(FieldJoinLinkID) {
+		fields = append(fields, FieldJoinLinkID)
+	}
 	return fields
 }
 
@@ -443,6 +519,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldInvitationID:
 		m.ClearInvitationID()
+		return nil
+	case FieldJoinLinkID:
+		m.ClearJoinLinkID()
 		return nil
 	}
 	return fmt.Errorf("unknown PendingSignup nullable field %s", name)
@@ -473,6 +552,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldInvitationID:
 		m.ResetInvitationID()
 		return nil
+	case FieldJoinLinkID:
+		m.ResetJoinLinkID()
+		return nil
 	case FieldExpiresAt:
 		m.ResetExpiresAt()
 		return nil
@@ -482,9 +564,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.invitation != nil {
 		edges = append(edges, EdgeInvitation)
+	}
+	if m.join_link != nil {
+		edges = append(edges, EdgeJoinLink)
 	}
 	return edges
 }
@@ -497,13 +582,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.invitation; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeJoinLink:
+		if id := m.join_link; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -515,9 +604,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedinvitation {
 		edges = append(edges, EdgeInvitation)
+	}
+	if m.clearedjoin_link {
+		edges = append(edges, EdgeJoinLink)
 	}
 	return edges
 }
@@ -528,6 +620,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeInvitation:
 		return m.clearedinvitation
+	case EdgeJoinLink:
+		return m.clearedjoin_link
 	}
 	return false
 }
@@ -539,6 +633,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeInvitation:
 		m.ClearInvitation()
 		return nil
+	case EdgeJoinLink:
+		m.ClearJoinLink()
+		return nil
 	}
 	return fmt.Errorf("unknown PendingSignup unique edge %s", name)
 }
@@ -549,6 +646,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeInvitation:
 		m.ResetInvitation()
+		return nil
+	case EdgeJoinLink:
+		m.ResetJoinLink()
 		return nil
 	}
 	return fmt.Errorf("unknown PendingSignup edge %s", name)

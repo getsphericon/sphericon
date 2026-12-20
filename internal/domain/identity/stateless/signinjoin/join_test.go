@@ -57,6 +57,16 @@ func TestDecideJoinAMemberOfAnyRoleIsNotJoinedAgain(t *testing.T) {
 	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonAlreadyMember}, got)
 }
 
+func TestDecideJoinADeactivatedMemberIsNeverJoinedAgain(t *testing.T) {
+	facts := everythingAllows()
+	facts.HasMembership = true
+	facts.Deactivated = true
+
+	got := signinjoin.DecideJoin(facts)
+
+	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonDeactivated}, got)
+}
+
 func TestDecideJoinJoinsExactlyWhenEveryFactAllows(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		facts := drawJoinFacts(t)
@@ -82,5 +92,6 @@ func drawJoinFacts(t *rapid.T) signinjoin.JoinFacts {
 		Suspended:     rapid.Bool().Draw(t, "suspended"),
 		InDeletion:    rapid.Bool().Draw(t, "inDeletion"),
 		HasMembership: rapid.Bool().Draw(t, "hasMembership"),
+		Deactivated:   rapid.Bool().Draw(t, "deactivated"),
 	}
 }

@@ -96,6 +96,34 @@ func (_c *MembershipCreate) SetSource(v membershipsource.Source) *MembershipCrea
 	return _c
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (_c *MembershipCreate) SetDeactivatedAt(v time.Time) *MembershipCreate {
+	_c.mutation.SetDeactivatedAt(v)
+	return _c
+}
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (_c *MembershipCreate) SetNillableDeactivatedAt(v *time.Time) *MembershipCreate {
+	if v != nil {
+		_c.SetDeactivatedAt(*v)
+	}
+	return _c
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (_c *MembershipCreate) SetDeactivatedBy(v int64) *MembershipCreate {
+	_c.mutation.SetDeactivatedBy(v)
+	return _c
+}
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (_c *MembershipCreate) SetNillableDeactivatedBy(v *int64) *MembershipCreate {
+	if v != nil {
+		_c.SetDeactivatedBy(*v)
+	}
+	return _c
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_c *MembershipCreate) SetSecondFactorRemindedAt(v time.Time) *MembershipCreate {
 	_c.mutation.SetSecondFactorRemindedAt(v)
@@ -320,6 +348,14 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 		_spec.SetField(membership.FieldSource, field.TypeEnum, value)
 		_node.Source = value
 	}
+	if value, ok := _c.mutation.DeactivatedAt(); ok {
+		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
+		_node.DeactivatedAt = &value
+	}
+	if value, ok := _c.mutation.DeactivatedBy(); ok {
+		_spec.SetField(membership.FieldDeactivatedBy, field.TypeInt64, value)
+		_node.DeactivatedBy = &value
+	}
 	if value, ok := _c.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)
 		_node.SecondFactorRemindedAt = &value
@@ -540,6 +576,48 @@ func (u *MembershipUpsert) UpdateSource() *MembershipUpsert {
 	return u
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (u *MembershipUpsert) SetDeactivatedAt(v time.Time) *MembershipUpsert {
+	u.Set(membership.FieldDeactivatedAt, v)
+	return u
+}
+
+// UpdateDeactivatedAt sets the "deactivated_at" field to the value that was provided on create.
+func (u *MembershipUpsert) UpdateDeactivatedAt() *MembershipUpsert {
+	u.SetExcluded(membership.FieldDeactivatedAt)
+	return u
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (u *MembershipUpsert) ClearDeactivatedAt() *MembershipUpsert {
+	u.SetNull(membership.FieldDeactivatedAt)
+	return u
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (u *MembershipUpsert) SetDeactivatedBy(v int64) *MembershipUpsert {
+	u.Set(membership.FieldDeactivatedBy, v)
+	return u
+}
+
+// UpdateDeactivatedBy sets the "deactivated_by" field to the value that was provided on create.
+func (u *MembershipUpsert) UpdateDeactivatedBy() *MembershipUpsert {
+	u.SetExcluded(membership.FieldDeactivatedBy)
+	return u
+}
+
+// AddDeactivatedBy adds v to the "deactivated_by" field.
+func (u *MembershipUpsert) AddDeactivatedBy(v int64) *MembershipUpsert {
+	u.Add(membership.FieldDeactivatedBy, v)
+	return u
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (u *MembershipUpsert) ClearDeactivatedBy() *MembershipUpsert {
+	u.SetNull(membership.FieldDeactivatedBy)
+	return u
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (u *MembershipUpsert) SetSecondFactorRemindedAt(v time.Time) *MembershipUpsert {
 	u.Set(membership.FieldSecondFactorRemindedAt, v)
@@ -686,6 +764,55 @@ func (u *MembershipUpsertOne) SetSource(v membershipsource.Source) *MembershipUp
 func (u *MembershipUpsertOne) UpdateSource() *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (u *MembershipUpsertOne) SetDeactivatedAt(v time.Time) *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetDeactivatedAt(v)
+	})
+}
+
+// UpdateDeactivatedAt sets the "deactivated_at" field to the value that was provided on create.
+func (u *MembershipUpsertOne) UpdateDeactivatedAt() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateDeactivatedAt()
+	})
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (u *MembershipUpsertOne) ClearDeactivatedAt() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearDeactivatedAt()
+	})
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (u *MembershipUpsertOne) SetDeactivatedBy(v int64) *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetDeactivatedBy(v)
+	})
+}
+
+// AddDeactivatedBy adds v to the "deactivated_by" field.
+func (u *MembershipUpsertOne) AddDeactivatedBy(v int64) *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.AddDeactivatedBy(v)
+	})
+}
+
+// UpdateDeactivatedBy sets the "deactivated_by" field to the value that was provided on create.
+func (u *MembershipUpsertOne) UpdateDeactivatedBy() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateDeactivatedBy()
+	})
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (u *MembershipUpsertOne) ClearDeactivatedBy() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearDeactivatedBy()
 	})
 }
 
@@ -1004,6 +1131,55 @@ func (u *MembershipUpsertBulk) SetSource(v membershipsource.Source) *MembershipU
 func (u *MembershipUpsertBulk) UpdateSource() *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (u *MembershipUpsertBulk) SetDeactivatedAt(v time.Time) *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetDeactivatedAt(v)
+	})
+}
+
+// UpdateDeactivatedAt sets the "deactivated_at" field to the value that was provided on create.
+func (u *MembershipUpsertBulk) UpdateDeactivatedAt() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateDeactivatedAt()
+	})
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (u *MembershipUpsertBulk) ClearDeactivatedAt() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearDeactivatedAt()
+	})
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (u *MembershipUpsertBulk) SetDeactivatedBy(v int64) *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetDeactivatedBy(v)
+	})
+}
+
+// AddDeactivatedBy adds v to the "deactivated_by" field.
+func (u *MembershipUpsertBulk) AddDeactivatedBy(v int64) *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.AddDeactivatedBy(v)
+	})
+}
+
+// UpdateDeactivatedBy sets the "deactivated_by" field to the value that was provided on create.
+func (u *MembershipUpsertBulk) UpdateDeactivatedBy() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateDeactivatedBy()
+	})
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (u *MembershipUpsertBulk) ClearDeactivatedBy() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearDeactivatedBy()
 	})
 }
 

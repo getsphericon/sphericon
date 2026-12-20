@@ -31,6 +31,10 @@ const (
 	FieldRole = "role"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldDeactivatedAt holds the string denoting the deactivated_at field in the database.
+	FieldDeactivatedAt = "deactivated_at"
+	// FieldDeactivatedBy holds the string denoting the deactivated_by field in the database.
+	FieldDeactivatedBy = "deactivated_by"
 	// FieldSecondFactorRemindedAt holds the string denoting the second_factor_reminded_at field in the database.
 	FieldSecondFactorRemindedAt = "second_factor_reminded_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -101,6 +105,8 @@ var Columns = []string{
 	FieldSetupDismissedAt,
 	FieldRole,
 	FieldSource,
+	FieldDeactivatedAt,
+	FieldDeactivatedBy,
 	FieldSecondFactorRemindedAt,
 }
 
@@ -136,7 +142,7 @@ func RoleValidator(r memberrole.Role) error {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s membershipsource.Source) error {
 	switch s {
-	case "creator", "invitation", "domain":
+	case "creator", "invitation", "domain", "link":
 		return nil
 	default:
 		return fmt.Errorf("membership: invalid enum value for source field: %q", s)
@@ -184,6 +190,16 @@ func ByRole(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByDeactivatedAt orders the results by the deactivated_at field.
+func ByDeactivatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeactivatedAt, opts...).ToFunc()
+}
+
+// ByDeactivatedBy orders the results by the deactivated_by field.
+func ByDeactivatedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeactivatedBy, opts...).ToFunc()
 }
 
 // BySecondFactorRemindedAt orders the results by the second_factor_reminded_at field.

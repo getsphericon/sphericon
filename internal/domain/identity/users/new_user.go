@@ -15,6 +15,9 @@ type NewUser struct {
 	// SurveyDue marks the User as owing the Sign-up survey.
 	SurveyDue bool
 	Consents  consentrecords.Consents
+	// JoinLinkID is the Join link the Sign-up came from (ADR 0317), nil for none: the User joins
+	// its Workspace when the address is verified, or at once on an install with verification off.
+	JoinLinkID *int64
 }
 
 // BrowserHash is the hash of a Sign-up browser cookie's value, empty for no cookie.

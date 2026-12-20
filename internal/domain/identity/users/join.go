@@ -44,8 +44,8 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 	// this step, right after the Join domain row named the Workspace. It carries no actor, so
 	// the Membership insert is not audited on its own; the entry below is the one record.
 	ts := tx.Scoped(ws.ID)
-	member, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Exist(ctx)
-	if err != nil {
+	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
 
@@ -53,7 +53,8 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 		SwitchOn:      ws.DomainJoinEnabled,
 		Suspended:     suspension.Is(ws),
 		InDeletion:    ws.DiscardedAt != nil,
-		HasMembership: member,
+		HasMembership: existing != nil,
+		Deactivated:   existing != nil && existing.DeactivatedAt != nil,
 	}
 	if signinjoin.DecideJoin(facts).Outcome != signinjoin.JoinAsMember {
 		return nil, nil

@@ -48,6 +48,17 @@ func (Membership) Fields() []ent.Field {
 		// How the person got in: the Workspace's creator, an accepted Invitation, or a
 		// proven address on a Join domain.
 		field.Enum("source").GoType(membershipsource.Source("")),
+		// When an Owner or Admin deactivated the Membership, and the User who did (ADR 0318): a
+		// Deactivated member has no access until a Reactivation clears both. The Owner rules under
+		// the lock of the Workspace's Owner rows decide each move, not a column compare-and-swap.
+		field.Time("deactivated_at").
+			Annotations(Attribute("a setting an Owner or Admin edits; each change is decided under the lock of the Workspace's Owner rows")).
+			Optional().
+			Nillable(),
+		field.Int64("deactivated_by").
+			Annotations(Attribute("set and cleared with deactivated_at; it only records who")).
+			Optional().
+			Nillable(),
 		field.Time("second_factor_reminded_at").
 			Annotations(Attribute("when the last reminder went out; the reminder job claims a send by its value")).
 			Optional().

@@ -36,23 +36,51 @@ model SiteInvitationResource {
   createdAt: Timestamp;
 }
 
-/** Invite an email address to the workspace */
+/** An address to invite, as typed */
+@maxLength(320)
+scalar SiteInvitationAddress extends string;
+
+/** Invite email addresses to the workspace, all with one role */
 model SiteCreateInvitationInput {
   /**
-   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
-   * it, and refuses it (400) unless it is a single plain address.
+   * The addresses to invite, as typed. The schema checks no format: the server trims and lowercases
+   * each, and refuses the whole request (400) on the index of the first that is not a single plain
+   * address (`emails[2]`). Addresses equal after normalization count once.
    */
-  @maxLength(320)
-  email: string;
+  @minItems(1)
+  @maxItems(500)
+  emails: SiteInvitationAddress[];
 
   role: SiteInvitableRole;
 }
 
-/** Invite creation result. `inviteUrl` is the one-time accept link — shown so the
- * UI can offer "copy link"; an email is also sent best-effort. */
-model SiteCreateInvitationResponse {
+/** Why an address was not invited. More reasons may come, so a client shows an unknown one as it
+ * is. */
+enum SiteInvitationSkipReason {
+  already_member,
+  deactivated_member,
+}
+
+/** An address of an invite that was not invited, and why */
+model SiteSkippedInvitation {
+  /** The address, normalized */
+  email: EmailAddress;
+
+  reason: SiteInvitationSkipReason;
+}
+
+/** An Invitation created or renewed, with its one-time accept link */
+model SiteIssuedInvitation {
+  /** The one-time accept link, shown only now: an email is also sent best-effort. */
   inviteUrl: string;
+
   resource: SiteInvitationResource;
+}
+
+/** What an invite came to: each address invited with its link to copy, and the addresses skipped */
+model SiteCreateInvitationsResponse {
+  invitations: SiteIssuedInvitation[];
+  skipped: SiteSkippedInvitation[];
 }
 
 // Bespoke (not WorkspaceCrud): create returns the one-time invite URL; no
@@ -71,7 +99,9 @@ namespace SiteInvitations {
       }
     | Problem;
 
-  /** Invite an email address; the accept link is returned once */
+  /** Invite email addresses with one role; each accept link is returned once. The Workspace may
+   * invite a limited number of addresses a day: a request that would pass it is refused whole (409)
+   * and says how many remain. */
   @createsResource(SiteInvitationResource)
   @post
   @autoRoute
@@ -82,7 +112,19 @@ namespace SiteInvitations {
   ):
     | {
         @statusCode statusCode: 201;
-        @body body: SiteCreateInvitationResponse;
+        @body body: SiteCreateInvitationsResponse;
+      }
+    | Problem;
+
+  /** Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
+   * once. It counts against the daily limit as an invite does (409 past it). */
+  @action("resend")
+  @autoRoute
+  @requiresPermissions(#[Permission.membersManage])
+  op resend(...ResourceParameters<SiteInvitationResource>):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteIssuedInvitation;
       }
     | Problem;
 

@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -966,6 +967,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.IdentitySecret.Query().Where(identitysecret.IDIn(ids...), identitysecret.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("identity_secrets: IdentitySecret: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.JoinLinksIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.JoinLink.Query().Where(joinlink.IDIn(ids...), joinlink.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("join_links: JoinLink: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -2155,6 +2169,50 @@ func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinEnabled(v *bool) *Worksp
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinEnabled = RoleStep
+
+// SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
+func (x *WorkspaceScopedUpdateOne) SetDomainJoinOpenerID(v int64) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetDomainJoinOpenerID(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetDomainJoinOpenerID = RoleStep
+
+// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetDomainJoinOpenerID(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinOpenerID = RoleStep
+
+// ClearDomainJoinOpenerID clears the value of the "domain_join_opener_id" field.
+func (x *WorkspaceScopedUpdateOne) ClearDomainJoinOpenerID() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearDomainJoinOpenerID() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearDomainJoinOpenerID = RoleStep
+
+// SetDomainJoinNotify sets the "domain_join_notify" field.
+func (x *WorkspaceScopedUpdateOne) SetDomainJoinNotify(v bool) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetDomainJoinNotify(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetDomainJoinNotify = RoleStep
+
+// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinNotify(v *bool) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetDomainJoinNotify(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinNotify = RoleStep
 
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (x *WorkspaceScopedUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceScopedUpdateOne {

@@ -208,7 +208,13 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 // with the reason it has none (ADR 0250). A new pair fails until it is one or the other.
 func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 	const consentStater = "two different people: the row's User is its own, and the Workspace's User is who stated that its list consented (consent_stated_by, ADR 0268); they need not agree"
+	const domainJoinOpener = "the Workspace names a Membership only as the opener of Domain join (domain_join_opener_id, ADR 0317), whom to tell of a joiner; it is no parent of the row, and the row's own Membership has no bearing on it"
 	listed := map[string]string{
+		"ApiToken.membership+workspace":               domainJoinOpener,
+		"ContactImport.membership+workspace":          domainJoinOpener,
+		"Image.membership+workspace":                  domainJoinOpener,
+		"OAuthCode.membership+workspace":              domainJoinOpener,
+		"Workspace.consent_stater+domain_join_opener": "two different people: the Workspace's User is who stated that its list consented (consent_stated_by, ADR 0268), and its opener is the Membership that last switched Domain join on (ADR 0317); they need not agree",
 		// The Event's and the Order's version references are history that a key would not make
 		// truer, and the events table is the largest: their single writers and a fixture test keep them.
 		"Event.event_source+event_source_input":           "the parent names the Visitor namespace and is absent on a named Track; anonymous intake copies it from the input, and TestFixtureCopiesAgreeWithTheRowsTheyRepeat checks the fixtures",
@@ -230,6 +236,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"BroadcastAuthor.user+workspace":                    consentStater,
 		"Contact.user+workspace":                            consentStater,
 		"EmailTemplateAuthor.user+workspace":                consentStater,
+		"JoinLink.creator+workspace":                        consentStater,
 		"Invitation.inviter+workspace":                      consentStater,
 		"KnownHost.user+workspace":                          consentStater,
 		"Membership.user+workspace":                         consentStater,

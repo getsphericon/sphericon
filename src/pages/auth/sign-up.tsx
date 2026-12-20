@@ -114,13 +114,16 @@ function SignUpOrInvitationOnly(props: SignUpFormProps) {
 }
 
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-interface SignUpFormProps {
+export interface SignUpFormProps {
   email: string
   verificationRequired: boolean
   onSignedUp: (email: string) => Promise<void>
+  // The token of the Join link the form was opened from: the sign-up then joins its Workspace
+  // once the address is verified, and opens even a closed Instance (ADR 0317).
+  joinLink?: string
 }
 
-function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps) {
+export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }: SignUpFormProps) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
@@ -183,6 +186,7 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
       await mutation.mutateAsync({
         body: {
           ...omit(value, ['confirm']),
+          ...(joinLink ? { joinLink } : {}),
           ...botCheck.body,
         },
       })

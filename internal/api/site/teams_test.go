@@ -21,11 +21,12 @@ func TestSiteInvitationsCreateAndList(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteInvitationsCreate(ctx,
-		&siteapi.SiteCreateInvitationInput{Email: "newbie@acme.test", Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newbie@acme.test"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Contains(t, created.InviteUrl, "/invitations/", "copy-link is returned")
-	assert.Equal(t, siteapi.EmailAddress("newbie@acme.test"), created.Resource.Email)
+	require.NotEmpty(t, created.Invitations)
+	assert.Contains(t, created.Invitations[0].InviteUrl, "/invitations/", "copy-link is returned")
+	assert.Equal(t, siteapi.EmailAddress("newbie@acme.test"), created.Invitations[0].Resource.Email)
 
 	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -41,7 +42,7 @@ func TestSiteInvitationsForbiddenForMember(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := c.SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "x@acme.test", Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"x@acme.test"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
@@ -130,7 +131,7 @@ func TestSiteMembershipsLastOwnerGuard(t *testing.T) {
 	ctx := t.Context()
 
 	// the Acme owner membership is the sole owner (fixture).
-	err := c.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
+	_, err := c.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	_, err = c.SiteMembershipsUpdate(ctx,
@@ -160,7 +161,7 @@ func TestSiteMembershipsRoleManagement(t *testing.T) {
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, got.Role)
 }
 
-// An admin manages ordinary members but may not touch an owner: modifying or removing an owner
+// An admin manages ordinary members but may not touch an owner: modifying or deactivating an owner
 // needs owners:manage, which only an owner holds (ADR 0061).
 func TestSiteMembershipsAdminCannotTouchOwner(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -182,8 +183,8 @@ func TestSiteMembershipsAdminCannotTouchOwner(t *testing.T) {
 	demote := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, demote.Code)
 
-	// ...nor remove them.
-	err = admin.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
+	// ...nor deactivate them.
+	_, err = admin.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	del := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, del.Code)
 }

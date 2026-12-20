@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -25,6 +26,7 @@ type PendingSignupQuery struct {
 	inters         []Interceptor
 	predicates     []predicate.PendingSignup
 	withInvitation *InvitationQuery
+	withJoinLink   *JoinLinkQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -77,6 +79,28 @@ func (_q *PendingSignupQuery) QueryInvitation() *InvitationQuery {
 			sqlgraph.From(pendingsignup.Table, pendingsignup.FieldID, selector),
 			sqlgraph.To(invitation.Table, invitation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, pendingsignup.InvitationTable, pendingsignup.InvitationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryJoinLink chains the current query on the "join_link" edge.
+func (_q *PendingSignupQuery) QueryJoinLink() *JoinLinkQuery {
+	query := (&JoinLinkClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pendingsignup.Table, pendingsignup.FieldID, selector),
+			sqlgraph.To(joinlink.Table, joinlink.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, pendingsignup.JoinLinkTable, pendingsignup.JoinLinkColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -277,6 +301,7 @@ func (_q *PendingSignupQuery) Clone() *PendingSignupQuery {
 		inters:         append([]Interceptor{}, _q.inters...),
 		predicates:     append([]predicate.PendingSignup{}, _q.predicates...),
 		withInvitation: _q.withInvitation.Clone(),
+		withJoinLink:   _q.withJoinLink.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -292,6 +317,17 @@ func (_q *PendingSignupQuery) WithInvitation(opts ...func(*InvitationQuery)) *Pe
 		opt(query)
 	}
 	_q.withInvitation = query
+	return _q
+}
+
+// WithJoinLink tells the query-builder to eager-load the nodes that are connected to
+// the "join_link" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PendingSignupQuery) WithJoinLink(opts ...func(*JoinLinkQuery)) *PendingSignupQuery {
+	query := (&JoinLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withJoinLink = query
 	return _q
 }
 
@@ -373,8 +409,9 @@ func (_q *PendingSignupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	var (
 		nodes       = []*PendingSignup{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withInvitation != nil,
+			_q.withJoinLink != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -401,6 +438,12 @@ func (_q *PendingSignupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	if query := _q.withInvitation; query != nil {
 		if err := _q.loadInvitation(ctx, query, nodes, nil,
 			func(n *PendingSignup, e *Invitation) { n.Edges.Invitation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withJoinLink; query != nil {
+		if err := _q.loadJoinLink(ctx, query, nodes, nil,
+			func(n *PendingSignup, e *JoinLink) { n.Edges.JoinLink = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -439,6 +482,38 @@ func (_q *PendingSignupQuery) loadInvitation(ctx context.Context, query *Invitat
 	}
 	return nil
 }
+func (_q *PendingSignupQuery) loadJoinLink(ctx context.Context, query *JoinLinkQuery, nodes []*PendingSignup, init func(*PendingSignup), assign func(*PendingSignup, *JoinLink)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*PendingSignup)
+	for i := range nodes {
+		if nodes[i].JoinLinkID == nil {
+			continue
+		}
+		fk := *nodes[i].JoinLinkID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(joinlink.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "join_link_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *PendingSignupQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -470,6 +545,9 @@ func (_q *PendingSignupQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withInvitation != nil {
 			_spec.Node.AddColumnOnce(pendingsignup.FieldInvitationID)
+		}
+		if _q.withJoinLink != nil {
+			_spec.Node.AddColumnOnce(pendingsignup.FieldJoinLinkID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

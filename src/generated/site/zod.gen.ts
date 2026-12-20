@@ -165,8 +165,13 @@ export const zAuditAction = z.enum([
   'connection.order_event_retry',
   'connection.authorization_update',
   'membership.update',
+  'membership.deactivate',
+  'membership.reactivate',
   'membership.delete',
   'membership.domain_join',
+  'membership.link_join',
+  'join_link.create',
+  'join_link.revoke',
   'invitation.create',
   'invitation.accept',
   'invitation.revoke',
@@ -5354,6 +5359,13 @@ export const zSiteCreateEventSourceInput = z.strictObject({
 });
 
 /**
+ * Make the Join link
+ */
+export const zSiteCreateJoinLinkInput = z.strictObject({
+  notifyMe: z.boolean()
+});
+
+/**
  * Mint a Personal token of the caller's own
  */
 export const zSiteCreatePersonalTokenInput = z.strictObject({
@@ -5400,6 +5412,7 @@ export const zSiteDeleteWorkspaceInput = z.strictObject({
  */
 export const zSiteDomainJoinResource = z.object({
   enabled: z.boolean(),
+  notifyMe: z.boolean(),
   revision: zRevision
 });
 
@@ -5558,10 +5571,15 @@ export const zSiteInstanceRelease = z.object({
 export const zSiteInvitableRole = z.enum(['admin', 'member']);
 
 /**
- * Invite an email address to the workspace
+ * An address to invite, as typed
+ */
+export const zSiteInvitationAddress = z.string().max(320);
+
+/**
+ * Invite email addresses to the workspace, all with one role
  */
 export const zSiteCreateInvitationInput = z.strictObject({
-  email: z.string().max(320),
+  emails: z.array(zSiteInvitationAddress).min(1).max(500),
   role: zSiteInvitableRole
 });
 
@@ -5571,6 +5589,26 @@ export const zSiteCreateInvitationInput = z.strictObject({
 export const zSiteInvitationLookupResult = z.object({
   workspaceName: z.string(),
   email: zEmailAddress
+});
+
+/**
+ * Why an address was not invited. More reasons may come, so a client shows an unknown one as it
+ * is.
+ */
+export const zSiteInvitationSkipReason = z.enum(['already_member', 'deactivated_member']);
+
+/**
+ * What a Join link reveals before it is followed, for rendering the join page
+ */
+export const zSiteJoinLinkLookupResult = z.object({
+  workspaceName: z.string()
+});
+
+/**
+ * The workspace a Join link put the person in
+ */
+export const zSiteJoinedWorkspace = z.object({
+  workspaceId: zEntityId
 });
 
 /**
@@ -5625,7 +5663,8 @@ export const zSiteMembershipRole = z.enum([
 export const zSiteMembershipSource = z.enum([
   'creator',
   'invitation',
-  'domain'
+  'domain',
+  'link'
 ]);
 
 /**
@@ -6839,6 +6878,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
  */
 export const zSiteSetDomainJoinInput = z.strictObject({
   enabled: z.boolean(),
+  notifyMe: z.boolean(),
   revision: z.unknown().exactOptional()
 });
 
@@ -7001,7 +7041,9 @@ export const zSiteSigninError = z.enum([
   'identity_in_use',
   'invitation_email_mismatch',
   'invitation_invalid',
-  'signup_closed'
+  'signup_closed',
+  'join_link_invalid',
+  'access_removed'
 ]);
 
 /**
@@ -7087,6 +7129,14 @@ export const zSiteSignupSurveyInput = z.strictObject({
   mainGoalOther: z.string().max(100).exactOptional(),
   heardFrom: zSignupSource.nullable().exactOptional(),
   heardFromOther: z.string().max(100).exactOptional()
+});
+
+/**
+ * An address of an invite that was not invited, and why
+ */
+export const zSiteSkippedInvitation = z.object({
+  email: zEmailAddress,
+  reason: zSiteInvitationSkipReason
 });
 
 /**
@@ -7314,7 +7364,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
 });
 
 /**
- * Change a member's role. Only an owner may grant/transfer the owner role.
+ * Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409).
  */
 export const zSiteUpdateMembershipInput = z.strictObject({
   role: zSiteMembershipRole,
@@ -7323,7 +7373,8 @@ export const zSiteUpdateMembershipInput = z.strictObject({
   email: z.unknown().exactOptional(),
   name: z.unknown().exactOptional(),
   source: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional()
+  createdAt: z.unknown().exactOptional(),
+  deactivatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -10413,12 +10464,19 @@ export const zSiteInvitationResource = z.object({
 });
 
 /**
- * Invite creation result. `inviteUrl` is the one-time accept link — shown so the
- * UI can offer "copy link"; an email is also sent best-effort.
+ * An Invitation created or renewed, with its one-time accept link
  */
-export const zSiteCreateInvitationResponse = z.object({
+export const zSiteIssuedInvitation = z.object({
   inviteUrl: z.string(),
   resource: zSiteInvitationResource
+});
+
+/**
+ * What an invite came to: each address invited with its link to copy, and the addresses skipped
+ */
+export const zSiteCreateInvitationsResponse = z.object({
+  invitations: z.array(zSiteIssuedInvitation),
+  skipped: z.array(zSiteSkippedInvitation)
 });
 
 /**
@@ -10435,6 +10493,17 @@ export const zSiteJoinDomainResource = z.object({
   record: zDnsRecord,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
+});
+
+/**
+ * The workspace's Join link (ADR 0317): one shared link that admits anyone who follows it as a
+ * member, once their address is verified. A workspace has at most one; all fields are absent while
+ * it has none or its link has ended.
+ */
+export const zSiteJoinLinkResource = z.object({
+  url: z.string().exactOptional(),
+  expiresAt: zTimestamp.exactOptional(),
+  notifyMe: z.boolean().exactOptional()
 });
 
 /**
@@ -10478,7 +10547,8 @@ export const zSiteMembershipResource = z.object({
   name: z.string(),
   role: zSiteMembershipRole,
   source: zSiteMembershipSource,
-  createdAt: zTimestamp
+  createdAt: zTimestamp,
+  deactivatedAt: zTimestamp.nullable()
 });
 
 export const zSiteOnsiteFormListItem = z.object({
@@ -11533,7 +11603,8 @@ export const zSiteSignUpInput = z.strictObject({
   email: zEmailAddress,
   password: z.string().exactOptional(),
   signupItems: z.array(zSiteSignupItemAnswer).exactOptional(),
-  turnstileToken: z.string().exactOptional()
+  turnstileToken: z.string().exactOptional(),
+  joinLink: z.string().exactOptional()
 });
 
 /**
@@ -14665,7 +14736,8 @@ export const zSiteAuthSigninStartPath = z.object({
 
 export const zSiteAuthSigninStartQuery = z.object({
   return_to: z.string().exactOptional(),
-  invitation: z.string().exactOptional()
+  invitation: z.string().exactOptional(),
+  join: z.string().exactOptional()
 });
 
 /**
@@ -14733,6 +14805,24 @@ export const zSitePublicInvitationsAcceptBody = zSiteAcceptInvitationInput;
 export const zSitePublicInvitationsAcceptPath = z.object({
   token: z.string()
 });
+
+export const zSitePublicJoinLinksLookupPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicJoinLinksLookupResponse = zSiteJoinLinkLookupResult;
+
+export const zSitePublicJoinLinksAcceptPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicJoinLinksAcceptResponse = zSiteJoinedWorkspace;
 
 export const zSiteLegalDocumentsGetPath = z.object({
   key: zSignupItemKey
@@ -16904,7 +16994,7 @@ export const zSiteInvitationsCreatePath = z.object({
 /**
  * The request has succeeded and a new resource has been created as a result.
  */
-export const zSiteInvitationsCreateResponse = zSiteCreateInvitationResponse;
+export const zSiteInvitationsCreateResponse = zSiteCreateInvitationsResponse;
 
 export const zSiteInvitationsDeletePath = z.object({
   workspaceId: zEntityId,
@@ -16915,6 +17005,16 @@ export const zSiteInvitationsDeletePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteInvitationsDeleteResponse = z.void();
+
+export const zSiteInvitationsResendPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteInvitationsResendResponse = zSiteIssuedInvitation;
 
 export const zSiteJoinDomainsListPath = z.object({
   workspaceId: zEntityId
@@ -16955,6 +17055,35 @@ export const zSiteJoinDomainsVerifyPath = z.object({
  * The request has succeeded.
  */
 export const zSiteJoinDomainsVerifyResponse = zSiteJoinDomainResource;
+
+export const zSiteJoinLinkRevokePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteJoinLinkRevokeResponse = z.void();
+
+export const zSiteJoinLinkGetPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteJoinLinkGetResponse = zSiteJoinLinkResource;
+
+export const zSiteJoinLinkCreateBody = zSiteCreateJoinLinkInput;
+
+export const zSiteJoinLinkCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteJoinLinkCreateResponse = zSiteJoinLinkResource;
 
 export const zSiteWorkspacesLeavePath = z.object({
   workspaceId: zEntityId
@@ -17032,6 +17161,26 @@ export const zSiteMembershipsUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteMembershipsUpdateResponse = zSiteMembershipResource;
+
+export const zSiteMembershipsDeactivatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteMembershipsDeactivateResponse = zSiteMembershipResource;
+
+export const zSiteMembershipsReactivatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteMembershipsReactivateResponse = zSiteMembershipResource;
 
 export const zSiteMembershipsResetSecondFactorPath = z.object({
   workspaceId: zEntityId,

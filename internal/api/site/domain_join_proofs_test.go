@@ -137,24 +137,27 @@ func TestAConfirmedEmailChangeBeforeTheSwitchIsOnJoinsNobody(t *testing.T) {
 	requireNotInAcme(t, env, colleague.Email)
 }
 
-func TestARemovedMemberRejoinsByConfirmingAnotherAddressOnTheDomainButNotByLoggingIn(t *testing.T) {
+// A Deactivation is the Owner's decision (ADR 0318): neither logging in nor confirming another
+// address on the domain gives the same User their Membership back.
+func TestADeactivatedMemberDoesNotRejoinByConfirmingAnotherAddressOnTheDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
 	person := signUp(t, env, colleague.Email)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	joined := acmeMembersNamed(acmeMembers(t, owner), colleague.Email)
 	require.Equal(t, []memberFacts{domainJoiner(colleague.Email)}, membershipFacts(joined))
-	err := owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: joined[0].ID})
+	// test writes: the Deactivation is the decision under test: the confirmed address must not undo it
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: joined[0].ID})
 	require.NoError(t, err)
 
 	status := loginStatus(t, env, colleague.Email, joinerPassword)
 	assert.Equal(t, http.StatusOK, status)
-	requireNotInAcme(t, env, colleague.Email)
 
 	changeEmail(t, env, person.client, "again@acme.com")
-	members := acmeMembers(t, owner)
-	rejoined := membershipFacts(acmeMembersNamed(members, "again@acme.com"))
-	assert.Equal(t, []memberFacts{domainJoiner("again@acme.com")}, rejoined, "the accepted trade-off: a new proof rejoins")
+	// The one Membership is the old one, still deactivated: the proof made no second.
+	members := acmeMembersNamed(acmeMembers(t, owner), "again@acme.com")
+	assert.Equal(t, []siteapi.EntityId{joined[0].ID}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EntityId { return m.ID }))
+	assert.Equal(t, []bool{false}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) bool { return m.DeactivatedAt.IsNull() }))
 }
 
 func acceptAnonymously(t *testing.T, env *testhelper.TestEnv, token string) {
@@ -186,11 +189,11 @@ func TestAnInviterWhoAcceptsTheirOwnCopyLinkJoinsNoDomainWorkspace(t *testing.T)
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
 	created, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "someone@acme.com", Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"someone@acme.com"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 
-	acceptAnonymously(t, env, created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:])
+	acceptAnonymously(t, env, created.Invitations[0].InviteUrl[strings.LastIndex(created.Invitations[0].InviteUrl, "/")+1:])
 
 	requireNotInAcme(t, env, "someone@acme.com")
 	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionMembershipDomainJoin)

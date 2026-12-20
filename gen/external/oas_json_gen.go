@@ -4376,10 +4376,20 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionConnectionAuthorizationUpdate
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
+	case AuditActionMembershipDeactivate:
+		*s = AuditActionMembershipDeactivate
+	case AuditActionMembershipReactivate:
+		*s = AuditActionMembershipReactivate
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
 	case AuditActionMembershipDomainJoin:
 		*s = AuditActionMembershipDomainJoin
+	case AuditActionMembershipLinkJoin:
+		*s = AuditActionMembershipLinkJoin
+	case AuditActionJoinLinkCreate:
+		*s = AuditActionJoinLinkCreate
+	case AuditActionJoinLinkRevoke:
+		*s = AuditActionJoinLinkRevoke
 	case AuditActionInvitationCreate:
 		*s = AuditActionInvitationCreate
 	case AuditActionInvitationAccept:

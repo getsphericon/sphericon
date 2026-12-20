@@ -21,7 +21,7 @@ const WORKSPACE_ID = '101'
 
 // Every test starts with the switch off; the ones about it override this.
 beforeEach(() => {
-  worker.use(handleSiteDomainJoinGet({ body: { enabled: false, revision: 1 } }))
+  worker.use(handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }))
 })
 
 function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResource {
@@ -133,23 +133,46 @@ test('removes a domain after confirmation', async () => {
 test('shows the domain join switch as stored', async () => {
   worker.use(
     handleSiteJoinDomainsList({ body: [] }),
-    handleSiteDomainJoinGet({ body: { enabled: true, revision: 1 } }),
+    handleSiteDomainJoinGet({ body: { enabled: true, notifyMe: false, revision: 1 } }),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
   await expect.element(screen.getByRole('switch')).toBeChecked()
+  // The Workspace kept the choice with the switch, and it is not asked again while it is on.
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'Tell me when someone joins' }))
+    .not.toBeChecked()
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'Tell me when someone joins' }))
+    .toBeDisabled()
 })
 
 test('switches domain join on', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteJoinDomainsList({ body: [] }),
-    handleSiteDomainJoinGet({ body: { enabled: false, revision: 1 } }),
+    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
     handleSiteDomainJoinSet(recording(bodies, { enabled: true })),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
   await screen.getByRole('switch').click()
 
-  await expect.poll(() => bodies).toEqual([{ enabled: true }])
+  await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: true }])
+})
+
+test('asks "Tell me when someone joins" ticked, and sends it unticked when the person unticks it', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteJoinDomainsList({ body: [] }),
+    handleSiteDomainJoinSet(recording(bodies, { enabled: true })),
+  )
+  const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
+
+  const box = screen.getByRole('checkbox', { name: 'Tell me when someone joins' })
+  await expect.element(box).toBeChecked()
+  await box.click()
+  await screen.getByRole('switch').click()
+
+  await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: false }])
 })

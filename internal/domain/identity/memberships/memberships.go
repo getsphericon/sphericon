@@ -63,7 +63,7 @@ type MemberScope struct {
 // not a member.
 func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (MemberScope, error) {
 	m, err := ms.unscoped.Membership.Query().
-		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		WithWorkspace().
 		Only(ctx)
 	if err != nil {
@@ -149,11 +149,11 @@ func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
 	return ms.bus.Act(ms.unscoped.Scoped(m.WorkspaceID), actor)
 }
 
-// OfUser lists a User's Memberships with their User and Workspace loaded, oldest
+// OfUser lists a User's Memberships with access, with their User and Workspace loaded, oldest
 // Workspace first.
 func (ms *Module) OfUser(ctx context.Context, userID int64) ([]*ent.Membership, error) {
 	return ms.unscoped.Membership.Query().
-		Where(membership.UserID(userID), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(userID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		WithUser().
 		WithWorkspace().
 		Order(ent.Asc(membership.FieldWorkspaceID)).
@@ -169,18 +169,24 @@ func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID i
 		All(ctx)
 }
 
-// Members lists the Memberships of the Workspace s with their Users, oldest first.
+// Members lists the Memberships of the Workspace s with their Users, oldest first, the Deactivated
+// members after the ones with access (ADR 0318).
 func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
-	return s.Membership().Query().
+	all, err := s.Membership().Query().
 		WithUser().
 		Order(ent.Asc(membership.FieldID)).
 		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	active, deactivated := lo.FilterReject(all, func(m *ent.Membership, _ int) bool { return !Deactivated(m) })
+	return append(active, deactivated...), nil
 }
 
 // Known is the ids among ids of the Memberships the Workspace s has: who of those a caller names
-// (a Notify's recipients) is still a Member.
+// (a Notify's recipients) is still a member with access.
 func (ms *Module) Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
-	return s.Membership().Query().Where(membership.IDIn(ids...)).IDs(ctx)
+	return s.Membership().Query().Where(membership.IDIn(ids...), Active()).IDs(ctx)
 }
 
 // ErrResetOwnSecondFactor refuses a caller resetting their own Second factor as a member's: they
@@ -242,7 +248,7 @@ type SecondFactorResetElsewhereInput struct {
 // refused.
 func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *ent.Unscoped, in SecondFactorResetElsewhereInput) error {
 	held, err := unscoped.Membership.Query().
-		Where(membership.UserID(in.Target.UserID), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(in.Target.UserID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		All(ctx)
 	if err != nil {
 		return err
@@ -253,6 +259,9 @@ func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *en
 	}
 	callerRoles := make(map[int64]memberrole.Role, len(callers))
 	for _, m := range callers {
+		if Deactivated(m) {
+			continue
+		}
 		callerRoles[m.WorkspaceID] = m.Role
 	}
 	for _, m := range held {

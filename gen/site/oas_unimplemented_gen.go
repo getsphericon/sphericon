@@ -1700,10 +1700,12 @@ func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *Sit
 
 // SiteInvitationsCreate implements SiteInvitations_create operation.
 //
-// Invite an email address; the accept link is returned once.
+// Invite email addresses with one role; each accept link is returned once. The Workspace may invite a
+// limited number of addresses a day: a request that would pass it is refused whole (409) and says how
+// many remain.
 //
 // POST /workspaces/{workspaceId}/invitations
-func (UnimplementedHandler) SiteInvitationsCreate(ctx context.Context, req *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (r *SiteCreateInvitationResponse, _ error) {
+func (UnimplementedHandler) SiteInvitationsCreate(ctx context.Context, req *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (r *SiteCreateInvitationsResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1722,6 +1724,16 @@ func (UnimplementedHandler) SiteInvitationsDelete(ctx context.Context, params Si
 //
 // GET /workspaces/{workspaceId}/invitations
 func (UnimplementedHandler) SiteInvitationsList(ctx context.Context, params SiteInvitationsListParams) (r []SiteInvitationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteInvitationsResend implements SiteInvitations_resend operation.
+//
+// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
+// once. It counts against the daily limit as an invite does (409 past it).
+//
+// POST /workspaces/{workspaceId}/invitations/{id}/resend
+func (UnimplementedHandler) SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (r *SiteIssuedInvitation, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1766,6 +1778,35 @@ func (UnimplementedHandler) SiteJoinDomainsVerify(ctx context.Context, params Si
 	return r, ht.ErrNotImplemented
 }
 
+// SiteJoinLinkCreate implements SiteJoinLink_create operation.
+//
+// Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
+// `join_link.create`.
+//
+// POST /workspaces/{workspaceId}/join-link
+func (UnimplementedHandler) SiteJoinLinkCreate(ctx context.Context, req *SiteCreateJoinLinkInput, params SiteJoinLinkCreateParams) (r *SiteJoinLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteJoinLinkGet implements SiteJoinLink_get operation.
+//
+// Read the Join link (Owner and Admin only).
+//
+// GET /workspaces/{workspaceId}/join-link
+func (UnimplementedHandler) SiteJoinLinkGet(ctx context.Context, params SiteJoinLinkGetParams) (r *SiteJoinLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteJoinLinkRevoke implements SiteJoinLink_revoke operation.
+//
+// Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
+// `join_link.revoke`.
+//
+// DELETE /workspaces/{workspaceId}/join-link
+func (UnimplementedHandler) SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteLegalDocumentsGet implements SiteLegalDocuments_get operation.
 //
 // The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
@@ -1795,9 +1836,23 @@ func (UnimplementedHandler) SiteLiveEventsList(ctx context.Context, params SiteL
 	return r, ht.ErrNotImplemented
 }
 
+// SiteMembershipsDeactivate implements SiteMemberships_deactivate operation.
+//
+// Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent
+// connections in the Workspace are revoked, and they stay listed as Deactivated until a Reactivation
+// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
+// (409). Takes no body. 409 when the member is already Deactivated.
+//
+// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+func (UnimplementedHandler) SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (r *SiteMembershipResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteMembershipsDelete implements SiteMemberships_delete operation.
 //
-// Remove a member (owner/admin only; the last owner cannot be removed).
+// Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join
+// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
+// Deactivated.
 //
 // DELETE /workspaces/{workspaceId}/memberships/{id}
 func (UnimplementedHandler) SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error {
@@ -1810,6 +1865,17 @@ func (UnimplementedHandler) SiteMembershipsDelete(ctx context.Context, params Si
 //
 // GET /workspaces/{workspaceId}/memberships
 func (UnimplementedHandler) SiteMembershipsList(ctx context.Context, params SiteMembershipsListParams) (r []SiteMembershipResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteMembershipsReactivate implements SiteMemberships_reactivate operation.
+//
+// Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections
+// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
+// 409 when the member is not Deactivated.
+//
+// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+func (UnimplementedHandler) SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (r *SiteMembershipResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2203,6 +2269,28 @@ func (UnimplementedHandler) SitePublicInvitationsAccept(ctx context.Context, req
 //
 // GET /invitations/{token}
 func (UnimplementedHandler) SitePublicInvitationsLookup(ctx context.Context, params SitePublicInvitationsLookupParams) (r *SiteInvitationLookupResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicJoinLinksAccept implements SitePublicJoinLinks_accept operation.
+//
+// Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing
+// member joins nothing and gets the workspace. 401 without a session, 404 for a link that admits
+// nobody, 403 for a Deactivated member ("Your access to this Workspace was removed. Ask an Owner or
+// Admin.").
+//
+// POST /join-links/{token}/accept
+func (UnimplementedHandler) SitePublicJoinLinksAccept(ctx context.Context, params SitePublicJoinLinksAcceptParams) (r *SiteJoinedWorkspace, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicJoinLinksLookup implements SitePublicJoinLinks_lookup operation.
+//
+// Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+// replaced or ended, or whose workspace admits nobody.
+//
+// GET /join-links/{token}
+func (UnimplementedHandler) SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (r *SiteJoinLinkLookupResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

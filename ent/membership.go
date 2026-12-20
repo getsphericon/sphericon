@@ -35,6 +35,10 @@ type Membership struct {
 	Role memberrole.Role `json:"role,omitempty"`
 	// Source holds the value of the "source" field.
 	Source membershipsource.Source `json:"source,omitempty"`
+	// DeactivatedAt holds the value of the "deactivated_at" field.
+	DeactivatedAt *time.Time `json:"deactivated_at,omitempty"`
+	// DeactivatedBy holds the value of the "deactivated_by" field.
+	DeactivatedBy *int64 `json:"deactivated_by,omitempty"`
 	// SecondFactorRemindedAt holds the value of the "second_factor_reminded_at" field.
 	SecondFactorRemindedAt *time.Time `json:"second_factor_reminded_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -125,11 +129,11 @@ func (*Membership) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case membership.FieldID, membership.FieldWorkspaceID, membership.FieldUserID:
+		case membership.FieldID, membership.FieldWorkspaceID, membership.FieldUserID, membership.FieldDeactivatedBy:
 			values[i] = new(sql.NullInt64)
 		case membership.FieldRole, membership.FieldSource:
 			values[i] = new(sql.NullString)
-		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSetupDismissedAt, membership.FieldSecondFactorRemindedAt:
+		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSetupDismissedAt, membership.FieldDeactivatedAt, membership.FieldSecondFactorRemindedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -194,6 +198,20 @@ func (_m *Membership) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = membershipsource.Source(value.String)
+			}
+		case membership.FieldDeactivatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deactivated_at", values[i])
+			} else if value.Valid {
+				_m.DeactivatedAt = new(time.Time)
+				*_m.DeactivatedAt = value.Time
+			}
+		case membership.FieldDeactivatedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field deactivated_by", values[i])
+			} else if value.Valid {
+				_m.DeactivatedBy = new(int64)
+				*_m.DeactivatedBy = value.Int64
 			}
 		case membership.FieldSecondFactorRemindedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -290,6 +308,16 @@ func (_m *Membership) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	if v := _m.DeactivatedAt; v != nil {
+		builder.WriteString("deactivated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DeactivatedBy; v != nil {
+		builder.WriteString("deactivated_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.SecondFactorRemindedAt; v != nil {
 		builder.WriteString("second_factor_reminded_at=")

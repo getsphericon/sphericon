@@ -75,6 +75,10 @@ const (
 	FieldSendCap = "send_cap"
 	// FieldDomainJoinEnabled holds the string denoting the domain_join_enabled field in the database.
 	FieldDomainJoinEnabled = "domain_join_enabled"
+	// FieldDomainJoinOpenerID holds the string denoting the domain_join_opener_id field in the database.
+	FieldDomainJoinOpenerID = "domain_join_opener_id"
+	// FieldDomainJoinNotify holds the string denoting the domain_join_notify field in the database.
+	FieldDomainJoinNotify = "domain_join_notify"
 	// FieldRequireTrackerConsent holds the string denoting the require_tracker_consent field in the database.
 	FieldRequireTrackerConsent = "require_tracker_consent"
 	// FieldLinkIdentityEnabled holds the string denoting the link_identity_enabled field in the database.
@@ -165,6 +169,8 @@ const (
 	EdgeSendingDomains = "sending_domains"
 	// EdgeJoinDomains holds the string denoting the join_domains edge name in mutations.
 	EdgeJoinDomains = "join_domains"
+	// EdgeDomainJoinOpener holds the string denoting the domain_join_opener edge name in mutations.
+	EdgeDomainJoinOpener = "domain_join_opener"
 	// EdgeTrackingDomains holds the string denoting the tracking_domains edge name in mutations.
 	EdgeTrackingDomains = "tracking_domains"
 	// EdgeEventSources holds the string denoting the event_sources edge name in mutations.
@@ -231,6 +237,8 @@ const (
 	EdgeBrandKits = "brand_kits"
 	// EdgeIdentitySecrets holds the string denoting the identity_secrets edge name in mutations.
 	EdgeIdentitySecrets = "identity_secrets"
+	// EdgeJoinLinks holds the string denoting the join_links edge name in mutations.
+	EdgeJoinLinks = "join_links"
 	// EdgeAutomations holds the string denoting the automations edge name in mutations.
 	EdgeAutomations = "automations"
 	// EdgeAutomationVersions holds the string denoting the automation_versions edge name in mutations.
@@ -528,6 +536,13 @@ const (
 	JoinDomainsInverseTable = "join_domains"
 	// JoinDomainsColumn is the table column denoting the join_domains relation/edge.
 	JoinDomainsColumn = "workspace_id"
+	// DomainJoinOpenerTable is the table that holds the domain_join_opener relation/edge.
+	DomainJoinOpenerTable = "workspaces"
+	// DomainJoinOpenerInverseTable is the table name for the Membership entity.
+	// It exists in this package in order to avoid circular dependency with the "membership" package.
+	DomainJoinOpenerInverseTable = "memberships"
+	// DomainJoinOpenerColumn is the table column denoting the domain_join_opener relation/edge.
+	DomainJoinOpenerColumn = "domain_join_opener_id"
 	// TrackingDomainsTable is the table that holds the tracking_domains relation/edge.
 	TrackingDomainsTable = "tracking_domains"
 	// TrackingDomainsInverseTable is the table name for the TrackingDomain entity.
@@ -759,6 +774,13 @@ const (
 	IdentitySecretsInverseTable = "identity_secrets"
 	// IdentitySecretsColumn is the table column denoting the identity_secrets relation/edge.
 	IdentitySecretsColumn = "workspace_id"
+	// JoinLinksTable is the table that holds the join_links relation/edge.
+	JoinLinksTable = "join_links"
+	// JoinLinksInverseTable is the table name for the JoinLink entity.
+	// It exists in this package in order to avoid circular dependency with the "joinlink" package.
+	JoinLinksInverseTable = "join_links"
+	// JoinLinksColumn is the table column denoting the join_links relation/edge.
+	JoinLinksColumn = "workspace_id"
 	// AutomationsTable is the table that holds the automations relation/edge.
 	AutomationsTable = "automations"
 	// AutomationsInverseTable is the table name for the Automation entity.
@@ -1017,6 +1039,8 @@ var Columns = []string{
 	FieldAttributionWindowDays,
 	FieldSendCap,
 	FieldDomainJoinEnabled,
+	FieldDomainJoinOpenerID,
+	FieldDomainJoinNotify,
 	FieldRequireTrackerConsent,
 	FieldLinkIdentityEnabled,
 	FieldLinkIdentityHosts,
@@ -1092,6 +1116,8 @@ var (
 	SendCapValidator func(int) error
 	// DefaultDomainJoinEnabled holds the default value on creation for the "domain_join_enabled" field.
 	DefaultDomainJoinEnabled bool
+	// DefaultDomainJoinNotify holds the default value on creation for the "domain_join_notify" field.
+	DefaultDomainJoinNotify bool
 	// DefaultRequireTrackerConsent holds the default value on creation for the "require_tracker_consent" field.
 	DefaultRequireTrackerConsent bool
 	// DefaultLinkIdentityEnabled holds the default value on creation for the "link_identity_enabled" field.
@@ -1268,6 +1294,16 @@ func BySendCap(opts ...sql.OrderTermOption) OrderOption {
 // ByDomainJoinEnabled orders the results by the domain_join_enabled field.
 func ByDomainJoinEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDomainJoinEnabled, opts...).ToFunc()
+}
+
+// ByDomainJoinOpenerID orders the results by the domain_join_opener_id field.
+func ByDomainJoinOpenerID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDomainJoinOpenerID, opts...).ToFunc()
+}
+
+// ByDomainJoinNotify orders the results by the domain_join_notify field.
+func ByDomainJoinNotify(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDomainJoinNotify, opts...).ToFunc()
 }
 
 // ByRequireTrackerConsent orders the results by the require_tracker_consent field.
@@ -1787,6 +1823,13 @@ func ByJoinDomains(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByDomainJoinOpenerField orders the results by domain_join_opener field.
+func ByDomainJoinOpenerField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDomainJoinOpenerStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByTrackingDomainsCount orders the results by tracking_domains count.
 func ByTrackingDomainsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2246,6 +2289,20 @@ func ByIdentitySecretsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByIdentitySecrets(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newIdentitySecretsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByJoinLinksCount orders the results by join_links count.
+func ByJoinLinksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newJoinLinksStep(), opts...)
+	}
+}
+
+// ByJoinLinks orders the results by join_links terms.
+func ByJoinLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newJoinLinksStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2913,6 +2970,13 @@ func newJoinDomainsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, JoinDomainsTable, JoinDomainsColumn),
 	)
 }
+func newDomainJoinOpenerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DomainJoinOpenerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, DomainJoinOpenerTable, DomainJoinOpenerColumn),
+	)
+}
 func newTrackingDomainsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3142,6 +3206,13 @@ func newIdentitySecretsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(IdentitySecretsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, IdentitySecretsTable, IdentitySecretsColumn),
+	)
+}
+func newJoinLinksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(JoinLinksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, JoinLinksTable, JoinLinksColumn),
 	)
 }
 func newAutomationsStep() *sqlgraph.Step {
@@ -3504,6 +3575,9 @@ const (
 	ReadsOf_HasJoinDomainsWith                    = "JoinDomain"
 	ReadsOf_ByJoinDomainsCount                    = "JoinDomain"
 	ReadsOf_ByJoinDomains                         = "JoinDomain"
+	ReadsOf_HasDomainJoinOpener                   = ""
+	ReadsOf_HasDomainJoinOpenerWith               = "Membership"
+	ReadsOf_ByDomainJoinOpenerField               = "Membership"
 	ReadsOf_HasTrackingDomains                    = "TrackingDomain"
 	ReadsOf_HasTrackingDomainsWith                = "TrackingDomain"
 	ReadsOf_ByTrackingDomainsCount                = "TrackingDomain"
@@ -3636,6 +3710,10 @@ const (
 	ReadsOf_HasIdentitySecretsWith                = "IdentitySecret"
 	ReadsOf_ByIdentitySecretsCount                = "IdentitySecret"
 	ReadsOf_ByIdentitySecrets                     = "IdentitySecret"
+	ReadsOf_HasJoinLinks                          = "JoinLink"
+	ReadsOf_HasJoinLinksWith                      = "JoinLink"
+	ReadsOf_ByJoinLinksCount                      = "JoinLink"
+	ReadsOf_ByJoinLinks                           = "JoinLink"
 	ReadsOf_HasAutomations                        = "Automation"
 	ReadsOf_HasAutomationsWith                    = "Automation"
 	ReadsOf_ByAutomationsCount                    = "Automation"

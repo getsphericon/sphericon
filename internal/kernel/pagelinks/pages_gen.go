@@ -109,6 +109,11 @@ func InvitationsToken(token string) applink.Link {
 	return applink.NewEndpoint("/invitations/{token}").Link(token)
 }
 
+// JoinToken is the link of the app's page /join/$token.
+func JoinToken(token string) applink.Link {
+	return applink.NewEndpoint("/join/{token}").Link(token)
+}
+
 // LegalKey is the link of the app's page /legal/$key.
 func LegalKey(key string) applink.Link {
 	return applink.NewEndpoint("/legal/{key}").Link(key)

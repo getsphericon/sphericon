@@ -61,7 +61,9 @@ func (h *Handlers) SiteDomainJoinGet(ctx context.Context, _ siteapi.SiteDomainJo
 func (h *Handlers) SiteDomainJoinSet(ctx context.Context, req *siteapi.SiteSetDomainJoinInput, _ siteapi.SiteDomainJoinSetParams) (*siteapi.SiteDomainJoinResource, error) {
 	s := workspaceScope(ctx)
 
-	w, err := h.Workspaces.SetDomainJoin(ctx, s, nil, req.Enabled)
+	in := inputs.DomainJoinSet(req)
+	in.Opener = callerMembership(ctx).ID
+	w, err := h.Workspaces.SetDomainJoin(ctx, s, nil, in)
 	if err != nil {
 		return nil, err
 	}

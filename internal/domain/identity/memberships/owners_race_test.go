@@ -22,21 +22,21 @@ import (
 // those locks, and meet in their order once it lets go.
 func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{Role: memberrole.Owner}}
-	demote := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
+	demote := func(_ *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error {
 		return func() error {
 			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
 			return err
 		}
 	}
-	remove := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
-		return func() error { return ms.Remove(t.Context(), s, owner, id) }
+	remove := func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error {
+		return func() error { return deactivate(t, env, ms, s, owner, id) }
 	}
-	type change func(ms *memberships.Module, s *ent.Scoped, id int64) func() error
+	type change func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error
 
 	for name, changes := range map[string][2]change{
-		"two demotions":            {demote, demote},
-		"two removals":             {remove, remove},
-		"a demotion and a removal": {demote, remove},
+		"two demotions":                 {demote, demote},
+		"two deactivations":             {remove, remove},
+		"a demotion and a deactivation": {demote, remove},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.Committed())
@@ -48,8 +48,8 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 			})
 
 			errs := env.QueueBehind(t, release,
-				testhelper.Writer{Name: "first", Run: changes[0](ms, s, fixtures.InitechOwnerMembershipID)},
-				testhelper.Writer{Name: "second", Run: changes[1](ms, s, fixtures.InitechCoOwnerMembershipID)},
+				testhelper.Writer{Name: "first", Run: changes[0](env, ms, s, fixtures.InitechOwnerMembershipID)},
+				testhelper.Writer{Name: "second", Run: changes[1](env, ms, s, fixtures.InitechCoOwnerMembershipID)},
 			)
 
 			require.NoError(t, errs["first"])
@@ -61,4 +61,15 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 			assert.Equal(t, []int64{fixtures.InitechCoOwnerMembershipID}, ownerIDs, "Initech keeps an Owner")
 		})
 	}
+}
+
+// deactivate deactivates the Membership id of Workspace s as DeactivateIn does inside the bus's
+// transaction, the one a use case opens for it.
+func deactivate(t *testing.T, env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, caller memberships.Caller, id int64) error {
+	t.Helper()
+	return env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the Deactivation is the operation under test; each caller asserts its outcome
+		_, err := ms.DeactivateIn(t.Context(), ts, caller, id)
+		return err
+	})
 }

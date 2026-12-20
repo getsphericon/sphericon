@@ -489,9 +489,24 @@ func (m *Module) LiveIn(ctx context.Context, tx *ent.Client, ids ...int64) ([]*e
 // Deleted is a Workspace in its deletion window or erased (ADR 0043): the complement of Live.
 func Deleted() predicate.Workspace { return workspace.DiscardedAtNotNil() }
 
+// SetDomainJoinInput is the switch of domain join: Enabled, the Membership Opener that turns it on
+// and its answer NotifyMe to "Tell me when someone joins". Opener and NotifyMe are read only when it
+// is switched on.
+type SetDomainJoinInput struct {
+	Enabled  bool
+	Opener   int64
+	NotifyMe bool
+}
+
 // SetDomainJoin switches the scoped Workspace's domain join on or off (ADR 0051). Switching
 // it on adds nobody: only an address proven afterwards joins. It
-// is an edit made on revision, as every edit of its settings is (ADR 0119).
-func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, enabled bool) (*ent.Workspace, error) {
-	return edit(s, revision).SetDomainJoinEnabled(enabled).Save(ctx)
+// is an edit made on revision, as every edit of its settings is (ADR 0119). Switching it on records
+// who did (the Membership Opener) and their answer to "Tell me when someone joins" (NotifyMe), which
+// Notice delivery reads when a person joins (ADR 0317); switching it off keeps both.
+func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
+	up := edit(s, revision).SetDomainJoinEnabled(in.Enabled)
+	if in.Enabled {
+		up.SetDomainJoinOpenerID(in.Opener).SetDomainJoinNotify(in.NotifyMe)
+	}
+	return up.Save(ctx)
 }

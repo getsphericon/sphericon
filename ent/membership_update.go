@@ -104,6 +104,53 @@ func (_u *MembershipUpdate) SetNillableSource(v *membershipsource.Source) *Membe
 	return _u
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (_u *MembershipUpdate) SetDeactivatedAt(v time.Time) *MembershipUpdate {
+	_u.mutation.SetDeactivatedAt(v)
+	return _u
+}
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdate {
+	if v != nil {
+		_u.SetDeactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (_u *MembershipUpdate) ClearDeactivatedAt() *MembershipUpdate {
+	_u.mutation.ClearDeactivatedAt()
+	return _u
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (_u *MembershipUpdate) SetDeactivatedBy(v int64) *MembershipUpdate {
+	_u.mutation.ResetDeactivatedBy()
+	_u.mutation.SetDeactivatedBy(v)
+	return _u
+}
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableDeactivatedBy(v *int64) *MembershipUpdate {
+	if v != nil {
+		_u.SetDeactivatedBy(*v)
+	}
+	return _u
+}
+
+// AddDeactivatedBy adds value to the "deactivated_by" field.
+func (_u *MembershipUpdate) AddDeactivatedBy(v int64) *MembershipUpdate {
+	_u.mutation.AddDeactivatedBy(v)
+	return _u
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (_u *MembershipUpdate) ClearDeactivatedBy() *MembershipUpdate {
+	_u.mutation.ClearDeactivatedBy()
+	return _u
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdate) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdate {
 	_u.mutation.SetSecondFactorRemindedAt(v)
@@ -373,6 +420,21 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(membership.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.DeactivatedAt(); ok {
+		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeactivatedAtCleared() {
+		_spec.ClearField(membership.FieldDeactivatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DeactivatedBy(); ok {
+		_spec.SetField(membership.FieldDeactivatedBy, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedDeactivatedBy(); ok {
+		_spec.AddField(membership.FieldDeactivatedBy, field.TypeInt64, value)
+	}
+	if _u.mutation.DeactivatedByCleared() {
+		_spec.ClearField(membership.FieldDeactivatedBy, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)
@@ -679,6 +741,53 @@ func (_u *MembershipUpdateOne) SetNillableSource(v *membershipsource.Source) *Me
 	return _u
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (_u *MembershipUpdateOne) SetDeactivatedAt(v time.Time) *MembershipUpdateOne {
+	_u.mutation.SetDeactivatedAt(v)
+	return _u
+}
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdateOne {
+	if v != nil {
+		_u.SetDeactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (_u *MembershipUpdateOne) ClearDeactivatedAt() *MembershipUpdateOne {
+	_u.mutation.ClearDeactivatedAt()
+	return _u
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (_u *MembershipUpdateOne) SetDeactivatedBy(v int64) *MembershipUpdateOne {
+	_u.mutation.ResetDeactivatedBy()
+	_u.mutation.SetDeactivatedBy(v)
+	return _u
+}
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableDeactivatedBy(v *int64) *MembershipUpdateOne {
+	if v != nil {
+		_u.SetDeactivatedBy(*v)
+	}
+	return _u
+}
+
+// AddDeactivatedBy adds value to the "deactivated_by" field.
+func (_u *MembershipUpdateOne) AddDeactivatedBy(v int64) *MembershipUpdateOne {
+	_u.mutation.AddDeactivatedBy(v)
+	return _u
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (_u *MembershipUpdateOne) ClearDeactivatedBy() *MembershipUpdateOne {
+	_u.mutation.ClearDeactivatedBy()
+	return _u
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdateOne) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdateOne {
 	_u.mutation.SetSecondFactorRemindedAt(v)
@@ -978,6 +1087,21 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(membership.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.DeactivatedAt(); ok {
+		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeactivatedAtCleared() {
+		_spec.ClearField(membership.FieldDeactivatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DeactivatedBy(); ok {
+		_spec.SetField(membership.FieldDeactivatedBy, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedDeactivatedBy(); ok {
+		_spec.AddField(membership.FieldDeactivatedBy, field.TypeInt64, value)
+	}
+	if _u.mutation.DeactivatedByCleared() {
+		_spec.ClearField(membership.FieldDeactivatedBy, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)

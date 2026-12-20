@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -98,6 +99,20 @@ func (_c *PendingSignupCreate) SetNillableInvitationID(v *int64) *PendingSignupC
 	return _c
 }
 
+// SetJoinLinkID sets the "join_link_id" field.
+func (_c *PendingSignupCreate) SetJoinLinkID(v int64) *PendingSignupCreate {
+	_c.mutation.SetJoinLinkID(v)
+	return _c
+}
+
+// SetNillableJoinLinkID sets the "join_link_id" field if the given value is not nil.
+func (_c *PendingSignupCreate) SetNillableJoinLinkID(v *int64) *PendingSignupCreate {
+	if v != nil {
+		_c.SetJoinLinkID(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *PendingSignupCreate) SetExpiresAt(v time.Time) *PendingSignupCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -113,6 +128,11 @@ func (_c *PendingSignupCreate) SetID(v int64) *PendingSignupCreate {
 // SetInvitation sets the "invitation" edge to the Invitation entity.
 func (_c *PendingSignupCreate) SetInvitation(v *Invitation) *PendingSignupCreate {
 	return _c.SetInvitationID(v.ID)
+}
+
+// SetJoinLink sets the "join_link" edge to the JoinLink entity.
+func (_c *PendingSignupCreate) SetJoinLink(v *JoinLink) *PendingSignupCreate {
+	return _c.SetJoinLinkID(v.ID)
 }
 
 // Mutation returns the PendingSignupMutation object of the builder.
@@ -280,6 +300,23 @@ func (_c *PendingSignupCreate) createSpec() (*PendingSignup, *sqlgraph.CreateSpe
 		_node.InvitationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.JoinLinkIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   pendingsignup.JoinLinkTable,
+			Columns: []string{pendingsignup.JoinLinkColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.JoinLinkID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -378,6 +415,9 @@ func (u *PendingSignupUpsertOne) UpdateNewValues() *PendingSignupUpsertOne {
 		}
 		if _, exists := u.create.mutation.InvitationID(); exists {
 			s.SetIgnore(pendingsignup.FieldInvitationID)
+		}
+		if _, exists := u.create.mutation.JoinLinkID(); exists {
+			s.SetIgnore(pendingsignup.FieldJoinLinkID)
 		}
 		if _, exists := u.create.mutation.ExpiresAt(); exists {
 			s.SetIgnore(pendingsignup.FieldExpiresAt)
@@ -626,6 +666,9 @@ func (u *PendingSignupUpsertBulk) UpdateNewValues() *PendingSignupUpsertBulk {
 			}
 			if _, exists := b.mutation.InvitationID(); exists {
 				s.SetIgnore(pendingsignup.FieldInvitationID)
+			}
+			if _, exists := b.mutation.JoinLinkID(); exists {
+				s.SetIgnore(pendingsignup.FieldJoinLinkID)
 			}
 			if _, exists := b.mutation.ExpiresAt(); exists {
 				s.SetIgnore(pendingsignup.FieldExpiresAt)

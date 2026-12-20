@@ -5,8 +5,10 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -24,28 +26,46 @@ func (h *Handlers) SiteInvitationsList(ctx context.Context, _ siteapi.SiteInvita
 	return mapper.InvitationsToResources(invites), nil
 }
 
-// SiteInvitationsCreate invites an email address to the workspace. Owner/admin
-// only. The one-time accept link is returned (copy-link path), and the Invitation's
-// event mails it to the invitee through the System sender when the Instance has one.
-func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteCreateInvitationInput, _ siteapi.SiteInvitationsCreateParams) (*siteapi.SiteCreateInvitationResponse, error) {
+// SiteInvitationsCreate invites email addresses to the workspace with one Role. Needs
+// members:manage. Each Invitation's one-time accept link is returned (copy-link path), and its event
+// mails it to the invitee through the System sender when the Instance has one. The addresses
+// skipped are named in the answer.
+func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteCreateInvitationInput, _ siteapi.SiteInvitationsCreateParams) (*siteapi.SiteCreateInvitationsResponse, error) {
 	s := workspaceScope(ctx)
 	a := auth.GetSiteAuth(ctx)
 	in := inputs.InvitationCreate(req)
 	in.InvitedBy = a.User.ID
-	// Token, hash, expiry and the upsert are the accounts operation's; the site only
-	// maps its refusals.
-	issued, err := h.Invitations.Invite(ctx, s, h.actor(ctx), in)
+	// Token, hash, expiry, the upsert and the daily limit are the invitations operation's; the
+	// site only maps its refusals.
+	invited, err := h.Invitations.Invite(ctx, s, h.actor(ctx), in)
 	if err != nil {
 		return nil, err
 	}
+	out := resources.InvitationsIssued{Skipped: invited.Skipped}
+	for _, issued := range invited.Issued {
+		out.Issued = append(out.Issued, h.invitationIssued(issued, a.User))
+	}
+	return new(mapper.InvitationsIssuedToResponse(out)), nil
+}
+
+// SiteInvitationsResend renews a pending invitation: a fresh link that ends the old one, shown once.
+func (h *Handlers) SiteInvitationsResend(ctx context.Context, params siteapi.SiteInvitationsResendParams) (*siteapi.SiteIssuedInvitation, error) {
+	s := workspaceScope(ctx)
+	a := auth.GetSiteAuth(ctx)
+	issued, err := h.Invitations.Resend(ctx, s, h.actor(ctx), resources.EntityKey(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.InvitationIssuedToResource(h.invitationIssued(issued, a.User))), nil
+}
+
+// invitationIssued pairs an Invitation with its accept link. The copy-link is the invite's own
+// delivery, so an Instance without outbound mail still invites; the Invitation's event mails the
+// link too. The inviter shown is the caller, who made or renewed it.
+func (h *Handlers) invitationIssued(issued invitations.Issued, inviter *ent.User) resources.InvitationIssued {
 	inv := issued.Invitation
-
-	// The copy-link is the invite's own delivery, so an Instance without outbound mail still
-	// invites; the Invitation's event mails the link too.
-	inviteURL := pagelinks.InvitationsToken(issued.Token).On(h.AppURL)
-
-	inv.Edges.Inviter = a.User
-	return new(mapper.InvitationIssuedToResource(resources.InvitationIssued{Invitation: inv, URL: inviteURL})), nil
+	inv.Edges.Inviter = inviter
+	return resources.InvitationIssued{Invitation: inv, URL: pagelinks.InvitationsToken(issued.Token).On(h.AppURL)}
 }
 
 // SiteInvitationsDelete revokes a pending invitation. Owner/admin only.

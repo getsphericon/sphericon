@@ -82,6 +82,16 @@ func SetupDismissedAt(v time.Time) predicate.Membership {
 	return predicate.Membership(sql.FieldEQ(FieldSetupDismissedAt, v))
 }
 
+// DeactivatedAt applies equality check predicate on the "deactivated_at" field. It's identical to DeactivatedAtEQ.
+func DeactivatedAt(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldDeactivatedAt, v))
+}
+
+// DeactivatedBy applies equality check predicate on the "deactivated_by" field. It's identical to DeactivatedByEQ.
+func DeactivatedBy(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldDeactivatedBy, v))
+}
+
 // SecondFactorRemindedAt applies equality check predicate on the "second_factor_reminded_at" field. It's identical to SecondFactorRemindedAtEQ.
 func SecondFactorRemindedAt(v time.Time) predicate.Membership {
 	return predicate.Membership(sql.FieldEQ(FieldSecondFactorRemindedAt, v))
@@ -315,6 +325,106 @@ func SourceNotIn(vs ...membershipsource.Source) predicate.Membership {
 		v[i] = vs[i]
 	}
 	return predicate.Membership(sql.FieldNotIn(FieldSource, v...))
+}
+
+// DeactivatedAtEQ applies the EQ predicate on the "deactivated_at" field.
+func DeactivatedAtEQ(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtNEQ applies the NEQ predicate on the "deactivated_at" field.
+func DeactivatedAtNEQ(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldNEQ(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtIn applies the In predicate on the "deactivated_at" field.
+func DeactivatedAtIn(vs ...time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldIn(FieldDeactivatedAt, vs...))
+}
+
+// DeactivatedAtNotIn applies the NotIn predicate on the "deactivated_at" field.
+func DeactivatedAtNotIn(vs ...time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldNotIn(FieldDeactivatedAt, vs...))
+}
+
+// DeactivatedAtGT applies the GT predicate on the "deactivated_at" field.
+func DeactivatedAtGT(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldGT(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtGTE applies the GTE predicate on the "deactivated_at" field.
+func DeactivatedAtGTE(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldGTE(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtLT applies the LT predicate on the "deactivated_at" field.
+func DeactivatedAtLT(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldLT(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtLTE applies the LTE predicate on the "deactivated_at" field.
+func DeactivatedAtLTE(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldLTE(FieldDeactivatedAt, v))
+}
+
+// DeactivatedAtIsNil applies the IsNil predicate on the "deactivated_at" field.
+func DeactivatedAtIsNil() predicate.Membership {
+	return predicate.Membership(sql.FieldIsNull(FieldDeactivatedAt))
+}
+
+// DeactivatedAtNotNil applies the NotNil predicate on the "deactivated_at" field.
+func DeactivatedAtNotNil() predicate.Membership {
+	return predicate.Membership(sql.FieldNotNull(FieldDeactivatedAt))
+}
+
+// DeactivatedByEQ applies the EQ predicate on the "deactivated_by" field.
+func DeactivatedByEQ(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByNEQ applies the NEQ predicate on the "deactivated_by" field.
+func DeactivatedByNEQ(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldNEQ(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByIn applies the In predicate on the "deactivated_by" field.
+func DeactivatedByIn(vs ...int64) predicate.Membership {
+	return predicate.Membership(sql.FieldIn(FieldDeactivatedBy, vs...))
+}
+
+// DeactivatedByNotIn applies the NotIn predicate on the "deactivated_by" field.
+func DeactivatedByNotIn(vs ...int64) predicate.Membership {
+	return predicate.Membership(sql.FieldNotIn(FieldDeactivatedBy, vs...))
+}
+
+// DeactivatedByGT applies the GT predicate on the "deactivated_by" field.
+func DeactivatedByGT(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldGT(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByGTE applies the GTE predicate on the "deactivated_by" field.
+func DeactivatedByGTE(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldGTE(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByLT applies the LT predicate on the "deactivated_by" field.
+func DeactivatedByLT(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldLT(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByLTE applies the LTE predicate on the "deactivated_by" field.
+func DeactivatedByLTE(v int64) predicate.Membership {
+	return predicate.Membership(sql.FieldLTE(FieldDeactivatedBy, v))
+}
+
+// DeactivatedByIsNil applies the IsNil predicate on the "deactivated_by" field.
+func DeactivatedByIsNil() predicate.Membership {
+	return predicate.Membership(sql.FieldIsNull(FieldDeactivatedBy))
+}
+
+// DeactivatedByNotNil applies the NotNil predicate on the "deactivated_by" field.
+func DeactivatedByNotNil() predicate.Membership {
+	return predicate.Membership(sql.FieldNotNull(FieldDeactivatedBy))
 }
 
 // SecondFactorRemindedAtEQ applies the EQ predicate on the "second_factor_reminded_at" field.

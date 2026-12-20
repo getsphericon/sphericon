@@ -132,6 +132,8 @@ type Tx struct {
 	Invitation *InvitationClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
+	// JoinLink is the client for interacting with the JoinLink builders.
+	JoinLink *JoinLinkClient
 	// KnownHost is the client for interacting with the KnownHost builders.
 	KnownHost *KnownHostClient
 	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
@@ -470,6 +472,7 @@ func (tx *Tx) init() {
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.JoinDomain = NewJoinDomainClient(tx.config)
+	tx.JoinLink = NewJoinLinkClient(tx.config)
 	tx.KnownHost = NewKnownHostClient(tx.config)
 	tx.LegalDocumentDraft = NewLegalDocumentDraftClient(tx.config)
 	tx.LegalDocumentVersion = NewLegalDocumentVersionClient(tx.config)

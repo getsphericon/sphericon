@@ -1230,10 +1230,12 @@ type Invoker interface {
 	SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate invokes SiteInvitations_create operation.
 	//
-	// Invite an email address; the accept link is returned once.
+	// Invite email addresses with one role; each accept link is returned once. The Workspace may invite a
+	// limited number of addresses a day: a request that would pass it is refused whole (409) and says how
+	// many remain.
 	//
 	// POST /workspaces/{workspaceId}/invitations
-	SiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationResponse, error)
+	SiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationsResponse, error)
 	// SiteInvitationsDelete invokes SiteInvitations_delete operation.
 	//
 	// Revoke a pending invitation.
@@ -1246,6 +1248,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/invitations
 	SiteInvitationsList(ctx context.Context, params SiteInvitationsListParams) ([]SiteInvitationResource, error)
+	// SiteInvitationsResend invokes SiteInvitations_resend operation.
+	//
+	// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
+	// once. It counts against the daily limit as an invite does (409 past it).
+	//
+	// POST /workspaces/{workspaceId}/invitations/{id}/resend
+	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error)
 	// SiteJoinDomainsAdd invokes SiteJoinDomains_add operation.
 	//
 	// Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
@@ -1275,6 +1284,26 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/join-domains/{id}/verify
 	SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (*SiteJoinDomainResource, error)
+	// SiteJoinLinkCreate invokes SiteJoinLink_create operation.
+	//
+	// Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
+	// `join_link.create`.
+	//
+	// POST /workspaces/{workspaceId}/join-link
+	SiteJoinLinkCreate(ctx context.Context, request *SiteCreateJoinLinkInput, params SiteJoinLinkCreateParams) (*SiteJoinLinkResource, error)
+	// SiteJoinLinkGet invokes SiteJoinLink_get operation.
+	//
+	// Read the Join link (Owner and Admin only).
+	//
+	// GET /workspaces/{workspaceId}/join-link
+	SiteJoinLinkGet(ctx context.Context, params SiteJoinLinkGetParams) (*SiteJoinLinkResource, error)
+	// SiteJoinLinkRevoke invokes SiteJoinLink_revoke operation.
+	//
+	// Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
+	// `join_link.revoke`.
+	//
+	// DELETE /workspaces/{workspaceId}/join-link
+	SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) error
 	// SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
 	//
 	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
@@ -1295,9 +1324,20 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/live-events
 	SiteLiveEventsList(ctx context.Context, params SiteLiveEventsListParams) (*SiteLiveEventsListOK, error)
+	// SiteMembershipsDeactivate invokes SiteMemberships_deactivate operation.
+	//
+	// Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent
+	// connections in the Workspace are revoked, and they stay listed as Deactivated until a Reactivation
+	// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
+	// (409). Takes no body. 409 when the member is already Deactivated.
+	//
+	// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+	SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsDelete invokes SiteMemberships_delete operation.
 	//
-	// Remove a member (owner/admin only; the last owner cannot be removed).
+	// Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join
+	// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
+	// Deactivated.
 	//
 	// DELETE /workspaces/{workspaceId}/memberships/{id}
 	SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error
@@ -1307,6 +1347,14 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/memberships
 	SiteMembershipsList(ctx context.Context, params SiteMembershipsListParams) ([]SiteMembershipResource, error)
+	// SiteMembershipsReactivate invokes SiteMemberships_reactivate operation.
+	//
+	// Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections
+	// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
+	// 409 when the member is not Deactivated.
+	//
+	// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+	SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsResetSecondFactor invokes SiteMemberships_resetSecondFactor operation.
 	//
 	// Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
@@ -1586,6 +1634,22 @@ type Invoker interface {
 	//
 	// GET /invitations/{token}
 	SitePublicInvitationsLookup(ctx context.Context, params SitePublicInvitationsLookupParams) (*SiteInvitationLookupResult, error)
+	// SitePublicJoinLinksAccept invokes SitePublicJoinLinks_accept operation.
+	//
+	// Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing
+	// member joins nothing and gets the workspace. 401 without a session, 404 for a link that admits
+	// nobody, 403 for a Deactivated member ("Your access to this Workspace was removed. Ask an Owner or
+	// Admin.").
+	//
+	// POST /join-links/{token}/accept
+	SitePublicJoinLinksAccept(ctx context.Context, params SitePublicJoinLinksAcceptParams) (*SiteJoinedWorkspace, error)
+	// SitePublicJoinLinksLookup invokes SitePublicJoinLinks_lookup operation.
+	//
+	// Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+	// replaced or ended, or whose workspace admits nobody.
+	//
+	// GET /join-links/{token}
+	SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (*SiteJoinLinkLookupResult, error)
 	// SitePublicPreferencesGrantTracking invokes SitePublicPreferences_grantTracking operation.
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.
@@ -7342,6 +7406,23 @@ func (c *Client) sendSiteAuthSigninStart(ctx context.Context, params SiteAuthSig
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Invitation.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "join" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "join",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Join.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -27989,15 +28070,17 @@ func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *SiteUp
 
 // SiteInvitationsCreate invokes SiteInvitations_create operation.
 //
-// Invite an email address; the accept link is returned once.
+// Invite email addresses with one role; each accept link is returned once. The Workspace may invite a
+// limited number of addresses a day: a request that would pass it is refused whole (409) and says how
+// many remain.
 //
 // POST /workspaces/{workspaceId}/invitations
-func (c *Client) SiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationResponse, error) {
+func (c *Client) SiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationsResponse, error) {
 	res, err := c.sendSiteInvitationsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (res *SiteCreateInvitationResponse, err error) {
+func (c *Client) sendSiteInvitationsCreate(ctx context.Context, request *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (res *SiteCreateInvitationsResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteInvitations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -28409,6 +28492,164 @@ func (c *Client) sendSiteInvitationsList(ctx context.Context, params SiteInvitat
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteInvitationsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteInvitationsResend invokes SiteInvitations_resend operation.
+//
+// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
+// once. It counts against the daily limit as an invite does (409 past it).
+//
+// POST /workspaces/{workspaceId}/invitations/{id}/resend
+func (c *Client) SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error) {
+	res, err := c.sendSiteInvitationsResend(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (res *SiteIssuedInvitation, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteInvitations_resend"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/invitations/{id}/resend"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteInvitationsResendOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/invitations/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/resend"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteInvitationsResendOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteInvitationsResendResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -29007,6 +29248,416 @@ func (c *Client) sendSiteJoinDomainsVerify(ctx context.Context, params SiteJoinD
 	return result, nil
 }
 
+// SiteJoinLinkCreate invokes SiteJoinLink_create operation.
+//
+// Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
+// `join_link.create`.
+//
+// POST /workspaces/{workspaceId}/join-link
+func (c *Client) SiteJoinLinkCreate(ctx context.Context, request *SiteCreateJoinLinkInput, params SiteJoinLinkCreateParams) (*SiteJoinLinkResource, error) {
+	res, err := c.sendSiteJoinLinkCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteJoinLinkCreate(ctx context.Context, request *SiteCreateJoinLinkInput, params SiteJoinLinkCreateParams) (res *SiteJoinLinkResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteJoinLink_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-link"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteJoinLinkCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/join-link"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteJoinLinkCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteJoinLinkCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteJoinLinkCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteJoinLinkGet invokes SiteJoinLink_get operation.
+//
+// Read the Join link (Owner and Admin only).
+//
+// GET /workspaces/{workspaceId}/join-link
+func (c *Client) SiteJoinLinkGet(ctx context.Context, params SiteJoinLinkGetParams) (*SiteJoinLinkResource, error) {
+	res, err := c.sendSiteJoinLinkGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteJoinLinkGet(ctx context.Context, params SiteJoinLinkGetParams) (res *SiteJoinLinkResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteJoinLink_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-link"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteJoinLinkGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/join-link"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteJoinLinkGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteJoinLinkGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteJoinLinkRevoke invokes SiteJoinLink_revoke operation.
+//
+// Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
+// `join_link.revoke`.
+//
+// DELETE /workspaces/{workspaceId}/join-link
+func (c *Client) SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) error {
+	_, err := c.sendSiteJoinLinkRevoke(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) (res *SiteJoinLinkRevokeNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteJoinLink_revoke"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-link"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteJoinLinkRevokeOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/join-link"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteJoinLinkRevokeOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteJoinLinkRevokeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
 //
 // The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
@@ -29468,9 +30119,171 @@ func (c *Client) sendSiteLiveEventsList(ctx context.Context, params SiteLiveEven
 	return result, nil
 }
 
+// SiteMembershipsDeactivate invokes SiteMemberships_deactivate operation.
+//
+// Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent
+// connections in the Workspace are revoked, and they stay listed as Deactivated until a Reactivation
+// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
+// (409). Takes no body. 409 when the member is already Deactivated.
+//
+// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+func (c *Client) SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error) {
+	res, err := c.sendSiteMembershipsDeactivate(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (res *SiteMembershipResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteMemberships_deactivate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}/deactivate"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteMembershipsDeactivateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/memberships/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/deactivate"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteMembershipsDeactivateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteMembershipsDeactivateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteMembershipsDelete invokes SiteMemberships_delete operation.
 //
-// Remove a member (owner/admin only; the last owner cannot be removed).
+// Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join
+// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
+// Deactivated.
 //
 // DELETE /workspaces/{workspaceId}/memberships/{id}
 func (c *Client) SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error {
@@ -29752,6 +30565,165 @@ func (c *Client) sendSiteMembershipsList(ctx context.Context, params SiteMembers
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteMembershipsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteMembershipsReactivate invokes SiteMemberships_reactivate operation.
+//
+// Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections
+// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
+// 409 when the member is not Deactivated.
+//
+// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+func (c *Client) SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error) {
+	res, err := c.sendSiteMembershipsReactivate(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (res *SiteMembershipResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteMemberships_reactivate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}/reactivate"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteMembershipsReactivateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/memberships/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/reactivate"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteMembershipsReactivateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteMembershipsReactivateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -34977,6 +35949,240 @@ func (c *Client) sendSitePublicInvitationsLookup(ctx context.Context, params Sit
 
 	stage = "DecodeResponse"
 	result, err := decodeSitePublicInvitationsLookupResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicJoinLinksAccept invokes SitePublicJoinLinks_accept operation.
+//
+// Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing
+// member joins nothing and gets the workspace. 401 without a session, 404 for a link that admits
+// nobody, 403 for a Deactivated member ("Your access to this Workspace was removed. Ask an Owner or
+// Admin.").
+//
+// POST /join-links/{token}/accept
+func (c *Client) SitePublicJoinLinksAccept(ctx context.Context, params SitePublicJoinLinksAcceptParams) (*SiteJoinedWorkspace, error) {
+	res, err := c.sendSitePublicJoinLinksAccept(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicJoinLinksAccept(ctx context.Context, params SitePublicJoinLinksAcceptParams) (res *SiteJoinedWorkspace, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicJoinLinks_accept"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/join-links/{token}/accept"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicJoinLinksAcceptOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/join-links/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/accept"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SitePublicJoinLinksAcceptOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicJoinLinksAcceptResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicJoinLinksLookup invokes SitePublicJoinLinks_lookup operation.
+//
+// Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+// replaced or ended, or whose workspace admits nobody.
+//
+// GET /join-links/{token}
+func (c *Client) SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (*SiteJoinLinkLookupResult, error) {
+	res, err := c.sendSitePublicJoinLinksLookup(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (res *SiteJoinLinkLookupResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicJoinLinks_lookup"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/join-links/{token}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicJoinLinksLookupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/join-links/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicJoinLinksLookupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

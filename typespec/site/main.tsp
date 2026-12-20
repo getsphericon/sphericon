@@ -103,6 +103,7 @@ import "./resources/brand-kit.tsp";
 import "./resources/identity-secret.tsp";
 import "./resources/event-sources.tsp";
 import "./resources/join-domains.tsp";
+import "./resources/join-links.tsp";
 import "./resources/automations.tsp";
 import "./resources/onsite-forms.tsp";
 import "./resources/enrollments.tsp";

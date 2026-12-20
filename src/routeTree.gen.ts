@@ -32,6 +32,7 @@ import { Route as ConsoleActivateRouteImport } from './routes/console/activate.t
 import { Route as ConsoleLoginRouteImport } from './routes/console/login.tsx'
 import { Route as ForgotPasswordCheckEmailRouteImport } from './routes/forgot-password_/check-email.tsx'
 import { Route as InvitationsTokenRouteImport } from './routes/invitations/$token.tsx'
+import { Route as JoinTokenRouteImport } from './routes/join/$token.tsx'
 import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
 import { Route as LoginSecondFactorRouteImport } from './routes/login_/second-factor.tsx'
 import { Route as OauthConsentRouteImport } from './routes/oauth/consent.tsx'
@@ -286,6 +287,13 @@ const InvitationsTokenRoute = InvitationsTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/invitations/$token.lazy.tsx').then((d) => d.Route),
+)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/join/$token.lazy.tsx').then((d) => d.Route),
 )
 const LegalKeyRoute = LegalKeyRouteImport.update({
   id: '/legal/$key',
@@ -1288,6 +1296,7 @@ export interface FileRoutesByFullPath {
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
+  '/join/$token': typeof JoinTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -1409,6 +1418,7 @@ export interface FileRoutesByTo {
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
+  '/join/$token': typeof JoinTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -1531,6 +1541,7 @@ export interface FileRoutesById {
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password_/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
+  '/join/$token': typeof JoinTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login_/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -1658,6 +1669,7 @@ export interface FileRouteTypes {
     | '/console/login'
     | '/forgot-password/check-email'
     | '/invitations/$token'
+    | '/join/$token'
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
@@ -1779,6 +1791,7 @@ export interface FileRouteTypes {
     | '/console/login'
     | '/forgot-password/check-email'
     | '/invitations/$token'
+    | '/join/$token'
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
@@ -1900,6 +1913,7 @@ export interface FileRouteTypes {
     | '/console/login'
     | '/forgot-password_/check-email'
     | '/invitations/$token'
+    | '/join/$token'
     | '/legal/$key'
     | '/login_/second-factor'
     | '/oauth/consent'
@@ -2023,6 +2037,7 @@ export interface RootRouteChildren {
   WorkspacesWorkspaceIdRouteRoute: typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   ForgotPasswordCheckEmailRoute: typeof ForgotPasswordCheckEmailRoute
   InvitationsTokenRoute: typeof InvitationsTokenRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   LegalKeyRoute: typeof LegalKeyRoute
   LoginSecondFactorRoute: typeof LoginSecondFactorRoute
   OauthConsentRoute: typeof OauthConsentRoute
@@ -2191,6 +2206,13 @@ declare module '@tanstack/react-router' {
       path: '/invitations/$token'
       fullPath: '/invitations/$token'
       preLoaderRoute: typeof InvitationsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/$key': {
@@ -3310,6 +3332,7 @@ const rootRouteChildren: RootRouteChildren = {
   WorkspacesWorkspaceIdRouteRoute: WorkspacesWorkspaceIdRouteRouteWithChildren,
   ForgotPasswordCheckEmailRoute: ForgotPasswordCheckEmailRoute,
   InvitationsTokenRoute: InvitationsTokenRoute,
+  JoinTokenRoute: JoinTokenRoute,
   LegalKeyRoute: LegalKeyRoute,
   LoginSecondFactorRoute: LoginSecondFactorRoute,
   OauthConsentRoute: OauthConsentRoute,

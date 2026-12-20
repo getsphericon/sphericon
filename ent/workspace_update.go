@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -657,6 +658,40 @@ func (_u *WorkspaceUpdate) SetDomainJoinEnabled(v bool) *WorkspaceUpdate {
 func (_u *WorkspaceUpdate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUpdate {
 	if v != nil {
 		_u.SetDomainJoinEnabled(*v)
+	}
+	return _u
+}
+
+// SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
+func (_u *WorkspaceUpdate) SetDomainJoinOpenerID(v int64) *WorkspaceUpdate {
+	_u.mutation.SetDomainJoinOpenerID(v)
+	return _u
+}
+
+// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetDomainJoinOpenerID(*v)
+	}
+	return _u
+}
+
+// ClearDomainJoinOpenerID clears the value of the "domain_join_opener_id" field.
+func (_u *WorkspaceUpdate) ClearDomainJoinOpenerID() *WorkspaceUpdate {
+	_u.mutation.ClearDomainJoinOpenerID()
+	return _u
+}
+
+// SetDomainJoinNotify sets the "domain_join_notify" field.
+func (_u *WorkspaceUpdate) SetDomainJoinNotify(v bool) *WorkspaceUpdate {
+	_u.mutation.SetDomainJoinNotify(v)
+	return _u
+}
+
+// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableDomainJoinNotify(v *bool) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetDomainJoinNotify(*v)
 	}
 	return _u
 }
@@ -1355,6 +1390,11 @@ func (_u *WorkspaceUpdate) AddJoinDomains(v ...*JoinDomain) *WorkspaceUpdate {
 	return _u.AddJoinDomainIDs(ids...)
 }
 
+// SetDomainJoinOpener sets the "domain_join_opener" edge to the Membership entity.
+func (_u *WorkspaceUpdate) SetDomainJoinOpener(v *Membership) *WorkspaceUpdate {
+	return _u.SetDomainJoinOpenerID(v.ID)
+}
+
 // AddTrackingDomainIDs adds the "tracking_domains" edge to the TrackingDomain entity by IDs.
 func (_u *WorkspaceUpdate) AddTrackingDomainIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddTrackingDomainIDs(ids...)
@@ -1848,6 +1888,21 @@ func (_u *WorkspaceUpdate) AddIdentitySecrets(v ...*IdentitySecret) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddIdentitySecretIDs(ids...)
+}
+
+// AddJoinLinkIDs adds the "join_links" edge to the JoinLink entity by IDs.
+func (_u *WorkspaceUpdate) AddJoinLinkIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddJoinLinkIDs(ids...)
+	return _u
+}
+
+// AddJoinLinks adds the "join_links" edges to the JoinLink entity.
+func (_u *WorkspaceUpdate) AddJoinLinks(v ...*JoinLink) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddJoinLinkIDs(ids...)
 }
 
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
@@ -3015,6 +3070,12 @@ func (_u *WorkspaceUpdate) RemoveJoinDomains(v ...*JoinDomain) *WorkspaceUpdate 
 	return _u.RemoveJoinDomainIDs(ids...)
 }
 
+// ClearDomainJoinOpener clears the "domain_join_opener" edge to the Membership entity.
+func (_u *WorkspaceUpdate) ClearDomainJoinOpener() *WorkspaceUpdate {
+	_u.mutation.ClearDomainJoinOpener()
+	return _u
+}
+
 // ClearTrackingDomains clears all "tracking_domains" edges to the TrackingDomain entity.
 func (_u *WorkspaceUpdate) ClearTrackingDomains() *WorkspaceUpdate {
 	_u.mutation.ClearTrackingDomains()
@@ -3706,6 +3767,27 @@ func (_u *WorkspaceUpdate) RemoveIdentitySecrets(v ...*IdentitySecret) *Workspac
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIdentitySecretIDs(ids...)
+}
+
+// ClearJoinLinks clears all "join_links" edges to the JoinLink entity.
+func (_u *WorkspaceUpdate) ClearJoinLinks() *WorkspaceUpdate {
+	_u.mutation.ClearJoinLinks()
+	return _u
+}
+
+// RemoveJoinLinkIDs removes the "join_links" edge to JoinLink entities by IDs.
+func (_u *WorkspaceUpdate) RemoveJoinLinkIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveJoinLinkIDs(ids...)
+	return _u
+}
+
+// RemoveJoinLinks removes "join_links" edges to JoinLink entities.
+func (_u *WorkspaceUpdate) RemoveJoinLinks(v ...*JoinLink) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveJoinLinkIDs(ids...)
 }
 
 // ClearAutomations clears all "automations" edges to the Automation entity.
@@ -4668,6 +4750,9 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.DomainJoinNotify(); ok {
+		_spec.SetField(workspace.FieldDomainJoinNotify, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.RequireTrackerConsent(); ok {
 		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
@@ -6174,6 +6259,35 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DomainJoinOpenerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.DomainJoinOpenerTable,
+			Columns: []string{workspace.DomainJoinOpenerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DomainJoinOpenerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.DomainJoinOpenerTable,
+			Columns: []string{workspace.DomainJoinOpenerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.TrackingDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7652,6 +7766,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(identitysecret.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.JoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedJoinLinksIDs(); len(nodes) > 0 && !_u.mutation.JoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.JoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -9619,6 +9778,40 @@ func (_u *WorkspaceUpdateOne) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUp
 	return _u
 }
 
+// SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
+func (_u *WorkspaceUpdateOne) SetDomainJoinOpenerID(v int64) *WorkspaceUpdateOne {
+	_u.mutation.SetDomainJoinOpenerID(v)
+	return _u
+}
+
+// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetDomainJoinOpenerID(*v)
+	}
+	return _u
+}
+
+// ClearDomainJoinOpenerID clears the value of the "domain_join_opener_id" field.
+func (_u *WorkspaceUpdateOne) ClearDomainJoinOpenerID() *WorkspaceUpdateOne {
+	_u.mutation.ClearDomainJoinOpenerID()
+	return _u
+}
+
+// SetDomainJoinNotify sets the "domain_join_notify" field.
+func (_u *WorkspaceUpdateOne) SetDomainJoinNotify(v bool) *WorkspaceUpdateOne {
+	_u.mutation.SetDomainJoinNotify(v)
+	return _u
+}
+
+// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableDomainJoinNotify(v *bool) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetDomainJoinNotify(*v)
+	}
+	return _u
+}
+
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (_u *WorkspaceUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceUpdateOne {
 	_u.mutation.SetRequireTrackerConsent(v)
@@ -10313,6 +10506,11 @@ func (_u *WorkspaceUpdateOne) AddJoinDomains(v ...*JoinDomain) *WorkspaceUpdateO
 	return _u.AddJoinDomainIDs(ids...)
 }
 
+// SetDomainJoinOpener sets the "domain_join_opener" edge to the Membership entity.
+func (_u *WorkspaceUpdateOne) SetDomainJoinOpener(v *Membership) *WorkspaceUpdateOne {
+	return _u.SetDomainJoinOpenerID(v.ID)
+}
+
 // AddTrackingDomainIDs adds the "tracking_domains" edge to the TrackingDomain entity by IDs.
 func (_u *WorkspaceUpdateOne) AddTrackingDomainIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddTrackingDomainIDs(ids...)
@@ -10806,6 +11004,21 @@ func (_u *WorkspaceUpdateOne) AddIdentitySecrets(v ...*IdentitySecret) *Workspac
 		ids[i] = v[i].ID
 	}
 	return _u.AddIdentitySecretIDs(ids...)
+}
+
+// AddJoinLinkIDs adds the "join_links" edge to the JoinLink entity by IDs.
+func (_u *WorkspaceUpdateOne) AddJoinLinkIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddJoinLinkIDs(ids...)
+	return _u
+}
+
+// AddJoinLinks adds the "join_links" edges to the JoinLink entity.
+func (_u *WorkspaceUpdateOne) AddJoinLinks(v ...*JoinLink) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddJoinLinkIDs(ids...)
 }
 
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
@@ -11973,6 +12186,12 @@ func (_u *WorkspaceUpdateOne) RemoveJoinDomains(v ...*JoinDomain) *WorkspaceUpda
 	return _u.RemoveJoinDomainIDs(ids...)
 }
 
+// ClearDomainJoinOpener clears the "domain_join_opener" edge to the Membership entity.
+func (_u *WorkspaceUpdateOne) ClearDomainJoinOpener() *WorkspaceUpdateOne {
+	_u.mutation.ClearDomainJoinOpener()
+	return _u
+}
+
 // ClearTrackingDomains clears all "tracking_domains" edges to the TrackingDomain entity.
 func (_u *WorkspaceUpdateOne) ClearTrackingDomains() *WorkspaceUpdateOne {
 	_u.mutation.ClearTrackingDomains()
@@ -12664,6 +12883,27 @@ func (_u *WorkspaceUpdateOne) RemoveIdentitySecrets(v ...*IdentitySecret) *Works
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIdentitySecretIDs(ids...)
+}
+
+// ClearJoinLinks clears all "join_links" edges to the JoinLink entity.
+func (_u *WorkspaceUpdateOne) ClearJoinLinks() *WorkspaceUpdateOne {
+	_u.mutation.ClearJoinLinks()
+	return _u
+}
+
+// RemoveJoinLinkIDs removes the "join_links" edge to JoinLink entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveJoinLinkIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveJoinLinkIDs(ids...)
+	return _u
+}
+
+// RemoveJoinLinks removes "join_links" edges to JoinLink entities.
+func (_u *WorkspaceUpdateOne) RemoveJoinLinks(v ...*JoinLink) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveJoinLinkIDs(ids...)
 }
 
 // ClearAutomations clears all "automations" edges to the Automation entity.
@@ -13656,6 +13896,9 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.DomainJoinNotify(); ok {
+		_spec.SetField(workspace.FieldDomainJoinNotify, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.RequireTrackerConsent(); ok {
 		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
@@ -15162,6 +15405,35 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DomainJoinOpenerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.DomainJoinOpenerTable,
+			Columns: []string{workspace.DomainJoinOpenerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DomainJoinOpenerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.DomainJoinOpenerTable,
+			Columns: []string{workspace.DomainJoinOpenerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.TrackingDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -16640,6 +16912,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(identitysecret.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.JoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedJoinLinksIDs(); len(nodes) > 0 && !_u.mutation.JoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.JoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

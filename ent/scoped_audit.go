@@ -1171,6 +1171,8 @@ func (e *Workspace) auditFields() map[string]any {
 		"attribution_window_days":     e.AttributionWindowDays,
 		"send_cap":                    derefAudit(e.SendCap),
 		"domain_join_enabled":         e.DomainJoinEnabled,
+		"domain_join_opener_id":       derefAudit(e.DomainJoinOpenerID),
+		"domain_join_notify":          e.DomainJoinNotify,
 		"require_tracker_consent":     e.RequireTrackerConsent,
 		"link_identity_enabled":       e.LinkIdentityEnabled,
 		"link_identity_hosts":         e.LinkIdentityHosts,

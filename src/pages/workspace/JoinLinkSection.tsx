@@ -1,0 +1,148 @@
+import { Box, Button, Checkbox, Group, Stack, Text } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { CopyField } from '../../components/CopyField.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
+import {
+  siteJoinLinkCreateMutation,
+  siteJoinLinkGetOptions,
+  siteJoinLinkRevokeMutation,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+
+// useJoinLinkCreate makes (or replaces) the Join link with the creator's answer to "Tell me when
+// someone joins".
+function useJoinLinkCreate(workspaceId: string) {
+  const { t } = useTranslation()
+  const mutation = useResourceMutation({
+    mutation: siteJoinLinkCreateMutation(),
+    successMessage: t(($) => $.joinLink.created),
+    errorTitle: t(($) => $.joinLink.createError),
+  })
+  return {
+    pending: mutation.isPending,
+    create: (notifyMe: boolean) => mutation.mutate({ path: { workspaceId }, body: { notifyMe } }),
+  }
+}
+
+// JoinLinkField is the Join link to copy, or Create link while the Workspace has none, which the
+// invite dialog shows below the addresses (ADR 0317). It needs members:manage, as the dialog does.
+export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const link = useQuery(siteJoinLinkGetOptions({ path: { workspaceId } }))
+  const { create, pending } = useJoinLinkCreate(workspaceId)
+
+  if (!link.isSuccess) {
+    return null
+  }
+  return link.data.url ? (
+    <CopyField
+      label={t(($) => $.joinLink.title)}
+      description={t(($) => $.joinLink.dialogHint)}
+      value={link.data.url}
+    />
+  ) : (
+    <Stack gap="xs">
+      <Text size="sm">{t(($) => $.joinLink.dialogNone)}</Text>
+      <Button
+        type="button"
+        variant="default"
+        loading={pending}
+        onClick={() => create(true)}
+        w="fit-content"
+      >
+        {t(($) => $.joinLink.create)}
+      </Button>
+    </Stack>
+  )
+}
+
+// JoinLinkSection is the "Join link" panel of the Access tab: the link with its expiry to copy,
+// Create new link (the old one ends at once) and Revoke, or Create link while there is none. Each
+// creation asks "Tell me when someone joins", ticked by default; the Workspace keeps it with the
+// link. It needs members:manage: the page does not render it for anyone else, and the API refuses
+// them.
+export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const { formatDate } = useFormat()
+  const confirm = useConfirmation()
+  const link = useQuery(siteJoinLinkGetOptions({ path: { workspaceId } }))
+  const { create, pending } = useJoinLinkCreate(workspaceId)
+  const [notifyMe, setNotifyMe] = useState(true)
+  const revoke = useResourceMutation({
+    mutation: siteJoinLinkRevokeMutation(),
+    successMessage: t(($) => $.joinLink.revoked),
+    errorTitle: t(($) => $.joinLink.revokeError),
+  })
+
+  return (
+    <Box>
+      <PageHeader order={4} title={t(($) => $.joinLink.title)} />
+      <Stack gap="sm">
+        <Text size="sm" variant="description">
+          {t(($) => $.joinLink.description)}
+        </Text>
+        {link.isError ? <Text c="red">{t(($) => $.joinLink.loadError)}</Text> : null}
+        {link.data?.url ? (
+          <>
+            <CopyField label={t(($) => $.joinLink.title)} value={link.data.url} />
+            {link.data.expiresAt ? (
+              <Text size="sm" c="dimmed">
+                {t(($) => $.joinLink.expires, { date: formatDate(link.data.expiresAt) })}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
+        <Checkbox
+          label={t(($) => $.joinLink.notifyMe)}
+          description={t(($) => $.joinLink.notifyMeDescription)}
+          checked={notifyMe}
+          onChange={(event) => setNotifyMe(event.currentTarget.checked)}
+        />
+        <Group>
+          {link.isSuccess && link.data.url ? (
+            <>
+              <Button
+                variant="default"
+                loading={pending}
+                onClick={() =>
+                  confirm({
+                    title: t(($) => $.joinLink.replaceConfirmTitle),
+                    description: t(($) => $.joinLink.replaceConfirmDescription),
+                    confirmLabel: t(($) => $.joinLink.replace),
+                    onConfirm: () => create(notifyMe),
+                  })
+                }
+              >
+                {t(($) => $.joinLink.replace)}
+              </Button>
+              <Button
+                variant="default"
+                color="red"
+                loading={revoke.isPending}
+                onClick={() =>
+                  confirm({
+                    title: t(($) => $.joinLink.revokeConfirmTitle),
+                    description: t(($) => $.joinLink.revokeConfirmDescription),
+                    confirmLabel: t(($) => $.joinLink.revoke),
+                    onConfirm: () => revoke.mutate({ path: { workspaceId } }),
+                  })
+                }
+              >
+                {t(($) => $.joinLink.revoke)}
+              </Button>
+            </>
+          ) : (
+            <Button loading={pending} disabled={!link.isSuccess} onClick={() => create(notifyMe)}>
+              {t(($) => $.joinLink.create)}
+            </Button>
+          )}
+        </Group>
+      </Stack>
+    </Box>
+  )
+}

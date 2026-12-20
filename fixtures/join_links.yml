@@ -1,0 +1,10 @@
+# InRazedAll: its join link row (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_inrazedall" }}'
+  token_hash: '{{ secretHash "join_fixture_token_inrazedall" }}'
+  created_by: 1
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 985000
