@@ -907,7 +907,8 @@ export const systemEventCatalogue = {
     "erasure": "anonymize",
     "anonymousProperties": [],
     "filterKeys": [
-      "integrationId"
+      "integrationId",
+      "via"
     ],
     "channelUses": [
       {
@@ -915,17 +916,18 @@ export const systemEventCatalogue = {
         "uses": {
           "history": true,
           "count": true,
-          "rule": true,
-          "start": true,
-          "exit": true,
-          "goal": true,
-          "wait": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
           "webhook": true
         }
       }
     ],
     "filterKinds": {
-      "integrationId": "integer"
+      "integrationId": "integer",
+      "via": "string"
     }
   },
   "telegram.received": {

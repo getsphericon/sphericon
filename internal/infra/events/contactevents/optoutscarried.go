@@ -66,6 +66,6 @@ func (e *OptOutsCarried) Project() events.Projection {
 	}
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactOptOutsCarried, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
-		OccurredAt: e.ObservedAt, Properties: map[string]any{"channel": e.Channel, "via": e.Via, "sources": sources},
+		OccurredAt: e.ObservedAt, Properties: map[string]any{"channel": e.Channel, events.ViaProperty: e.Via, "sources": sources},
 	}
 }

@@ -60,6 +60,11 @@ func (e *BindingChange) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
+func (e *TelegramUnbound) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = TelegramUnbound{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration, Via: systemevent.TelegramUnboundGone}
+	return e
+}
+
 func (e *TelegramReceived) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramReceived{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration, Text: "Hello"}
 	return e

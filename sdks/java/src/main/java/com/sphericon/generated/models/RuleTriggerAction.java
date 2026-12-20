@@ -25,7 +25,6 @@ public enum RuleTriggerAction implements ValuedEnum {
     AutomationGoal_reached("automation.goal_reached"),
     AutomationExited("automation.exited"),
     TelegramBound("telegram.bound"),
-    TelegramUnbound("telegram.unbound"),
     TelegramReceived("telegram.received"),
     TelegramUnsubscribed("telegram.unsubscribed"),
     TelegramResubscribed("telegram.resubscribed"),
@@ -66,7 +65,6 @@ public enum RuleTriggerAction implements ValuedEnum {
             case "automation.goal_reached": return AutomationGoal_reached;
             case "automation.exited": return AutomationExited;
             case "telegram.bound": return TelegramBound;
-            case "telegram.unbound": return TelegramUnbound;
             case "telegram.received": return TelegramReceived;
             case "telegram.unsubscribed": return TelegramUnsubscribed;
             case "telegram.resubscribed": return TelegramResubscribed;

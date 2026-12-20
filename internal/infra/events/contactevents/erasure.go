@@ -15,6 +15,7 @@ func (*EngagementTrackingDenied) OnErasure() events.Erasure  { return events.Era
 func (*ContactTagChange) OnErasure() events.Erasure          { return events.ErasureDeleted }
 func (*ContactFieldChanged) OnErasure() events.Erasure       { return events.ErasureDeleted }
 func (*BindingChange) OnErasure() events.Erasure             { return events.ErasureKept }
+func (*TelegramUnbound) OnErasure() events.Erasure           { return events.ErasureKept }
 func (*TelegramReceived) OnErasure() events.Erasure          { return events.ErasureDeleted }
 func (*TelegramUnsubscribed) OnErasure() events.Erasure      { return events.ErasureKept }
 func (*SmsUnsubscribed) OnErasure() events.Erasure           { return events.ErasureKept }

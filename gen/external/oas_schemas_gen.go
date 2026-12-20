@@ -4653,7 +4653,6 @@ const (
 	AutomationExitActionAutomationGoalReached             AutomationExitAction = "automation.goal_reached"
 	AutomationExitActionAutomationExited                  AutomationExitAction = "automation.exited"
 	AutomationExitActionTelegramBound                     AutomationExitAction = "telegram.bound"
-	AutomationExitActionTelegramUnbound                   AutomationExitAction = "telegram.unbound"
 	AutomationExitActionTelegramReceived                  AutomationExitAction = "telegram.received"
 	AutomationExitActionTelegramUnsubscribed              AutomationExitAction = "telegram.unsubscribed"
 	AutomationExitActionSMSReceived                       AutomationExitAction = "sms.received"
@@ -4687,7 +4686,6 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionAutomationGoalReached,
 		AutomationExitActionAutomationExited,
 		AutomationExitActionTelegramBound,
-		AutomationExitActionTelegramUnbound,
 		AutomationExitActionTelegramReceived,
 		AutomationExitActionTelegramUnsubscribed,
 		AutomationExitActionSMSReceived,
@@ -4738,8 +4736,6 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionAutomationExited:
 		return []byte(s), nil
 	case AutomationExitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationExitActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationExitActionTelegramReceived:
 		return []byte(s), nil
@@ -4821,9 +4817,6 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-		return nil
-	case AutomationExitActionTelegramUnbound:
-		*s = AutomationExitActionTelegramUnbound
 		return nil
 	case AutomationExitActionTelegramReceived:
 		*s = AutomationExitActionTelegramReceived
@@ -5330,7 +5323,6 @@ const (
 	AutomationGoalActionAutomationGoalReached             AutomationGoalAction = "automation.goal_reached"
 	AutomationGoalActionAutomationExited                  AutomationGoalAction = "automation.exited"
 	AutomationGoalActionTelegramBound                     AutomationGoalAction = "telegram.bound"
-	AutomationGoalActionTelegramUnbound                   AutomationGoalAction = "telegram.unbound"
 	AutomationGoalActionTelegramReceived                  AutomationGoalAction = "telegram.received"
 	AutomationGoalActionTelegramUnsubscribed              AutomationGoalAction = "telegram.unsubscribed"
 	AutomationGoalActionSMSReceived                       AutomationGoalAction = "sms.received"
@@ -5364,7 +5356,6 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionAutomationGoalReached,
 		AutomationGoalActionAutomationExited,
 		AutomationGoalActionTelegramBound,
-		AutomationGoalActionTelegramUnbound,
 		AutomationGoalActionTelegramReceived,
 		AutomationGoalActionTelegramUnsubscribed,
 		AutomationGoalActionSMSReceived,
@@ -5415,8 +5406,6 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionAutomationExited:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramBound:
-		return []byte(s), nil
-	case AutomationGoalActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramReceived:
 		return []byte(s), nil
@@ -5498,9 +5487,6 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-		return nil
-	case AutomationGoalActionTelegramUnbound:
-		*s = AutomationGoalActionTelegramUnbound
 		return nil
 	case AutomationGoalActionTelegramReceived:
 		*s = AutomationGoalActionTelegramReceived
@@ -7519,7 +7505,6 @@ const (
 	AutomationStartActionAutomationGoalReached             AutomationStartAction = "automation.goal_reached"
 	AutomationStartActionAutomationExited                  AutomationStartAction = "automation.exited"
 	AutomationStartActionTelegramBound                     AutomationStartAction = "telegram.bound"
-	AutomationStartActionTelegramUnbound                   AutomationStartAction = "telegram.unbound"
 	AutomationStartActionTelegramReceived                  AutomationStartAction = "telegram.received"
 	AutomationStartActionTelegramUnsubscribed              AutomationStartAction = "telegram.unsubscribed"
 	AutomationStartActionSMSReceived                       AutomationStartAction = "sms.received"
@@ -7553,7 +7538,6 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionAutomationGoalReached,
 		AutomationStartActionAutomationExited,
 		AutomationStartActionTelegramBound,
-		AutomationStartActionTelegramUnbound,
 		AutomationStartActionTelegramReceived,
 		AutomationStartActionTelegramUnsubscribed,
 		AutomationStartActionSMSReceived,
@@ -7604,8 +7588,6 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionAutomationExited:
 		return []byte(s), nil
 	case AutomationStartActionTelegramBound:
-		return []byte(s), nil
-	case AutomationStartActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationStartActionTelegramReceived:
 		return []byte(s), nil
@@ -7687,9 +7669,6 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-		return nil
-	case AutomationStartActionTelegramUnbound:
-		*s = AutomationStartActionTelegramUnbound
 		return nil
 	case AutomationStartActionTelegramReceived:
 		*s = AutomationStartActionTelegramReceived
@@ -9903,7 +9882,6 @@ const (
 	AutomationWaitActionAutomationGoalReached             AutomationWaitAction = "automation.goal_reached"
 	AutomationWaitActionAutomationExited                  AutomationWaitAction = "automation.exited"
 	AutomationWaitActionTelegramBound                     AutomationWaitAction = "telegram.bound"
-	AutomationWaitActionTelegramUnbound                   AutomationWaitAction = "telegram.unbound"
 	AutomationWaitActionTelegramReceived                  AutomationWaitAction = "telegram.received"
 	AutomationWaitActionTelegramUnsubscribed              AutomationWaitAction = "telegram.unsubscribed"
 	AutomationWaitActionSMSReceived                       AutomationWaitAction = "sms.received"
@@ -9937,7 +9915,6 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionAutomationGoalReached,
 		AutomationWaitActionAutomationExited,
 		AutomationWaitActionTelegramBound,
-		AutomationWaitActionTelegramUnbound,
 		AutomationWaitActionTelegramReceived,
 		AutomationWaitActionTelegramUnsubscribed,
 		AutomationWaitActionSMSReceived,
@@ -9988,8 +9965,6 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionAutomationExited:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationWaitActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramReceived:
 		return []byte(s), nil
@@ -10071,9 +10046,6 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-		return nil
-	case AutomationWaitActionTelegramUnbound:
-		*s = AutomationWaitActionTelegramUnbound
 		return nil
 	case AutomationWaitActionTelegramReceived:
 		*s = AutomationWaitActionTelegramReceived
@@ -55113,7 +55085,6 @@ const (
 	RuleTriggerActionAutomationGoalReached             RuleTriggerAction = "automation.goal_reached"
 	RuleTriggerActionAutomationExited                  RuleTriggerAction = "automation.exited"
 	RuleTriggerActionTelegramBound                     RuleTriggerAction = "telegram.bound"
-	RuleTriggerActionTelegramUnbound                   RuleTriggerAction = "telegram.unbound"
 	RuleTriggerActionTelegramReceived                  RuleTriggerAction = "telegram.received"
 	RuleTriggerActionTelegramUnsubscribed              RuleTriggerAction = "telegram.unsubscribed"
 	RuleTriggerActionTelegramResubscribed              RuleTriggerAction = "telegram.resubscribed"
@@ -55149,7 +55120,6 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionAutomationGoalReached,
 		RuleTriggerActionAutomationExited,
 		RuleTriggerActionTelegramBound,
-		RuleTriggerActionTelegramUnbound,
 		RuleTriggerActionTelegramReceived,
 		RuleTriggerActionTelegramUnsubscribed,
 		RuleTriggerActionTelegramResubscribed,
@@ -55202,8 +55172,6 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionAutomationExited:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramBound:
-		return []byte(s), nil
-	case RuleTriggerActionTelegramUnbound:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramReceived:
 		return []byte(s), nil
@@ -55289,9 +55257,6 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-		return nil
-	case RuleTriggerActionTelegramUnbound:
-		*s = RuleTriggerActionTelegramUnbound
 		return nil
 	case RuleTriggerActionTelegramReceived:
 		*s = RuleTriggerActionTelegramReceived

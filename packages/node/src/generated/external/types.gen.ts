@@ -1399,7 +1399,6 @@ export const AutomationExitAction = {
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   SMS_RECEIVED: 'sms.received',
@@ -1584,7 +1583,6 @@ export const AutomationGoalAction = {
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   SMS_RECEIVED: 'sms.received',
@@ -2347,7 +2345,6 @@ export const AutomationStartAction = {
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   SMS_RECEIVED: 'sms.received',
@@ -2727,7 +2724,6 @@ export const AutomationWaitAction = {
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   SMS_RECEIVED: 'sms.received',
@@ -13962,7 +13958,6 @@ export const RuleTriggerAction = {
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
@@ -16440,7 +16435,7 @@ export type TagResource = {
 };
 
 /**
- * The data of `telegram.bound` and `telegram.unbound`
+ * The data of `telegram.bound`
  */
 export type TelegramBindingWebhookData = {
   contactId: EntityId;
@@ -16992,17 +16987,56 @@ export type TelegramStepInput = {
   integrationId?: EntityId | null;
 };
 
+export type TelegramUnboundEventProperties = {
+  integrationId: number;
+  via: TelegramUnboundVia;
+  /**
+   * Set on `gone`, a machine observation (ADR 0301)
+   */
+  machine: boolean;
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type TelegramUnboundHistoryEvent = {
   action: 'telegram.unbound';
   channel: 'telegram';
-  properties: BindingEventProperties | null;
+  properties: TelegramUnboundEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
   redacted?: boolean;
+};
+
+/**
+ * Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`)
+ */
+export const TelegramUnboundVia = { MOVED: 'moved', GONE: 'gone' } as const;
+
+/**
+ * Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`)
+ */
+export type TelegramUnboundVia = typeof TelegramUnboundVia[keyof typeof TelegramUnboundVia];
+
+/**
+ * The data of `telegram.unbound`
+ */
+export type TelegramUnboundWebhookData = {
+  contactId: EntityId;
+  email: string | null;
+  /**
+   * The Telegram bot's Integration
+   */
+  integrationId: EntityId;
+  /**
+   * Why the Contact lost the chat
+   */
+  via: TelegramUnboundVia;
+  /**
+   * Set on `gone`, a machine observation (ADR 0301)
+   */
+  machine: boolean;
 };
 
 /**
@@ -17036,7 +17070,7 @@ export type TelegramUnboundWebhookEvent = {
   /**
    * What happened, shaped by `type`
    */
-  data: TelegramBindingWebhookData;
+  data: TelegramUnboundWebhookData;
 };
 
 /**

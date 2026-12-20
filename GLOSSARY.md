@@ -530,7 +530,9 @@ Destination (the Telegram user id) and when the current owner got it. A Contact 
 Bindings only; a Visitor's reaches nobody until a proven **Identify** hands it to the Contact.
 Whatever gives a Binding to a Contact records `telegram.bound` or `web_push.bound` for it, and
 whatever takes it from a Contact records `telegram.unbound` or `web_push.unbound` for that one; the
-same Contact binding again records nothing.
+same Contact binding again records nothing. Losing a Binding is a record that starts, ends or fires
+nothing: `telegram.unbound` says by its `via` whether the chat `moved` to another Contact or is
+`gone`, found by a send or reported by Telegram (ADR 0301).
 _Avoid_: Subscription (a rejected concept), endpoint, device, channel identity
 
 **Site message**:

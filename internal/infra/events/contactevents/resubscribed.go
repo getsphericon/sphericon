@@ -29,7 +29,7 @@ func (*EmailResubscribed) EventVersion() int            { return 1 }
 func (e *EmailResubscribed) Workspace() int64           { return e.WorkspaceID }
 func (e *EmailResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *EmailResubscribed) Project() events.Projection {
-	props := map[string]any{"source": e.Source, "via": e.Via}
+	props := map[string]any{"source": e.Source, events.ViaProperty: e.Via}
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	return events.Projection{
@@ -62,7 +62,7 @@ func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
 func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *TelegramResubscribed) Project() events.Projection {
 	props := map[string]any{events.DestinationProperty: e.Destination, "source": e.Source}
-	events.SetNonZero(props, "via", e.Via)
+	events.SetNonZero(props, events.ViaProperty, e.Via)
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)

@@ -70,14 +70,14 @@ func (e *ContactFieldChanged) fieldProperties() map[string]any {
 	return props
 }
 
-// BindingChange is a Binding becoming a Contact's (`<channel>.bound`) or leaving it for another
-// (`<channel>.unbound`), recorded in the transaction that moved it: on Telegram the `/start`'s, and
-// on any Channel a proven Identify's that hands a Visitor's Bindings over (ADR 0179). The
-// Integration is the one the Binding is on, a property `integrationId` a Trigger, a Rule or a
-// Segment may read. DedupID is unique per fact so that the same update's two events (one Contact's
-// unbound, another's bound) both stand and a redelivery of the update records neither twice.
+// BindingChange is a Binding becoming a Contact's (`<channel>.bound`), recorded in the transaction
+// that moved it: on Telegram the `/start`'s, and on any Channel a proven Identify's that hands a
+// Visitor's Bindings over (ADR 0179). The Integration is the one the Binding is on, a property
+// `integrationId` a Trigger, a Rule or a Segment may read. DedupID is unique per fact so that the
+// same update's two events (one Contact's unbound, another's bound) both stand and a redelivery of
+// the update records neither twice.
 type BindingChange struct {
-	Action        string `json:"action"` // <channel>.bound|<channel>.unbound: telegram.bound|telegram.unbound
+	Action        string `json:"action"` // <channel>.bound: telegram.bound
 	WorkspaceID   int64  `json:"workspaceId"`
 	ContactID     int64  `json:"contactId"`
 	Email         string `json:"email,omitempty"`
@@ -95,6 +95,35 @@ func (e *BindingChange) Project() events.Projection {
 		Properties: map[string]any{"integrationId": e.IntegrationID},
 	}
 }
+
+// TelegramUnbound is a Telegram chat leaving a Contact (telegram.unbound), recorded in the
+// transaction that took it: the chat moved to another Contact by a `/start` (Via moved), or
+// Telegram no longer reaches it (Via gone). It is a record, not a reaction (ADR 0301): History, a
+// Segment's count and a webhook read it, and no Rule or Automation selects it. A gone chat is a
+// machine observation, flagged for the receivers; the Event's machine column stays an open's or a
+// click's (Projection.Machine), so History shows it. DedupID is unique per fact.
+type TelegramUnbound struct {
+	WorkspaceID   int64                          `json:"workspaceId"`
+	ContactID     int64                          `json:"contactId"`
+	Email         string                         `json:"email,omitempty"`
+	IntegrationID int64                          `json:"integrationId"`
+	Via           systemevent.TelegramUnboundVia `json:"via"`
+	DedupID       string                         `json:"dedupId,omitempty"`
+}
+
+func (*TelegramUnbound) EventName() string  { return systemevent.TelegramUnbound }
+func (*TelegramUnbound) EventVersion() int  { return 1 }
+func (e *TelegramUnbound) Workspace() int64 { return e.WorkspaceID }
+func (e *TelegramUnbound) EventID() string  { return e.DedupID }
+func (e *TelegramUnbound) Project() events.Projection {
+	return events.Projection{
+		Subject: e.Email, Action: systemevent.TelegramUnbound, Email: e.Email, ContactID: e.ContactID,
+		Properties: map[string]any{"integrationId": e.IntegrationID, events.ViaProperty: string(e.Via), events.MachineProperty: e.machine()},
+	}
+}
+
+// machine reports whether the loss is a machine observation: Telegram no longer reaching the chat.
+func (e *TelegramUnbound) machine() bool { return e.Via == systemevent.TelegramUnboundGone }
 
 // TelegramReceived is a message a Contact sent a bot from a chat Bound to it (telegram.received),
 // recorded in the transaction of the Ingest request. Text is the message cut at MaxReceivedText;
@@ -145,7 +174,7 @@ func (*TelegramUnsubscribed) EventVersion() int  { return 1 }
 func (e *TelegramUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *TelegramUnsubscribed) EventID() string  { return e.DedupID }
 func (e *TelegramUnsubscribed) Project() events.Projection {
-	props := map[string]any{"via": e.Via, events.DestinationProperty: e.Destination}
+	props := map[string]any{events.ViaProperty: e.Via, events.DestinationProperty: e.Destination}
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
 	events.SetNonZero(props, events.OptOutScopeProperty, e.Scope)
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
@@ -179,7 +208,7 @@ func (*SmsUnsubscribed) EventVersion() int  { return 1 }
 func (e *SmsUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *SmsUnsubscribed) EventID() string  { return e.DedupID }
 func (e *SmsUnsubscribed) Project() events.Projection {
-	props := map[string]any{"via": e.Via}
+	props := map[string]any{events.ViaProperty: e.Via}
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	return events.Projection{

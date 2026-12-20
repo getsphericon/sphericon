@@ -26,7 +26,7 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.ContactUntagged, func() events.DomainEvent { return &ContactTagChange{} })
 	r.Register(systemevent.ContactFieldChanged, func() events.DomainEvent { return &ContactFieldChanged{} })
 	r.Register(systemevent.TelegramBound, func() events.DomainEvent { return &BindingChange{} })
-	r.Register(systemevent.TelegramUnbound, func() events.DomainEvent { return &BindingChange{} })
+	r.Register(systemevent.TelegramUnbound, func() events.DomainEvent { return &TelegramUnbound{} })
 	r.Register(systemevent.TelegramReceived, func() events.DomainEvent { return &TelegramReceived{} })
 	r.Register(systemevent.TelegramUnsubscribed, func() events.DomainEvent { return &TelegramUnsubscribed{} })
 	r.Register(systemevent.TelegramResubscribed, func() events.DomainEvent { return &TelegramResubscribed{} })

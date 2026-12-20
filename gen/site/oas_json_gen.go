@@ -5090,8 +5090,6 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionAutomationExited
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-	case AutomationExitActionTelegramUnbound:
-		*s = AutomationExitActionTelegramUnbound
 	case AutomationExitActionTelegramReceived:
 		*s = AutomationExitActionTelegramReceived
 	case AutomationExitActionTelegramUnsubscribed:
@@ -6508,8 +6506,6 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionAutomationExited
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-	case AutomationGoalActionTelegramUnbound:
-		*s = AutomationGoalActionTelegramUnbound
 	case AutomationGoalActionTelegramReceived:
 		*s = AutomationGoalActionTelegramReceived
 	case AutomationGoalActionTelegramUnsubscribed:
@@ -10786,8 +10782,6 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionAutomationExited
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-	case AutomationStartActionTelegramUnbound:
-		*s = AutomationStartActionTelegramUnbound
 	case AutomationStartActionTelegramReceived:
 		*s = AutomationStartActionTelegramReceived
 	case AutomationStartActionTelegramUnsubscribed:
@@ -14488,8 +14482,6 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionAutomationExited
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-	case AutomationWaitActionTelegramUnbound:
-		*s = AutomationWaitActionTelegramUnbound
 	case AutomationWaitActionTelegramReceived:
 		*s = AutomationWaitActionTelegramReceived
 	case AutomationWaitActionTelegramUnsubscribed:
@@ -71362,6 +71354,50 @@ func (s *NilTelegramReturnEventProperties) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes TelegramUnboundEventProperties as json.
+func (o NilTelegramUnboundEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes TelegramUnboundEventProperties from json.
+func (o *NilTelegramUnboundEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilTelegramUnboundEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v TelegramUnboundEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilTelegramUnboundEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilTelegramUnboundEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes TimeZoneName as json.
 func (o NilTimeZoneName) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -93986,8 +94022,6 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionAutomationExited
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-	case RuleTriggerActionTelegramUnbound:
-		*s = RuleTriggerActionTelegramUnbound
 	case RuleTriggerActionTelegramReceived:
 		*s = RuleTriggerActionTelegramReceived
 	case RuleTriggerActionTelegramUnsubscribed:
@@ -179353,6 +179387,134 @@ func (s *TelegramStepType) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *TelegramUnboundEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *TelegramUnboundEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("integrationId")
+		e.Int64(s.IntegrationId)
+	}
+	{
+		e.FieldStart("via")
+		s.Via.Encode(e)
+	}
+	{
+		e.FieldStart("machine")
+		e.Bool(s.Machine)
+	}
+}
+
+var jsonFieldsNameOfTelegramUnboundEventProperties = [3]string{
+	0: "integrationId",
+	1: "via",
+	2: "machine",
+}
+
+// Decode decodes TelegramUnboundEventProperties from json.
+func (s *TelegramUnboundEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TelegramUnboundEventProperties to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "integrationId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int64()
+				s.IntegrationId = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "via":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Via.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"via\"")
+			}
+		case "machine":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.Machine = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"machine\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TelegramUnboundEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfTelegramUnboundEventProperties) {
+					name = jsonFieldsNameOfTelegramUnboundEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *TelegramUnboundEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TelegramUnboundEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *TelegramUnboundHistoryEvent) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -179565,6 +179727,46 @@ func (s TelegramUnboundHistoryEventChannel) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TelegramUnboundHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TelegramUnboundVia as json.
+func (s TelegramUnboundVia) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TelegramUnboundVia from json.
+func (s *TelegramUnboundVia) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TelegramUnboundVia to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TelegramUnboundVia(v) {
+	case TelegramUnboundViaMoved:
+		*s = TelegramUnboundViaMoved
+	case TelegramUnboundViaGone:
+		*s = TelegramUnboundViaGone
+	default:
+		*s = TelegramUnboundVia(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TelegramUnboundVia) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TelegramUnboundVia) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

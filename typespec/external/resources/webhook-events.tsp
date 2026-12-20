@@ -298,13 +298,24 @@ model EnrollmentFailedWebhookData {
   ...EnrollmentFailedProperties;
 }
 
-/** The data of `telegram.bound` and `telegram.unbound` */
+/** The data of `telegram.bound` */
 model TelegramBindingWebhookData {
   contactId: EntityId;
   email: string | null;
 
   /** The Telegram bot's Integration */
   integrationId: EntityId;
+}
+
+/** The data of `telegram.unbound` */
+model TelegramUnboundWebhookData {
+  ...TelegramBindingWebhookData;
+
+  /** Why the Contact lost the chat */
+  via: TelegramUnboundVia;
+
+  /** Set on `gone`, a machine observation (ADR 0301) */
+  machine: boolean;
 }
 
 /** The data of `telegram.received` */
@@ -711,7 +722,7 @@ model TelegramBoundWebhookEvent is WebhookEventOf<
 >;
 model TelegramUnboundWebhookEvent is WebhookEventOf<
   "telegram.unbound",
-  TelegramBindingWebhookData
+  TelegramUnboundWebhookData
 >;
 model TelegramReceivedWebhookEvent is WebhookEventOf<
   "telegram.received",

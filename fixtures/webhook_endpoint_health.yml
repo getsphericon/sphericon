@@ -102,6 +102,11 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+- id: 960001
+  webhook_endpoint_id: 960001
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
 # Hooked: the webhook endpoint health rows.
 - id: 930201
   webhook_endpoint_id: 930201

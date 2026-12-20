@@ -96,9 +96,9 @@ func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	goal := systemevent.TelegramUnbound
+	goal := systemevent.TelegramReceived
 
-	// test writes: the Create under test: it accepts telegram.bound as a Trigger, an exit and a goal
+	// test writes: the Create under test: it accepts telegram.bound as a Trigger, telegram.unsubscribed as an exit and telegram.received as a goal
 	created, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Bound", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.TelegramUnsubscribed}}, GoalEvent: &eventmatcher.Matcher{Action: goal},
 	})
@@ -115,6 +115,33 @@ func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing
 	// test writes: the Create under test: it refuses message.sent as a goal
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: sent}})
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
+}
+
+// telegram.unbound is a record (ADR 0301): a chat Telegram no longer reaches, found by a send, or
+// a chat that proved to be another Contact's, is no decision of the person, so no Automation
+// starts, exits, completes or wakes on it.
+func TestTelegramUnboundStartsExitsCompletesAndWakesNoAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	unbound := eventmatcher.Matcher{Action: systemevent.TelegramUnbound}
+	bound := automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}
+
+	// test writes: the Create under test: it refuses telegram.unbound as a Trigger
+	_, err := m.Create(t.Context(), s, automations.CreateInput{Name: "Start", Trigger: automations.EventTrigger{Matcher: unbound}, ExitEvents: []eventmatcher.Matcher{}})
+	require.ErrorIs(t, err, automations.ErrInvalidTrigger)
+	// test writes: the Create under test: it refuses telegram.unbound as an exit
+	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: bound, ExitEvents: []eventmatcher.Matcher{unbound}})
+	require.ErrorIs(t, err, automations.ErrInvalidExitEvent)
+	// test writes: the Create under test: it refuses telegram.unbound as a goal
+	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: bound, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &unbound})
+	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
+
+	err = saveVersion(t, env, automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, unbound)))
+
+	require.Error(t, err)
+	fields := refusedFields(t, err)
+	assert.Contains(t, fields, "steps.steps[0].awaits.matchers[1].selection.action", "a wait for telegram.unbound is refused")
 }
 
 func TestPublishIsRefusedForACaptionOverTheLimitAsWritten(t *testing.T) {

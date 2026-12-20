@@ -313,7 +313,7 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 	assert.ElementsMatch(t, []string{"555151", "555152"}, chats, "each chat was tried")
 }
 
-// A deactivated user and a missing chat remove the Binding and record telegram.unbound; the other
+// A deactivated user and a missing chat remove the Binding and record telegram.unbound gone; the other
 // Binding of the Contact still gets the message, and with none left the step is Skipped
 // no_destination and the sequence goes on.
 func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
@@ -336,6 +336,7 @@ func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
 			assert.Equal(t, []string{"555152"}, left)
 			unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramTwoChatsID)}, queuedField(unbound, "contactId"))
+			assert.Equal(t, []string{"gone"}, queuedField(unbound, "via"), "Telegram no longer reaches the chat")
 			sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"), "the other chat got it")
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3085, 3087, 3088, 3089, 3090, 3091, 3092, 3095, 3096, 3097, 3099]
+build: [3085, 3087, 3088, 3089, 3090, 3091, 3092, 3095, 3096, 3097, 3099, 3173]
 terms: [System event catalogue]
 ---
 
@@ -71,7 +71,8 @@ Webhook means a live delivery. Explicit means only an endpoint naming that actio
 | message.delivered on SMS, message.undelivered on SMS                                            | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | message.clicked, email.opened, email.replied                                                    | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | email.auto_replied                                                                              | yes     | –     | –    | –     | –    | –    | –    | yes      |
-| sms.received, telegram.received, telegram.bound, telegram.unbound                               | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
+| sms.received, telegram.received, telegram.bound                                                 | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
+| telegram.unbound                                                                                | yes     | yes   | –    | –     | –    | –    | –    | yes      |
 | email.confirmed, sms.confirmed                                                                  | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | email.unsubscribed, sms.unsubscribed, telegram.unsubscribed                                     | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | email.resubscribed, telegram.resubscribed                                                       | yes     | yes   | yes  | –     | –    | –    | –    | yes      |
@@ -100,7 +101,13 @@ available only on SMS requires narrowing to SMS first. Typed keys declared by a 
 action replace the open-ended keys of ADR 0133 only on that action.
 
 Delivery infrastructure and operational failures can otherwise initiate more sends on
-every failure. Keep them available for investigation and reconciliation. SMS delivery
+every failure. Keep them available for investigation and reconciliation. A Contact losing
+a Binding is a record, not a reaction: `telegram.unbound` carries a `via` of `moved`, the
+chat proving to be another Contact's by a start link, or `gone`, Telegram no longer
+reaching it, which carries the machine flag. Neither is the person's decision about
+messaging, which `telegram.unsubscribed` records, and the Contact that gains a moved chat
+gets `telegram.bound`. One row cannot permit a use for one cause and refuse it for
+another, so the `via` describes the occurrence and does not gate it. SMS delivery
 reports retain their role as reachability observations. A return to a source can drive
 a Rule that checks the source and how the return happened. Lifting a refusal by API
 gives no Confirmation and restores no Enrollment (ADRs 0121 and 0270). A form view

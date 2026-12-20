@@ -162,6 +162,17 @@
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
   api_version: "RAW='2026-12-10'"
+# Acme's endpoint subscribed to telegram.unbound alone: it receives a chat that moved and a chat that is
+# gone (internal/jobs TestTelegramUnboundIsCountedByViaAndDeliveredForBothCauses).
+- id: 960001 # fixture: WebhookCodebasicsTelegramUnbound
+  revision: 1
+  url: https://codebasics.dev/webhooks/telegram-unbound
+  secret_encrypted: '{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}'
+  event_types: '["telegram.unbound"]'
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # An endpoint pinned to the API version before the current one (ADR 0222): each delivery names that
 # version, not the current one. The tests send to it through a client that
 # redirects to their receiver.

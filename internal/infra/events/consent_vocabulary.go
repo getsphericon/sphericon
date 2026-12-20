@@ -9,6 +9,10 @@ import (
 // is of, the way an sms Event's phone column holds the number.
 const DestinationProperty = "destination"
 
+// ViaProperty is the property of an Event that says how the fact came about: how a person stopped
+// or returned, or why a Contact lost a Telegram chat.
+const ViaProperty = "via"
+
 // OptOutScopeProperty holds a Telegram stop's scope, separately from its originating message.
 const OptOutScopeProperty = "scope"
 

@@ -241,6 +241,20 @@ model BindingEventProperties {
   integrationId: int64;
 }
 
+/** Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`) */
+enum TelegramUnboundVia {
+  moved,
+  gone,
+}
+
+model TelegramUnboundEventProperties {
+  ...BindingEventProperties;
+  via: TelegramUnboundVia;
+
+  /** Set on `gone`, a machine observation (ADR 0301) */
+  machine: boolean;
+}
+
 model InboundEventProperties {
   integrationId: int64;
   text: string;
@@ -900,15 +914,13 @@ model TelegramBoundHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "anonymize",
   anonymousProperties: #[],
-  filterKeys: #["integrationId"],
-  channelUses: #[
-    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
-  ],
+  filterKeys: #["integrationId", "via"],
+  channelUses: #[#{ channel: ChannelStateChannel.telegram, uses: countUses }],
 })
 model TelegramUnboundHistoryEvent is SystemEventOf<
   SystemEventAction.telegramUnbound,
   "telegram",
-  BindingEventProperties | null
+  TelegramUnboundEventProperties | null
 >;
 
 @systemEvent(#{
