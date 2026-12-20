@@ -83,6 +83,9 @@ func TestAWorkspaceHasNoJoinLinkUntilAManagerMakesOneAndANewOneEndsTheOld(t *tes
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
+	// Globex has a standing link (a fixture of the isolation tests): revoking it starts from none.
+	// test writes: the revocation is the setup of the test
+	require.NoError(t, jane.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: globexID}))
 	none, err := jane.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: globexID})
 	require.NoError(t, err)
 	assert.False(t, none.URL.IsSet())

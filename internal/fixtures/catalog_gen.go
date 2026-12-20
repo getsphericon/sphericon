@@ -12549,6 +12549,8 @@ const (
 	InvitationInvitedOscarMemberID = 995040
 	// InvitationInvitedOscarMemberToken is from fixtures/invitations.
 	InvitationInvitedOscarMemberToken = "inv_fixture_token_invited_oscar"
+	// InvitationIssueAcmeStaleID is from fixtures/invitation_issues.
+	InvitationIssueAcmeStaleID = 901
 	// InvitationIssueGlobexStaleID is from fixtures/invitation_issues.
 	InvitationIssueGlobexStaleID = 900
 	// InvitationSentByAliceEmail is from fixtures/invitations.
@@ -12921,6 +12923,10 @@ const (
 	JoinLinkAcmeID = 986001
 	// JoinLinkAcmeToken is from fixtures/join_links.
 	JoinLinkAcmeToken = "join_fixture_token_acme"
+	// JoinLinkGlobexID is from fixtures/join_links.
+	JoinLinkGlobexID = 986004
+	// JoinLinkGlobexToken is from fixtures/join_links.
+	JoinLinkGlobexToken = "join_fixture_token_globex"
 	// JoinLinkInitechID is from fixtures/join_links.
 	JoinLinkInitechID = 986002
 	// JoinLinkInitechToken is from fixtures/join_links.

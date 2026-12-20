@@ -42,3 +42,14 @@
   notify_creator: false
   expires_at: '{{daysAgo 1}}'
   workspace_id: 6
+# Globex's Join link, made by Jane: the second tenant of the isolation tests. A test that starts from
+# a Workspace with no link revokes it first.
+- id: 986004 # fixture: JoinLinkGlobex
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_globex" }}'
+  token_hash: '{{ secretHash "join_fixture_token_globex" }}'
+  created_by: 2
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 2
