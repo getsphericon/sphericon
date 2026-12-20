@@ -42,9 +42,6 @@ export function CreateIntegrationForm({
   const setup = useSchemaParts()
   const smsSetup = { ...setup, schemaFor: () => smsSendSchema || undefined }
   const defaultValues = blankSender(tile, connection.id, smsSendSchema)
-  if (tile === 'connectedTelegram') {
-    defaultValues.name = connection.name
-  }
   const form = useAppForm({
     defaultValues,
     validators: {

@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -44,7 +45,8 @@ func Descriptor(executor providerexec.TelegramExecutor) messaging.ProviderDescri
 		return c, nil
 	}
 	return messaging.ProviderDescriptor{
-		Provider: providers.Telegram,
+		Provider: providers.Provider(provider.ID),
+		Channel:  channels.Telegram,
 		Validate: func(raw []byte) error {
 			_, err := parse(raw)
 			return err

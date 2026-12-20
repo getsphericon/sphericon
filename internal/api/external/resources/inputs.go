@@ -1291,9 +1291,6 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case externalapi.GenericConfigInputIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
-	case externalapi.ConnectedTelegramConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
@@ -1306,9 +1303,6 @@ func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigI
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
 	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
-	case externalapi.ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

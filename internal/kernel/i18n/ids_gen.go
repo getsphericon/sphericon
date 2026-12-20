@@ -208,6 +208,7 @@ var (
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
 	ErrorsConnectionAuthorizationRejected                 = ID{key: "errors.connection_authorization_rejected"}
 	ErrorsConnectionDifferentAccount                      = ID{key: "errors.connection_different_account"}
+	ErrorsConnectionIdentityTaken                         = ID{key: "errors.connection_identity_taken"}
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
 	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}
 	ErrorsConnectionNotFound                              = ID{key: "errors.connection_not_found"}
@@ -326,9 +327,14 @@ var (
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
 	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}
+	ErrorsIntegrationHookCredentialsRefused               = ID{key: "errors.integration_hook_credentials_refused"}
+	ErrorsIntegrationHookErrorCode                        = ID{key: "errors.integration_hook_error_code"}
+	ErrorsIntegrationHookRefused                          = ID{key: "errors.integration_hook_refused"}
+	ErrorsIntegrationHookUnreachable                      = ID{key: "errors.integration_hook_unreachable"}
 	ErrorsIntegrationInvalid                              = ID{key: "errors.integration_invalid"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
+	ErrorsIntegrationOneSenderPerAccount                  = ID{key: "errors.integration_one_sender_per_account"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}
@@ -337,13 +343,6 @@ var (
 	ErrorsIntegrationSmsFrom                              = ID{key: "errors.integration_sms_from"}
 	ErrorsIntegrationSmsSenderNotFound                    = ID{key: "errors.integration_sms_sender_not_found"}
 	ErrorsIntegrationSmsUnreachable                       = ID{key: "errors.integration_sms_unreachable"}
-	ErrorsIntegrationTelegramClaimed                      = ID{key: "errors.integration_telegram_claimed"}
-	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
-	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
-	ErrorsIntegrationTelegramTokenFormat                  = ID{key: "errors.integration_telegram_token_format"}
-	ErrorsIntegrationTelegramTokenRefused                 = ID{key: "errors.integration_telegram_token_refused"}
-	ErrorsIntegrationTelegramUnreachable                  = ID{key: "errors.integration_telegram_unreachable"}
-	ErrorsIntegrationTelegramWebhookRefused               = ID{key: "errors.integration_telegram_webhook_refused"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
 	ErrorsInvitationLimit                                 = ID{key: "errors.invitation_limit"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}

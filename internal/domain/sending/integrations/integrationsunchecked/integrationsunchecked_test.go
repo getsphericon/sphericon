@@ -37,7 +37,7 @@ func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx con
 func deletionIn(t *testing.T, env *testhelper.TestEnv, ws, id int64, then func(ctx context.Context, o opened) error) error {
 	t.Helper()
 	ctx := t.Context()
-	m := integrationsunchecked.New(env.Bus, time.Now)
+	m := integrationsunchecked.New(env.Bus, time.Now, testhelper.Module[*integrations.Module](env))
 	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(ws), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		d, err := m.DeletionIn(ctx, wl, id)
 		if err != nil {

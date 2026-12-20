@@ -10,17 +10,10 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
-// TelegramBot is the Telegram Channel's provider: one Workspace's bot, reached through the Bot
-// API at the Instance's Bot API base URL. Connecting an Integration asks the bot who it is and
-// points its webhook at the Integration's Ingest hook.
+// TelegramBot is the Telegram Channel's sender: one Workspace's bot, reached through the Bot API at
+// the Instance's Bot API base URL. Its Provider points the bot's updates at the sender's hook (the
+// adapter's hook setup), so the sender only sends and answers.
 type TelegramBot interface {
-	// GetMe is the bot the token belongs to. A token Telegram does not accept is an error wrapping
-	// ErrTelegramUnauthorized.
-	GetMe(ctx context.Context) (TelegramBotInfo, error)
-	// SetWebhook points the bot's updates at a URL, replacing any webhook it had.
-	SetWebhook(ctx context.Context, hook TelegramWebhook) error
-	// DeleteWebhook releases the webhook at expectedURL, preserving pending updates.
-	DeleteWebhook(ctx context.Context, expectedURL string) error
 	// SendMessage sends one message to a chat. A refusal of the Bot API is an error wrapping a
 	// *TelegramError; a network error or a 5xx is a plain error, which a retry may get past.
 	SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error)

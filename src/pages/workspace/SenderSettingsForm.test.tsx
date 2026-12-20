@@ -19,7 +19,6 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
-import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -40,8 +39,6 @@ function connection(id: string, providerId: string, name: string): ConnectionRes
   }
 }
 
-const botAccount = connection(testId(46), 'telegram', 'News bot account')
-const otherBot = connection(testId(48), 'telegram', 'Other bot account')
 const smsAccount = connection(testId(47), 'twilio', 'SMS account')
 const relayAccount = connection(testId(44), 'smtp', 'Relay account')
 
@@ -61,17 +58,6 @@ const senders = {
       },
     },
     config: genericEmailConfig(relayAccount.id, 'a@acme.com', 'Acme'),
-  }),
-  telegram: sender({
-    channel: 'telegram',
-    provider: 'telegram',
-    editableSettings: { config: { kind: 'connectedTelegram', connectionId: botAccount.id } },
-    config: {
-      kind: 'connectedTelegram',
-      connectionId: botAccount.id,
-      botId: 7000000001,
-      username: 'acme_news_bot',
-    },
   }),
   sms: sender({
     channel: 'sms',
@@ -102,7 +88,7 @@ async function open(
     handleSiteIntegrationsGet({ body: integration }),
     save,
     handleSiteConnectionsList({
-      body: [relayAccount, botAccount, otherBot, smsAccount],
+      body: [relayAccount, smsAccount],
     }),
     handleSiteConnectionsCatalog({
       body: [
@@ -164,11 +150,6 @@ async function open(
   return { screen, dialog: screen }
 }
 
-async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
-  await dialog.getByRole('combobox', { name: 'Connection' }).click()
-  await screen.getByRole('option', { name }).click()
-}
-
 test("saves a generic email sender with the values of its Provider's use schema", async () => {
   const bodies: unknown[] = []
   const { dialog } = await open(
@@ -194,21 +175,6 @@ test("saves a generic email sender with the values of its Provider's use schema"
         },
       },
     ])
-})
-
-test('saves a Telegram sender on another bot Connection without the bot profile', async () => {
-  const bodies: unknown[] = []
-  const { screen, dialog } = await open(
-    senders.telegram,
-    handleSiteIntegrationsSaveCredentials(recording(bodies, senders.telegram)),
-  )
-
-  await chooseConnection(screen, dialog, otherBot.name)
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ config: { kind: 'connectedTelegram', connectionId: otherBot.id } }])
 })
 
 test('saves an SMS sender without the callbacks flag the API only reads', async () => {

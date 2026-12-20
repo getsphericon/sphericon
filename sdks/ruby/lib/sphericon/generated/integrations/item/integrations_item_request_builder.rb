@@ -23,7 +23,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/integrations/{id}")
           end
 
-          # Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort.
+          # Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of void
           def delete(request_configuration = nil)
@@ -56,7 +56,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort.
+          # Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_delete_request_information(request_configuration = nil)

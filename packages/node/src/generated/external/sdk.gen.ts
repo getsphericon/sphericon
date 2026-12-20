@@ -1073,7 +1073,7 @@ export const integrationsCreate = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort.
+ * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.
  */
 export const integrationsDelete = <ThrowOnError extends boolean = false>(options: Options<IntegrationsDeleteData, ThrowOnError>): RequestResult<IntegrationsDeleteResponses, IntegrationsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<IntegrationsDeleteResponses, IntegrationsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -1104,7 +1104,7 @@ export const integrationsUpdate = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+ * Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
  */
 export const integrationsRegenerateKey = <ThrowOnError extends boolean = false>(options: Options<IntegrationsRegenerateKeyData, ThrowOnError>): RequestResult<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError> => (options.client ?? client).post<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

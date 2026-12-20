@@ -1,4 +1,3 @@
-import { Alert } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -22,7 +21,6 @@ type TypedConfig = Exclude<FirstSenderValues['config'], { kind: 'generic' }>
 
 const BLANK_CONFIG: Record<ConnectTile, TypedConfig> = {
   connectedSms: { kind: 'connectedSms', settings: {} },
-  connectedTelegram: { kind: 'connectedTelegram' },
 }
 
 export function blankFirstSender(tile: ConnectTile, smsSchema = ''): FirstSenderValues {
@@ -56,9 +54,9 @@ export const SENDER_FIELDS = {
 
 // The paths of the sender's fields that sit under Advanced settings, as the form names them: the
 // ones always there, and the config fields the contract's schema does not ask for up front.
-export function advancedSenderFields(tile: ConnectTile, hasActive: boolean, includeName = false) {
+export function advancedSenderFields(tile: ConnectTile, hasActive: boolean) {
   return [
-    ...(tile !== 'connectedTelegram' || includeName ? ['name'] : []),
+    'name',
     'maxPerSecond',
     'maxPerDay',
     ...(hasActive ? ['isDefault'] : []),
@@ -73,7 +71,6 @@ const startingProps: {
   section: 'required' | 'advanced'
   tile: ConnectTile
   hasActive: boolean
-  includeName?: boolean
   // The access of an account that is not saved yet, which the sender's options are looked up with.
   access?: SenderAccount | undefined
   smsSetup: SmsSenderSetup | undefined
@@ -94,29 +91,11 @@ export const SenderFields = withFieldGroup<
 >({
   defaultValues: blankSender('connectedSms', ''),
   props: startingProps,
-  render: function Render({
-    group,
-    workspaceId,
-    section,
-    tile,
-    hasActive,
-    smsSetup,
-    includeName,
-    access,
-  }) {
+  render: function Render({ group, workspaceId, section, hasActive, smsSetup, access }) {
     const { t } = useTranslation()
     if (section === 'required') {
       return (
         <>
-          {tile === 'connectedTelegram' && (
-            <Alert
-              color="yellow"
-              variant="light"
-              title={t(($) => $.settings.integrations.telegramWarning.title)}
-            >
-              {t(($) => $.settings.integrations.telegramWarning.body)}
-            </Alert>
-          )}
           <ConfigFields
             form={group}
             fields={{ config: 'config' }}
@@ -140,7 +119,7 @@ export const SenderFields = withFieldGroup<
           access={access}
           smsSetup={smsSetup}
         />
-        {(tile !== 'connectedTelegram' || includeName) && (
+        {
           <group.AppField name="name">
             {(field) => (
               <field.TextField
@@ -149,7 +128,7 @@ export const SenderFields = withFieldGroup<
               />
             )}
           </group.AppField>
-        )}
+        }
         <ProviderLimitFields
           form={group}
           fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}

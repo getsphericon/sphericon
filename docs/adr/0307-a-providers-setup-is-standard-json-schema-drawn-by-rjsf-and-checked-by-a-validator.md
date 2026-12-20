@@ -39,7 +39,8 @@ other way: a ready-made library draws a dynamic schema.
   The console words each problem itself; no validator text and no value reaches the contract (the
   catalog logs the validator's text for the operator).
 - **The vendor keywords the server acts on stay annotations** read from the same schema:
-  `x-identity`, `x-callback`, `x-callback-only`, `x-callback-headers`, `x-options` (`source`,
+  `x-identity` (with `x-identity-until` on a field, the part of its value before that marker is the
+  identity, a bot id in front of its token's colon), `x-callback`, `x-callback-only`, `x-callback-headers`, `x-options` (`source`,
   `dependsOn`, `exclusive`), and the Provider-specific sender rules.
 - **A refusal names its fields.** A Connection's `authorization` is checked with the compiled schema;
   each refused field is reported at its own path (`/authorization/region`, ADR 0206), and a problem

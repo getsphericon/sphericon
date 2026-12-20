@@ -19,7 +19,9 @@ import { SenderGuideLink } from './SetupGuideLink.tsx'
 // An Integration's sender configuration as the form holds it.
 type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zFirstSenderConfigInput>
 
-const initialConfig: { config: ConfigValues } = { config: { kind: 'connectedTelegram' } }
+const initialConfig: { config: ConfigValues } = {
+  config: { kind: 'connectedSmtp', from: '', fromName: '' },
+}
 
 // Which of a sender's fields a form draws: the required ones, with no default, up front, the rest
 // under Advanced settings (ADR 0299), or all of them where a form has no such split.
@@ -114,8 +116,6 @@ export const ConfigFields = withFieldGroup({
       )
 
     switch (kind) {
-      case 'connectedTelegram':
-        return connection()
       case 'connectedSms': {
         // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
         // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider

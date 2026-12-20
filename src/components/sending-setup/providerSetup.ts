@@ -15,38 +15,32 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import {
   zConnectedSmsConfigInput,
-  zConnectedTelegramConfigInput,
   zIntegrationChannel,
 } from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
 // The senders the app draws a form of its own for; every other sender is a generic one, drawn from
 // its Provider's use schema (ADR 0319).
-export type ConnectTile = 'connectedSms' | 'connectedTelegram'
+export type ConnectTile = 'connectedSms'
 
 export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> = {
   connectedSms: 'sms',
-  connectedTelegram: 'telegram',
 }
 
-// The typed sender kind a Provider's senders still use, and the Capability it needs. Telegram
-// senders keep their typed kind until #3320 moves them onto the generic sender, and an SMS sender
-// is typed for every Provider that offers the Capability until #3319 does. The catalog's `setup`
+// The typed sender kind a Provider's senders still use, and the Capability it needs. An SMS sender
+// is typed for every Provider that offers the Capability until #3319 moves it. The catalog's `setup`
 // no longer says which: it is `accountSchema` for every Provider that sends (ADR 0319).
 const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([
-  ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
 ])
 
 // The Providers whose Connections a sender of each typed kind takes, null for every Provider that
 // describes its SMS senders.
 export const TYPED_SENDER_PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
   connectedSms: null,
-  connectedTelegram: ['telegram'],
 }
 
 const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {
   connectedSms: zConnectedSmsConfigInput.shape,
-  connectedTelegram: zConnectedTelegramConfigInput.shape,
 }
 
 // A sender field is required when the contract's schema refuses it blank, and optional when it takes
@@ -128,7 +122,6 @@ const setupGuides = new Map([
   ['ses', docsLink('integration-ses')],
   ['shopify', docsLink('integration-shopify')],
   ['smtp', docsLink('integration-smtp')],
-  ['telegram', docsLink('integration-telegram')],
   ['twilio', docsLink('integration-twilio')],
   ['vonage', docsLink('integration-vonage')],
 ])

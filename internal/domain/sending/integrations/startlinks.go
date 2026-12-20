@@ -69,14 +69,14 @@ func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64,
 		return StartLink{}, err
 	}
 	cfg, err := m.Redact(row)
-	if err != nil || cfg.Telegram == nil {
+	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
 		return StartLink{}, fmt.Errorf("open the bot of integration %d: %w", row.ID, err)
 	}
 	token, err := m.chats.StoreStartToken(ctx, s, row.ID, owner)
 	if err != nil {
 		return StartLink{}, err
 	}
-	link := applink.At("", cfg.Telegram.Username).With(url.Values{"start": {token.Secret}})
+	link := applink.At("", cfg.Generic.Address).With(url.Values{"start": {token.Secret}})
 	return StartLink{URL: link.On(telegramLinks), ExpiresAt: token.ExpiresAt}, nil
 }
 
@@ -138,8 +138,8 @@ func (m *Module) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID i
 	return lo.Map(rows, func(b *ent.Binding, _ int) Chat {
 		bot := b.Edges.Integration
 		c := Chat{ID: b.ID, IntegrationID: bot.ID, IntegrationName: bot.Name, BoundAt: b.BoundAt}
-		if cfg, err := m.Redact(bot); err == nil && cfg.Telegram != nil {
-			c.BotUsername = cfg.Telegram.Username
+		if cfg, err := m.Redact(bot); err == nil && cfg.Generic != nil {
+			c.BotUsername = cfg.Generic.Address
 		}
 		return c
 	}), nil

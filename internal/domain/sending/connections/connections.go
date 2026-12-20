@@ -2,18 +2,17 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
-	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -22,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -73,13 +73,75 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 	if err != nil {
 		return nil, err
 	}
-	return prepared.save(ctx, s)
+	if prepared.identity == "" {
+		return prepared.save(ctx, s)
+	}
+	// An account that is its Provider's only sender holds its identity across the Instance: the check
+	// and the write take the one lock of that identity, so two Workspaces cannot both pass it.
+	var row *ent.Connection
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if err := m.bus.LockIn(ctx, ts, identityKey(prepared.provider, prepared.identity)); err != nil {
+			return err
+		}
+		if err := m.refuseClaimed(ctx, ts, prepared.setup, input.Authorization, 0); err != nil {
+			return err
+		}
+		var err error
+		row, err = prepared.save(ctx, ts)
+		return err
+	})
+	return row, err
 }
 
 type preparedCreate struct {
 	name, sealed    string
 	provider        providers.ID
 	settingsVersion int32
+	setup           providercatalog.Setup
+	// identity is what names the account across the Instance when its Provider takes one sender per
+	// account: blank for any other.
+	identity string
+}
+
+// exclusive reports whether the Provider's account holds an identity no other account has: it takes
+// one sender, so the account is the sender, and its schema names the fields that identify it.
+func exclusive(setup providercatalog.Setup) bool {
+	return setup.SendersPerAccount == providercatalog.SendersOne && setup.Account != nil && len(setup.Account.Identity) > 0
+}
+
+func identityKey(provider providers.ID, identity string) int64 {
+	// Workspace 0 gives the lock an Instance-wide namespace.
+	return postgres.DestinationKey("provider-account", 0, string(provider), identity)
+}
+
+// refuseClaimed refuses an account whose identity another kept account of the Provider, of any
+// Workspace, already has. The read spans every Workspace, so no scope's Query leaves the discarded
+// ones out, and it does. An account whose authorization does not open cannot be told apart and is
+// passed over.
+func (m *Module) refuseClaimed(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, authorization map[string]string, except int64) error {
+	client, err := m.bus.UnscopedIn(s)
+	if err != nil {
+		return err
+	}
+	rows, err := client.Connection.Query().
+		Where(connection.ProviderIDEQ(setup.ProviderID), connection.DiscardedAtIsNil(), connection.IDNEQ(except)).
+		Select(connection.FieldAuthorizationEncrypted).All(ctx)
+	if err != nil {
+		return err
+	}
+	identity := setup.Account.IdentityValue(authorization)
+	for _, row := range rows {
+		other, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
+		if err != nil {
+			continue
+		}
+		if setup.Account.IdentityValue(other) == identity {
+			field := setup.Account.Identity[0]
+			return validation.ConflictField(validation.Nested(fieldname.Authorization, field),
+				"connections: the account's identity is taken", i18n.ErrorsConnectionIdentityTaken).Args(map[string]any{"Field": cmp.Or(setup.Account.Properties[field].Title, field)})
+		}
+	}
+	return nil
 }
 
 func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (preparedCreate, error) {
@@ -100,7 +162,11 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
 		return preparedCreate{}, err
 	}
-	return preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version))}, nil
+	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup}
+	if exclusive(setup) {
+		prepared.identity = setup.Account.IdentityValue(authorization)
+	}
+	return prepared, nil
 }
 
 func (p preparedCreate) save(ctx context.Context, s *ent.Scoped) (*ent.Connection, error) {
@@ -223,6 +289,27 @@ func (m *Module) openAccount(ctx context.Context, s *ent.Scoped, id int64, activ
 	return row.ProviderID, settings, err
 }
 
+// Authorization opens the settings of a Connection of any Provider and says which one it is: what
+// an adapter is called with when a sender of the account is registered at its Provider or sends
+// through it. With active set, a paused one is ErrNotFound.
+func (m *Module) Authorization(ctx context.Context, s *ent.Scoped, id int64, active bool) (Authorized, error) {
+	row, err := readAccount(ctx, s, id, active)
+	if err != nil {
+		return Authorized{}, err
+	}
+	if row.SettingsVersion != accountSettingsVersion {
+		return Authorized{}, errSettingsChanged
+	}
+	settings, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
+	return Authorized{Provider: row.ProviderID, Settings: settings}, err
+}
+
+// Authorized is an account's Provider and its opened settings.
+type Authorized struct {
+	Provider providers.ID
+	Settings map[string]string
+}
+
 type UpdateInput struct {
 	Name          string
 	Authorization map[string]string
@@ -271,24 +358,14 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
-	identity := setup.Account.Identity
-	if current.ProviderID == telegram.ID {
-		if token, changed := changes["token"]; changed {
-			savedBot, _, _ := strings.Cut(authorization["token"], ":")
-			nextBot, _, _ := strings.Cut(token, ":")
-			if savedBot != nextBot {
-				return nil, errDifferentAccount
-			}
-		}
-	} else if len(identity) == 0 {
+	if len(setup.Account.Identity) == 0 {
 		return nil, errVerificationUnavailable
 	}
-	for _, field := range identity {
-		if candidate, supplied := changes[field]; supplied && candidate != authorization[field] {
-			return nil, errDifferentAccount
-		}
-	}
+	before := setup.Account.IdentityValue(authorization)
 	maps.Copy(authorization, changes)
+	if setup.Account.IdentityValue(authorization) != before {
+		return nil, errDifferentAccount
+	}
 	sealed, err := m.sealSettings(current.ProviderID, setup, authorization)
 	if err != nil {
 		return nil, err

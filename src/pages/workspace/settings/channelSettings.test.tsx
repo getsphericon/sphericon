@@ -45,8 +45,21 @@ const telegramBot: SiteIntegrationResource = {
     sentLast24h: 0,
     warnings: [],
   },
-  attachmentSettings: { kind: 'connectedTelegram' },
-  config: { kind: 'telegram', token: '', botId: 7000000001, username: 'acme_news_bot' },
+  config: {
+    kind: 'generic',
+    providerId: 'telegram',
+    channel: 'telegram',
+    values: { username: 'acme_news_bot' },
+    address: 'acme_news_bot',
+  },
+  editableSettings: {
+    config: {
+      kind: 'generic',
+      providerId: 'telegram',
+      channel: 'telegram',
+      values: { username: 'acme_news_bot' },
+    },
+  },
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
   warnings: [],

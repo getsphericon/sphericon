@@ -1448,9 +1448,6 @@ func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integ
 	case siteapi.ConnectedSmsConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	case siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
@@ -1463,9 +1460,6 @@ func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigI
 	case siteapi.ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedTelegramConfigInput
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	case siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
@@ -1491,8 +1485,6 @@ func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrati
 	case siteapi.FirstSenderSmsConfigFirstSenderConfigInputSum:
 		cfg := in.OneOf.FirstSenderSmsConfig
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{Settings: cfg.Settings}}, nil
-	case siteapi.FirstSenderTelegramConfigFirstSenderConfigInputSum:
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}}, nil
 	case siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum:
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{

@@ -35,10 +35,6 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 			Kind: siteapi.EditableSmsSenderSettingsKindConnectedSms, ConnectionId: connectionID,
 			Settings: siteapi.SmsSenderSettings(c.Settings),
 		})
-	case config.Telegram != nil:
-		settings = siteapi.NewEditableTelegramSenderSettingsEditableSenderConfigSum(siteapi.EditableTelegramSenderSettings{
-			Kind: siteapi.EditableTelegramSenderSettingsKindConnectedTelegram, ConnectionId: connectionID,
-		})
 	default:
 		return siteapi.OptEditableSenderSettings{}
 	}
@@ -61,10 +57,6 @@ func senderAttachmentSettings(c Converter, view integrations.View, canManage boo
 		settings = siteapi.NewGenericAttachmentSettingsSenderAttachmentSettingsSum(siteapi.GenericAttachmentSettings{
 			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
 			Values: siteapi.SiteSenderValues(generic.Values),
-		})
-	case config.Telegram != nil:
-		settings = siteapi.NewTelegramAttachmentSettingsSenderAttachmentSettingsSum(siteapi.TelegramAttachmentSettings{
-			Kind: siteapi.TelegramAttachmentSettingsKindConnectedTelegram,
 		})
 	default:
 		return siteapi.OptSenderAttachmentSettings{}

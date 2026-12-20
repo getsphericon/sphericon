@@ -5,20 +5,6 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** A Telegram bot of the Workspace's own */
-model SiteTelegramConfig {
-  kind: "telegram";
-
-  /** Never read back: always `''` */
-  token: string;
-
-  /** The bot's numeric Telegram id */
-  botId: int64;
-
-  /** The bot's username, as Telegram names it, without its leading at sign */
-  username: string;
-}
-
 /** The values of a sender's fields, by the property names of the Provider's use schema. */
 @openMap
 model SiteSenderValues is Record<string>;
@@ -52,8 +38,6 @@ model SiteGenericConfig {
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
-  telegram: SiteTelegramConfig,
-  connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
   generic: SiteGenericConfig,
 }
@@ -61,7 +45,6 @@ union SiteIntegrationConfig {
 /** An Integration's config as the console writes it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
-  connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
@@ -69,7 +52,6 @@ union SiteIntegrationConfigInput {
 /** The Connection and sender settings used to create an Integration */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
-  connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   generic: SiteGenericConfigInput,
 }
@@ -80,7 +62,7 @@ model SiteInboundInput {
   ...InboundInput;
 }
 
-/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
+/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name?: Name;
@@ -121,9 +103,6 @@ model SiteSaveIntegrationCredentialsInput {
 model EditableSmsSenderSettings {
   ...ConnectedSmsConfigInput;
 }
-model EditableTelegramSenderSettings {
-  ...ConnectedTelegramConfigInput;
-}
 
 model EditableGenericSenderSettings {
   ...SiteGenericConfigInput;
@@ -133,7 +112,6 @@ model EditableGenericSenderSettings {
 union EditableSenderConfig {
   generic: EditableGenericSenderSettings,
   connectedSms: EditableSmsSenderSettings,
-  connectedTelegram: EditableTelegramSenderSettings,
 }
 
 model EditableSenderSettings {
@@ -143,14 +121,10 @@ model EditableSenderSettings {
 model GenericAttachmentSettings {
   ...FirstSenderGenericConfig;
 }
-model TelegramAttachmentSettings {
-  ...FirstSenderTelegramConfig;
-}
 
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SenderAttachmentSettings {
   generic: GenericAttachmentSettings,
-  connectedTelegram: TelegramAttachmentSettings,
 }
 
 // --- Resource + request bodies ---
@@ -206,7 +180,7 @@ model SiteIntegrationResource {
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
   inbound: InboundResource | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
+  /** The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox) */
   inboundAdapters: SiteProviderInboundAdapter[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
@@ -215,7 +189,7 @@ model SiteIntegrationResource {
   /** When the latest accepted Delivery notice arrived. The value is null until the first notice. */
   lastDeliveryNoticeAt: Timestamp | null;
 
-  /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none). */
+  /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a hook URL registered at the Provider is released, so it sends none). */
   discardedAt: Timestamp | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it */
@@ -297,7 +271,7 @@ namespace SiteIntegrations {
     | TestSendEmailBroadcastResult
     | Problem;
 
-  /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
+  /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")
   @post
   @autoRoute
@@ -306,7 +280,7 @@ namespace SiteIntegrations {
     | SiteIntegrationResource
     | Problem;
 
-  /** Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A Telegram integration's webhook is removed, best effort. Owners and admins only. */
+  /** Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only. */
   @deletesResource(SiteIntegrationResource)
   @delete
   @autoRoute

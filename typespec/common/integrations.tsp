@@ -37,24 +37,10 @@ model GenericConfig {
   address: string;
 }
 
-/** Attach a Telegram Connection to a sending route. */
-model ConnectedTelegramConfigInput {
-  kind: "connectedTelegram";
-  connectionId: EntityId;
-}
-
-/** The bot's public profile and its Connection. */
-model ConnectedTelegramConfig {
-  ...ConnectedTelegramConfigInput;
-  botId: int64;
-  username: string;
-}
-
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
   generic: GenericConfigInput,
-  connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
 
@@ -62,7 +48,6 @@ union IntegrationConfigInput {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union CreateIntegrationConfigInput {
   generic: GenericConfigInput,
-  connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
 
@@ -132,7 +117,7 @@ enum IntegrationChannel {
   email,
   sms,
 
-  /** A Workspace's own Telegram bot */
+  /** A messenger bot of the Workspace's own, such as a Telegram bot */
   telegram,
 }
 
@@ -140,9 +125,6 @@ enum IntegrationChannel {
 enum IntegrationProvider {
   smtp,
   ses,
-
-  /** A Telegram bot, through the Bot API */
-  telegram,
 
   /** An SMS route through a Connection, whichever provider the Connection is of. */
   sms,
@@ -202,23 +184,10 @@ model ProviderLimitStatus {
   warnings: ProviderLimitWarning[];
 }
 
-/** A Telegram bot without its token: who it is, as Telegram said when it was connected */
-model TelegramConfig {
-  kind: "telegram";
-
-  /** The bot's numeric Telegram id */
-  botId: int64;
-
-  /** The bot's @username, without the @ */
-  username: string;
-}
-
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
   generic: GenericConfig,
-  telegram: TelegramConfig,
-  connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
 }
 

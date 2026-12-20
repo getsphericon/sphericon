@@ -2,7 +2,7 @@
 // 0145): whether work still sends through an Integration is the Live use of the Broadcasts and
 // Automations, modules above integrations, so that check is the use case
 // internal/usecase/integrationdeletion's, the one kind of package easement lets import this one.
-// Every rule of the Integration's own row stays here, the release of a Telegram bot's webhook after
+// Every rule of the Integration's own row stays here, the release of its hook at the Provider after
 // the commit included. The integrations module does not import it; the use case builds its Module.
 package integrationsunchecked
 
@@ -19,13 +19,17 @@ import (
 // row and applies it once the use case's check has passed (docs/architecture/modules.md, the
 // unchecked operations).
 type Module struct {
-	bus *events.Bus
-	now func() time.Time
+	bus          *events.Bus
+	now          func() time.Time
+	integrations *integrations.Module
 }
 
-// New builds the unchecked removal over the bus the release of a Telegram bot's webhook is queued
-// on, in the transaction of the discard; now is the Instance clock a discard is stamped by.
-func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
+// New builds the unchecked removal over the bus the release of a sender's hook at its Provider is
+// queued on, in the transaction of the discard; now is the Instance clock a discard is stamped by,
+// and mod says which senders hold such a hook.
+func New(bus *events.Bus, now func() time.Time, mod *integrations.Module) *Module {
+	return &Module{bus: bus, now: now, integrations: mod}
+}
 
 // Deletion is the plan of the discard of one Integration: the row DeletionIn read under the
 // Workspace's lock (ADR 0108), so that the use case runs the Removal check (its Live use) between
@@ -57,7 +61,7 @@ func (d *Deletion) Done() bool { return d.row.DiscardedAt != nil }
 // whether work still sends through it: that is the use case's Removal check, run before in the
 // transaction l holds the lock in, the one d was opened in. It gives up the default in the
 // statement that discards it (schema.GivenUpOnDiscard): its channel has none until another is
-// picked. A Telegram bot that held its webhook lets go of it once the discard commits: the release
+// picked. A sender that held its hook at its Provider lets go of it once the discard commits: the release
 // is a job queued in the transaction l is bound to, which must be one of the module's bus
 // (events.Bus.EnqueueIn). A deletion that is Done writes and queues nothing.
 func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
@@ -67,7 +71,7 @@ func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *D
 	if err := l.Integration().Discard(ctx, d.row.ID, m.now()); err != nil {
 		return err
 	}
-	if !integrations.HoldsWebhook(d.row) {
+	if !m.integrations.HoldsWebhook(ctx, d.row) {
 		return nil
 	}
 	release := integrations.ReleaseWebhookArgs{WorkspaceID: d.row.WorkspaceID, IntegrationID: d.row.ID}

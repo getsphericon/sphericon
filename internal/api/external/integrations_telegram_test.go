@@ -23,9 +23,12 @@ func externalTelegramAccount(t *testing.T, c *externalapi.Client, token string) 
 	return row.Response.ID
 }
 
-func externalTelegramConfig(id externalapi.EntityId) externalapi.CreateIntegrationConfigInput {
-	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedTelegramConfigInputCreateIntegrationConfigInputSum(
-		externalapi.ConnectedTelegramConfigInput{ConnectionId: id},
+func externalTelegramConfig(id externalapi.EntityId, username string) externalapi.CreateIntegrationConfigInput {
+	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
+		externalapi.GenericConfigInput{
+			ProviderId: "telegram", ConnectionId: externalapi.NewOptEntityId(id),
+			Channel: externalapi.IntegrationChannelTelegram, Values: externalapi.SenderValues{"username": username},
+		},
 	)}
 }
 
@@ -37,15 +40,15 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	id := externalTelegramAccount(t, c, token)
 	// test writes: verify the connected bot exposes the provider identity and callback registration.
 	res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "Bot", Config: externalTelegramConfig(id),
+		Name: "Bot", Config: externalTelegramConfig(id, "acme_api_bot"),
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 
 	created := res
-	cfg, ok := created.Response.Config.OneOf.GetConnectedTelegramConfig()
+	cfg, ok := created.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, "acme_api_bot", cfg.Username)
-	assert.Equal(t, id, cfg.ConnectionId)
+	assert.Equal(t, externalapi.NewOptEntityId(id), cfg.ConnectionId)
+	assert.Equal(t, "acme_api_bot", cfg.Values["username"])
 	assert.Equal(t, externalapi.IntegrationChannelTelegram, created.Response.Channel)
 	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)

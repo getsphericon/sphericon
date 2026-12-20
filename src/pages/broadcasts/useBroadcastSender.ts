@@ -11,8 +11,8 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 export const DEFAULT_SENDER = 'workspace-default'
 
 function senderIdentity({ config }: SiteIntegrationResource) {
-  if ('botId' in config) {
-    return config.username ? `@${config.username}` : ''
+  if (config.kind === 'generic') {
+    return config.address
   }
   if (config.kind === 'generic') {
     const fromName = config.values.fromName

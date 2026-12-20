@@ -45,7 +45,13 @@ const TELEGRAM_INTEGRATION = {
   ...emailIntegration(testId(2), 'News bot'),
   channel: 'telegram' as const,
   provider: 'telegram' as const,
-  config: { kind: 'telegram' as const, token: '', botId: 7, username: 'news_bot' },
+  config: {
+    kind: 'generic' as const,
+    providerId: 'telegram',
+    channel: 'telegram' as const,
+    values: { username: 'news_bot' },
+    address: 'news_bot',
+  },
 }
 
 const WORKSPACE = workspacePayload({ postalAddress: null })

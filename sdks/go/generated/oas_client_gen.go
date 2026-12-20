@@ -716,8 +716,8 @@ type Invoker interface {
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
 	// it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active
-	// email automation through the default, uses it (`usedBy` names them). A Telegram integration's
-	// webhook is removed, best effort.
+	// email automation through the default, uses it (`usedBy` names them). A hook URL registered at the
+	// Provider is released, best effort.
 	//
 	// DELETE /integrations/{id}
 	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (*IntegrationsDeleteNoContent, error)
@@ -736,7 +736,7 @@ type Invoker interface {
 	// IntegrationsRegenerateKey invokes Integrations_regenerateKey operation.
 	//
 	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
-	// pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
+	// pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
 	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 	//
 	// POST /integrations/{id}/regenerate-key
@@ -14131,8 +14131,8 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 //
 // Delete an integration for good: it leaves the list, gives up the default and is never restored; what
 // it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active
-// email automation through the default, uses it (`usedBy` names them). A Telegram integration's
-// webhook is removed, best effort.
+// email automation through the default, uses it (`usedBy` names them). A hook URL registered at the
+// Provider is released, best effort.
 //
 // DELETE /integrations/{id}
 func (c *Client) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (*IntegrationsDeleteNoContent, error) {
@@ -14552,7 +14552,7 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 // IntegrationsRegenerateKey invokes Integrations_regenerateKey operation.
 //
 // Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
-// pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
+// pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
 // is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key

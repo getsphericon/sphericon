@@ -103,6 +103,8 @@ type Entry struct {
 	AccountNounPlural string
 	BuiltIn           bool
 	InboundAdapters   []InboundAdapter
+	// SendPerSecond is the Provider's own send rate for one sender; nil when it names none.
+	SendPerSecond *int
 	// SetupSteps are the parts of an account's setup after its credentials, in the order the page
 	// shows them.
 	SetupSteps []SetupStep
@@ -171,6 +173,20 @@ func useSchemas(manifest *integrationv1.ProviderManifest) map[Capability]string 
 		}
 	}
 	return schemas
+}
+
+func sendersPerAccountOf(manifest *integrationv1.ProviderManifest) SendersPerAccount {
+	if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
+		return SendersOne
+	}
+	return SendersMany
+}
+
+func sendPerSecond(manifest *integrationv1.ProviderManifest) *int {
+	if rate := int(manifest.GetSendPerSecond()); rate > 0 {
+		return &rate
+	}
+	return nil
 }
 
 func inboundAdapters(manifest *integrationv1.ProviderManifest) []InboundAdapter {
@@ -295,10 +311,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		// A Built-in provider has no account, and its use schemas are what its senders take.
 		uses = map[Capability]string{}
 	}
-	sendersPerAccount := SendersMany
-	if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
-		sendersPerAccount = SendersOne
-	}
+	sendersPerAccount := sendersPerAccountOf(manifest)
 	noun, nounPlural := accountNouns(manifest)
 	var eventSetup *SetupStatus
 	if isEventSource {
@@ -347,6 +360,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		AccountNounPlural:    nounPlural,
 		BuiltIn:              manifest.GetBuiltIn(),
 		InboundAdapters:      inboundAdapters(manifest),
+		SendPerSecond:        sendPerSecond(manifest),
 		SetupSteps:           setupSteps(manifest),
 		settings:             settings,
 	}
@@ -566,7 +580,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		if capability == integrationv1.Capability_CAPABILITY_SMS_SEND {
 			continue
 		}
-		if _, err := parseSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
+		if _, err := parseUseSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
 			useErrs = append(useErrs, err)
 		}
 	}
@@ -579,6 +593,9 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:       manifest.GetDisplayName(),
 		CallbackSetup:     slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP),
+		SendersPerAccount: sendersPerAccountOf(manifest),
+		HookSetup: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP) ||
+			slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that

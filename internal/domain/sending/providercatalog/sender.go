@@ -30,6 +30,10 @@ type SenderUse struct {
 	BuiltIn bool
 	// DisplayName is the Provider's name, which names a sender that has no address to be shown by.
 	DisplayName string
+	// Setup is the Provider's account setup: its settings version and what its adapter can do.
+	Setup Setup
+	// SendPerSecond is the Provider's own send rate for one sender; nil when it names none.
+	SendPerSecond *int
 }
 
 // SenderUse reads the use schema the Provider's manifest gives for the Channel. A Provider that
@@ -56,11 +60,14 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 		if raw == "" {
 			return SenderUse{}, errSetupUnsupported
 		}
-		schema, err := parseSchema(raw)
+		schema, err := parseUseSchema(raw)
 		if err != nil || schema == nil {
 			return SenderUse{}, errSetupUnsupported
 		}
-		return SenderUse{Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName}, nil
+		return SenderUse{
+			Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: entry.settings,
+			SendPerSecond: entry.SendPerSecond,
+		}, nil
 	}
 	return SenderUse{}, errSetupUnsupported
 }
@@ -89,6 +96,41 @@ func (s *Schema) CheckedSettings(values map[string]string) map[string]string {
 		}
 	}
 	return checked
+}
+
+// IdentityValue is what names the account these settings are of: the values of the fields the schema
+// annotates `x-identity`, each cut before its `x-identity-until` marker, in the schema's order. It
+// stays the same when the account's secret does (ADR 0292); blank when the schema names no identity.
+func (s *Schema) IdentityValue(values map[string]string) string {
+	parts := make([]string, 0, len(s.Identity))
+	for _, name := range s.Identity {
+		parts = append(parts, s.IdentityOf(name, values[name]))
+	}
+	return strings.Join(parts, "\x00")
+}
+
+// IdentityOf is what the value of the identity field name names: the part before the field's
+// `x-identity-until` marker, or the value itself.
+func (s *Schema) IdentityOf(name, value string) string {
+	if until := s.Properties[name].IdentityUntil; until != "" {
+		value, _, _ = strings.Cut(value, until)
+	}
+	return strings.TrimSpace(value)
+}
+
+// HookProviders are the Providers whose adapter registers a sender's hook URL.
+func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	hooked := make(map[providers.ID]bool, len(entries))
+	for i := range entries {
+		if entries[i].settings.HookSetup {
+			hooked[entries[i].ProviderID] = true
+		}
+	}
+	return hooked, nil
 }
 
 // InboundAdapters are the Inbound adapters each Provider's manifest lists, by Provider (ADR 0319);

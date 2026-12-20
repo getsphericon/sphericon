@@ -129,6 +129,10 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	if err != nil {
 		return nil, err
 	}
+	hooked, err := m.providerCatalog.HookProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]View, len(rows))
 	for i, row := range rows {
 		cfg, err := m.Redact(row)
@@ -154,6 +158,9 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		manifestProvider := providerID
 		if row.ConnectionID != nil && cfg.Generic == nil {
 			manifestProvider = providerIDs[*row.ConnectionID]
+		}
+		if cfg.Generic != nil && hooked[manifestProvider] {
+			kind.adapters = hookedAdapterRule(takes[manifestProvider])
 		}
 		adapters := kind.adapters.choices(takes[manifestProvider])
 		out[i] = View{

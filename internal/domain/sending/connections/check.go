@@ -158,7 +158,8 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
 			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
 			integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE,
-			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP:
+			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP,
+			integrationv1.Capability_CAPABILITY_HOOK_SETUP:
 			continue
 		case integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:
 			status := FeatureCheck{Capability: providercatalog.CapabilityTelegramBot, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue())}

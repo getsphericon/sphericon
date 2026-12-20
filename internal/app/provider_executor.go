@@ -47,6 +47,7 @@ type remoteOperations interface {
 	providerexec.OrderReader
 	providerexec.OrderSubscriber
 	providerexec.SMSCallbackConfigurer
+	providerexec.HookConfigurer
 }
 
 // remoteProviderExecutor keeps every operation on the same authenticated connection.

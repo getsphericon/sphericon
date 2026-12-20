@@ -3895,7 +3895,6 @@
       "title": "Store authorization"
     },
     "connections": {
-      "addTelegram": "Connect a Telegram bot",
       "addVonage": "Connect an SMS account",
       "back": "Back",
       "checkError": "Could not complete the connection check. Try again.",
@@ -3925,7 +3924,6 @@
       "replaceCredentials": "Replace credentials",
       "resume": "Resume uses",
       "reviewUses": "Review uses",
-      "rotateBot": "Enter a new token from @BotFather for this bot. Connect another bot separately.",
       "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
       "save": "Save changes",
       "saved": "Connection saved",
@@ -4304,10 +4302,6 @@
         "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
         "registered": "Delivery callbacks registered with {{provider}}",
         "title": "Callbacks not configured"
-      },
-      "telegramWarning": {
-        "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
-        "title": "Connecting replaces the bot's webhook"
       },
       "warnings": {
         "settingNotFound": {

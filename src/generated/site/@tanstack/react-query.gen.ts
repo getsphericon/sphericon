@@ -5212,7 +5212,7 @@ export const siteIntegrationsCreateMutation = (options?: Partial<Options<SiteInt
 export const siteIntegrationsDeleteMutationKey = (options?: Partial<Options<SiteIntegrationsDeleteData>>) => createMutationKey('siteIntegrationsDelete', options, ['Site Integrations']);
 
 /**
- * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A Telegram integration's webhook is removed, best effort. Owners and admins only.
+ * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only.
  */
 export const siteIntegrationsDeleteMutation = (options?: Partial<Options<SiteIntegrationsDeleteData>>): UseMutationOptions<SiteIntegrationsDeleteResponse, SiteIntegrationsDeleteError, Options<SiteIntegrationsDeleteData>> => {
   const mutationOptions: UseMutationOptions<SiteIntegrationsDeleteResponse, SiteIntegrationsDeleteError, Options<SiteIntegrationsDeleteData>> = {
@@ -5290,7 +5290,7 @@ export const siteIntegrationsSaveCredentialsMutation = (options?: Partial<Option
 export const siteIntegrationsRegenerateKeyMutationKey = (options?: Partial<Options<SiteIntegrationsRegenerateKeyData>>) => createMutationKey('siteIntegrationsRegenerateKey', options, ['Site Integrations']);
 
 /**
- * Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only.
+ * Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.
  */
 export const siteIntegrationsRegenerateKeyMutation = (options?: Partial<Options<SiteIntegrationsRegenerateKeyData>>): UseMutationOptions<SiteIntegrationsRegenerateKeyResponse, SiteIntegrationsRegenerateKeyError, Options<SiteIntegrationsRegenerateKeyData>> => {
   const mutationOptions: UseMutationOptions<SiteIntegrationsRegenerateKeyResponse, SiteIntegrationsRegenerateKeyError, Options<SiteIntegrationsRegenerateKeyData>> = {

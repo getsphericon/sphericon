@@ -22,7 +22,7 @@ import type {
   Permission,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-  SiteTelegramConfig,
+  SiteGenericConfig,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
@@ -432,11 +432,13 @@ test('regenerates the hook URL after a confirmation', async () => {
   await expect.poll(() => calls).toEqual([testId(1)])
 })
 
-const telegramConfig: SiteTelegramConfig = {
-  kind: 'telegram',
-  token: '',
-  botId: 7000000001,
-  username: 'acme_news_bot',
+const telegramConfig: SiteGenericConfig = {
+  kind: 'generic',
+  providerId: 'telegram',
+  connectionId: botConnection.id,
+  channel: 'telegram',
+  values: { username: 'acme_news_bot' },
+  address: 'acme_news_bot',
 }
 
 const telegramBot: SiteIntegrationResource = {
@@ -452,7 +454,6 @@ const telegramBot: SiteIntegrationResource = {
     sentLast24h: 0,
     warnings: [],
   },
-  attachmentSettings: { kind: 'connectedTelegram' },
   config: telegramConfig,
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
@@ -468,21 +469,6 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
   await expect
     .element(screen.getByRole('button', { name: 'Change the inbound adapter' }))
     .not.toBeInTheDocument()
-})
-
-test('moves a Telegram sender to its bot Connection', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([telegramBot]), saveCredentials(bodies))
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-
-  await expect.element(dialog.getByLabelText(/^Bot token/)).not.toBeInTheDocument()
-  await chooseConnection(screen, dialog, botConnection.name)
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ config: { kind: 'connectedTelegram', connectionId: botConnection.id } }])
 })
 
 const twilioAccount: SiteIntegrationResource = {

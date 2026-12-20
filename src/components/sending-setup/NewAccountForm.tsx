@@ -95,7 +95,6 @@ export function NewAccountForm({
   const access = useSchemaParts()
   const sender = useSchemaParts()
   const sections = accountFieldSections(accountSchema)
-  const bot = tile === 'connectedTelegram'
   const channels = [
     ...(tile ? [CONNECTED_SENDER_CHANNEL[tile]] : []),
     ...genericSenderChannels(provider),
@@ -158,7 +157,7 @@ export function NewAccountForm({
         name: value.name,
         providerId: provider.providerId,
         authorization: value.authorization,
-        sender: bot ? { ...value.sender, name: value.name } : value.sender,
+        sender: value.sender,
       },
     })
   }
@@ -189,7 +188,7 @@ export function NewAccountForm({
   const accessOf = { providerId: provider.providerId, authorization: lookup }
   const senderConnection = { workspaceId, access: accessOf }
   const advancedNames = [
-    ...(bot ? [] : ['name']),
+    'name',
     ...(tile ? advancedSenderFields(tile, hasActive).map((name) => `sender.${name}`) : []),
   ]
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -210,13 +209,6 @@ export function NewAccountForm({
           {/* Both steps stay mounted: a refusal finds its field only while the field is there. */}
           <Box display={step === 0 ? 'block' : 'none'} onKeyDown={onEnter}>
             <Stack>
-              {bot && (
-                <form.AppField name="name">
-                  {(field) => (
-                    <field.TextField label={t(($) => $.settings.connections.name)} required />
-                  )}
-                </form.AppField>
-              )}
               <form.AppField name="authorization" validators={access.validators}>
                 {(field) => (
                   <field.SchemaField
@@ -226,35 +218,29 @@ export function NewAccountForm({
                   />
                 )}
               </form.AppField>
-              {(!bot || sections.advanced.length > 0) && (
-                <AdvancedSettings form={form} fields={bot ? [] : ['name']}>
-                  {!bot && (
-                    <form.AppField name="name">
-                      {(field) => (
-                        <field.TextField
-                          label={t(($) => $.settings.sendingProviders.connect.accountName)}
-                          description={t(
-                            ($) => $.settings.sendingProviders.connect.accountNameHint,
-                          )}
-                          required
-                        />
-                      )}
-                    </form.AppField>
+              <AdvancedSettings form={form} fields={['name']}>
+                <form.AppField name="name">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.settings.sendingProviders.connect.accountName)}
+                      description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
+                      required
+                    />
                   )}
-                  {sections.advanced.length > 0 && (
-                    <form.AppField name="authorization" validators={access.validators}>
-                      {(field) => (
-                        <field.SchemaField
-                          schema={accountSchema}
-                          parts={access.parts}
-                          names={sections.advanced}
-                          whole={false}
-                        />
-                      )}
-                    </form.AppField>
-                  )}
-                </AdvancedSettings>
-              )}
+                </form.AppField>
+                {sections.advanced.length > 0 && (
+                  <form.AppField name="authorization" validators={access.validators}>
+                    {(field) => (
+                      <field.SchemaField
+                        schema={accountSchema}
+                        parts={access.parts}
+                        names={sections.advanced}
+                        whole={false}
+                      />
+                    )}
+                  </form.AppField>
+                )}
+              </AdvancedSettings>
               <Group justify="end">
                 <Button type="button" onClick={() => void next()}>
                   {t(($) => $.settings.sendingProviders.newAccount.next)}

@@ -2327,3 +2327,521 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+- id: 6007806
+  workspace_id: 1
+  name: Acme second bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7800:AAfixturetokenacmesecondbot00000000\"}" }}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 6000009
+  workspace_id: 1
+  name: Acme bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7001:AAfixturetokenacmebot00000000000000\"}" }}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 6000903
+  workspace_id: 2
+  name: Globex bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7002:AAfixturetokenglobexbot000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007301
+  workspace_id: 79
+  name: Sabre bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7003:AAfixturetokensabrebot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007402
+  workspace_id: 83
+  name: Meridian bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7402:fixture-token-meridian0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007700
+  workspace_id: 94
+  name: Duff bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7700:AAfixturetokenduffbot00000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007741
+  workspace_id: 96
+  name: Lacuna bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7741:AAfixturetokenlacunabot000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007742
+  workspace_id: 96
+  name: Lacuna other bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6007743
+  workspace_id: 96
+  name: Lacuna third bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6002232
+  workspace_id: 2232
+  name: Vantage bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6970003
+  workspace_id: 970002
+  name: Quiet bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6904101
+  workspace_id: 904100
+  name: Controlled bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6901001
+  workspace_id: 901000
+  name: Nobot bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6980080
+  workspace_id: 980080
+  name: Benched disabled bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched98008000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6980081
+  workspace_id: 980080
+  name: Benched bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched98008100000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6910301
+  workspace_id: 910300
+  name: Pacer bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6910302
+  workspace_id: 910300
+  name: Pacer free bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6910403
+  workspace_id: 910400
+  name: Gone bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6950012
+  workspace_id: 950012
+  name: Chats bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6950047
+  workspace_id: 950045
+  name: Unplugged bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6950103
+  workspace_id: 950093
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6938203
+  workspace_id: 938200
+  name: OrScenarios bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6919400
+  workspace_id: 919400
+  name: JtTelegram bot A
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6919401
+  workspace_id: 919400
+  name: JtTelegram bot B
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922101
+  workspace_id: 922101
+  name: Jl bot 922101
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922102
+  workspace_id: 922101
+  name: Jl bot 922102
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922110
+  workspace_id: 922110
+  name: Jl bot 922110
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922111
+  workspace_id: 922110
+  name: Jl bot 922111
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922120
+  workspace_id: 922120
+  name: Jl bot 922120
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922121
+  workspace_id: 922120
+  name: Jl bot 922121
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922130
+  workspace_id: 922130
+  name: Jl bot 922130
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6922140
+  workspace_id: 922140
+  name: Jl bot 922140
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6995010
+  workspace_id: 995010
+  name: Track erasure bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6998200
+  workspace_id: 998200
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6998210
+  workspace_id: 998210
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6998220
+  workspace_id: 998220
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied0000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6998230
+  workspace_id: 998230
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

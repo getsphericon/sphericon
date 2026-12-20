@@ -201,7 +201,14 @@ const bot = { ...account, name: 'Study club', providerId: 'telegram' }
 const studyBot = emailIntegration(testId(7), 'Study club', {
   channel: 'telegram',
   provider: 'telegram',
-  config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
+  config: {
+    kind: 'generic',
+    providerId: 'telegram',
+    connectionId: bot.id,
+    channel: 'telegram',
+    values: { username: 'study_bot' },
+    address: 'study_bot',
+  },
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   warnings: [],
   inboundAdapters: [],
@@ -251,7 +258,7 @@ test('replaces the token of the selected bot and checks its access again', async
     ],
     { record: bot },
   )
-  await expect.element(screen.getByText('@study_bot')).toBeVisible()
+  await expect.element(screen.getByText('study_bot')).toBeVisible()
   await expect.element(screen.getByText('Access refused').first()).toBeVisible()
   await screen.getByRole('button', { name: 'Replace credentials' }).click()
   const dialog = screen.getByRole('dialog')

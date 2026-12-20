@@ -16,8 +16,11 @@ import {
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { IntegrationProvider } from '../../generated/site/types.gen.ts'
-import type { SiteInboundInput, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteInboundInput,
+  SiteIntegrationResource,
+} from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -26,6 +29,14 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
 import { useProviderName } from './useProviderName.ts'
+
+// Whether the Channel's sender is told what to send back by a bot's updates, not by delivery notices:
+// a table over every Channel, so a new Channel names its answer.
+const READS_UPDATES: Record<IntegrationChannel, boolean> = {
+  email: false,
+  sms: false,
+  telegram: true,
+}
 
 // What the adapter's form holds: the update's input, of which only `inbound` is written (ADR 0206).
 // The adapter's secrets are read blank, and a secret left blank keeps the stored one.
@@ -64,7 +75,7 @@ export function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const telegram = data.provider === IntegrationProvider.TELEGRAM
+  const telegram = READS_UPDATES[data.channel]
   const [editing, setEditing] = useState(false)
   const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
@@ -125,9 +136,7 @@ export function InboundForm({
             </Button>
           </Group>
         </Stack>
-        {data.channel !== 'telegram' && (
-          <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />
-        )}
+        {!telegram && <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />}
         {retiring.length > 0 ? (
           <Alert
             color="yellow"

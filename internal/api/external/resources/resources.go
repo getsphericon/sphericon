@@ -1109,13 +1109,6 @@ type Converter interface {
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
-	// goverter:map . Kind | telegramConfigKind
-	// goverter:map BotID BotId
-	TelegramConfigToResource(source integrations.RedactedTelegram) externalapi.TelegramConfig
-	// goverter:map . Kind | connectedTelegramConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map BotID BotId
-	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) externalapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source entrypolicy.Policy) externalapi.EntryPolicy
 	// goverter:enum:transform value
@@ -2214,14 +2207,6 @@ func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
 	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func connectedTelegramConfigKind(integrations.RedactedTelegram) externalapi.ConnectedTelegramConfigKind {
-	return externalapi.ConnectedTelegramConfigKindConnectedTelegram
-}
-
-func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfigKind {
-	return externalapi.TelegramConfigKindTelegram
-}
-
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
@@ -2740,11 +2725,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 	switch cfg.Kind() {
 	case integrations.KindGeneric:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
-	case integrations.KindTelegram:
-		if cfg.Telegram.ConnectionID != 0 {
-			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
-		}
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	}

@@ -153,7 +153,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("inbound");
     }
     /**
-     * Gets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
+     * Gets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
      * @return a {@link java.util.List<String>}
      */
     @jakarta.annotation.Nullable
@@ -330,7 +330,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("inbound", value);
     }
     /**
-     * Sets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
+     * Sets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox)
      * @param value Value to set for the inboundAdapters property.
      */
     public void setInboundAdapters(@jakarta.annotation.Nullable final java.util.List<String> value) {

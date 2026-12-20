@@ -331,8 +331,9 @@
   ingest_key: omik_test_integrationacmesecondtelegram
   name: Acme second bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7800:AAfixturetokenacmesecondbot00000000\",\"bot_id\":7800,\"username\":\"acme_second_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007806
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"acme_second_fixture_bot\"},\"address\":\"acme_second_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-acme-second-webhook-secret\"}}}" }}'
   enabled: true
@@ -345,8 +346,9 @@
   ingest_key: omik_test_integrationacmetelegram
   name: Acme bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7001:AAfixturetokenacmebot00000000000000\",\"bot_id\":7001,\"username\":\"acme_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6000009
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"acme_fixture_bot\"},\"address\":\"acme_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-acme-webhook-secret\"}}}" }}'
   enabled: true
@@ -359,8 +361,9 @@
   ingest_key: omik_test_integrationglobextelegram
   name: Globex bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7002:AAfixturetokenglobexbot000000000000\",\"bot_id\":7002,\"username\":\"globex_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6000903
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"globex_fixture_bot\"},\"address\":\"globex_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-globex-webhook-secret\"}}}" }}'
   enabled: true
@@ -375,8 +378,9 @@
   ingest_key: omik_test_integrationsabretelegram
   name: Sabre bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7003:AAfixturetokensabrebot0000000000000\",\"bot_id\":7003,\"username\":\"sabre_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007301
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"sabre_fixture_bot\"},\"address\":\"sabre_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-sabre-webhook-secret\"}}}" }}'
   enabled: true
@@ -420,8 +424,9 @@
   ingest_key: omik_test_integrationmeridiantelegram
   name: Meridian bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7402:fixture-token-meridian\",\"botId\":7402,\"username\":\"meridian_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007402
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"meridian_fixture_bot\"},\"address\":\"meridian_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-meridian-webhook-secret\"}}}" }}'
   enabled: true
@@ -561,8 +566,9 @@
   ingest_key: omik_test_integrationdufftelegram
   name: Duff bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7700:AAfixturetokenduffbot00000000000000\",\"bot_id\":7700,\"username\":\"duff_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007700
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"duff_fixture_bot\"},\"address\":\"duff_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-duff-webhook-secret\"}}}" }}'
   enabled: true
@@ -609,8 +615,9 @@
   ingest_key: omik_test_integrationlacunatelegram
   name: Lacuna bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7741:AAfixturetokenlacunabot000000000000\",\"bot_id\":7741,\"username\":\"lacuna_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007741
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_fixture_bot\"},\"address\":\"lacuna_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-lacuna-webhook-secret\"}}}" }}'
   enabled: true
@@ -623,8 +630,9 @@
   ingest_key: omik_test_integrationlacunaothertelegram
   name: Lacuna other bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\",\"bot_id\":7742,\"username\":\"lacuna_other_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007742
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_other_fixture_bot\"},\"address\":\"lacuna_other_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-lacuna-other-webhook-secret\"}}}" }}'
   enabled: true
@@ -637,8 +645,9 @@
   ingest_key: omik_test_integrationlacunathirdtelegram
   name: Lacuna third bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\",\"bot_id\":7743,\"username\":\"lacuna_third_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6007743
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"lacuna_third_fixture_bot\"},\"address\":\"lacuna_third_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-lacuna-third-webhook-secret\"}}}" }}'
   enabled: true
@@ -667,9 +676,9 @@
   ingest_key: omik_test_brightpath_22002
   name: Study club bot
   channel: telegram
-  provider: telegram
+  provider: generic
   connection_id: 22002
-  config_encrypted: '{{ encrypt "{\"bot_id\":22002,\"username\":\"brightpath_study_fixture_bot\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"brightpath_study_fixture_bot\"},\"address\":\"brightpath_study_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-brightpath-webhook-secret\"}}}" }}'
   enabled: true
@@ -683,8 +692,9 @@
   ingest_key: omik_test_integrationvantagetelegram
   name: Vantage bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot000000000000\",\"bot_id\":2232,\"username\":\"vantage_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6002232
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"vantage_fixture_bot\"},\"address\":\"vantage_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-vantage-webhook-secret\"}}}" }}'
   enabled: true
@@ -767,8 +777,9 @@
   ingest_key: omik_test_integrationquiettelegram
   name: Quiet bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\",\"bot_id\":9700,\"username\":\"quiet_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6970003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"quiet_fixture_bot\"},\"address\":\"quiet_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-quiet-webhook-secret\"}}}" }}'
   enabled: true
@@ -850,8 +861,9 @@
   ingest_key: omik_test_integrationcontrolledtelegram
   name: Controlled bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000000000\",\"bot_id\":7904,\"username\":\"controlled_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6904101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"controlled_fixture_bot\"},\"address\":\"controlled_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-controlled-webhook-secret\"}}}" }}'
   enabled: true
@@ -878,8 +890,9 @@
   ingest_key: omik_test_integrationnobottelegram
   name: Nobot bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\",\"bot_id\":7901,\"username\":\"nobot_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6901001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"nobot_fixture_bot\"},\"address\":\"nobot_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-nobot-webhook-secret\"}}}" }}'
   enabled: true
@@ -1171,8 +1184,9 @@
   ingest_key: omik_test_integrationbencheddisabledbot
   name: Benched disabled bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched980080000000000000\",\"bot_id\":980080,\"username\":\"benched_980080_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6980080
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"benched_980080_fixture_bot\"},\"address\":\"benched_980080_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-benched-980080-webhook-secret\"}}}" }}'
   enabled: false
@@ -1185,8 +1199,9 @@
   ingest_key: omik_test_integrationbenchedbot
   name: Benched bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched980081000000000000\",\"bot_id\":980081,\"username\":\"benched_980081_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6980081
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"benched_980081_fixture_bot\"},\"address\":\"benched_980081_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-benched-980081-webhook-secret\"}}}" }}'
   enabled: true
@@ -1544,8 +1559,9 @@
   ingest_key: omik_test_integrationpacertelegram
   name: Pacer bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\",\"bot_id\":910301,\"username\":\"pacer_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6910301
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"pacer_fixture_bot\"},\"address\":\"pacer_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-pacer-webhook-secret\"}}}" }}'
   enabled: true
@@ -1573,8 +1589,9 @@
   ingest_key: omik_test_integrationpacerfreetelegram
   name: Pacer free bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\",\"bot_id\":910302,\"username\":\"pacer_free_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6910302
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"pacer_free_fixture_bot\"},\"address\":\"pacer_free_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-pacer-free-webhook-secret\"}}}" }}'
   enabled: true
@@ -1627,8 +1644,9 @@
   ingest_key: omik_test_integrationgonetelegram
   name: Gone bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\",\"bot_id\":910403,\"username\":\"gone_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6910403
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"gone_fixture_bot\"},\"address\":\"gone_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-gone-webhook-secret\"}}}" }}'
   enabled: true
@@ -1659,8 +1677,9 @@
   ingest_key: omik_test_integrationchatstelegram
   name: Chats bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot00000000000\",\"bot_id\":950012,\"username\":\"chats_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6950012
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"chats_fixture_bot\"},\"address\":\"chats_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-chats-webhook-secret\"}}}" }}'
   enabled: true
@@ -1753,8 +1772,9 @@
   ingest_key: omik_test_integrationunpluggedtelegram
   name: Unplugged bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot00000000\",\"bot_id\":950047,\"username\":\"unplugged_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6950047
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"unplugged_fixture_bot\"},\"address\":\"unplugged_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-unplugged-webhook-secret\"}}}" }}'
   enabled: false
@@ -2065,8 +2085,9 @@
   ingest_key: omik_test_integrationdomtelegrambot
   name: Bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\",\"bot_id\":9503,\"username\":\"domtelegram_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6950103
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"domtelegram_fixture_bot\"},\"address\":\"domtelegram_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-domtelegram-webhook-secret\"}}}" }}'
   enabled: true
@@ -2747,8 +2768,9 @@
   ingest_key: omik_test_integrationorscenariostelegram
   name: OrScenarios bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\",\"bot_id\":9382,\"username\":\"orscenarios_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6938203
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"orscenarios_fixture_bot\"},\"address\":\"orscenarios_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-orscenarios-webhook-secret\"}}}" }}'
   enabled: true
@@ -2863,8 +2885,9 @@
   ingest_key: omik_test_integrationjttelegrambota
   name: JtTelegram bot A
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\",\"bot_id\":9194,\"username\":\"jttelegram_a_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6919400
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jttelegram_a_fixture_bot\"},\"address\":\"jttelegram_a_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jttelegram-a-webhook-secret\"}}}" }}'
   enabled: true
@@ -2877,8 +2900,9 @@
   ingest_key: omik_test_integrationjttelegrambotb
   name: JtTelegram bot B
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\",\"bot_id\":9195,\"username\":\"jttelegram_b_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6919401
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jttelegram_b_fixture_bot\"},\"address\":\"jttelegram_b_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jttelegram-b-webhook-secret\"}}}" }}'
   enabled: true
@@ -3017,8 +3041,9 @@
   ingest_key: omik_test_integrationjltelegram922101
   name: Jl bot 922101
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922101,\"username\":\"jl_fixture_bot_922101\"}" }}'
+  provider: generic
+  connection_id: 6922101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922101\"},\"address\":\"jl_fixture_bot_922101\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922101\"}}}" }}'
   enabled: true
@@ -3031,8 +3056,9 @@
   ingest_key: omik_test_integrationjltelegram922102
   name: Jl bot 922102
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922102,\"username\":\"jl_fixture_bot_922102\"}" }}'
+  provider: generic
+  connection_id: 6922102
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922102\"},\"address\":\"jl_fixture_bot_922102\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922102\"}}}" }}'
   enabled: true
@@ -3045,8 +3071,9 @@
   ingest_key: omik_test_integrationjltelegram922110
   name: Jl bot 922110
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922110,\"username\":\"jl_fixture_bot_922110\"}" }}'
+  provider: generic
+  connection_id: 6922110
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922110\"},\"address\":\"jl_fixture_bot_922110\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922110\"}}}" }}'
   enabled: true
@@ -3059,8 +3086,9 @@
   ingest_key: omik_test_integrationjltelegram922111
   name: Jl bot 922111
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922111,\"username\":\"jl_fixture_bot_922111\"}" }}'
+  provider: generic
+  connection_id: 6922111
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922111\"},\"address\":\"jl_fixture_bot_922111\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922111\"}}}" }}'
   enabled: true
@@ -3073,8 +3101,9 @@
   ingest_key: omik_test_integrationjltelegram922120
   name: Jl bot 922120
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922120,\"username\":\"jl_fixture_bot_922120\"}" }}'
+  provider: generic
+  connection_id: 6922120
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922120\"},\"address\":\"jl_fixture_bot_922120\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922120\"}}}" }}'
   enabled: true
@@ -3087,8 +3116,9 @@
   ingest_key: omik_test_integrationjltelegram922121
   name: Jl bot 922121
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922121,\"username\":\"jl_fixture_bot_922121\"}" }}'
+  provider: generic
+  connection_id: 6922121
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922121\"},\"address\":\"jl_fixture_bot_922121\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922121\"}}}" }}'
   enabled: true
@@ -3101,8 +3131,9 @@
   ingest_key: omik_test_integrationjltelegram922130
   name: Jl bot 922130
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922130,\"username\":\"jl_fixture_bot_922130\"}" }}'
+  provider: generic
+  connection_id: 6922130
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922130\"},\"address\":\"jl_fixture_bot_922130\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922130\"}}}" }}'
   enabled: true
@@ -3115,8 +3146,9 @@
   ingest_key: omik_test_integrationjltelegram922140
   name: Jl bot 922140
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922140,\"username\":\"jl_fixture_bot_922140\"}" }}'
+  provider: generic
+  connection_id: 6922140
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"jl_fixture_bot_922140\"},\"address\":\"jl_fixture_bot_922140\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922140\"}}}" }}'
   enabled: true
@@ -3145,8 +3177,9 @@
   ingest_key: omik_test_integrationtrackerasure995010
   name: Track erasure bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure00000000\",\"bot_id\":995010,\"username\":\"track_erasure_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6995010
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"track_erasure_fixture_bot\"},\"address\":\"track_erasure_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-track-erasure-webhook-secret\"}}}" }}'
   enabled: true
@@ -3318,8 +3351,9 @@
   ingest_key: omik_test_integrationtgoneoftwo
   name: Bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000000\",\"bot_id\":998200,\"username\":\"tgoneoftwo_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6998200
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgoneoftwo_fixture_bot\"},\"address\":\"tgoneoftwo_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-tgoneoftwo-webhook-secret\"}}}" }}'
   enabled: true
@@ -3333,8 +3367,9 @@
   ingest_key: omik_test_integrationtgbothgranted
   name: Bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000000000\",\"bot_id\":998210,\"username\":\"tgbothgranted_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6998210
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgbothgranted_fixture_bot\"},\"address\":\"tgbothgranted_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-tgbothgranted-webhook-secret\"}}}" }}'
   enabled: true
@@ -3348,8 +3383,9 @@
   ingest_key: omik_test_integrationtgonedenied
   name: Bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied00000000000000\",\"bot_id\":998220,\"username\":\"tgonedenied_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6998220
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgonedenied_fixture_bot\"},\"address\":\"tgonedenied_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-tgonedenied-webhook-secret\"}}}" }}'
   enabled: true
@@ -3363,8 +3399,9 @@
   ingest_key: omik_test_integrationtgvisitor
   name: Bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor0000000000000\",\"bot_id\":998230,\"username\":\"tgvisitor_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 6998230
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"tgvisitor_fixture_bot\"},\"address\":\"tgvisitor_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-tgvisitor-webhook-secret\"}}}" }}'
   enabled: true
@@ -3419,8 +3456,9 @@
   ingest_key: omik_test_integrationtrackchannelstelegram
   name: Track channels bot
   channel: telegram
-  provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\",\"bot_id\":9602,\"username\":\"trackchannels_fixture_bot\"}" }}'
+  provider: generic
+  connection_id: 7020002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"trackchannels_fixture_bot\"},\"address\":\"trackchannels_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-trackchannels-webhook-secret\"}}}" }}'
   enabled: true

@@ -10,7 +10,6 @@ import java.util.Objects;
 public enum IntegrationProvider implements ValuedEnum {
     Smtp("smtp"),
     Ses("ses"),
-    Telegram("telegram"),
     Sms("sms"),
     Generic("generic");
     public final String value;
@@ -25,7 +24,6 @@ public enum IntegrationProvider implements ValuedEnum {
         switch(searchValue) {
             case "smtp": return Smtp;
             case "ses": return Ses;
-            case "telegram": return Telegram;
             case "sms": return Sms;
             case "generic": return Generic;
             default: return null;

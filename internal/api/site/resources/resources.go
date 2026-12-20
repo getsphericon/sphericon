@@ -1020,14 +1020,6 @@ type Converter interface {
 	IntegrationToResource(source integrations.View, canManage bool) (siteapi.SiteIntegrationResource, error)
 	// goverter:context canManage
 	IntegrationsToResources(source []integrations.View, canManage bool) ([]siteapi.SiteIntegrationResource, error)
-	// goverter:map . Kind | telegramConfigKind
-	// goverter:map BotID BotId
-	// goverter:map Token | blank
-	TelegramConfigToResource(source integrations.RedactedTelegram) siteapi.SiteTelegramConfig
-	// goverter:map . Kind | connectedTelegramConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map BotID BotId
-	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) siteapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source entrypolicy.Policy) siteapi.EntryPolicy
 	// goverter:enum:transform value
@@ -2914,14 +2906,6 @@ func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func connectedTelegramConfigKind(integrations.RedactedTelegram) siteapi.ConnectedTelegramConfigKind {
-	return siteapi.ConnectedTelegramConfigKindConnectedTelegram
-}
-
-func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfigKind {
-	return siteapi.SiteTelegramConfigKindTelegram
-}
-
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
@@ -3442,11 +3426,6 @@ func blank() string { return "" }
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
 	switch cfg.Kind() {
-	case integrations.KindTelegram:
-		if cfg.Telegram.ConnectionID != 0 {
-			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
-		}
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	case integrations.KindGeneric:

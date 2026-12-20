@@ -152,10 +152,6 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 		return c.checkSMSUse(ctx, scope, check, from, use)
 	case providers.SES, providers.SMTP:
 		// No sender is stored under these: an email sender is a generic one.
-	case providers.Telegram:
-		if !check.sends(v1.Capability_CAPABILITY_TELEGRAM_BOT) || from != check.setup.Version {
-			return providerexecutor.SettingsIncompatible
-		}
 	case providers.Generic:
 		// A generic sender keeps no setting of the account's, only its own values.
 	}
@@ -169,19 +165,19 @@ func (c candidateSettings) sends(capability v1.Capability) bool {
 }
 
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
-	oldIdentity := target.Identity
+	source := target
 	if previous.GetSettingsVersion() == from {
-		source, _ := providercatalog.ManifestSetup(previous)
-		if source.Account == nil {
+		setup, _ := providercatalog.ManifestSetup(previous)
+		if setup.Account == nil {
 			return false
 		}
-		oldIdentity = source.Account.Identity
+		source = setup.Account
 	}
-	if len(oldIdentity) != len(target.Identity) {
+	if len(source.Identity) != len(target.Identity) {
 		return false
 	}
-	for i, field := range oldIdentity {
-		if value, present := before[field]; present && value != after[target.Identity[i]] {
+	for i, field := range source.Identity {
+		if value, present := before[field]; present && source.IdentityOf(field, value) != target.IdentityOf(target.Identity[i], after[target.Identity[i]]) {
 			return false
 		}
 	}

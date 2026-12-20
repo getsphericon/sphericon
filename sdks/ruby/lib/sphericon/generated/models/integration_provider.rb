@@ -7,7 +7,6 @@ module Sphericon
       IntegrationProvider = {
         Smtp: "smtp",
         Ses: "ses",
-        Telegram: "telegram",
         Sms: "sms",
         Generic: "generic"
       }.freeze

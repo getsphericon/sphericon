@@ -431,10 +431,6 @@ model FirstSenderSmsConfig is OmitProperties<
   ConnectedSmsConfigInput,
   "connectionId"
 >;
-model FirstSenderTelegramConfig is OmitProperties<
-  ConnectedTelegramConfigInput,
-  "connectionId"
->;
 model FirstSenderGenericConfig is OmitProperties<
   SiteGenericConfigInput,
   "connectionId"
@@ -444,7 +440,6 @@ model FirstSenderGenericConfig is OmitProperties<
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union FirstSenderConfigInput {
   connectedSms: FirstSenderSmsConfig,
-  connectedTelegram: FirstSenderTelegramConfig,
   generic: FirstSenderGenericConfig,
 }
 
