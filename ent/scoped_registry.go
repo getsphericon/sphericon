@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -4156,6 +4157,55 @@ func ScopedEntities() []*ScopedEntity {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["InvitationIssue"],
+			Name:           "InvitationIssue",
+			Wrapper:        reflect.TypeFor[*InvitationIssueScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationIssueUpdate](), reflect.TypeFor[*InvitationIssueUpdateOne](), reflect.TypeFor[*InvitationIssueScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.InvitationIssue.Query().Where(invitationissue.WorkspaceID(ws)).Order(Asc(invitationissue.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.InvitationIssue().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.InvitationIssue().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.InvitationIssue().Update().Where(invitationissue.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.InvitationIssue().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.InvitationIssue().Delete().Where(invitationissue.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				_, err := s.c.InvitationIssue.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.InvitationIssue().Create()
+				switch via {
+				case ReplantBulk:
+					created, err := s.InvitationIssue().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

@@ -69,6 +69,32 @@ func TestABatchPastTheDailyLimitIsRefusedWholeAndSaysHowManyRemain(t *testing.T)
 	assert.Empty(t, limited.SystemMail.Messages(), "nothing was invited")
 }
 
+func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerWorkspacePerDay = 4 }))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	invite := func(emails ...siteapi.SiteInvitationAddress) (*siteapi.SiteCreateInvitationsResponse, error) {
+		// test writes: inviting is the operation under test: the daily limit counts what it issues
+		return owner.SiteInvitationsCreate(t.Context(), &siteapi.SiteCreateInvitationInput{Emails: emails, Role: siteapi.SiteInvitableRoleMember}, acmeInvitations())
+	}
+	first, err := invite("limit-a@acme.test")
+	require.NoError(t, err)
+	id := first.Invitations[0].Resource.ID
+
+	// test writes: a resend, a renewal by a second invite of the address and a revocation each end or renew the Invitation, and none gives the issue back
+	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceId: acme, ID: id})
+	require.NoError(t, err)
+	_, err = invite("limit-a@acme.test")
+	require.NoError(t, err)
+	require.NoError(t, owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, ID: id}))
+	_, err = invite("limit-a@acme.test")
+	require.NoError(t, err, "the fourth issue of the day fits")
+
+	_, err = invite("limit-b@acme.test")
+	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, problem.Detail.Value, "at most 4 a day", "created, resent, renewed and re-invited after a revoke are four issues")
+}
+
 func TestResendRenewsAPendingInvitationAndShowsItsNewLinkOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -67,7 +67,7 @@ type Link struct {
 
 // Current is the Workspace's Join link while it stands, nil when it has none or its has ended.
 func (m *Module) Current(ctx context.Context, s *ent.Scoped) (*Link, error) {
-	row, err := s.JoinLink().Query().Where(joinlink.ExpiresAtGT(m.now())).WithCreator().Only(ctx)
+	row, err := s.JoinLink().Query().Where(m.unended()).WithCreator().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -163,9 +163,13 @@ func (m *Module) StandingByID(ctx context.Context, u *ent.Unscoped, id int64) (*
 	return m.standing(ctx, u, joinlink.ID(id))
 }
 
+// unended is the one definition of a Join link that has not ended: its 30 days have not passed.
+// A revoked or replaced link is a deleted row, so it is no row at all.
+func (m *Module) unended() predicate.JoinLink { return joinlink.ExpiresAtGT(m.now()) }
+
 func (m *Module) standing(ctx context.Context, u *ent.Unscoped, which predicate.JoinLink) (*ent.JoinLink, error) {
 	row, err := u.JoinLink.Query().
-		Where(which, joinlink.ExpiresAtGT(m.now())).
+		Where(which, m.unended()).
 		WithWorkspace().
 		Only(ctx)
 	if err != nil {

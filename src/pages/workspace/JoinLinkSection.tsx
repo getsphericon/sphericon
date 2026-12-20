@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CopyField } from '../../components/CopyField.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import {
@@ -15,7 +16,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
 // useJoinLinkCreate makes (or replaces) the Join link with the creator's answer to "Tell me when
-// someone joins".
+// someone joins", asked wherever a link is made (ADR 0317).
 function useJoinLinkCreate(workspaceId: string) {
   const { t } = useTranslation()
   const mutation = useResourceMutation({
@@ -35,6 +36,7 @@ export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const link = useQuery(siteJoinLinkGetOptions({ path: { workspaceId } }))
   const { create, pending } = useJoinLinkCreate(workspaceId)
+  const [notifyMe, setNotifyMe] = useState(true)
 
   if (!link.isSuccess) {
     return null
@@ -48,11 +50,17 @@ export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
   ) : (
     <Stack gap="xs">
       <Text size="sm">{t(($) => $.joinLink.dialogNone)}</Text>
+      <Checkbox
+        label={t(($) => $.joinLink.notifyMe)}
+        description={t(($) => $.joinLink.notifyMeDescription)}
+        checked={notifyMe}
+        onChange={(event) => setNotifyMe(event.currentTarget.checked)}
+      />
       <Button
         type="button"
         variant="default"
         loading={pending}
-        onClick={() => create(true)}
+        onClick={() => create(notifyMe)}
         w="fit-content"
       >
         {t(($) => $.joinLink.create)}
@@ -86,7 +94,9 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
         <Text size="sm" variant="description">
           {t(($) => $.joinLink.description)}
         </Text>
-        {link.isError ? <Text c="red">{t(($) => $.joinLink.loadError)}</Text> : null}
+        {link.isError ? (
+          <ApiErrorAlert error={link.error} title={t(($) => $.joinLink.loadError)} />
+        ) : null}
         {link.data?.url ? (
           <>
             <CopyField label={t(($) => $.joinLink.title)} value={link.data.url} />
@@ -122,7 +132,6 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
               </Button>
               <Button
                 variant="default"
-                color="red"
                 loading={revoke.isPending}
                 onClick={() =>
                   confirm({

@@ -4,6 +4,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -21,21 +22,14 @@ func IsAdmin(role memberrole.Role) bool { return role == memberrole.Admin }
 // IsMember reports whether role is the member Role.
 func IsMember(role memberrole.Role) bool { return role == memberrole.Member }
 
-// Active selects the Memberships with access: not deactivated (ADR 0318). Access checks, the
-// Workspace list, the Owners and the Two-factor requirement read only these.
-func Active() predicate.Membership { return membership.DeactivatedAtIsNil() }
-
-// Deactivated reports whether the Membership is deactivated (ADR 0318).
-func Deactivated(m *ent.Membership) bool { return m.DeactivatedAt != nil }
-
 // OwnerRole selects the Memberships that hold the owner Role and have access: a Deactivated
 // member counts as no Owner (ADR 0318).
 func OwnerRole() predicate.Membership {
-	return membership.And(membership.RoleEQ(memberrole.Owner), Active())
+	return membership.And(membership.RoleEQ(memberrole.Owner), access.Active())
 }
 
 // countsAsOwner reports whether m is an Owner the Owner invariant counts: the owner Role and access.
-func countsAsOwner(m *ent.Membership) bool { return IsOwner(m.Role) && !Deactivated(m) }
+func countsAsOwner(m *ent.Membership) bool { return IsOwner(m.Role) && !access.IsDeactivated(m) }
 
 // InvitedRole is the Membership role an accepted Invitation of role r gives. An Invitation never
 // makes an owner, so owner is not a role it can name.

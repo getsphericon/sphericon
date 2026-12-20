@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/user"
 )
 
 // JoinLinkUpdate is the builder for updating JoinLink entities.
@@ -51,21 +50,6 @@ func (_u *JoinLinkUpdate) SetNillableTokenEncrypted(v *string) *JoinLinkUpdate {
 	return _u
 }
 
-// AddPendingUserIDs adds the "pending_users" edge to the User entity by IDs.
-func (_u *JoinLinkUpdate) AddPendingUserIDs(ids ...int64) *JoinLinkUpdate {
-	_u.mutation.AddPendingUserIDs(ids...)
-	return _u
-}
-
-// AddPendingUsers adds the "pending_users" edges to the User entity.
-func (_u *JoinLinkUpdate) AddPendingUsers(v ...*User) *JoinLinkUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddPendingUserIDs(ids...)
-}
-
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
 func (_u *JoinLinkUpdate) AddPendingSignupIDs(ids ...int64) *JoinLinkUpdate {
 	_u.mutation.AddPendingSignupIDs(ids...)
@@ -84,27 +68,6 @@ func (_u *JoinLinkUpdate) AddPendingSignups(v ...*PendingSignup) *JoinLinkUpdate
 // Mutation returns the JoinLinkMutation object of the builder.
 func (_u *JoinLinkUpdate) Mutation() *JoinLinkMutation {
 	return _u.mutation
-}
-
-// ClearPendingUsers clears all "pending_users" edges to the User entity.
-func (_u *JoinLinkUpdate) ClearPendingUsers() *JoinLinkUpdate {
-	_u.mutation.ClearPendingUsers()
-	return _u
-}
-
-// RemovePendingUserIDs removes the "pending_users" edge to User entities by IDs.
-func (_u *JoinLinkUpdate) RemovePendingUserIDs(ids ...int64) *JoinLinkUpdate {
-	_u.mutation.RemovePendingUserIDs(ids...)
-	return _u
-}
-
-// RemovePendingUsers removes "pending_users" edges to User entities.
-func (_u *JoinLinkUpdate) RemovePendingUsers(v ...*User) *JoinLinkUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemovePendingUserIDs(ids...)
 }
 
 // ClearPendingSignups clears all "pending_signups" edges to the PendingSignup entity.
@@ -196,51 +159,6 @@ func (_u *JoinLinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.TokenEncrypted(); ok {
 		_spec.SetField(joinlink.FieldTokenEncrypted, field.TypeString, value)
 	}
-	if _u.mutation.PendingUsersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedPendingUsersIDs(); len(nodes) > 0 && !_u.mutation.PendingUsersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PendingUsersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.PendingSignupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -328,21 +246,6 @@ func (_u *JoinLinkUpdateOne) SetNillableTokenEncrypted(v *string) *JoinLinkUpdat
 	return _u
 }
 
-// AddPendingUserIDs adds the "pending_users" edge to the User entity by IDs.
-func (_u *JoinLinkUpdateOne) AddPendingUserIDs(ids ...int64) *JoinLinkUpdateOne {
-	_u.mutation.AddPendingUserIDs(ids...)
-	return _u
-}
-
-// AddPendingUsers adds the "pending_users" edges to the User entity.
-func (_u *JoinLinkUpdateOne) AddPendingUsers(v ...*User) *JoinLinkUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddPendingUserIDs(ids...)
-}
-
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
 func (_u *JoinLinkUpdateOne) AddPendingSignupIDs(ids ...int64) *JoinLinkUpdateOne {
 	_u.mutation.AddPendingSignupIDs(ids...)
@@ -361,27 +264,6 @@ func (_u *JoinLinkUpdateOne) AddPendingSignups(v ...*PendingSignup) *JoinLinkUpd
 // Mutation returns the JoinLinkMutation object of the builder.
 func (_u *JoinLinkUpdateOne) Mutation() *JoinLinkMutation {
 	return _u.mutation
-}
-
-// ClearPendingUsers clears all "pending_users" edges to the User entity.
-func (_u *JoinLinkUpdateOne) ClearPendingUsers() *JoinLinkUpdateOne {
-	_u.mutation.ClearPendingUsers()
-	return _u
-}
-
-// RemovePendingUserIDs removes the "pending_users" edge to User entities by IDs.
-func (_u *JoinLinkUpdateOne) RemovePendingUserIDs(ids ...int64) *JoinLinkUpdateOne {
-	_u.mutation.RemovePendingUserIDs(ids...)
-	return _u
-}
-
-// RemovePendingUsers removes "pending_users" edges to User entities.
-func (_u *JoinLinkUpdateOne) RemovePendingUsers(v ...*User) *JoinLinkUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemovePendingUserIDs(ids...)
 }
 
 // ClearPendingSignups clears all "pending_signups" edges to the PendingSignup entity.
@@ -502,51 +384,6 @@ func (_u *JoinLinkUpdateOne) sqlSave(ctx context.Context) (_node *JoinLink, err 
 	}
 	if value, ok := _u.mutation.TokenEncrypted(); ok {
 		_spec.SetField(joinlink.FieldTokenEncrypted, field.TypeString, value)
-	}
-	if _u.mutation.PendingUsersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedPendingUsersIDs(); len(nodes) > 0 && !_u.mutation.PendingUsersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PendingUsersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.PendingSignupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

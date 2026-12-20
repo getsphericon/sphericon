@@ -41,6 +41,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
+	// EdgeDeactivator holds the string denoting the deactivator edge name in mutations.
+	EdgeDeactivator = "deactivator"
 	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
 	EdgeAgentConnections = "agent_connections"
 	// EdgeOauthCodes holds the string denoting the oauth_codes edge name in mutations.
@@ -65,6 +67,13 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_id"
+	// DeactivatorTable is the table that holds the deactivator relation/edge.
+	DeactivatorTable = "memberships"
+	// DeactivatorInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	DeactivatorInverseTable = "users"
+	// DeactivatorColumn is the table column denoting the deactivator relation/edge.
+	DeactivatorColumn = "deactivated_by"
 	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
 	AgentConnectionsTable = "api_tokens"
 	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
@@ -221,6 +230,13 @@ func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByDeactivatorField orders the results by deactivator field.
+func ByDeactivatorField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDeactivatorStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByAgentConnectionsCount orders the results by agent_connections count.
 func ByAgentConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -290,6 +306,13 @@ func newUserStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 	)
 }
+func newDeactivatorStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DeactivatorInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, DeactivatorTable, DeactivatorColumn),
+	)
+}
 func newAgentConnectionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -328,6 +351,9 @@ const (
 	ReadsOf_HasUser                 = ""
 	ReadsOf_HasUserWith             = "User"
 	ReadsOf_ByUserField             = "User"
+	ReadsOf_HasDeactivator          = ""
+	ReadsOf_HasDeactivatorWith      = "User"
+	ReadsOf_ByDeactivatorField      = "User"
 	ReadsOf_HasAgentConnections     = "ApiToken"
 	ReadsOf_HasAgentConnectionsWith = "ApiToken"
 	ReadsOf_ByAgentConnectionsCount = "ApiToken"

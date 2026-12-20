@@ -826,6 +826,26 @@ func PendingJoinLinkIDNotIn(vs ...int64) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldPendingJoinLinkID, vs...))
 }
 
+// PendingJoinLinkIDGT applies the GT predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDGT(v int64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldPendingJoinLinkID, v))
+}
+
+// PendingJoinLinkIDGTE applies the GTE predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDGTE(v int64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldPendingJoinLinkID, v))
+}
+
+// PendingJoinLinkIDLT applies the LT predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDLT(v int64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldPendingJoinLinkID, v))
+}
+
+// PendingJoinLinkIDLTE applies the LTE predicate on the "pending_join_link_id" field.
+func PendingJoinLinkIDLTE(v int64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldPendingJoinLinkID, v))
+}
+
 // PendingJoinLinkIDIsNil applies the IsNil predicate on the "pending_join_link_id" field.
 func PendingJoinLinkIDIsNil() predicate.User {
 	return predicate.User(sql.FieldIsNull(FieldPendingJoinLinkID))
@@ -920,29 +940,6 @@ func HasCreatedJoinLinks() predicate.User {
 func HasCreatedJoinLinksWith(preds ...predicate.JoinLink) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newCreatedJoinLinksStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasPendingJoinLink applies the HasEdge predicate on the "pending_join_link" edge.
-func HasPendingJoinLink() predicate.User {
-	return predicate.User(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, PendingJoinLinkTable, PendingJoinLinkColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasPendingJoinLinkWith applies the HasEdge predicate on the "pending_join_link" edge with a given conditions (other predicates).
-func HasPendingJoinLinkWith(preds ...predicate.JoinLink) predicate.User {
-	return predicate.User(func(s *sql.Selector) {
-		step := newPendingJoinLinkStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -48,8 +48,6 @@ const (
 	EdgeSentInvitations = "sent_invitations"
 	// EdgeCreatedJoinLinks holds the string denoting the created_join_links edge name in mutations.
 	EdgeCreatedJoinLinks = "created_join_links"
-	// EdgePendingJoinLink holds the string denoting the pending_join_link edge name in mutations.
-	EdgePendingJoinLink = "pending_join_link"
 	// EdgeSecondFactor holds the string denoting the second_factor edge name in mutations.
 	EdgeSecondFactor = "second_factor"
 	// EdgeEmailChangeRecoveries holds the string denoting the email_change_recoveries edge name in mutations.
@@ -94,13 +92,6 @@ const (
 	CreatedJoinLinksInverseTable = "join_links"
 	// CreatedJoinLinksColumn is the table column denoting the created_join_links relation/edge.
 	CreatedJoinLinksColumn = "created_by"
-	// PendingJoinLinkTable is the table that holds the pending_join_link relation/edge.
-	PendingJoinLinkTable = "users"
-	// PendingJoinLinkInverseTable is the table name for the JoinLink entity.
-	// It exists in this package in order to avoid circular dependency with the "joinlink" package.
-	PendingJoinLinkInverseTable = "join_links"
-	// PendingJoinLinkColumn is the table column denoting the pending_join_link relation/edge.
-	PendingJoinLinkColumn = "pending_join_link_id"
 	// SecondFactorTable is the table that holds the second_factor relation/edge.
 	SecondFactorTable = "second_factors"
 	// SecondFactorInverseTable is the table name for the SecondFactor entity.
@@ -330,13 +321,6 @@ func ByCreatedJoinLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
-// ByPendingJoinLinkField orders the results by pending_join_link field.
-func ByPendingJoinLinkField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPendingJoinLinkStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // BySecondFactorField orders the results by second_factor field.
 func BySecondFactorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -448,13 +432,6 @@ func newCreatedJoinLinksStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, CreatedJoinLinksTable, CreatedJoinLinksColumn),
 	)
 }
-func newPendingJoinLinkStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PendingJoinLinkInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, PendingJoinLinkTable, PendingJoinLinkColumn),
-	)
-}
 func newSecondFactorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -524,9 +501,6 @@ const (
 	ReadsOf_HasCreatedJoinLinksWith      = "JoinLink"
 	ReadsOf_ByCreatedJoinLinksCount      = "JoinLink"
 	ReadsOf_ByCreatedJoinLinks           = "JoinLink"
-	ReadsOf_HasPendingJoinLink           = ""
-	ReadsOf_HasPendingJoinLinkWith       = "JoinLink"
-	ReadsOf_ByPendingJoinLinkField       = "JoinLink"
 	ReadsOf_HasSecondFactor              = "SecondFactor"
 	ReadsOf_HasSecondFactorWith          = "SecondFactor"
 	ReadsOf_BySecondFactorField          = "SecondFactor"

@@ -239,6 +239,8 @@ const (
 	EdgeIdentitySecrets = "identity_secrets"
 	// EdgeJoinLinks holds the string denoting the join_links edge name in mutations.
 	EdgeJoinLinks = "join_links"
+	// EdgeInvitationIssues holds the string denoting the invitation_issues edge name in mutations.
+	EdgeInvitationIssues = "invitation_issues"
 	// EdgeAutomations holds the string denoting the automations edge name in mutations.
 	EdgeAutomations = "automations"
 	// EdgeAutomationVersions holds the string denoting the automation_versions edge name in mutations.
@@ -781,6 +783,13 @@ const (
 	JoinLinksInverseTable = "join_links"
 	// JoinLinksColumn is the table column denoting the join_links relation/edge.
 	JoinLinksColumn = "workspace_id"
+	// InvitationIssuesTable is the table that holds the invitation_issues relation/edge.
+	InvitationIssuesTable = "invitation_issues"
+	// InvitationIssuesInverseTable is the table name for the InvitationIssue entity.
+	// It exists in this package in order to avoid circular dependency with the "invitationissue" package.
+	InvitationIssuesInverseTable = "invitation_issues"
+	// InvitationIssuesColumn is the table column denoting the invitation_issues relation/edge.
+	InvitationIssuesColumn = "workspace_id"
 	// AutomationsTable is the table that holds the automations relation/edge.
 	AutomationsTable = "automations"
 	// AutomationsInverseTable is the table name for the Automation entity.
@@ -2306,6 +2315,20 @@ func ByJoinLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByInvitationIssuesCount orders the results by invitation_issues count.
+func ByInvitationIssuesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newInvitationIssuesStep(), opts...)
+	}
+}
+
+// ByInvitationIssues orders the results by invitation_issues terms.
+func ByInvitationIssues(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInvitationIssuesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAutomationsCount orders the results by automations count.
 func ByAutomationsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3215,6 +3238,13 @@ func newJoinLinksStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, JoinLinksTable, JoinLinksColumn),
 	)
 }
+func newInvitationIssuesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InvitationIssuesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InvitationIssuesTable, InvitationIssuesColumn),
+	)
+}
 func newAutomationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3714,6 +3744,10 @@ const (
 	ReadsOf_HasJoinLinksWith                      = "JoinLink"
 	ReadsOf_ByJoinLinksCount                      = "JoinLink"
 	ReadsOf_ByJoinLinks                           = "JoinLink"
+	ReadsOf_HasInvitationIssues                   = "InvitationIssue"
+	ReadsOf_HasInvitationIssuesWith               = "InvitationIssue"
+	ReadsOf_ByInvitationIssuesCount               = "InvitationIssue"
+	ReadsOf_ByInvitationIssues                    = "InvitationIssue"
 	ReadsOf_HasAutomations                        = "Automation"
 	ReadsOf_HasAutomationsWith                    = "Automation"
 	ReadsOf_ByAutomationsCount                    = "Automation"

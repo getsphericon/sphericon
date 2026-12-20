@@ -3,6 +3,7 @@ package memberships
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -55,7 +56,7 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
-		if Deactivated(target) {
+		if access.IsDeactivated(target) {
 			return ErrMemberDeactivated
 		}
 		if err := checkOwnerChange(caller.Role(), target, owners, in.Role); err != nil {
@@ -84,17 +85,15 @@ func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrMemberNotFound)
 	}
-	if Deactivated(target) {
-		return nil, ErrMemberDeactivated
+	// The table refuses a member already deactivated (ErrMemberDeactivated).
+	if err := moveAccess(ctx, ts, target, deactivate, ms.now(), caller.Membership.UserID); err != nil {
+		return nil, err
 	}
 	// Deactivation takes access from the Owner the way a demotion to no Role would.
 	if err := checkOwnerChange(caller.Role(), target, owners, ""); err != nil {
 		return nil, err
 	}
-	m, err := ts.Membership().UpdateOneID(target.ID).
-		SetDeactivatedAt(ms.now()).
-		SetDeactivatedBy(caller.Membership.UserID).
-		Save(ctx)
+	m, err := ts.Membership().Query().Where(membership.ID(target.ID)).Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -117,13 +116,14 @@ func (ms *Module) Reactivate(ctx context.Context, s *ent.Scoped, caller Caller, 
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
-		if !Deactivated(target) {
-			return ErrMemberNotDeactivated
+		// The table refuses a member who has access (ErrMemberNotDeactivated).
+		if err := moveAccess(ctx, ts, target, reactivate, ms.now(), 0); err != nil {
+			return err
 		}
 		if err := checkOwnerChange(caller.Role(), target, owners, target.Role); err != nil {
 			return err
 		}
-		m, err := ts.Membership().UpdateOneID(target.ID).ClearDeactivatedAt().ClearDeactivatedBy().Save(ctx)
+		m, err := ts.Membership().Query().Where(membership.ID(target.ID)).Only(ctx)
 		if err != nil {
 			return err
 		}
@@ -144,7 +144,7 @@ func (ms *Module) DeleteForGood(ctx context.Context, s *ent.Scoped, caller Calle
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
-		if !Deactivated(target) {
+		if !access.IsDeactivated(target) {
 			return ErrMemberNotDeactivated
 		}
 		return ms.removeLocked(ctx, ts, caller.Actor, caller.Role(), target, owners)

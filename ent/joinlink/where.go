@@ -451,29 +451,6 @@ func HasCreatorWith(preds ...predicate.User) predicate.JoinLink {
 	})
 }
 
-// HasPendingUsers applies the HasEdge predicate on the "pending_users" edge.
-func HasPendingUsers() predicate.JoinLink {
-	return predicate.JoinLink(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, PendingUsersTable, PendingUsersColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasPendingUsersWith applies the HasEdge predicate on the "pending_users" edge with a given conditions (other predicates).
-func HasPendingUsersWith(preds ...predicate.User) predicate.JoinLink {
-	return predicate.JoinLink(func(s *sql.Selector) {
-		step := newPendingUsersStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasPendingSignups applies the HasEdge predicate on the "pending_signups" edge.
 func HasPendingSignups() predicate.JoinLink {
 	return predicate.JoinLink(func(s *sql.Selector) {

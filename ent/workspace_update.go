@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -1903,6 +1904,21 @@ func (_u *WorkspaceUpdate) AddJoinLinks(v ...*JoinLink) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddJoinLinkIDs(ids...)
+}
+
+// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by IDs.
+func (_u *WorkspaceUpdate) AddInvitationIssueIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddInvitationIssueIDs(ids...)
+	return _u
+}
+
+// AddInvitationIssues adds the "invitation_issues" edges to the InvitationIssue entity.
+func (_u *WorkspaceUpdate) AddInvitationIssues(v ...*InvitationIssue) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInvitationIssueIDs(ids...)
 }
 
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
@@ -3788,6 +3804,27 @@ func (_u *WorkspaceUpdate) RemoveJoinLinks(v ...*JoinLink) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveJoinLinkIDs(ids...)
+}
+
+// ClearInvitationIssues clears all "invitation_issues" edges to the InvitationIssue entity.
+func (_u *WorkspaceUpdate) ClearInvitationIssues() *WorkspaceUpdate {
+	_u.mutation.ClearInvitationIssues()
+	return _u
+}
+
+// RemoveInvitationIssueIDs removes the "invitation_issues" edge to InvitationIssue entities by IDs.
+func (_u *WorkspaceUpdate) RemoveInvitationIssueIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveInvitationIssueIDs(ids...)
+	return _u
+}
+
+// RemoveInvitationIssues removes "invitation_issues" edges to InvitationIssue entities.
+func (_u *WorkspaceUpdate) RemoveInvitationIssues(v ...*InvitationIssue) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInvitationIssueIDs(ids...)
 }
 
 // ClearAutomations clears all "automations" edges to the Automation entity.
@@ -7818,6 +7855,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.InvitationIssuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInvitationIssuesIDs(); len(nodes) > 0 && !_u.mutation.InvitationIssuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InvitationIssuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AutomationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -11021,6 +11103,21 @@ func (_u *WorkspaceUpdateOne) AddJoinLinks(v ...*JoinLink) *WorkspaceUpdateOne {
 	return _u.AddJoinLinkIDs(ids...)
 }
 
+// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by IDs.
+func (_u *WorkspaceUpdateOne) AddInvitationIssueIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddInvitationIssueIDs(ids...)
+	return _u
+}
+
+// AddInvitationIssues adds the "invitation_issues" edges to the InvitationIssue entity.
+func (_u *WorkspaceUpdateOne) AddInvitationIssues(v ...*InvitationIssue) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInvitationIssueIDs(ids...)
+}
+
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
 func (_u *WorkspaceUpdateOne) AddAutomationIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddAutomationIDs(ids...)
@@ -12904,6 +13001,27 @@ func (_u *WorkspaceUpdateOne) RemoveJoinLinks(v ...*JoinLink) *WorkspaceUpdateOn
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveJoinLinkIDs(ids...)
+}
+
+// ClearInvitationIssues clears all "invitation_issues" edges to the InvitationIssue entity.
+func (_u *WorkspaceUpdateOne) ClearInvitationIssues() *WorkspaceUpdateOne {
+	_u.mutation.ClearInvitationIssues()
+	return _u
+}
+
+// RemoveInvitationIssueIDs removes the "invitation_issues" edge to InvitationIssue entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveInvitationIssueIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveInvitationIssueIDs(ids...)
+	return _u
+}
+
+// RemoveInvitationIssues removes "invitation_issues" edges to InvitationIssue entities.
+func (_u *WorkspaceUpdateOne) RemoveInvitationIssues(v ...*InvitationIssue) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInvitationIssueIDs(ids...)
 }
 
 // ClearAutomations clears all "automations" edges to the Automation entity.
@@ -16957,6 +17075,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.InvitationIssuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInvitationIssuesIDs(); len(nodes) > 0 && !_u.mutation.InvitationIssuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InvitationIssuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

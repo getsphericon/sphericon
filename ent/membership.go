@@ -53,6 +53,8 @@ type MembershipEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
+	// Deactivator holds the value of the deactivator edge.
+	Deactivator *User `json:"deactivator,omitempty"`
 	// AgentConnections holds the value of the agent_connections edge.
 	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
 	// OauthCodes holds the value of the oauth_codes edge.
@@ -63,7 +65,7 @@ type MembershipEdges struct {
 	Images []*Image `json:"images,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -88,10 +90,21 @@ func (e MembershipEdges) UserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "user"}
 }
 
+// DeactivatorOrErr returns the Deactivator value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e MembershipEdges) DeactivatorOrErr() (*User, error) {
+	if e.Deactivator != nil {
+		return e.Deactivator, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "deactivator"}
+}
+
 // AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.AgentConnections, nil
 	}
 	return nil, &NotLoadedError{edge: "agent_connections"}
@@ -100,7 +113,7 @@ func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
 // OauthCodesOrErr returns the OauthCodes value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) OauthCodesOrErr() ([]*OAuthCode, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.OauthCodes, nil
 	}
 	return nil, &NotLoadedError{edge: "oauth_codes"}
@@ -109,7 +122,7 @@ func (e MembershipEdges) OauthCodesOrErr() ([]*OAuthCode, error) {
 // ContactImportsOrErr returns the ContactImports value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) ContactImportsOrErr() ([]*ContactImport, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.ContactImports, nil
 	}
 	return nil, &NotLoadedError{edge: "contact_imports"}
@@ -118,7 +131,7 @@ func (e MembershipEdges) ContactImportsOrErr() ([]*ContactImport, error) {
 // ImagesOrErr returns the Images value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) ImagesOrErr() ([]*Image, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Images, nil
 	}
 	return nil, &NotLoadedError{edge: "images"}
@@ -241,6 +254,11 @@ func (_m *Membership) QueryWorkspace() *WorkspaceQuery {
 // QueryUser queries the "user" edge of the Membership entity.
 func (_m *Membership) QueryUser() *UserQuery {
 	return NewMembershipClient(_m.config).QueryUser(_m)
+}
+
+// QueryDeactivator queries the "deactivator" edge of the Membership entity.
+func (_m *Membership) QueryDeactivator() *UserQuery {
+	return NewMembershipClient(_m.config).QueryDeactivator(_m)
 }
 
 // QueryAgentConnections queries the "agent_connections" edge of the Membership entity.

@@ -47,13 +47,11 @@ type JoinLinkEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Creator holds the value of the creator edge.
 	Creator *User `json:"creator,omitempty"`
-	// PendingUsers holds the value of the pending_users edge.
-	PendingUsers []*User `json:"pending_users,omitempty"`
 	// PendingSignups holds the value of the pending_signups edge.
 	PendingSignups []*PendingSignup `json:"pending_signups,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -78,19 +76,10 @@ func (e JoinLinkEdges) CreatorOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "creator"}
 }
 
-// PendingUsersOrErr returns the PendingUsers value or an error if the edge
-// was not loaded in eager-loading.
-func (e JoinLinkEdges) PendingUsersOrErr() ([]*User, error) {
-	if e.loadedTypes[2] {
-		return e.PendingUsers, nil
-	}
-	return nil, &NotLoadedError{edge: "pending_users"}
-}
-
 // PendingSignupsOrErr returns the PendingSignups value or an error if the edge
 // was not loaded in eager-loading.
 func (e JoinLinkEdges) PendingSignupsOrErr() ([]*PendingSignup, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[2] {
 		return e.PendingSignups, nil
 	}
 	return nil, &NotLoadedError{edge: "pending_signups"}
@@ -200,11 +189,6 @@ func (_m *JoinLink) QueryWorkspace() *WorkspaceQuery {
 // QueryCreator queries the "creator" edge of the JoinLink entity.
 func (_m *JoinLink) QueryCreator() *UserQuery {
 	return NewJoinLinkClient(_m.config).QueryCreator(_m)
-}
-
-// QueryPendingUsers queries the "pending_users" edge of the JoinLink entity.
-func (_m *JoinLink) QueryPendingUsers() *UserQuery {
-	return NewJoinLinkClient(_m.config).QueryPendingUsers(_m)
 }
 
 // QueryPendingSignups queries the "pending_signups" edge of the JoinLink entity.

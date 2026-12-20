@@ -705,6 +705,18 @@ func (f InvitationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitationMutation", m)
 }
 
+// The InvitationIssueFunc type is an adapter to allow the use of ordinary
+// function as InvitationIssue mutator.
+type InvitationIssueFunc func(context.Context, *ent.InvitationIssueMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InvitationIssueFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InvitationIssueMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitationIssueMutation", m)
+}
+
 // The JoinDomainFunc type is an adapter to allow the use of ordinary
 // function as JoinDomain mutator.
 type JoinDomainFunc func(context.Context, *ent.JoinDomainMutation) (ent.Value, error)

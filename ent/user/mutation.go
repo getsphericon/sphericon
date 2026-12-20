@@ -31,6 +31,8 @@ type Mutation struct {
 	regional_format                *string
 	feed_position                  *int64
 	addfeed_position               *int64
+	pending_join_link_id           *int64
+	addpending_join_link_id        *int64
 	clearedFields                  map[string]struct{}
 	memberships                    map[int64]struct{}
 	removedmemberships             map[int64]struct{}
@@ -44,8 +46,6 @@ type Mutation struct {
 	created_join_links             map[int64]struct{}
 	removedcreated_join_links      map[int64]struct{}
 	clearedcreated_join_links      bool
-	pending_join_link              *int64
-	clearedpending_join_link       bool
 	second_factor                  *int64
 	clearedsecond_factor           bool
 	email_change_recoveries        map[int64]struct{}
@@ -430,12 +430,31 @@ func (m *Mutation) ResetFeedPosition() {
 
 // SetPendingJoinLinkID sets the "pending_join_link_id" field.
 func (m *Mutation) SetPendingJoinLinkID(i int64) {
-	m.pending_join_link = &i
+	m.pending_join_link_id = &i
+	m.addpending_join_link_id = nil
 }
 
 // PendingJoinLinkID returns the value of the "pending_join_link_id" field in the mutation.
 func (m *Mutation) PendingJoinLinkID() (r int64, exists bool) {
-	v := m.pending_join_link
+	v := m.pending_join_link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddPendingJoinLinkID adds i to the "pending_join_link_id" field.
+func (m *Mutation) AddPendingJoinLinkID(i int64) {
+	if m.addpending_join_link_id != nil {
+		*m.addpending_join_link_id += i
+	} else {
+		m.addpending_join_link_id = &i
+	}
+}
+
+// AddedPendingJoinLinkID returns the value that was added to the "pending_join_link_id" field in this mutation.
+func (m *Mutation) AddedPendingJoinLinkID() (r int64, exists bool) {
+	v := m.addpending_join_link_id
 	if v == nil {
 		return
 	}
@@ -444,7 +463,8 @@ func (m *Mutation) PendingJoinLinkID() (r int64, exists bool) {
 
 // ClearPendingJoinLinkID clears the value of the "pending_join_link_id" field.
 func (m *Mutation) ClearPendingJoinLinkID() {
-	m.pending_join_link = nil
+	m.pending_join_link_id = nil
+	m.addpending_join_link_id = nil
 	m.clearedFields[FieldPendingJoinLinkID] = struct{}{}
 }
 
@@ -456,7 +476,8 @@ func (m *Mutation) PendingJoinLinkIDCleared() bool {
 
 // ResetPendingJoinLinkID resets all changes to the "pending_join_link_id" field.
 func (m *Mutation) ResetPendingJoinLinkID() {
-	m.pending_join_link = nil
+	m.pending_join_link_id = nil
+	m.addpending_join_link_id = nil
 	delete(m.clearedFields, FieldPendingJoinLinkID)
 }
 
@@ -674,33 +695,6 @@ func (m *Mutation) ResetCreatedJoinLinks() {
 	m.created_join_links = nil
 	m.clearedcreated_join_links = false
 	m.removedcreated_join_links = nil
-}
-
-// ClearPendingJoinLink clears the "pending_join_link" edge to the JoinLink entity.
-func (m *Mutation) ClearPendingJoinLink() {
-	m.clearedpending_join_link = true
-	m.clearedFields[FieldPendingJoinLinkID] = struct{}{}
-}
-
-// PendingJoinLinkCleared reports if the "pending_join_link" edge to the JoinLink entity was cleared.
-func (m *Mutation) PendingJoinLinkCleared() bool {
-	return m.PendingJoinLinkIDCleared() || m.clearedpending_join_link
-}
-
-// PendingJoinLinkIDs returns the "pending_join_link" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PendingJoinLinkID instead. It exists only for internal usage by the builders.
-func (m *Mutation) PendingJoinLinkIDs() (ids []int64) {
-	if id := m.pending_join_link; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPendingJoinLink resets all changes to the "pending_join_link" edge.
-func (m *Mutation) ResetPendingJoinLink() {
-	m.pending_join_link = nil
-	m.clearedpending_join_link = false
 }
 
 // SetSecondFactorID sets the "second_factor" edge to the SecondFactor entity by id.
@@ -1122,7 +1116,7 @@ func (m *Mutation) Fields() []string {
 	if m.feed_position != nil {
 		fields = append(fields, FieldFeedPosition)
 	}
-	if m.pending_join_link != nil {
+	if m.pending_join_link_id != nil {
 		fields = append(fields, FieldPendingJoinLinkID)
 	}
 	return fields
@@ -1280,6 +1274,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addfeed_position != nil {
 		fields = append(fields, FieldFeedPosition)
 	}
+	if m.addpending_join_link_id != nil {
+		fields = append(fields, FieldPendingJoinLinkID)
+	}
 	return fields
 }
 
@@ -1292,6 +1289,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSessionEpoch()
 	case FieldFeedPosition:
 		return m.AddedFeedPosition()
+	case FieldPendingJoinLinkID:
+		return m.AddedPendingJoinLinkID()
 	}
 	return nil, false
 }
@@ -1314,6 +1313,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddFeedPosition(v)
+		return nil
+	case FieldPendingJoinLinkID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPendingJoinLinkID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown User numeric field %s", name)
@@ -1432,7 +1438,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 11)
 	if m.memberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1444,9 +1450,6 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.created_join_links != nil {
 		edges = append(edges, EdgeCreatedJoinLinks)
-	}
-	if m.pending_join_link != nil {
-		edges = append(edges, EdgePendingJoinLink)
 	}
 	if m.second_factor != nil {
 		edges = append(edges, EdgeSecondFactor)
@@ -1500,10 +1503,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgePendingJoinLink:
-		if id := m.pending_join_link; id != nil {
-			return []ent.Value{*id}
-		}
 	case EdgeSecondFactor:
 		if id := m.second_factor; id != nil {
 			return []ent.Value{*id}
@@ -1548,7 +1547,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 11)
 	if m.removedmemberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1643,7 +1642,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 11)
 	if m.clearedmemberships {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1655,9 +1654,6 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedcreated_join_links {
 		edges = append(edges, EdgeCreatedJoinLinks)
-	}
-	if m.clearedpending_join_link {
-		edges = append(edges, EdgePendingJoinLink)
 	}
 	if m.clearedsecond_factor {
 		edges = append(edges, EdgeSecondFactor)
@@ -1695,8 +1691,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsent_invitations
 	case EdgeCreatedJoinLinks:
 		return m.clearedcreated_join_links
-	case EdgePendingJoinLink:
-		return m.clearedpending_join_link
 	case EdgeSecondFactor:
 		return m.clearedsecond_factor
 	case EdgeEmailChangeRecoveries:
@@ -1719,9 +1713,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
-	case EdgePendingJoinLink:
-		m.ClearPendingJoinLink()
-		return nil
 	case EdgeSecondFactor:
 		m.ClearSecondFactor()
 		return nil
@@ -1747,9 +1738,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeCreatedJoinLinks:
 		m.ResetCreatedJoinLinks()
-		return nil
-	case EdgePendingJoinLink:
-		m.ResetPendingJoinLink()
 		return nil
 	case EdgeSecondFactor:
 		m.ResetSecondFactor()

@@ -14,6 +14,8 @@ package memberships
 
 import (
 	"context"
+	entsql "entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"strconv"
 	"time"
 
@@ -63,7 +65,7 @@ type MemberScope struct {
 // not a member.
 func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (MemberScope, error) {
 	m, err := ms.unscoped.Membership.Query().
-		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), access.Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		WithWorkspace().
 		Only(ctx)
 	if err != nil {
@@ -153,7 +155,7 @@ func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
 // Workspace first.
 func (ms *Module) OfUser(ctx context.Context, userID int64) ([]*ent.Membership, error) {
 	return ms.unscoped.Membership.Query().
-		Where(membership.UserID(userID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(userID), access.Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		WithUser().
 		WithWorkspace().
 		Order(ent.Asc(membership.FieldWorkspaceID)).
@@ -172,21 +174,16 @@ func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID i
 // Members lists the Memberships of the Workspace s with their Users, oldest first, the Deactivated
 // members after the ones with access (ADR 0318).
 func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
-	all, err := s.Membership().Query().
+	return s.Membership().Query().
 		WithUser().
-		Order(ent.Asc(membership.FieldID)).
+		Order(membership.ByDeactivatedAt(entsql.OrderAsc(), entsql.OrderNullsFirst()), ent.Asc(membership.FieldID)).
 		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	active, deactivated := lo.FilterReject(all, func(m *ent.Membership, _ int) bool { return !Deactivated(m) })
-	return append(active, deactivated...), nil
 }
 
 // Known is the ids among ids of the Memberships the Workspace s has: who of those a caller names
 // (a Notify's recipients) is still a member with access.
 func (ms *Module) Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
-	return s.Membership().Query().Where(membership.IDIn(ids...), Active()).IDs(ctx)
+	return s.Membership().Query().Where(membership.IDIn(ids...), access.Active()).IDs(ctx)
 }
 
 // ErrResetOwnSecondFactor refuses a caller resetting their own Second factor as a member's: they
@@ -248,7 +245,7 @@ type SecondFactorResetElsewhereInput struct {
 // refused.
 func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *ent.Unscoped, in SecondFactorResetElsewhereInput) error {
 	held, err := unscoped.Membership.Query().
-		Where(membership.UserID(in.Target.UserID), Active(), membership.HasWorkspaceWith(workspaces.Live())).
+		Where(membership.UserID(in.Target.UserID), access.Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		All(ctx)
 	if err != nil {
 		return err
@@ -259,7 +256,7 @@ func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *en
 	}
 	callerRoles := make(map[int64]memberrole.Role, len(callers))
 	for _, m := range callers {
-		if Deactivated(m) {
+		if access.IsDeactivated(m) {
 			continue
 		}
 		callerRoles[m.WorkspaceID] = m.Role

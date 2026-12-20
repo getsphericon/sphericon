@@ -39,7 +39,6 @@ type UserQuery struct {
 	withInternalContacts      *ContactQuery
 	withSentInvitations       *InvitationQuery
 	withCreatedJoinLinks      *JoinLinkQuery
-	withPendingJoinLink       *JoinLinkQuery
 	withSecondFactor          *SecondFactorQuery
 	withEmailChangeRecoveries *EmailChangeRecoveryQuery
 	withRecoveryCodes         *RecoveryCodeQuery
@@ -165,28 +164,6 @@ func (_q *UserQuery) QueryCreatedJoinLinks() *JoinLinkQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(joinlink.Table, joinlink.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.CreatedJoinLinksTable, user.CreatedJoinLinksColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryPendingJoinLink chains the current query on the "pending_join_link" edge.
-func (_q *UserQuery) QueryPendingJoinLink() *JoinLinkQuery {
-	query := (&JoinLinkClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, selector),
-			sqlgraph.To(joinlink.Table, joinlink.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, user.PendingJoinLinkTable, user.PendingJoinLinkColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -544,7 +521,6 @@ func (_q *UserQuery) Clone() *UserQuery {
 		withInternalContacts:      _q.withInternalContacts.Clone(),
 		withSentInvitations:       _q.withSentInvitations.Clone(),
 		withCreatedJoinLinks:      _q.withCreatedJoinLinks.Clone(),
-		withPendingJoinLink:       _q.withPendingJoinLink.Clone(),
 		withSecondFactor:          _q.withSecondFactor.Clone(),
 		withEmailChangeRecoveries: _q.withEmailChangeRecoveries.Clone(),
 		withRecoveryCodes:         _q.withRecoveryCodes.Clone(),
@@ -600,17 +576,6 @@ func (_q *UserQuery) WithCreatedJoinLinks(opts ...func(*JoinLinkQuery)) *UserQue
 		opt(query)
 	}
 	_q.withCreatedJoinLinks = query
-	return _q
-}
-
-// WithPendingJoinLink tells the query-builder to eager-load the nodes that are connected to
-// the "pending_join_link" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *UserQuery) WithPendingJoinLink(opts ...func(*JoinLinkQuery)) *UserQuery {
-	query := (&JoinLinkClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withPendingJoinLink = query
 	return _q
 }
 
@@ -769,12 +734,11 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [12]bool{
+		loadedTypes = [11]bool{
 			_q.withMemberships != nil,
 			_q.withInternalContacts != nil,
 			_q.withSentInvitations != nil,
 			_q.withCreatedJoinLinks != nil,
-			_q.withPendingJoinLink != nil,
 			_q.withSecondFactor != nil,
 			_q.withEmailChangeRecoveries != nil,
 			_q.withRecoveryCodes != nil,
@@ -830,12 +794,6 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		if err := _q.loadCreatedJoinLinks(ctx, query, nodes,
 			func(n *User) { n.Edges.CreatedJoinLinks = []*JoinLink{} },
 			func(n *User, e *JoinLink) { n.Edges.CreatedJoinLinks = append(n.Edges.CreatedJoinLinks, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withPendingJoinLink; query != nil {
-		if err := _q.loadPendingJoinLink(ctx, query, nodes, nil,
-			func(n *User, e *JoinLink) { n.Edges.PendingJoinLink = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1017,38 +975,6 @@ func (_q *UserQuery) loadCreatedJoinLinks(ctx context.Context, query *JoinLinkQu
 			return fmt.Errorf(`unexpected referenced foreign-key "created_by" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
-	}
-	return nil
-}
-func (_q *UserQuery) loadPendingJoinLink(ctx context.Context, query *JoinLinkQuery, nodes []*User, init func(*User), assign func(*User, *JoinLink)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*User)
-	for i := range nodes {
-		if nodes[i].PendingJoinLinkID == nil {
-			continue
-		}
-		fk := *nodes[i].PendingJoinLinkID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(joinlink.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pending_join_link_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
 	}
 	return nil
 }
@@ -1284,9 +1210,6 @@ func (_q *UserQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != user.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withPendingJoinLink != nil {
-			_spec.Node.AddColumnOnce(user.FieldPendingJoinLinkID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

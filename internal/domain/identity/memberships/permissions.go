@@ -1,6 +1,7 @@
 package memberships
 
 import (
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"slices"
 
 	"github.com/samber/lo"
@@ -152,5 +153,5 @@ func Permissions(role memberrole.Role) []Permission {
 // which ent renders as a false predicate: no Membership holds it.
 func HoldersOf(p Permission) predicate.Membership {
 	g, _ := grantOf(p)
-	return membership.And(membership.RoleIn(g.roles...), Active())
+	return membership.And(membership.RoleIn(g.roles...), access.Active())
 }

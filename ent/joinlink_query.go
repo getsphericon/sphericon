@@ -29,7 +29,6 @@ type JoinLinkQuery struct {
 	predicates         []predicate.JoinLink
 	withWorkspace      *WorkspaceQuery
 	withCreator        *UserQuery
-	withPendingUsers   *UserQuery
 	withPendingSignups *PendingSignupQuery
 	modifiers          []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -105,28 +104,6 @@ func (_q *JoinLinkQuery) QueryCreator() *UserQuery {
 			sqlgraph.From(joinlink.Table, joinlink.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, joinlink.CreatorTable, joinlink.CreatorColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryPendingUsers chains the current query on the "pending_users" edge.
-func (_q *JoinLinkQuery) QueryPendingUsers() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(joinlink.Table, joinlink.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, joinlink.PendingUsersTable, joinlink.PendingUsersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -350,7 +327,6 @@ func (_q *JoinLinkQuery) Clone() *JoinLinkQuery {
 		predicates:         append([]predicate.JoinLink{}, _q.predicates...),
 		withWorkspace:      _q.withWorkspace.Clone(),
 		withCreator:        _q.withCreator.Clone(),
-		withPendingUsers:   _q.withPendingUsers.Clone(),
 		withPendingSignups: _q.withPendingSignups.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -378,17 +354,6 @@ func (_q *JoinLinkQuery) WithCreator(opts ...func(*UserQuery)) *JoinLinkQuery {
 		opt(query)
 	}
 	_q.withCreator = query
-	return _q
-}
-
-// WithPendingUsers tells the query-builder to eager-load the nodes that are connected to
-// the "pending_users" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *JoinLinkQuery) WithPendingUsers(opts ...func(*UserQuery)) *JoinLinkQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withPendingUsers = query
 	return _q
 }
 
@@ -481,10 +446,9 @@ func (_q *JoinLinkQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Joi
 	var (
 		nodes       = []*JoinLink{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withCreator != nil,
-			_q.withPendingUsers != nil,
 			_q.withPendingSignups != nil,
 		}
 	)
@@ -518,13 +482,6 @@ func (_q *JoinLinkQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Joi
 	if query := _q.withCreator; query != nil {
 		if err := _q.loadCreator(ctx, query, nodes, nil,
 			func(n *JoinLink, e *User) { n.Edges.Creator = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withPendingUsers; query != nil {
-		if err := _q.loadPendingUsers(ctx, query, nodes,
-			func(n *JoinLink) { n.Edges.PendingUsers = []*User{} },
-			func(n *JoinLink, e *User) { n.Edges.PendingUsers = append(n.Edges.PendingUsers, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -596,39 +553,6 @@ func (_q *JoinLinkQuery) loadCreator(ctx context.Context, query *UserQuery, node
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
-	}
-	return nil
-}
-func (_q *JoinLinkQuery) loadPendingUsers(ctx context.Context, query *UserQuery, nodes []*JoinLink, init func(*JoinLink), assign func(*JoinLink, *User)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*JoinLink)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(user.FieldPendingJoinLinkID)
-	}
-	query.Where(predicate.User(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(joinlink.PendingUsersColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.PendingJoinLinkID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "pending_join_link_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pending_join_link_id" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
 	}
 	return nil
 }

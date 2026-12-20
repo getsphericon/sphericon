@@ -397,26 +397,6 @@ func DeactivatedByNotIn(vs ...int64) predicate.Membership {
 	return predicate.Membership(sql.FieldNotIn(FieldDeactivatedBy, vs...))
 }
 
-// DeactivatedByGT applies the GT predicate on the "deactivated_by" field.
-func DeactivatedByGT(v int64) predicate.Membership {
-	return predicate.Membership(sql.FieldGT(FieldDeactivatedBy, v))
-}
-
-// DeactivatedByGTE applies the GTE predicate on the "deactivated_by" field.
-func DeactivatedByGTE(v int64) predicate.Membership {
-	return predicate.Membership(sql.FieldGTE(FieldDeactivatedBy, v))
-}
-
-// DeactivatedByLT applies the LT predicate on the "deactivated_by" field.
-func DeactivatedByLT(v int64) predicate.Membership {
-	return predicate.Membership(sql.FieldLT(FieldDeactivatedBy, v))
-}
-
-// DeactivatedByLTE applies the LTE predicate on the "deactivated_by" field.
-func DeactivatedByLTE(v int64) predicate.Membership {
-	return predicate.Membership(sql.FieldLTE(FieldDeactivatedBy, v))
-}
-
 // DeactivatedByIsNil applies the IsNil predicate on the "deactivated_by" field.
 func DeactivatedByIsNil() predicate.Membership {
 	return predicate.Membership(sql.FieldIsNull(FieldDeactivatedBy))
@@ -515,6 +495,29 @@ func HasUser() predicate.Membership {
 func HasUserWith(preds ...predicate.User) predicate.Membership {
 	return predicate.Membership(func(s *sql.Selector) {
 		step := newUserStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDeactivator applies the HasEdge predicate on the "deactivator" edge.
+func HasDeactivator() predicate.Membership {
+	return predicate.Membership(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, DeactivatorTable, DeactivatorColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDeactivatorWith applies the HasEdge predicate on the "deactivator" edge with a given conditions (other predicates).
+func HasDeactivatorWith(preds ...predicate.User) predicate.Membership {
+	return predicate.Membership(func(s *sql.Selector) {
+		step := newDeactivatorStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

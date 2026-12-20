@@ -148,14 +148,14 @@ func (Workspace) Fields() []ent.Field {
 			Default(false),
 		// The Membership that turned Domain join on last (ADR 0317), and whether it asked to be told
 		// of each person who joins by domain ("Tell me when someone joins", ticked by default). Both
-		// are written with the switch. The Membership is cleared when that member leaves, so nobody
+		// are written with the switch, so a Workspace that never had it on holds false. The Membership is cleared when that member leaves, so nobody
 		// is told after that.
 		field.Int64("domain_join_opener_id").
 			Optional().
 			Nillable(),
 		field.Bool("domain_join_notify").
 			Annotations(Attribute(reasonSetting)).
-			Default(true),
+			Default(false),
 		// Require a site grant before tracking when the site has reported no choice (ADR 0296).
 		field.Bool("require_tracker_consent").
 			Annotations(Attribute(reasonSetting)).
@@ -298,6 +298,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("brand_kits", BrandKit.Type),
 		edge.To("identity_secrets", IdentitySecret.Type),
 		edge.To("join_links", JoinLink.Type),
+		edge.To("invitation_issues", InvitationIssue.Type),
 		edge.To("automations", Automation.Type),
 		edge.To("automation_versions", AutomationVersion.Type),
 		edge.To("automation_runs", AutomationRun.Type),

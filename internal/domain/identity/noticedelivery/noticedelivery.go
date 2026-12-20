@@ -23,7 +23,10 @@ package noticedelivery
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/samber/lo"
 	"net/url"
 	"strconv"
 	"strings"
@@ -32,6 +35,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -211,11 +215,39 @@ func issuerOf(ev events.DomainEvent) issuer {
 	return nil
 }
 
-// joinWays is the way in that each Audit action of a join names, as the member-joined Notice words
-// it: a join by link adds its action and its wording here, not a new Notice (ADR 0317).
-var joinWays = map[string]i18n.ID{
-	events.ActionMembershipDomainJoin: i18n.EmailMemberJoinedWayDomain,
-	events.ActionMembershipLinkJoin:   i18n.EmailMemberJoinedWayLink,
+// joinWay is one way a person comes in, which an Audit action of a join names: how the member-joined
+// Notice words it, and who opened it: the member to tell, if they asked to be told. A new way (a join
+// by link was one, ADR 0317) adds its action here, and no other place decides per way.
+type joinWay struct {
+	wording i18n.ID
+	// opener is the Membership of the member who opened the way, false when nobody is to be told: the
+	// way names none, or its opener did not ask to be told.
+	opener func(ws *ent.Workspace, e *events.AuditEntry) (predicate.Membership, bool)
+}
+
+var joinWays = map[string]joinWay{
+	events.ActionMembershipDomainJoin: {
+		wording: i18n.EmailMemberJoinedWayDomain,
+		// Whoever last turned Domain join on, with the choice they made then.
+		opener: func(ws *ent.Workspace, _ *events.AuditEntry) (predicate.Membership, bool) {
+			if ws.DomainJoinOpenerID == nil || !ws.DomainJoinNotify {
+				return nil, false
+			}
+			return membership.ID(*ws.DomainJoinOpenerID), true
+		},
+	},
+	events.ActionMembershipLinkJoin: {
+		wording: i18n.EmailMemberJoinedWayLink,
+		// The creator of the link the person joined by, and their choice as of that link, are in the
+		// entry: the Workspace's current link may be another by now, or none.
+		opener: func(_ *ent.Workspace, e *events.AuditEntry) (predicate.Membership, bool) {
+			creator, ok := diffInt64(e.Diff, joinlink.FieldCreatedBy)
+			if !ok || !diffBool(e.Diff, joinlink.FieldNotifyCreator) {
+				return nil, false
+			}
+			return membership.UserID(creator), true
+		},
+	},
 }
 
 // memberJoined tells the member who opened the way a person came in by (ADR 0317) that the join
@@ -228,40 +260,23 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 		return nil, err
 	}
 	scoped := u.client.Scoped(ws.ID)
-	// The member who opened the way: whoever last turned Domain join on, or the Join link's creator,
-	// each with the choice they made then.
-	var opens predicate.Membership
-	switch e.Action {
-	case events.ActionMembershipLinkJoin:
-		link, err := scoped.JoinLink().Query().Only(ctx)
-		if ent.IsNotFound(err) {
-			return nil, nil
-		}
-		if err != nil {
-			return nil, fmt.Errorf("notice: load the join link of workspace %d: %w", ws.ID, err)
-		}
-		if link.CreatedBy == nil || !link.NotifyCreator {
-			return nil, nil
-		}
-		opens = membership.UserID(*link.CreatedBy)
-	default:
-		if ws.DomainJoinOpenerID == nil || !ws.DomainJoinNotify {
-			return nil, nil
-		}
-		opens = membership.ID(*ws.DomainJoinOpenerID)
+	way := joinWays[e.Action]
+	opens, told := way.opener(ws, e)
+	if !told {
+		return nil, nil
 	}
 	joinerID, err := strconv.ParseInt(e.TargetID, 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("notice: the join entry names the target %q: %w", e.TargetID, err)
 	}
-	joiner, err := scoped.Membership().Query().Where(membership.UserID(joinerID), memberships.Active()).WithUser().Only(ctx)
+	joiner, err := scoped.Membership().Query().Where(membership.UserID(joinerID), access.Active()).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the joiner %d of workspace %d: %w", joinerID, ws.ID, err)
 	}
-	opener, err := scoped.Membership().Query().Where(opens, memberships.Active()).WithUser().Only(ctx)
+	opener, err := scoped.Membership().Query().Where(opens, access.Active()).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -271,7 +286,7 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	if opener.UserID == joinerID || opener.Edges.User.Email == "" {
 		return nil, nil
 	}
-	way := i18n.T(joinWays[e.Action], map[string]any{"Domain": diffValue(e.Diff, joindomain.FieldDomain)})
+	wording := i18n.T(way.wording, map[string]any{"Domain": diffValue(e.Diff, joindomain.FieldDomain)})
 	name := joiner.Edges.User.Name
 	if name == "" {
 		name = joiner.Edges.User.Email.String()
@@ -279,7 +294,7 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	data := map[string]any{
 		workspaceKey: ws.Name,
 		"Name":       name,
-		"Way":        way,
+		"Way":        wording,
 		"Link":       pagelinks.WorkspacesWorkspaceIdSettingsTeam(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
 	}
 	return []Notice{{
@@ -287,6 +302,31 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 		Subject: i18n.T(i18n.EmailMemberJoinedSubject, data),
 		Text:    i18n.T(i18n.EmailMemberJoinedBody, data),
 	}}, nil
+}
+
+// diffInt64 is the number an Audit entry's Diff says field became, false when it names none (a
+// null, such as a creator whose User is gone). A Diff read back from the queue holds JSON numbers.
+func diffInt64(diff map[string]any, field string) (int64, bool) {
+	change, _ := diff[field].(map[string]any)
+	switch to := change[events.DiffTo].(type) {
+	case int64:
+		return to, true
+	case *int64:
+		return lo.FromPtr(to), to != nil
+	case float64:
+		return int64(to), true
+	case json.Number:
+		n, err := to.Int64()
+		return n, err == nil
+	}
+	return 0, false
+}
+
+// diffBool is the flag an Audit entry's Diff says field became, false when it names none.
+func diffBool(diff map[string]any, field string) bool {
+	change, _ := diff[field].(map[string]any)
+	to, _ := change[events.DiffTo].(bool)
+	return to
 }
 
 // diffValue is the value an Audit entry's Diff says field became, "" when it names none.
@@ -516,7 +556,7 @@ func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCre
 // secondFactorRequired mails every Member of the Workspace who has no Second factor their deadline.
 // The Memberships are read now, so a requirement switched off again in between mails no one.
 func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.SecondFactorRequired) ([]Notice, error) {
-	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(membership.DeactivatedAtIsNil()).WithUser().WithWorkspace().All(ctx)
+	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(access.Active()).WithUser().WithWorkspace().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of workspace %d: %w", e.WorkspaceID, err)
 	}
@@ -536,7 +576,7 @@ func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.Sec
 // marketingEmailArmed tells every current member captured by the arming transaction, including
 // members who already meet the requirement. A departed member has no Workspace access to protect.
 func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.MarketingEmailArmed) ([]Notice, error) {
-	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(membership.IDIn(e.MembershipIDs...), membership.DeactivatedAtIsNil()).
+	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(membership.IDIn(e.MembershipIDs...), access.Active()).
 		WithUser().WithWorkspace().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load members at arming of workspace %d: %w", e.WorkspaceID, err)
@@ -571,7 +611,7 @@ func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.Mark
 // deadline, unless they have a Second factor by now or are no longer a Member.
 func (u *Module) secondFactorReminder(ctx context.Context, e *identityevents.SecondFactorReminderDue) ([]Notice, error) {
 	m, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
-		Where(membership.ID(e.MembershipID), membership.DeactivatedAtIsNil()).WithUser().WithWorkspace().Only(ctx)
+		Where(membership.ID(e.MembershipID), access.Active()).WithUser().WithWorkspace().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -745,7 +785,7 @@ func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued
 		return nil, err
 	}
 	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
-		Where(membership.IDIn(e.MembershipIDs...), membership.DeactivatedAtIsNil()).WithUser().All(ctx)
+		Where(membership.IDIn(e.MembershipIDs...), access.Active()).WithUser().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of notify in workspace %d: %w", e.WorkspaceID, err)
 	}

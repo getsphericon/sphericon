@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -1467,6 +1468,21 @@ func init() {
 	invitationDescTokenHash := invitationFields[3].Descriptor()
 	// invitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	invitation.TokenHashValidator = invitationDescTokenHash.Validators[0].(func(string) error)
+	invitationissueMixin := schema.InvitationIssue{}.Mixin()
+	invitationissueMixinFields0 := invitationissueMixin[0].Fields()
+	_ = invitationissueMixinFields0
+	invitationissueFields := schema.InvitationIssue{}.Fields()
+	_ = invitationissueFields
+	// invitationissueDescCreatedAt is the schema descriptor for created_at field.
+	invitationissueDescCreatedAt := invitationissueMixinFields0[0].Descriptor()
+	// invitationissue.DefaultCreatedAt holds the default value on creation for the created_at field.
+	invitationissue.DefaultCreatedAt = invitationissueDescCreatedAt.Default.(func() time.Time)
+	// invitationissueDescUpdatedAt is the schema descriptor for updated_at field.
+	invitationissueDescUpdatedAt := invitationissueMixinFields0[1].Descriptor()
+	// invitationissue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	invitationissue.DefaultUpdatedAt = invitationissueDescUpdatedAt.Default.(func() time.Time)
+	// invitationissue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	invitationissue.UpdateDefaultUpdatedAt = invitationissueDescUpdatedAt.UpdateDefault.(func() time.Time)
 	joindomainMixin := schema.JoinDomain{}.Mixin()
 	joindomainMixinFields0 := joindomainMixin[0].Fields()
 	_ = joindomainMixinFields0

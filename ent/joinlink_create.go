@@ -125,21 +125,6 @@ func (_c *JoinLinkCreate) SetCreator(v *User) *JoinLinkCreate {
 	return _c.SetCreatorID(v.ID)
 }
 
-// AddPendingUserIDs adds the "pending_users" edge to the User entity by IDs.
-func (_c *JoinLinkCreate) AddPendingUserIDs(ids ...int64) *JoinLinkCreate {
-	_c.mutation.AddPendingUserIDs(ids...)
-	return _c
-}
-
-// AddPendingUsers adds the "pending_users" edges to the User entity.
-func (_c *JoinLinkCreate) AddPendingUsers(v ...*User) *JoinLinkCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddPendingUserIDs(ids...)
-}
-
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
 func (_c *JoinLinkCreate) AddPendingSignupIDs(ids ...int64) *JoinLinkCreate {
 	_c.mutation.AddPendingSignupIDs(ids...)
@@ -319,22 +304,6 @@ func (_c *JoinLinkCreate) createSpec() (*JoinLink, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.CreatedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.PendingUsersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   joinlink.PendingUsersTable,
-			Columns: []string{joinlink.PendingUsersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.PendingSignupsIDs(); len(nodes) > 0 {

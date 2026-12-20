@@ -206,14 +206,19 @@ func (m *Module) requireOpen(ctx context.Context, tx *ent.Client) error {
 	return nil
 }
 
-// requireOpenOrLink is requireOpen, which a Join link the Sign-up came from overrides (ADR 0317):
-// the link was read before, and CreateUnverifiedIn and CreateVerifiedIn refuse one that ended since
-// through the foreign key they write.
+// requireOpenOrLink is requireOpen, which a Join link the Sign-up came from overrides (ADR 0317): the
+// link was read before, and is read again in tx, so one that ended since is refused here with
+// joinlinks.ErrJoinLinkNotFound, as it would be at the start of the Sign-up.
 func (m *Module) requireOpenOrLink(ctx context.Context, tx *ent.Client, n users.NewUser) error {
-	if n.JoinLinkID != nil {
-		return nil
+	if n.JoinLinkID == nil {
+		return m.requireOpen(ctx, tx)
 	}
-	return m.requireOpen(ctx, tx)
+	unscoped, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = m.signUp.JoinLinks.StandingByID(ctx, unscoped, *n.JoinLinkID)
+	return err
 }
 
 // requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a

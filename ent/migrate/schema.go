@@ -3098,6 +3098,34 @@ var (
 			},
 		},
 	}
+	// InvitationIssuesColumns holds the columns for the "invitation_issues" table.
+	InvitationIssuesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// InvitationIssuesTable holds the schema information for the "invitation_issues" table.
+	InvitationIssuesTable = &schema.Table{
+		Name:       "invitation_issues",
+		Columns:    InvitationIssuesColumns,
+		PrimaryKey: []*schema.Column{InvitationIssuesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "invitation_issues_workspaces_invitation_issues",
+				Columns:    []*schema.Column{InvitationIssuesColumns[3]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "invitationissue_workspace_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{InvitationIssuesColumns[3], InvitationIssuesColumns[1]},
+			},
+		},
+	}
 	// JoinDomainsColumns holds the columns for the "join_domains" table.
 	JoinDomainsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -3307,8 +3335,8 @@ var (
 		{Name: "role", Type: field.TypeEnum, Enums: []string{"owner", "admin", "member"}},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"creator", "invitation", "domain", "link"}},
 		{Name: "deactivated_at", Type: field.TypeTime, Nullable: true},
-		{Name: "deactivated_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "second_factor_reminded_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deactivated_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -3318,6 +3346,12 @@ var (
 		Columns:    MembershipsColumns,
 		PrimaryKey: []*schema.Column{MembershipsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "memberships_users_deactivator",
+				Columns:    []*schema.Column{MembershipsColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
 			{
 				Symbol:     "memberships_users_memberships",
 				Columns:    []*schema.Column{MembershipsColumns[9]},
@@ -5939,24 +5973,11 @@ var (
 		Name:       "users",
 		Columns:    UsersColumns,
 		PrimaryKey: []*schema.Column{UsersColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "users_join_links_pending_users",
-				Columns:    []*schema.Column{UsersColumns[13]},
-				RefColumns: []*schema.Column{JoinLinksColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-		},
 		Indexes: []*schema.Index{
 			{
 				Name:    "user_feed_position_id",
 				Unique:  false,
 				Columns: []*schema.Column{UsersColumns[12], UsersColumns[0]},
-			},
-			{
-				Name:    "user_pending_join_link_id",
-				Unique:  false,
-				Columns: []*schema.Column{UsersColumns[13]},
 			},
 		},
 	}
@@ -6219,7 +6240,7 @@ var (
 		{Name: "attribution_window_days", Type: field.TypeInt},
 		{Name: "send_cap", Type: field.TypeInt, Nullable: true},
 		{Name: "domain_join_enabled", Type: field.TypeBool, Default: false},
-		{Name: "domain_join_notify", Type: field.TypeBool, Default: true},
+		{Name: "domain_join_notify", Type: field.TypeBool, Default: false},
 		{Name: "require_tracker_consent", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_enabled", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_hosts", Type: field.TypeJSON, Default: "[]"},
@@ -6359,6 +6380,7 @@ var (
 		IntegrationsTable,
 		IntegrationProviderStateTable,
 		InvitationsTable,
+		InvitationIssuesTable,
 		JoinDomainsTable,
 		JoinLinksTable,
 		KnownHostsTable,
@@ -6714,6 +6736,10 @@ func init() {
 	InvitationsTable.Annotation = &entsql.Annotation{
 		Table: "invitations",
 	}
+	InvitationIssuesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	InvitationIssuesTable.Annotation = &entsql.Annotation{
+		Table: "invitation_issues",
+	}
 	JoinDomainsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	JoinDomainsTable.Annotation = &entsql.Annotation{
 		Table: "join_domains",
@@ -6738,7 +6764,8 @@ func init() {
 		Table: "legal_document_versions",
 	}
 	MembershipsTable.ForeignKeys[0].RefTable = UsersTable
-	MembershipsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	MembershipsTable.ForeignKeys[1].RefTable = UsersTable
+	MembershipsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	MembershipsTable.Annotation = &entsql.Annotation{
 		Table: "memberships",
 	}
@@ -7004,7 +7031,6 @@ func init() {
 	UsagesTable.Annotation = &entsql.Annotation{
 		Table: "usages",
 	}
-	UsersTable.ForeignKeys[0].RefTable = JoinLinksTable
 	UsersTable.Annotation = &entsql.Annotation{
 		Table: "users",
 	}

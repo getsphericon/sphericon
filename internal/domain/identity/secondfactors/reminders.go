@@ -3,6 +3,7 @@ package secondfactors
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -27,7 +28,7 @@ const ReminderLead = 24 * time.Hour
 func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 	now := m.now()
 	members, err := u.Membership.Query().
-		Where(membership.DeactivatedAtIsNil(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
+		Where(access.Active(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
 		WithWorkspace().
 		All(ctx)
 	if err != nil {

@@ -49,14 +49,15 @@ func (Membership) Fields() []ent.Field {
 		// proven address on a Join domain.
 		field.Enum("source").GoType(membershipsource.Source("")),
 		// When an Owner or Admin deactivated the Membership, and the User who did (ADR 0318): a
-		// Deactivated member has no access until a Reactivation clears both. The Owner rules under
-		// the lock of the Workspace's Owner rows decide each move, not a column compare-and-swap.
+		// Deactivated member has no access until a Reactivation clears both. The access machine
+		// (memberships' accessTable) writes both in one compare-and-swap, after the Owner rules checked
+		// under the lock of the Workspace's Owner rows.
 		field.Time("deactivated_at").
-			Annotations(Attribute("a setting an Owner or Admin edits; each change is decided under the lock of the Workspace's Owner rows")).
+			Annotations(Machine()).
 			Optional().
 			Nillable(),
 		field.Int64("deactivated_by").
-			Annotations(Attribute("set and cleared with deactivated_at; it only records who")).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.Time("second_factor_reminded_at").
@@ -73,6 +74,11 @@ func (Membership) Edges() []ent.Edge {
 			Field("user_id").
 			Required().
 			Unique(),
+		// Who deactivated the Membership: the fact outlives that User's deletion.
+		edge.To("deactivator", User.Type).
+			Field("deactivated_by").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		// An Agent connection, a Personal token and the authorization code that mints an Agent connection end
 		// with the Membership they belong to (ADR 0061).
 		edge.To("agent_connections", ApiToken.Type).

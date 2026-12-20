@@ -3977,6 +3977,29 @@ func HasJoinLinksWith(preds ...predicate.JoinLink) predicate.Workspace {
 	})
 }
 
+// HasInvitationIssues applies the HasEdge predicate on the "invitation_issues" edge.
+func HasInvitationIssues() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InvitationIssuesTable, InvitationIssuesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInvitationIssuesWith applies the HasEdge predicate on the "invitation_issues" edge with a given conditions (other predicates).
+func HasInvitationIssuesWith(preds ...predicate.InvitationIssue) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newInvitationIssuesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAutomations applies the HasEdge predicate on the "automations" edge.
 func HasAutomations() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

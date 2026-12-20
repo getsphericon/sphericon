@@ -132,6 +132,8 @@ type Unscoped struct {
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
+	// InvitationIssue is the client for interacting with the InvitationIssue builders.
+	InvitationIssue *InvitationIssueClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
 	// JoinLink is the client for interacting with the JoinLink builders.
@@ -337,6 +339,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		Integration:                   c.Integration,
 		IntegrationProviderState:      c.IntegrationProviderState,
 		Invitation:                    c.Invitation,
+		InvitationIssue:               c.InvitationIssue,
 		JoinDomain:                    c.JoinDomain,
 		JoinLink:                      c.JoinLink,
 		KnownHost:                     c.KnownHost,

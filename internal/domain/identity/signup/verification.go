@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -80,7 +81,7 @@ func (m *Module) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User, er
 	}
 	// The link the person signed up from joins first: it lands them in its Workspace and makes no
 	// first one. It proves no address, so the Domain join below is no consequence of it (ADR 0158).
-	byLink, err := m.users.ApplyPendingLinkIn(ctx, tx, usr)
+	byLink, err := m.applyPendingLink(ctx, tx, usr)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -94,6 +95,21 @@ func (m *Module) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User, er
 		return usr, &Joined{Workspace: byDomain}, nil
 	}
 	return usr, nil, nil
+}
+
+// applyPendingLink joins the Workspace of the Join link usr signed up from, in tx, nil when they
+// signed up from none. A link that ended before the address was verified (ADR 0317) admits nobody,
+// and what is left of the Sign-up is what the Instance's switch says of a Sign-up without a link: on
+// an open Instance the person is an ordinary new User, with a Workspace of their own; on a closed
+// one the link was the only thing that let them in, so the step is refused with ErrSignupClosed, and
+// its transaction leaves the User Unverified, with no Membership, for the prune of stale Unverified
+// Users.
+func (m *Module) applyPendingLink(ctx context.Context, tx *ent.Client, usr *ent.User) (*ent.Workspace, error) {
+	ws, err := m.users.ApplyPendingLinkIn(ctx, tx, usr)
+	if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
+		return nil, m.requireOpen(ctx, tx)
+	}
+	return ws, err
 }
 
 // Verified is a User a step made Verified, and the Workspace they land in next: the one joined by
@@ -219,7 +235,7 @@ func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User
 			return nil, nil, err
 		}
 		// A Sign-up from a Join link joins its Workspace at once with verification off (ADR 0317).
-		byLink, err := m.users.ApplyPendingLinkIn(ctx, tx, usr)
+		byLink, err := m.applyPendingLink(ctx, tx, usr)
 		if err != nil {
 			return nil, nil, err
 		}

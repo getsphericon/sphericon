@@ -34,8 +34,6 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeCreator holds the string denoting the creator edge name in mutations.
 	EdgeCreator = "creator"
-	// EdgePendingUsers holds the string denoting the pending_users edge name in mutations.
-	EdgePendingUsers = "pending_users"
 	// EdgePendingSignups holds the string denoting the pending_signups edge name in mutations.
 	EdgePendingSignups = "pending_signups"
 	// Table holds the table name of the joinlink in the database.
@@ -54,13 +52,6 @@ const (
 	CreatorInverseTable = "users"
 	// CreatorColumn is the table column denoting the creator relation/edge.
 	CreatorColumn = "created_by"
-	// PendingUsersTable is the table that holds the pending_users relation/edge.
-	PendingUsersTable = "users"
-	// PendingUsersInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	PendingUsersInverseTable = "users"
-	// PendingUsersColumn is the table column denoting the pending_users relation/edge.
-	PendingUsersColumn = "pending_join_link_id"
 	// PendingSignupsTable is the table that holds the pending_signups relation/edge.
 	PendingSignupsTable = "pending_signups"
 	// PendingSignupsInverseTable is the table name for the PendingSignup entity.
@@ -166,20 +157,6 @@ func ByCreatorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByPendingUsersCount orders the results by pending_users count.
-func ByPendingUsersCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newPendingUsersStep(), opts...)
-	}
-}
-
-// ByPendingUsers orders the results by pending_users terms.
-func ByPendingUsers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPendingUsersStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByPendingSignupsCount orders the results by pending_signups count.
 func ByPendingSignupsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -207,13 +184,6 @@ func newCreatorStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, CreatorTable, CreatorColumn),
 	)
 }
-func newPendingUsersStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PendingUsersInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, PendingUsersTable, PendingUsersColumn),
-	)
-}
 func newPendingSignupsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -231,10 +201,6 @@ const (
 	ReadsOf_HasCreator            = ""
 	ReadsOf_HasCreatorWith        = "User"
 	ReadsOf_ByCreatorField        = "User"
-	ReadsOf_HasPendingUsers       = "User"
-	ReadsOf_HasPendingUsersWith   = "User"
-	ReadsOf_ByPendingUsersCount   = "User"
-	ReadsOf_ByPendingUsers        = "User"
 	ReadsOf_HasPendingSignups     = "PendingSignup"
 	ReadsOf_HasPendingSignupsWith = "PendingSignup"
 	ReadsOf_ByPendingSignupsCount = "PendingSignup"

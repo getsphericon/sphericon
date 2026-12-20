@@ -154,6 +154,25 @@ func (_c *MembershipCreate) SetUser(v *User) *MembershipCreate {
 	return _c.SetUserID(v.ID)
 }
 
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (_c *MembershipCreate) SetDeactivatorID(id int64) *MembershipCreate {
+	_c.mutation.SetDeactivatorID(id)
+	return _c
+}
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (_c *MembershipCreate) SetNillableDeactivatorID(id *int64) *MembershipCreate {
+	if id != nil {
+		_c = _c.SetDeactivatorID(*id)
+	}
+	return _c
+}
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (_c *MembershipCreate) SetDeactivator(v *User) *MembershipCreate {
+	return _c.SetDeactivatorID(v.ID)
+}
+
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
 func (_c *MembershipCreate) AddAgentConnectionIDs(ids ...int64) *MembershipCreate {
 	_c.mutation.AddAgentConnectionIDs(ids...)
@@ -352,10 +371,6 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
 		_node.DeactivatedAt = &value
 	}
-	if value, ok := _c.mutation.DeactivatedBy(); ok {
-		_spec.SetField(membership.FieldDeactivatedBy, field.TypeInt64, value)
-		_node.DeactivatedBy = &value
-	}
 	if value, ok := _c.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)
 		_node.SecondFactorRemindedAt = &value
@@ -392,6 +407,23 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.UserID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DeactivatorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   membership.DeactivatorTable,
+			Columns: []string{membership.DeactivatorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.DeactivatedBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.AgentConnectionsIDs(); len(nodes) > 0 {
@@ -606,12 +638,6 @@ func (u *MembershipUpsert) UpdateDeactivatedBy() *MembershipUpsert {
 	return u
 }
 
-// AddDeactivatedBy adds v to the "deactivated_by" field.
-func (u *MembershipUpsert) AddDeactivatedBy(v int64) *MembershipUpsert {
-	u.Add(membership.FieldDeactivatedBy, v)
-	return u
-}
-
 // ClearDeactivatedBy clears the value of the "deactivated_by" field.
 func (u *MembershipUpsert) ClearDeactivatedBy() *MembershipUpsert {
 	u.SetNull(membership.FieldDeactivatedBy)
@@ -792,13 +818,6 @@ func (u *MembershipUpsertOne) ClearDeactivatedAt() *MembershipUpsertOne {
 func (u *MembershipUpsertOne) SetDeactivatedBy(v int64) *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetDeactivatedBy(v)
-	})
-}
-
-// AddDeactivatedBy adds v to the "deactivated_by" field.
-func (u *MembershipUpsertOne) AddDeactivatedBy(v int64) *MembershipUpsertOne {
-	return u.Update(func(s *MembershipUpsert) {
-		s.AddDeactivatedBy(v)
 	})
 }
 
@@ -1159,13 +1178,6 @@ func (u *MembershipUpsertBulk) ClearDeactivatedAt() *MembershipUpsertBulk {
 func (u *MembershipUpsertBulk) SetDeactivatedBy(v int64) *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetDeactivatedBy(v)
-	})
-}
-
-// AddDeactivatedBy adds v to the "deactivated_by" field.
-func (u *MembershipUpsertBulk) AddDeactivatedBy(v int64) *MembershipUpsertBulk {
-	return u.Update(func(s *MembershipUpsert) {
-		s.AddDeactivatedBy(v)
 	})
 }
 

@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -1675,6 +1676,21 @@ func (_c *WorkspaceCreate) AddJoinLinks(v ...*JoinLink) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddJoinLinkIDs(ids...)
+}
+
+// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by IDs.
+func (_c *WorkspaceCreate) AddInvitationIssueIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddInvitationIssueIDs(ids...)
+	return _c
+}
+
+// AddInvitationIssues adds the "invitation_issues" edges to the InvitationIssue entity.
+func (_c *WorkspaceCreate) AddInvitationIssues(v ...*InvitationIssue) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddInvitationIssueIDs(ids...)
 }
 
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
@@ -3653,6 +3669,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.InvitationIssuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -25,7 +25,7 @@ import type {
   SiteIssuedInvitation,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
+import { zSiteCreateInvitationInput, zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -44,9 +44,13 @@ const blankInvitation: InviteFormValues = { emails: '', role: 'member' }
 
 const ADDRESS_SEPARATORS = /[\s,]+/
 
-// addressesOf reads the addresses typed separated by commas, spaces or new lines.
-function addressesOf(typed: string): string[] {
-  return typed.split(ADDRESS_SEPARATORS).filter((address) => address !== '')
+// invitationOf is the contract's input of what the form holds: the addresses typed separated by
+// commas, spaces or new lines, as the list the generated schema and the API take.
+function invitationOf(value: InviteFormValues): SiteCreateInvitationInput {
+  return {
+    emails: value.emails.split(ADDRESS_SEPARATORS).filter((address) => address !== ''),
+    role: value.role,
+  }
 }
 
 export function InviteMemberModal({
@@ -130,6 +134,13 @@ function InviteForm({
   const form = useAppForm({
     defaultValues: blankInvitation,
     validators: {
+      // The generated schema of the write judges the list, as it does every other form's values.
+      onDynamic: ({ value }) => {
+        const parsed = zSiteCreateInvitationInput.safeParse(invitationOf(value))
+        return parsed.success
+          ? undefined
+          : { fields: Object.fromEntries(parsed.error.issues.map((i) => [i.path[0], i.message])) }
+      },
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -144,22 +155,14 @@ function InviteForm({
   async function save(value: InviteFormValues) {
     await mutation.mutateAsync({
       path: { workspaceId },
-      body: { emails: addressesOf(value.emails), role: value.role },
+      body: invitationOf(value),
     })
   }
 
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
-        <form.AppField
-          name="emails"
-          validators={{
-            onDynamic: ({ value }) =>
-              addressesOf(value).length === 0
-                ? t(($) => $.settings.members.emailsRequired)
-                : undefined,
-          }}
-        >
+        <form.AppField name="emails">
           {(field) => (
             <field.TextareaField
               label={t(($) => $.settings.members.emailsLabel)}

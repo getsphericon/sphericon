@@ -81,6 +81,7 @@ var Kinds = map[string]Kind{
 	"Integration":                   {Table: "integrations", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Revised: true}},
 	"IntegrationProviderState":      {Table: "integration_provider_state", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Invitation":                    {Table: "invitations", Kind: schema.Kind{WorkspaceOwned: true}},
+	"InvitationIssue":               {Table: "invitation_issues", Kind: schema.Kind{WorkspaceOwned: true}},
 	"JoinDomain":                    {Table: "join_domains", Kind: schema.Kind{WorkspaceOwned: true}},
 	"JoinLink":                      {Table: "join_links", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"KnownHost":                     {Table: "known_hosts", Kind: schema.Kind{WorkspaceOwned: true}},

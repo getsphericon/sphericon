@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -54,7 +55,7 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 		Suspended:     suspension.Is(ws),
 		InDeletion:    ws.DiscardedAt != nil,
 		HasMembership: existing != nil,
-		Deactivated:   existing != nil && existing.DeactivatedAt != nil,
+		Deactivated:   access.IsDeactivated(existing),
 	}
 	if signinjoin.DecideJoin(facts).Outcome != signinjoin.JoinAsMember {
 		return nil, nil

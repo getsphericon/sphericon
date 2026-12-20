@@ -2,14 +2,13 @@ package users
 
 import (
 	"context"
-	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -31,13 +30,7 @@ func (a *Module) JoinByLink(ctx context.Context, token string, u *ent.User) (*en
 	if err != nil {
 		return nil, err
 	}
-	var ws *ent.Workspace
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		var err error
-		ws, err = a.JoinByLinkIn(ctx, tx, u, link.ID)
-		return err
-	})
-	return ws, err
+	return a.JoinByLinkID(ctx, u, link.ID)
 }
 
 // JoinByLinkID is JoinByLink for the Join link with id, found already, in a transaction of its own.
@@ -81,7 +74,7 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 		Suspended:     suspension.Is(ws),
 		InDeletion:    ws.DiscardedAt != nil,
 		HasMembership: existing != nil,
-		Deactivated:   existing != nil && existing.DeactivatedAt != nil,
+		Deactivated:   access.IsDeactivated(existing),
 	})
 	switch decision.Reason {
 	case signinjoin.JoinReasonWorkspaceFrozen, signinjoin.JoinReasonSwitchOff:
@@ -104,6 +97,9 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 	diff := map[string]any{
 		membership.FieldRole:    events.Became(string(joined.Role)),
 		joinlink.FieldCreatedBy: events.Became(link.CreatedBy),
+		// The creator's choice as of this link: the Notice reads it from the entry, not from the
+		// Workspace's current link, which may have replaced this one by then.
+		joinlink.FieldNotifyCreator: events.Became(link.NotifyCreator),
 	}
 	actor := events.SessionActor(u.ID, u.Name)
 	if err := a.recordActionOnUserIn(ctx, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionMembershipLinkJoin, Diff: diff}, ws.ID); err != nil {
@@ -114,8 +110,10 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 
 // ApplyPendingLinkIn joins the Workspace of the Join link the User signed up from, now that their
 // address is verified (ADR 0317), on the transaction of that step. It returns the Workspace joined,
-// nil when the User signed up from no link, or the link was revoked, replaced or has ended since
-// (which admits nobody and refuses nothing: the verification stands). The marker is cleared.
+// or nil when the User signed up from no link. A link revoked, replaced or ended since the sign-up
+// admits nobody and is joinlinks.ErrJoinLinkNotFound: whether the verification then stands is the
+// caller's to decide by the Instance's sign-up switch (a link is what opened a closed one). The
+// marker is cleared.
 func (a *Module) ApplyPendingLinkIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
 	held, err := tx.User.Query().Where(user.ID(u.ID)).Only(ctx)
 	if err != nil {
@@ -127,9 +125,5 @@ func (a *Module) ApplyPendingLinkIn(ctx context.Context, tx *ent.Client, u *ent.
 	if err := tx.User.UpdateOneID(u.ID).ClearPendingJoinLinkID().Exec(ctx); err != nil {
 		return nil, err
 	}
-	ws, err := a.JoinByLinkIn(ctx, tx, u, *held.PendingJoinLinkID)
-	if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
-		return nil, nil
-	}
-	return ws, err
+	return a.JoinByLinkIn(ctx, tx, u, *held.PendingJoinLinkID)
 }

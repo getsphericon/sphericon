@@ -264,11 +264,6 @@ func (_c *UserCreate) AddCreatedJoinLinks(v ...*JoinLink) *UserCreate {
 	return _c.AddCreatedJoinLinkIDs(ids...)
 }
 
-// SetPendingJoinLink sets the "pending_join_link" edge to the JoinLink entity.
-func (_c *UserCreate) SetPendingJoinLink(v *JoinLink) *UserCreate {
-	return _c.SetPendingJoinLinkID(v.ID)
-}
-
 // SetSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID.
 func (_c *UserCreate) SetSecondFactorID(id int64) *UserCreate {
 	_c.mutation.SetSecondFactorID(id)
@@ -555,6 +550,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldFeedPosition, field.TypeInt64, value)
 		_node.FeedPosition = value
 	}
+	if value, ok := _c.mutation.PendingJoinLinkID(); ok {
+		_spec.SetField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+		_node.PendingJoinLinkID = &value
+	}
 	if nodes := _c.mutation.MembershipsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -617,23 +616,6 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.PendingJoinLinkIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   user.PendingJoinLinkTable,
-			Columns: []string{user.PendingJoinLinkColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.PendingJoinLinkID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.SecondFactorIDs(); len(nodes) > 0 {

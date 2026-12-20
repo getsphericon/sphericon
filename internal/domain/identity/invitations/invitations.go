@@ -10,6 +10,7 @@ package invitations
 import (
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"strconv"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -81,7 +83,7 @@ func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, perDay i
 // that is a Deactivated one: an Invitation sent before the Deactivation does not undo it (ADR 0318).
 // A nil existing is no Membership and is accepted.
 func (m *Module) AcceptableOver(existing *ent.Membership) error {
-	if existing != nil && existing.DeactivatedAt != nil {
+	if access.IsDeactivated(existing) {
 		return ErrDeactivatedMember
 	}
 	return nil
@@ -190,7 +192,8 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return Invited{}, err
 	}
 	var out Invited
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
 		members, err := ts.Membership().Query().
 			Where(membership.HasUserWith(user.EmailIn(emails...))).
 			WithUser().
@@ -201,7 +204,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		skipReasons := make(map[emailaddress.Address]SkipReason, len(members))
 		for _, mem := range members {
 			skipReasons[mem.Edges.User.Email] = SkipAlreadyMember
-			if mem.DeactivatedAt != nil {
+			if access.IsDeactivated(mem) {
 				skipReasons[mem.Edges.User.Email] = SkipDeactivatedMember
 			}
 		}
@@ -217,7 +220,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 			return err
 		}
 		for _, email := range invitable {
-			issued, err := m.issue(ctx, ts, pub, s, actor, email, in.Role, in.InvitedBy)
+			issued, err := m.issue(ctx, ts, pub, actor, email, in.Role, in.InvitedBy)
 			if err != nil {
 				return err
 			}
@@ -237,7 +240,8 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 // (ErrInvitationLimit). ErrInvitationNotFound when the Invitation is not pending in the Workspace.
 func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
 		inv, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)
@@ -245,7 +249,7 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err := m.requireRoom(ctx, ts, 1); err != nil {
 			return err
 		}
-		out, err = m.issue(ctx, ts, pub, s, actor, lo.FromPtr(inv.Email), inv.Role, lo.FromPtr(inv.InvitedBy))
+		out, err = m.issue(ctx, ts, pub, actor, lo.FromPtr(inv.Email), inv.Role, lo.FromPtr(inv.InvitedBy))
 		return err
 	})
 	if err != nil {
@@ -276,16 +280,16 @@ func normalizeEmails(raw []string) ([]emailaddress.Address, error) {
 }
 
 // requireRoom refuses a request for n more invitations when the Workspace has fewer left today.
-// An Invitation counts for the 24 hours after it is created or renewed; an accepted one counts
-// from its creation, since its acceptance is no new invitation.
+// Every issue counts for the 24 hours after it was made, a renewal and a Resend included, and
+// whatever became of its Invitation: the count is the Workspace's InvitationIssue rows, which
+// outlive a revocation. The rows a day old are deleted here, since nothing counts them again. The
+// caller holds the Workspace's lock, so the count and the issues it admits are one step.
 func (m *Module) requireRoom(ctx context.Context, ts *ent.Scoped, n int) error {
 	since := m.now().Add(-24 * time.Hour)
-	used, err := ts.Invitation().Query().
-		Where(invitation.Or(
-			invitation.And(invitation.AcceptedAtIsNil(), invitation.UpdatedAtGT(since)),
-			invitation.CreatedAtGT(since),
-		)).
-		Count(ctx)
+	if _, err := ts.InvitationIssue().Delete().Where(invitationissue.CreatedAtLTE(since)).Exec(ctx); err != nil {
+		return err
+	}
+	used, err := ts.InvitationIssue().Query().Where(invitationissue.CreatedAtGT(since)).Count(ctx)
 	if err != nil {
 		return err
 	}
@@ -298,7 +302,7 @@ func (m *Module) requireRoom(ctx context.Context, ts *ent.Scoped, n int) error {
 
 // issue writes the Invitation of one address: the pending one renewed (a fresh link, the new
 // role), or a new one, with its Audit entry and the event that mails it.
-func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, s *ent.Scoped, actor events.Actor, email emailaddress.Address, role memberrole.Invited, invitedBy int64) (Issued, error) {
+func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, actor events.Actor, email emailaddress.Address, role memberrole.Invited, invitedBy int64) (Issued, error) {
 	// The raw token travels in the invite link and is never stored.
 	token := credentials.GenerateTokenSecret()
 	// One pending Invitation per address: a second invite renews it (a fresh link, the new role).
@@ -319,8 +323,12 @@ func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher
 	if err != nil {
 		return Issued{}, err
 	}
+	// The issue is what the daily limit counts (requireRoom).
+	if err := ts.InvitationIssue().Create().SetCreatedAt(m.now()).Exec(ctx); err != nil {
+		return Issued{}, err
+	}
 	if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(),
+		WorkspaceID: ts.WorkspaceID(),
 		Actor:       actor,
 		Action:      events.ActionInvitationCreate,
 		TargetType:  invitation.Label,
@@ -330,7 +338,7 @@ func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher
 		return Issued{}, err
 	}
 	if err := pub.Publish(ctx, &identityevents.InvitationCreated{
-		WorkspaceID: s.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: invitedBy,
+		WorkspaceID: ts.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: invitedBy,
 	}); err != nil {
 		return Issued{}, err
 	}

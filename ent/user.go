@@ -9,7 +9,6 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -63,8 +62,6 @@ type UserEdges struct {
 	SentInvitations []*Invitation `json:"sent_invitations,omitempty"`
 	// CreatedJoinLinks holds the value of the created_join_links edge.
 	CreatedJoinLinks []*JoinLink `json:"created_join_links,omitempty"`
-	// PendingJoinLink holds the value of the pending_join_link edge.
-	PendingJoinLink *JoinLink `json:"pending_join_link,omitempty"`
 	// SecondFactor holds the value of the second_factor edge.
 	SecondFactor *SecondFactor `json:"second_factor,omitempty"`
 	// EmailChangeRecoveries holds the value of the email_change_recoveries edge.
@@ -81,7 +78,7 @@ type UserEdges struct {
 	ConsentRecords []*ConsentRecord `json:"consent_records,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [12]bool
+	loadedTypes [11]bool
 }
 
 // MembershipsOrErr returns the Memberships value or an error if the edge
@@ -120,23 +117,12 @@ func (e UserEdges) CreatedJoinLinksOrErr() ([]*JoinLink, error) {
 	return nil, &NotLoadedError{edge: "created_join_links"}
 }
 
-// PendingJoinLinkOrErr returns the PendingJoinLink value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e UserEdges) PendingJoinLinkOrErr() (*JoinLink, error) {
-	if e.PendingJoinLink != nil {
-		return e.PendingJoinLink, nil
-	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: joinlink.Label}
-	}
-	return nil, &NotLoadedError{edge: "pending_join_link"}
-}
-
 // SecondFactorOrErr returns the SecondFactor value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e UserEdges) SecondFactorOrErr() (*SecondFactor, error) {
 	if e.SecondFactor != nil {
 		return e.SecondFactor, nil
-	} else if e.loadedTypes[5] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: secondfactor.Label}
 	}
 	return nil, &NotLoadedError{edge: "second_factor"}
@@ -145,7 +131,7 @@ func (e UserEdges) SecondFactorOrErr() (*SecondFactor, error) {
 // EmailChangeRecoveriesOrErr returns the EmailChangeRecoveries value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) EmailChangeRecoveriesOrErr() ([]*EmailChangeRecovery, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[5] {
 		return e.EmailChangeRecoveries, nil
 	}
 	return nil, &NotLoadedError{edge: "email_change_recoveries"}
@@ -154,7 +140,7 @@ func (e UserEdges) EmailChangeRecoveriesOrErr() ([]*EmailChangeRecovery, error) 
 // RecoveryCodesOrErr returns the RecoveryCodes value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) RecoveryCodesOrErr() ([]*RecoveryCode, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[6] {
 		return e.RecoveryCodes, nil
 	}
 	return nil, &NotLoadedError{edge: "recovery_codes"}
@@ -163,7 +149,7 @@ func (e UserEdges) RecoveryCodesOrErr() ([]*RecoveryCode, error) {
 // PasskeysOrErr returns the Passkeys value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) PasskeysOrErr() ([]*Passkey, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.Passkeys, nil
 	}
 	return nil, &NotLoadedError{edge: "passkeys"}
@@ -172,7 +158,7 @@ func (e UserEdges) PasskeysOrErr() ([]*Passkey, error) {
 // IdentitiesOrErr returns the Identities value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) IdentitiesOrErr() ([]*UserIdentity, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[8] {
 		return e.Identities, nil
 	}
 	return nil, &NotLoadedError{edge: "identities"}
@@ -183,7 +169,7 @@ func (e UserEdges) IdentitiesOrErr() ([]*UserIdentity, error) {
 func (e UserEdges) SignupSurveyResponseOrErr() (*SignupSurveyResponse, error) {
 	if e.SignupSurveyResponse != nil {
 		return e.SignupSurveyResponse, nil
-	} else if e.loadedTypes[10] {
+	} else if e.loadedTypes[9] {
 		return nil, &NotFoundError{label: signupsurveyresponse.Label}
 	}
 	return nil, &NotLoadedError{edge: "signup_survey_response"}
@@ -192,7 +178,7 @@ func (e UserEdges) SignupSurveyResponseOrErr() (*SignupSurveyResponse, error) {
 // ConsentRecordsOrErr returns the ConsentRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) ConsentRecordsOrErr() ([]*ConsentRecord, error) {
-	if e.loadedTypes[11] {
+	if e.loadedTypes[10] {
 		return e.ConsentRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "consent_records"}
@@ -345,11 +331,6 @@ func (_m *User) QuerySentInvitations() *InvitationQuery {
 // QueryCreatedJoinLinks queries the "created_join_links" edge of the User entity.
 func (_m *User) QueryCreatedJoinLinks() *JoinLinkQuery {
 	return NewUserClient(_m.config).QueryCreatedJoinLinks(_m)
-}
-
-// QueryPendingJoinLink queries the "pending_join_link" edge of the User entity.
-func (_m *User) QueryPendingJoinLink() *JoinLinkQuery {
-	return NewUserClient(_m.config).QueryPendingJoinLink(_m)
 }
 
 // QuerySecondFactor queries the "second_factor" edge of the User entity.

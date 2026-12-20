@@ -12,7 +12,7 @@ import (
 // JoinLink is the one shared link of a Workspace that admits anyone who follows it as a member
 // (ADR 0317): at most one row per Workspace, made on demand by a member with `members:manage` and
 // ending 30 days later. A new link deletes the row and makes another, so a person half-way through a
-// sign-up on the old one (User.pending_join_link) is admitted by nothing. Its audit entries
+// sign-up on the old one (User.pending_join_link_id, which keeps its id) is admitted by nothing. Its audit entries
 // (`join_link.create`, `join_link.revoke`) are explicit, since a revocation is no plain delete.
 type JoinLink struct {
 	ent.Schema
@@ -60,9 +60,6 @@ func (JoinLink) Edges() []ent.Edge {
 			Field("created_by").
 			Immutable().
 			Unique(),
-		// A person who signed up from the link and has not verified the address yet.
-		edge.To("pending_users", User.Type).
-			Annotations(entsql.OnDelete(entsql.SetNull)),
 		// A Sign-in provider's sign-up held for the Sign-up items goes with its link.
 		edge.To("pending_signups", PendingSignup.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),

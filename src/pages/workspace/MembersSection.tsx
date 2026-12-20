@@ -39,15 +39,18 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
 
   // Deactivation keeps the Membership and takes the access away; the member comes back by a
   // Reactivation, so it takes the simple confirmation (ADR 0318).
-  const onDeactivate = useDeleteResource({
+  const deactivateMutation = useResourceMutation({
     mutation: siteMembershipsDeactivateMutation(),
-    workspaceId,
     successMessage: t(($) => $.settings.members.deactivated),
     errorTitle: t(($) => $.settings.members.deactivateError),
-    title: t(($) => $.settings.members.deactivateConfirmTitle),
-    confirmLabel: t(($) => $.settings.members.deactivate),
-    consequence: t(($) => $.settings.members.deactivateConfirmDescription),
   })
+  const onDeactivate = (id: string) =>
+    confirmRemove({
+      title: t(($) => $.settings.members.deactivateConfirmTitle),
+      description: t(($) => $.settings.members.deactivateConfirmDescription),
+      confirmLabel: t(($) => $.settings.members.deactivate),
+      onConfirm: () => deactivateMutation.mutate({ path: { workspaceId, id } }),
+    })
 
   const onDeleteForGood = useDeleteResource({
     mutation: siteMembershipsDeleteMutation(),
@@ -206,7 +209,6 @@ function MembersTable({
                   <Menu.Divider />
                   <Menu.Item
                     leftSection={<IconTrash size={16} />}
-                    color="red"
                     onClick={() => onDeleteForGood(record.id)}
                   >
                     {t(($) => $.settings.members.deleteForGood)}

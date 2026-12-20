@@ -158,6 +158,7 @@ var owners = map[string]string{
 	"KnownHost":                     "internal/domain/sending/knownhosts",
 	"LegalDocumentDraft":            "internal/domain/identity/signupitems",
 	"LegalDocumentVersion":          "internal/domain/identity/signupitems",
+	"InvitationIssue":               "internal/domain/identity/invitations",
 	"JoinLink":                      "internal/domain/identity/joinlinks",
 	"Membership":                    "internal/domain/identity/memberships",
 	"OAuthClient":                   "internal/domain/identity/oauthclients",

@@ -27,9 +27,6 @@ type Mutation struct {
 	clearedworkspace       bool
 	creator                *int64
 	clearedcreator         bool
-	pending_users          map[int64]struct{}
-	removedpending_users   map[int64]struct{}
-	clearedpending_users   bool
 	pending_signups        map[int64]struct{}
 	removedpending_signups map[int64]struct{}
 	clearedpending_signups bool
@@ -280,60 +277,6 @@ func (m *Mutation) CreatorIDs() (ids []int64) {
 func (m *Mutation) ResetCreator() {
 	m.creator = nil
 	m.clearedcreator = false
-}
-
-// AddPendingUserIDs adds the "pending_users" edge to the User entity by ids.
-func (m *Mutation) AddPendingUserIDs(ids ...int64) {
-	if m.pending_users == nil {
-		m.pending_users = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.pending_users[ids[i]] = struct{}{}
-	}
-}
-
-// ClearPendingUsers clears the "pending_users" edge to the User entity.
-func (m *Mutation) ClearPendingUsers() {
-	m.clearedpending_users = true
-}
-
-// PendingUsersCleared reports if the "pending_users" edge to the User entity was cleared.
-func (m *Mutation) PendingUsersCleared() bool {
-	return m.clearedpending_users
-}
-
-// RemovePendingUserIDs removes the "pending_users" edge to the User entity by IDs.
-func (m *Mutation) RemovePendingUserIDs(ids ...int64) {
-	if m.removedpending_users == nil {
-		m.removedpending_users = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.pending_users, ids[i])
-		m.removedpending_users[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedPendingUsers returns the removed IDs of the "pending_users" edge to the User entity.
-func (m *Mutation) RemovedPendingUsersIDs() (ids []int64) {
-	for id := range m.removedpending_users {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// PendingUsersIDs returns the "pending_users" edge IDs in the mutation.
-func (m *Mutation) PendingUsersIDs() (ids []int64) {
-	for id := range m.pending_users {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetPendingUsers resets all changes to the "pending_users" edge.
-func (m *Mutation) ResetPendingUsers() {
-	m.pending_users = nil
-	m.clearedpending_users = false
-	m.removedpending_users = nil
 }
 
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by ids.
@@ -636,15 +579,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.creator != nil {
 		edges = append(edges, EdgeCreator)
-	}
-	if m.pending_users != nil {
-		edges = append(edges, EdgePendingUsers)
 	}
 	if m.pending_signups != nil {
 		edges = append(edges, EdgePendingSignups)
@@ -664,12 +604,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.creator; id != nil {
 			return []ent.Value{*id}
 		}
-	case EdgePendingUsers:
-		ids := make([]ent.Value, 0, len(m.pending_users))
-		for id := range m.pending_users {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgePendingSignups:
 		ids := make([]ent.Value, 0, len(m.pending_signups))
 		for id := range m.pending_signups {
@@ -682,10 +616,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
-	if m.removedpending_users != nil {
-		edges = append(edges, EdgePendingUsers)
-	}
+	edges := make([]string, 0, 3)
 	if m.removedpending_signups != nil {
 		edges = append(edges, EdgePendingSignups)
 	}
@@ -696,12 +627,6 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case EdgePendingUsers:
-		ids := make([]ent.Value, 0, len(m.removedpending_users))
-		for id := range m.removedpending_users {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgePendingSignups:
 		ids := make([]ent.Value, 0, len(m.removedpending_signups))
 		for id := range m.removedpending_signups {
@@ -714,15 +639,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedcreator {
 		edges = append(edges, EdgeCreator)
-	}
-	if m.clearedpending_users {
-		edges = append(edges, EdgePendingUsers)
 	}
 	if m.clearedpending_signups {
 		edges = append(edges, EdgePendingSignups)
@@ -738,8 +660,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeCreator:
 		return m.clearedcreator
-	case EdgePendingUsers:
-		return m.clearedpending_users
 	case EdgePendingSignups:
 		return m.clearedpending_signups
 	}
@@ -769,9 +689,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeCreator:
 		m.ResetCreator()
-		return nil
-	case EdgePendingUsers:
-		m.ResetPendingUsers()
 		return nil
 	case EdgePendingSignups:
 		m.ResetPendingSignups()
