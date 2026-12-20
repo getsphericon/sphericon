@@ -493,10 +493,6 @@ var Bounds = []Bound{
 		Spec: staffee, Schema: "StaffSuspendInput", Property: "reason",
 		Owners: []string{"internal/domain/identity/suspension"},
 	},
-	{
-		Name: "NewSecret", Doc: "is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).",
-		Spec: site, Schema: "NewSecret", Owners: []string{integrationsOwner},
-	},
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.

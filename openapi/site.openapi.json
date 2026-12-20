@@ -39026,10 +39026,6 @@
         },
         "description": "The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as\n`http.<name>`: its status and, when it was a JSON object it could keep, its body."
       },
-      "KeptSecret": {
-        "type": "string",
-        "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
-      },
       "LegalDocumentLabel": {
         "type": "string",
         "minLength": 1,
@@ -40381,11 +40377,6 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
-      },
-      "NewSecret": {
-        "type": "string",
-        "minLength": 1,
-        "description": "A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)"
       },
       "NotifyAction": {
         "type": "object",

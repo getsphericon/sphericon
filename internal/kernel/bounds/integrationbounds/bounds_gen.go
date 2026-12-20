@@ -10,16 +10,9 @@ const (
 	MaxPerSecondMax = 10000
 )
 
-// NewSecret is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).
-// From site NewSecret.
-const (
-	NewSecretMinLength = 1
-)
-
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"MaxPerSecondMin":    {"Integration"},
-	"MaxPerSecondMax":    {"Integration"},
-	"NewSecretMinLength": {"Integration"},
+	"MaxPerSecondMin": {"Integration"},
+	"MaxPerSecondMax": {"Integration"},
 }
