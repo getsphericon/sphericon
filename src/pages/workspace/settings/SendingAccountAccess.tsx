@@ -1,44 +1,45 @@
-import { Alert, Button, DataList, Group, Loader, Stack, Text } from '@mantine/core'
+import { Button, DataList, Group, Loader, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { headerControl } from '../../../components/headerControl.ts'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
-import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import { Setting } from './Setting.tsx'
 import type { AccountAccess } from './useAccountAccess.ts'
 
-// The details of the account's access: the report of the connection check and a button to run it
-// again, for a manager of integrations; for another reader, what the senders say. The state itself
-// is said in the page's status line.
+// The account's access: its name and credentials, each behind a pencil, then what the connection
+// check found as rows of the same list (docs/standards/ui.md, "Settings"). Check again is in the
+// section's header for a manager of integrations; the last report stays on screen while it runs and
+// its outcome is a toast. The state itself is said by the page's status.
 export function SendingAccountAccess({
   access,
   canManage,
   connection,
   provider,
   workspace,
-  refused,
 }: SendingAccountSectionProps & {
   access: AccountAccess
-  refused: boolean
 }) {
   const { t } = useTranslation()
-  const { state, report, checking } = access
+  const { report, checking } = access
   const errorTitle = t(($) => $.settings.connections.loadError)
   const schema =
     provider && usesConnectionSettings(provider.setup) ? provider.accountSchema : undefined
-  const changeToken =
-    connection.providerId === IntegrationProvider.TELEGRAM && connection.canChangeAuthorization
-  const editLabel = changeToken
-    ? t(($) => $.settings.sendingProviders.account.changeToken)
-    : t(($) => $.settings.connections.replaceCredentials)
-  const unchecked = refused
-    ? t(($) => $.settings.sendingProviders.account.accessRefusedStored)
-    : t(($) => $.settings.sendingProviders.account.accessConfigured)
+  const editLabel = t(($) => $.settings.connections.replaceCredentials)
   return (
-    <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.accessHeading)}>
+    <SendingAccountSection
+      title={t(($) => $.settings.sendingProviders.account.accessHeading)}
+      actions={
+        canManage && (
+          <Button {...headerControl} loading={checking} onClick={access.recheck}>
+            {t(($) => $.settings.sendingProviders.account.checkAgain)}
+          </Button>
+        )
+      }
+    >
       <DataList>
         <Setting
           label={t(($) => $.settings.connections.name)}
@@ -57,11 +58,7 @@ export function SendingAccountAccess({
         />
         {schema && connection.canChangeAuthorization && (
           <Setting
-            label={
-              changeToken
-                ? t(($) => $.settings.sendingProviders.account.botToken)
-                : t(($) => $.settings.sendingProviders.account.credentials)
-            }
+            label={t(($) => $.settings.sendingProviders.account.credentials)}
             title={editLabel}
             value={t(($) => $.settings.sendingProviders.account.masked)}
             editLabel={canManage ? editLabel : undefined}
@@ -81,27 +78,12 @@ export function SendingAccountAccess({
             )}
           />
         )}
+        {report && <ConnectionCheckFindings report={report} />}
       </DataList>
-      <Stack gap="xs" aria-live="polite">
-        {checking && (
-          <Group gap="xs">
-            <Loader size="sm" />
-            <Text>{t(($) => $.settings.sendingProviders.account.checking)}</Text>
-          </Group>
-        )}
-        {!checking && state === 'unchecked' && <Text>{unchecked}</Text>}
-        {!checking && state === 'unconfirmed' && (
-          <Alert color="yellow">
-            {t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint)}
-          </Alert>
-        )}
-        {!checking && report && <ConnectionCheckReport report={report} separateWebhook />}
-      </Stack>
-      {canManage && (
-        <Group>
-          <Button variant="default" loading={checking} onClick={access.recheck}>
-            {t(($) => $.settings.sendingProviders.account.checkAgain)}
-          </Button>
+      {checking && !report && (
+        <Group gap="xs" aria-live="polite">
+          <Loader size="sm" />
+          <Text size="sm">{t(($) => $.settings.sendingProviders.account.checking)}</Text>
         </Group>
       )}
     </SendingAccountSection>

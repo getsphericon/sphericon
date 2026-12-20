@@ -3,6 +3,7 @@ import {
   siteSetupChecklistGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  IntegrationChannel,
   SiteIntegrationConfig,
   SiteIntegrationResource,
 } from '../../generated/site/types.gen.ts'
@@ -59,7 +60,7 @@ export function deliveryFeedback(
 
 // A Built-in provider's sender (the Test inbox) is a generic sender with no Connection: it sends
 // nothing outside and has no account (ADR 0319).
-export function isBuiltInConfig(
+function isBuiltInConfig(
   config: SiteIntegrationConfig,
 ): config is Extract<SiteIntegrationConfig, { kind: 'generic' }> {
   return config.kind === 'generic' && config.connectionId === undefined
@@ -82,4 +83,16 @@ export function takesDeliveryNotices(sender: SiteIntegrationResource) {
 
 export function deliveryNoticesSet(sender: SiteIntegrationResource) {
   return deliveryFeedback(sender) === undefined
+}
+
+// What a Channel's sender offers once it exists: only an email sender has a test send, and only an
+// email sender has setup left to continue when it is ready (its domain and business details).
+const emailOnly: Record<IntegrationChannel, boolean> = { email: true, sms: false, telegram: false }
+
+export function hasTestSend(sender: SiteIntegrationResource) {
+  return emailOnly[sender.channel] && sender.enabled
+}
+
+export function hasSetupAfterReady(channel: IntegrationChannel) {
+  return emailOnly[channel]
 }

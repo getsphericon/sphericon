@@ -9,7 +9,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 
 // SettingItem is one row of a settings page's DataList (docs/standards/ui.md, "Settings"): the
 // setting's label as the term and its value as the definition.
-function SettingItem({ label, children }: { label: string; children: ReactNode }) {
+export function SettingItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DataList.Item>
       <DataList.ItemLabel>{label}</DataList.ItemLabel>

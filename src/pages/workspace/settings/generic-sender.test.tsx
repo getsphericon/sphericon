@@ -14,7 +14,7 @@ import type {
   SiteIntegrationResource,
 } from '../../../generated/site/types.gen.ts'
 import { zProviderCapability } from '../../../generated/site/zod.gen.ts'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -26,7 +26,7 @@ import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { NewSendingAccountSenderPage } from './new-sending-account-sender.tsx'
+import { NewSenderModal } from './new-sending-account-sender.tsx'
 
 const object = (required: string[], properties: Record<string, unknown>) =>
   JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
@@ -81,8 +81,12 @@ async function mount(extra: Parameters<typeof worker.use> = []) {
     handleSiteAuditList(() => problem(402)),
   )
   return renderWithRouter(
-    <NewSendingAccountSenderPage />,
-    routeMount(newSenderRoute, { workspaceId, connectionId: account.id }),
+    <NewSenderModal />,
+    routeMount(newSenderRoute, {
+      workspaceId,
+      providerId: 'fixture-sender',
+      accountId: account.id,
+    }),
   )
 }
 
@@ -99,6 +103,7 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
     }),
   ])
   // The typed kind keeps the Channel it serves; the schemas the Provider adds are the other choices.
+  await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'From number' })).toBeVisible()
   await screen.getByText('Email', { exact: true }).click()
   await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()

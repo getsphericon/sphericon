@@ -14,8 +14,6 @@ import {
   handleSiteSendingSetupCreateSender,
   handleSiteIntegrationsGet,
   handleSiteSendingSetupOutcome,
-  handleSiteSendingSetupRepair,
-  handleSiteSendingSetupRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -23,8 +21,7 @@ import type {
   Permission,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
-import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -39,10 +36,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
-import {
-  NewSendingAccountSenderPage,
-  RepairSendingAccountSenderPage,
-} from './new-sending-account-sender.tsx'
+import { NewSenderModal } from './new-sending-account-sender.tsx'
 
 const smtp: SiteProviderCatalogEntry = siteProvider({
   providerId: 'smtp',
@@ -101,7 +95,7 @@ const sender = emailIntegration(testId(1), 'news@example.com', {
 const workspaceId = '101'
 
 function accountPath(account: ConnectionResource) {
-  return `/workspaces/${workspaceId}/settings/sending-providers/accounts/${account.id}`
+  return `/workspaces/${workspaceId}/settings/sending-providers/${account.providerId}/accounts/${account.id}`
 }
 
 function newSenderPath(account: ConnectionResource) {
@@ -124,13 +118,13 @@ async function mount(
   )
   if (connectionId) {
     return renderWithRouter(
-      <NewSendingAccountSenderPage />,
-      routeMount(newSenderRoute, { workspaceId, connectionId }),
+      <NewSenderModal />,
+      routeMount(newSenderRoute, { workspaceId, providerId, accountId: connectionId }),
     )
   }
   return renderWithRouter(<ConnectSendingProviderPage />, {
     ...routeMount(Route, { workspaceId, providerId }),
-    destinations: [{ route: newSenderRoute, ui: <NewSendingAccountSenderPage /> }],
+    destinations: [{ route: newSenderRoute, ui: <NewSenderModal /> }],
   })
 }
 
@@ -181,12 +175,10 @@ test('connects the account and its first sender from one short form and opens th
         },
       },
     ])
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/${workspaceId}/settings/sending-providers/accounts/${relay.id}`)
+  await expect.poll(() => router.state.location.pathname).toBe(accountPath(relay))
 })
 
-const accountPage = `/workspaces/${workspaceId}/settings/sending-providers/accounts/${relay.id}`
+const accountPage = accountPath(relay)
 
 test('shows a refused credential under Advanced settings, opened, and keeps what was typed', async () => {
   const answers = new Map([
@@ -607,10 +599,7 @@ test('reload recovers a known sender after a lost reply without another write', 
     await expect.element(first.screen.getByRole('link', { name: sender.name })).toBeVisible()
     await expect
       .element(first.screen.getByRole('link', { name: sender.name }))
-      .toHaveAttribute(
-        'href',
-        `/workspaces/${workspaceId}/settings/sending-providers/senders/${sender.id}`,
-      )
+      .toHaveAttribute('href', `${accountPath(relay)}/senders/${sender.id}`)
     await first.screen.unmount()
     expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(submissions[0]))
     expect(JSON.stringify(sessionStorage)).not.toContain('sentinel-password')
@@ -787,7 +776,7 @@ test("asks for a sender picked from the Provider's own list only once the accoun
   expect(senders).toMatchObject([
     { config: { kind: 'connectedSms', connectionId: text.id, settings: { from: number } } },
   ])
-  await expect.poll(() => router.state.location.pathname).toBe(accountPage)
+  await expect.poll(() => router.state.location.pathname).toBe(accountPath(text))
 })
 
 test('reload recovers the exact account submission without writing again or storing credentials', async () => {
@@ -892,11 +881,6 @@ const twilio: SiteProviderCatalogEntry = {
     properties: { from: { type: 'string', title: 'Send from' } },
   }),
 }
-const plainSms: SiteProviderCatalogEntry = {
-  ...twilio,
-  providerId: 'vonage-text',
-  displayName: 'Vonage',
-}
 // A Provider whose senders depend on the region chosen first.
 const regional: SiteProviderCatalogEntry = {
   ...vonage,
@@ -961,7 +945,7 @@ async function addSenderTo(
       handleSiteConnectionsGet({ body: account }),
       ...extra,
     ],
-    { connectionId: account.id },
+    { connectionId: account.id, providerId: provider.providerId },
   )
   return { ...mounted, account }
 }
@@ -1191,9 +1175,7 @@ test('connects a second Telegram bot with its own name and token, leaving the de
   await screen.getByLabelText(/^Bot token/).fill('123:fixture')
   await expectAccessible()
   await screen.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/${workspaceId}/settings/sending-providers/accounts/${second.id}`)
+  await expect.poll(() => router.state.location.pathname).toBe(accountPath(second))
   expect(senders).toMatchObject([
     { name: 'News', isDefault: true, config: { connectionId: first.id, username: 'news_bot' } },
     {
@@ -1260,65 +1242,6 @@ test("shows the server's refusal of a sender's setting under that field", async 
   await screen.getByRole('button', { name: 'Add sender' }).click()
 
   await expect.element(screen.getByText('has the wrong format')).toBeVisible()
-})
-
-test('repairs a sender setup, naming the Provider, from the saved account with an explicit submission', async () => {
-  const account = accountOf(plainSms)
-  const writes: unknown[] = []
-  worker.use(
-    handleSiteWorkspacesList({
-      body: [workspacePayload({ permissions: ['integrations:manage'] })],
-    }),
-    handleSiteConnectionsCatalog({ body: [plainSms] }),
-    handleSiteConnectionsGet({ body: account }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingSetupRepairStatus({ body: { required: true } }),
-    handleSiteSendingSetupRepair(async ({ params, request }) => {
-      writes.push({ id: params.id, body: await request.json() })
-      return HttpResponse.json({ state: 'unconfirmed', connectionId: account.id })
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <RepairSendingAccountSenderPage />,
-    routeMount(repairRoute, { workspaceId, connectionId: account.id }),
-  )
-
-  await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
-  await expect.element(screen.getByText(/checks the sender at Vonage/)).toBeVisible()
-  expect(writes).toEqual([])
-  await screen.getByLabelText(/^Send from/).fill('+15017250604')
-  await screen.getByRole('button', { name: 'Repair Vonage sender setup' }).click()
-
-  await expect.element(screen.getByText(/Vonage could not confirm a usable callback/)).toBeVisible()
-  expect(writes).toMatchObject([
-    {
-      id: account.id,
-      body: { config: { connectionId: account.id, settings: { from: '+15017250604' } } },
-    },
-  ])
-})
-
-test('does not show a repair form when the saved account has no unresolved setup', async () => {
-  const account = accountOf(twilio)
-  worker.use(
-    handleSiteWorkspacesList({
-      body: [workspacePayload({ permissions: ['integrations:manage'] })],
-    }),
-    handleSiteConnectionsCatalog({ body: [twilio] }),
-    handleSiteConnectionsGet({ body: account }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingSetupRepairStatus({ body: { required: false } }),
-  )
-  const { screen } = await renderWithRouter(
-    <RepairSendingAccountSenderPage />,
-    routeMount(repairRoute, { workspaceId, connectionId: account.id }),
-  )
-  await expect
-    .element(screen.getByText('This account has no unresolved sender setup'))
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: /^Repair .* sender setup$/ }))
-    .not.toBeInTheDocument()
 })
 
 test('replaces the available sender choices when the region changes', async () => {
@@ -1453,9 +1376,7 @@ test('opens the sender form from the account ID and closes back to that account'
     [handleSiteConnectionsGet({ body: account })],
     { connectionId: account.id },
   )
-  await expect
-    .element(screen.getByRole('heading', { name: 'Add sender to Example account' }))
-    .toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Close' }).click()
   await expect.poll(() => router.state.location.pathname).toBe(accountPath(account))
@@ -1475,7 +1396,7 @@ test('a member who can read the saved account cannot add a sender without permis
   const { screen } = await mount([], [handleSiteConnectionsGet({ body: relay })], {
     connectionId: relay.id,
   })
-  await expect.element(screen.getByRole('heading', { name: 'Add sender to SMTP' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Close' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
 })
@@ -1502,49 +1423,4 @@ test('shows a refused Provider-owned sender beside the choice', async () => {
 
   await expect.element(screen.getByText(reason)).toBeVisible()
   expect(router.state.location.pathname).toBe(newSenderPath(account))
-})
-
-test('reload recovers the exact sender after the submit reply is lost', async () => {
-  const submissions: string[] = []
-  const reads: string[] = []
-  const handlers = [
-    handleSiteSendingSetupCreateSender(async ({ request }) => {
-      const body = await request.json()
-      submissions.push(body.submissionId)
-      return HttpResponse.error()
-    }),
-    handleSiteSendingSetupOutcome(({ params }) => {
-      reads.push(params.submissionId)
-      return HttpResponse.json({
-        state: 'connected',
-        connectionId: accountOf(smtp).id,
-        senderId: sender.id,
-      })
-    }),
-    handleSiteIntegrationsGet({ body: sender }),
-  ]
-  const first = await addSenderTo(smtp, handlers)
-  const actualStorageKey = `sending-sender-setup:${workspaceId}:${first.account.id}`
-  try {
-    await first.screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-    await first.screen.getByRole('button', { name: 'Add sender' }).click()
-    await expect.element(first.screen.getByRole('link', { name: sender.name })).toBeVisible()
-    await expect
-      .element(first.screen.getByRole('link', { name: sender.name }))
-      .toHaveAttribute(
-        'href',
-        `/workspaces/${workspaceId}/settings/sending-providers/senders/${sender.id}`,
-      )
-    expect(submissions).toEqual([expect.any(String)])
-    expect(sessionStorage.getItem(actualStorageKey)).toBe(JSON.stringify(submissions[0]))
-
-    await first.screen.unmount()
-    reads.length = 0
-    const second = await addSenderTo(smtp, handlers)
-    await expect.element(second.screen.getByRole('link', { name: sender.name })).toBeVisible()
-    expect(reads).toEqual(submissions)
-    expect(submissions).toEqual([expect.any(String)])
-  } finally {
-    sessionStorage.removeItem(actualStorageKey)
-  }
 })

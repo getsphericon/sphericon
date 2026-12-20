@@ -331,7 +331,7 @@ test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast 
   await expect
     .poll(() => linkTarget(resume.element()))
     .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/accounts/${testId(19)}`,
+      path: `/workspaces/101/settings/sending-providers/smtp/accounts/${testId(19)}`,
     })
   await expect.element(resume).toHaveAttribute('target', '_blank')
   await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
