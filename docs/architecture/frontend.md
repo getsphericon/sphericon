@@ -16,7 +16,7 @@ reloading the tab. The pages themselves live in `src/pages/`, and `src/router.ts
 with the `QueryClient` in its context. A page reaches its route (`to`, `useParams`, `useSearch`)
 through the route file's `Route` export; never rebuild the tree by hand. Route guards read the
 workspaces list through `requireWorkspaces` (`src/guards.ts`, the shared query cache) and redirect
-to `/login` on 401.
+to `/sign-in` on 401.
 
 **Every page's route sets the browser title in its own `head`**, after its `loader` (TanStack Router
 infers the options in order): `head: (context) => pageHead(context, title)`, or

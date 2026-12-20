@@ -41,20 +41,7 @@ func encodeAuditEntriesListResponse(response *AuditEntryList, w http.ResponseWri
 	return nil
 }
 
-func encodeAuthMeGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthInitialTokensCreateResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
@@ -77,6 +64,19 @@ func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, 
 
 	e := new(jx.Encoder)
 	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeAuthMeGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}

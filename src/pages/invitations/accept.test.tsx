@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthSigninProviders,
+  handleSiteAuthSignInProvidersList,
   handleSiteLegalDocumentsSignupItems,
   handleSitePublicInvitationsAccept,
   handleSitePublicInvitationsLookup,
@@ -11,7 +11,7 @@ import {
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.ts'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -165,7 +165,7 @@ test('an invitation offers each enabled provider and hands the provider flow its
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteAuthSigninProviders({
+    handleSiteAuthSignInProvidersList({
       body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
     }),
   )
@@ -173,7 +173,7 @@ test('an invitation offers each enabled provider and hands the provider flow its
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/auth/signin/google/start?invitation=inv-1')
+    .toHaveAttribute('href', '/site/sign-in-providers/google/authorization?invitation=inv-1')
 })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.

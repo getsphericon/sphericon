@@ -119,16 +119,6 @@ func LegalKey(key string) applink.Link {
 	return applink.NewEndpoint("/legal/{key}").Link(key)
 }
 
-// Login is the link of the app's page /login.
-func Login() applink.Link {
-	return applink.NewEndpoint("/login").Link()
-}
-
-// LoginSecondFactor is the link of the app's page /login/second-factor.
-func LoginSecondFactor() applink.Link {
-	return applink.NewEndpoint("/login/second-factor").Link()
-}
-
 // OauthConsent is the link of the app's page /oauth/consent.
 func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()
@@ -149,6 +139,21 @@ func ResetPassword() applink.Link {
 	return applink.NewEndpoint("/reset-password").Link()
 }
 
+// SignIn is the link of the app's page /sign-in.
+func SignIn() applink.Link {
+	return applink.NewEndpoint("/sign-in").Link()
+}
+
+// SignInNotMe is the link of the app's page /sign-in-not-me.
+func SignInNotMe() applink.Link {
+	return applink.NewEndpoint("/sign-in-not-me").Link()
+}
+
+// SignInSecondFactor is the link of the app's page /sign-in/second-factor.
+func SignInSecondFactor() applink.Link {
+	return applink.NewEndpoint("/sign-in/second-factor").Link()
+}
+
 // SignUp is the link of the app's page /sign-up.
 func SignUp() applink.Link {
 	return applink.NewEndpoint("/sign-up").Link()
@@ -159,14 +164,9 @@ func SignUpCheckEmail() applink.Link {
 	return applink.NewEndpoint("/sign-up/check-email").Link()
 }
 
-// SigninNotMe is the link of the app's page /signin-not-me.
-func SigninNotMe() applink.Link {
-	return applink.NewEndpoint("/signin-not-me").Link()
-}
-
-// SigninPending is the link of the app's page /signin-pending.
-func SigninPending() applink.Link {
-	return applink.NewEndpoint("/signin-pending").Link()
+// SignUpPending is the link of the app's page /sign-up/pending.
+func SignUpPending() applink.Link {
+	return applink.NewEndpoint("/sign-up/pending").Link()
 }
 
 // SignupSurvey is the link of the app's page /signup-survey.

@@ -10,7 +10,7 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeAuthTokensBootstrapRequest(
+func encodeAuthInitialTokensCreateRequest(
 	req *CreateApiTokenInput,
 	r *http.Request,
 ) error {

@@ -36,7 +36,7 @@ func TestAClosedInstanceRefusesAProviderAddressOutsideEveryJoinDomain(t *testing
 
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	reason := refusalCode(t, resp, "/login")
+	reason := refusalCode(t, resp, "/sign-in")
 	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)
@@ -47,7 +47,7 @@ func TestAClosedInstanceRefusesAJoinDomainAddressWhileDomainJoinIsOff(t *testing
 
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
 
-	reason := refusalCode(t, resp, "/login")
+	reason := refusalCode(t, resp, "/sign-in")
 	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, colleague.Email)
 	assert.False(t, exists)
@@ -70,7 +70,7 @@ func TestAClosedInstanceStillSignsInAndLinksExistingUsers(t *testing.T) {
 	resp := signInWith(t, fake, b, samIdentity, "")
 
 	require.Equal(t, http.StatusFound, resp.StatusCode)
-	assert.Contains(t, resp.Header.Get("Location"), "/login/second-factor", "the Linked identity of an existing User signs in")
+	assert.Contains(t, resp.Header.Get("Location"), "/sign-in/second-factor", "the Linked identity of an existing User signs in")
 }
 
 func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAdmitsIt(t *testing.T) {
@@ -106,7 +106,7 @@ func TestAClosedInstanceRefusesAProviderAddressOnAJoinDomainThatIsNotVerified(t 
 
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), euColleague)
 
-	reason := refusalCode(t, resp, "/login")
+	reason := refusalCode(t, resp, "/sign-in")
 	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, euColleague.Email)
 	assert.False(t, exists)

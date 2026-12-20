@@ -64,7 +64,7 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 	email := "colleague-" + uniq() + "@" + domain
 	anonymous := w.anonymousSite()
 
-	signedUp, err := anonymous.SiteAuthSignUp(ctx, &siteapi.SiteSignUpInput{
+	signedUp, err := anonymous.SiteAuthSignUpsCreate(ctx, &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(colleaguePassword),
 	})
 	ok[siteapi.SiteVerificationRequestAcceptedHeaders](w.t, "sign up", signedUp, err)
@@ -77,9 +77,9 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 	page, err := url.Parse(link)
 	require.NoError(w.t, err)
 	token := w.pageToken(page, "/verify-email")
-	verified, err := anonymous.SiteAuthVerifyEmail(ctx,
+	verified, err := anonymous.SiteAuthEmailVerificationsCreate(ctx,
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString(colleaguePassword)},
-		siteapi.SiteAuthVerifyEmailParams{})
+		siteapi.SiteAuthEmailVerificationsCreateParams{})
 	landed := ok[siteapi.SiteVerifyEmailResultHeaders](w.t, "follow the verify link", verified, err)
 
 	cookie, err := http.ParseSetCookie(landed.SetCookie)

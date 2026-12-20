@@ -14,13 +14,13 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthVerifyEmailMutation,
-  siteAuthVerifyEmailMutationKey,
+  siteAuthEmailVerificationsCreateMutation,
+  siteAuthEmailVerificationsCreateMutationKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthVerifyEmail } from '../../generated/site/sdk.gen.ts'
+import { siteAuthEmailVerificationsCreate } from '../../generated/site/sdk.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import {
@@ -112,7 +112,7 @@ function PasswordForm({ token }: { token: string }) {
   })
 
   const mutation = useMutation({
-    ...siteAuthVerifyEmailMutation(),
+    ...siteAuthEmailVerificationsCreateMutation(),
     // The session cookie is set by the answer, which also names the Workspace to open.
     onSuccess: async (result) => {
       setNotice(undefined)
@@ -195,10 +195,10 @@ function Verification({ token }: { token: string }) {
   const [, setNotice] = useSignUpNotice()
   const { data } = useSuspenseQuery(
     oneShotTokenQuery(
-      siteAuthVerifyEmailMutationKey({ body: { token } }),
+      siteAuthEmailVerificationsCreateMutationKey({ body: { token } }),
       async () => {
         try {
-          const { data: verified } = await siteAuthVerifyEmail({
+          const { data: verified } = await siteAuthEmailVerificationsCreate({
             body: { token },
             throwOnError: true,
           })

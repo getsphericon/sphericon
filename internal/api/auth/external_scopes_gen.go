@@ -13,8 +13,8 @@ import (
 var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.AttentionGetOperation:                     {apitokens.ScopeAttentionRead},
 	externalapi.AuditEntriesListOperation:                 {apitokens.ScopeAuditRead},
+	externalapi.AuthInitialTokensCreateOperation:          nil,
 	externalapi.AuthMeGetOperation:                        nil,
-	externalapi.AuthTokensBootstrapOperation:              nil,
 	externalapi.AuthTokensCreateOperation:                 {apitokens.ScopeTokensWrite},
 	externalapi.AuthTokensDeleteOperation:                 {apitokens.ScopeTokensWrite},
 	externalapi.AuthTokensGetOperation:                    {apitokens.ScopeTokensRead},

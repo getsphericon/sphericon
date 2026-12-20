@@ -23,11 +23,23 @@ const humanLimit = 3
 // humanEndpoints are the public, human-driven site endpoints the "human" policy
 // covers (ADR 0025). Each one is its own bucket per IP.
 var humanEndpoints = map[string]string{
-	"reset password":  "/site/auth/reset-password",
-	"resend":          "/site/auth/resend-verification",
-	"verify email":    "/site/auth/verify-email",
-	"invitation":      "/site/invitations/some-token/accept",
-	"consent confirm": "/site/confirmations/some-token",
+	"reset password":  "PUT /site/password",
+	"resend":          "POST /site/verification-emails",
+	"verify email":    "POST /site/email-verifications",
+	"invitation":      "POST /site/invitations/some-token/accept",
+	"consent confirm": "POST /site/confirmations/some-token",
+}
+
+// sendEndpoint sends one JSON request to an endpoint of humanEndpoints, written "METHOD /path".
+func sendEndpoint(t *testing.T, env *testhelper.TestEnv, endpoint, body string, headers map[string]string) *httptest.ResponseRecorder {
+	t.Helper()
+	method, path, _ := strings.Cut(endpoint, " ")
+	req := httptest.NewRequestWithContext(t.Context(), method, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	return env.Serve(req)
 }
 
 // getHuman sends one GET through the composed server.
@@ -64,14 +76,14 @@ func withHumanLimit(limit int) testhelper.Option {
 }
 
 func TestHumanEndpointsAnswer429OverTheLimit(t *testing.T) {
-	for name, path := range humanEndpoints {
+	for name, endpoint := range humanEndpoints {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, withHumanLimit(humanLimit))
 			for i := range humanLimit {
-				rec := postJSON(t, env, path, `{}`, nil)
+				rec := sendEndpoint(t, env, endpoint, `{}`, nil)
 				require.NotEqual(t, http.StatusTooManyRequests, rec.Code, "request %d", i+1)
 			}
-			rec := postJSON(t, env, path, `{}`, nil)
+			rec := sendEndpoint(t, env, endpoint, `{}`, nil)
 			require.Equal(t, http.StatusTooManyRequests, rec.Code)
 			assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 			assert.Contains(t, rec.Body.String(), `"status":429`)
@@ -87,25 +99,25 @@ func TestHumanEndpointsAnswer429OverTheLimit(t *testing.T) {
 
 func TestHumanLimitKeysOnTheTrustedProxyHopNotASpoofedHeader(t *testing.T) {
 	env := testhelper.Setup(t, withHumanLimit(humanLimit))
-	path := humanEndpoints["reset password"]
+	endpoint := humanEndpoints["reset password"]
 	// The client rotates the left-hand X-Forwarded-For entry; the trusted proxy
 	// appended the real address (rightmost), so every request is the same caller.
 	for i := range humanLimit {
-		rec := postJSON(t, env, path, `{}`, map[string]string{"X-Forwarded-For": "10.0.0." + strconv.Itoa(i) + ", 203.0.113.7"})
+		rec := sendEndpoint(t, env, endpoint, `{}`, map[string]string{"X-Forwarded-For": "10.0.0." + strconv.Itoa(i) + ", 203.0.113.7"})
 		require.NotEqual(t, http.StatusTooManyRequests, rec.Code)
 	}
-	rec := postJSON(t, env, path, `{}`, map[string]string{"X-Forwarded-For": "10.9.9.9, 203.0.113.7"})
+	rec := sendEndpoint(t, env, endpoint, `{}`, map[string]string{"X-Forwarded-For": "10.9.9.9, 203.0.113.7"})
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
 
 	// A different address behind the proxy has its own budget.
-	other := postJSON(t, env, path, `{}`, map[string]string{"X-Forwarded-For": "10.9.9.9, 203.0.113.8"})
+	other := sendEndpoint(t, env, endpoint, `{}`, map[string]string{"X-Forwarded-For": "10.9.9.9, 203.0.113.8"})
 	assert.NotEqual(t, http.StatusTooManyRequests, other.Code)
 }
 
 func TestAZeroLimitNeverThrottles(t *testing.T) {
 	env := testhelper.Setup(t, withHumanLimit(0))
 	for range 200 {
-		rec := postJSON(t, env, humanEndpoints["reset password"], `{}`, nil)
+		rec := sendEndpoint(t, env, humanEndpoints["reset password"], `{}`, nil)
 		require.NotEqual(t, http.StatusTooManyRequests, rec.Code)
 	}
 }
@@ -126,8 +138,8 @@ func TestARejectionCarriesCORSHeaders(t *testing.T) {
 		c.CORSOrigins = []string{"https://app.example"}
 	}))
 	headers := map[string]string{"Origin": "https://app.example"}
-	postJSON(t, env, humanEndpoints["reset password"], `{}`, headers)
-	rec := postJSON(t, env, humanEndpoints["reset password"], `{}`, headers)
+	sendEndpoint(t, env, humanEndpoints["reset password"], `{}`, headers)
+	rec := sendEndpoint(t, env, humanEndpoints["reset password"], `{}`, headers)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "https://app.example", rec.Header().Get("Access-Control-Allow-Origin"))
 }
@@ -140,10 +152,10 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 	input := &siteapi.SiteSignUpInput{Name: "Eve", Email: "eve@example.test", Password: siteapi.NewOptString("eve-password-1"), SignupItems: testhelper.RequiredSignupAnswers()}
 
 	// test writes: the sign-up calls are the requests the rate limit counts and refuses
-	_, err := client.SiteAuthSignUp(t.Context(), input)
+	_, err := client.SiteAuthSignUpsCreate(t.Context(), input)
 	require.NoError(t, err)
 	// test writes: the sign-up calls are the requests the rate limit counts and refuses
-	_, err = client.SiteAuthSignUp(t.Context(), input)
+	_, err = client.SiteAuthSignUpsCreate(t.Context(), input)
 	var limited *siteapi.ProblemDetailsStatusCodeWithHeaders
 	require.ErrorAs(t, err, &limited, "expected the IP wait")
 	assert.Equal(t, siteapi.NewOptInt32(3600), limited.RetryAfter)
@@ -160,8 +172,8 @@ func TestARejectionIsCountedByPolicyAndLoggedWithoutTheEmail(t *testing.T) {
 
 	env := testhelper.Setup(t, withHumanLimit(1))
 	body := `{"name":"Eve","email":"eve@leak.example","password":"hunter2hunter2"}`
-	postJSON(t, env, humanEndpoints["reset password"], body, nil)
-	rec := postJSON(t, env, humanEndpoints["reset password"], body, nil)
+	sendEndpoint(t, env, humanEndpoints["reset password"], body, nil)
+	rec := sendEndpoint(t, env, humanEndpoints["reset password"], body, nil)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 
 	scrape := httptest.NewRecorder()

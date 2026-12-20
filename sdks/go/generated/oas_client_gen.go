@@ -41,44 +41,44 @@ type Invoker interface {
 	//
 	// GET /audit-entries
 	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryListHeaders, error)
-	// AuthMeGet invokes Auth_meGet operation.
-	//
-	// Read the API token the call is made with: its name, scopes and when it was last used.
-	//
-	// GET /auth/me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error)
-	// AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
+	// AuthInitialTokensCreate invokes Auth_initialTokensCreate operation.
 	//
 	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
 	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
 	// none.
 	//
-	// POST /auth/tokens/bootstrap
-	AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error)
+	// POST /initial-tokens
+	AuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error)
+	// AuthMeGet invokes Auth_meGet operation.
+	//
+	// Read the API token the call is made with: its name, scopes and when it was last used.
+	//
+	// GET /me
+	AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error)
 	// AuthTokensCreate invokes Auth_tokensCreate operation.
 	//
 	// Create an API token for the Workspace; its secret is shown once, in this answer.
 	//
-	// POST /auth/tokens
+	// POST /tokens
 	AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error)
 	// AuthTokensDelete invokes Auth_tokensDelete operation.
 	//
 	// Revoke and delete an API token of the Workspace by id.
 	//
-	// DELETE /auth/tokens/{tokenId}
+	// DELETE /tokens/{tokenId}
 	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (*AuthTokensDeleteNoContent, error)
 	// AuthTokensGet invokes Auth_tokensGet operation.
 	//
 	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 	// its secret.
 	//
-	// GET /auth/tokens/{tokenId}
+	// GET /tokens/{tokenId}
 	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfoHeaders, error)
 	// AuthTokensList invokes Auth_tokensList operation.
 	//
 	// List the Workspace's API tokens, newest first, a page at a time.
 	//
-	// GET /auth/tokens
+	// GET /tokens
 	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenListHeaders, error)
 	// AutomationPathPreviewsPreview invokes AutomationPathPreviews_preview operation.
 	//
@@ -1718,11 +1718,129 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 	return result, nil
 }
 
+// AuthInitialTokensCreate invokes Auth_initialTokensCreate operation.
+//
+// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
+//
+// POST /initial-tokens
+func (c *Client) AuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error) {
+	res, err := c.sendAuthInitialTokensCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (res *CreateApiTokenResponseHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Auth_initialTokensCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/initial-tokens"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AuthInitialTokensCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/initial-tokens"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthInitialTokensCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BootstrapTokenAuth"
+			switch err := c.securityBootstrapTokenAuth(ctx, AuthInitialTokensCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BootstrapTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeAuthInitialTokensCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AuthMeGet invokes Auth_meGet operation.
 //
 // Read the API token the call is made with: its name, scopes and when it was last used.
 //
-// GET /auth/me
+// GET /me
 func (c *Client) AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error) {
 	res, err := c.sendAuthMeGet(ctx)
 	return res, err
@@ -1732,7 +1850,7 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfoHeaders, e
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_meGet"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/auth/me"),
+		semconv.URLTemplateKey.String("/me"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1766,7 +1884,7 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfoHeaders, e
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/me"
+	pathParts[0] = "/me"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1831,110 +1949,11 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfoHeaders, e
 	return result, nil
 }
 
-// AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
-//
-// Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
-// none.
-//
-// POST /auth/tokens/bootstrap
-func (c *Client) AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error) {
-	res, err := c.sendAuthTokensBootstrap(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendAuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (res *CreateApiTokenResponseHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Auth_tokensBootstrap"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/tokens/bootstrap"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, AuthTokensBootstrapOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/auth/tokens/bootstrap"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeAuthTokensBootstrapRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "X-Bootstrap-Token",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(params.XBootstrapToken))
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeAuthTokensBootstrapResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // AuthTokensCreate invokes Auth_tokensCreate operation.
 //
 // Create an API token for the Workspace; its secret is shown once, in this answer.
 //
-// POST /auth/tokens
+// POST /tokens
 func (c *Client) AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error) {
 	res, err := c.sendAuthTokensCreate(ctx, request, params)
 	return res, err
@@ -1944,7 +1963,7 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/auth/tokens"),
+		semconv.URLTemplateKey.String("/tokens"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1978,7 +1997,7 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/tokens"
+	pathParts[0] = "/tokens"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -2067,7 +2086,7 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 //
 // Revoke and delete an API token of the Workspace by id.
 //
-// DELETE /auth/tokens/{tokenId}
+// DELETE /tokens/{tokenId}
 func (c *Client) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (*AuthTokensDeleteNoContent, error) {
 	res, err := c.sendAuthTokensDelete(ctx, params)
 	return res, err
@@ -2077,7 +2096,7 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensDelete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/auth/tokens/{tokenId}"),
+		semconv.URLTemplateKey.String("/tokens/{tokenId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2111,7 +2130,7 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/auth/tokens/"
+	pathParts[0] = "/tokens/"
 	{
 		// Encode "tokenId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2202,7 +2221,7 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 // Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 // its secret.
 //
-// GET /auth/tokens/{tokenId}
+// GET /tokens/{tokenId}
 func (c *Client) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfoHeaders, error) {
 	res, err := c.sendAuthTokensGet(ctx, params)
 	return res, err
@@ -2212,7 +2231,7 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensGet"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/auth/tokens/{tokenId}"),
+		semconv.URLTemplateKey.String("/tokens/{tokenId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2246,7 +2265,7 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/auth/tokens/"
+	pathParts[0] = "/tokens/"
 	{
 		// Encode "tokenId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2336,7 +2355,7 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 //
 // List the Workspace's API tokens, newest first, a page at a time.
 //
-// GET /auth/tokens
+// GET /tokens
 func (c *Client) AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenListHeaders, error) {
 	res, err := c.sendAuthTokensList(ctx, params)
 	return res, err
@@ -2346,7 +2365,7 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensList"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/auth/tokens"),
+		semconv.URLTemplateKey.String("/tokens"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2380,7 +2399,7 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/auth/tokens"
+	pathParts[0] = "/tokens"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"

@@ -71,13 +71,13 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	require.NoError(t, err)
 
 	t.Run("reset requires a password", func(t *testing.T) {
-		err := c.SiteAuthResetPassword(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""})
+		err := c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
 	})
 
 	t.Run("verify rejects garbage", func(t *testing.T) {
-		_, err := c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		_, err := c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
@@ -85,12 +85,12 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 		past := authtoken.New(signerSecret(t), func() time.Time { return time.Now().Add(-2 * time.Hour) })
 		tok, err := past.Mint(authtoken.PurposeEmailVerify, john.ID, john.PasswordHash, time.Hour, map[string]string{"email": john.Email.String()})
 		require.NoError(t, err)
-		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired link is a 410")
 		assert.EqualValues(t, "gone", problem.Code)
 		assert.NotEmpty(t, problem.Detail)
 
-		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a broken link stays a 400")
 		assert.EqualValues(t, "invalid_reference", problem.Code)
 	})
@@ -98,26 +98,26 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	t.Run("verify rejects a token for a user that no longer exists", func(t *testing.T) {
 		tok, err := s.Mint(authtoken.PurposeEmailVerify, 987654, "", time.Hour, map[string]string{"email": "ghost@example.com"})
 		require.NoError(t, err)
-		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
 	t.Run("confirm email change rejects garbage", func(t *testing.T) {
-		_, err := c.SiteAuthConfirmEmailChange(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: "garbage"}, siteapi.SiteAuthConfirmEmailChangeParams{})
+		_, err := c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: "garbage"}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
 	t.Run("confirm email change rejects a token without a new address", func(t *testing.T) {
 		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, fmt.Sprintf("%s %d", john.Email, john.SessionEpoch), time.Hour, nil)
 		require.NoError(t, err)
-		_, err = c.SiteAuthConfirmEmailChange(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthConfirmEmailChangeParams{})
+		_, err = c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
 	t.Run("confirm email change never says the address is in use", func(t *testing.T) {
 		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, john.Email.String(), time.Hour, map[string]string{"new": fixtures.MemberMaryEmail})
 		require.NoError(t, err)
-		_, err = c.SiteAuthConfirmEmailChange(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthConfirmEmailChangeParams{})
+		_, err = c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "to the confirmer a Taken address is an invalid link (ADR 0031)")
 		after, err := env.DB.User.Get(ctx, john.ID)
 		require.NoError(t, err)

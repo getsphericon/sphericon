@@ -16,7 +16,6 @@ use Microsoft\Kiota\Serialization\Text\TextParseNodeFactory;
 use Microsoft\Kiota\Serialization\Text\TextSerializationWriterFactory;
 use Sphericon\Generated\Attention\AttentionRequestBuilder;
 use Sphericon\Generated\AuditEntries\AuditEntriesRequestBuilder;
-use Sphericon\Generated\Auth\AuthRequestBuilder;
 use Sphericon\Generated\Automations\AutomationsRequestBuilder;
 use Sphericon\Generated\BrandKit\BrandKitRequestBuilder;
 use Sphericon\Generated\Broadcasts\BroadcastsRequestBuilder;
@@ -29,7 +28,9 @@ use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
+use Sphericon\Generated\InitialTokens\InitialTokensRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
+use Sphericon\Generated\Me\MeRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
 use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
@@ -39,6 +40,7 @@ use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
 use Sphericon\Generated\Templates\TemplatesRequestBuilder;
+use Sphericon\Generated\Tokens\TokensRequestBuilder;
 use Sphericon\Generated\Topics\TopicsRequestBuilder;
 use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
 use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
@@ -62,13 +64,6 @@ class ApiClient extends BaseRequestBuilder
     */
     public function auditEntries(): AuditEntriesRequestBuilder {
         return new AuditEntriesRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The auth property
-    */
-    public function auth(): AuthRequestBuilder {
-        return new AuthRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -156,10 +151,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The initialTokens property
+    */
+    public function initialTokens(): InitialTokensRequestBuilder {
+        return new InitialTokensRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The integrations property
     */
     public function integrations(): IntegrationsRequestBuilder {
         return new IntegrationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The me property
+    */
+    public function me(): MeRequestBuilder {
+        return new MeRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -223,6 +232,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function templates(): TemplatesRequestBuilder {
         return new TemplatesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The tokens property
+    */
+    public function tokens(): TokensRequestBuilder {
+        return new TokensRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

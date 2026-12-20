@@ -11,12 +11,12 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthPasswordResetsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteForgotPasswordInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { Route as checkEmailRoute } from '../../routes/forgot-password_/check-email.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
@@ -28,7 +28,7 @@ export function ForgotPasswordPage() {
   // enumeration. The one failure a visitor sees is the per-IP 429.
   const botCheck = useBotCheck('password_recovery')
   const mutation = useMutation({
-    ...siteAuthForgotPasswordMutation(),
+    ...siteAuthPasswordResetsCreateMutation(),
     onSuccess: async () => navigate({ to: checkEmailRoute.to, replace: true }),
     // The token is spent by any answer that refuses the request: the widget makes a new one.
     onError: () => {

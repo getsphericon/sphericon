@@ -83,7 +83,7 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, attemptkind.StaffLogin, attempt.Kind)
 
-	rec := post(t, h.env.Server, "/site/auth/login",
+	rec := post(t, h.env.Server, "/site/session",
 		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
@@ -114,7 +114,7 @@ func TestWithoutLimitsNothingIsThrottled(t *testing.T) {
 func TestUserFailuresNeverCountAgainstTheStaffMemberOfTheSameAddress(t *testing.T) {
 	h := throttledHarness(t, 0)
 	for range loginFailures {
-		rec := post(t, h.env.Server, "/site/auth/login",
+		rec := post(t, h.env.Server, "/site/session",
 			`{"email":"`+fixtures.OwnerJohnEmail+`","password":"wrong-password"}`)
 		require.Equal(t, http.StatusUnauthorized, rec.Code)
 	}

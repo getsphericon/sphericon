@@ -7,7 +7,6 @@ require "microsoft_kiota_serialization_multipart"
 require "microsoft_kiota_serialization_text"
 require_relative "./attention/attention_request_builder"
 require_relative "./audit_entries/audit_entries_request_builder"
-require_relative "./auth/auth_request_builder"
 require_relative "./automations/automations_request_builder"
 require_relative "./brand_kit/brand_kit_request_builder"
 require_relative "./broadcasts/broadcasts_request_builder"
@@ -20,7 +19,9 @@ require_relative "./destinations/destinations_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
 require_relative "./events/events_request_builder"
+require_relative "./initial_tokens/initial_tokens_request_builder"
 require_relative "./integrations/integrations_request_builder"
+require_relative "./me/me_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
 require_relative "./provider_catalog/provider_catalog_request_builder"
@@ -31,6 +32,7 @@ require_relative "./sphericon::_generated"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./templates/templates_request_builder"
+require_relative "./tokens/tokens_request_builder"
 require_relative "./topics/topics_request_builder"
 require_relative "./tracking_domains/tracking_domains_request_builder"
 require_relative "./unsubscribes/unsubscribes_request_builder"
@@ -49,11 +51,6 @@ module Sphericon
       # The auditEntries property
       def audit_entries
         Sphericon::Generated::AuditEntries::AuditEntriesRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
-      # The auth property
-      def auth
-        Sphericon::Generated::Auth::AuthRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The automations property
@@ -116,9 +113,19 @@ module Sphericon
         Sphericon::Generated::Events::EventsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The initialTokens property
+      def initial_tokens
+        Sphericon::Generated::InitialTokens::InitialTokensRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The integrations property
       def integrations
         Sphericon::Generated::Integrations::IntegrationsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The me property
+      def me
+        Sphericon::Generated::Me::MeRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The messages property
@@ -164,6 +171,11 @@ module Sphericon
       # The templates property
       def templates
         Sphericon::Generated::Templates::TemplatesRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The tokens property
+      def tokens
+        Sphericon::Generated::Tokens::TokensRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The topics property

@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { siteAuthLogoutMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import { Route as loginRoute } from '../routes/login.tsx'
+import { siteAuthSessionDeleteMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { useResourceMutation } from './useResourceMutation.ts'
 import { useSignUpNotice } from './useSignUpNotice.ts'
 
@@ -16,7 +16,7 @@ export function useLogout() {
   const queryClient = useQueryClient()
 
   return useResourceMutation({
-    mutation: siteAuthLogoutMutation(),
+    mutation: siteAuthSessionDeleteMutation(),
     invalidate: false,
     errorTitle: t(($) => $.userMenu.logoutErrorTitle),
     onDone: async () => {

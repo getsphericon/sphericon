@@ -878,10 +878,10 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ error) {
+func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiTokenResponseHeaders, _ error) {
 	switch resp.StatusCode {
-	case 200:
-		// Code 200.
+	case 201:
+		// Code 201.
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
@@ -894,7 +894,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ApiTokenInfo
+			var response CreateApiTokenResponse
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -920,7 +920,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ApiTokenInfoHeaders
+			var wrapper CreateApiTokenResponseHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -958,6 +958,38 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 					return nil
 				}(); err != nil {
 					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+				}
+			}
+			// Parse "Location" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Location",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapper.Location = c
+							return nil
+						}); err != nil {
+							return err
+						}
+					} else {
+						return err
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Location header")
 				}
 			}
 			// Parse "RateLimit" header.
@@ -1309,10 +1341,10 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthTokensBootstrapResponse(resp *http.Response) (res *CreateApiTokenResponseHeaders, _ error) {
+func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ error) {
 	switch resp.StatusCode {
-	case 201:
-		// Code 201.
+	case 200:
+		// Code 200.
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
@@ -1325,7 +1357,7 @@ func decodeAuthTokensBootstrapResponse(resp *http.Response) (res *CreateApiToken
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CreateApiTokenResponse
+			var response ApiTokenInfo
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1351,7 +1383,7 @@ func decodeAuthTokensBootstrapResponse(resp *http.Response) (res *CreateApiToken
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CreateApiTokenResponseHeaders
+			var wrapper ApiTokenInfoHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -1389,38 +1421,6 @@ func decodeAuthTokensBootstrapResponse(resp *http.Response) (res *CreateApiToken
 					return nil
 				}(); err != nil {
 					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-				}
-			}
-			// Parse "Location" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Location",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapper.Location = c
-							return nil
-						}); err != nil {
-							return err
-						}
-					} else {
-						return err
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Location header")
 				}
 			}
 			// Parse "RateLimit" header.

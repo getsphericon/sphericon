@@ -34,7 +34,7 @@ const siteSpec = `{"paths":{
  "/workspaces/{workspaceId}/audit-entries":{"get":{"operationId":"SiteAudit_list","x-required-permissions":["audit:read"]}},
  "/workspaces/{workspaceId}/tags":{"get":{"operationId":"SiteTags_list","x-required-permissions":[]}},
  "/workspaces/{workspaceId}/second-factor-requirement":{"delete":{"operationId":"SiteWorkspaces_liftSecondFactorRequirement","x-required-permissions":["second_factor:manage"],"x-allowed-while-withheld":true}},
- "/auth/login":{"post":{"operationId":"SiteAuth_login"}}}}`
+ "/session":{"post":{"operationId":"SiteAuth_sessionCreate"}}}}`
 
 func TestGenerateEmitsTheAccessOfEverySiteOperation(t *testing.T) {
 	src, err := scopegen.SitePermissions.Generate([]byte(siteSpec))
@@ -44,7 +44,7 @@ func TestGenerateEmitsTheAccessOfEverySiteOperation(t *testing.T) {
 	require.Regexp(t, `SiteAuditListOperation:\s+\{workspace: true, permissions: \[\]memberships.Permission\{memberships.PermAuditRead\}\},`, out)
 	require.Regexp(t, `SiteTagsListOperation:\s+\{workspace: true\},`, out)
 	require.Regexp(t, `SiteWorkspacesLiftSecondFactorRequirementOperation:\s+\{workspace: true, permissions: \[\]memberships.Permission\{memberships.PermSecondFactorManage\}, whileWithheld: true\},`, out)
-	require.Regexp(t, `SiteAuthLoginOperation:\s+\{\},`, out)
+	require.Regexp(t, `SiteAuthSessionCreateOperation:\s+\{\},`, out)
 }
 
 func TestGenerateRefusesAWorkspaceOperationThatDeclaresNoPermissions(t *testing.T) {

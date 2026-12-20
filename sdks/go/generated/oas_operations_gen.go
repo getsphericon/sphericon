@@ -8,8 +8,8 @@ type OperationName = string
 const (
 	AttentionGetOperation                     OperationName = "AttentionGet"
 	AuditEntriesListOperation                 OperationName = "AuditEntriesList"
+	AuthInitialTokensCreateOperation          OperationName = "AuthInitialTokensCreate"
 	AuthMeGetOperation                        OperationName = "AuthMeGet"
-	AuthTokensBootstrapOperation              OperationName = "AuthTokensBootstrap"
 	AuthTokensCreateOperation                 OperationName = "AuthTokensCreate"
 	AuthTokensDeleteOperation                 OperationName = "AuthTokensDelete"
 	AuthTokensGetOperation                    OperationName = "AuthTokensGet"

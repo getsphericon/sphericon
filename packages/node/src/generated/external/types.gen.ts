@@ -19189,193 +19189,6 @@ export type AuditEntriesListResponses = {
 
 export type AuditEntriesListResponse = AuditEntriesListResponses[keyof AuditEntriesListResponses];
 
-export type AuthMeGetData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/auth/me';
-};
-
-export type AuthMeGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
-
-export type AuthMeGetResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenInfo;
-};
-
-export type AuthMeGetResponse = AuthMeGetResponses[keyof AuthMeGetResponses];
-
-export type AuthTokensListData = {
-  body?: never;
-  path?: never;
-  query?: {
-    /**
-     * The `nextCursor` of the page before, opaque; absent for the first page
-     */
-    cursor?: string;
-    /**
-     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
-     */
-    limit?: number;
-  };
-  url: '/auth/tokens';
-};
-
-export type AuthTokensListErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListErrors];
-
-export type AuthTokensListResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenList;
-};
-
-export type AuthTokensListResponse = AuthTokensListResponses[keyof AuthTokensListResponses];
-
-export type AuthTokensCreateData = {
-  body: CreateApiTokenInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/auth/tokens';
-};
-
-export type AuthTokensCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensCreateError = AuthTokensCreateErrors[keyof AuthTokensCreateErrors];
-
-export type AuthTokensCreateResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: CreateApiTokenResponse;
-};
-
-export type AuthTokensCreateResponse = AuthTokensCreateResponses[keyof AuthTokensCreateResponses];
-
-export type AuthTokensBootstrapData = {
-  body: CreateApiTokenInput;
-  headers: {
-    /**
-     * The one-time bootstrap token that authorizes creating the first API token
-     */
-    'X-Bootstrap-Token': string;
-  };
-  path?: never;
-  query?: never;
-  url: '/auth/tokens/bootstrap';
-};
-
-export type AuthTokensBootstrapErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensBootstrapError = AuthTokensBootstrapErrors[keyof AuthTokensBootstrapErrors];
-
-export type AuthTokensBootstrapResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: CreateApiTokenResponse;
-};
-
-export type AuthTokensBootstrapResponse = AuthTokensBootstrapResponses[keyof AuthTokensBootstrapResponses];
-
-export type AuthTokensDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the API token
-     */
-    tokenId: EntityId;
-  };
-  query?: never;
-  url: '/auth/tokens/{tokenId}';
-};
-
-export type AuthTokensDeleteErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDeleteErrors];
-
-export type AuthTokensDeleteResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type AuthTokensDeleteResponse = AuthTokensDeleteResponses[keyof AuthTokensDeleteResponses];
-
-export type AuthTokensGetData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the API token
-     */
-    tokenId: EntityId;
-  };
-  query?: never;
-  url: '/auth/tokens/{tokenId}';
-};
-
-export type AuthTokensGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
-
-export type AuthTokensGetResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenInfo;
-};
-
-export type AuthTokensGetResponse = AuthTokensGetResponses[keyof AuthTokensGetResponses];
-
 export type AutomationsListData = {
   body?: never;
   path?: never;
@@ -22261,6 +22074,32 @@ export type EventActionsListResponses = {
 
 export type EventActionsListResponse = EventActionsListResponses[keyof EventActionsListResponses];
 
+export type AuthInitialTokensCreateData = {
+  body: CreateApiTokenInput;
+  path?: never;
+  query?: never;
+  url: '/initial-tokens';
+};
+
+export type AuthInitialTokensCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthInitialTokensCreateError = AuthInitialTokensCreateErrors[keyof AuthInitialTokensCreateErrors];
+
+export type AuthInitialTokensCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: CreateApiTokenResponse;
+};
+
+export type AuthInitialTokensCreateResponse = AuthInitialTokensCreateResponses[keyof AuthInitialTokensCreateResponses];
+
 export type IntegrationsListData = {
   body?: never;
   path?: never;
@@ -22469,6 +22308,32 @@ export type IntegrationsRegenerateKeyResponses = {
 };
 
 export type IntegrationsRegenerateKeyResponse = IntegrationsRegenerateKeyResponses[keyof IntegrationsRegenerateKeyResponses];
+
+export type AuthMeGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/me';
+};
+
+export type AuthMeGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
+
+export type AuthMeGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenInfo;
+};
+
+export type AuthMeGetResponse = AuthMeGetResponses[keyof AuthMeGetResponses];
 
 export type MessagesGetData = {
   body?: never;
@@ -23876,6 +23741,135 @@ export type TemplatesUpdateResponses = {
 };
 
 export type TemplatesUpdateResponse = TemplatesUpdateResponses[keyof TemplatesUpdateResponses];
+
+export type AuthTokensListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * The `nextCursor` of the page before, opaque; absent for the first page
+     */
+    cursor?: string;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     */
+    limit?: number;
+  };
+  url: '/tokens';
+};
+
+export type AuthTokensListErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListErrors];
+
+export type AuthTokensListResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenList;
+};
+
+export type AuthTokensListResponse = AuthTokensListResponses[keyof AuthTokensListResponses];
+
+export type AuthTokensCreateData = {
+  body: CreateApiTokenInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/tokens';
+};
+
+export type AuthTokensCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensCreateError = AuthTokensCreateErrors[keyof AuthTokensCreateErrors];
+
+export type AuthTokensCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: CreateApiTokenResponse;
+};
+
+export type AuthTokensCreateResponse = AuthTokensCreateResponses[keyof AuthTokensCreateResponses];
+
+export type AuthTokensDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the API token
+     */
+    tokenId: EntityId;
+  };
+  query?: never;
+  url: '/tokens/{tokenId}';
+};
+
+export type AuthTokensDeleteErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDeleteErrors];
+
+export type AuthTokensDeleteResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type AuthTokensDeleteResponse = AuthTokensDeleteResponses[keyof AuthTokensDeleteResponses];
+
+export type AuthTokensGetData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the API token
+     */
+    tokenId: EntityId;
+  };
+  query?: never;
+  url: '/tokens/{tokenId}';
+};
+
+export type AuthTokensGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
+
+export type AuthTokensGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenInfo;
+};
+
+export type AuthTokensGetResponse = AuthTokensGetResponses[keyof AuthTokensGetResponses];
 
 export type TopicsListData = {
   body?: never;

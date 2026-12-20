@@ -427,7 +427,7 @@ func (u *Module) addressClaimed(e *identityevents.AddressClaimed) []Notice {
 	}
 	body := fmt.Sprintf("%s\n\n%s %s\n%s %s\n\n%s\n",
 		i18n.T(i18n.EmailAddressTakenIntro, nil),
-		i18n.T(i18n.EmailAddressTakenSignIn, nil), pagelinks.Login().On(u.cfg.AppURL),
+		i18n.T(i18n.EmailAddressTakenSignIn, nil), pagelinks.SignIn().On(u.cfg.AppURL),
 		i18n.T(i18n.EmailAddressTakenReset, nil), pagelinks.ForgotPassword().On(u.cfg.AppURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailAddressTakenSubject, nil), Text: body}}
@@ -459,7 +459,7 @@ func (u *Module) identityLinked(ctx context.Context, e *identityevents.IdentityL
 	}
 	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n",
 		i18n.T(i18n.EmailIdentityLinkedIntro, map[string]any{"Provider": u.providers.DisplayName(e.Provider)}),
-		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), pagelinks.SigninNotMe().With(url.Values{"token": {token}}).On(u.cfg.AppURL),
+		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), pagelinks.SignInNotMe().With(url.Values{"token": {token}}).On(u.cfg.AppURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailIdentityLinkedSubject, nil), Text: body}}, nil
 }

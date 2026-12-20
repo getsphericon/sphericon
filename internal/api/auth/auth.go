@@ -146,6 +146,24 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 	return authed, nil
 }
 
+// bootstrapTokenKey is where HandleBootstrapTokenAuth keeps the presented bootstrap token.
+type bootstrapTokenKeyType struct{}
+
+var bootstrapTokenKey = bootstrapTokenKeyType{}
+
+// HandleBootstrapTokenAuth carries the bootstrap token an initial-token request presents to its
+// handler. It judges nothing: whether the token is the configured one is the apitokens module's
+// call (apitokens.Module.Bootstrap), which refuses a wrong one and one that is not configured alike.
+func (h *ExternalSecurityHandler) HandleBootstrapTokenAuth(ctx context.Context, _ externalapi.OperationName, t externalapi.BootstrapTokenAuth) (context.Context, error) {
+	return context.WithValue(ctx, bootstrapTokenKey, t.APIKey), nil
+}
+
+// BootstrapToken is the bootstrap token HandleBootstrapTokenAuth carried, empty when none.
+func BootstrapToken(ctx context.Context) string {
+	v, _ := ctx.Value(bootstrapTokenKey).(string)
+	return v
+}
+
 // Authenticate resolves the Bearer token to its TokenAuth whatever it is used for, and applies
 // the rate limits that need it (ADR 0025): a client address that spent its failed-authentication
 // budget is refused before the token is looked at, a failure counts against it, and a success

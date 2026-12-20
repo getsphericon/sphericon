@@ -179,7 +179,7 @@ func (p *Providers) OpenFlow(raw, provider string) (Flow, error) { return p.flow
 // callback operation under the public app URL. It is what an operator registers with the
 // provider.
 func RedirectURL(appURL origin.Origin, name string) string {
-	return sitelinks.AuthSigninCallback(name).On(appURL)
+	return sitelinks.AuthSignInProviderCallback(name).On(appURL)
 }
 
 // Enabled lists the enabled providers in catalog order.
