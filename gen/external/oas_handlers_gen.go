@@ -16644,6 +16644,9 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 // sends no second email, a key whose first request is still in flight returns `409`, and a key
 // repeated with a different body returns `422`. A request without a key sends each time.
 //
+// A provider that did not take the message answers `503`: nothing was sent and the send is not queued,
+// so send it again; the key is freed for that retry.
+//
 // POST /emails
 func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
