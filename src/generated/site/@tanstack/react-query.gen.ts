@@ -7804,6 +7804,25 @@ export const siteTransactionalEmailsListInfiniteOptions = (options: Options<Site
   return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const siteAutomationsCheckUnknownPathQueryKey = (options: Options<SiteAutomationsCheckUnknownPathData>) => createQueryKey('siteAutomationsCheckUnknownPath', options, false, ['Site Automations']);
+
+/**
+ * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
+ * asks it of the version being edited
+ */
+export const siteAutomationsCheckUnknownPathOptions = (options: Options<SiteAutomationsCheckUnknownPathData>) => queryOptions<SiteAutomationsCheckUnknownPathResponse, SiteAutomationsCheckUnknownPathError, SiteAutomationsCheckUnknownPathResponse, ReturnType<typeof siteAutomationsCheckUnknownPathQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteAutomationsCheckUnknownPath({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteAutomationsCheckUnknownPathQueryKey(options)
+});
+
 export const siteAutomationsCheckUnknownPathMutationKey = (options?: Partial<Options<SiteAutomationsCheckUnknownPathData>>) => createMutationKey('siteAutomationsCheckUnknownPath', options, ['Site Automations']);
 
 /**
