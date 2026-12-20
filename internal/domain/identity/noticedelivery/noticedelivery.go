@@ -30,6 +30,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
@@ -101,15 +103,40 @@ type Module struct {
 	workspaces *workspaces.Module
 	providers  *signinprovider.Providers
 	owners     *memberships.Module
+	bus        *events.Bus
 	cfg        Config
 }
 
 // New builds Notice delivery over the raw client, the links of the account mails, the Second
 // factors (whose deadlines the Two-factor notices name), the Workspaces (which record a suspension's
 // notice, on its clock), the Sign-in providers (which name a linked one), the Memberships (which
-// name a Workspace's Owners) and the Instance's configuration.
-func New(client *ent.Client, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, providers *signinprovider.Providers, owners *memberships.Module, cfg Config) *Module {
-	return &Module{client: client, links: links, factors: factors, workspaces: ws, providers: providers, owners: owners, cfg: cfg}
+// name a Workspace's Owners), the bus whose transactions queue the Notices and the Instance's
+// configuration.
+func New(client *ent.Client, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, providers *signinprovider.Providers, owners *memberships.Module, bus *events.Bus, cfg Config) *Module {
+	return &Module{client: client, links: links, factors: factors, workspaces: ws, providers: providers, owners: owners, bus: bus, cfg: cfg}
+}
+
+// Queue issues the Notices ev calls for (Issue) and hands each to queue, which inserts its send job
+// through the Enqueuer. The jobs are queued in one transaction, and none when the Notices are about
+// a Contact that Erasure removed meanwhile (events.Bus.WithinPresentContactEnqueueTx): a Notify's Notice
+// holds the Contact's values, and the job of the event that carries them may still be running when
+// the Erasure purges the queue. s is the scope of the event's Workspace, which carries no rows of
+// an account's event.
+func (u *Module) Queue(ctx context.Context, s *ent.Scoped, ev events.DomainEvent, queue func(q events.Enqueuer, n Notice) error) error {
+	notices, err := u.Issue(ctx, ev)
+	if err != nil {
+		return err
+	}
+	// The Notices of one event are about one Contact or none.
+	about, _ := lo.Find(notices, func(n Notice) bool { return n.Delivery == DeliveryAboutContact })
+	return u.bus.WithinPresentContactEnqueueTx(ctx, s, about.ContactID, func(_ *ent.Scoped, q events.Enqueuer) error {
+		for _, n := range notices {
+			if err := queue(q, n); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event

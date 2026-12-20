@@ -34,7 +34,7 @@ type QueuePurger interface {
 	// writes into the Workspace (the suppression, the Audit log, the Erasures stream) runs to its
 	// end. A consumer that sends the envelope's data outward without loading the Contact (the
 	// webhooks consumer, the Notify Notices) queues that sending through
-	// contactlock.Queueing.WhilePresent, which writes down why this is enough. Financial jobs
+	// Bus.WithinPresentContactEnqueueTx, which writes down why this is enough. Financial jobs
 	// contain no personal envelope and survive in every state.
 	//
 	// What that guarantees, and what it does not. It guarantees that a consumer already running when

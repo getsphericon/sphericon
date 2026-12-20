@@ -7,7 +7,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -76,14 +75,14 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 }
 
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event in a transaction of
-// the bus, held on the Contact the event names (contactlock.Queueing.WhilePresent).
+// the bus, held on the Contact the event names (events.Bus.WithinPresentContactEnqueueTx).
 func NewWebhookDispatcher(bus *events.Bus) events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), queueing: contactlock.NewQueueing(bus)}
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), bus: bus}
 }
 
 type webhookDispatcher struct {
 	subscriptions *webhookendpoints.Subscriptions
-	queueing      *contactlock.Queueing
+	bus           *events.Bus
 }
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
@@ -91,7 +90,7 @@ type webhookDispatcher struct {
 // an event whose Contact is gone. The scope comes from the caller (the webhooks consumer, which
 // scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	return d.queueing.WhilePresent(ctx, s, delivery.ContactID, func(ts *ent.Scoped, q events.Enqueuer) error {
+	return d.bus.WithinPresentContactEnqueueTx(ctx, s, delivery.ContactID, func(ts *ent.Scoped, q events.Enqueuer) error {
 		endpoints, err := d.subscriptions.Subscribed(ctx, ts, delivery)
 		if err != nil || len(endpoints) == 0 {
 			return err

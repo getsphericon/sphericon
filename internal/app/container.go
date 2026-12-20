@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -510,6 +511,7 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
+		bus.UseContactShare(contactlock.New().Shared)
 		unsubs := unsubscribes.New(bus)
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
@@ -840,7 +842,7 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*memberships.Module](i), noticedelivery.Config{
+			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*events.Bus](i), noticedelivery.Config{
 				AppURL:         cfg.AppURL,
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),

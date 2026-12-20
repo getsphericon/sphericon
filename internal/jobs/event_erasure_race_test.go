@@ -24,7 +24,7 @@ import (
 // A consumer that sends an event's data outward from its envelope alone, without loading the Contact,
 // is left running by an Erasure (river never deletes a running job). These tests pin what it does
 // next: nothing, whichever of the Erasure and the consumer takes the Contact first
-// (contactlock.Queueing.WhilePresent).
+// (events.Bus.WithinPresentContactEnqueueTx).
 
 // webhooksJobOf publishes the creation of Alice and returns the webhooks job the publish queued, as a
 // worker holds it when it runs.
@@ -67,11 +67,13 @@ func consumers() []consumer {
 		{
 			name: "webhooks",
 			job: func(t *testing.T, env *testhelper.TestEnv) func() error {
+				t.Helper()
 				job := webhooksJobOf(t, env)
 				worker := jobs.NewWebhookEventWorker(env.DB, env.Bus, jobs.NewWebhookDispatcher(env.Bus))
 				return func() error { return worker.Work(t.Context(), job) }
 			},
 			left: func(t *testing.T, env *testhelper.TestEnv) []string {
+				t.Helper()
 				named := lo.Filter(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) bool {
 					return bodyOf(t, d)["contactId"] == testhelper.ID(fixtures.ContactAliceID)
 				})
@@ -81,11 +83,13 @@ func consumers() []consumer {
 		{
 			name: "notify notices",
 			job: func(t *testing.T, env *testhelper.TestEnv) func() error {
+				t.Helper()
 				job := noticeJobOf(t, env)
 				worker := jobs.NewNoticeEventWorker(env.DB, env.Bus, testhelper.Module[*noticedelivery.Module](env), env.SystemMail)
 				return func() error { return worker.Work(t.Context(), job) }
 			},
 			left: func(t *testing.T, env *testhelper.TestEnv) []string {
+				t.Helper()
 				return lo.Map(env.JobRowsOf(t, jobkind.SendNotifyNotice.Kind), func(j *rivertype.JobRow, _ int) string { return j.Kind })
 			},
 		},

@@ -9,10 +9,8 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -46,7 +44,6 @@ type NoticeEventWorker struct {
 
 	ent      *ent.Client
 	notices  *noticedelivery.Module
-	queueing *contactlock.Queueing
 	sender   messaging.EmailSender
 	registry *events.Registry
 }
@@ -54,7 +51,7 @@ type NoticeEventWorker struct {
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
 // sender (nil on an Instance with no outbound mail).
 func NewNoticeEventWorker(client *ent.Client, bus *events.Bus, notices *noticedelivery.Module, sender messaging.EmailSender) *NoticeEventWorker {
-	return &NoticeEventWorker{ent: client, notices: notices, queueing: contactlock.NewQueueing(bus), sender: sender, registry: bus.Registry()}
+	return &NoticeEventWorker{ent: client, notices: notices, sender: sender, registry: bus.Registry()}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -67,20 +64,8 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	notices, err := w.notices.Issue(ctx, ev)
-	if err != nil {
-		return err
-	}
-	// The Notices of one event are about one Contact or none: the queue waits for an Erasure of that
-	// Contact and queues nothing once it is gone (contactlock.Queueing.WhilePresent).
-	about, _ := lo.Find(notices, func(n noticedelivery.Notice) bool { return n.Delivery == noticedelivery.DeliveryAboutContact })
-	err = w.queueing.WhilePresent(ctx, w.ent.Scoped(env.WorkspaceID), about.ContactID, func(_ *ent.Scoped, q events.Enqueuer) error {
-		for _, n := range notices {
-			if err := q.Enqueue(ctx, noticeJob(env, n), nil); err != nil {
-				return err
-			}
-		}
-		return nil
+	err = w.notices.Queue(ctx, w.ent.Scoped(env.WorkspaceID), ev, func(q events.Enqueuer, n noticedelivery.Notice) error {
+		return q.Enqueue(ctx, noticeJob(env, n), nil)
 	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
