@@ -16,12 +16,6 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The Channel the broadcast sends on: `content` is SMS&apos;s</summary>
-        public global::Sphericon.Generated.Models.CreateSmsBroadcastInput_channel? Channel
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSmsBroadcastInput_channel?>("channel"); }
-            set { BackingStore?.Set("channel", value); }
-        }
         /// <summary>What the broadcast says; omitted is an empty text with link tracking on</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -127,7 +121,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.CreateSmsBroadcastInput_channel>(); } },
                 { "content", n => { Content = n.GetObjectValue<global::Sphericon.Generated.Models.SmsBroadcastContentInput>(global::Sphericon.Generated.Models.SmsBroadcastContentInput.CreateFromDiscriminatorValue); } },
                 { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -142,7 +135,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.CreateSmsBroadcastInput_channel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SmsBroadcastContentInput>("content", Content);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteStringValue("name", Name);

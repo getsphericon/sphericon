@@ -157,6 +157,11 @@ func CustomFieldsUnreadCount(customFieldId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/custom-fields/{customFieldId}/unread-count").Link(customFieldId)
 }
 
+// EmailBroadcastsGet is the link of GET /api/email-broadcasts/{broadcastId} (EmailBroadcasts_get).
+func EmailBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
 // EmailSchemaGet is the link of GET /api/emails/schema (EmailSchema_get).
 func EmailSchemaGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/emails/schema").Link()
@@ -272,6 +277,11 @@ func SkippedEntriesList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/skipped-entries").Link(automationId)
 }
 
+// SmsBroadcastsGet is the link of GET /api/sms-broadcasts/{broadcastId} (SmsBroadcasts_get).
+func SmsBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).
 func SuppressionsGet(suppressionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/suppressions/{suppressionId}").Link(suppressionId)
@@ -290,6 +300,11 @@ func TagsList() applink.Link {
 // TagsListForContact is the link of GET /api/contacts/{contactId}/tags (Tags_listForContact).
 func TagsListForContact(contactId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/tags").Link(contactId)
+}
+
+// TelegramBroadcastsGet is the link of GET /api/telegram-broadcasts/{broadcastId} (TelegramBroadcasts_get).
+func TelegramBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}").Link(broadcastId)
 }
 
 // TemplatesGet is the link of GET /api/templates/{templateId} (Templates_get).

@@ -17,8 +17,6 @@ if TYPE_CHECKING:
     from ..models.broadcast_channel import BroadcastChannel
     from ..models.broadcast_list import BroadcastList
     from ..models.problem_details import ProblemDetails
-    from .broadcast_resource import BroadcastResource
-    from .create_broadcast_input import CreateBroadcastInput
     from .item.with_broadcast_item_request_builder import WithBroadcastItemRequestBuilder
 
 class BroadcastsRequestBuilder(BaseRequestBuilder):
@@ -50,7 +48,7 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastList]:
         """
-        List the broadcasts of every Channel, each as its summary
+        List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[BroadcastList]
         """
@@ -68,53 +66,15 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, BroadcastList, error_mapping)
     
-    async def post(self,body: CreateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastResource]:
-        """
-        Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-        param body: Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
-        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[BroadcastResource]
-        """
-        if body is None:
-            raise TypeError("body cannot be null.")
-        request_info = self.to_post_request_information(
-            body, request_configuration
-        )
-        from ..models.problem_details import ProblemDetails
-
-        error_mapping: dict[str, type[ParsableFactory]] = {
-            "XXX": ProblemDetails,
-        }
-        if not self.request_adapter:
-            raise Exception("Http core is null") 
-        from .broadcast_resource import BroadcastResource
-
-        return await self.request_adapter.send_async(request_info, BroadcastResource, error_mapping)
-    
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the broadcasts of every Channel, each as its summary
+        List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
         request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
-        return request_info
-    
-    def to_post_request_information(self,body: CreateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
-        """
-        Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-        param body: Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
-        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: RequestInformation
-        """
-        if body is None:
-            raise TypeError("body cannot be null.")
-        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
-        request_info.configure(request_configuration)
-        request_info.headers.try_add("Accept", "application/json")
-        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> BroadcastsRequestBuilder:
@@ -130,7 +90,7 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class BroadcastsRequestBuilderGetQueryParameters():
         """
-        List the broadcasts of every Channel, each as its summary
+        List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
         """
         # true lists the archived broadcasts instead of the kept ones; the default hides them
         archived: Optional[bool] = None
@@ -147,13 +107,6 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
     
     @dataclass
     class BroadcastsRequestBuilderGetRequestConfiguration(RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]):
-        """
-        Configuration for the request such as headers, query parameters, and middleware options.
-        """
-        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
-    
-    @dataclass
-    class BroadcastsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

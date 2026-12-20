@@ -233,6 +233,7 @@ model SiteBroadcastFigures {
 /** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */
 model SiteBroadcastState {
   /** Unique identifier */
+  @key("broadcastId")
   id: EntityId;
 
   ...SiteBroadcastLifecycle;
@@ -302,7 +303,7 @@ model SiteCreateBroadcastFields {
 }
 
 /** Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment */
-model SiteBroadcastOutsideWindowInput {
+model SiteSendingWindowForecastInput {
   /** The segment the broadcast goes to; the server reads its condition */
   segmentId: EntityId;
 
@@ -350,7 +351,7 @@ union SiteBroadcastScheduleInput {
 }
 
 /** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is */
-model SiteBroadcastOutsideWindowResult {
+model SiteSendingWindowForecast {
   /**
    * How many of the recipients the broadcast would take would wait for their Sending window to
    * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
@@ -488,21 +489,6 @@ interface SiteBroadcasts {
   ): SiteBroadcastSummary | Problem;
 
   /**
-   * The share of a broadcast's audience its Sending window would hold if it were sent at
-   * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
-   * and Integration would wait for their window, judged in every zone their number may be in and
-   * their own time zone, and when the last of them is reached. A condition that does not compile is
-   * a 400.
-   */
-  @collectionAction(SiteBroadcastSummary, "outside-window")
-  @autoRoute
-  @requiresPermissions(#[])
-  outsideWindow(
-    ...ResourceCollectionParameters<SiteBroadcastSummary>,
-    @body body: SiteBroadcastOutsideWindowInput,
-  ): SiteBroadcastOutsideWindowResult | Problem;
-
-  /**
    * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
    * change to it since it was last scheduled or sent, and the revision that was read on, the
    * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
@@ -538,4 +524,24 @@ namespace SiteBroadcastLinks {
   op list(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteBroadcastLinkClicksList
     | Problem;
+}
+
+// A calculation that stores nothing is `POST` on the noun it computes and answers 200 (ADR 0330).
+// It is routed by hand: the forecast has no id, so it is no resource with a `@key` for `@autoRoute`.
+@route("/workspaces/{workspaceId}/sending-window-forecasts")
+@tag("Site Broadcasts")
+interface SiteSendingWindowForecasts {
+  /**
+   * The share of a broadcast's audience its Sending window would hold if it were sent at
+   * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
+   * and Integration would wait for their window, judged in every zone their number may be in and
+   * their own time zone, and when the last of them is reached. A condition that does not compile is
+   * a 400.
+   */
+  @post
+  @requiresPermissions(#[])
+  create(
+    @path workspaceId: EntityId,
+    @body body: SiteSendingWindowForecastInput,
+  ): SiteSendingWindowForecast | Problem;
 }

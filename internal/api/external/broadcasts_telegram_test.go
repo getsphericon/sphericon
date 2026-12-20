@@ -34,9 +34,9 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	require.NoError(t, err)
 	// test writes: the edited text is read back
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), BroadcastId: made.Response.ID})
+		externalapi.TelegramBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), BroadcastId: made.Response.ID})
 	require.NoError(t, err)
-	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: made.Response.ID})
+	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.TelegramBroadcastsGetParams{BroadcastId: made.Response.ID})
 	require.NoError(t, err)
 	content := testhelper.JSONKeys(t, &read.Content)
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: made.Response.ID})
@@ -86,15 +86,15 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForAnOverLongText(t *testing.
 	assert.NoError(t, atTheLimit)
 }
 
-// Telegram has no Test send (ADR 0080): a Test send body that names Telegram is no body of the
-// operation, and nothing is texted or sent.
+// Telegram has no Test send (ADR 0080): its address has no Test send operation, and nothing is
+// texted or sent.
 func TestExternalTelegramBroadcastHasNoTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, authorScopes...)
 
-	rec := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
-		`{"channel":"telegram"}`, map[string]string{"Content-Type": jsonType})
+	rec := send(t, env, bearer, http.MethodPost, "/api/telegram-broadcasts/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
+		`{}`, map[string]string{"Content-Type": jsonType})
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	assert.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())
 	assert.Empty(t, env.Twilio.Messages(), "nothing was texted")
 }

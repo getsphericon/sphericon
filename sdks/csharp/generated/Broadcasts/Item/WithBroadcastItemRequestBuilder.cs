@@ -9,7 +9,6 @@ using Sphericon.Generated.Broadcasts.Item.Report;
 using Sphericon.Generated.Broadcasts.Item.Review;
 using Sphericon.Generated.Broadcasts.Item.Schedule;
 using Sphericon.Generated.Broadcasts.Item.Segment;
-using Sphericon.Generated.Broadcasts.Item.TestSend;
 using Sphericon.Generated.Broadcasts.Item.Unarchive;
 using Sphericon.Generated.Broadcasts.Item.Unschedule;
 using Sphericon.Generated.Models;
@@ -56,11 +55,6 @@ namespace Sphericon.Generated.Broadcasts.Item
         {
             get => new global::Sphericon.Generated.Broadcasts.Item.Segment.SegmentRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The testSend property</summary>
-        public global::Sphericon.Generated.Broadcasts.Item.TestSend.TestSendRequestBuilder TestSend
-        {
-            get => new global::Sphericon.Generated.Broadcasts.Item.TestSend.TestSendRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The unarchive property</summary>
         public global::Sphericon.Generated.Broadcasts.Item.Unarchive.UnarchiveRequestBuilder Unarchive
         {
@@ -88,19 +82,19 @@ namespace Sphericon.Generated.Broadcasts.Item
         {
         }
         /// <summary>
-        /// Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
+        /// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/&lt;channel&gt;-broadcasts/{broadcastId}` answers. The answer&apos;s `ETag` is its Revision
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastResource"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastSummary"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastSummary?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastSummary> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -108,35 +102,10 @@ namespace Sphericon.Generated.Broadcasts.Item
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastResource>(requestInfo, global::Sphericon.Generated.Models.BroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastSummary>(requestInfo, global::Sphericon.Generated.Models.BroadcastSummary.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastResource"/></returns>
-        /// <param name="body">Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it</param>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource?> PatchAsync(global::Sphericon.Generated.Models.UpdateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource> PatchAsync(global::Sphericon.Generated.Models.UpdateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastResource>(requestInfo, global::Sphericon.Generated.Models.BroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
+        /// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/&lt;channel&gt;-broadcasts/{broadcastId}` answers. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -155,28 +124,6 @@ namespace Sphericon.Generated.Broadcasts.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
-        /// </summary>
-        /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.UpdateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
-        {
-#nullable restore
-#else
-        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.UpdateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.PATCH, UrlTemplate, PathParameters);
-            requestInfo.Configure(requestConfiguration);
-            requestInfo.Headers.TryAdd("Accept", "application/json");
-            requestInfo.SetContentFromParsable(RequestAdapter, "application/merge-patch+json", body);
-            return requestInfo;
-        }
-        /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder"/></returns>
@@ -191,14 +138,6 @@ namespace Sphericon.Generated.Broadcasts.Item
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithBroadcastItemRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class WithBroadcastItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

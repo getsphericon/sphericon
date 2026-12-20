@@ -40,7 +40,7 @@ model BroadcastLifecycle {
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which `GET /broadcasts/{broadcastId}` answers.
+ * its content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
  */
 @resource("broadcasts")
 @segment("broadcasts")
@@ -77,9 +77,10 @@ model BroadcastSummary {
   stats: BroadcastFigures;
 }
 
-/** A broadcast as `/broadcasts/{broadcastId}` reads and writes it: what every Channel has, and its content in the shape of its Channel */
+/** A broadcast as `/<channel>-broadcasts/{broadcastId}` reads and writes it: what every Channel has, and its content in the shape of its Channel */
 model BroadcastOf<Content> {
   /** Unique identifier */
+  @key("broadcastId")
   id: EntityId;
 
   /** Internal broadcast name */
@@ -99,6 +100,8 @@ model BroadcastOf<Content> {
 
 /** An email broadcast */
 @example(EXAMPLE_EMAIL_BROADCAST)
+@resource("email-broadcasts")
+@segment("email-broadcasts")
 model EmailBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "email";
@@ -108,6 +111,8 @@ model EmailBroadcastResource {
 
 /** An SMS broadcast */
 @example(EXAMPLE_SMS_BROADCAST)
+@resource("sms-broadcasts")
+@segment("sms-broadcasts")
 model SmsBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "sms";
@@ -117,19 +122,13 @@ model SmsBroadcastResource {
 
 /** A Telegram broadcast */
 @example(EXAMPLE_TELEGRAM_BROADCAST)
+@resource("telegram-broadcasts")
+@segment("telegram-broadcasts")
 model TelegramBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "telegram";
 
   ...BroadcastOf<TelegramBroadcastContent>;
-}
-
-/** A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{broadcastId}`, and its `content` is its Channel's */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union BroadcastResource {
-  email: EmailBroadcastResource,
-  sms: SmsBroadcastResource,
-  telegram: TelegramBroadcastResource,
 }
 
 /** The fields every Channel's create takes beside its content */
@@ -149,7 +148,6 @@ model CreateBroadcastFields {
 
 /** Request body for creating an email broadcast: an omitted field takes its default */
 @example(#{
-  channel: "email",
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   content: #{
@@ -159,9 +157,6 @@ model CreateBroadcastFields {
   },
 })
 model CreateEmailBroadcastInput {
-  /** The Channel the broadcast sends on: `content` is email's */
-  channel: "email";
-
   ...CreateBroadcastFields;
 
   /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
@@ -170,7 +165,6 @@ model CreateEmailBroadcastInput {
 
 /** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400. */
 @example(#{
-  channel: "sms",
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   content: #{
@@ -179,9 +173,6 @@ model CreateEmailBroadcastInput {
   },
 })
 model CreateSmsBroadcastInput {
-  /** The Channel the broadcast sends on: `content` is SMS's */
-  channel: "sms";
-
   ...CreateBroadcastFields;
 
   /** What the broadcast says; omitted is an empty text with link tracking on */
@@ -190,27 +181,15 @@ model CreateSmsBroadcastInput {
 
 /** Request body for creating a Telegram broadcast: an omitted field takes its default */
 @example(#{
-  channel: "telegram",
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   content: #{ channel: "telegram", text: "Spring sale starts today." },
 })
 model CreateTelegramBroadcastInput {
-  /** The Channel the broadcast sends on: `content` is Telegram's */
-  channel: "telegram";
-
   ...CreateBroadcastFields;
 
   /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
   content?: TelegramBroadcastContentInput;
-}
-
-/** Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it. */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union CreateBroadcastInput {
-  email: CreateEmailBroadcastInput,
-  sms: CreateSmsBroadcastInput,
-  telegram: CreateTelegramBroadcastInput,
 }
 
 /** The fields every Channel's update takes beside its content: an omitted field keeps its value, null clears it. The broadcast's Revision is the request's `If-Match`, not a field. */
@@ -230,14 +209,10 @@ model UpdateBroadcastFields {
 
 /** Request body for updating a draft email broadcast */
 @example(#{
-  channel: "email",
   name: "Spring sale",
   content: #{ channel: "email", subject: "Spring sale starts today" },
 })
 model UpdateEmailBroadcastInput {
-  /** The broadcast's Channel, which an update cannot change: another is refused with 400 */
-  channel: "email";
-
   ...UpdateBroadcastFields;
 
   /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
@@ -246,7 +221,6 @@ model UpdateEmailBroadcastInput {
 
 /** Request body for updating a draft SMS broadcast */
 @example(#{
-  channel: "sms",
   name: "Spring sale",
   content: #{
     channel: "sms",
@@ -254,9 +228,6 @@ model UpdateEmailBroadcastInput {
   },
 })
 model UpdateSmsBroadcastInput {
-  /** The broadcast's Channel, which an update cannot change: another is refused with 400 */
-  channel: "sms";
-
   ...UpdateBroadcastFields;
 
   /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
@@ -265,26 +236,14 @@ model UpdateSmsBroadcastInput {
 
 /** Request body for updating a draft Telegram broadcast */
 @example(#{
-  channel: "telegram",
   name: "Spring sale",
   content: #{ channel: "telegram", text: "Spring sale starts today." },
 })
 model UpdateTelegramBroadcastInput {
-  /** The broadcast's Channel, which an update cannot change: another is refused with 400 */
-  channel: "telegram";
-
   ...UpdateBroadcastFields;
 
   /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
   content?: TelegramBroadcastContentInput;
-}
-
-/** Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union UpdateBroadcastInput {
-  email: UpdateEmailBroadcastInput,
-  sms: UpdateSmsBroadcastInput,
-  telegram: UpdateTelegramBroadcastInput,
 }
 
 /** Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`. */
@@ -295,30 +254,17 @@ model SetBroadcastSegmentInput {
 }
 
 /** Request body for the Test send of an email broadcast */
-@example(#{ channel: "email", email: "ann@example.com" })
+@example(#{ email: "ann@example.com" })
 model TestSendEmailBroadcastInput {
-  /** The Channel of the broadcast: email */
-  channel: "email";
-
   /** Address to send the rendered preview to */
   email: EmailAddress;
 }
 
 /** Request body for the Test send of an SMS broadcast */
-@example(#{ channel: "sms", phone: "+14155550100" })
+@example(#{ phone: "+14155550100" })
 model TestSendSmsBroadcastInput {
-  /** The Channel of the broadcast: SMS */
-  channel: "sms";
-
   /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
   phone: string;
-}
-
-/** Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080). */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union TestSendBroadcastInput {
-  email: TestSendEmailBroadcastInput,
-  sms: TestSendSmsBroadcastInput,
 }
 
 /**
@@ -477,7 +423,7 @@ model BroadcastList is CursorPage<BroadcastSummary>;
  * is unarchived: an update, a change of its Segment or a schedule of one is a 409. */
 @tag("Broadcasts")
 interface Broadcasts {
-  /** List the broadcasts of every Channel, each as its summary */
+  /** List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330). */
   @list
   @listsResource(BroadcastSummary)
   @get
@@ -489,51 +435,13 @@ interface Broadcasts {
     ...BroadcastsListFilter,
   ): RateLimited<BroadcastList> | ApiProblem;
 
-  /** Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on. */
-  @createsResource(BroadcastSummary)
-  @post
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.create)
-  create(
-    ...IdempotencyKeyHeader,
-    ...ResourceCollectionParameters<BroadcastSummary>,
-    @body body: CreateBroadcastInput,
-  ): CreatedETagged<BroadcastResource> | ApiProblem;
-
-  /** Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision */
+  /** Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision */
   @readsResource(BroadcastSummary)
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   get(...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastResource>
-    | ApiProblem;
-
-  /** Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
-  @updatesResource(BroadcastSummary)
-  @patch
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.change)
-  update(
-    ...ResourceParameters<BroadcastSummary>,
-    ...IfMatch,
-    ...MergePatchBody<UpdateBroadcastInput>,
-  ): ETagged<BroadcastResource> | ApiProblem;
-
-  /** Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132). */
-  @action("test-send")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.create)
-  testSend(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<BroadcastSummary>,
-    @body body: TestSendBroadcastInput,
-  ):
-    | RateLimited<TestSendEmailBroadcastResult>
-    | NoContentRateLimited
+    | ETagged<BroadcastSummary>
     | ApiProblem;
 
   /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
@@ -556,11 +464,11 @@ interface Broadcasts {
 
   /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409. */
   @action("segment")
+  @put
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
   setSegment(
-    ...IdempotencyKeyHeader,
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     @body body: SetBroadcastSegmentInput,
@@ -613,6 +521,139 @@ interface Broadcasts {
   report(...ResourceParameters<BroadcastSummary>):
     | RateLimited<BroadcastReport>
     | ApiProblem;
+}
+
+/** An email broadcast's create, read and update, which sends on email from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+@tag("Broadcasts")
+interface EmailBroadcasts {
+  /** Create a draft email broadcast */
+  @createsResource(EmailBroadcastResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<EmailBroadcastResource>,
+    @body body: CreateEmailBroadcastInput,
+  ): CreatedETagged<EmailBroadcastResource> | ApiProblem;
+
+  /** Read an email broadcast with its content. The answer's `ETag` is its Revision */
+  @readsResource(EmailBroadcastResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  get(...ResourceParameters<EmailBroadcastResource>):
+    | ETagged<EmailBroadcastResource>
+    | ApiProblem;
+
+  /** Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
+  @updatesResource(EmailBroadcastResource)
+  @patch
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  update(
+    ...ResourceParameters<EmailBroadcastResource>,
+    ...IfMatch,
+    ...MergePatchBody<UpdateEmailBroadcastInput>,
+  ): ETagged<EmailBroadcastResource> | ApiProblem;
+
+  /** Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. It is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 400 (ADR 0132). */
+  @action("test-send")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  testSend(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<EmailBroadcastResource>,
+    @body body: TestSendEmailBroadcastInput,
+  ): RateLimited<TestSendEmailBroadcastResult> | ApiProblem;
+}
+
+/** An SMS broadcast's create, read and update, which sends on SMS from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+@tag("Broadcasts")
+interface SmsBroadcasts {
+  /** Create a draft SMS broadcast */
+  @createsResource(SmsBroadcastResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<SmsBroadcastResource>,
+    @body body: CreateSmsBroadcastInput,
+  ): CreatedETagged<SmsBroadcastResource> | ApiProblem;
+
+  /** Read an SMS broadcast with its content. The answer's `ETag` is its Revision */
+  @readsResource(SmsBroadcastResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  get(...ResourceParameters<SmsBroadcastResource>):
+    | ETagged<SmsBroadcastResource>
+    | ApiProblem;
+
+  /** Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
+  @updatesResource(SmsBroadcastResource)
+  @patch
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  update(
+    ...ResourceParameters<SmsBroadcastResource>,
+    ...IfMatch,
+    ...MergePatchBody<UpdateSmsBroadcastInput>,
+  ): ETagged<SmsBroadcastResource> | ApiProblem;
+
+  /** Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132). */
+  @action("test-send")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  testSend(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<SmsBroadcastResource>,
+    @body body: TestSendSmsBroadcastInput,
+  ): NoContentRateLimited | ApiProblem;
+}
+
+/** A Telegram broadcast's create, read and update, which sends on Telegram from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+@tag("Broadcasts")
+interface TelegramBroadcasts {
+  /** Create a draft Telegram broadcast */
+  @createsResource(TelegramBroadcastResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<TelegramBroadcastResource>,
+    @body body: CreateTelegramBroadcastInput,
+  ): CreatedETagged<TelegramBroadcastResource> | ApiProblem;
+
+  /** Read a Telegram broadcast with its content. The answer's `ETag` is its Revision */
+  @readsResource(TelegramBroadcastResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  get(...ResourceParameters<TelegramBroadcastResource>):
+    | ETagged<TelegramBroadcastResource>
+    | ApiProblem;
+
+  /** Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
+  @updatesResource(TelegramBroadcastResource)
+  @patch
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  update(
+    ...ResourceParameters<TelegramBroadcastResource>,
+    ...IfMatch,
+    ...MergePatchBody<UpdateTelegramBroadcastInput>,
+  ): ETagged<TelegramBroadcastResource> | ApiProblem;
 }
 
 /** An example sent broadcast as its summary */

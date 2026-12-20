@@ -94,20 +94,6 @@ func encodeAutomationsUpdateRequest(
 	return nil
 }
 
-func encodeBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeBroadcastsScheduleRequest(
 	req *ScheduleBroadcastInput,
 	r *http.Request,
@@ -127,34 +113,6 @@ func encodeBroadcastsSetSegmentRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsUpdateRequest(
-	req *UpdateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -388,6 +346,48 @@ func encodeDestinationsLookupRequest(
 	return nil
 }
 
+func encodeEmailBroadcastsCreateRequest(
+	req *CreateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsTestSendRequest(
+	req *TestSendEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsUpdateRequest(
+	req *UpdateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeEmailLintLintRequest(
 	req *LintEmailInput,
 	r *http.Request,
@@ -598,6 +598,48 @@ func encodeSendingDomainsUpdateRequest(
 	return nil
 }
 
+func encodeSmsBroadcastsCreateRequest(
+	req *CreateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSmsBroadcastsTestSendRequest(
+	req *TestSendSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSmsBroadcastsUpdateRequest(
+	req *UpdateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSuppressionsCreateRequest(
 	req *CreateSuppressionInput,
 	r *http.Request,
@@ -617,6 +659,34 @@ func encodeTagsApplyRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsCreateRequest(
+	req *CreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsUpdateRequest(
+	req *UpdateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)

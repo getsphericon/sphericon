@@ -684,18 +684,6 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 	return r, ht.ErrNotImplemented
 }
 
-// SiteBroadcastsOutsideWindow implements SiteBroadcasts_outsideWindow operation.
-//
-// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
-// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
-// would wait for their window, judged in every zone their number may be in and their own time zone,
-// and when the last of them is reached. A condition that does not compile is a 400.
-//
-// POST /workspaces/{workspaceId}/broadcasts/outside-window
-func (UnimplementedHandler) SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (r *SiteBroadcastOutsideWindowResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteBroadcastsReview implements SiteBroadcasts_review operation.
 //
 // What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -1302,7 +1290,7 @@ func (UnimplementedHandler) SiteDomainJoinSet(ctx context.Context, req *SiteSetD
 //
 // Create a draft email broadcast, which sends on email from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email
+// POST /workspaces/{workspaceId}/email-broadcasts
 func (UnimplementedHandler) SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1312,7 +1300,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsCreate(ctx context.Context, req *
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// GET /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1327,7 +1315,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params S
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send
 func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1337,7 +1325,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2723,6 +2711,18 @@ func (UnimplementedHandler) SiteSendingDomainsVerify(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSendingWindowForecastsCreate implements SiteSendingWindowForecasts_create operation.
+//
+// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
+// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
+// would wait for their window, judged in every zone their number may be in and their own time zone,
+// and when the last of them is reached. A condition that does not compile is a 400.
+//
+// POST /workspaces/{workspaceId}/sending-window-forecasts
+func (UnimplementedHandler) SiteSendingWindowForecastsCreate(ctx context.Context, req *SiteSendingWindowForecastInput, params SiteSendingWindowForecastsCreateParams) (r *SiteSendingWindowForecast, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 //
 // Dismiss the checklist for the calling Member.
@@ -2768,7 +2768,7 @@ func (UnimplementedHandler) SiteSkippedEntriesList(ctx context.Context, params S
 //
 // Create a draft SMS broadcast, which sends on SMS from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms
+// POST /workspaces/{workspaceId}/sms-broadcasts
 func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (r *SiteSmsBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2777,7 +2777,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *Si
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (r *SiteSmsBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2787,7 +2787,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params Sit
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
 func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
 	return ht.ErrNotImplemented
 }
@@ -2797,7 +2797,7 @@ func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (r *SiteSmsBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2902,7 +2902,7 @@ func (UnimplementedHandler) SiteTagsRemove(ctx context.Context, params SiteTagsR
 //
 // Create a draft Telegram broadcast, which sends on Telegram from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/telegram
+// POST /workspaces/{workspaceId}/telegram-broadcasts
 func (UnimplementedHandler) SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (r *SiteTelegramBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2911,7 +2911,7 @@ func (UnimplementedHandler) SiteTelegramBroadcastsCreate(ctx context.Context, re
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// GET /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (r *SiteTelegramBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2921,7 +2921,7 @@ func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, param
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (UnimplementedHandler) SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (r *SiteTelegramBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

@@ -26,6 +26,7 @@ import com.sphericon.generated.connections.ConnectionsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
 import com.sphericon.generated.destinations.DestinationsRequestBuilder;
+import com.sphericon.generated.emailbroadcasts.EmailBroadcastsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
@@ -36,8 +37,10 @@ import com.sphericon.generated.providercatalog.ProviderCatalogRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
+import com.sphericon.generated.smsbroadcasts.SmsBroadcastsRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.TelegramBroadcastsRequestBuilder;
 import com.sphericon.generated.templates.TemplatesRequestBuilder;
 import com.sphericon.generated.topics.TopicsRequestBuilder;
 import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
@@ -148,6 +151,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new DestinationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The emailBroadcasts property
+     * @return a {@link EmailBroadcastsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EmailBroadcastsRequestBuilder emailBroadcasts() {
+        return new EmailBroadcastsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The emails property
      * @return a {@link EmailsRequestBuilder}
      */
@@ -228,6 +239,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new SendingDomainsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The smsBroadcasts property
+     * @return a {@link SmsBroadcastsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SmsBroadcastsRequestBuilder smsBroadcasts() {
+        return new SmsBroadcastsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The suppressions property
      * @return a {@link SuppressionsRequestBuilder}
      */
@@ -242,6 +261,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public TagsRequestBuilder tags() {
         return new TagsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The telegramBroadcasts property
+     * @return a {@link TelegramBroadcastsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TelegramBroadcastsRequestBuilder telegramBroadcasts() {
+        return new TelegramBroadcastsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The templates property

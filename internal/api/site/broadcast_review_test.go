@@ -35,7 +35,7 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 	// test writes: the rename over the external API is the edit whose author the review lists
 	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
+		externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
 

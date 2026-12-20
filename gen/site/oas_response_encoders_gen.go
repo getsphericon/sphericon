@@ -963,19 +963,6 @@ func encodeSiteBroadcastsListResponse(response *SiteBroadcastsListOK, w http.Res
 	return nil
 }
 
-func encodeSiteBroadcastsOutsideWindowResponse(response *SiteBroadcastOutsideWindowResult, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -3771,6 +3758,19 @@ func encodeSiteSendingDomainsUpdateResponse(response *SendingDomainResource, w h
 }
 
 func encodeSiteSendingDomainsVerifyResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingWindowForecastsCreateResponse(response *SiteSendingWindowForecast, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

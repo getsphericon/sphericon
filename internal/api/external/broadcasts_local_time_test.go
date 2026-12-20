@@ -43,7 +43,7 @@ func TestExternalScheduleByALocalTimeReadsBackItsSpan(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateScheduled, scheduled.Response.SendState)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
 	require.NoError(t, err)
 	schedule, ok := read.Schedule.Get()
 	require.True(t, ok)
@@ -80,7 +80,7 @@ func TestExternalScheduleByALocalTimeThatHasPassedIsRefused(t *testing.T) {
 	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeLocalTimePassed, problem.Code)
 	assert.Contains(t, problem.Detail.Value, "2026-11-11", "the earliest date 10:00 can still take")
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, read.SendState)
 	_, scheduled := read.Schedule.Get()
@@ -138,7 +138,7 @@ func TestExternalUnscheduleOfALocalTimeAndAScheduleAsAMomentAfterIt(t *testing.T
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastId: draftBroadcast})
 	require.NoError(t, err)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
 	require.NoError(t, err)
 	schedule, ok := read.Schedule.Get()
 	require.True(t, ok)

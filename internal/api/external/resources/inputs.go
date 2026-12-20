@@ -1224,34 +1224,6 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 	return c.TelegramBroadcastContentPatch(in)
 }
 
-// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel.
-func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) broadcasts.CreateInput {
-	switch sum := in.OneOf; sum.Type {
-	case externalapi.CreateSmsBroadcastInputCreateBroadcastInputSum:
-		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput)
-	case externalapi.CreateTelegramBroadcastInputCreateBroadcastInputSum:
-		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput)
-	case externalapi.CreateEmailBroadcastInputCreateBroadcastInputSum:
-	}
-	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput)
-}
-
-// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, on the Revision
-// the request's If-Match names, and the Channel the body names.
-func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch string) (broadcasts.UpdateInput, channels.Channel, error) {
-	switch sum := in.OneOf; sum.Type {
-	case externalapi.UpdateSmsBroadcastInputUpdateBroadcastInputSum:
-		out, err := c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput, ifMatch)
-		return out, channels.SMS, err
-	case externalapi.UpdateTelegramBroadcastInputUpdateBroadcastInputSum:
-		out, err := c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput, ifMatch)
-		return out, channels.Telegram, err
-	case externalapi.UpdateEmailBroadcastInputUpdateBroadcastInputSum:
-	}
-	out, err := c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput, ifMatch)
-	return out, channels.Email, err
-}
-
 // consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the
 // decoded request (ogen), so an omitted Channel arrives as that.
 func consentChannelIn(c Inputs, o externalapi.OptConsentChannel) channels.Channel {

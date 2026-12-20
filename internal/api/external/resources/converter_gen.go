@@ -1058,23 +1058,6 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 	}
 	return externalapiBroadcastChannel
 }
-func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.BroadcastResourceHeaders {
-	var externalapiBroadcastResourceHeaders external.BroadcastResourceHeaders
-	if source != nil {
-		externalapiBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
-		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
-		externalapiBroadcastResourceHeaders.Response = broadcastResource(c, source)
-	}
-	return externalapiBroadcastResourceHeaders
-}
-func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.BroadcastsGetOKHeaders {
-	var externalapiBroadcastsGetOKHeaders external.BroadcastsGetOKHeaders
-	if source != nil {
-		externalapiBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
-	}
-	return externalapiBroadcastsGetOKHeaders
-}
 func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) external.BroadcastFigures {
 	var externalapiBroadcastFigures external.BroadcastFigures
 	externalapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
@@ -2214,6 +2197,23 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		externalapiEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return externalapiEmailBroadcastContent
+}
+func (c *ConverterImpl) EmailBroadcastCreated(source *ent.Broadcast) external.EmailBroadcastResourceHeaders {
+	var externalapiEmailBroadcastResourceHeaders external.EmailBroadcastResourceHeaders
+	if source != nil {
+		externalapiEmailBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiEmailBroadcastResourceHeaders.Location = emailBroadcastLocation(source)
+		externalapiEmailBroadcastResourceHeaders.Response = emailBroadcastResource(c, source)
+	}
+	return externalapiEmailBroadcastResourceHeaders
+}
+func (c *ConverterImpl) EmailBroadcastETagged(source *ent.Broadcast) external.EmailBroadcastsGetOKHeaders {
+	var externalapiEmailBroadcastsGetOKHeaders external.EmailBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiEmailBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiEmailBroadcastsGetOKHeaders.Response = emailBroadcastResource(c, source)
+	}
+	return externalapiEmailBroadcastsGetOKHeaders
 }
 func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external.EmailBroadcastResource {
 	var externalapiEmailBroadcastResource external.EmailBroadcastResource
@@ -4344,6 +4344,23 @@ func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) ext
 	}
 	return externalapiSmsBroadcastContent
 }
+func (c *ConverterImpl) SmsBroadcastCreated(source *ent.Broadcast) external.SmsBroadcastResourceHeaders {
+	var externalapiSmsBroadcastResourceHeaders external.SmsBroadcastResourceHeaders
+	if source != nil {
+		externalapiSmsBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSmsBroadcastResourceHeaders.Location = smsBroadcastLocation(source)
+		externalapiSmsBroadcastResourceHeaders.Response = smsBroadcastResource(c, source)
+	}
+	return externalapiSmsBroadcastResourceHeaders
+}
+func (c *ConverterImpl) SmsBroadcastETagged(source *ent.Broadcast) external.SmsBroadcastsGetOKHeaders {
+	var externalapiSmsBroadcastsGetOKHeaders external.SmsBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiSmsBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSmsBroadcastsGetOKHeaders.Response = smsBroadcastResource(c, source)
+	}
+	return externalapiSmsBroadcastsGetOKHeaders
+}
 func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SmsBroadcastResource {
 	var externalapiSmsBroadcastResource external.SmsBroadcastResource
 	if source != nil {
@@ -4723,6 +4740,23 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr((*source).UnsubscribeButton)
 	}
 	return externalapiTelegramBroadcastContent
+}
+func (c *ConverterImpl) TelegramBroadcastCreated(source *ent.Broadcast) external.TelegramBroadcastResourceHeaders {
+	var externalapiTelegramBroadcastResourceHeaders external.TelegramBroadcastResourceHeaders
+	if source != nil {
+		externalapiTelegramBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTelegramBroadcastResourceHeaders.Location = telegramBroadcastLocation(source)
+		externalapiTelegramBroadcastResourceHeaders.Response = telegramBroadcastResource(c, source)
+	}
+	return externalapiTelegramBroadcastResourceHeaders
+}
+func (c *ConverterImpl) TelegramBroadcastETagged(source *ent.Broadcast) external.TelegramBroadcastsGetOKHeaders {
+	var externalapiTelegramBroadcastsGetOKHeaders external.TelegramBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiTelegramBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTelegramBroadcastsGetOKHeaders.Response = telegramBroadcastResource(c, source)
+	}
+	return externalapiTelegramBroadcastsGetOKHeaders
 }
 func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) external.TelegramBroadcastResource {
 	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource

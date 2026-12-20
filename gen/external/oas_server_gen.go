@@ -191,23 +191,17 @@ type Handler interface {
 	//
 	// POST /broadcasts/{broadcastId}/cancel
 	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsCreate implements Broadcasts_create operation.
-	//
-	// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
-	// sends on from then on.
-	//
-	// POST /broadcasts
-	BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params BroadcastsCreateParams) (*BroadcastResourceHeaders, error)
 	// BroadcastsGet implements Broadcasts_get operation.
 	//
-	// Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
-	// Revision.
+	// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
+	// content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision.
 	//
 	// GET /broadcasts/{broadcastId}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastsGetOKHeaders, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsList implements Broadcasts_list operation.
 	//
-	// List the broadcasts of every Channel, each as its summary.
+	// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated
+	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
@@ -257,20 +251,8 @@ type Handler interface {
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
 	// `If-Match`. An archived broadcast is a 409.
 	//
-	// POST /broadcasts/{broadcastId}/segment
+	// PUT /broadcasts/{broadcastId}/segment
 	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsTestSend implements Broadcasts_testSend operation.
-	//
-	// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
-	// through the broadcast's Integration. Never sends to the audience, and leaves no message and no
-	// figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped
-	// links and the open pixel inert (ADR 0256), and answers the From address the preview went out from,
-	// the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no
-	// Test send. Through an Agent connection without mcp:send, only to the email address of the User the
-	// Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
-	//
-	// POST /broadcasts/{broadcastId}/test-send
-	BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
 	// BroadcastsUnarchive implements Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the send state it had.
@@ -285,15 +267,6 @@ type Handler interface {
 	//
 	// POST /broadcasts/{broadcastId}/unschedule
 	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsUpdate implements Broadcasts_update operation.
-	//
-	// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
-	// and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires
-	// `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
-	// Revision.
-	//
-	// PATCH /broadcasts/{broadcastId}
-	BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastsGetOKHeaders, error)
 	// CapturedMessagesDelete implements CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
@@ -589,6 +562,38 @@ type Handler interface {
 	//
 	// POST /destinations/lookup
 	DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
+	// EmailBroadcastsCreate implements EmailBroadcasts_create operation.
+	//
+	// Create a draft email broadcast.
+	//
+	// POST /email-broadcasts
+	EmailBroadcastsCreate(ctx context.Context, req *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (*EmailBroadcastResourceHeaders, error)
+	// EmailBroadcastsGet implements EmailBroadcasts_get operation.
+	//
+	// Read an email broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /email-broadcasts/{broadcastId}
+	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error)
+	// EmailBroadcastsTestSend implements EmailBroadcasts_testSend operation.
+	//
+	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. It is
+	// the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open
+	// pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that
+	// made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to
+	// the email address of the User the Agent connection acts for: another address is refused with 400
+	// (ADR 0132).
+	//
+	// POST /email-broadcasts/{broadcastId}/test-send
+	EmailBroadcastsTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// EmailBroadcastsUpdate implements EmailBroadcasts_update operation.
+	//
+	// Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+	// draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /email-broadcasts/{broadcastId}
+	EmailBroadcastsUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (*EmailBroadcastsGetOKHeaders, error)
 	// EmailLintLint implements EmailLint_lint operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -944,6 +949,35 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
+	// SmsBroadcastsCreate implements SmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast.
+	//
+	// POST /sms-broadcasts
+	SmsBroadcastsCreate(ctx context.Context, req *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (*SmsBroadcastResourceHeaders, error)
+	// SmsBroadcastsGet implements SmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /sms-broadcasts/{broadcastId}
+	SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (*SmsBroadcastsGetOKHeaders, error)
+	// SmsBroadcastsTestSend implements SmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+	// 0132).
+	//
+	// POST /sms-broadcasts/{broadcastId}/test-send
+	SmsBroadcastsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error
+	// SmsBroadcastsUpdate implements SmsBroadcasts_update operation.
+	//
+	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+	// draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /sms-broadcasts/{broadcastId}
+	SmsBroadcastsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (*SmsBroadcastsGetOKHeaders, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -997,6 +1031,26 @@ type Handler interface {
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
 	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	// TelegramBroadcastsCreate implements TelegramBroadcasts_create operation.
+	//
+	// Create a draft Telegram broadcast.
+	//
+	// POST /telegram-broadcasts
+	TelegramBroadcastsCreate(ctx context.Context, req *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (*TelegramBroadcastResourceHeaders, error)
+	// TelegramBroadcastsGet implements TelegramBroadcasts_get operation.
+	//
+	// Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /telegram-broadcasts/{broadcastId}
+	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error)
+	// TelegramBroadcastsUpdate implements TelegramBroadcasts_update operation.
+	//
+	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
+	// its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one
+	// past draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /telegram-broadcasts/{broadcastId}
+	TelegramBroadcastsUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams) (*TelegramBroadcastsGetOKHeaders, error)
 	// TelegramStartLinksIssue implements TelegramStartLinks_issue operation.
 	//
 	// Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it

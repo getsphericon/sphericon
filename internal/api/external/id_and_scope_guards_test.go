@@ -53,39 +53,39 @@ func resourceGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsEmailGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
+			_, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsEmailUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
+			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsTestSendParams{BroadcastId: id})
+			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.EmailBroadcastsTestSendParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
+			_, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.SmsBroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
+			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.SmsBroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsTestSendParams{BroadcastId: id})
+			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.SmsBroadcastsTestSendParams{BroadcastId: id})
 		}},
 		{"BroadcastsTelegramGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
+			_, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.TelegramBroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
+			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.TelegramBroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsGet", func(c *externalapi.Client, id externalapi.EntityId) error {

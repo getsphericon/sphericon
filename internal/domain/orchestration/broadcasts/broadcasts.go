@@ -984,20 +984,6 @@ func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Up
 	return m.update(ctx, s, cur, f)
 }
 
-// UpdateAs is UpdateOn for a contract whose body names the Channel, on.Channel (ADR 0222): a Broadcast
-// of another Channel than the one named is ErrChannelFixed on `channel`, as content of another Channel
-// is, and not ErrNotFound.
-func (m *Module) UpdateAs(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
-	cur, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID)).Only(ctx)
-	if err != nil {
-		return nil, db.NotFoundAs(err, ErrNotFound)
-	}
-	if cur.Channel != on.Channel {
-		return nil, ErrChannelFixed.On(fieldname.Channel)
-	}
-	return m.update(ctx, s, cur, f)
-}
-
 // update applies a patch to the draft cur (UpdateOn).
 func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
 	id := cur.ID

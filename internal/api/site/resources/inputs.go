@@ -464,7 +464,7 @@ type Inputs interface {
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
-	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
+	BroadcastOutsideWindow(source *siteapi.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent Sent
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed Failed
 	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending Pending
