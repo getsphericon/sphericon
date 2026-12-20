@@ -60,7 +60,9 @@ type Invoker interface {
 	FormPreviewRead(ctx context.Context, request *FormPreviewInput) (*FormPreviewContent, error)
 	// FormSubmitCreate invokes formSubmitCreate operation.
 	//
-	// Accept answers against the displayed version once per filling or offer an email suggestion.
+	// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
+	// the email as typed with a field error (an address new to the Workspace at a domain that cannot
+	// receive mail).
 	//
 	// POST /submit
 	FormSubmitCreate(ctx context.Context, request *FormSubmitInput) (FormSubmitCreateRes, error)
@@ -683,7 +685,9 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 
 // FormSubmitCreate invokes formSubmitCreate operation.
 //
-// Accept answers against the displayed version once per filling or offer an email suggestion.
+// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
+// the email as typed with a field error (an address new to the Workspace at a domain that cannot
+// receive mail).
 //
 // POST /submit
 func (c *Client) FormSubmitCreate(ctx context.Context, request *FormSubmitInput) (FormSubmitCreateRes, error) {

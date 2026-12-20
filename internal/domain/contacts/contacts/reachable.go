@@ -23,7 +23,8 @@ func (m *Module) EmailAdmission(ctx context.Context, email string) EmailAdmissio
 	if domain == "" {
 		return EmailAdmission{}
 	}
-	return EmailAdmission{email: &email, mail: addresscheck.Domains(ctx, m.mail, []string{domain})}
+	mail := addresscheck.Domains(ctx, m.mail, []string{domain})
+	return EmailAdmission{email: &email, mail: mail}
 }
 
 // AdmitEmailIn refuses with ErrEmailDomainNoMail an address new to the Workspace whose domain
@@ -43,7 +44,8 @@ func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in Upser
 	if in.Email == nil {
 		return in, nil
 	}
-	err := m.AdmitEmailIn(ctx, s, m.EmailAdmission(ctx, *in.Email))
+	admission := m.EmailAdmission(ctx, *in.Email)
+	err := m.AdmitEmailIn(ctx, s, admission)
 	if errors.Is(err, ErrEmailDomainNoMail) {
 		in.Email = nil
 		return in, nil

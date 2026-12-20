@@ -161,7 +161,9 @@ model FormEmailTypo {
   suggestedEmail: EmailAddress;
 }
 
-/** Accept answers against the displayed version once per filling or offer an email suggestion. */
+/** Accept answers against the displayed version once per filling, offer an email suggestion, or
+ * refuse the email as typed with a field error (an address new to the Workspace at a domain that
+ * cannot receive mail). */
 @route("/submit")
 @post
 op formSubmitCreate(@body body: FormSubmitInput):

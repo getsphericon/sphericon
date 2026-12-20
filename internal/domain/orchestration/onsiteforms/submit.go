@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/onsiteformsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -36,6 +37,8 @@ const completionWindow = time.Hour
 var (
 	ErrAnswers          = errors.New("onsiteforms: answers do not fit the displayed version")
 	ErrSubmissionClosed = errors.New("onsiteforms: the displayed version is closed to submissions")
+	// ErrEmailDomainNoMail is an address new to the Workspace whose domain cannot receive mail (ADR 0117).
+	ErrEmailDomainNoMail = validation.RefuseField(fieldname.Email, "onsiteforms: the email's domain does not accept mail", i18n.ErrorsEmailDomainNoMail)
 )
 
 // EmailTypoError asks the visitor to review the address before the filling is accepted.
@@ -162,7 +165,11 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 		}
 	}
 	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
-	if err := m.contacts.AdmitEmailIn(ctx, s, admission); err != nil {
+	err = m.contacts.AdmitEmailIn(ctx, s, admission)
+	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
+		return ErrEmailDomainNoMail
+	}
+	if err != nil {
 		return err
 	}
 	input := contacts.UpsertInput{Email: new(email.String()), Claimed: true}

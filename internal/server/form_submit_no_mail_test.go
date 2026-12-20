@@ -52,7 +52,8 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	assert.Equal(t, []fieldProblem{{
 		Pointer: "/email", Code: "invalid_value", Detail: "the domain of this email address does not accept mail",
 	}}, problem.Errors)
-	assert.Empty(t, submitted())
+	refused := submitted()
+	assert.Empty(t, refused)
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	found, err := owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID),
@@ -61,7 +62,8 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	require.NoError(t, err)
 	assert.Empty(t, found.Items)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-	assert.Empty(t, env.CustomerMail.Messages())
+	mail := env.CustomerMail.Messages()
+	assert.Empty(t, mail)
 
 	res = send("typo", "typo@gmaii.com")
 	require.Equal(t, http.StatusOK, res.Code, "the typo suggestion answers first: %s", res.Body.String())
@@ -74,5 +76,6 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 		res := send(filling, email)
 		require.Equal(t, http.StatusNoContent, res.Code, "%s: %s", email, res.Body.String())
 	}
-	assert.ElementsMatch(t, []string{"new@example.org", fixtures.ContactSqConfirmerAliceEmail, "unjudged@flaky.example"}, submitted())
+	accepted := submitted()
+	assert.ElementsMatch(t, []string{"new@example.org", fixtures.ContactSqConfirmerAliceEmail, "unjudged@flaky.example"}, accepted)
 }

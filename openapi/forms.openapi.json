@@ -457,7 +457,7 @@
     "/submit": {
       "post": {
         "operationId": "formSubmitCreate",
-        "description": "Accept answers against the displayed version once per filling or offer an email suggestion.",
+        "description": "Accept answers against the displayed version once per filling, offer an email suggestion, or\nrefuse the email as typed with a field error (an address new to the Workspace at a domain that\ncannot receive mail).",
         "parameters": [],
         "responses": {
           "200": {
