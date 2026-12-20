@@ -174,7 +174,7 @@ func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID i
 func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
 	return s.Membership().Query().
 		WithUser().
-		Order(membership.ByDeactivatedAt(sql.OrderAsc(), sql.OrderNullsFirst()), ent.Asc(membership.FieldID)).
+		Order(access.ActiveFirst(), ent.Asc(membership.FieldID)).
 		All(ctx)
 }
 

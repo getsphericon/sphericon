@@ -114,3 +114,13 @@
   workspace_id: 4
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 1}}'
+# Doomed (in its deletion window, domain join on) holds doomed.test verified: a Workspace in its
+# deletion window admits nobody even with the switch on and the domain verified.
+- id: 902100 # fixture: JoinDomainDoomed
+  domain: doomed.test
+  token: 'sphericon-join=doomed-verified-token'
+  verified_at: '{{daysAgo 30}}'
+  last_checked_at: '{{daysAgo 1}}'
+  workspace_id: 902100
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'

@@ -280,13 +280,11 @@ func normalizeEmails(raw []string) ([]emailaddress.Address, error) {
 // requireRoom refuses a request for n more invitations when the Workspace has fewer left today.
 // Every issue counts for the 24 hours after it was made, a renewal and a Resend included, and
 // whatever became of its Invitation: the count is the Workspace's InvitationIssue rows, which
-// outlive a revocation. The rows a day old are deleted here, since nothing counts them again. The
+// outlive a revocation. A row is a fact, so none is deleted by age (rule 9.3, ADR 0215): the count
+// reads the last 24 hours by the (workspace, created_at) index, and a check deletes nothing. The
 // caller holds the Workspace's lock, so the count and the issues it admits are one step.
 func (m *Module) requireRoom(ctx context.Context, ts *ent.Scoped, n int) error {
 	since := m.now().Add(-24 * time.Hour)
-	if _, err := ts.InvitationIssue().Delete().Where(invitationissue.CreatedAtLTE(since)).Exec(ctx); err != nil {
-		return err
-	}
 	used, err := ts.InvitationIssue().Query().Where(invitationissue.CreatedAtGT(since)).Count(ctx)
 	if err != nil {
 		return err

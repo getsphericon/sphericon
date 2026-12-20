@@ -3,6 +3,7 @@ import { IconBan, IconSend } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
@@ -20,7 +21,6 @@ import {
   siteInvitationsResendMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  SiteCreateInvitationInput,
   SiteCreateInvitationsResponse,
   SiteIssuedInvitation,
   SiteWorkspaceResource,
@@ -36,22 +36,22 @@ import { OneTimeSecret } from './OneTimeSecret.tsx'
 const INVITABLE_ROLES = zSiteInvitableRole.options
 
 // The form holds the addresses as typed in one box, which a text field can only hold as a string:
-// the widget-shape exception to "no layer converts between the API and a form". They are split
-// into the contract's list on send; the server trims and judges each (ADR 0206, 0317).
-type InviteFormValues = Omit<SiteCreateInvitationInput, 'emails'> & { emails: string }
-
-const blankInvitation: InviteFormValues = { emails: '', role: 'member' }
-
+// the widget-shape exception to "no layer converts between the API and a form". The form's schema
+// is the generated schema of the write with that one field read through its split, so the form's
+// issues come out under the fields they name; the same split makes the body on send. The server
+// trims and judges each address (ADR 0206, 0317).
 const ADDRESS_SEPARATORS = /[\s,]+/
 
-// invitationOf is the contract's input of what the form holds: the addresses typed separated by
-// commas, spaces or new lines, as the list the generated schema and the API take.
-function invitationOf(value: InviteFormValues): SiteCreateInvitationInput {
-  return {
-    emails: value.emails.split(ADDRESS_SEPARATORS).filter((address) => address !== ''),
-    role: value.role,
-  }
-}
+const addressesOf = (typed: string) =>
+  typed.split(ADDRESS_SEPARATORS).filter((address) => address !== '')
+
+const inviteSchema = zSiteCreateInvitationInput.extend({
+  emails: z.string().transform(addressesOf).pipe(zSiteCreateInvitationInput.shape.emails),
+})
+
+type InviteFormValues = z.input<typeof inviteSchema>
+
+const blankInvitation: InviteFormValues = { emails: '', role: 'member' }
 
 export function InviteMemberModal({
   workspaceId,
@@ -134,13 +134,7 @@ function InviteForm({
   const form = useAppForm({
     defaultValues: blankInvitation,
     validators: {
-      // The generated schema of the write judges the list, as it does every other form's values.
-      onDynamic: ({ value }) => {
-        const parsed = zSiteCreateInvitationInput.safeParse(invitationOf(value))
-        return parsed.success
-          ? undefined
-          : { fields: Object.fromEntries(parsed.error.issues.map((i) => [i.path[0], i.message])) }
-      },
+      onDynamic: inviteSchema,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -155,7 +149,7 @@ function InviteForm({
   async function save(value: InviteFormValues) {
     await mutation.mutateAsync({
       path: { workspaceId },
-      body: invitationOf(value),
+      body: { emails: addressesOf(value.emails), role: value.role },
     })
   }
 

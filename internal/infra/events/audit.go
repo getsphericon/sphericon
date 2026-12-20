@@ -2,6 +2,7 @@ package events
 
 import (
 	"context"
+	"encoding/json"
 	"strconv"
 	"time"
 
@@ -244,6 +245,33 @@ func Change(from, to any) map[string]any {
 // Became is the Diff entry of a field that was set where there was no value before.
 func Became(to any) map[string]any {
 	return map[string]any{DiffTo: to}
+}
+
+// DiffAfter reads what an Audit entry's Diff says field became, as a T: false when the Diff names
+// none (the field was cleared, or is absent, such as a creator whose User is gone) or holds another
+// type. A Diff read back from the queue holds JSON numbers, which an int64 T takes.
+func DiffAfter[T any](diff map[string]any, field string) (T, bool) {
+	var zero T
+	change, _ := diff[field].(map[string]any)
+	to := change[DiffTo]
+	if v, ok := to.(T); ok {
+		return v, true
+	}
+	switch v := to.(type) {
+	case *T:
+		if v == nil {
+			return zero, false
+		}
+		return *v, true
+	case float64:
+		n, ok := any(int64(v)).(T)
+		return n, ok
+	case json.Number:
+		i, err := v.Int64()
+		n, ok := any(i).(T)
+		return n, err == nil && ok
+	}
+	return zero, false
 }
 
 // ChangeOf is the Diff entry of an optional field that went from `from` to `to`, where nil is no

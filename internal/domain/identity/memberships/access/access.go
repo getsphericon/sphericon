@@ -6,6 +6,8 @@
 package access
 
 import (
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -20,3 +22,9 @@ func Deactivated() predicate.Membership { return membership.DeactivatedAtNotNil(
 
 // IsDeactivated reports whether the Membership m is deactivated; a nil m is none.
 func IsDeactivated(m *ent.Membership) bool { return m != nil && m.DeactivatedAt != nil }
+
+// ActiveFirst orders the Memberships with access before the Deactivated ones, the Deactivated by the
+// moment they were deactivated, oldest first.
+func ActiveFirst() membership.OrderOption {
+	return membership.ByDeactivatedAt(sql.OrderAsc(), sql.OrderNullsFirst())
+}

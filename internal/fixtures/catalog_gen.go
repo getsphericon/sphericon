@@ -12883,6 +12883,10 @@ const (
 	JoinDomainAcmeHeldDomain = "held.test"
 	// JoinDomainAcmeHeldID is from fixtures/join_domains.
 	JoinDomainAcmeHeldID = 7320
+	// JoinDomainDoomedDomain is from fixtures/join_domains.
+	JoinDomainDoomedDomain = "doomed.test"
+	// JoinDomainDoomedID is from fixtures/join_domains.
+	JoinDomainDoomedID = 902100
 	// JoinDomainGlobexDomain is from fixtures/join_domains.
 	JoinDomainGlobexDomain = "globex.test"
 	// JoinDomainGlobexHandedOverDomain is from fixtures/join_domains.
@@ -12923,6 +12927,14 @@ const (
 	JoinLinkAcmeID = 986001
 	// JoinLinkAcmeToken is from fixtures/join_links.
 	JoinLinkAcmeToken = "join_fixture_token_acme"
+	// JoinLinkDoomedID is from fixtures/join_links.
+	JoinLinkDoomedID = 986006
+	// JoinLinkDoomedToken is from fixtures/join_links.
+	JoinLinkDoomedToken = "join_fixture_token_doomed"
+	// JoinLinkFrozenID is from fixtures/join_links.
+	JoinLinkFrozenID = 986005
+	// JoinLinkFrozenToken is from fixtures/join_links.
+	JoinLinkFrozenToken = "join_fixture_token_frozen"
 	// JoinLinkGlobexID is from fixtures/join_links.
 	JoinLinkGlobexID = 986004
 	// JoinLinkGlobexToken is from fixtures/join_links.

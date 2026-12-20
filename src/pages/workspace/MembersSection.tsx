@@ -27,7 +27,7 @@ const MEMBER_ROLES = zSiteMembershipRole.options
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const confirmRemove = useConfirmation()
+  const confirm = useConfirmation()
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
 
@@ -45,7 +45,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     errorTitle: t(($) => $.settings.members.deactivateError),
   })
   const onDeactivate = (id: string) =>
-    confirmRemove({
+    confirm({
       title: t(($) => $.settings.members.deactivateConfirmTitle),
       description: t(($) => $.settings.members.deactivateConfirmDescription),
       confirmLabel: t(($) => $.settings.members.deactivate),
@@ -74,7 +74,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
   })
 
   const onResetSecondFactor = (id: string) =>
-    confirmRemove({
+    confirm({
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),

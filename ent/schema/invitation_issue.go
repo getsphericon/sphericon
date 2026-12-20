@@ -10,9 +10,9 @@ import (
 
 // InvitationIssue is one issue of an Invitation of the Workspace, made, renewed or resent (ADR
 // 0317): what the Workspace's daily number of invitations counts. An Invitation row cannot be the
-// count, for a revocation deletes it and a renewal rewrites it in place. A row is written with the
-// issue and deleted by the next count once it is a day old (invitations.Module), so the table holds
-// about a day of issues; it names no Invitation, for the Invitation may be gone.
+// count, for a revocation deletes it and a renewal rewrites it in place. A row is a fact (review
+// rule 9.3, ADR 0215): written with the issue, never deleted by age, and the count reads the last
+// day of them (invitations.Module); it names no Invitation, for the Invitation may be gone.
 type InvitationIssue struct{ ent.Schema }
 
 func (InvitationIssue) Annotations() []schema.Annotation {

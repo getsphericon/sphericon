@@ -249,13 +249,8 @@ func TestASuspendedWorkspaceAdmitsNobodyEvenWithTheSwitchOnAndTheDomainVerified(
 
 func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	enableAcmeJoin(t, env)
-	_, err := owner.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.AcmeName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
 
-	joiner := signUp(t, env, "newbie@acme.com")
+	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainDoomedDomain)
 
 	names := joiner.workspaceNames(t)
 	assert.Equal(t, []string{"Personal"}, names)

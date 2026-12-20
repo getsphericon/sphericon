@@ -23,15 +23,12 @@ package noticedelivery
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
-
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -242,8 +239,8 @@ var joinWays = map[string]joinWay{
 		// The creator of the link the person joined by, and their choice as of that link, are in the
 		// entry: the Workspace's current link may be another by now, or none.
 		opener: func(_ *ent.Workspace, e *events.AuditEntry) (predicate.Membership, bool) {
-			creator, ok := diffInt64(e.Diff, joinlink.FieldCreatedBy)
-			if !ok || !diffBool(e.Diff, joinlink.FieldNotifyCreator) {
+			creator, ok := events.DiffAfter[int64](e.Diff, joinlink.FieldCreatedBy)
+			if notify, _ := events.DiffAfter[bool](e.Diff, joinlink.FieldNotifyCreator); !ok || !notify {
 				return nil, false
 			}
 			return membership.UserID(creator), true
@@ -287,7 +284,8 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	if opener.UserID == joinerID || opener.Edges.User.Email == "" {
 		return nil, nil
 	}
-	wording := i18n.T(way.wording, map[string]any{"Domain": diffValue(e.Diff, joindomain.FieldDomain)})
+	domain, _ := events.DiffAfter[string](e.Diff, joindomain.FieldDomain)
+	wording := i18n.T(way.wording, map[string]any{"Domain": domain})
 	name := joiner.Edges.User.Name
 	if name == "" {
 		name = joiner.Edges.User.Email.String()
@@ -303,38 +301,6 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 		Subject: i18n.T(i18n.EmailMemberJoinedSubject, data),
 		Text:    i18n.T(i18n.EmailMemberJoinedBody, data),
 	}}, nil
-}
-
-// diffInt64 is the number an Audit entry's Diff says field became, false when it names none (a
-// null, such as a creator whose User is gone). A Diff read back from the queue holds JSON numbers.
-func diffInt64(diff map[string]any, field string) (int64, bool) {
-	change, _ := diff[field].(map[string]any)
-	switch to := change[events.DiffTo].(type) {
-	case int64:
-		return to, true
-	case *int64:
-		return lo.FromPtr(to), to != nil
-	case float64:
-		return int64(to), true
-	case json.Number:
-		n, err := to.Int64()
-		return n, err == nil
-	}
-	return 0, false
-}
-
-// diffBool is the flag an Audit entry's Diff says field became, false when it names none.
-func diffBool(diff map[string]any, field string) bool {
-	change, _ := diff[field].(map[string]any)
-	to, _ := change[events.DiffTo].(bool)
-	return to
-}
-
-// diffValue is the value an Audit entry's Diff says field became, "" when it names none.
-func diffValue(diff map[string]any, field string) string {
-	change, _ := diff[field].(map[string]any)
-	to, _ := change[events.DiffTo].(string)
-	return to
 }
 
 // passwordChanged tells a User their password was changed.

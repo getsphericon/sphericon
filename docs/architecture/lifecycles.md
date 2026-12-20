@@ -77,6 +77,10 @@ the lock does not compile:
   Segment's save (`segments.createIn`, `updateIn`) and an Integration's promotion to its Channel's
   default (`integrations.clearDefault`), which moves every send that names no Integration.
 
+`invitations.Invite` and `Resend` hold it for the daily limit (ADR 0317): the count of the Workspace's
+InvitationIssue rows and the issues the request admits are one step, so two concurrent requests
+cannot both pass the check on the last place. They hold no use.
+
 `integrations.Create` takes the lock for a new default; `integrations.Update` always does, since a
 new config may change the From its sends go out with. Needs attention observations and changes to Webhook endpoint subscriptions hold the lock so losing
 the last subscriber clears the baseline atomically (ADR 0187). A delivery takes it only when its
