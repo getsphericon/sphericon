@@ -42,3 +42,13 @@ invalid:
     	}
     	return &serviceapi.HoldList{Items: items}, nil
     }
+  - |
+    func (h *Handlers) SiteSegmentsList(ctx context.Context) ([]siteapi.SegmentResource, error) {
+    	return lo.Map(rows, func(s *ent.Segment, _ int) siteapi.SegmentResource { return mapper.SegmentToResource(s) }), nil
+    }
+  - |
+    func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorkspaceResource, error) {
+    	return lo.Map(views, func(v workspaceview.View, _ int) siteapi.SiteWorkspaceResource {
+    		return mapper.WorkspaceToResource(v, h.instanceValues())
+    	}), nil
+    }

@@ -876,8 +876,8 @@ func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *en
 	if integ != nil && integ.InboundAdapter != nil {
 		// The real sender sets the headers its Provider's callbacks echo (ADR 0319); the captured
 		// message carries them too, so a test reads the mail as the relay receives it.
-		if real, err := r.real.EmailSender(ctx, s, integ); err == nil {
-			return echoingSender{EmailSender: r.fixed.sender, echo: messaging.EchoOf(real)}, nil
+		if provider, err := r.real.EmailSender(ctx, s, integ); err == nil {
+			return echoingSender{EmailSender: r.fixed.sender, echo: messaging.EchoOf(provider)}, nil
 		}
 	}
 	return r.fixed.EmailSender(ctx, s, integ)
@@ -886,6 +886,7 @@ func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *en
 // echoingSender is the capturing sender with the echo headers of the sender it stands in for.
 type echoingSender struct {
 	messaging.EmailSender
+
 	echo messaging.EchoHeaders
 }
 

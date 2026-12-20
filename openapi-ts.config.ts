@@ -14,6 +14,8 @@ const readingPosts = new Set([
   'post /workspaces/{workspaceId}/segments/preview',
   'post /workspaces/{workspaceId}/broadcasts/outside-window',
   'post /workspaces/{workspaceId}/automations/unknown-path',
+  'post /workspaces/{workspaceId}/connections/{id}/check',
+  'post /auth/activation/inspect',
 ])
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -67,8 +69,10 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
       queryKeys: { tags: true },
       mutationKeys: { tags: true },
       // A POST that only reads (the segment preview counts a condition's contacts, the share outside
-      // the Sending window judges them, the unknown path answers whether a Branch needs one) gets
-      // query options too, so a page that shows the answer reads it like any other query.
+      // the Sending window judges them, the unknown path answers whether a Branch needs one, the
+      // connection check asks the Provider for access, the activation inspect names an invitation's
+      // recipient) gets query options too, so a page that shows the answer reads it like any other
+      // query.
       $hooks: {
         operations: {
           getKind: (operation) =>

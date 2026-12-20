@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -29,7 +30,7 @@ func TestARefusalEndsTheJobAndAnyOtherErrorRetriesIt(t *testing.T) {
 
 	var cancel *river.JobCancelError
 	require.ErrorAs(t, work(fmt.Errorf("wrapped: %w", errRefused)), &cancel)
-	require.ErrorAs(t, work(validation.Fields(errRefused.On("name"))), &cancel)
+	require.ErrorAs(t, work(validation.Fields(errRefused.On(fieldname.Name))), &cancel)
 
 	broken := errors.New("db down")
 	assert.Equal(t, broken, work(broken), "a fault is left to river's retry")

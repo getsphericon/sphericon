@@ -8,6 +8,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) StaffMembersList(ctx context.Context) (*staffapi.StaffMemberList, error) {
@@ -15,7 +16,7 @@ func (h *Handlers) StaffMembersList(ctx context.Context) (*staffapi.StaffMemberL
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffMemberList{Items: mapper.StaffMembersToResources(members)}, nil
+	return mapper.StaffMembersListPage(pagination.Whole(members)), nil
 }
 
 func (h *Handlers) StaffMembersGrant(ctx context.Context, params staffapi.StaffMembersGrantParams) error {

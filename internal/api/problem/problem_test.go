@@ -12,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -68,15 +69,15 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 		err  error
 		want answer
 	}{
-		"a refusal without a code":      {errMissing, answer{http.StatusNotFound, "not_found", "contact not found"}},
-		"a refusal with a code":         {errForbidden, answer{http.StatusForbidden, "permission_required", "contact not found"}},
-		"a coded refusal on a field":    {errForbidden.On("name"), answer{http.StatusForbidden, "permission_required", "contact not found"}},
-		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, "permission_required", "contact not found"}},
-		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, "permission_required", "contact not found: why"}},
-		"a gone refusal":                {errGone, answer{http.StatusGone, "gone", "contact not found"}},
-		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, "license_required", "contact not found"}},
-		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, "rate_limited", "rate limit exceeded, retry later"}},
-		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "gone", "expired"}},
+		"a refusal without a code":      {errMissing, answer{http.StatusNotFound, string(validation.CodeNotFound), "contact not found"}},
+		"a refusal with a code":         {errForbidden, answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
+		"a coded refusal on a field":    {errForbidden.On(fieldname.Name), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
+		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
+		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found: why"}},
+		"a gone refusal":                {errGone, answer{http.StatusGone, string(validation.CodeGone), "contact not found"}},
+		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, string(validation.CodeLicenseRequired), "contact not found"}},
+		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, string(validation.CodeRateLimited), "rate limit exceeded, retry later"}},
+		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, string(validation.CodeGone), "expired"}},
 		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "internal_error", ""}},
 	} {
 		t.Run(name, func(t *testing.T) {

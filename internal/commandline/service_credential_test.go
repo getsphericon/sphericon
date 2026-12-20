@@ -35,7 +35,7 @@ func TestReportCredentialIssuedShowsTheValueOnceWithItsScopesAndExpiry(t *testin
 func TestParseScopesSplitsTheListAndSkipsEmptyParts(t *testing.T) {
 	scopes := commandline.ParseScopes(" usage:read,, holds:write ,")
 
-	assert.Equal(t, []servicecredentials.Scope{"usage:read", "holds:write"}, scopes)
+	assert.Equal(t, []servicecredentials.Scope{servicecredentials.ScopeUsageRead, servicecredentials.ScopeHoldsWrite}, scopes)
 }
 
 func TestReportCredentialIssuedExplainsARefusal(t *testing.T) {
