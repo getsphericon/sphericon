@@ -7,6 +7,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/settings/data-sou
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.settings.dataSources.backend),
+      i18n.t(($) => $.settings.dataSources.httpApi),
     ),
 })

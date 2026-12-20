@@ -2,6 +2,8 @@ import { Avatar } from '@mantine/core'
 import {
   IconApi,
   IconDatabase,
+  IconDeviceMobile,
+  IconServer,
   IconRoute,
   IconShoppingBag,
   IconWorldWww,
@@ -38,6 +40,8 @@ export function DataSourceLogo({
 const ownIcons = {
   website: IconWorldWww,
   httpApi: IconApi,
+  mobile: IconDeviceMobile,
+  backend: IconServer,
 }
 
 // The mark of a source the app supplies itself.

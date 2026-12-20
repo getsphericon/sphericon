@@ -9,7 +9,7 @@ import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/s
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { WebsiteSourcePage } from './website-source.tsx'
 
@@ -25,8 +25,12 @@ test('a manager can install Website tracking and manage identity and consent', a
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 
-  await expect.element(screen.getByRole('heading', { name: 'Website and Mobile' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Website', level: 1 })).toBeVisible()
   await expect.element(screen.getByText(/<script>/)).toBeVisible()
+  await expect.element(screen.getByRole('tab')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Browser SDK (@sphericon/analytics)' }))
+    .toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText(/public collect key/)).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
@@ -64,29 +68,6 @@ test('a manager can switch from direct installation to a Google Tag Manager tag'
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
   await screen.getByText('Direct installation', { exact: true }).click()
   await expect.element(screen.getByText(/Create a Custom HTML tag/)).not.toBeInTheDocument()
-})
-
-test('a Mobile developer can send a sample event and locate it in Live Events', async () => {
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-  )
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Mobile' }).click()
-  const mobile = screen.getByRole('tabpanel', { name: 'Mobile' })
-  await expect
-    .element(mobile.getByText(/https:\/\/t\.sphericon\.test\/collect\/events/))
-    .toBeVisible()
-  await expect.element(mobile.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
-  await expect.element(mobile.getByText(/"action":"app.setup_test"/)).toBeVisible()
-  const verify = mobile.getByRole('link', { name: 'Open Live Events' })
-  await expect.element(verify).toBeVisible()
-  expect(linkTarget(verify.element())).toMatchObject({
-    path: '/workspaces/101/live-events',
-    search: { source: 'browser', action: 'app.setup_test' },
-  })
-  await expectAccessible()
 })
 
 test('a restricted Member can check Website activity and read the consent policy', async () => {

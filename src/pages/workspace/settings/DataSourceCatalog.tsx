@@ -11,7 +11,9 @@ import {
   siteDataSourcesListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
@@ -30,7 +32,7 @@ export function DataSourceCatalog({
 
   return (
     <Modal size="xl" opened={opened} onClose={onClose} title={t(($) => $.settings.dataSources.add)}>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+      <Stack>
         <SourceGroup title={t(($) => $.settings.dataSources.websiteAndApps)}>
           <ChoiceLink
             to={websiteRoute.to}
@@ -40,14 +42,30 @@ export function DataSourceCatalog({
             name={t(($) => $.settings.dataSources.website)}
             description={t(($) => $.settings.dataSources.websiteDescription)}
           />
+          <ChoiceLink
+            to={mobileRoute.to}
+            params={params}
+            onClick={onClose}
+            logo={<OwnSourceLogo source="mobile" />}
+            name={t(($) => $.settings.dataSources.mobileApp)}
+            description={t(($) => $.settings.dataSources.mobileDescription)}
+          />
         </SourceGroup>
         <SourceGroup title={t(($) => $.settings.dataSources.custom)}>
+          <ChoiceLink
+            to={backendRoute.to}
+            params={params}
+            onClick={onClose}
+            logo={<OwnSourceLogo source="backend" />}
+            name={t(($) => $.settings.dataSources.backend)}
+            description={t(($) => $.settings.dataSources.backendHint)}
+          />
           <ChoiceLink
             to={httpApiRoute.to}
             params={params}
             onClick={onClose}
             logo={<OwnSourceLogo source="httpApi" />}
-            name={t(($) => $.settings.dataSources.backend)}
+            name={t(($) => $.settings.dataSources.httpApi)}
             description={t(($) => $.settings.dataSources.httpApiHint)}
           />
         </SourceGroup>
@@ -57,7 +75,7 @@ export function DataSourceCatalog({
         >
           <ProviderSources workspaceId={workspaceId} onClose={onClose} />
         </QueryBoundary>
-      </SimpleGrid>
+      </Stack>
     </Modal>
   )
 }
@@ -124,7 +142,9 @@ function SourceGroup({ title, children }: { title: string; children: ReactNode }
       <Title order={3} size="h4">
         {title}
       </Title>
-      {children}
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+        {children}
+      </SimpleGrid>
     </Stack>
   )
 }

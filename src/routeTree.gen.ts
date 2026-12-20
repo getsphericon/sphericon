@@ -114,7 +114,9 @@ import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './rout
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesMobileRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
@@ -1056,6 +1058,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport.update({
+    id: '/data-sources/backend',
+    path: '/data-sources/backend',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/backend.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport.update({
     id: '/data-sources/http-api',
@@ -1063,6 +1075,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute =
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/settings/data-sources/http-api.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesMobileRouteImport.update({
+    id: '/data-sources/mobile',
+    path: '/data-sources/mobile',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/mobile.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1369,7 +1391,9 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/mobile': typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/sending-providers/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1487,7 +1511,9 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/mobile': typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/sending-providers/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1615,7 +1641,9 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/mobile': typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/sending-providers_/$providerId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute
   '/workspaces/$workspaceId/settings/webhooks_/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1742,7 +1770,9 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/backend'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/mobile'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/sending-providers/$providerId'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
@@ -1860,7 +1890,9 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/backend'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/mobile'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/sending-providers/$providerId'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
@@ -1987,7 +2019,9 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/backend'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/mobile'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/sending-providers_/$providerId'
     | '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
@@ -2782,11 +2816,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/data-sources/backend': {
+      id: '/workspaces/$workspaceId/settings/data-sources/backend'
+      path: '/data-sources/backend'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/backend'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/data-sources/http-api': {
       id: '/workspaces/$workspaceId/settings/data-sources/http-api'
       path: '/data-sources/http-api'
       fullPath: '/workspaces/$workspaceId/settings/data-sources/http-api'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/data-sources/mobile': {
+      id: '/workspaces/$workspaceId/settings/data-sources/mobile'
+      path: '/data-sources/mobile'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/mobile'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
     '/workspaces/$workspaceId/settings/data-sources/website': {
@@ -3088,7 +3136,9 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsTeamRoute: typeof WorkspacesWorkspaceIdSettingsTeamRoute
   WorkspacesWorkspaceIdSettingsWebhooksRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   WorkspacesWorkspaceIdSettingsIndexRoute: typeof WorkspacesWorkspaceIdSettingsIndexRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -3123,8 +3173,12 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsWebhooksRoute,
     WorkspacesWorkspaceIdSettingsIndexRoute:
       WorkspacesWorkspaceIdSettingsIndexRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute,
     WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute:

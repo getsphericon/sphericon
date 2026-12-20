@@ -24,6 +24,7 @@ import type { SiteDataSourceSummary } from '../../../generated/site/types.gen.ts
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
@@ -88,6 +89,16 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
     lastActivity: <WebsiteLastActivity workspaceId={workspaceId} />,
     liveEventsSource: 'browser',
   }
+  // Mobile apps send to the same collect endpoint as the browser tracker, and an event does not say
+  // which of the two it came from, so the row has no activity of its own.
+  const mobile: DataSource = {
+    id: 'mobile',
+    name: t(($) => $.settings.dataSources.mobileApp),
+    logo: <OwnSourceLogo source="mobile" size={ROW_LOGO} />,
+    link: linkOptions({ to: mobileRoute.to, params: path }),
+    status: '–',
+    lastActivity: '–',
+  }
   const services = summaries.map((summary): DataSource => {
     const entry = providers.get(summary.providerId)
     const defaultKind = summary.canViewLiveEvents ? 'platform' : 'store'
@@ -111,7 +122,7 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
   return (
     <DataTable
       striped
-      data={[website, ...services]}
+      data={[website, mobile, ...services]}
       getRowId={(source) => source.id}
       rowClick={{ link: (source) => source.link }}
       refreshQueryKey={summariesOptions.queryKey}

@@ -23,9 +23,11 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
@@ -43,8 +45,10 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { ApiKeysPage } from './api-keys.tsx'
+import { BackendSourcePage } from './backend-source.tsx'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
+import { MobileSourcePage } from './mobile-source.tsx'
 import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 import { WebsiteSourcePage } from './website-source.tsx'
 import { WorkflowGuidePage } from './workflow-guide.tsx'
@@ -99,7 +103,7 @@ function summary(overrides: Partial<SiteDataSourceSummary> = {}): SiteDataSource
   }
 }
 
-test('a new Workspace can find Web and Mobile setup before its first event', async () => {
+test('a new Workspace can find Website and Mobile app setup before its first event', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
@@ -108,13 +112,16 @@ test('a new Workspace can find Web and Mobile setup before its first event', asy
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
-    destinations: [{ route: websiteRoute, ui: <WebsiteSourcePage /> }],
+    destinations: [
+      { route: websiteRoute, ui: <WebsiteSourcePage /> },
+      { route: mobileRoute, ui: <MobileSourcePage /> },
+    ],
   })
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
   const website = screen.getByRole('row', { name: /Website/ })
   await expect
-    .element(website.getByRole('link', { name: 'Website and Mobile' }))
+    .element(website.getByRole('link', { name: 'Website' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/website')
   await expectAccessible()
   await website.getByRole('button', { name: 'No recent events' }).click()
@@ -122,11 +129,20 @@ test('a new Workspace can find Web and Mobile setup before its first event', asy
     .element(screen.getByText('No accepted website events in the last 24 hours'))
     .toBeVisible()
 
+  // The row has no activity of its own: events of an app and of a browser share one endpoint.
+  const mobile = screen.getByRole('row', { name: /Mobile app/ })
+  await expect
+    .element(mobile.getByRole('link', { name: 'Mobile app' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/mobile')
+  await expect.element(mobile.getByText('–').first()).toBeVisible()
+  await expect.element(mobile.getByText('No recent events')).not.toBeInTheDocument()
+  await expect.element(mobile.getByText('Receiving events')).not.toBeInTheDocument()
+
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
-  await catalog.getByRole('link', { name: /^Website and Mobile/ }).click()
-  await expect.element(screen.getByRole('tab', { name: 'Web' })).toBeVisible()
-  await expect.element(screen.getByRole('tab', { name: 'Mobile' })).toBeVisible()
+  await catalog.getByRole('link', { name: /^Website/ }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Website', level: 1 })).toBeVisible()
+  await expect.element(screen.getByRole('tab')).not.toBeInTheDocument()
 })
 
 test('groups the available ways to add a data source', async () => {
@@ -141,12 +157,17 @@ test('groups the available ways to add a data source', async () => {
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
-    destinations: [{ route: httpApiRoute, ui: <HttpApiSourcePage /> }],
+    destinations: [
+      { route: backendRoute, ui: <BackendSourcePage /> },
+      { route: httpApiRoute, ui: <HttpApiSourcePage /> },
+    ],
   })
 
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   await expect.element(catalog.getByRole('heading', { name: 'Websites and apps' })).toBeVisible()
+  await expect.element(catalog.getByRole('link', { name: /^Website/ })).toBeVisible()
+  await expect.element(catalog.getByRole('link', { name: /^Mobile app/ })).toBeVisible()
   await expect
     .element(catalog.getByRole('heading', { name: 'Customer data platforms' }))
     .toBeVisible()
@@ -165,7 +186,32 @@ test('groups the available ways to add a data source', async () => {
   await expectAccessible()
 
   await catalog.getByRole('link', { name: /^Backend/ }).click()
-  await expect.element(screen.getByRole('heading', { name: 'Backend' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Backend', level: 1 })).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Node' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'API access' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+})
+
+test('the HTTP API tile opens the curl sample without a list of SDKs', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [] }),
+  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: httpApiRoute, ui: <HttpApiSourcePage /> }],
+  })
+
+  await screen.getByRole('button', { name: 'Add source' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Add source' })
+    .getByRole('link', { name: /^HTTP API/ })
+    .click()
+  await expect.element(screen.getByRole('heading', { name: 'HTTP API', level: 1 })).toBeVisible()
+  await expect.element(screen.getByRole('tab')).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Read the API guide' }))
     .toHaveAttribute('href', docsLink('guide-api'))
@@ -187,7 +233,7 @@ test('a Member can open the one platform guide from the catalog without granting
     destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
-  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   await expect.element(catalog.getByRole('link', { name: /^Backend/ })).toBeVisible()
@@ -634,7 +680,7 @@ test('Refresh reads every query the rows are drawn from', async () => {
     routeMount(dataSourcesRoute, { workspaceId: '101' }),
   )
 
-  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
   connected = [summary()]
   await screen.getByRole('button', { name: 'Refresh' }).click()
