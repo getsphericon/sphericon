@@ -7,6 +7,7 @@ import (
 	"fmt"
 	collect "github.com/getsphericon/sphericon/gen/collect"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -58,6 +59,12 @@ func (c *ConverterImpl) ResponseContext(source collect.FormResponseContext) onsi
 	onsiteformsResponseContext.EntryReferrer = optionalString(source.EntryReferrer)
 	onsiteformsResponseContext.EntryCampaign = c.collectapiFormEntryCampaignToOnsiteformdefEntryCampaign(source.EntryCampaign.Value)
 	return onsiteformsResponseContext
+}
+func (c *ConverterImpl) TelegramStartLink(source integrations.StartLink) *collect.CollectTelegramStartLink {
+	var collectapiCollectTelegramStartLink collect.CollectTelegramStartLink
+	collectapiCollectTelegramStartLink.URL = source.URL
+	collectapiCollectTelegramStartLink.ExpiresAt = timestampOut(source.ExpiresAt)
+	return &collectapiCollectTelegramStartLink
 }
 func (c *ConverterImpl) collectapiFormEntryCampaignToOnsiteformdefEntryCampaign(source collect.FormEntryCampaign) onsiteformdef.EntryCampaign {
 	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign

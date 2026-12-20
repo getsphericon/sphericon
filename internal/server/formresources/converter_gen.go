@@ -191,6 +191,19 @@ func (c *ConverterImpl) RuleVisit(source onsiteformdef.Visit) forms.FormVisitKin
 	}
 	return formsapiFormVisitKind
 }
+func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Submission {
+	var onsiteformsSubmission onsiteforms.Submission
+	onsiteformsSubmission.Filling = submittedFilling(source)
+	onsiteformsSubmission.Proof = c.Proof(source.Proof)
+	onsiteformsSubmission.VisitorID = optionalString(source.VisitorId)
+	onsiteformsSubmission.Email = submittedEmail(source.Email)
+	onsiteformsSubmission.ReviewedEmail = submittedEmail(source.ReviewedEmail)
+	onsiteformsSubmission.FirstName = submittedFirstName(source.FirstName)
+	onsiteformsSubmission.Permission = submittedPermission(source.Permission)
+	onsiteformsSubmission.Device = submittedDevice(c, source.Device)
+	onsiteformsSubmission.Context = c.ResponseContext(source.Context.Value)
+	return onsiteformsSubmission
+}
 func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {
 	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign
 	onsiteformdefEntryCampaign.Source = optionalString(source.Source)

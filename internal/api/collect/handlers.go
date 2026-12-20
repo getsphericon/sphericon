@@ -4,9 +4,6 @@ package collect
 
 import (
 	"context"
-	"time"
-
-	"github.com/samber/lo"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -17,6 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+)
+
+var (
+	inputs    = &resources.InputsImpl{}
+	converter = &resources.ConverterImpl{}
 )
 
 type Handlers struct {
@@ -33,38 +35,11 @@ func NewHandlers(visits *visitors.Module, identification *visitoridentification.
 }
 
 func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.CollectEventsInput) error {
-	evts := lo.Map(req.Events, func(e collectapi.CollectEventInput, _ int) visitors.CollectEventInput {
-		evt := visitors.CollectEventInput{
-			VisitorID:     e.VisitorId,
-			Action:        e.Action,
-			ClientEventID: string(e.ClientEventId.Or("")),
-			Properties:    convert.NumberMap(e.Properties.Or(nil)),
-		}
-		if ts, ok := e.OccurredAt.Get(); ok {
-			t := time.Time(ts)
-			evt.OccurredAt = &t
-		}
-		return evt
-	})
-
-	return h.visitors.Collect(ctx, auth.CollectScoped(ctx), evts)
+	return h.visitors.Collect(ctx, auth.CollectScoped(ctx), inputs.Events(req.Events))
 }
 
 func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.CollectIdentifyInput) (*collectapi.CollectOkResponse, error) {
-	input := visitoridentification.Input{
-		VisitorID:     req.VisitorId,
-		Email:         (*string)(req.Email.Ptr()),
-		Phone:         (*string)(req.Phone.Ptr()),
-		SubjectID:     (*string)(req.SubjectId.Ptr()),
-		IdentityToken: string(req.IdentityToken.Or("")),
-	}
-	input.Traits = convert.RawMap(req.Traits.Or(nil))
-	if browser, ok := req.Context.Get(); ok {
-		input.TimeZone = (*string)(browser.TimeZone.Ptr())
-		input.Locale = (*string)(browser.Locale.Ptr())
-	}
-
-	if err := h.identify.Identify(ctx, auth.CollectScoped(ctx), input); err != nil {
+	if err := h.identify.Identify(ctx, auth.CollectScoped(ctx), inputs.Identify(req)); err != nil {
 		return nil, err
 	}
 	return &collectapi.CollectOkResponse{Ok: collectapi.CollectOkResponseOkTrue}, nil
@@ -73,21 +48,19 @@ func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.Co
 // CollectTelegramStartLinksCreate issues the start link on the default Telegram bot: the Visitor's,
 // or the Contact's an Identity token proves (ADR 0171).
 func (h *Handlers) CollectTelegramStartLinksCreate(ctx context.Context, req *collectapi.CollectTelegramStartLinkInput) (*collectapi.CollectTelegramStartLink, error) {
-	link, err := h.identify.StartLink(ctx, auth.CollectScoped(ctx), visitoridentification.StartLinkInput{
-		VisitorID: req.VisitorId, IdentityToken: string(req.IdentityToken.Or("")),
-	})
+	link, err := h.identify.StartLink(ctx, auth.CollectScoped(ctx), inputs.StartLink(req))
 	if err != nil {
 		return nil, err
 	}
-	return &collectapi.CollectTelegramStartLink{URL: link.URL, ExpiresAt: collectapi.Timestamp(link.ExpiresAt)}, nil
+	return converter.TelegramStartLink(link), nil
 }
 
 // CollectLinkIdentitiesCreate binds the Visitor to the Contact a Link identity token names (ADR
 // 0160), answering alike whatever it binds.
 func (h *Handlers) CollectLinkIdentitiesCreate(ctx context.Context, req *collectapi.CollectLinkIdentityInput) error {
-	return h.identify.BindLinkIdentity(ctx, auth.CollectScoped(ctx), visitoridentification.LinkIdentityInput{
-		VisitorID: req.VisitorId, Token: req.Token, UserAgent: clientip.UserAgentFromContext(ctx),
-	})
+	input := inputs.LinkIdentity(req)
+	input.UserAgent = clientip.UserAgentFromContext(ctx)
+	return h.identify.BindLinkIdentity(ctx, auth.CollectScoped(ctx), input)
 }
 
 var _ collectapi.Handler = (*Handlers)(nil)
@@ -99,7 +72,6 @@ func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDet
 }
 
 func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req *collectapi.OnsiteFormObservationInput) error {
-	converter := &resources.ConverterImpl{}
 	return h.forms.Observe(ctx, auth.CollectScoped(ctx), onsiteforms.Observation{
 		ID: convert.Key(req.FormId), Version: convert.Key(req.VersionId),
 		VisitorID: req.VisitorId, ClientEventID: string(req.ClientEventId),
