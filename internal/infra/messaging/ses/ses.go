@@ -56,7 +56,6 @@ func RoutedDescriptor(executor providerexec.EmailExecutor) messaging.ProviderDes
 	return messaging.ProviderDescriptor{
 		Provider: shared.ID,
 		Channel:  channels.Email,
-		Validate: validate,
 		Build: func(raw []byte, _ messaging.Deps) (any, error) {
 			cfg, err := parse(raw)
 			if err != nil {
@@ -65,25 +64,6 @@ func RoutedDescriptor(executor providerexec.EmailExecutor) messaging.ProviderDes
 			return &sender{cfg: cfg, executor: executor, checker: checker}, nil
 		},
 	}
-}
-
-func validate(raw []byte) error {
-	cfg, err := parse(raw)
-	if err != nil {
-		return err
-	}
-	switch {
-	case cfg.Region == "":
-		return errors.New("ses: region is required")
-	case cfg.AccessKeyID == "":
-		return errors.New("ses: accessKeyId is required")
-	case cfg.From == "":
-		return errors.New("ses: from is required")
-	}
-	if !shared.ValidEndpoint(cfg.Endpoint) {
-		return errors.New("ses: endpoint must be an https URL")
-	}
-	return nil
 }
 
 func parse(raw []byte) (Config, error) {

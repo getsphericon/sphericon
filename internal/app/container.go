@@ -442,11 +442,10 @@ var infraPackage = do.Package(
 	}),
 	// The catalog of sending providers.
 	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
-		cfg := do.MustInvoke[*config.Config](i)
 		executor := do.MustInvoke[providerexec.Executor](i)
 		telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
 		emailExecutor, _ := executor.(providerexec.EmailExecutor)
-		return registry.New(cfg.SMTPAllowPrivateHosts, telegramExecutor, emailExecutor), nil
+		return registry.New(telegramExecutor, emailExecutor), nil
 	}),
 	// The Tink cipher (credential encryption); fails fast at boot on a bad key.
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {

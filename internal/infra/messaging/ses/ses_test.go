@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -352,33 +351,6 @@ func TestDefaultFrom(t *testing.T) {
 	addr, name := build(t, "").(messaging.DefaultFromer).DefaultFrom()
 	assert.Equal(t, "noreply@acme.com", addr.String())
 	assert.Equal(t, "Acme", name)
-}
-
-func TestDescriptorValidate(t *testing.T) {
-	d := ses.Descriptor()
-	assert.Equal(t, channels.Email, d.Channel)
-	assert.Equal(t, providers.ID("ses"), d.Provider)
-
-	cases := map[string]struct {
-		cfg     string
-		wantErr string
-	}{
-		"valid":          {`{"region":"r","accessKeyId":"k","from":"a@b.com"}`, ""},
-		"malformed":      {`{`, "invalid config"},
-		"missing region": {`{"accessKeyId":"k","from":"a@b.com"}`, "region is required"},
-		"missing key":    {`{"region":"r","from":"a@b.com"}`, "accessKeyId is required"},
-		"missing from":   {`{"region":"r","accessKeyId":"k"}`, "from is required"},
-		"https endpoint": {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"https://email.example.com"}`, ""},
-		"http endpoint":  {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"http://attacker.example"}`, "endpoint must be an https URL"},
-		"no host":        {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"https://"}`, "endpoint must be an https URL"},
-		"bare host":      {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"attacker.example"}`, "endpoint must be an https URL"},
-	}
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			err := d.Validate([]byte(tc.cfg))
-			testhelper.ErrorContainsOrNone(t, err, tc.wantErr)
-		})
-	}
 }
 
 func TestBuildRejectsMalformedConfig(t *testing.T) {

@@ -17,12 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 )
 
-// New returns a catalog with all built-in providers registered. allowPrivateSMTP lets an
-// SMTP config name a private or loopback host and any port; Workspace Integrations are
-// customer input, so production requires the operator to opt in.
-func New(allowPrivateSMTP bool, telegramExecutor providerexec.TelegramExecutor, emailExecutor providerexec.EmailExecutor) *messaging.Catalog {
+// New returns a catalog with all built-in providers registered. Whether an SMTP config may name
+// a private host is the executor's (SMTPAllowPrivateHosts), not the catalog's.
+func New(telegramExecutor providerexec.TelegramExecutor, emailExecutor providerexec.EmailExecutor) *messaging.Catalog {
 	return messaging.NewCatalog(
-		smtp.RoutedDescriptor(allowPrivateSMTP, emailExecutor),
+		smtp.RoutedDescriptor(emailExecutor),
 		ses.RoutedDescriptor(emailExecutor),
 		messaging.GenericEmailDescriptor(emailExecutor),
 		inbox.Descriptor(),
@@ -41,5 +40,5 @@ func Default() *messaging.Catalog {
 	if err := embedded.Register(sharedses.New(nil)); err != nil {
 		panic(err)
 	}
-	return New(true, telegram.Embedded("", nil), embedded)
+	return New(telegram.Embedded("", nil), embedded)
 }

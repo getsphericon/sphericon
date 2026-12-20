@@ -40,7 +40,6 @@ func Descriptor() messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: ID,
 		Channel:  channels.Email,
-		Validate: func([]byte) error { return nil },
 		Build: func(config []byte, deps messaging.Deps) (any, error) {
 			s := &sender{capturer: deps.Capturer, from: defaultFrom}
 			var stored struct {

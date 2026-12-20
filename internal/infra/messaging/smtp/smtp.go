@@ -36,32 +36,31 @@ type Config struct {
 }
 
 // Descriptor registers the SMTP provider with the messaging catalog, for tenant-supplied
-// config: private hosts and unusual ports are refused (see NewDescriptor).
+// config: private hosts are refused (see NewDescriptor).
 func Descriptor() messaging.ProviderDescriptor { return NewDescriptor(false) }
 
-// NewDescriptor registers the SMTP provider. Unless allowPrivate, a config may only name a
-// standard mail port (25, 465, 587, 2525), and the connection is refused at dial time when
-// the host resolves to a loopback, private, link-local or otherwise non-public address, so
-// the stored password cannot be sent to an internal service nor the server used to probe one.
+// NewDescriptor registers the SMTP provider. Unless allowPrivate, the connection is refused at
+// dial time when the host resolves to a loopback, private, link-local or otherwise non-public
+// address, so the stored password cannot be sent to an internal service nor the server used to
+// probe one.
 func NewDescriptor(allowPrivate bool) messaging.ProviderDescriptor {
 	return NewDescriptorWith(allowPrivate, Connection{})
 }
 
 // NewDescriptorWith is NewDescriptor with the test parameters of Connection.
 func NewDescriptorWith(allowPrivate bool, conn Connection) messaging.ProviderDescriptor {
-	return descriptor(allowPrivate, transport.New(conn, allowPrivate))
+	return descriptor(transport.New(conn, allowPrivate))
 }
 
 // RoutedDescriptor uses the selected Workspace executor for delivery.
-func RoutedDescriptor(allowPrivate bool, executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
-	return descriptor(allowPrivate, executor)
+func RoutedDescriptor(executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
+	return descriptor(executor)
 }
 
-func descriptor(allowPrivate bool, executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
+func descriptor(executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: transport.ID,
 		Channel:  channels.Email,
-		Validate: func(raw []byte) error { return validate(raw, allowPrivate) },
 		Build: func(raw []byte, deps messaging.Deps) (any, error) {
 			cfg, err := parse(raw)
 			if err != nil {
@@ -72,26 +71,6 @@ func descriptor(allowPrivate bool, executor providerexec.EmailExecutor) messagin
 			return &sender{cfg: cfg, executor: executor, provider: provider, echo: deps.Echo}, nil
 		},
 	}
-}
-
-func validate(raw []byte, allowPrivate bool) error {
-	cfg, err := parse(raw)
-	if err != nil {
-		return err
-	}
-	switch {
-	case cfg.Host == "":
-		return errors.New("smtp: host is required")
-	case cfg.Port <= 0:
-		return errors.New("smtp: port must be positive")
-	case cfg.From == "":
-		return errors.New("smtp: from is required")
-	case !transport.ValidPort(cfg.Port, allowPrivate) && !allowPrivate:
-		return errors.New("smtp: port must be one of 25, 465, 587, 2525")
-	case !transport.ValidPort(cfg.Port, allowPrivate):
-		return errors.New("smtp: port must be at most 65535")
-	}
-	return nil
 }
 
 func parse(raw []byte) (Config, error) {
