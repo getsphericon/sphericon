@@ -3,12 +3,14 @@ package instancestates
 import (
 	"cmp"
 	"context"
+	"slices"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -96,6 +98,24 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 		return figures{}, err
 	}
 	f.Providers = append(f.Providers, inUse...)
+	// A generic email sender is reported as the kind of its account: SES, or an SMTP relay for any
+	// other Provider, which sends through one.
+	var accounts []providers.ID
+	err = client.Connection.Query().
+		Where(connection.HasIntegrationsWith(integration.DiscardedAtIsNil(), integration.ChannelEQ(channels.Email))).
+		Unique(true).Select(connection.FieldProviderID).Scan(ctx, &accounts)
+	if err != nil {
+		return figures{}, err
+	}
+	for _, account := range accounts {
+		kind := providers.SMTP
+		if named, ok := account.Named(); ok && named == providers.SES {
+			kind = providers.SES
+		}
+		if !slices.Contains(f.Providers, kind) {
+			f.Providers = append(f.Providers, kind)
+		}
+	}
 	return f, nil
 }
 

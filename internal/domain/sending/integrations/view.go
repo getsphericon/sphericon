@@ -221,11 +221,11 @@ func connectionProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integ
 	return providerIDs, nil
 }
 
-// warningsOf is what a save found wrong with the config, as the closed codes say it. The warning is
-// recorded in the config when the save asks the Provider (checkConfigurationSet).
+// warningsOf is what a save found wrong with the config, as the closed codes say it: the Provider's
+// answer about the settings it checks, recorded when the sender was saved.
 func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
-	if cfg.SES != nil && cfg.SES.ConfigurationSetMissing {
-		return []connections.CheckWarning{{Code: connections.WarningSettingNotFound, Property: "configurationSet"}}
+	if cfg.Generic == nil {
+		return nil
 	}
-	return nil
+	return cfg.Generic.Warnings
 }

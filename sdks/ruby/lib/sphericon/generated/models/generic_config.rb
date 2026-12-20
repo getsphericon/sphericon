@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("channel", value)
         end
 
-        # The Connection the sender sends through; omitted for a Built-in provider.
+        # The Connection the sender sends through.
         def connection_id
           @backing_store.get("connectionId")
         end
@@ -68,7 +68,7 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
-        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
         def values
           @backing_store.get("values")
         end

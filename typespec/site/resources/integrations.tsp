@@ -5,115 +5,6 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none */
-@maxLength(64)
-@pattern("^[A-Za-z0-9_-]*$")
-scalar SiteSesConfigurationSet extends string;
-
-/** An SMTP server's settings */
-model SiteSmtpConfig {
-  kind: "smtp";
-
-  /** The server's host name */
-  host: string;
-
-  /** The server's port */
-  port: int32;
-
-  /** The user name it signs in with; `''` for a server that takes none */
-  username: string;
-
-  /** Never read back: always `''` */
-  password: string;
-
-  /** The From address */
-  from: EmailAddress;
-
-  /** The From name; `''` while none is set */
-  fromName: string;
-}
-
-/** The sender settings of an SMTP, Mailgun or Postmark Connection. */
-model SiteConnectedSmtpConfig {
-  kind: "connectedSmtp";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-}
-
-@takesTheRead(SiteConnectedSmtpConfig)
-model SiteConnectedSmtpConfigInput is SiteConnectedSmtpConfig;
-
-/** The app-owned settings of a sender using an SES Connection. */
-@takesTheRead(SiteConnectedSesConfig)
-model SiteConnectedSesConfigInput {
-  kind: "connectedSes";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-}
-
-model SiteConnectedSesConfig {
-  ...SiteConnectedSesConfigInput;
-  compatible: boolean;
-}
-
-/** An Amazon SES account's settings */
-model SiteSesConfig {
-  kind: "ses";
-
-  /** The region it sends from */
-  region: string;
-
-  /** Never read back: always `''`; `accessKeyIdLast4` names the stored one */
-  accessKeyId: string;
-
-  /** Never read back: always `''` */
-  secretAccessKey: string;
-
-  /** The last 4 characters of the stored access key ID, for recognition */
-  accessKeyIdLast4: string;
-
-  /** The From address */
-  from: EmailAddress;
-
-  /** The From name; `''` while none is set */
-  fromName: string;
-
-  /** The SES configuration set every send names; `''` when sends go through the account's default pool */
-  configurationSet: SiteSesConfigurationSet;
-}
-
-/** An SES-compatible service's settings, at its own endpoint */
-model SiteSesCompatibleConfig {
-  kind: "sesCompatible";
-
-  /** The service's API endpoint, an https URL */
-  endpoint: string;
-
-  /** The region it sends from */
-  region: string;
-
-  /** Never read back: always `''`; `accessKeyIdLast4` names the stored one */
-  accessKeyId: string;
-
-  /** Never read back: always `''` */
-  secretAccessKey: string;
-
-  /** The last 4 characters of the stored access key ID, for recognition */
-  accessKeyIdLast4: string;
-
-  /** The From address */
-  from: EmailAddress;
-
-  /** The From name; `''` while none is set */
-  fromName: string;
-
-  /** The SES configuration set every send names; `''` when sends go through the account's default pool */
-  configurationSet: SiteSesConfigurationSet;
-}
-
 /** A Telegram bot of the Workspace's own */
 model SiteTelegramConfig {
   kind: "telegram";
@@ -161,34 +52,25 @@ model SiteGenericConfig {
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
-  connectedSmtp: SiteConnectedSmtpConfig,
-  smtp: SiteSmtpConfig,
-  ses: SiteSesConfig,
-  sesCompatible: SiteSesCompatibleConfig,
   telegram: SiteTelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
-  connectedSes: SiteConnectedSesConfig,
   generic: SiteGenericConfig,
 }
 
 /** An Integration's config as the console writes it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
-  connectedSmtp: SiteConnectedSmtpConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
-  connectedSes: SiteConnectedSesConfigInput,
   generic: SiteGenericConfigInput,
 }
 
 /** The Connection and sender settings used to create an Integration */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
-  connectedSmtp: SiteConnectedSmtpConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
-  connectedSes: SiteConnectedSesConfigInput,
   generic: SiteGenericConfigInput,
 }
 
@@ -209,10 +91,10 @@ model SiteCreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit */
   maxPerDay?: MaxPerDay | null;
 
   config: SiteCreateIntegrationConfigInput;
@@ -236,12 +118,6 @@ model SiteSaveIntegrationCredentialsInput {
   config: SiteIntegrationConfigInput;
 }
 
-model EditableSmtpSenderSettings {
-  ...SiteConnectedSmtpConfigInput;
-}
-model EditableSesSenderSettings {
-  ...SiteConnectedSesConfigInput;
-}
 model EditableSmsSenderSettings {
   ...ConnectedSmsConfigInput;
 }
@@ -256,8 +132,6 @@ model EditableGenericSenderSettings {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EditableSenderConfig {
   generic: EditableGenericSenderSettings,
-  connectedSmtp: EditableSmtpSenderSettings,
-  connectedSes: EditableSesSenderSettings,
   connectedSms: EditableSmsSenderSettings,
   connectedTelegram: EditableTelegramSenderSettings,
 }
@@ -266,11 +140,8 @@ model EditableSenderSettings {
   config: EditableSenderConfig;
 }
 
-model SmtpAttachmentSettings {
-  ...FirstSenderSmtpConfig;
-}
-model SesAttachmentSettings {
-  ...FirstSenderSesConfig;
+model GenericAttachmentSettings {
+  ...FirstSenderGenericConfig;
 }
 model TelegramAttachmentSettings {
   ...FirstSenderTelegramConfig;
@@ -278,8 +149,7 @@ model TelegramAttachmentSettings {
 
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SenderAttachmentSettings {
-  connectedSmtp: SmtpAttachmentSettings,
-  connectedSes: SesAttachmentSettings,
+  generic: GenericAttachmentSettings,
   connectedTelegram: TelegramAttachmentSettings,
 }
 

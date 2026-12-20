@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("isDefault", value)
         end
 
-        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
         def max_per_day
           @backing_store.get("maxPerDay")
         end
@@ -58,7 +58,7 @@ module Sphericon
           @backing_store.set("maxPerDay", value)
         end
 
-        # Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+        # Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
         def max_per_second
           @backing_store.get("maxPerSecond")
         end

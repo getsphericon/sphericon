@@ -1585,24 +1585,6 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
-func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) external.ConnectedSesConfig {
-	var externalapiConnectedSesConfig external.ConnectedSesConfig
-	externalapiConnectedSesConfig.Kind = connectedSesConfigKind(source)
-	externalapiConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSesConfig.From = external.EmailAddress(source.From)
-	externalapiConnectedSesConfig.FromName = source.FromName
-	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
-	externalapiConnectedSesConfig.Compatible = source.Compatible()
-	return externalapiConnectedSesConfig
-}
-func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) external.ConnectedSmtpConfig {
-	var externalapiConnectedSmtpConfig external.ConnectedSmtpConfig
-	externalapiConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
-	externalapiConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmtpConfig.From = external.EmailAddress(source.From)
-	externalapiConnectedSmtpConfig.FromName = source.FromName
-	return externalapiConnectedSmtpConfig
-}
 func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) external.ConnectedTelegramConfig {
 	var externalapiConnectedTelegramConfig external.ConnectedTelegramConfig
 	externalapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
@@ -4270,27 +4252,6 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) ex
 	}
 	return externalapiSendingWindow
 }
-func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) external.SesCompatibleConfig {
-	var externalapiSesCompatibleConfig external.SesCompatibleConfig
-	externalapiSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
-	externalapiSesCompatibleConfig.Endpoint = source.Endpoint
-	externalapiSesCompatibleConfig.Region = source.Region
-	externalapiSesCompatibleConfig.From = external.EmailAddress(source.From)
-	externalapiSesCompatibleConfig.FromName = omitEmpty(source.FromName)
-	externalapiSesCompatibleConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
-	externalapiSesCompatibleConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	return externalapiSesCompatibleConfig
-}
-func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) external.SesConfig {
-	var externalapiSesConfig external.SesConfig
-	externalapiSesConfig.Kind = sesConfigKind(source)
-	externalapiSesConfig.Region = source.Region
-	externalapiSesConfig.From = external.EmailAddress(source.From)
-	externalapiSesConfig.FromName = omitEmpty(source.FromName)
-	externalapiSesConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
-	externalapiSesConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	return externalapiSesConfig
-}
 func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *external.SkippedEntryList {
 	var externalapiSkippedEntryList external.SkippedEntryList
 	externalapiSkippedEntryList.Items = make([]external.SkippedEntryResource, len(source.Items))
@@ -4446,16 +4407,6 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.S
 	externalapiSmsStep.LinkTracking = source.LinkTracking
 	externalapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiSmsStep
-}
-func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) external.SmtpConfig {
-	var externalapiSmtpConfig external.SmtpConfig
-	externalapiSmtpConfig.Kind = smtpConfigKind(source)
-	externalapiSmtpConfig.Host = source.Host
-	externalapiSmtpConfig.Port = count(source.Port)
-	externalapiSmtpConfig.Username = omitEmpty(source.Username)
-	externalapiSmtpConfig.From = external.EmailAddress(source.From)
-	externalapiSmtpConfig.FromName = omitEmpty(source.FromName)
-	return externalapiSmtpConfig
 }
 func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) external.SplitPathStepSum {
 	var externalapiSplitPathStepSum external.SplitPathStepSum

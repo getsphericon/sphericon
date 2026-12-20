@@ -28,7 +28,7 @@ func TestExternalIntegrationsSESTakesTheSnsAdapter(t *testing.T) {
 	create := func(inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES inbound"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
+			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(sender)},
 			Inbound: inbound,
 		}, externalapi.IntegrationsCreateParams{})
 	}
@@ -56,7 +56,7 @@ func TestExternalIntegrationsSESTakesTheEventPublishingAdapter(t *testing.T) {
 	create := func(user, secret string) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES event publishing"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
+			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(sender)},
 			Inbound: inboundWith("eventPublishing", map[string]string{"user": user, "password": secret}),
 		}, externalapi.IntegrationsCreateParams{})
 	}
@@ -79,7 +79,9 @@ func TestExternalIntegrationsSMTPTakesThePostmarkAndMailgunAdapters(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	create := func(provider string, inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("Relay"), Config: smtpInput(smtpAccount(t, c, provider)), Inbound: inbound,
+			Name: externalapi.Name("Relay"), Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
+				genericSender(provider, smtpAccount(t, c, provider), "sender@acme.test"),
+			)}, Inbound: inbound,
 		}, externalapi.IntegrationsCreateParams{})
 	}
 	postmarkIn := func(secret string) externalapi.OptNilInboundInput {

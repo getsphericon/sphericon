@@ -34,7 +34,6 @@ type Resolver struct {
 	capturers             func(s *ent.Scoped, integrationID int64) Capturer
 	providerExecutor      providerexec.Executor
 	telegramAuthorization func(context.Context, *ent.Scoped, *ent.Integration) (TelegramBot, error)
-	emailAuthorization    func(context.Context, *ent.Scoped, *ent.Integration, []byte) ([]byte, error)
 	smsAuthorization      func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)
 }
 
@@ -53,11 +52,6 @@ func WithProviderExecutor(executor providerexec.Executor, authorize func(context
 		r.providerExecutor = executor
 		r.smsAuthorization = authorize
 	}
-}
-
-// WithEmailAuthorization resolves the current Connection credentials for an email route.
-func WithEmailAuthorization(authorize func(context.Context, *ent.Scoped, *ent.Integration, []byte) ([]byte, error)) ResolverOption {
-	return func(r *Resolver) { r.emailAuthorization = authorize }
 }
 
 // WithTelegramAuthorization resolves the current Connection token and builds its bot.
@@ -86,23 +80,12 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	if err != nil {
 		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	deps := Deps{ProviderExecutor: r.providerExecutor}
+	deps := Deps{ProviderExecutor: r.providerExecutor, Channel: row.Channel}
 	if row.InboundAdapter != nil {
 		deps.InboundAdapter = *row.InboundAdapter
 	}
 	switch row.Channel {
-	case channels.Email:
-		if row.ConnectionID == nil {
-			break
-		}
-		if r.emailAuthorization == nil {
-			return nil, ErrNoProvider
-		}
-		config, err = r.emailAuthorization(ctx, s, row, config)
-		if err != nil {
-			return nil, err
-		}
-	case channels.SMS:
+	case channels.Email, channels.SMS:
 		if row.ConnectionID == nil || r.smsAuthorization == nil {
 			break
 		}

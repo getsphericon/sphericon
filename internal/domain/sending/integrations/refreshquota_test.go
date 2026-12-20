@@ -12,12 +12,15 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -297,11 +300,11 @@ func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	unbuildable := errors.New("unreadable config")
 	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.SES,
-		Build:    func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
+		Provider: providers.Generic, Channel: channels.Email,
+		Build: func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
 	})
 
-	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil, nil).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
+	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, testhelper.Module[*connections.Module](env), time.Now, nil, testhelper.Module[*providercatalog.Module](env), nil).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
 
 	require.ErrorIs(t, err, unbuildable)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)

@@ -88,8 +88,9 @@ export const EmailBroadcastForm = withForm({
     const config = sender.selected?.config
     // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233).
     const throughInbox = sender.selected !== undefined && isBuiltIn(sender.selected)
-    const effectiveEmail = fromEmail || (config && 'from' in config ? config.from : '')
-    const effectiveName = fromName || (config && 'fromName' in config ? config.fromName : '')
+    const senderFrom = config?.kind === 'generic' ? config : undefined
+    const effectiveEmail = fromEmail || (senderFrom?.address ?? '')
+    const effectiveName = fromName || (senderFrom?.values.fromName ?? '')
 
     const verification = useEmailSendingDomains(
       workspaceId,

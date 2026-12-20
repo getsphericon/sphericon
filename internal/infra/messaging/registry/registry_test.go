@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -18,8 +19,11 @@ func TestDefaultRegistersEveryProvider(t *testing.T) {
 	stored := slices.DeleteFunc(providers.Provider("").Values(), func(p string) bool { return providers.Provider(p) == providers.Generic })
 	for _, p := range stored {
 		_, ok := cat.Descriptor(providers.Provider(p))
-		assert.True(t, ok, "provider %s", p)
+		// A generic sender is built by the descriptor of its Channel (ADR 0319), checked below.
+		assert.True(t, ok || providers.Provider(p) == providers.Generic, "provider %s", p)
 	}
+	_, generic := cat.GenericDescriptor(channels.Email)
+	assert.True(t, generic, "generic email sender")
 	_, ok := cat.Descriptor(providers.Provider("carrier-pigeon"))
 	assert.False(t, ok)
 }

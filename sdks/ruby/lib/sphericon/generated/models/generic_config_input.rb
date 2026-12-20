@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+      # A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
       class GenericConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -22,7 +22,7 @@ module Sphericon
           @backing_store.set("channel", value)
         end
 
-        # The Connection the sender sends through; omitted for a Built-in provider.
+        # The Connection the sender sends through.
         def connection_id
           @backing_store.get("connectionId")
         end
@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
-        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
         def values
           @backing_store.get("values")
         end

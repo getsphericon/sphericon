@@ -24,9 +24,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",
 		IsDefault: true,
-		Config: integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-			ConnectionID: fixtures.ConnectionAcmeSmtpID, From: "news@example.com",
-		}},
+		Config:    emailSender(providers.SMTP.ID(), fixtures.ConnectionAcmeSmtpID, "news@example.com"),
 	})
 
 	require.ErrorIs(t, err, integrations.ErrDefaultConflict)

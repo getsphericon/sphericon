@@ -9,7 +9,13 @@ import {
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { attentionItem, emailIntegration, testId, siteProvider } from '../../test/payloads.ts'
+import {
+  genericEmailConfig,
+  attentionItem,
+  emailIntegration,
+  testId,
+  siteProvider,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
@@ -29,12 +35,7 @@ function serveSenders(...ids: string[]) {
     handleSiteIntegrationsList({
       body: ids.map((id) =>
         emailIntegration(id, 'Sender', {
-          config: {
-            kind: 'connectedSmtp',
-            connectionId: sendingAccount.id,
-            from: 'a@example.com',
-            fromName: '',
-          },
+          config: genericEmailConfig(sendingAccount.id, 'a@example.com'),
         }),
       ),
     }),

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -20,7 +21,7 @@ import (
 
 func TestRefreshSendQuotasWorkerFansOutOneJobPerSESIntegration(t *testing.T) {
 	e := newRiverEnv(t)
-	ses, err := e.Unscoped.Integration.Query().Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).IDs(t.Context())
+	ses, err := e.Unscoped.Integration.Query().Where(integration.HasConnectionWith(connection.ProviderID(providers.SES.ID())), integration.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 

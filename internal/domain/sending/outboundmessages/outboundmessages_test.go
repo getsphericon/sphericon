@@ -28,10 +28,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -435,7 +437,10 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	// The transition under test: new credentials lift the provider's refusal of the old ones.
 	// test writes: the Integration update is the step under test: a stopped provider account must be held until it sends again
 	_, err = testhelper.Module[*integrations.Module](env).Update(ctx, meridian, fixtures.IntegrationMeridianStoppedID, integrations.UpdateInput{
-		Config: patch.Set(integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: fixtures.ConnectionMeridianSmtpID, From: "hello@" + fixtures.SendingDomainMeridianKeptDomain}}),
+		Config: patch.Set(integrations.ConfigInput{Generic: &integrations.GenericConfig{
+			ProviderID: providers.SMTP.ID(), ConnectionID: new(int64(fixtures.ConnectionMeridianSmtpID)), Channel: channels.Email,
+			Values: map[string]string{"from": "hello@" + fixtures.SendingDomainMeridianKeptDomain},
+		}}),
 	})
 	require.NoError(t, err)
 	res, err = m.Send(ctx, meridian, req)

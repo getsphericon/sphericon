@@ -2,17 +2,15 @@ package integrations
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // providerKind is what the life of an Integration does differently per provider: the Inbound
 // adapter the app sets up itself, the provider's own send rate, how a stored config is
-// shown, what an SES config is checked for, and how a provider that posts to the Integration's hook is
+// shown, and how a provider that posts to the Integration's hook is
 // pointed at it and let go of. Create, Update, RegenerateKey, the
 // deletion and the reads take it from kindOf, never from a branch of their own on the provider.
 type providerKind struct {
@@ -24,12 +22,6 @@ type providerKind struct {
 	perSecond *int
 	// redact is the read side of a stored config.
 	redact func(plaintext []byte) (RedactedConfig, error)
-	// limitRequired reports whether a config leaves its Provider limit to the caller, the provider
-	// having no call that reports it (requireProviderLimit); nil: never.
-	limitRequired func(plaintext []byte) (bool, error)
-	// checkConfig records on a config about to be sealed what the provider says of it, best
-	// effort, before the save's transaction opens; nil: nothing to ask.
-	checkConfig func(m *Module, ctx context.Context, plaintext []byte) ([]byte, error)
 	// hook points the provider at the Integration's hook, for a provider the app points itself;
 	// nil for one that is pointed by the customer or posts nothing.
 	hook *hookLink
@@ -82,16 +74,6 @@ type configEdit struct {
 // kindOf is the provider's kind; a value that names no provider is errUnknownProvider.
 func kindOf(p providers.Provider) (providerKind, error) {
 	switch p {
-	case providers.SMTP:
-		return providerKind{
-			redact: redactSMTP,
-		}, nil
-	case providers.SES:
-		return providerKind{
-			// An SES Integration reads no callbacks until the member chooses an adapter (ADR 0232).
-			redact:        redactSES,
-			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
-		}, nil
 	case providers.Telegram:
 		return providerKind{
 			// A Telegram Integration always reads its bot's updates with its one adapter, its webhook
@@ -109,6 +91,9 @@ func kindOf(p providers.Provider) (providerKind, error) {
 		return providerKind{redact: redactSMS, repoint: (*Module).repointSMSCallback}, nil
 	case providers.Generic:
 		return providerKind{redact: redactGeneric}, nil
+	case providers.SMTP, providers.SES:
+		// Their senders are generic ones now (ADR 0319); none is stored under these providers.
+		return providerKind{}, errUnknownProvider
 	}
 	return providerKind{}, errUnknownProvider
 }
@@ -123,51 +108,19 @@ func heldOf(p providers.Provider) *heldHook {
 	return kind.held
 }
 
-// requireLimit refuses a config that leaves its Provider limit to the caller when the write leaves
-// either value out.
-func (k providerKind) requireLimit(plaintext []byte, perSecond, perDay *int) error {
-	if k.limitRequired == nil {
-		return nil
-	}
-	required, err := k.limitRequired(plaintext)
-	if err != nil || !required {
-		return err
-	}
-	return requireProviderLimit(perSecond, perDay)
-}
-
-// sesLimitRequired reports whether an SES config names its own endpoint (ADR 0067): an
-// SES-compatible service has no quota call, so the customer gives what their provider account
-// allows. AWS SES (no endpoint) reports its own.
-func sesLimitRequired(plaintext []byte) (bool, error) {
-	var c ses.Config
-	if err := json.Unmarshal(plaintext, &c); err != nil {
-		return false, err
-	}
-	return sesKind(c.Endpoint) == KindSESCompatible, nil
-}
-
-// ConfigKind names what a stored config is, finer than its provider: an SES config is Amazon SES or
-// an SES-compatible service (ADR 0234).
+// ConfigKind names what a stored config is.
 type ConfigKind string
 
 // The kinds a config reads as, named as the contract names them.
 const (
-	KindSMTP          ConfigKind = "smtp"
-	KindSES           ConfigKind = "ses"
-	KindSESCompatible ConfigKind = "sesCompatible"
-	KindTelegram      ConfigKind = "telegram"
-	KindSMS           ConfigKind = "connectedSms"
-	KindGeneric       ConfigKind = "generic"
+	KindTelegram ConfigKind = "telegram"
+	KindSMS      ConfigKind = "connectedSms"
+	KindGeneric  ConfigKind = "generic"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
 func (c RedactedConfig) Kind() ConfigKind {
 	switch {
-	case c.SMTP != nil:
-		return KindSMTP
-	case c.SES != nil:
-		return sesKind(c.SES.Endpoint)
 	case c.Telegram != nil:
 		return KindTelegram
 	case c.SMS != nil:
@@ -177,16 +130,3 @@ func (c RedactedConfig) Kind() ConfigKind {
 	}
 	return ""
 }
-
-// sesKind is the kind of an SES config with this endpoint: an SES-compatible service names one,
-// Amazon SES none.
-func sesKind(endpoint string) ConfigKind {
-	if endpoint != "" {
-		return KindSESCompatible
-	}
-	return KindSES
-}
-
-// Compatible reports whether the SES config is of an SES-compatible service rather than Amazon SES:
-// it names its own endpoint (ADR 0067).
-func (c RedactedSES) Compatible() bool { return sesKind(c.Endpoint) == KindSESCompatible }

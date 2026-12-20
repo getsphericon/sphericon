@@ -2162,26 +2162,6 @@ export const zAuthorUser = z.object({
 });
 
 /**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export const zConnectedSmtpConfig = z.object({
-  kind: z.enum(['connectedSmtp']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string()
-});
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export const zConnectedSmtpConfigInput = z.object({
-  kind: z.enum(['connectedSmtp']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string()
-});
-
-/**
  * The bot's public profile and its Connection.
  */
 export const zConnectedTelegramConfig = z.object({
@@ -2275,13 +2255,6 @@ export const zDryRunHttpStepInput = z.strictObject({
  */
 export const zDryRunRuleInput = z.strictObject({
   eventId: zEntityId
-});
-
-export const zEditableSmtpSenderSettings = z.object({
-  kind: z.enum(['connectedSmtp']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string()
 });
 
 export const zEditableTelegramSenderSettings = z.object({
@@ -2392,15 +2365,6 @@ export const zEventSourceInputLabel = z.string().max(100).regex(/\S/);
  * How reliably a reported figure describes a recipient's engagement
  */
 export const zFigureConfidence = z.enum(['low']);
-
-/**
- * The template for omitting properties.
- */
-export const zFirstSenderSmtpConfig = z.strictObject({
-  kind: z.enum(['connectedSmtp']),
-  from: zEmailAddress,
-  fromName: z.string()
-});
 
 /**
  * The template for omitting properties.
@@ -4415,7 +4379,7 @@ export const zGenericConfig = z.object({
 });
 
 /**
- * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
  */
 export const zGenericConfigInput = z.object({
   kind: z.enum(['generic']),
@@ -4628,61 +4592,6 @@ export const zSentByLeafInput = z.strictObject({
   sender: zMessageSender,
   id: zEntityId
 });
-
-/**
- * The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores
- */
-export const zSesConfigurationSetName = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
-
-export const zConnectedSesConfig = z.object({
-  kind: z.enum(['connectedSes']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSesConfigurationSetName.nullable(),
-  compatible: z.boolean()
-});
-
-/**
- * Sender settings for an Amazon SES or SES-compatible Connection.
- */
-export const zConnectedSesConfigInput = z.object({
-  kind: z.enum(['connectedSes']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSesConfigurationSetName.nullable().exactOptional()
-});
-
-/**
- * An SES-compatible service's config without the secret access key
- */
-export const zSesCompatibleConfig = z.object({
-  kind: z.enum(['sesCompatible']),
-  endpoint: z.string(),
-  region: z.string(),
-  from: zEmailAddress,
-  fromName: z.string().nullable(),
-  accessKeyIdLast4: z.string().nullable(),
-  configurationSet: zSesConfigurationSetName.nullable()
-});
-
-/**
- * Amazon SES config without the secret access key
- */
-export const zSesConfig = z.object({
-  kind: z.enum(['ses']),
-  region: z.string(),
-  from: zEmailAddress,
-  fromName: z.string().nullable(),
-  accessKeyIdLast4: z.string().nullable(),
-  configurationSet: zSesConfigurationSetName.nullable()
-});
-
-/**
- * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
- */
-export const zSesEndpoint = z.string().max(2048).regex(/^https:\/\/\S+$/);
 
 /**
  * Change whether the Connection permits attached uses to run.
@@ -5370,26 +5279,6 @@ export const zSiteConfirmationEmailResource = z.object({
   intro: z.string(),
   defaults: zSiteConfirmationEmailDefaults,
   revision: zRevision
-});
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export const zSiteConnectedSmtpConfig = z.object({
-  kind: z.enum(['connectedSmtp']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string()
-});
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export const zSiteConnectedSmtpConfigInput = z.strictObject({
-  kind: z.enum(['connectedSmtp']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string()
 });
 
 export const zSiteConnectionDependencies = z.object({
@@ -6820,6 +6709,13 @@ export const zFirstSenderGenericConfig = z.strictObject({
   values: zSiteSenderValues
 });
 
+export const zGenericAttachmentSettings = z.object({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  channel: zIntegrationChannel,
+  values: zSiteSenderValues
+});
+
 /**
  * A sender of any Provider as the console reads it.
  */
@@ -6893,85 +6789,6 @@ export const zSiteSendingRulesResource = z.object({
   frequencyCaps: z.array(zFrequencyCap),
   sendingWindows: z.array(zSiteSendingWindow),
   revision: zRevision
-});
-
-/**
- * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
- */
-export const zSiteSesConfigurationSet = z.string().max(64).regex(/^[A-Za-z0-9_-]*$/);
-
-export const zEditableSesSenderSettings = z.object({
-  kind: z.enum(['connectedSes']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
-});
-
-/**
- * The template for omitting properties.
- */
-export const zFirstSenderSesConfig = z.strictObject({
-  kind: z.enum(['connectedSes']),
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
-});
-
-export const zSesAttachmentSettings = z.object({
-  kind: z.enum(['connectedSes']),
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
-});
-
-export const zSiteConnectedSesConfig = z.object({
-  kind: z.enum(['connectedSes']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet,
-  compatible: z.boolean()
-});
-
-/**
- * The app-owned settings of a sender using an SES Connection.
- */
-export const zSiteConnectedSesConfigInput = z.strictObject({
-  kind: z.enum(['connectedSes']),
-  connectionId: zEntityId,
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
-});
-
-/**
- * An SES-compatible service's settings, at its own endpoint
- */
-export const zSiteSesCompatibleConfig = z.object({
-  kind: z.enum(['sesCompatible']),
-  endpoint: z.string(),
-  region: z.string(),
-  accessKeyId: z.string(),
-  secretAccessKey: z.string(),
-  accessKeyIdLast4: z.string(),
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
-});
-
-/**
- * An Amazon SES account's settings
- */
-export const zSiteSesConfig = z.object({
-  kind: z.enum(['ses']),
-  region: z.string(),
-  accessKeyId: z.string(),
-  secretAccessKey: z.string(),
-  accessKeyIdLast4: z.string(),
-  from: zEmailAddress,
-  fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet
 });
 
 /**
@@ -7296,19 +7113,6 @@ export const zSiteSmsBroadcastContentInput = z.strictObject({
 export const zSiteSmsLengthLimit = z.object({
   gsm7: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   ucs2: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
- * An SMTP server's settings
- */
-export const zSiteSmtpConfig = z.object({
-  kind: z.enum(['smtp']),
-  host: z.string(),
-  port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  username: z.string(),
-  password: z.string(),
-  from: zEmailAddress,
-  fromName: z.string()
 });
 
 /**
@@ -7828,8 +7632,6 @@ export const zConnectedSmsConfigInput = z.strictObject({
  * Sender settings submitted on creation, discriminated by `kind`.
  */
 export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
-  zConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
   zGenericConfigInput.extend({ kind: z.literal('generic') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
@@ -7858,8 +7660,6 @@ export const zEditableSmsSenderSettings = z.object({
 
 export const zEditableSenderConfig = z.discriminatedUnion('kind', [
   zEditableGenericSenderSettings.extend({ kind: z.literal('generic') }),
-  zEditableSmtpSenderSettings.extend({ kind: z.literal('connectedSmtp') }),
-  zEditableSesSenderSettings.extend({ kind: z.literal('connectedSes') }),
   zEditableSmsSenderSettings.extend({ kind: z.literal('connectedSms') }),
   zEditableTelegramSenderSettings.extend({ kind: z.literal('connectedTelegram') })
 ]);
@@ -7880,8 +7680,6 @@ export const zFirstSenderSmsConfig = z.strictObject({
  * A sender whose Connection is the one being created with it.
  */
 export const zFirstSenderConfigInput = z.discriminatedUnion('kind', [
-  zFirstSenderSmtpConfig.extend({ kind: z.literal('connectedSmtp') }),
-  zFirstSenderSesConfig.extend({ kind: z.literal('connectedSes') }),
   zFirstSenderSmsConfig.extend({ kind: z.literal('connectedSms') }),
   zFirstSenderTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
   zFirstSenderGenericConfig.extend({ kind: z.literal('generic') })
@@ -7903,8 +7701,6 @@ export const zFirstSenderInput = z.strictObject({
  * Provider config submitted by the caller, discriminated by `kind`.
  */
 export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
-  zConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
   zGenericConfigInput.extend({ kind: z.literal('generic') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
@@ -7924,10 +7720,8 @@ export const zSiteCreateConnectionInput = z.strictObject({
  * The Connection and sender settings used to create an Integration
  */
 export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zSiteConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
   zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
 ]);
 
@@ -7948,14 +7742,9 @@ export const zSiteCreateIntegrationInput = z.strictObject({
  * An Integration's config as the console reads it, discriminated by `kind`
  */
 export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
-  zSiteConnectedSmtpConfig.extend({ kind: z.literal('connectedSmtp') }),
-  zSiteSmtpConfig.extend({ kind: z.literal('smtp') }),
-  zSiteSesConfig.extend({ kind: z.literal('ses') }),
-  zSiteSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfig.extend({ kind: z.literal('connectedSes') }),
   zSiteGenericConfig.extend({ kind: z.literal('generic') })
 ]);
 
@@ -7963,10 +7752,8 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
  * An Integration's config as the console writes it, discriminated by `kind`
  */
 export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zSiteConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
   zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
 ]);
 
@@ -7985,24 +7772,6 @@ export const zSmsUnsubscribedHistoryEvent = z.object({
   channel: z.enum(['sms']),
   properties: zSmsOptOutEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
-});
-
-export const zSmtpAttachmentSettings = z.object({
-  kind: z.enum(['connectedSmtp']),
-  from: zEmailAddress,
-  fromName: z.string()
-});
-
-/**
- * SMTP config without the password
- */
-export const zSmtpConfig = z.object({
-  kind: z.enum(['smtp']),
-  host: z.string(),
-  port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  username: z.string().nullable(),
-  from: zEmailAddress,
-  fromName: z.string().nullable()
 });
 
 /**
@@ -8824,8 +8593,7 @@ export const zTelegramAttachmentSettings = z.object({
 });
 
 export const zSenderAttachmentSettings = z.discriminatedUnion('kind', [
-  zSmtpAttachmentSettings.extend({ kind: z.literal('connectedSmtp') }),
-  zSesAttachmentSettings.extend({ kind: z.literal('connectedSes') }),
+  zGenericAttachmentSettings.extend({ kind: z.literal('generic') }),
   zTelegramAttachmentSettings.extend({ kind: z.literal('connectedTelegram') })
 ]);
 
@@ -8953,11 +8721,6 @@ export const zTelegramConfig = z.object({
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
 export const zIntegrationConfig = z.discriminatedUnion('kind', [
-  zConnectedSmtpConfig.extend({ kind: z.literal('connectedSmtp') }),
-  zConnectedSesConfig.extend({ kind: z.literal('connectedSes') }),
-  zSmtpConfig.extend({ kind: z.literal('smtp') }),
-  zSesConfig.extend({ kind: z.literal('ses') }),
-  zSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
   zGenericConfig.extend({ kind: z.literal('generic') }),
   zTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),

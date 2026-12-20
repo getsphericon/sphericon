@@ -28,6 +28,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   DEFAULT_STYLE,
   emailIntegration,
+  genericEmailConfig,
   page,
   stepId,
   testId,
@@ -135,12 +136,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   }
   const sender = emailIntegration(testId(30), 'Newsletter', {
     isDefault: true,
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: account.id,
-      from: 'news@example.com',
-      fromName: 'Newsletter',
-    },
+    config: genericEmailConfig(account.id, 'news@example.com', 'Newsletter'),
     warnings: [],
     inboundAdapters: [],
   })

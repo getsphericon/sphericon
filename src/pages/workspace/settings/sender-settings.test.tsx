@@ -183,18 +183,7 @@ const limited: SiteIntegrationResource = {
 const saveCredentials = (bodies: unknown[]) =>
   handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
-const amazonConfig = {
-  kind: 'ses',
-  region: 'ru-central1',
-  accessKeyId: '',
-  secretAccessKey: '',
-  accessKeyIdLast4: 'WXYZ',
-  from: 'hi@acme.com',
-  fromName: '',
-  configurationSet: '',
-} as const
-
-// An SMTP provider that reads its callbacks with Postmark, its password rotating.
+// An SMTP provider that reads its callbacks with Postmark, its secret rotating.
 const withPostmark: SiteIntegrationResource = {
   ...smtp,
   inbound: {
@@ -204,87 +193,6 @@ const withPostmark: SiteIntegrationResource = {
     secretsRetiring: ['password'],
   },
 }
-
-test('moves an existing SMTP sender to a Connection and preserves its From settings', async () => {
-  const bodies: unknown[] = []
-  const sender: SiteIntegrationResource = {
-    ...smtp,
-    attachmentSettings: { kind: 'connectedSmtp', from: 'a@acme.com', fromName: 'Acme' },
-    config: {
-      kind: 'smtp',
-      host: 'smtp.example.com',
-      port: 587,
-      username: 'mailer',
-      password: '',
-      from: 'a@acme.com',
-      fromName: 'Acme',
-    },
-  }
-  worker.use(...list([sender]), saveCredentials(bodies))
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-
-  await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
-  await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-  await expect.element(dialog.getByRole('combobox', { name: 'Connection' })).toBeInvalid()
-  expect(bodies).toEqual([])
-
-  await chooseConnection(screen, dialog, relayConnection.name)
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        config: {
-          kind: 'connectedSmtp',
-          connectionId: relayConnection.id,
-          from: 'a@acme.com',
-          fromName: 'Acme',
-        },
-      },
-    ])
-})
-
-test('moves an existing SES sender to an SES Connection', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    ...list([
-      {
-        ...smtp,
-        provider: 'ses',
-        config: { ...amazonConfig, configurationSet: 'news' },
-        attachmentSettings: {
-          kind: 'connectedSes',
-          from: 'hi@acme.com',
-          fromName: '',
-          configurationSet: 'news',
-        },
-      },
-    ]),
-    saveCredentials(bodies),
-  )
-  const screen = await render(manager, 'edit')
-  const dialog = screen
-
-  await chooseConnection(screen, dialog, sesConnection.name)
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        config: {
-          kind: 'connectedSes',
-          connectionId: sesConnection.id,
-          from: 'hi@acme.com',
-          fromName: '',
-          configurationSet: 'news',
-        },
-      },
-    ])
-})
 
 test.each([
   { receivedAt: null, text: 'No delivery notice has arrived yet' },

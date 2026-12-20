@@ -22,14 +22,15 @@ func (w *Workspace) CreateMailpitIntegration() {
 		},
 	}, externalapi.ConnectionsCreateParams{})
 	connection := ok[externalapi.ConnectionResourceHeaders](w.t, "create Mailpit Connection", account, err)
-	cfg := externalapi.ConnectedSmtpConfigInput{
-		ConnectionId: connection.Response.ID,
-		From:         externalapi.EmailAddress(w.FromEmail), FromName: w.FromName,
+	cfg := externalapi.GenericConfigInput{
+		Kind: externalapi.GenericConfigInputKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
+		ConnectionId: externalapi.NewOptEntityId(connection.Response.ID),
+		Values:       externalapi.SenderValues{"from": w.FromEmail, "fromName": w.FromName},
 	}
 	res, err := w.api.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name:      "mailpit",
 		IsDefault: externalapi.NewOptBool(true),
-		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum(cfg)},
+		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(cfg)},
 	}, externalapi.IntegrationsCreateParams{})
 	ok[externalapi.IntegrationResourceHeaders](w.t, "create integration", res, err)
 }

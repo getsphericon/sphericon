@@ -394,8 +394,11 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	require.NoError(t, err)
 	// test writes: attaching the Connection lifts the Hold on the existing sender.
 	_, err = owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
-		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(
-			siteapi.SiteConnectedSmtpConfigInput{ConnectionId: connection.ID, From: "hello@codebasics.dev", FromName: "CodeBasics"},
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
+			siteapi.SiteGenericConfigInput{
+				Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderId: "smtp", Channel: siteapi.IntegrationChannelEmail,
+				ConnectionId: siteapi.NewOptEntityId(connection.ID), Values: siteapi.SiteSenderValues{"from": "hello@codebasics.dev", "fromName": "CodeBasics"},
+			},
 		)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)

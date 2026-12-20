@@ -17797,204 +17797,6 @@ func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
-// Ref: #/components/schemas/ConnectedSesConfig
-type ConnectedSesConfig struct {
-	Kind             ConnectedSesConfigKind     `json:"kind"`
-	ConnectionId     EntityId                   `json:"connectionId"`
-	From             EmailAddress               `json:"from"`
-	FromName         string                     `json:"fromName"`
-	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-	Compatible       bool                       `json:"compatible"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSesConfig) GetKind() ConnectedSesConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSesConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSesConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *ConnectedSesConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// GetCompatible returns the value of Compatible.
-func (s *ConnectedSesConfig) GetCompatible() bool {
-	return s.Compatible
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSesConfig) SetKind(val ConnectedSesConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSesConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSesConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *ConnectedSesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-// SetCompatible sets the value of Compatible.
-func (s *ConnectedSesConfig) SetCompatible(val bool) {
-	s.Compatible = val
-}
-
-// Sender settings for an Amazon SES or SES-compatible Connection.
-// Ref: #/components/schemas/ConnectedSesConfigInput
-type ConnectedSesConfigInput struct {
-	Kind             ConnectedSesConfigInputKind   `json:"kind"`
-	ConnectionId     EntityId                      `json:"connectionId"`
-	From             EmailAddress                  `json:"from"`
-	FromName         string                        `json:"fromName"`
-	ConfigurationSet OptNilSesConfigurationSetName `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSesConfigInput) GetKind() ConnectedSesConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSesConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSesConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSesConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *ConnectedSesConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSesConfigInput) SetKind(val ConnectedSesConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSesConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSesConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSesConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *ConnectedSesConfigInput) SetConfigurationSet(val OptNilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-type ConnectedSesConfigInputKind string
-
-const (
-	ConnectedSesConfigInputKindConnectedSes ConnectedSesConfigInputKind = "connectedSes"
-)
-
-// AllValues returns all ConnectedSesConfigInputKind values.
-func (ConnectedSesConfigInputKind) AllValues() []ConnectedSesConfigInputKind {
-	return []ConnectedSesConfigInputKind{
-		ConnectedSesConfigInputKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSesConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSesConfigInputKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSesConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedSesConfigInputKind(data) {
-	case ConnectedSesConfigInputKindConnectedSes:
-		*s = ConnectedSesConfigInputKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedSesConfigKind string
-
-const (
-	ConnectedSesConfigKindConnectedSes ConnectedSesConfigKind = "connectedSes"
-)
-
-// AllValues returns all ConnectedSesConfigKind values.
-func (ConnectedSesConfigKind) AllValues() []ConnectedSesConfigKind {
-	return []ConnectedSesConfigKind{
-		ConnectedSesConfigKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSesConfigKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSesConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedSesConfigKind(data) {
-	case ConnectedSesConfigKindConnectedSes:
-		*s = ConnectedSesConfigKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The settings and callback setup outcome for a Connection-backed SMS sender.
 // Ref: #/components/schemas/ConnectedSmsConfig
 type ConnectedSmsConfig struct {
@@ -18144,172 +17946,6 @@ func (s *ConnectedSmsConfigKind) UnmarshalText(data []byte) error {
 	switch ConnectedSmsConfigKind(data) {
 	case ConnectedSmsConfigKindConnectedSms:
 		*s = ConnectedSmsConfigKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/ConnectedSmtpConfig
-type ConnectedSmtpConfig struct {
-	Kind         ConnectedSmtpConfigKind `json:"kind"`
-	ConnectionId EntityId                `json:"connectionId"`
-	From         EmailAddress            `json:"from"`
-	FromName     string                  `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmtpConfig) GetKind() ConnectedSmtpConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmtpConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSmtpConfig) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmtpConfig) SetKind(val ConnectedSmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmtpConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSmtpConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/ConnectedSmtpConfigInput
-type ConnectedSmtpConfigInput struct {
-	Kind         ConnectedSmtpConfigInputKind `json:"kind"`
-	ConnectionId EntityId                     `json:"connectionId"`
-	From         EmailAddress                 `json:"from"`
-	FromName     string                       `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectedSmtpConfigInput) GetKind() ConnectedSmtpConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *ConnectedSmtpConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *ConnectedSmtpConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *ConnectedSmtpConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectedSmtpConfigInput) SetKind(val ConnectedSmtpConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *ConnectedSmtpConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *ConnectedSmtpConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *ConnectedSmtpConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-type ConnectedSmtpConfigInputKind string
-
-const (
-	ConnectedSmtpConfigInputKindConnectedSmtp ConnectedSmtpConfigInputKind = "connectedSmtp"
-)
-
-// AllValues returns all ConnectedSmtpConfigInputKind values.
-func (ConnectedSmtpConfigInputKind) AllValues() []ConnectedSmtpConfigInputKind {
-	return []ConnectedSmtpConfigInputKind{
-		ConnectedSmtpConfigInputKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmtpConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmtpConfigInputKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmtpConfigInputKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmtpConfigInputKind(data) {
-	case ConnectedSmtpConfigInputKindConnectedSmtp:
-		*s = ConnectedSmtpConfigInputKindConnectedSmtp
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConnectedSmtpConfigKind string
-
-const (
-	ConnectedSmtpConfigKindConnectedSmtp ConnectedSmtpConfigKind = "connectedSmtp"
-)
-
-// AllValues returns all ConnectedSmtpConfigKind values.
-func (ConnectedSmtpConfigKind) AllValues() []ConnectedSmtpConfigKind {
-	return []ConnectedSmtpConfigKind{
-		ConnectedSmtpConfigKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedSmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedSmtpConfigKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedSmtpConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectedSmtpConfigKind(data) {
-	case ConnectedSmtpConfigKindConnectedSmtp:
-		*s = ConnectedSmtpConfigKindConnectedSmtp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -24208,8 +23844,6 @@ func (s *CreateIntegrationConfigInput) SetOneOf(val CreateIntegrationConfigInput
 type CreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         CreateIntegrationConfigInputSumType
-	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
-	ConnectedSesConfigInput      ConnectedSesConfigInput
 	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
@@ -24220,22 +23854,10 @@ type CreateIntegrationConfigInputSumType string
 
 // Possible values for CreateIntegrationConfigInputSumType.
 const (
-	ConnectedSmtpConfigInputCreateIntegrationConfigInputSum     CreateIntegrationConfigInputSumType = "connectedSmtp"
-	ConnectedSesConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSes"
 	GenericConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSms"
 )
-
-// IsConnectedSmtpConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedSmtpConfigInput() bool {
-	return s.Type == ConnectedSmtpConfigInputCreateIntegrationConfigInputSum
-}
-
-// IsConnectedSesConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s CreateIntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
-	return s.Type == ConnectedSesConfigInputCreateIntegrationConfigInputSum
-}
 
 // IsGenericConfigInput reports whether CreateIntegrationConfigInputSum is GenericConfigInput.
 func (s CreateIntegrationConfigInputSum) IsGenericConfigInput() bool {
@@ -24250,48 +23872,6 @@ func (s CreateIntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
 // IsConnectedSmsConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedSmsConfigInput.
 func (s CreateIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputCreateIntegrationConfigInputSum
-}
-
-// SetConnectedSmtpConfigInput sets CreateIntegrationConfigInputSum to ConnectedSmtpConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedSmtpConfigInput(v ConnectedSmtpConfigInput) {
-	s.Type = ConnectedSmtpConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedSmtpConfigInput = v
-}
-
-// GetConnectedSmtpConfigInput returns ConnectedSmtpConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedSmtpConfigInput() (v ConnectedSmtpConfigInput, ok bool) {
-	if !s.IsConnectedSmtpConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSmtpConfigInput, true
-}
-
-// NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedSmtpConfigInput.
-func NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum(v ConnectedSmtpConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetConnectedSesConfigInput sets CreateIntegrationConfigInputSum to ConnectedSesConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetConnectedSesConfigInput(v ConnectedSesConfigInput) {
-	s.Type = ConnectedSesConfigInputCreateIntegrationConfigInputSum
-	s.ConnectedSesConfigInput = v
-}
-
-// GetConnectedSesConfigInput returns ConnectedSesConfigInput and true boolean if CreateIntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s CreateIntegrationConfigInputSum) GetConnectedSesConfigInput() (v ConnectedSesConfigInput, ok bool) {
-	if !s.IsConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSesConfigInput, true
-}
-
-// NewConnectedSesConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from ConnectedSesConfigInput.
-func NewConnectedSesConfigInputCreateIntegrationConfigInputSum(v ConnectedSesConfigInput) CreateIntegrationConfigInputSum {
-	var s CreateIntegrationConfigInputSum
-	s.SetConnectedSesConfigInput(v)
-	return s
 }
 
 // SetGenericConfigInput sets CreateIntegrationConfigInputSum to GenericConfigInput.
@@ -24368,11 +23948,9 @@ type CreateIntegrationInput struct {
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Built-in provider's sender such as the Test inbox.
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
-	// SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
-	// except on an SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
 	MaxPerDay OptNilMaxPerDay              `json:"maxPerDay"`
 	Config    CreateIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with, and its settings.
@@ -33970,11 +33548,12 @@ type GenericConfig struct {
 	Kind GenericConfigKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
 	ProviderId string `json:"providerId"`
-	// The Connection the sender sends through; omitted for a Built-in provider.
+	// The Connection the sender sends through.
 	ConnectionId OptEntityId `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
 	Values SenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
@@ -34040,19 +33619,19 @@ func (s *GenericConfig) SetAddress(val string) {
 	s.Address = val
 }
 
-// A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the
-// Test inbox) and string values checked against the Provider's use schema for the Channel's
-// Capability. A refused value is reported at `config.values.<property>`.
+// A sender of any Provider: the Channel, the Connection it sends through and string values checked
+// against the Provider's use schema for the Channel's Capability (ADR 0319).
 // Ref: #/components/schemas/GenericConfigInput
 type GenericConfigInput struct {
 	Kind GenericConfigInputKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
 	ProviderId string `json:"providerId"`
-	// The Connection the sender sends through; omitted for a Built-in provider.
+	// The Connection the sender sends through.
 	ConnectionId OptEntityId `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
 	Values SenderValues `json:"values"`
 }
 
@@ -35614,8 +35193,6 @@ func (s *IntegrationConfigInput) SetOneOf(val IntegrationConfigInputSum) {
 type IntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         IntegrationConfigInputSumType
-	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
-	ConnectedSesConfigInput      ConnectedSesConfigInput
 	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
@@ -35626,22 +35203,10 @@ type IntegrationConfigInputSumType string
 
 // Possible values for IntegrationConfigInputSumType.
 const (
-	ConnectedSmtpConfigInputIntegrationConfigInputSum     IntegrationConfigInputSumType = "connectedSmtp"
-	ConnectedSesConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSes"
 	GenericConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSms"
 )
-
-// IsConnectedSmtpConfigInput reports whether IntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedSmtpConfigInput() bool {
-	return s.Type == ConnectedSmtpConfigInputIntegrationConfigInputSum
-}
-
-// IsConnectedSesConfigInput reports whether IntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s IntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
-	return s.Type == ConnectedSesConfigInputIntegrationConfigInputSum
-}
 
 // IsGenericConfigInput reports whether IntegrationConfigInputSum is GenericConfigInput.
 func (s IntegrationConfigInputSum) IsGenericConfigInput() bool {
@@ -35656,48 +35221,6 @@ func (s IntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
 // IsConnectedSmsConfigInput reports whether IntegrationConfigInputSum is ConnectedSmsConfigInput.
 func (s IntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputIntegrationConfigInputSum
-}
-
-// SetConnectedSmtpConfigInput sets IntegrationConfigInputSum to ConnectedSmtpConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedSmtpConfigInput(v ConnectedSmtpConfigInput) {
-	s.Type = ConnectedSmtpConfigInputIntegrationConfigInputSum
-	s.ConnectedSmtpConfigInput = v
-}
-
-// GetConnectedSmtpConfigInput returns ConnectedSmtpConfigInput and true boolean if IntegrationConfigInputSum is ConnectedSmtpConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedSmtpConfigInput() (v ConnectedSmtpConfigInput, ok bool) {
-	if !s.IsConnectedSmtpConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSmtpConfigInput, true
-}
-
-// NewConnectedSmtpConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedSmtpConfigInput.
-func NewConnectedSmtpConfigInputIntegrationConfigInputSum(v ConnectedSmtpConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetConnectedSesConfigInput sets IntegrationConfigInputSum to ConnectedSesConfigInput.
-func (s *IntegrationConfigInputSum) SetConnectedSesConfigInput(v ConnectedSesConfigInput) {
-	s.Type = ConnectedSesConfigInputIntegrationConfigInputSum
-	s.ConnectedSesConfigInput = v
-}
-
-// GetConnectedSesConfigInput returns ConnectedSesConfigInput and true boolean if IntegrationConfigInputSum is ConnectedSesConfigInput.
-func (s IntegrationConfigInputSum) GetConnectedSesConfigInput() (v ConnectedSesConfigInput, ok bool) {
-	if !s.IsConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.ConnectedSesConfigInput, true
-}
-
-// NewConnectedSesConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from ConnectedSesConfigInput.
-func NewConnectedSesConfigInputIntegrationConfigInputSum(v ConnectedSesConfigInput) IntegrationConfigInputSum {
-	var s IntegrationConfigInputSum
-	s.SetConnectedSesConfigInput(v)
-	return s
 }
 
 // SetGenericConfigInput sets IntegrationConfigInputSum to GenericConfigInput.
@@ -35767,11 +35290,6 @@ func NewConnectedSmsConfigInputIntegrationConfigInputSum(v ConnectedSmsConfigInp
 type IntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                    IntegrationConfigSumType
-	ConnectedSmtpConfig     ConnectedSmtpConfig
-	ConnectedSesConfig      ConnectedSesConfig
-	SmtpConfig              SmtpConfig
-	SesConfig               SesConfig
-	SesCompatibleConfig     SesCompatibleConfig
 	GenericConfig           GenericConfig
 	TelegramConfig          TelegramConfig
 	ConnectedTelegramConfig ConnectedTelegramConfig
@@ -35783,37 +35301,11 @@ type IntegrationConfigSumType string
 
 // Possible values for IntegrationConfigSumType.
 const (
-	ConnectedSmtpConfigIntegrationConfigSum     IntegrationConfigSumType = "connectedSmtp"
-	ConnectedSesConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSes"
-	SmtpConfigIntegrationConfigSum              IntegrationConfigSumType = "smtp"
-	SesConfigIntegrationConfigSum               IntegrationConfigSumType = "ses"
-	SesCompatibleConfigIntegrationConfigSum     IntegrationConfigSumType = "sesCompatible"
 	GenericConfigIntegrationConfigSum           IntegrationConfigSumType = "generic"
 	TelegramConfigIntegrationConfigSum          IntegrationConfigSumType = "telegram"
 	ConnectedTelegramConfigIntegrationConfigSum IntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSms"
 )
-
-// IsConnectedSmtpConfig reports whether IntegrationConfigSum is ConnectedSmtpConfig.
-func (s IntegrationConfigSum) IsConnectedSmtpConfig() bool {
-	return s.Type == ConnectedSmtpConfigIntegrationConfigSum
-}
-
-// IsConnectedSesConfig reports whether IntegrationConfigSum is ConnectedSesConfig.
-func (s IntegrationConfigSum) IsConnectedSesConfig() bool {
-	return s.Type == ConnectedSesConfigIntegrationConfigSum
-}
-
-// IsSmtpConfig reports whether IntegrationConfigSum is SmtpConfig.
-func (s IntegrationConfigSum) IsSmtpConfig() bool { return s.Type == SmtpConfigIntegrationConfigSum }
-
-// IsSesConfig reports whether IntegrationConfigSum is SesConfig.
-func (s IntegrationConfigSum) IsSesConfig() bool { return s.Type == SesConfigIntegrationConfigSum }
-
-// IsSesCompatibleConfig reports whether IntegrationConfigSum is SesCompatibleConfig.
-func (s IntegrationConfigSum) IsSesCompatibleConfig() bool {
-	return s.Type == SesCompatibleConfigIntegrationConfigSum
-}
 
 // IsGenericConfig reports whether IntegrationConfigSum is GenericConfig.
 func (s IntegrationConfigSum) IsGenericConfig() bool {
@@ -35833,111 +35325,6 @@ func (s IntegrationConfigSum) IsConnectedTelegramConfig() bool {
 // IsConnectedSmsConfig reports whether IntegrationConfigSum is ConnectedSmsConfig.
 func (s IntegrationConfigSum) IsConnectedSmsConfig() bool {
 	return s.Type == ConnectedSmsConfigIntegrationConfigSum
-}
-
-// SetConnectedSmtpConfig sets IntegrationConfigSum to ConnectedSmtpConfig.
-func (s *IntegrationConfigSum) SetConnectedSmtpConfig(v ConnectedSmtpConfig) {
-	s.Type = ConnectedSmtpConfigIntegrationConfigSum
-	s.ConnectedSmtpConfig = v
-}
-
-// GetConnectedSmtpConfig returns ConnectedSmtpConfig and true boolean if IntegrationConfigSum is ConnectedSmtpConfig.
-func (s IntegrationConfigSum) GetConnectedSmtpConfig() (v ConnectedSmtpConfig, ok bool) {
-	if !s.IsConnectedSmtpConfig() {
-		return v, false
-	}
-	return s.ConnectedSmtpConfig, true
-}
-
-// NewConnectedSmtpConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedSmtpConfig.
-func NewConnectedSmtpConfigIntegrationConfigSum(v ConnectedSmtpConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetConnectedSmtpConfig(v)
-	return s
-}
-
-// SetConnectedSesConfig sets IntegrationConfigSum to ConnectedSesConfig.
-func (s *IntegrationConfigSum) SetConnectedSesConfig(v ConnectedSesConfig) {
-	s.Type = ConnectedSesConfigIntegrationConfigSum
-	s.ConnectedSesConfig = v
-}
-
-// GetConnectedSesConfig returns ConnectedSesConfig and true boolean if IntegrationConfigSum is ConnectedSesConfig.
-func (s IntegrationConfigSum) GetConnectedSesConfig() (v ConnectedSesConfig, ok bool) {
-	if !s.IsConnectedSesConfig() {
-		return v, false
-	}
-	return s.ConnectedSesConfig, true
-}
-
-// NewConnectedSesConfigIntegrationConfigSum returns new IntegrationConfigSum from ConnectedSesConfig.
-func NewConnectedSesConfigIntegrationConfigSum(v ConnectedSesConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetConnectedSesConfig(v)
-	return s
-}
-
-// SetSmtpConfig sets IntegrationConfigSum to SmtpConfig.
-func (s *IntegrationConfigSum) SetSmtpConfig(v SmtpConfig) {
-	s.Type = SmtpConfigIntegrationConfigSum
-	s.SmtpConfig = v
-}
-
-// GetSmtpConfig returns SmtpConfig and true boolean if IntegrationConfigSum is SmtpConfig.
-func (s IntegrationConfigSum) GetSmtpConfig() (v SmtpConfig, ok bool) {
-	if !s.IsSmtpConfig() {
-		return v, false
-	}
-	return s.SmtpConfig, true
-}
-
-// NewSmtpConfigIntegrationConfigSum returns new IntegrationConfigSum from SmtpConfig.
-func NewSmtpConfigIntegrationConfigSum(v SmtpConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSmtpConfig(v)
-	return s
-}
-
-// SetSesConfig sets IntegrationConfigSum to SesConfig.
-func (s *IntegrationConfigSum) SetSesConfig(v SesConfig) {
-	s.Type = SesConfigIntegrationConfigSum
-	s.SesConfig = v
-}
-
-// GetSesConfig returns SesConfig and true boolean if IntegrationConfigSum is SesConfig.
-func (s IntegrationConfigSum) GetSesConfig() (v SesConfig, ok bool) {
-	if !s.IsSesConfig() {
-		return v, false
-	}
-	return s.SesConfig, true
-}
-
-// NewSesConfigIntegrationConfigSum returns new IntegrationConfigSum from SesConfig.
-func NewSesConfigIntegrationConfigSum(v SesConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSesConfig(v)
-	return s
-}
-
-// SetSesCompatibleConfig sets IntegrationConfigSum to SesCompatibleConfig.
-func (s *IntegrationConfigSum) SetSesCompatibleConfig(v SesCompatibleConfig) {
-	s.Type = SesCompatibleConfigIntegrationConfigSum
-	s.SesCompatibleConfig = v
-}
-
-// GetSesCompatibleConfig returns SesCompatibleConfig and true boolean if IntegrationConfigSum is SesCompatibleConfig.
-func (s IntegrationConfigSum) GetSesCompatibleConfig() (v SesCompatibleConfig, ok bool) {
-	if !s.IsSesCompatibleConfig() {
-		return v, false
-	}
-	return s.SesCompatibleConfig, true
-}
-
-// NewSesCompatibleConfigIntegrationConfigSum returns new IntegrationConfigSum from SesCompatibleConfig.
-func NewSesCompatibleConfigIntegrationConfigSum(v SesCompatibleConfig) IntegrationConfigSum {
-	var s IntegrationConfigSum
-	s.SetSesCompatibleConfig(v)
-	return s
 }
 
 // SetGenericConfig sets IntegrationConfigSum to GenericConfig.
@@ -42487,72 +41874,6 @@ func (o NilSendingSource) Ptr() *SendingSource {
 	return &v
 }
 
-// NewNilSesConfigurationSetName returns new NilSesConfigurationSetName with value set to v.
-func NewNilSesConfigurationSetName(v SesConfigurationSetName) NilSesConfigurationSetName {
-	return NilSesConfigurationSetName{
-		Value: v,
-	}
-}
-
-// NilSesConfigurationSetName is nullable SesConfigurationSetName.
-type NilSesConfigurationSetName struct {
-	Value SesConfigurationSetName
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSesConfigurationSetName) SetTo(v SesConfigurationSetName) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSesConfigurationSetName) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSesConfigurationSetName) SetToNull() {
-	o.Null = true
-	var v SesConfigurationSetName
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSesConfigurationSetName) Get() (v SesConfigurationSetName, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurationSetName {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSesConfigurationSetNameFromPtr returns new NilSesConfigurationSetName with value set to *v.
-//
-// A nil v is null.
-func NewNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) NilSesConfigurationSetName {
-	if v == nil {
-		return NilSesConfigurationSetName{
-			Null: true,
-		}
-	}
-	return NewNilSesConfigurationSetName(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilSkippedReason returns new NilSkippedReason with value set to v.
 func NewNilSkippedReason(v SkippedReason) NilSkippedReason {
 	return NilSkippedReason{
@@ -48722,97 +48043,6 @@ func NewOptNilNameFromPtr(v *Name) OptNilName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilName) Ptr() *Name {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptNilSesConfigurationSetName returns new OptNilSesConfigurationSetName with value set to v.
-func NewOptNilSesConfigurationSetName(v SesConfigurationSetName) OptNilSesConfigurationSetName {
-	return OptNilSesConfigurationSetName{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSesConfigurationSetName is optional nullable SesConfigurationSetName.
-type OptNilSesConfigurationSetName struct {
-	Value SesConfigurationSetName
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSesConfigurationSetName was set.
-func (o OptNilSesConfigurationSetName) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSesConfigurationSetName) Reset() {
-	var v SesConfigurationSetName
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSesConfigurationSetName) SetTo(v SesConfigurationSetName) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSesConfigurationSetName) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSesConfigurationSetName) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SesConfigurationSetName
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSesConfigurationSetName) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSesConfigurationSetName) Get() (v SesConfigurationSetName, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurationSetName {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSesConfigurationSetNameFromPtr returns new OptNilSesConfigurationSetName with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilSesConfigurationSetName for a value omitted from the payload.
-func NewOptNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) OptNilSesConfigurationSetName {
-	if v == nil {
-		return OptNilSesConfigurationSetName{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilSesConfigurationSetName(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -64337,234 +63567,6 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// An SES-compatible service's config without the secret access key.
-// Ref: #/components/schemas/SesCompatibleConfig
-type SesCompatibleConfig struct {
-	Kind SesCompatibleConfigKind `json:"kind"`
-	// The service's API endpoint.
-	Endpoint string       `json:"endpoint"`
-	Region   string       `json:"region"`
-	From     EmailAddress `json:"from"`
-	FromName NilString    `json:"fromName"`
-	// Last 4 chars of the access key id, for recognition.
-	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
-	// The SES configuration set every send names; empty when sends go through the account's default pool.
-	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SesCompatibleConfig) GetKind() SesCompatibleConfigKind {
-	return s.Kind
-}
-
-// GetEndpoint returns the value of Endpoint.
-func (s *SesCompatibleConfig) GetEndpoint() string {
-	return s.Endpoint
-}
-
-// GetRegion returns the value of Region.
-func (s *SesCompatibleConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetFrom returns the value of From.
-func (s *SesCompatibleConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SesCompatibleConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SesCompatibleConfig) GetAccessKeyIdLast4() NilString {
-	return s.AccessKeyIdLast4
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesCompatibleConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SesCompatibleConfig) SetKind(val SesCompatibleConfigKind) {
-	s.Kind = val
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *SesCompatibleConfig) SetEndpoint(val string) {
-	s.Endpoint = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SesCompatibleConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetFrom sets the value of From.
-func (s *SesCompatibleConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SesCompatibleConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SesCompatibleConfig) SetAccessKeyIdLast4(val NilString) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesCompatibleConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-type SesCompatibleConfigKind string
-
-const (
-	SesCompatibleConfigKindSesCompatible SesCompatibleConfigKind = "sesCompatible"
-)
-
-// AllValues returns all SesCompatibleConfigKind values.
-func (SesCompatibleConfigKind) AllValues() []SesCompatibleConfigKind {
-	return []SesCompatibleConfigKind{
-		SesCompatibleConfigKindSesCompatible,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesCompatibleConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SesCompatibleConfigKindSesCompatible:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesCompatibleConfigKind) UnmarshalText(data []byte) error {
-	switch SesCompatibleConfigKind(data) {
-	case SesCompatibleConfigKindSesCompatible:
-		*s = SesCompatibleConfigKindSesCompatible
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Amazon SES config without the secret access key.
-// Ref: #/components/schemas/SesConfig
-type SesConfig struct {
-	Kind     SesConfigKind `json:"kind"`
-	Region   string        `json:"region"`
-	From     EmailAddress  `json:"from"`
-	FromName NilString     `json:"fromName"`
-	// Last 4 chars of the access key id, for recognition.
-	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
-	// The SES configuration set every send names; empty when sends go through the account's default pool.
-	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SesConfig) GetKind() SesConfigKind {
-	return s.Kind
-}
-
-// GetRegion returns the value of Region.
-func (s *SesConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetFrom returns the value of From.
-func (s *SesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SesConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SesConfig) GetAccessKeyIdLast4() NilString {
-	return s.AccessKeyIdLast4
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesConfig) GetConfigurationSet() NilSesConfigurationSetName {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SesConfig) SetKind(val SesConfigKind) {
-	s.Kind = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SesConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetFrom sets the value of From.
-func (s *SesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SesConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SesConfig) SetAccessKeyIdLast4(val NilString) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
-	s.ConfigurationSet = val
-}
-
-type SesConfigKind string
-
-const (
-	SesConfigKindSes SesConfigKind = "ses"
-)
-
-// AllValues returns all SesConfigKind values.
-func (SesConfigKind) AllValues() []SesConfigKind {
-	return []SesConfigKind{
-		SesConfigKindSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SesConfigKindSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesConfigKind) UnmarshalText(data []byte) error {
-	switch SesConfigKind(data) {
-	case SesConfigKindSes:
-		*s = SesConfigKindSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SesConfigurationSetName string
-
 // Request body for setting a broadcast's Segment. The broadcast's Revision is the request's
 // `If-Match`.
 // Ref: #/components/schemas/SetBroadcastSegmentInput
@@ -66978,111 +65980,6 @@ func (s *SmsStepType) UnmarshalText(data []byte) error {
 	switch SmsStepType(data) {
 	case SmsStepTypeSMS:
 		*s = SmsStepTypeSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SMTP config without the password.
-// Ref: #/components/schemas/SmtpConfig
-type SmtpConfig struct {
-	Kind     SmtpConfigKind `json:"kind"`
-	Host     string         `json:"host"`
-	Port     int32          `json:"port"`
-	Username NilString      `json:"username"`
-	From     EmailAddress   `json:"from"`
-	FromName NilString      `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmtpConfig) GetKind() SmtpConfigKind {
-	return s.Kind
-}
-
-// GetHost returns the value of Host.
-func (s *SmtpConfig) GetHost() string {
-	return s.Host
-}
-
-// GetPort returns the value of Port.
-func (s *SmtpConfig) GetPort() int32 {
-	return s.Port
-}
-
-// GetUsername returns the value of Username.
-func (s *SmtpConfig) GetUsername() NilString {
-	return s.Username
-}
-
-// GetFrom returns the value of From.
-func (s *SmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SmtpConfig) GetFromName() NilString {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SmtpConfig) SetKind(val SmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetHost sets the value of Host.
-func (s *SmtpConfig) SetHost(val string) {
-	s.Host = val
-}
-
-// SetPort sets the value of Port.
-func (s *SmtpConfig) SetPort(val int32) {
-	s.Port = val
-}
-
-// SetUsername sets the value of Username.
-func (s *SmtpConfig) SetUsername(val NilString) {
-	s.Username = val
-}
-
-// SetFrom sets the value of From.
-func (s *SmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SmtpConfig) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-type SmtpConfigKind string
-
-const (
-	SmtpConfigKindSMTP SmtpConfigKind = "smtp"
-)
-
-// AllValues returns all SmtpConfigKind values.
-func (SmtpConfigKind) AllValues() []SmtpConfigKind {
-	return []SmtpConfigKind{
-		SmtpConfigKindSMTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmtpConfigKindSMTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
-	switch SmtpConfigKind(data) {
-	case SmtpConfigKindSMTP:
-		*s = SmtpConfigKindSMTP
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -74443,11 +73340,10 @@ type UpdateIntegrationInput struct {
 	Name      OptName `json:"name"`
 	Enabled   OptBool `json:"enabled"`
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An
-	// SES-compatible service (`sesCompatible`) cannot be left without it.
+	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep. An SES-compatible service (`sesCompatible`) cannot be left without it.
+	// to keep.
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the

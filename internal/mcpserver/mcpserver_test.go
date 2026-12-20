@@ -795,7 +795,8 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 	res := call(t, s, "integrations_create", map[string]any{
 		"name": "Agent SMTP",
 		"config": map[string]any{
-			"kind": "connectedSmtp", "connectionId": account, "from": "a@acme.test", "fromName": "",
+			"kind": "generic", "providerId": "smtp", "channel": "email", "connectionId": account,
+			"values": map[string]any{"from": "a@acme.test"},
 		},
 	})
 	require.False(t, res.IsError, res.Text)
@@ -811,26 +812,6 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 
 	res = call(t, s, "integrations_delete", map[string]any{"id": created.ID})
 	require.False(t, res.IsError, res.Text)
-}
-
-// An agent connecting an SES-compatible service over MCP is told it needs the Provider limit
-// (ADR 0067), as /api tells any caller.
-func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
-	account := senderConnection(t, s, "ses", map[string]any{
-		"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": "fixture-secret", "endpoint": "https://email.example.com",
-	})
-	res := call(t, s, "integrations_create", map[string]any{
-		"name": "Custom SES",
-		"config": map[string]any{
-			"kind": "connectedSes", "connectionId": account, "from": "a@acme.test", "fromName": "",
-		},
-	})
-	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "HTTP 400")
-	assert.Contains(t, res.Text, "maxPerSecond")
-	assert.Contains(t, res.Text, "maxPerDay")
 }
 
 // An agent sets up a Sending domain over MCP: create, verify, read back. The DKIM

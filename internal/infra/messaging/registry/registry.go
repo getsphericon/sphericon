@@ -24,6 +24,7 @@ func New(allowPrivateSMTP bool, telegramExecutor providerexec.TelegramExecutor, 
 	return messaging.NewCatalog(
 		smtp.RoutedDescriptor(allowPrivateSMTP, emailExecutor),
 		ses.RoutedDescriptor(emailExecutor),
+		messaging.GenericEmailDescriptor(emailExecutor),
 		inbox.Descriptor(),
 		telegram.Descriptor(telegramExecutor),
 		smsroute.Descriptor(),

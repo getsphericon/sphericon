@@ -43,17 +43,25 @@ func New(executor providerexec.Executor) *Module {
 
 // PeriodicQuotaProviders uses the selected adapters' current snapshot. A cached
 // manifest remains visible during an outage, but cannot authorize background work.
-func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provider, error) {
+func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, error) {
+	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetPeriodicSendQuota() })
+}
+
+// MailFromProviders are the Providers whose accounts keep a Sending domain's envelope (the
+// manifest's reads_mail_from), on the same current snapshot.
+func (m *Module) MailFromProviders(ctx context.Context) ([]providers.ID, error) {
+	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetReadsMailFrom() })
+}
+
+func (m *Module) providersWhere(ctx context.Context, opted func(*integrationv1.ProviderManifest) bool) ([]providers.ID, error) {
 	observations, err := m.observations(ctx, false)
 	if err != nil {
 		return nil, errCatalogUnavailable
 	}
-	var result []providers.Provider
+	var result []providers.ID
 	for _, item := range observations {
-		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
-			if provider, ok := ManifestID(item.Manifest).Named(); ok {
-				result = append(result, provider)
-			}
+		if item.Status == "" && opted(item.Manifest) {
+			result = append(result, ManifestID(item.Manifest))
 		}
 	}
 	return result, nil

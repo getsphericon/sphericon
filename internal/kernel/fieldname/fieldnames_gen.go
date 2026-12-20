@@ -78,7 +78,6 @@ const (
 	ConditionTests                                = "conditionTests"
 	Conditions                                    = "conditions"
 	Config                                        = "config"
-	ConfigurationSet                              = "configurationSet"
 	ConfirmedCount                                = "confirmedCount"
 	ConnectionID                                  = "connectionId"
 	ConsentStatement                              = "consentStatement"

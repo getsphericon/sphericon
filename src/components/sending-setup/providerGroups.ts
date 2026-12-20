@@ -46,17 +46,11 @@ export function connectionIdOf(sender: SiteIntegrationResource) {
 }
 
 // The address a sender is shown by: the value of its Provider's `x-identity` field, which the
-// server puts on a generic sender, or the typed kind's own until it moves onto the generic one.
+// server puts on a generic sender, or the typed kind's own.
 export function senderAddress({ config, provider }: SiteIntegrationResource) {
   switch (config.kind) {
     case 'generic':
       return config.address || provider
-    case 'smtp':
-    case 'connectedSmtp':
-    case 'ses':
-    case 'sesCompatible':
-    case 'connectedSes':
-      return config.from
     case 'connectedSms':
       return config.settings.from
     case 'telegram':

@@ -61,7 +61,7 @@ func TestAKeptTestInboxHasNoEnvelope(t *testing.T) {
 
 	require.NotEmpty(t, v.Envelopes, "Globex's other email Integrations have envelopes")
 	ses := envelopeAt(t, v, fixtures.IntegrationGlobexSesNoTopicID)
-	assert.Equal(t, providers.SES, ses.Provider)
+	assert.Equal(t, providers.Generic, ses.Provider)
 	_, inbox := lo.Find(v.Envelopes, func(e sendingdomains.Envelope) bool { return e.IntegrationID == fixtures.IntegrationGlobexInboxID })
 	assert.False(t, inbox, "the kept Test inbox has no envelope")
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/integration"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -53,7 +54,7 @@ func TestSiteSendingDomainShowsACustomMailFromOfSES(t *testing.T) {
 
 	ses := envelopeOf(t, res, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateCustom, ses.State)
-	assert.Equal(t, siteapi.IntegrationProviderSes, ses.Provider)
+	assert.Equal(t, siteapi.IntegrationProviderGeneric, ses.Provider)
 	require.False(t, ses.MailFrom.Null, "a custom envelope carries its MAIL FROM")
 	assert.Equal(t, "bounce.news.acme.com", ses.MailFrom.Value.Domain)
 	assert.Equal(t, siteapi.MailFromStatusFailed, ses.MailFrom.Value.Status)
@@ -103,11 +104,15 @@ func TestSiteSendingDomainShowsAnSMTPRelayAsSetAtItsProviderAndNoTestInbox(t *te
 
 	smtp := envelopeOf(t, res, fixtures.IntegrationAcmeDefaultID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateSetAtProvider, smtp.State)
-	assert.Equal(t, siteapi.IntegrationProviderSMTP, smtp.Provider)
+	assert.Equal(t, siteapi.IntegrationProviderGeneric, smtp.Provider)
 	assert.True(t, smtp.MailFrom.Null, "no record for an SMTP relay")
 	assert.True(t, smtp.CheckedAt.Null, "an SMTP relay is asked nothing")
-	for i := range res.Envelopes {
-		assert.NotEqual(t, siteapi.IntegrationProviderGeneric, res.Envelopes[i].Provider, "the Test inbox has no envelope")
+	// A Built-in provider's sender, the Test inbox, is a generic one with no Connection.
+	builtIn, err := env.DB.Scoped(fixtures.AcmeID).Integration().QueryWithDiscarded().Where(integration.ConnectionIDIsNil()).IDs(t.Context())
+	require.NoError(t, err)
+	require.NotEmpty(t, builtIn, "Acme keeps a Test inbox, archived")
+	for _, e := range res.Envelopes {
+		assert.NotContains(t, builtIn, testhelper.Key(e.IntegrationId), "the Test inbox has no envelope")
 	}
 }
 

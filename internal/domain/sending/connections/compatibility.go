@@ -10,7 +10,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -119,7 +118,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if status != "" {
 		return status
 	}
-	if check.setup.ValidateAccount(account) != nil || (usesRoute(row, providers.SES) && !sharedses.ValidEndpoint(account["endpoint"])) {
+	if check.setup.ValidateAccount(account) != nil {
 		return providerexecutor.AuthorizationRequired
 	}
 	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
@@ -152,11 +151,7 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 	case providers.SMS:
 		return c.checkSMSUse(ctx, scope, check, from, use)
 	case providers.SES, providers.SMTP:
-		// Email routes store their settings in fixed app-owned formats.
-		if !check.sends(v1.Capability_CAPABILITY_EMAIL_SEND) || from != check.setup.Version ||
-			(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
-			return providerexecutor.SettingsIncompatible
-		}
+		// No sender is stored under these: an email sender is a generic one.
 	case providers.Telegram:
 		if !check.sends(v1.Capability_CAPABILITY_TELEGRAM_BOT) || from != check.setup.Version {
 			return providerexecutor.SettingsIncompatible
@@ -171,11 +166,6 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 // is what it must fit, not the Provider that offers it.
 func (c candidateSettings) sends(capability v1.Capability) bool {
 	return slices.Contains(c.manifest.GetCapabilities(), capability)
-}
-
-// usesRoute is whether one of the Connection's senders sends through the typed route.
-func usesRoute(row *ent.Connection, provider providers.Provider) bool {
-	return slices.ContainsFunc(row.Edges.Integrations, func(use *ent.Integration) bool { return use.Provider == provider })
 }
 
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {

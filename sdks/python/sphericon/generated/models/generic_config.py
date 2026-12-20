@@ -24,13 +24,13 @@ class GenericConfig(AdditionalDataHolder, BackedModel, Parsable):
     address: Optional[str] = None
     # The Channel the sender sends on.
     channel: Optional[IntegrationChannel] = None
-    # The Connection the sender sends through; omitted for a Built-in provider.
+    # The Connection the sender sends through.
     connection_id: Optional[str] = None
     # The kind property
     kind: Optional[GenericConfig_kind] = None
     # The Provider's id, as the provider catalog names it.
     provider_id: Optional[str] = None
-    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
     values: Optional[SenderValues] = None
     
     @staticmethod
