@@ -67,7 +67,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	submitNew := func() {
 		t.Helper()
 		response := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "popup-new-filling", "popup-viewer-b", email, false)
-		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	submitNew()
 	submitNew()
