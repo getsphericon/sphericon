@@ -2,6 +2,7 @@ import { Button, Card, SimpleGrid, Text, Title } from '@mantine/core'
 
 import { useCart } from '../cartContext.ts'
 import { COURSES, formatDollars } from '../courses.ts'
+import { SitePlacement } from '../prototype-site-messages/displays.tsx'
 import { addedToCart } from '../tracking.ts'
 
 export function CoursesPage() {
@@ -12,6 +13,7 @@ export function CoursesPage() {
       <Title order={1} mb="md">
         Courses
       </Title>
+      <SitePlacement name="courses-top" />
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         {COURSES.map((course) => {
           const inCart = cart.items.some((item) => item.slug === course.slug)
