@@ -125,5 +125,5 @@ func (h *Handlers) SegmentUsesList(ctx context.Context, params externalapi.Segme
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentUseList{Items: mapper.SegmentUsesToResources(uses)}, nil
+	return mapper.SegmentUseListPage(pagination.Whole(uses)), nil
 }

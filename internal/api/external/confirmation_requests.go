@@ -17,10 +17,9 @@ func (h *Handlers) ConfirmationRequestsCreate(ctx context.Context, params extern
 	if err != nil {
 		return nil, err
 	}
-	switch status {
-	case confirmationrequests.Confirmed:
-		return &externalapi.ConfirmationRequestsCreateOK{Status: externalapi.ConfirmationRequestStatusConfirmed}, nil
-	case confirmationrequests.Accepted:
+	resource := mapper.ConfirmationRequestStatusToResource(status)
+	if status == confirmationrequests.Confirmed {
+		return &externalapi.ConfirmationRequestsCreateOK{Status: resource}, nil
 	}
-	return &externalapi.ConfirmationRequestsCreateAccepted{Status: externalapi.ConfirmationRequestStatusAccepted}, nil
+	return &externalapi.ConfirmationRequestsCreateAccepted{Status: resource}, nil
 }

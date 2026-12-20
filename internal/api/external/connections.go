@@ -15,7 +15,7 @@ func (h *Handlers) ConnectionsCatalog(ctx context.Context) (*externalapi.Provide
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.ProviderCatalogList{Items: mapper.ProviderCatalogToResources(entries)}, nil
+	return mapper.ProviderCatalogListPage(pagination.Whole(entries)), nil
 }
 
 func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.ConnectionsListParams) (*externalapi.ConnectionList, error) {
@@ -153,11 +153,7 @@ func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params e
 	if err != nil {
 		return nil, err
 	}
-	result := &externalapi.StoreOrderEventHistory{Items: mapper.StoreOrderEventsToResources(page.Items)}
-	if page.NextBefore != 0 {
-		result.NextBefore.SetTo(resources.EntityID(page.NextBefore))
-	}
-	return result, nil
+	return new(mapper.StoreOrderEventHistoryToResource(page)), nil
 }
 
 func (h *Handlers) ConnectionsRetryStoreOrderEvent(ctx context.Context, params externalapi.ConnectionsRetryStoreOrderEventParams) error {

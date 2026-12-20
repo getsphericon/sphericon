@@ -7,6 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // The Tracking domain operations are thin adapters over internal/domain/sending/trackingdomains
@@ -18,7 +19,7 @@ func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.Tracki
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.TrackingDomainList{Items: mapper.TrackingDomainsToResources(rows)}, nil
+	return mapper.TrackingDomainListPage(pagination.Whole(rows)), nil
 }
 
 // TrackingDomainsCreate creates a Tracking domain of the Workspace (the module's Set) and answers
