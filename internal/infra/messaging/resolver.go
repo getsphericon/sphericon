@@ -1,16 +1,19 @@
 package messaging
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -29,12 +32,11 @@ var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.
 type Resolver struct {
-	cipher                *secrets.Cipher
-	catalog               *Catalog
-	capturers             func(s *ent.Scoped, integrationID int64) Capturer
-	providerExecutor      providerexec.Executor
-	telegramAuthorization func(context.Context, *ent.Scoped, *ent.Integration) (TelegramBot, error)
-	smsAuthorization      func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)
+	cipher           *secrets.Cipher
+	catalog          *Catalog
+	capturers        func(s *ent.Scoped, integrationID int64) Capturer
+	providerExecutor providerexec.Executor
+	smsAuthorization func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)
 }
 
 // ResolverOption configures a Resolver.
@@ -52,11 +54,6 @@ func WithProviderExecutor(executor providerexec.Executor, authorize func(context
 		r.providerExecutor = executor
 		r.smsAuthorization = authorize
 	}
-}
-
-// WithTelegramAuthorization resolves the current Connection token and builds its bot.
-func WithTelegramAuthorization(authorize func(context.Context, *ent.Scoped, *ent.Integration) (TelegramBot, error)) ResolverOption {
-	return func(r *Resolver) { r.telegramAuthorization = authorize }
 }
 
 // NewResolver wires the resolver.
@@ -81,11 +78,8 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
 	deps := Deps{ProviderExecutor: r.providerExecutor, Channel: row.Channel}
-	if row.InboundAdapter != nil {
-		deps.InboundAdapter = *row.InboundAdapter
-	}
 	switch row.Channel {
-	case channels.Email, channels.SMS:
+	case channels.Email, channels.SMS, channels.Telegram:
 		if row.ConnectionID == nil || r.smsAuthorization == nil {
 			break
 		}
@@ -94,14 +88,6 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 			return nil, err
 		}
 		deps.SMSAuthorization = auth
-	case channels.Telegram:
-		if row.ConnectionID == nil {
-			break
-		}
-		if r.telegramAuthorization == nil {
-			return nil, ErrNoProvider
-		}
-		return r.telegramAuthorization(ctx, s, row)
 	}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
@@ -109,6 +95,9 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	provider, err := CatalogProvider(row, config)
 	if err != nil {
 		return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+	}
+	if row.InboundAdapter != nil {
+		deps.Echo = r.echoHeaders(ctx, cmp.Or(deps.SMSAuthorization.Provider, provider), *row.InboundAdapter)
 	}
 	built, err := r.catalog.Build(provider, config, deps)
 	if err != nil {
@@ -161,4 +150,34 @@ func CatalogProvider(row *ent.Integration, config []byte) (providers.ID, error) 
 		return "", err
 	}
 	return stored.ProviderID, nil
+}
+
+// echoHeaders are the headers the manifest of the Provider gives its Inbound adapter for a sender's
+// messages to carry; none when the Provider or the adapter is not listed.
+func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) EchoHeaders {
+	if r.providerExecutor == nil {
+		return EchoHeaders{}
+	}
+	manifests, err := r.providerExecutor.ListProviders(ctx)
+	if err != nil {
+		return EchoHeaders{}
+	}
+	headers := func(in []*integrationv1.EchoHeader) []Header {
+		out := make([]Header, len(in))
+		for i, h := range in {
+			out[i] = Header{Name: h.GetName(), Value: h.GetValue()}
+		}
+		return out
+	}
+	for _, m := range manifests {
+		if m.GetProviderId() != string(provider) {
+			continue
+		}
+		for _, a := range m.GetInboundAdapters() {
+			if a.GetName() == string(adapter) {
+				return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}
+			}
+		}
+	}
+	return EchoHeaders{}
 }

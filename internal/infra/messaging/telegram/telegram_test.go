@@ -25,8 +25,7 @@ func unreachableBot(t *testing.T) *telegram.Bot {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	url := srv.URL
 	srv.Close() // nothing listens at url any more: the connection fails
-	b, err := telegram.New(url, token)
-	require.NoError(t, err)
+	b := telegram.New(url, "telegram", map[string]string{"token": token})
 	return b
 }
 
@@ -60,9 +59,8 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 		_, _ = w.Write([]byte(`{"ok":true,"result":{"id":123456789,"is_bot":true,"first_name":"Test","username":"test_bot"}}`))
 	}))
 	t.Cleanup(srv.Close)
-	bot, err := telegram.New(srv.URL, token)
-	require.NoError(t, err)
-	_, err = bot.GetMe(ctx)
+	bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+	_, err := bot.GetMe(ctx)
 	require.NoError(t, err)
 
 	hit := testhelper.Receive(t, received, "Telegram received the bot lookup")
@@ -86,9 +84,8 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 			assert.NoError(t, conn.Close())
 		}))
 		t.Cleanup(srv.Close)
-		bot, err := telegram.New(srv.URL, token)
-		require.NoError(t, err)
-		_, err = bot.SendMessage(t.Context(), msg)
+		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+		_, err := bot.SendMessage(t.Context(), msg)
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
 		assert.NotContains(t, err.Error(), token)
 	})
@@ -98,11 +95,10 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 		srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
 		t.Cleanup(srv.Close)
 		t.Cleanup(func() { close(release) })
-		bot, err := telegram.New(srv.URL, token)
-		require.NoError(t, err)
+		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
 		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
 		t.Cleanup(cancel)
-		_, err = bot.SendMessage(ctx, msg)
+		_, err := bot.SendMessage(ctx, msg)
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
 	})
 
@@ -120,9 +116,8 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 			assert.NoError(t, writeErr)
 		}))
 		t.Cleanup(srv.Close)
-		bot, err := telegram.New(srv.URL, token)
-		require.NoError(t, err)
-		_, err = bot.SendMessage(t.Context(), msg)
+		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+		_, err := bot.SendMessage(t.Context(), msg)
 		require.Error(t, err)
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})

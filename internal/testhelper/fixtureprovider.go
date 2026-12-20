@@ -23,9 +23,14 @@ const FixtureBuiltInProviderID = "fixture-builtin"
 // itself wanting: a warning on the `apiKey` property.
 const FixtureWarningAPIKey = "key-with-warning"
 
+// FixtureUncheckedFrom is the From address of an email sender of the made-up sending Provider that its
+// account does not know: the check warns of the property `from`.
+const FixtureUncheckedFrom = "ghost@example.com"
+
 type fixtureSendingProvider struct{}
 
-// CheckConnection accepts every account, and warns of the property `apiKey` for FixtureWarningAPIKey.
+// CheckConnection accepts every account, and warns of the property `apiKey` for FixtureWarningAPIKey
+// and of `from` for a sender that sets FixtureUncheckedFrom.
 func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	report := &integrationv1.CheckConnectionResponse{
 		Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
@@ -36,6 +41,9 @@ func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integratio
 	}
 	if req.GetCredentials()["apiKey"] == FixtureWarningAPIKey {
 		report.Warnings = []*integrationv1.CheckWarning{{Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "apiKey"}}
+	}
+	if req.GetUseSettings()["from"] == FixtureUncheckedFrom {
+		report.Warnings = append(report.Warnings, &integrationv1.CheckWarning{Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "from"})
 	}
 	return report, nil
 }
@@ -92,7 +100,7 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 		},
 		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
 		UseSchemasJson: map[string]string{
-			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String():   `{` + draft + `,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From address"}}}`,
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String():   `{` + draft + `,"required":["from"],"x-identity":["from"],"x-checked":["from"],"properties":{"from":{"type":"string","title":"From address"}}}`,
 			integrationv1.Capability_CAPABILITY_SMS_SEND.String():     `{` + draft + `,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number"}}}`,
 			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): `{` + draft + `,"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat"}}}`,
 		},
@@ -143,6 +151,19 @@ func FixtureBuiltInExecutor(t *testing.T) providerexec.Executor {
 	registry := providerexec.NewRegistry()
 	if err := registry.Register(fixtureBuiltInProvider{}); err != nil {
 		t.Fatal(err)
+	}
+	return integrationstest.Remote(t, registry)
+}
+
+// FixtureProvidersExecutor registers the made-up sending Provider and the made-up Built-in provider
+// in one fresh registry, the only ones the Instance then knows. Pass it to WithProviderExecutor.
+func FixtureProvidersExecutor(t *testing.T) providerexec.Executor {
+	t.Helper()
+	registry := providerexec.NewRegistry()
+	for _, provider := range []providerexec.Provider{fixtureSendingProvider{}, fixtureBuiltInProvider{}} {
+		if err := registry.Register(provider); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return integrationstest.Remote(t, registry)
 }

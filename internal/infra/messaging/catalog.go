@@ -7,7 +7,6 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -38,8 +37,9 @@ type ProviderDescriptor struct {
 // lookup).
 type Deps struct {
 	// Channel is the Channel of a generic sender (ProviderDescriptor.Channel).
-	Channel        channels.Channel
-	InboundAdapter inboundadapter.Adapter
+	Channel channels.Channel
+	// Echo is what the sender Inbound adapter needs its messages to carry (EmailMessage.Echo).
+	Echo EchoHeaders
 	// Capturer keeps the messages of a provider that delivers nowhere outside (the
 	// Test inbox); may be nil, and a provider that delivers outside ignores it.
 	Capturer Capturer
@@ -197,8 +197,9 @@ func (c *Catalog) BuildEmail(provider providers.ID, config []byte, deps Deps) (E
 }
 
 // BuildTelegram builds the TelegramBot of the generic sender of the Telegram Channel: Build, typed.
-func (c *Catalog) BuildTelegram(config []byte) (TelegramBot, error) {
-	built, err := c.Build("", config, Deps{Channel: channels.Telegram})
+func (c *Catalog) BuildTelegram(deps Deps) (TelegramBot, error) {
+	deps.Channel = channels.Telegram
+	built, err := c.Build("", nil, deps)
 	if err != nil {
 		return nil, err
 	}

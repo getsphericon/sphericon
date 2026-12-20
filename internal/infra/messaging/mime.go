@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/emersion/go-msgauth/dkim"
 	"github.com/wneessen/go-mail"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
@@ -49,21 +49,14 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	} else {
 		m.SetMessageID()
 	}
-	// Postmark assigns a different provider ID. Its webhook echoes this SMTP Message-ID in metadata.
-	if msg.FeedbackAdapter == inboundadapter.Postmark {
-		m.SetGenHeader("X-PM-Metadata-Sphericon-Message-Id", m.GetMessageID())
+	// A Provider whose callbacks echo a header names it in its manifest (ADR 0319): the app only sets it.
+	for _, h := range msg.Echo.MessageID {
+		m.SetGenHeader(mail.Header(h.Name), strings.ReplaceAll(h.Value, "{message_id}", m.GetMessageID()))
 	}
 	if msg.Origin != nil && msg.Origin.Surface == messagesurface.Test {
 		m.SetGenHeader("X-Sphericon-Origin", string(messagesurface.Test))
-		switch msg.FeedbackAdapter {
-		case inboundadapter.Postmark:
-			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(messagesurface.Test))
-		case inboundadapter.Mailgun:
-			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
-		case inboundadapter.SNS, inboundadapter.EventPublishing:
-			m.SetGenHeader("X-SES-MESSAGE-TAGS", "sphericon-origin=test")
-		default:
-			// Another adapter's callbacks echo no origin of the message (a generic sender's own, if it echoes one, is its own).
+		for _, h := range msg.Echo.Origin {
+			m.SetGenHeader(mail.Header(h.Name), strings.ReplaceAll(h.Value, "{origin}", string(messagesurface.Test)))
 		}
 	}
 

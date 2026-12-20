@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -70,7 +69,7 @@ func descriptor(allowPrivate bool, executor providerexec.EmailExecutor) messagin
 			}
 			// A config that names its own relay is plain SMTP, whoever reports its deliveries.
 			provider := cmp.Or(cfg.ExecutorProvider, transport.ID)
-			return &sender{cfg: cfg, executor: executor, provider: provider, feedback: deps.InboundAdapter}, nil
+			return &sender{cfg: cfg, executor: executor, provider: provider, echo: deps.Echo}, nil
 		},
 	}
 }
@@ -109,7 +108,7 @@ type sender struct {
 	cfg      Config
 	executor providerexec.EmailExecutor
 	provider providers.ID
-	feedback inboundadapter.Adapter
+	echo     messaging.EchoHeaders
 }
 
 // DefaultFrom reports the integration's configured From (see messaging.DefaultFromer).
@@ -123,9 +122,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	msg.From = cmp.Or(msg.From, s.cfg.From)
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
 
-	if s.feedback != "" {
-		msg.FeedbackAdapter = s.feedback
-	}
+	msg.Echo = s.echo
 	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {
 		return messaging.Receipt{}, err

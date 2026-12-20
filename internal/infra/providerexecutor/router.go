@@ -17,7 +17,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/telegram"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -396,9 +395,9 @@ func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmail
 }
 
 func (r *Router) Telegram(ctx context.Context, request *integrationv1.TelegramRequest) (*integrationv1.TelegramResponse, error) {
-	selected, status := r.resolve(ctx, telegram.ID)
+	selected, status := r.resolve(ctx, request.GetProviderId())
 	if executor, ok := selected.(providerexec.TelegramExecutor); ok {
-		out, err := execute(ctx, &r.admission, telegram.ID, request.GetToken(), executor.Telegram, request)
+		out, err := execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), executor.Telegram, request)
 		if errors.Is(err, errSaturated) {
 			return &integrationv1.TelegramResponse{
 				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,

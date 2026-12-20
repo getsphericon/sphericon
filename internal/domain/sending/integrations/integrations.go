@@ -625,7 +625,9 @@ func defaultName(c RedactedConfig) string {
 // when asked (ADR 0058 as amended by ADR 0319).
 func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, builtIn bool, channel channels.Channel, asked bool) (bool, error) {
 	if !asked && !builtIn {
-		kept, err := wl.Integration().Query().Where(integration.ChannelEQ(channel)).Exist(ctx)
+		// A Built-in provider's sender is not the default by itself, so it does not keep the first
+		// real sender of the Channel from being one (ADR 0319).
+		kept, err := wl.Integration().Query().Where(integration.ChannelEQ(channel), integration.ConnectionIDNotNil()).Exist(ctx)
 		if err != nil || kept {
 			return false, err
 		}

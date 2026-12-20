@@ -226,8 +226,6 @@ func (s *sender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
 	}), nil
 }
 
-const MailFromPermission = "ses:GetEmailIdentity"
-
 func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFrom, error) {
 	out, err := s.check(ctx, &v1.CheckConnectionRequest{
 		EmailDomain: domain,

@@ -67,10 +67,9 @@ func TestRecordedSendMessageWithAnImageIsAPhoto(t *testing.T) {
 
 func TestRecordedWrongTokenIsUnauthorized(t *testing.T) {
 	r := recorded(t)
-	wrong, err := telegram.New(telegram.DefaultAPIURL, "987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", telegram.WithTransport(r.transport))
-	require.NoError(t, err)
+	wrong := telegram.New(telegram.DefaultAPIURL, "telegram", map[string]string{"token": "987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}, telegram.WithTransport(r.transport))
 
-	_, err = wrong.GetMe(t.Context())
+	_, err := wrong.GetMe(t.Context())
 
 	requireRefusal(t, telegramtest.Unauthorized, "provider_refused", err)
 	require.ErrorIs(t, err, messaging.ErrTelegramUnauthorized)

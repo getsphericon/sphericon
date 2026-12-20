@@ -19,9 +19,6 @@ func (m *Module) emailSender(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 		return nil, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
 	}
 	deps := messaging.Deps{Channel: integ.Channel}
-	if integ.InboundAdapter != nil {
-		deps.InboundAdapter = *integ.InboundAdapter
-	}
 	if integ.ConnectionID == nil {
 		return nil, messaging.ErrNoProvider
 	}

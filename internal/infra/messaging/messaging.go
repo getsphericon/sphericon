@@ -16,7 +16,6 @@ import (
 	"crypto"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -44,9 +43,17 @@ type EmailMessage struct {
 	// Origin says which send the message belongs to. A provider that delivers outside ignores
 	// it; the Test inbox records it on the Captured message. Nil for a message with no send behind it.
 	Origin *Origin
-	// FeedbackAdapter names the Inbound adapter that receives this message’s delivery reports.
-	// SMTP relays echo their own metadata headers in those reports.
-	FeedbackAdapter inboundadapter.Adapter
+	// Echo is what the Inbound adapter that receives this message’s delivery reports needs the
+	// message to carry, for those reports to name where it came from.
+	Echo EchoHeaders
+}
+
+// EchoHeaders are the header templates of an Inbound adapter's manifest entry: MessageID headers go on
+// every message, their value with {message_id} set to its Message-ID; Origin headers go on a Test send,
+// their value with {origin} set to its surface.
+type EchoHeaders struct {
+	MessageID []Header
+	Origin    []Header
 }
 
 // Origin is where a message came from: the Outbound message of its send (zero for a

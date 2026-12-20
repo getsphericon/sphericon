@@ -7,17 +7,3 @@ package inboundadapter
 // The app knows no adapter: the manifest's list is its set, so the type is open, and no switch over
 // it is exhaustive.
 type Adapter string
-
-// The adapters whose name the outbound side of an Email send acts on, to have the provider echo
-// a message's origin in its callbacks (internal/infra/messaging/mime.go). They are names a manifest
-// gives, kept here only until a Provider's own echo moves into its adapter.
-const (
-	// SNS is SES's events in an SNS notification.
-	SNS Adapter = "sns"
-	// EventPublishing is SES's event publishing posted over HTTP.
-	EventPublishing Adapter = "eventPublishing"
-	// Postmark is Postmark's webhook.
-	Postmark Adapter = "postmark"
-	// Mailgun is Mailgun's webhook.
-	Mailgun Adapter = "mailgun"
-)

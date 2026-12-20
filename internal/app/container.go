@@ -462,10 +462,9 @@ var infraPackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		senders := do.MustInvoke[*integrations.Module](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			messaging.WithCapturers(captured.Capturer),
-			messaging.WithTelegramAuthorization(senders.Bot), messaging.WithProviderExecutor(executor, authorize)), nil
+			messaging.WithProviderExecutor(executor, authorize)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		// The platform's own SMTP relay is self-hoster-configured, not tenant input, so it may

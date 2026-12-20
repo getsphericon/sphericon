@@ -45,7 +45,7 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	row, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesID)
 	require.NoError(t, err)
-	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.SNS, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
+	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.Adapter("sns"), workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
 }
 
 func (r *bounceRun) report(t *testing.T, id string, kind inboundfacts.Kind, code, providerID string) error {
@@ -102,7 +102,7 @@ func TestAnotherThanARecipientBounceFromASourceReportingDeliveryDoesNotCountInTh
 	r := newBounceRun(t, "filtered-run@example.com")
 	row, err := r.scope.Integration().Get(t.Context(), fixtures.IntegrationAcmePostmarkID)
 	require.NoError(t, err)
-	r.source, r.integration = inboundadapter.Postmark, row
+	r.source, r.integration = inboundadapter.Adapter("postmark"), row
 	start := r.clock.Now()
 	for i := range 5 {
 		r.clock.Set(start.Add(time.Duration(i) * 2 * day))

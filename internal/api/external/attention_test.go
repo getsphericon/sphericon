@@ -150,7 +150,7 @@ func TestAttentionGetShowsTheHardBouncesOfABroadcastHeldForThem(t *testing.T) {
 		}
 		// test writes: the provider's reports of the bounces are the input the hold is read from
 		require.NoError(t, testhelper.Module[*callbackinterpretation.Module](env).Interpret(ctx, s, callbackinterpretation.InterpretInput{
-			Integration: integration, Adapter: inboundadapter.SNS, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
+			Integration: integration, Adapter: inboundadapter.Adapter("sns"), Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
 		}))
 	}
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

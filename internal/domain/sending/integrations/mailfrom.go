@@ -3,7 +3,6 @@ package integrations
 import (
 	"context"
 	"fmt"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -21,6 +20,8 @@ type EnvelopeIntegration struct {
 	// MAIL FROM) as a setting of its own the app can read (the manifest's reads_mail_from, ADR
 	// 0184). Another relay's envelope is set at a provider the app does not know.
 	KeepsEnvelope bool
+	// PermissionNeeded is the permission its Provider's manifest names for reading the envelope.
+	PermissionNeeded string
 }
 
 // EnvelopeIntegrations returns the Workspace's kept email Integrations whose envelope a Sending
@@ -40,7 +41,8 @@ func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]Env
 		if err != nil {
 			return nil, err
 		}
-		out[i] = EnvelopeIntegration{Row: row, ProviderID: account, KeepsEnvelope: slices.Contains(keeping, account)}
+		permission, keeps := keeping[account]
+		out[i] = EnvelopeIntegration{Row: row, ProviderID: account, KeepsEnvelope: keeps, PermissionNeeded: permission}
 	}
 	return out, nil
 }

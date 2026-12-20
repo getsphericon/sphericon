@@ -2859,3 +2859,145 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The sending accounts of Integrations that once held their credentials in their own config (Pennant,
+# Cartwheel, Lumen, Granting and the bots of InRazedAll and InQuietArchived).
+- id: 100985003
+  workspace_id: 985000
+  name: Acme bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"985003:AAfixturetokeninrazedallbot00000000\"}" }}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 100988101
+  workspace_id: 988100
+  name: Quiet bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"988101:AAfixturetokenquietbot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996000
+  workspace_id: 996000
+  name: Pennant Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996000\",\"authToken\":\"fixturepennanttwilioauthtoken996000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996001
+  workspace_id: 996001
+  name: PennantBare Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996001\",\"authToken\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996100
+  workspace_id: 996100
+  name: Cartwheel Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996100\",\"authToken\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996101
+  workspace_id: 996101
+  name: CartwheelBare Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996101\",\"authToken\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996200
+  workspace_id: 996200
+  name: Lumen Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996200\",\"authToken\":\"fixturelumentwilioauthtoken996200\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100996201
+  workspace_id: 996200
+  name: Lumen bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 101050000
+  workspace_id: 1050000
+  name: Granting Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001050000\",\"authToken\":\"fixturegrantingtwilioauthtoken1050000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 101050001
+  workspace_id: 1050000
+  name: Granting bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot0000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
