@@ -23,6 +23,9 @@ model SegmentResource {
   /** When the segment was archived; null while it is kept */
   archivedAt: Timestamp | null;
 
+  /** The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves */
+  version: VersionNumber;
+
   /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
   authors: Author[];
 
@@ -123,8 +126,53 @@ const segmentExample: SegmentResource = #{
     entries: #[#{ kind: "tag", name: "vip", operator: HasOperator.has }],
   },
   archivedAt: null,
+  version: 1,
   authors: #[reviewAuthorExample],
   revision: 1,
   createdAt: "2026-03-14T09:30:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
 };
+
+/** A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[], nextCursor: null })
+model SegmentVersionList is CursorPage<SegmentVersionResource>;
+
+@route("/segments/{segmentId}/versions")
+@tag("Segments")
+namespace SegmentVersions {
+  /** List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope. */
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.segmentsRead])
+  op list(
+    /** The id of the segment whose versions are listed */
+    @path segmentId: EntityId,
+
+    ...CursorQuery,
+  ): RateLimited<SegmentVersionList> | ApiProblem;
+
+  /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */
+  @get
+  @route("/{number}")
+  @requiresScopes(#[ApiTokenScope.segmentsRead])
+  op get(
+    /** The id of the segment the version belongs to */
+    @path segmentId: EntityId,
+
+    /** The version's number within the segment */
+    @path number: VersionNumber,
+  ): RateLimited<SegmentVersionResource> | ApiProblem;
+}
+
+@route("/segments/{segmentId}/uses")
+@tag("Segments")
+namespace SegmentUses {
+  /** List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope. */
+  @get
+  @requiresScopes(#[ApiTokenScope.segmentsRead])
+  @effect(Effect.read)
+  op list(
+    /** The id of the segment whose uses are listed */
+    @path segmentId: EntityId,
+  ): RateLimited<SegmentUseList> | ApiProblem;
+}

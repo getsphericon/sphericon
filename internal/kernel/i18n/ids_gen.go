@@ -493,6 +493,7 @@ var (
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}
 	ErrorsSegmentRevisionChanged                          = ID{key: "errors.segment_revision_changed"}
 	ErrorsSegmentSenderUnknown                            = ID{key: "errors.segment_sender_unknown"}
+	ErrorsSegmentVersionNotFound                          = ID{key: "errors.segment_version_not_found"}
 	ErrorsSendCapsAbsent                                  = ID{key: "errors.send_caps_absent"}
 	ErrorsSendRouteHeld                                   = ID{key: "errors.send_route_held"}
 	ErrorsSenderSetupRepairMismatch                       = ID{key: "errors.sender_setup_repair_mismatch"}

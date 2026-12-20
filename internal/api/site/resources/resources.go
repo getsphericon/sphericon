@@ -88,6 +88,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -161,6 +162,7 @@ import (
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
+// goverter:extend versionNumber
 // goverter:extend controlGroupShare
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat64FromPtr
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
@@ -192,6 +194,7 @@ import (
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
+// goverter:extend nilVersionNumber
 // goverter:extend onsiteFormVersionNumber
 // goverter:extend nilSchedule
 // goverter:extend nilScheduleOf
@@ -302,6 +305,7 @@ type Converter interface {
 	// goverter:map LiveVersion LiveVersion | onsiteFormVersionNumber
 	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
 	// goverter:map . Definition | editableOnsiteForm
+	// goverter:map . LiveSegment | nilLiveSegment
 	OnsiteFormDetail(source *ent.OnsiteForm) *siteapi.SiteOnsiteFormDetail
 
 	// goverter:enum:transform value
@@ -351,8 +355,21 @@ type Converter interface {
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
+	// An armed use of a Segment (ADR 0316): the version it pinned, and a Broadcast's Channel.
+	// goverter:map Version SegmentVersion
+	// goverter:map Channel | nilUseChannel
+	SegmentUseToResource(source segmentuses.Use) siteapi.SegmentUse
+	// goverter:enum:transform value
+	UsedByKindToResource(source segmentuses.Kind) siteapi.UsedByKind
+	// goverter:useEmptyOnNil:slice
+	SegmentUsesToResources(source []segmentuses.Use) []siteapi.SegmentUse
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
+	// A version's author is the one that made it, with both its times the version's (ADR 0316).
+	// goverter:map . Author | versionAuthor
+	SegmentVersionToResource(source *ent.SegmentVersion) (siteapi.SegmentVersionResource, error)
+	// goverter:useEmptyOnNil:slice
+	SegmentVersionsListPage(source pagination.Page[*ent.SegmentVersion]) (*siteapi.SiteSegmentVersionsListOK, error)
 	// goverter:useEmptyOnNil:slice
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
 	// goverter:useEmptyOnNil:slice
@@ -621,7 +638,10 @@ type Converter interface {
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
+	// goverter:map Segment | nilSegmentRef
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
+	// A Segment as a use names it (ADR 0316): live, with its latest version.
+	SegmentRefToResource(source segments.Ref) siteapi.SegmentRef
 	// The email content of an email Broadcast, which its resource carries: its document of Email
 	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
@@ -1995,6 +2015,11 @@ func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventR
 	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
 }
 
+// nilSegmentRef is null for a Broadcast whose audience is not chosen.
+func nilSegmentRef(c Converter, v *segments.Ref) siteapi.NilSegmentRef {
+	return convert.NilVia[siteapi.NilSegmentRef](v, c.SegmentRefToResource)
+}
+
 // nilEventBroadcastReference is null on an Event that names no Broadcast the Workspace has.
 func nilEventBroadcastReference(c Converter, v *eventlog.BroadcastReference) siteapi.NilSiteEventBroadcastReference {
 	return convert.NilVia[siteapi.NilSiteEventBroadcastReference](v, c.EventBroadcastReferenceToResource)
@@ -2567,16 +2592,17 @@ func segmentCondition(g conditiontree.Segment) (siteapi.SegmentCondition, error)
 func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
 	case automations.SegmentTrigger:
-		snapshot := t.Snapshot
-		reviewed, err := segmentCondition(snapshot.Condition)
-		if err != nil {
-			return siteapi.AutomationTrigger{}, err
+		// The Segment's live reference is loaded with the version (WithTriggerSegment): its current name
+		// and archive time, never a copy.
+		seg := v.Edges.TriggerSegment
+		if seg == nil {
+			return siteapi.AutomationTrigger{}, fmt.Errorf("version %d has a Segment trigger without its Segment loaded", v.ID)
 		}
 		trigger := siteapi.SegmentTrigger{
-			Kind:      siteapi.SegmentTriggerKindSegment,
-			SegmentId: EntityID(snapshot.SegmentID), SegmentName: siteapi.Name(snapshot.Name),
-			SegmentRevision: siteapi.Revision(snapshot.Revision), Condition: reviewed,
-			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+			Kind:           siteapi.SegmentTriggerKindSegment,
+			Segment:        c.SegmentRefToResource(segments.RefOf(seg)),
+			SegmentVersion: nilVersionNumber(t.Version),
+			EntryPolicy:    c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 		}
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
@@ -3146,6 +3172,16 @@ func nilAbuseWarning(c Converter, v *reputation.Warning) siteapi.NilAbuseWarning
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
 
+// versionNumber is a Segment version's number (ADR 0316) as the contract carries it.
+func versionNumber(v int64) siteapi.VersionNumber {
+	return siteapi.VersionNumber(v)
+}
+
+// nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
+func nilVersionNumber(v *int64) siteapi.NilVersionNumber {
+	return convert.NilVia[siteapi.NilVersionNumber](v, versionNumber)
+}
+
 // revision is a row's revision (ADR 0119) as the contract carries it.
 func revision(v int64) siteapi.Revision {
 	return siteapi.Revision(v)
@@ -3234,6 +3270,15 @@ func optRecipients(n *int) siteapi.OptInt32 {
 // optAuthor is an author that may be absent: the review's Segment author.
 func optAuthor(c Converter, a *ent.AuthorRecord) siteapi.OptAuthor {
 	return convert.OptVia[siteapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// versionAuthor is who made a Segment version, null for a version nobody wrote (ADR 0316).
+func versionAuthor(c Converter, v *ent.SegmentVersion) siteapi.NilAuthor {
+	record, ok := v.Record()
+	if !ok {
+		return siteapi.NilAuthor{Null: true}
+	}
+	return siteapi.NewNilAuthor(c.AuthorToResource(record))
 }
 
 // segmentAuthors are the loaded authors of a Segment, earliest first.
@@ -3799,7 +3844,7 @@ func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) sitea
 
 func segmentObservation(a *ent.Automation) siteapi.OptSegmentObservation {
 	c := a.Edges.OccurrenceCursor
-	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegmentID == nil {
 		return siteapi.OptSegmentObservation{}
 	}
 	return siteapi.NewOptSegmentObservation(siteapi.SegmentObservation{
@@ -3821,7 +3866,7 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrol
 		return siteapi.OptSegmentEnrollmentEntry{}
 	}
 	return siteapi.NewOptSegmentEnrollmentEntry(siteapi.SegmentEnrollmentEntry{
-		Revision:   revision(entry.Revision),
+		Version:    siteapi.VersionNumber(entry.Version),
 		ObservedAt: timestamp(entry.ObservedAt),
 	})
 }
@@ -3856,4 +3901,9 @@ func optEventSourceSetup(c Converter, status *providercatalog.SetupStatus) sitea
 		return siteapi.OptProviderSetup{}
 	}
 	return siteapi.NewOptProviderSetup(c.ProviderSetupToResource(*status))
+}
+
+// nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.
+func nilUseChannel(c Converter, v *channels.Channel) siteapi.NilBroadcastChannel {
+	return convert.NilVia[siteapi.NilBroadcastChannel](v, c.BroadcastChannelToResource)
 }

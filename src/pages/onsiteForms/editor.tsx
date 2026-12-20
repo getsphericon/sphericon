@@ -8,7 +8,7 @@ import { FormStep, isFormDocument } from '@sphericon/analytics/form-document'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { isEqual } from 'es-toolkit'
+import { isEqual, omit } from 'es-toolkit'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -167,7 +167,10 @@ function DraftEditor({
   })
 
   async function saveDraft(value: typeof defaults) {
-    await save.mutateAsync({ path: { workspaceId, id: onsiteFormId }, body: value })
+    await save.mutateAsync({
+      path: { workspaceId, id: onsiteFormId },
+      body: { ...value, definition: writable(value.definition) },
+    })
   }
 
   return (
@@ -240,6 +243,8 @@ function DraftEditor({
                       <Accordion.Control>{t(($) => $.onsiteForms.display.title)}</Accordion.Control>
                       <Accordion.Panel>
                         <DisplayRules
+                          workspaceId={workspaceId}
+                          liveSegment={form.liveSegment}
                           definition={field.state.value}
                           savedDefinition={saved.definition}
                           issues={issues}
@@ -310,8 +315,13 @@ const displayRules = zSiteOnsiteFormDefinition.extend({
   entryReferrer: urlRule,
 })
 
+// The pinned Segment version is read-only: the server takes it at Publish, and a write never names it.
+function writable(definition: SiteOnsiteFormEditableDefinition) {
+  return omit(definition, ['segmentVersion'])
+}
+
 function displayRulesErrors(definition: SiteOnsiteFormEditableDefinition) {
-  const parsed = displayRules.safeParse(definition)
+  const parsed = displayRules.safeParse(writable(definition))
   return (parsed.error?.issues ?? []).map(({ path, message }) => ({
     path: path.join('.'),
     message,

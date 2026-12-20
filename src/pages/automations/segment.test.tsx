@@ -9,6 +9,7 @@ import {
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
+  handleSiteSegmentVersionsGet,
 } from '../../generated/site/msw.gen.ts'
 import type {
   SegmentCondition,
@@ -31,43 +32,36 @@ const EDITED: SiteSegmentResource = {
   id: testId(12),
   name: 'New audience',
   revision: 2,
+  version: 1,
   condition: { kind: 'group', combinator: 'and', entries: [] },
   archivedAt: null,
   authors: [],
   ...TIMESTAMPS,
 }
 
-const REVIEWED: SegmentCondition = {
+const NEWER: SiteSegmentResource = { ...EDITED, version: 2 }
+
+const PINNED: SegmentCondition = {
   kind: 'group',
   combinator: 'and',
   entries: [{ kind: 'tag', name: 'buyers', operator: 'has' }],
 }
 
-test('keeps the live Segment copy until the refreshed draft is published', async () => {
+function segmentTrigger(version: number | null, name = 'Live audience', latest = NEWER.version) {
+  return {
+    kind: 'segment' as const,
+    segment: { id: EDITED.id, name, archivedAt: null, version: latest },
+    segmentVersion: version,
+    entryPolicy: 'once' as const,
+    cooldownHours: 1,
+  }
+}
+
+test('shows the pinned version with a newer-version mark and no refresh, and the draft follows the latest', async () => {
   const updates: SiteUpdateAutomationInput[] = []
   const previews: unknown[] = []
-  const initial = draftAutomation([], {
-    trigger: {
-      kind: 'segment',
-      segmentId: EDITED.id,
-      segmentName: 'Reviewed audience',
-      segmentRevision: 1,
-      condition: REVIEWED,
-      entryPolicy: 'once',
-      cooldownHours: 1,
-    },
-  })
-  const revised = draftAutomation([], {
-    trigger: {
-      kind: 'segment',
-      segmentId: EDITED.id,
-      segmentName: EDITED.name,
-      segmentRevision: EDITED.revision,
-      condition: EDITED.condition,
-      entryPolicy: 'once',
-      cooldownHours: 1,
-    },
-  })
+  const initial = draftAutomation([], { trigger: segmentTrigger(1) })
+  const followed = draftAutomation([], { trigger: segmentTrigger(null, EDITED.name) })
   let stored: SiteAutomationResource = {
     ...initial,
     activityState: 'active',
@@ -84,7 +78,7 @@ test('keeps the live Segment copy until the refreshed draft is published', async
       stored = {
         ...stored,
         publicationDecision: 'publish',
-        draft: revised.draft && { ...revised.draft, number: 2 },
+        draft: followed.draft && { ...followed.draft, number: 2 },
         revision: 2,
       }
       return HttpResponse.json(stored)
@@ -96,7 +90,10 @@ test('keeps the live Segment copy until the refreshed draft is published', async
       publications.push(await request.json())
       stored = {
         ...stored,
-        live: stored.draft,
+        live: stored.draft && {
+          ...stored.draft,
+          trigger: segmentTrigger(NEWER.version, EDITED.name),
+        },
         publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 3,
@@ -104,32 +101,41 @@ test('keeps the live Segment copy until the refreshed draft is published', async
       }
       return HttpResponse.json(stored)
     }),
-    handleSiteSegmentsGet({ body: EDITED }),
-    handleSiteSegmentsList({ body: page([EDITED]) }),
+    handleSiteSegmentsGet({ body: NEWER }),
+    handleSiteSegmentsList({ body: page([NEWER]) }),
+    handleSiteSegmentVersionsGet({
+      body: { number: 1, condition: PINNED, author: null, createdAt: TIMESTAMPS.createdAt },
+    }),
     handleSiteSegmentsPreview(async ({ request }) => {
       previews.push(await request.json())
       return HttpResponse.json({ count: 4, unknownEngagement: 0 })
     }),
   )
 
-  await nodeButton(screen, 'Trigger', 'Reviewed audience').click()
+  await nodeButton(screen, 'Trigger', 'Live audience').click()
   const trigger = panelOf(screen, 'Trigger')
-  await expect.element(trigger.getByText('The source segment has changed.')).toBeVisible()
   await expect
-    .element(trigger.getByRole('button', { name: 'Refresh reviewed segment' }))
+    .element(trigger.getByText('Observing version 1 of the segment, pinned at Publish'))
     .toBeVisible()
+  await expect
+    .element(
+      trigger.getByText('The segment has a newer version (2). Publishing the draft adopts it.'),
+    )
+    .toBeVisible()
+  await expect.element(trigger.getByRole('button', { name: /refresh/i })).not.toBeInTheDocument()
   await expectAccessible()
   await trigger.getByRole('button', { name: 'Preview segment' }).click()
   await expect.element(trigger.getByText(/4 matching contacts/)).toBeVisible()
-  expect(previews).toEqual([{ condition: REVIEWED }])
-  await trigger.getByRole('button', { name: 'Refresh reviewed segment' }).click()
+  expect(previews).toEqual([{ condition: PINNED }])
   await save(screen)
   await expect
     .poll(() => updates)
-    .toMatchObject([{ trigger: { kind: 'segment', segmentId: EDITED.id, refresh: true } }])
-  await expect.element(nodeButton(screen, 'Trigger', EDITED.name)).toBeVisible()
-  await expect.element(screen.getByText('Live version 1')).toBeVisible()
+    .toEqual([expect.objectContaining({ trigger: expect.objectContaining({ kind: 'segment' }) })])
+  expect(JSON.stringify(updates)).not.toContain('refresh')
   await expect.element(screen.getByText('Unpublished changes')).toBeVisible()
+  await expect
+    .element(trigger.getByText('Follows the latest version of the segment; publishing pins it'))
+    .toBeVisible()
   expect(publications).toEqual([])
 
   await screen.getByRole('button', { name: 'Publish' }).click()
@@ -144,19 +150,9 @@ test('keeps the live Segment copy until the refreshed draft is published', async
     .toBeVisible()
 })
 
-test('selects a saved segment and displays its reviewed copy after saving', async () => {
+test('selects a saved segment and names it by its current name after saving', async () => {
   const selected: SiteUpdateAutomationInput[] = []
-  const reviewed = draftAutomation([], {
-    trigger: {
-      kind: 'segment',
-      segmentId: EDITED.id,
-      segmentName: EDITED.name,
-      segmentRevision: EDITED.revision,
-      condition: EDITED.condition,
-      entryPolicy: 'once',
-      cooldownHours: 1,
-    },
-  })
+  const reviewed = draftAutomation([], { trigger: segmentTrigger(null, EDITED.name) })
   const { screen } = await renderEditor(
     draftAutomation([]),
     handleSiteSegmentsList({ body: page([EDITED]) }),
@@ -205,15 +201,7 @@ test.each(observationCases)(
   'shows $name for the live segment trigger',
   async ({ observation, announcement }) => {
     const draft = draftAutomation([], {
-      trigger: {
-        kind: 'segment',
-        segmentId: EDITED.id,
-        segmentName: 'Reviewed audience',
-        segmentRevision: 1,
-        condition: REVIEWED,
-        entryPolicy: 'once',
-        cooldownHours: 1,
-      },
+      trigger: segmentTrigger(1),
     })
     const { screen } = await renderEditor(
       {

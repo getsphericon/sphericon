@@ -19,6 +19,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Segment,
         #pragma warning restore CS1591
+        [EnumMember(Value = "segmentErasure")]
+        #pragma warning disable CS1591
+        SegmentErasure,
+        #pragma warning restore CS1591
         [EnumMember(Value = "rule")]
         #pragma warning disable CS1591
         Rule,
@@ -26,6 +30,10 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "enrollment")]
         #pragma warning disable CS1591
         Enrollment,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsiteForm")]
+        #pragma warning disable CS1591
+        OnsiteForm,
         #pragma warning restore CS1591
     }
 }

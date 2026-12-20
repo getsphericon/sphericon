@@ -9,6 +9,7 @@ import {
   handleSiteBroadcastsContinue,
   handleSiteBroadcastsUnarchive,
   handleSiteEmailBroadcastsGet,
+  handleSiteSegmentVersionsGet,
   handleSiteSegmentsGet,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
@@ -506,18 +507,37 @@ test('shows no orders or revenue until the first order sets the reporting curren
   await expect.element(screen.getByText('Revenue', { exact: true })).not.toBeInTheDocument()
 })
 
-test('names the segment a scheduled broadcast took its audience from, archived since', async () => {
+test('names the segment a scheduled broadcast pinned, archived since, with the pinned condition and the newer version', async () => {
   worker.use(
     handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, sendState: 'scheduled', segmentId: testId(7) }),
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'scheduled',
+        segmentId: testId(7),
+        segmentVersion: 1,
+      }),
     ),
     handleSiteSegmentsGet(() =>
       HttpResponse.json({
         id: testId(7),
         name: 'Renewal audience',
+        version: 3,
+        condition: { kind: 'group', combinator: 'and', entries: [] },
         archivedAt: '2026-10-01T00:00:00Z',
         createdAt: '2026-09-01T00:00:00Z',
         updatedAt: '2026-10-01T00:00:00Z',
+      }),
+    ),
+    handleSiteSegmentVersionsGet(() =>
+      HttpResponse.json({
+        number: 1,
+        condition: {
+          kind: 'group',
+          combinator: 'and',
+          entries: [{ kind: 'tag', name: 'renewal-due', operator: 'has' }],
+        },
+        author: null,
+        createdAt: '2026-09-01T00:00:00Z',
       }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
@@ -527,6 +547,44 @@ test('names the segment a scheduled broadcast took its audience from, archived s
 
   await expect.element(screen.getByText('Audience: segment Renewal audience')).toBeInTheDocument()
   await expect.element(screen.getByText('Archived', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Conditions: Has tag "renewal-due"')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('The segment has changed since (version 3)'))
+    .toBeInTheDocument()
+})
+
+test('shows the latest condition of the segment of a draft, with no newer-version mark', async () => {
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'draft',
+        segmentId: testId(7),
+        segmentVersion: null,
+      }),
+    ),
+    handleSiteSegmentsGet(() =>
+      HttpResponse.json({
+        id: testId(7),
+        name: 'Renewal audience',
+        version: 3,
+        condition: {
+          kind: 'group',
+          combinator: 'and',
+          entries: [{ kind: 'tag', name: 'latest-tag', operator: 'has' }],
+        },
+        archivedAt: null,
+        createdAt: '2026-09-01T00:00:00Z',
+        updatedAt: '2026-10-01T00:00:00Z',
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByText('Conditions: Has tag "latest-tag"')).toBeInTheDocument()
+  await expect.element(screen.getByText(/has changed since/)).not.toBeInTheDocument()
 })
 
 test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {

@@ -86,6 +86,7 @@ export function TriggerPanel({
       {trigger.kind === 'segment' && (
         <SegmentTriggerControl
           segment={trigger.segment}
+          live={trigger.liveSegment}
           onChange={(segment) =>
             change('segmentId', segment ? { segment } : { segment: undefined })
           }

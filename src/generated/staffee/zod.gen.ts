@@ -777,8 +777,10 @@ export const zUsedByKind = z.enum([
   'broadcast',
   'automation',
   'segment',
+  'segmentErasure',
   'rule',
-  'enrollment'
+  'enrollment',
+  'onsiteForm'
 ]);
 
 /**
@@ -810,6 +812,12 @@ export const zProblemDetails = z.object({
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
 });
+
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export const zVersionNumber = z.int();
 
 /**
  * Page number (1-based)

@@ -196,7 +196,7 @@ func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
 }
 
 func TestPlanFailsOnABrokenSegment(t *testing.T) {
-	// A draft takes the copy of its Segment's Condition as it leaves draft (ADR 0065): a Segment it
+	// A draft pins its Segment's latest version as it leaves draft (ADR 0316): a Segment it
 	// cannot read refuses the move, and the draft stays a draft.
 	t.Run("segment of another workspace", func(t *testing.T) {
 		// No Broadcast can point at another Workspace's Segment: the database refuses the write,
@@ -209,7 +209,7 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 		assert.True(t, ent.IsConstraintError(err), "a foreign key refuses it: %v", err)
 	})
 
-	t.Run("sending broadcast whose condition was never copied", func(t *testing.T) {
+	t.Run("sending broadcast that pinned no segment version", func(t *testing.T) {
 		d := newRelayDelivery(t, time.Now)
 
 		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelaySendingNoConditionID)

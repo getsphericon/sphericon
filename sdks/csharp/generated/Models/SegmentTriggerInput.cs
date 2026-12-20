@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+    /// Select a saved Segment. The draft follows the segment&apos;s latest version, and Publish pins it.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SegmentTriggerInput : IBackedModel, IParsable
@@ -33,12 +33,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentTriggerInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
-        }
-        /// <summary>Replace the reviewed audience with the Segment&apos;s current Condition and source metadata.</summary>
-        public bool? Refresh
-        {
-            get { return BackingStore?.Get<bool?>("refresh"); }
-            set { BackingStore?.Set("refresh", value); }
         }
         /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -64,7 +58,6 @@ namespace Sphericon.Generated.Models
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
             CooldownHours = 1;
             EntryPolicy = global::Sphericon.Generated.Models.EntryPolicy.Once;
-            Refresh = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -87,7 +80,6 @@ namespace Sphericon.Generated.Models
                 { "cooldownHours", n => { CooldownHours = n.GetIntValue(); } },
                 { "entryPolicy", n => { EntryPolicy = n.GetEnumValue<global::Sphericon.Generated.Models.EntryPolicy>(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SegmentTriggerInput_kind>(); } },
-                { "refresh", n => { Refresh = n.GetBoolValue(); } },
                 { "segmentId", n => { SegmentId = n.GetStringValue(); } },
             };
         }
@@ -101,7 +93,6 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("cooldownHours", CooldownHours);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryPolicy>("entryPolicy", EntryPolicy);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SegmentTriggerInput_kind>("kind", Kind);
-            writer.WriteBoolValue("refresh", Refresh);
             writer.WriteStringValue("segmentId", SegmentId);
         }
     }

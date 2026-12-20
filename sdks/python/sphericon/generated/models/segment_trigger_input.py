@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class SegmentTriggerInput(BackedModel, Parsable):
     """
-    Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+    Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -23,8 +23,6 @@ class SegmentTriggerInput(BackedModel, Parsable):
 
     # Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,ever; `again` enrolls it again once its previous enrollment ended, however it ended, and thecooldown from that enrollment's beginning passed. Either way a contact has at most one activeenrollment in an automation, or one per value of its Enrollment key, by which the policy and thecooldown then count.
     entry_policy: Optional[EntryPolicy] = EntryPolicy("once")
-    # Replace the reviewed audience with the Segment's current Condition and source metadata.
-    refresh: Optional[bool] = False
     # The kind property
     kind: Optional[SegmentTriggerInput_kind] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
@@ -56,7 +54,6 @@ class SegmentTriggerInput(BackedModel, Parsable):
             "cooldownHours": lambda n : setattr(self, 'cooldown_hours', n.get_int_value()),
             "entryPolicy": lambda n : setattr(self, 'entry_policy', n.get_enum_value(EntryPolicy)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(SegmentTriggerInput_kind)),
-            "refresh": lambda n : setattr(self, 'refresh', n.get_bool_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
         }
         return fields
@@ -72,7 +69,6 @@ class SegmentTriggerInput(BackedModel, Parsable):
         writer.write_int_value("cooldownHours", self.cooldown_hours)
         writer.write_enum_value("entryPolicy", self.entry_policy)
         writer.write_enum_value("kind", self.kind)
-        writer.write_bool_value("refresh", self.refresh)
         writer.write_str_value("segmentId", self.segment_id)
     
 

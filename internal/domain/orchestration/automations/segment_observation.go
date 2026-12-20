@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -37,7 +36,7 @@ var _ = db.Declare(db.Fault("automation_segment_observations_cursor_contact",
 
 // loadSegmentObservation completes write responses assembled by the shared versioned lifecycle.
 func loadSegmentObservation(ctx context.Context, s *ent.Scoped, a *ent.Automation) error {
-	if !active(a) || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+	if !active(a) || a.LiveVersion() == nil || a.LiveVersion().TriggerSegmentID == nil {
 		return nil
 	}
 	cur, err := s.AutomationOccurrenceCursor().Query().
@@ -50,24 +49,29 @@ func loadSegmentObservation(ctx context.Context, s *ent.Scoped, a *ent.Automatio
 }
 
 func (m *Module) prepareSegmentObservation(ctx context.Context, s *ent.Scoped, next, previous *ent.AutomationVersion, active bool, now time.Time) error {
-	if next.TriggerSegment == nil && (previous == nil || previous.TriggerSegment == nil) {
+	if next.TriggerSegmentID == nil && (previous == nil || previous.TriggerSegmentID == nil) {
 		return nil
 	}
-	if active && previous != nil && previous.TriggerSegment != nil && next.TriggerSegment != nil &&
-		jsonvalue.Same(previous.TriggerSegment.Condition, next.TriggerSegment.Condition) {
+	// The pinned Segment and version decide, not the Condition text or the Segment's name: a rename
+	// keeps the observation, and a Publish that pins a new version starts a silent baseline (ADR 0316).
+	if active && previous != nil && samePin(previous, next) {
 		return nil
 	}
 	if err := deleteOccurrenceCursor(ctx, s, next.AutomationID); err != nil {
 		return err
 	}
-	if next.TriggerSegment == nil {
+	if next.TriggerSegmentID == nil {
 		return nil
 	}
-	plan, zone, workspaceZone, err := segmentObservationPlan(ctx, s, next.TriggerSegment.Condition)
+	cond, err := pinnedCondition(ctx, s, next)
 	if err != nil {
 		return err
 	}
-	matches, err := m.conditions.CompileSegmentAt(ctx, s, next.TriggerSegment.Condition, condition.Observation{At: now, Zone: zone})
+	plan, zone, workspaceZone, err := segmentObservationPlan(ctx, s, cond)
+	if err != nil {
+		return err
+	}
+	matches, err := m.conditions.CompileSegmentAt(ctx, s, cond, condition.Observation{At: now, Zone: zone})
 	if err != nil {
 		return err
 	}
@@ -163,7 +167,7 @@ func clearSegmentObservation(ctx context.Context, s *ent.Scoped, automationID in
 	_, err := s.AutomationOccurrenceCursor().Delete().
 		Where(automationoccurrencecursor.AutomationID(automationID),
 			automationoccurrencecursor.HasAutomationWith(
-				automation.HasLiveVersionWith(automationversion.TriggerSegmentNotNil()),
+				automation.HasLiveVersionWith(automationversion.TriggerSegmentIDNotNil()),
 			)).Exec(ctx)
 	return err
 }
@@ -174,7 +178,10 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 		return nil
 	}
 	live := a.LiveVersion()
-	cond := live.TriggerSegment.Condition
+	cond, err := pinnedCondition(ctx, s, live)
+	if err != nil {
+		return err
+	}
 	plan, zone, workspaceZone, err := segmentObservationPlan(ctx, s, cond)
 	if err != nil {
 		return err
@@ -185,7 +192,7 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 	}
 	gap := now.Sub(cursor.DecidedThroughAt) > lateBound
 	scan := segmentScan{
-		cursor: cursor, version: live, now: now, matches: matches, plan: plan, zone: zone,
+		cursor: cursor, version: live, cond: cond, now: now, matches: matches, plan: plan, zone: zone,
 		baseline: gap || !optional.Equal(cursor.WorkspaceZone, workspaceZone),
 	}
 	for after := int64(0); ; {
@@ -215,6 +222,7 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 type segmentScan struct {
 	cursor   *ent.AutomationOccurrenceCursor
 	version  *ent.AutomationVersion
+	cond     conditiontree.Segment
 	now      time.Time
 	matches  predicate.Contact
 	plan     condition.SegmentEntryObservation
@@ -234,7 +242,7 @@ func (m *StepExecution) observeSegmentContact(ctx context.Context, s *ent.Scoped
 		}
 		return m.enroll(ctx, ts, pub, scan.version.AutomationID, contactID, origin{OccurredAt: scan.now},
 			func(a *ent.Automation, _ *ent.Contact, o *origin) (bool, error) {
-				if !active(a) || a.LiveVersion().TriggerSegment == nil {
+				if !active(a) || a.LiveVersion().TriggerSegmentID == nil || !samePin(a.LiveVersion(), scan.version) {
 					return false, nil
 				}
 				cur, err := ts.AutomationOccurrenceCursor().Get(ctx, scan.cursor.ID)
@@ -300,7 +308,7 @@ func (scan segmentScan) contact(ctx context.Context, s *ent.Scoped, id int64, o 
 		return false, nil
 	}
 	o.Cause = bySegment{observation: segmenttrigger.Entry{
-		Revision: scan.version.TriggerSegment.Revision, ObservedAt: scan.now,
+		Version: *scan.version.TriggerSegmentVersion, ObservedAt: scan.now,
 	}}
 	o.Chain = evidence.AutomationChain
 	return true, nil
@@ -378,7 +386,7 @@ func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int
 		verdict != segmentverdict.VerdictInside {
 		return nil, next, nil
 	}
-	before, err := conditions.CompileSegmentAt(ctx, s, scan.version.TriggerSegment.Condition, condition.Observation{At: previous.ObservedAt, Zone: scan.zone})
+	before, err := conditions.CompileSegmentAt(ctx, s, scan.cond, condition.Observation{At: previous.ObservedAt, Zone: scan.zone})
 	if err != nil {
 		return nil, 0, err
 	}

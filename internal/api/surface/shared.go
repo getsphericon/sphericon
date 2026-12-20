@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
@@ -88,6 +89,7 @@ type Shared struct {
 	Segments       *segments.Module
 	SegmentSaving  *segmentsaving.UseCase
 	SegmentPreview *segmentpreview.UseCase
+	SegmentUses    *segmentuses.UseCase
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
 	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).

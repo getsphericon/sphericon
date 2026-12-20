@@ -85,6 +85,9 @@ type Mutation struct {
 	segment_authors                          map[int64]struct{}
 	removedsegment_authors                   map[int64]struct{}
 	clearedsegment_authors                   bool
+	segment_versions                         map[int64]struct{}
+	removedsegment_versions                  map[int64]struct{}
+	clearedsegment_versions                  bool
 	segment_erasures                         map[int64]struct{}
 	removedsegment_erasures                  map[int64]struct{}
 	clearedsegment_erasures                  bool
@@ -1951,6 +1954,60 @@ func (m *Mutation) ResetSegmentAuthors() {
 	m.segment_authors = nil
 	m.clearedsegment_authors = false
 	m.removedsegment_authors = nil
+}
+
+// AddSegmentVersionIDs adds the "segment_versions" edge to the SegmentVersion entity by ids.
+func (m *Mutation) AddSegmentVersionIDs(ids ...int64) {
+	if m.segment_versions == nil {
+		m.segment_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.segment_versions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSegmentVersions clears the "segment_versions" edge to the SegmentVersion entity.
+func (m *Mutation) ClearSegmentVersions() {
+	m.clearedsegment_versions = true
+}
+
+// SegmentVersionsCleared reports if the "segment_versions" edge to the SegmentVersion entity was cleared.
+func (m *Mutation) SegmentVersionsCleared() bool {
+	return m.clearedsegment_versions
+}
+
+// RemoveSegmentVersionIDs removes the "segment_versions" edge to the SegmentVersion entity by IDs.
+func (m *Mutation) RemoveSegmentVersionIDs(ids ...int64) {
+	if m.removedsegment_versions == nil {
+		m.removedsegment_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.segment_versions, ids[i])
+		m.removedsegment_versions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSegmentVersions returns the removed IDs of the "segment_versions" edge to the SegmentVersion entity.
+func (m *Mutation) RemovedSegmentVersionsIDs() (ids []int64) {
+	for id := range m.removedsegment_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SegmentVersionsIDs returns the "segment_versions" edge IDs in the mutation.
+func (m *Mutation) SegmentVersionsIDs() (ids []int64) {
+	for id := range m.segment_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSegmentVersions resets all changes to the "segment_versions" edge.
+func (m *Mutation) ResetSegmentVersions() {
+	m.segment_versions = nil
+	m.clearedsegment_versions = false
+	m.removedsegment_versions = nil
 }
 
 // AddSegmentErasureIDs adds the "segment_erasures" edge to the SegmentErasure entity by ids.
@@ -7789,7 +7846,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 98)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7807,6 +7864,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.segment_authors != nil {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.segment_versions != nil {
+		edges = append(edges, EdgeSegmentVersions)
 	}
 	if m.segment_erasures != nil {
 		edges = append(edges, EdgeSegmentErasures)
@@ -8121,6 +8181,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeSegmentAuthors:
 		ids := make([]ent.Value, 0, len(m.segment_authors))
 		for id := range m.segment_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentVersions:
+		ids := make([]ent.Value, 0, len(m.segment_versions))
+		for id := range m.segment_versions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8672,7 +8738,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 98)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8690,6 +8756,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedsegment_authors != nil {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.removedsegment_versions != nil {
+		edges = append(edges, EdgeSegmentVersions)
 	}
 	if m.removedsegment_erasures != nil {
 		edges = append(edges, EdgeSegmentErasures)
@@ -8998,6 +9067,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeSegmentAuthors:
 		ids := make([]ent.Value, 0, len(m.removedsegment_authors))
 		for id := range m.removedsegment_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentVersions:
+		ids := make([]ent.Value, 0, len(m.removedsegment_versions))
+		for id := range m.removedsegment_versions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9541,7 +9616,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 98)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9559,6 +9634,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedsegment_authors {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.clearedsegment_versions {
+		edges = append(edges, EdgeSegmentVersions)
 	}
 	if m.clearedsegment_erasures {
 		edges = append(edges, EdgeSegmentErasures)
@@ -9852,6 +9930,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegments
 	case EdgeSegmentAuthors:
 		return m.clearedsegment_authors
+	case EdgeSegmentVersions:
+		return m.clearedsegment_versions
 	case EdgeSegmentErasures:
 		return m.clearedsegment_erasures
 	case EdgeSegmentErasureCandidates:
@@ -10073,6 +10153,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeSegmentAuthors:
 		m.ResetSegmentAuthors()
+		return nil
+	case EdgeSegmentVersions:
+		m.ResetSegmentVersions()
 		return nil
 	case EdgeSegmentErasures:
 		m.ResetSegmentErasures()

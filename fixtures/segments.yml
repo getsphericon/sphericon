@@ -2,6 +2,7 @@
 # DO NOT change them. New rule segments use the JSON combinator definition format.
 - id: 1 # fixture: SegmentActive
   revision: 1
+  version: 1
   name: Active subscribers
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
   workspace_id: 1
@@ -9,6 +10,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 2 # fixture: SegmentNewsletter
   revision: 1
+  version: 1
   name: Newsletter subscribers
   workspace_id: 1
   created_at: '2026-01-02 00:00:00'
@@ -17,6 +19,7 @@
 # --- CodeBasics segments ---
 - id: 100 # fixture: SegmentProPlan
   revision: 1
+  version: 1
   name: Pro & team members
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}'
   workspace_id: 1
@@ -24,6 +27,7 @@
   updated_at: '{{daysAgo 10}}'
 - id: 101 # fixture: SegmentCompletedCourse
   revision: 1
+  version: 1
   name: Completed a course
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"neq","value":"0"}}]}'
   workspace_id: 1
@@ -31,6 +35,7 @@
   updated_at: '{{daysAgo 12}}'
 - id: 102 # fixture: SegmentBlackFriday
   revision: 1
+  version: 1
   name: Black Friday 2026 audience
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
@@ -38,6 +43,7 @@
 # Rule that no contact matches — anchors the empty-audience broadcast (id 104).
 - id: 103
   revision: 1
+  version: 1
   name: Unreachable plan
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"__none__"}}]}'
   workspace_id: 1
@@ -46,6 +52,7 @@
 # Used only by a failed broadcast (id 103): history, so it does not block an archive (ADR 0100).
 - id: 104 # fixture: SegmentRetired
   revision: 1
+  version: 1
   name: Retired audience
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -53,6 +60,7 @@
 # Names the Tag "newsletter" in a rule, so that Tag cannot be deleted while it exists (ADR 0049).
 - id: 105 # fixture: SegmentNewsletterReaders
   revision: 1
+  version: 1
   name: Newsletter readers
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"newsletter","operator":"has"}]}]}'
   workspace_id: 1
@@ -61,6 +69,7 @@
 # The Contacts with no Telegram chat bound, in person or through a Visitor (ADR 0074).
 - id: 7400 # fixture: SegmentWithoutTelegram
   revision: 1
+  version: 1
   name: Not on Telegram
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]}]}'
   workspace_id: 1
@@ -69,15 +78,18 @@
 # Archived (ADR 0100), and the sent broadcast 107 still points at it.
 - id: 106 # fixture: SegmentArchived
   revision: 1
+  version: 1
   name: Archived audience
   workspace_id: 1
   archived_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 5}}'
 # The Segment of origin of the scheduled Broadcast 109, edited since: the Broadcast keeps the
-# Condition it copied when it was scheduled (ADR 0065), so this Segment is free to edit and archive.
+# version 1 it pinned when it was scheduled (ADR 0316), which names the tag renewal-due; the latest
+# version, 2, names none. So this Segment is free to edit and archive.
 - id: 107 # fixture: SegmentRenewalAudience
-  revision: 1
+  revision: 2
+  version: 2
   name: Renewal audience
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -86,6 +98,7 @@
 # A countable System event nested in a Segment cannot drive Automation entry.
 - id: 108 # fixture: SegmentMessageSentAudience
   revision: 1
+  version: 1
   name: Accepted message audience
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}'
   workspace_id: 1
@@ -95,6 +108,7 @@
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: SegmentGlobex
   revision: 1
+  version: 1
   name: Globex only
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
@@ -103,6 +117,7 @@
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
 - id: 20001
   revision: 1
+  version: 1
   name: 'Almost customers'
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}},{"kind":"event","selection":{"kind":"customer","action":"viewed_pricing"},"operator":"atLeast","times":1,"withinDays":14},{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":30}]}'
   workspace_id: 20
@@ -110,6 +125,7 @@
   updated_at: '{{hoursAgo 360}}'
 - id: 20002
   revision: 1
+  version: 1
   name: 'Pro & team members'
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
   workspace_id: 20
@@ -117,6 +133,7 @@
   updated_at: '{{hoursAgo 552}}'
 - id: 20003
   revision: 1
+  version: 1
   name: 'Completed a course'
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"neq","value":"0"}}]}'
   workspace_id: 20
@@ -124,6 +141,7 @@
   updated_at: '{{hoursAgo 480}}'
 - id: 20004
   revision: 1
+  version: 1
   name: 'Black Friday audience'
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"newsletter","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"team"}}]}'
   workspace_id: 20
@@ -131,6 +149,7 @@
   updated_at: '{{hoursAgo 48}}'
 - id: 20005
   revision: 1
+  version: 1
   name: 'Webinar attendees, not yet paying'
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}}]}'
   workspace_id: 20
@@ -138,6 +157,7 @@
   updated_at: '{{hoursAgo 192}}'
 - id: 20006
   revision: 1
+  version: 1
   name: 'At risk of churning'
   condition: '{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"churn-risk","operator":"has"},{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"free"}},{"kind":"event","selection":{"kind":"customer","action":"lesson_completed"},"operator":"atMost","times":0,"withinDays":30}]}]}'
   workspace_id: 20
@@ -147,6 +167,7 @@
 # Capton (workspace 63): the three Contacts who live in Capton, the audience of both its Broadcasts.
 - id: 20010 # fixture: SegmentCapton
   revision: 1
+  version: 1
   name: Lives in Capton
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
   workspace_id: 63
@@ -157,6 +178,7 @@
 # SMS opt-out) and its negation.
 - id: 7500 # fixture: SegmentTyrellTextable
   revision: 1
+  version: 1
   name: Can be texted
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   workspace_id: 56
@@ -164,6 +186,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 7501 # fixture: SegmentTyrellUntextable
   revision: 1
+  version: 1
   name: Cannot be texted
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive"]}]}'
   workspace_id: 56
@@ -174,6 +197,7 @@
 # that has_it is there, which every type takes.
 - id: 7700 # fixture: SegmentDuffEndsSoon
   revision: 1
+  version: 1
   name: Ends soon
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"ends_on","test":{"kind":"moment","operator":"after","day":"2025-12-31"}}]}'
   workspace_id: 94
@@ -181,6 +205,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 7701
   revision: 1
+  version: 1
   name: Has it
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"has_it","test":{"kind":"presence","operator":"set"}}]}'
   workspace_id: 94
@@ -189,6 +214,7 @@
 # Krusty (workspace 95): its numbers in the Bay Area.
 - id: 7720 # fixture: SegmentKrustyBayArea
   revision: 1
+  version: 1
   name: Bay Area numbers
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"phone","test":{"kind":"text","operator":"beginsWith","value":"+1415555"}}]}'
   workspace_id: 95
@@ -198,6 +224,7 @@
 # holds Ben, Eve and Fay, each in one chat of Lacuna's bot, and Cal, in none of it.
 - id: 7740 # fixture: SegmentLacunaTextham
   revision: 1
+  version: 1
   name: Lives in Textham
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Textham"}}]}'
   workspace_id: 96
@@ -205,6 +232,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 7741 # fixture: SegmentLacunaChatham
   revision: 1
+  version: 1
   name: Lives in Chatham
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chatham"}}]}'
   workspace_id: 96
@@ -214,6 +242,7 @@
 # Ann alone while everyone is tracked.
 - id: 5800 # fixture: SegmentMassiveUnengaged
   revision: 1
+  version: 1
   name: Opened no email in 90 days
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}'
   workspace_id: 58
@@ -224,90 +253,105 @@
 # whose Condition is the empty one (ADR 0202).
 - id: 60001 # fixture: SegmentAllContactsAcme
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60002 # fixture: SegmentAllContactsGlobex
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60003 # fixture: SegmentAllContactsInitech
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60004 # fixture: SegmentAllContactsUmbrella
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60005 # fixture: SegmentAllContactsHooli
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60020 # fixture: SegmentAllContactsBrightpath
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 20
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60060 # fixture: SegmentAllContactsDunder
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 60
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60061 # fixture: SegmentAllContactsGotham
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 61
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60075 # fixture: SegmentAllContactsBazaar
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 75
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60076 # fixture: SegmentAllContactsEmporium
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60077 # fixture: SegmentAllContactsMercado
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 77
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60078 # fixture: SegmentAllContactsSouk
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 78
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60083 # fixture: SegmentAllContactsMeridian
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60085 # fixture: SegmentAllContactsPinewood
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 85
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 60096 # fixture: SegmentAllContactsLacuna
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
@@ -316,6 +360,7 @@
 # Brightpath (workspace 20): SMS workshops and the Telegram study club.
 - id: 22001
   revision: 1
+  version: 1
   name: SMS workshop subscribers
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   workspace_id: 20
@@ -323,6 +368,7 @@
   updated_at: '{{hoursAgo 240}}'
 - id: 22002
   revision: 1
+  version: 1
   name: Study club members on Telegram
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
   workspace_id: 20
@@ -332,6 +378,7 @@
 # Brightpath's spring webinar audience, kept with the invitation that went to it.
 - id: 25001
   revision: 1
+  version: 1
   name: Spring webinar attendees
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"}]}'
   archived_at: '{{daysAgo 14}}'
@@ -341,24 +388,28 @@
 # Postless, PostlessBare, PostlessSms and Lapsed: the Segments.
 - id: 900100 # fixture: SegmentPostlessAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 900200 # fixture: SegmentPostlessBareAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 900300 # fixture: SegmentPostlessSmsAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 900400 # fixture: SegmentLapsedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900400
   created_at: '2026-01-01 00:00:00'
@@ -366,6 +417,7 @@
 # Reach and Controlled: the Segments.
 - id: 904000 # fixture: SegmentReachPro
   revision: 1
+  version: 1
   name: Pro members
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}'
   workspace_id: 904000
@@ -373,6 +425,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 904100 # fixture: SegmentControlledAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 904100
   created_at: '2026-01-01 00:00:00'
@@ -380,6 +433,7 @@
 # Nobot: the Segments.
 - id: 901000 # fixture: SegmentNobotAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 901000
   created_at: '2026-01-01 00:00:00'
@@ -387,18 +441,21 @@
 # Frozen, Doomed and Razed: the Segments.
 - id: 902000 # fixture: SegmentFrozenAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 902000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 902100 # fixture: SegmentDoomedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 902100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 902200 # fixture: SegmentRazedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 902200
   created_at: '2026-01-01 00:00:00'
@@ -406,18 +463,21 @@
 # Dispatch, Muted and Patient: the Segments.
 - id: 903100 # fixture: SegmentDispatchAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 903100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 903200 # fixture: SegmentMutedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 903200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 903400 # fixture: SegmentPatientAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 903400
   created_at: '2026-01-01 00:00:00'
@@ -425,6 +485,7 @@
 # Postmaster: the Segments.
 - id: 980020 # fixture: SegmentPostmasterAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 980020
   created_at: '2026-01-01 00:00:00'
@@ -432,12 +493,14 @@
 # Noticing's and Scheduled's segments: everyone, and the three Contacts who live in Scheduled.
 - id: 980060 # fixture: SegmentNoticingAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 980060
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 980070 # fixture: SegmentScheduled
   revision: 1
+  version: 1
   name: Lives in Scheduled
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Scheduled"}}]}'
   workspace_id: 980070
@@ -446,24 +509,28 @@
 # BcRelay, BcThrottle, BcPacer, BcSendcapOpen and BcSendcapHeld: the Segments.
 - id: 920000 # fixture: SegmentBcRelayAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 920000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 920200 # fixture: SegmentBcThrottleAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 920200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 920300 # fixture: SegmentBcPacerAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 920300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 920500 # fixture: SegmentBcSendcapOpen
   revision: 1
+  version: 1
   name: Lives in Opentown
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
   workspace_id: 920500
@@ -471,6 +538,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 920520 # fixture: SegmentBcSendcapHeld
   revision: 1
+  version: 1
   name: Lives in Heldtown
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
   workspace_id: 920520
@@ -479,12 +547,14 @@
 # Paced, Pacer and Capped: the Segments.
 - id: 910100 # fixture: SegmentPacedAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 910100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 910101 # fixture: SegmentPacedNobody
   revision: 1
+  version: 1
   name: Nobody
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"unset"}}]}'
   workspace_id: 910100
@@ -492,12 +562,14 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 910300 # fixture: SegmentPacerAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 910301 # fixture: SegmentPacerChatham
   revision: 1
+  version: 1
   name: Chatham
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chatham"}}]}'
   workspace_id: 910300
@@ -505,6 +577,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 910200 # fixture: SegmentCappedAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 910200
   created_at: '2026-01-01 00:00:00'
@@ -512,6 +585,7 @@
 # Spelling (workspace 950016): the Segment of members tagged vip.
 - id: 950016 # fixture: SegmentSpellingVips
   revision: 1
+  version: 1
   name: VIPs
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}'
   workspace_id: 950016
@@ -520,78 +594,91 @@
 # DomOptIn and DomDeferred: the all-contacts Segment of each Broadcast.
 - id: 950060 # fixture: SegmentDomOptInAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950060
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950061 # fixture: SegmentDomDeferredAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950061
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950062 # fixture: SegmentDomCap1All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950062
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950063 # fixture: SegmentDomCap2All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950063
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950064 # fixture: SegmentDomCap1Day2All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950064
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950065 # fixture: SegmentDomCap2Sec1All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950065
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950066 # fixture: SegmentDomNoCapAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950066
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950067 # fixture: SegmentDomInboxCapAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950067
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950068 # fixture: SegmentDomInboxLimitAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950068
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950069 # fixture: SegmentDomRouteAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950069
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950091 # fixture: SegmentDomWindow820All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950091
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950092 # fixture: SegmentDomWindowLateAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950092
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 950093 # fixture: SegmentDomTelegramAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 950093
   created_at: '2026-01-01 00:00:00'
@@ -599,36 +686,42 @@
 # Unrouted through Archiving: the Segments.
 - id: 946000 # fixture: SegmentUnroutedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 946000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 946100 # fixture: SegmentCeilingAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 946100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 946200 # fixture: SegmentThrottledAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 946200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 946300 # fixture: SegmentOvercapAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 946300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 946900 # fixture: SegmentOddregionAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 946900
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 947101 # fixture: SegmentCrackedMissingField
   revision: 1
+  version: 1
   name: Names a missing field
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}'
   workspace_id: 947100
@@ -636,6 +729,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 947102 # fixture: SegmentCrackedUndecodable
   revision: 1
+  version: 1
   name: Stored rule does not decode
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"nope"}]}'
   workspace_id: 947100
@@ -643,12 +737,14 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 947900 # fixture: SegmentHistoricAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 947900
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 947950 # fixture: SegmentArchivingAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 947950
   created_at: '2026-01-01 00:00:00'
@@ -656,12 +752,14 @@
 # DmTexter and DmSuspended: the Segments of every Contact.
 - id: 955100 # fixture: SegmentDmTexterAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 955100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 955200 # fixture: SegmentDmSuspendedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 955200
   created_at: '2026-01-01 00:00:00'
@@ -669,12 +767,14 @@
 # SxCursor: two Segments (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorSegmentA
   revision: 1
+  version: 1
   name: SxCursor segment A
   workspace_id: 944100
   created_at: '{{daysAgo 25}}'
   updated_at: '{{daysAgo 25}}'
 - id: 944102 # fixture: SxCursorSegmentB
   revision: 1
+  version: 1
   name: SxCursor segment B
   workspace_id: 944100
   created_at: '{{daysAgo 24}}'
@@ -684,6 +784,7 @@
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 12}}'
   revision: 1
+  version: 1
   name: 'Completed a course'
   condition: '{"combinator":"and","entries":[{"key":"courses_completed","kind":"customField","test":{"kind":"text","operator":"neq","value":"0"}}],"kind":"group"}'
   workspace_id: 985000
@@ -691,6 +792,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   revision: 1
+  version: 1
   name: 'Active subscribers'
   condition: '{"combinator":"and","entries":[{"attribute":"email","kind":"attribute","test":{"kind":"presence","operator":"set"}}],"kind":"group"}'
   workspace_id: 985000
@@ -698,12 +800,14 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   revision: 1
+  version: 1
   name: 'All contacts'
   condition: '{"combinator":"and","entries":[],"kind":"group"}'
   workspace_id: 985000
 # JcWindow: the Segment of all its Contacts.
 - id: 928030 # fixture: SegmentJcWindowAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 928030
   created_at: '2026-01-01 00:00:00'
@@ -711,6 +815,7 @@
 # OrWindowNY: Textham holds Bea, Uma and Sal, of whom only Bea can be texted.
 - id: 938051 # fixture: SegmentOrWindowNYTextham
   revision: 1
+  version: 1
   name: Lives in Textham
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Textham"}}]}'
   workspace_id: 938050
@@ -719,6 +824,7 @@
 # OrRelayFrozen: the Segment of every Contact.
 - id: 938060 # fixture: SegmentOrRelayFrozenAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 938060
   created_at: '2026-01-01 00:00:00'
@@ -726,6 +832,7 @@
 # JtAttnHeld: the Segment of all its Contacts.
 - id: 919100 # fixture: SegmentJtAttnHeldAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 919100
   created_at: '2026-01-01 00:00:00'
@@ -733,6 +840,7 @@
 # JcCap: the Segment of all its Contacts.
 - id: 919700 # fixture: SegmentJcCapAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 928230
   created_at: '2026-01-01 00:00:00'
@@ -740,6 +848,7 @@
 # JtTelegram: the Segment of its sent Broadcast (unsubscriberecording/telegram_test.go).
 - id: 919800 # fixture: SegmentJtTelegramAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 919400
   created_at: '2026-01-01 00:00:00'
@@ -747,6 +856,7 @@
 # TestSendFrozen: every Contact.
 - id: 992010 # fixture: SegmentTestSendFrozenAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 992010
   created_at: '2026-01-01 00:00:00'
@@ -754,6 +864,7 @@
 # CapEmail1.
 - id: 998000 # fixture: SegmentCapEmail1All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 998000
   created_at: '2026-01-01 00:00:00'
@@ -761,6 +872,7 @@
 # CapEmail3.
 - id: 998010 # fixture: SegmentCapEmail3All
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 998010
   created_at: '2026-01-01 00:00:00'
@@ -768,6 +880,7 @@
 # TestInboxDraft.
 - id: 1000000 # fixture: SegmentTestInboxDraftAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1000000
   created_at: '2026-01-01 00:00:00'
@@ -776,6 +889,7 @@
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400 # fixture: SegmentReaderMailAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1000400
   created_at: '2026-01-01 00:00:00'
@@ -784,6 +898,7 @@
 # MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
 - id: 1000410 # fixture: SegmentMailMixAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1000410
   created_at: '2026-01-01 00:00:00'
@@ -792,6 +907,7 @@
 # MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
 - id: 1000420 # fixture: SegmentMailUntrackedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1000420
   created_at: '2026-01-01 00:00:00'
@@ -799,6 +915,7 @@
 # Reachback: every Contact.
 - id: 1010000 # fixture: SegmentAllContactsReachback
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1010000
   created_at: '2026-01-01 00:00:00'
@@ -806,6 +923,7 @@
 # TrackChannels: the cities of its Contacts, one Segment each.
 - id: 1020000 # fixture: SegmentTrackChannelsRefusal
   revision: 1
+  version: 1
   name: Lives in Refusal
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Refusal"}}]}'
   workspace_id: 1020001
@@ -813,6 +931,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 1020001 # fixture: SegmentTrackChannelsGrant
   revision: 1
+  version: 1
   name: Lives in Grant
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Grant"}}]}'
   workspace_id: 1020001
@@ -820,6 +939,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 1020002 # fixture: SegmentTrackChannelsChat
   revision: 1
+  version: 1
   name: Lives in Chat
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chat"}}]}'
   workspace_id: 1020001
@@ -828,6 +948,7 @@
 # TextScheduled: everyone, the audience of its SMS Broadcast.
 - id: 1020003 # fixture: SegmentTextScheduledEveryone
   revision: 1
+  version: 1
   name: Everyone
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   workspace_id: 1020004
@@ -836,6 +957,7 @@
 # EmporiumWithdrawn: the audience of its Broadcast (orderrecording attribution_test.go).
 - id: 1040000 # fixture: SegmentAllContactsEmporiumWithdrawn
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1040000
   created_at: '2026-01-01 00:00:00'
@@ -843,6 +965,7 @@
 # SendRace: the audience of its draft Broadcast (integrationdeletion and sendingdomaindeletion workspace_lock_test.go).
 - id: 1040002 # fixture: SegmentAllContactsSendRace
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1040002
   created_at: '2026-01-01 00:00:00'
@@ -850,6 +973,7 @@
 # SqIdn: its All contacts Segment, which its draft Broadcast goes to.
 - id: 1060000 # fixture: SegmentAllContactsSqIdn
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1060000
   created_at: '2026-01-01 00:00:00'
@@ -857,18 +981,21 @@
 # SqConsent*: their All contacts Segments.
 - id: 1060030 # fixture: SegmentAllContactsSqConsentDenied
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1060030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 1060031 # fixture: SegmentAllContactsSqConsentDontTrack
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1060031
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 1060032 # fixture: SegmentAllContactsSqConsentGranted
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1060032
   created_at: '2026-01-01 00:00:00'
@@ -876,6 +1003,7 @@
 # SqWithdraw: its All contacts Segment.
 - id: 1090000 # fixture: SegmentAllContactsSqWithdraw
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1090000
   created_at: '2026-01-01 00:00:00'
@@ -883,12 +1011,14 @@
 # CapProbe.
 - id: 1110022 # fixture: SegmentCapProbeAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1110022
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 1150000 # fixture: SegmentAllContactsKanto
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
@@ -896,6 +1026,7 @@
 # BcZoned: all its Contacts.
 - id: 920700 # fixture: SegmentBcZonedAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 920700
   created_at: '2026-01-01 00:00:00'
@@ -903,6 +1034,7 @@
 # BcZonedCap: all its Contacts.
 - id: 920730 # fixture: SegmentBcZonedCapAll
   revision: 1
+  version: 1
   name: All
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
@@ -910,6 +1042,7 @@
 # Bounced: the Segment of every Contact.
 - id: 903500 # fixture: SegmentBouncedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 903500
   created_at: '2026-01-01 00:00:00'
@@ -917,6 +1050,7 @@
 # Surge: the Segment of the first two groups, 1,001 Contacts, which a Broadcast needs to be scheduled.
 - id: 903800 # fixture: SegmentSurgeFirstTwo
   revision: 1
+  version: 1
   name: First two groups
   condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}}]}'
   workspace_id: 903800
@@ -926,6 +1060,7 @@
 # Initech's two tagged Contacts exercise confirmed Segment Erasure (ADR 0283).
 - id: 60012 # fixture: SegmentErasureInitech
   revision: 1
+  version: 1
   name: Tagged Contacts
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"initech-shared","operator":"has"}]}'
   workspace_id: 3
@@ -934,6 +1069,7 @@
 
 - id: 60013 # fixture: SegmentErasureEmptyInitech
   revision: 1
+  version: 1
   name: Contacts at an unused address
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@empty.example.com"}}]}'
   workspace_id: 3
@@ -942,6 +1078,7 @@
 
 - id: 60014 # fixture: SegmentErasureUnblockedInitech
   revision: 1
+  version: 1
   name: Ben while not suppressed
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"ben@initech.test"}},{"kind":"channelState","channel":"email","operator":"isNot","states":["suppressed"]}]}'
   workspace_id: 3
@@ -950,6 +1087,7 @@
 
 - id: 1310000
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 1310000
   created_at: '2026-01-01 00:00:00'
@@ -957,6 +1095,7 @@
 # Unstated: its Segment.
 - id: 900500 # fixture: SegmentUnstatedAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900500
   created_at: '2026-01-01 00:00:00'
@@ -964,6 +1103,7 @@
 # UnstatedConfirming: its Segment.
 - id: 900600 # fixture: SegmentUnstatedConfirmingAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 900600
   created_at: '2026-01-01 00:00:00'
@@ -971,6 +1111,7 @@
 # Carried Confirmation (ADR 0274): Carrier's Segment of the Contacts that confirmed twice and now have the address seg-new (CarrySegment).
 - id: 2786001 # fixture: SegmentCarrierConfirmedLately
   revision: 1
+  version: 1
   name: Confirmed lately
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.confirmed","channels":["email"]},"operator":"atLeast","times":2,"withinDays":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}'
   workspace_id: 2786000
@@ -979,6 +1120,7 @@
 # BcTopic.
 - id: 971000 # fixture: SegmentBcTopicAll
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 971000
   created_at: '2026-01-01 00:00:00'
@@ -987,6 +1129,7 @@
 # The Form audience fixture publishes a copy of this all-contacts condition.
 - id: 974030
   revision: 1
+  version: 1
   name: All contacts
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
@@ -994,8 +1137,109 @@
 
 - id: 940000
   revision: 1
+  version: 1
   name: Enrollment target audience
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   workspace_id: 940000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bc cap workspaces: the Segments their sending Broadcasts pin.
+- id: 920409 # fixture: SegmentBcCap1All
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920429 # fixture: SegmentBcCap2All
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920449 # fixture: SegmentBcCap2SpentAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920469 # fixture: SegmentBcCap3All
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920489 # fixture: SegmentBcCap100All
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWindowNY, BcWindowLA and BcWindowBkk: the Segments of all their contacts, which the share outside the Sending window reads.
+- id: 938059 # fixture: SegmentOrWindowNYAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920609 # fixture: SegmentBcWindowLAAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920629 # fixture: SegmentBcWindowBkkAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 920620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Windowed: a Segment of all contacts, edited since to Ada alone, so the share outside the Sending window reads either version.
+- id: 992009 # fixture: SegmentWindowedAll
+  revision: 2
+  version: 2
+  name: Windowed contacts
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"phone","test":{"kind":"text","operator":"eq","value":"+16175559200"}}]}'
+  workspace_id: 992000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# Surge and BcCap2Spent: the Segments of the drafts whose audience their count is tested on.
+- id: 903801 # fixture: SegmentSurgeThreeDomains
+  revision: 1
+  version: 1
+  name: SurgeThreeDomains
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}}]}'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903802 # fixture: SegmentSurgeFourDomains
+  revision: 1
+  version: 1
+  name: SurgeFourDomains
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@four.surge.test"}}]}'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903803 # fixture: SegmentSurgeOneDomain
+  revision: 1
+  version: 1
+  name: SurgeOneDomain
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}}]}'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920448 # fixture: SegmentBcCap2SpentAlice
+  revision: 1
+  version: 1
+  name: BcCap2SpentAlice
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
+  workspace_id: 920440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

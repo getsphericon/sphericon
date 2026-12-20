@@ -29,6 +29,7 @@ const form: SiteOnsiteFormDetail = {
   draftVersion: 2,
   archivedAt: null,
   revision: 2,
+  liveSegment: null,
 }
 
 test(

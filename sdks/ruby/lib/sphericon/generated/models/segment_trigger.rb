@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A reviewed copy of a saved Segment (ADR 0303).
+      # A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
       class SegmentTrigger
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -22,15 +22,6 @@ module Sphericon
 
         # Stores model information.
         attr_accessor :backing_store
-
-        # A Segment's Condition: the tree of tests a Contact matches
-        def condition
-          @backing_store.get("condition")
-        end
-
-        def condition=(value)
-          @backing_store.set("condition", value)
-        end
 
         # The least time, in whole hours, from the beginning of a contact's previous enrollment in anautomation to the beginning of the next, under the `again` entry policy: at least one hour
         def cooldown_hours
@@ -59,31 +50,22 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-        def segment_id
-          @backing_store.get("segmentId")
+        # The segment the trigger observes, by its live reference
+        def segment
+          @backing_store.get("segment")
         end
 
-        def segment_id=(value)
-          @backing_store.set("segmentId", value)
+        def segment=(value)
+          @backing_store.set("segment", value)
         end
 
-        # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
-        def segment_name
-          @backing_store.get("segmentName")
+        # The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+        def segment_version
+          @backing_store.get("segmentVersion")
         end
 
-        def segment_name=(value)
-          @backing_store.set("segmentName", value)
-        end
-
-        # The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-        def segment_revision
-          @backing_store.get("segmentRevision")
-        end
-
-        def segment_revision=(value)
-          @backing_store.set("segmentRevision", value)
+        def segment_version=(value)
+          @backing_store.set("segmentVersion", value)
         end
 
         # Instantiates a new SegmentTrigger and sets the default values.
@@ -106,13 +88,11 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentCondition.create_from_discriminator_value(pn) })) },
             "cooldownHours" => ->(n) { @backing_store.set("cooldownHours", n.get_number_value) },
             "entryPolicy" => ->(n) { @backing_store.set("entryPolicy", n.get_enum_value(Sphericon::Generated::Models::EntryPolicy)) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SegmentTriggerKind)) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) },
-            "segmentName" => ->(n) { @backing_store.set("segmentName", n.get_string_value) },
-            "segmentRevision" => ->(n) { @backing_store.set("segmentRevision", n.get_number_value) }
+            "segment" => ->(n) { @backing_store.set("segment", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentRef.create_from_discriminator_value(pn) })) },
+            "segmentVersion" => ->(n) { @backing_store.set("segmentVersion", n.get_object_value(->(pn) { Sphericon::Generated::Models::VersionNumber.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -122,13 +102,11 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_number_value("cooldownHours", @backing_store.get("cooldownHours"))
           writer.write_enum_value("entryPolicy", @backing_store.get("entryPolicy"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_string_value("segmentId", @backing_store.get("segmentId"))
-          writer.write_string_value("segmentName", @backing_store.get("segmentName"))
-          writer.write_number_value("segmentRevision", @backing_store.get("segmentRevision"))
+          writer.write_object_value("segment", @backing_store.get("segment"))
+          writer.write_object_value("segmentVersion", @backing_store.get("segmentVersion"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

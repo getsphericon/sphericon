@@ -487,6 +487,21 @@ func SegmentErasureOperationsGet(workspaceId, segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/erasure").Link(workspaceId, segmentId)
 }
 
+// SegmentUsesList is the link of GET /site/workspaces/{workspaceId}/segments/{segmentId}/uses (SiteSegmentUses_list).
+func SegmentUsesList(workspaceId, segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/uses").Link(workspaceId, segmentId)
+}
+
+// SegmentVersionsGet is the link of GET /site/workspaces/{workspaceId}/segments/{segmentId}/versions/{number} (SiteSegmentVersions_get).
+func SegmentVersionsGet(workspaceId, segmentId, number string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}").Link(workspaceId, segmentId, number)
+}
+
+// SegmentVersionsList is the link of GET /site/workspaces/{workspaceId}/segments/{segmentId}/versions (SiteSegmentVersions_list).
+func SegmentVersionsList(workspaceId, segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/versions").Link(workspaceId, segmentId)
+}
+
 // SegmentsGet is the link of GET /site/workspaces/{workspaceId}/segments/{id} (SiteSegments_get).
 func SegmentsGet(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{id}").Link(workspaceId, id)

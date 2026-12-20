@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionCell } from '../../components/EventActionName.tsx'
+import { isBehind } from '../../components/segments/pinnedVersion.ts'
+import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationTrigger } from '../../generated/site/types.gen.ts'
 
@@ -43,8 +45,28 @@ function DateFieldName({
   return catalogue.data?.items.find((f) => f.key === field.key)?.name ?? field.key
 }
 
+// The Segment a Segment entry Trigger observes: its current name and archived mark, the version
+// pinned at Publish (none in a draft) and, when the Segment has since saved a newer one, that it has.
+function SegmentCell({ trigger }: { trigger: Extract<AutomationTrigger, { kind: 'segment' }> }) {
+  const { t } = useTranslation()
+  const pinned = trigger.segmentVersion
+  return (
+    <Group gap="xs" wrap="nowrap">
+      <SegmentName segment={trigger.segment} />
+      {pinned !== null && (
+        <Text span inherit c="dimmed">
+          {isBehind(pinned, trigger.segment.version)
+            ? t(($) => $.automations.segment.cellNewer, { version: pinned })
+            : t(($) => $.automations.segment.cellVersion, { version: pinned })}
+        </Text>
+      )}
+    </Group>
+  )
+}
+
 // TriggerCell is what enrolls Contacts, after the icon of its kind: an Event as the two-line Event
-// cell, a date as the name of its Contact field and a Segment by its reviewed name.
+// cell, a date as the name of its Contact field and a Segment by its current name, the version a live
+// version pinned and a mark when the Segment has a newer one.
 export function TriggerCell({
   trigger,
   workspaceId,
@@ -55,17 +77,28 @@ export function TriggerCell({
   return (
     <Group gap="xs" wrap="nowrap">
       <TriggerKindIcon kind={trigger.kind} />
-      {trigger.kind === 'event' ? (
-        <EventActionCell action={trigger.selection.action} />
-      ) : (
-        <Text span inherit>
-          {trigger.kind === 'segment' ? (
-            trigger.segmentName
-          ) : (
-            <DateFieldName field={trigger.field} workspaceId={workspaceId} />
-          )}
-        </Text>
-      )}
+      <TriggerDetail trigger={trigger} workspaceId={workspaceId} />
     </Group>
+  )
+}
+
+// What the Trigger names, by its kind.
+function TriggerDetail({
+  trigger,
+  workspaceId,
+}: {
+  trigger: AutomationTrigger
+  workspaceId: string
+}) {
+  if (trigger.kind === 'event') {
+    return <EventActionCell action={trigger.selection.action} />
+  }
+  if (trigger.kind === 'segment') {
+    return <SegmentCell trigger={trigger} />
+  }
+  return (
+    <Text span inherit>
+      <DateFieldName field={trigger.field} workspaceId={workspaceId} />
+    </Text>
   )
 }

@@ -94,6 +94,7 @@ function broadcast(sendState: string, content: Record<string, unknown> = {}) {
     sendState,
     revision: 1,
     segmentId: EVERYONE.id,
+    segmentVersion: null,
     topicId: null,
     integrationId: null,
   }
@@ -811,6 +812,22 @@ test('a local time with no date is refused at its field before anything is asked
   await expect.element(screen.getByLabelText('Date', { exact: true })).toBeInvalid()
 })
 
+// The confirmation names the audience the Broadcast is about to be pinned to (ADR 0316), with its
+// Condition, so the person confirming sees who it reaches.
+test('the schedule confirmation names the audience segment and its condition', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteBroadcastsReview({ body: reviewOf({ recipients: 1234 }) }),
+    handleSiteSegmentsGet(() => HttpResponse.json(EVERYONE)),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await scheduleAt(screen, '2030-05-06T07:08')
+
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await expect.element(dialog.getByText(`Audience: segment ${EVERYONE.name}`)).toBeVisible()
+})
+
 // Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace
 // without a Send cap too: the count its review carries (ADR 0272). Nothing is scheduled until it is
 // confirmed.
@@ -848,6 +865,7 @@ const VIP_SEGMENT: SiteSegmentResource = {
   condition: VIPS,
   authors: [],
   revision: 3,
+  version: 1,
   ...TIMESTAMPS,
 }
 

@@ -27,6 +27,7 @@ const VIPS = {
   condition: EMPTY_CONDITION,
   authors: [],
   revision: 1,
+  version: 1,
   archivedAt: null,
   ...TIMESTAMPS,
 }
@@ -36,6 +37,7 @@ const TRIAL = {
   condition: EMPTY_CONDITION,
   authors: [],
   revision: 1,
+  version: 1,
   archivedAt: null,
   ...TIMESTAMPS,
 }

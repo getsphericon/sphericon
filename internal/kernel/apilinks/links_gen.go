@@ -227,6 +227,21 @@ func RulesReview(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/rules/{id}/review").Link(id)
 }
 
+// SegmentUsesList is the link of GET /api/segments/{segmentId}/uses (SegmentUses_list).
+func SegmentUsesList(segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/segments/{segmentId}/uses").Link(segmentId)
+}
+
+// SegmentVersionsGet is the link of GET /api/segments/{segmentId}/versions/{number} (SegmentVersions_get).
+func SegmentVersionsGet(segmentId, number string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/segments/{segmentId}/versions/{number}").Link(segmentId, number)
+}
+
+// SegmentVersionsList is the link of GET /api/segments/{segmentId}/versions (SegmentVersions_list).
+func SegmentVersionsList(segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/segments/{segmentId}/versions").Link(segmentId)
+}
+
 // SegmentsGet is the link of GET /api/segments/{id} (Segments_get).
 func SegmentsGet(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/segments/{id}").Link(id)

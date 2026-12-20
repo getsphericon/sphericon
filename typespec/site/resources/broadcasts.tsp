@@ -160,9 +160,8 @@ model SiteBroadcastFields {
 
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -195,6 +194,9 @@ model SiteBroadcastRevenue {
 model SiteBroadcastLifecycle {
   /** Where the broadcast is in its sending */
   sendState: BroadcastSendState;
+
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
 
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
@@ -267,14 +269,14 @@ model SiteBroadcastSummary {
   channel: BroadcastChannel;
 
   /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
-  segmentId: EntityId | null;
+  segment: SegmentRef | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none */
   topicId: EntityId | null;
 
   ...SiteBroadcastLifecycle;
 
-  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
+  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
   recipients?: int32;
 
   /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
@@ -299,10 +301,13 @@ model SiteCreateBroadcastFields {
   integrationId?: EntityId | null;
 }
 
-/** Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment */
+/** Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment */
 model SiteBroadcastOutsideWindowInput {
-  /** The condition of the broadcast's segment */
-  condition: SegmentConditionInput;
+  /** The segment the broadcast goes to; the server reads its condition */
+  segmentId: EntityId;
+
+  /** The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316) */
+  segmentVersion?: VersionNumber;
 
   /** The broadcast's Channel */
   channel: BroadcastChannel;
@@ -437,7 +442,7 @@ interface SiteBroadcasts {
     | SiteBroadcastSummary
     | Problem;
 
-  /** Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
+  /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
   @action("send")
   @autoRoute
   @requiresPermissions(#[])
@@ -445,7 +450,7 @@ interface SiteBroadcasts {
     | SiteBroadcastSummary
     | Problem;
 
-  /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
+  /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
   @action("schedule")
   @autoRoute
   @requiresPermissions(#[])

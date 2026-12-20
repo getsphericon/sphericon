@@ -863,28 +863,31 @@ const (
 
 // The reads and the writes ent's methods for AutomationVersion start.
 const (
-	RoleOf_AutomationVersionClient_Create          = RoleStart
-	RoleOf_AutomationVersionClient_CreateBulk      = RoleStart
-	RoleOf_AutomationVersionClient_MapCreateBulk   = RoleStart
-	RoleOf_AutomationVersionClient_Update          = RoleStart
-	RoleOf_AutomationVersionClient_UpdateOne       = RoleStart
-	RoleOf_AutomationVersionClient_Delete          = RoleStart
-	RoleOf_AutomationVersionClient_Query           = RoleRead
-	RoleOf_AutomationVersionClient_UpdateOneID     = RoleStart
-	RoleOf_AutomationVersionClient_DeleteOne       = RoleStart
-	RoleOf_AutomationVersionClient_DeleteOneID     = RoleStart
-	RoleOf_AutomationVersionClient_Get             = RoleRead
-	RoleOf_AutomationVersionClient_GetX            = RoleRead
-	RoleOf_AutomationVersionClient_QueryWorkspace  = RoleRead
-	RoleOf_AutomationVersion_QueryWorkspace        = RoleRead
-	RoleOf_AutomationVersionQuery_QueryWorkspace   = RoleRead
-	RoleOf_AutomationVersionClient_QueryAutomation = RoleRead
-	RoleOf_AutomationVersion_QueryAutomation       = RoleRead
-	RoleOf_AutomationVersionQuery_QueryAutomation  = RoleRead
-	RoleOf_AutomationVersionClient_QueryRuns       = RoleRead
-	RoleOf_AutomationVersion_QueryRuns             = RoleRead
-	RoleOf_AutomationVersionQuery_QueryRuns        = RoleRead
-	RoleOf_AutomationVersion_Update                = RoleStart
+	RoleOf_AutomationVersionClient_Create              = RoleStart
+	RoleOf_AutomationVersionClient_CreateBulk          = RoleStart
+	RoleOf_AutomationVersionClient_MapCreateBulk       = RoleStart
+	RoleOf_AutomationVersionClient_Update              = RoleStart
+	RoleOf_AutomationVersionClient_UpdateOne           = RoleStart
+	RoleOf_AutomationVersionClient_Delete              = RoleStart
+	RoleOf_AutomationVersionClient_Query               = RoleRead
+	RoleOf_AutomationVersionClient_UpdateOneID         = RoleStart
+	RoleOf_AutomationVersionClient_DeleteOne           = RoleStart
+	RoleOf_AutomationVersionClient_DeleteOneID         = RoleStart
+	RoleOf_AutomationVersionClient_Get                 = RoleRead
+	RoleOf_AutomationVersionClient_GetX                = RoleRead
+	RoleOf_AutomationVersionClient_QueryWorkspace      = RoleRead
+	RoleOf_AutomationVersion_QueryWorkspace            = RoleRead
+	RoleOf_AutomationVersionQuery_QueryWorkspace       = RoleRead
+	RoleOf_AutomationVersionClient_QueryAutomation     = RoleRead
+	RoleOf_AutomationVersion_QueryAutomation           = RoleRead
+	RoleOf_AutomationVersionQuery_QueryAutomation      = RoleRead
+	RoleOf_AutomationVersionClient_QueryRuns           = RoleRead
+	RoleOf_AutomationVersion_QueryRuns                 = RoleRead
+	RoleOf_AutomationVersionQuery_QueryRuns            = RoleRead
+	RoleOf_AutomationVersionClient_QueryTriggerSegment = RoleRead
+	RoleOf_AutomationVersion_QueryTriggerSegment       = RoleRead
+	RoleOf_AutomationVersionQuery_QueryTriggerSegment  = RoleRead
+	RoleOf_AutomationVersion_Update                    = RoleStart
 )
 
 // The types ent generates for Binding.
@@ -5732,6 +5735,9 @@ const (
 	RoleOf_SegmentClient_QueryAuthors   = RoleRead
 	RoleOf_Segment_QueryAuthors         = RoleRead
 	RoleOf_SegmentQuery_QueryAuthors    = RoleRead
+	RoleOf_SegmentClient_QueryVersions  = RoleRead
+	RoleOf_Segment_QueryVersions        = RoleRead
+	RoleOf_SegmentQuery_QueryVersions   = RoleRead
 	RoleOf_Segment_Update               = RoleStart
 )
 
@@ -5914,6 +5920,67 @@ const (
 	RoleOf_SegmentErasureCandidate_QuerySegmentErasure       = RoleRead
 	RoleOf_SegmentErasureCandidateQuery_QuerySegmentErasure  = RoleRead
 	RoleOf_SegmentErasureCandidate_Update                    = RoleStart
+)
+
+// The types ent generates for SegmentVersion.
+const (
+	TypeOf_SegmentVersion             = TypeEntity
+	TypeOf_SegmentVersions            = TypeOther
+	TypeOf_SegmentVersionEdges        = TypeOther
+	EntityOf_SegmentVersionEdges      = "SegmentVersion"
+	TypeOf_SegmentVersionMutation     = TypeOther
+	TypeOf_SegmentVersionClient       = TypeClient
+	TypeOf_SegmentVersionQuery        = TypeQuery
+	TypeOf_SegmentVersionSelect       = TypeQuery
+	TypeOf_SegmentVersionGroupBy      = TypeQuery
+	TypeOf_SegmentVersionCreate       = TypeCreate
+	TypeOf_SegmentVersionCreateBulk   = TypeCreate
+	TypeOf_SegmentVersionUpdate       = TypeUpdate
+	TypeOf_SegmentVersionUpdateOne    = TypeUpdate
+	TypeOf_SegmentVersionDelete       = TypeDelete
+	TypeOf_SegmentVersionDeleteOne    = TypeDelete
+	EntityOf_SegmentVersions          = "SegmentVersion"
+	EntityOf_SegmentVersion           = "SegmentVersion"
+	EntityOf_SegmentVersionMutation   = "SegmentVersion"
+	EntityOf_SegmentVersionClient     = "SegmentVersion"
+	EntityOf_SegmentVersionQuery      = "SegmentVersion"
+	EntityOf_SegmentVersionSelect     = "SegmentVersion"
+	EntityOf_SegmentVersionGroupBy    = "SegmentVersion"
+	EntityOf_SegmentVersionCreate     = "SegmentVersion"
+	EntityOf_SegmentVersionCreateBulk = "SegmentVersion"
+	EntityOf_SegmentVersionUpdate     = "SegmentVersion"
+	EntityOf_SegmentVersionUpdateOne  = "SegmentVersion"
+	EntityOf_SegmentVersionDelete     = "SegmentVersion"
+	EntityOf_SegmentVersionDeleteOne  = "SegmentVersion"
+)
+
+// The reads and the writes ent's methods for SegmentVersion start.
+const (
+	RoleOf_SegmentVersionClient_Create         = RoleStart
+	RoleOf_SegmentVersionClient_CreateBulk     = RoleStart
+	RoleOf_SegmentVersionClient_MapCreateBulk  = RoleStart
+	RoleOf_SegmentVersionClient_Update         = RoleStart
+	RoleOf_SegmentVersionClient_UpdateOne      = RoleStart
+	RoleOf_SegmentVersionClient_Delete         = RoleStart
+	RoleOf_SegmentVersionClient_Query          = RoleRead
+	RoleOf_SegmentVersionClient_UpdateOneID    = RoleStart
+	RoleOf_SegmentVersionClient_DeleteOne      = RoleStart
+	RoleOf_SegmentVersionClient_DeleteOneID    = RoleStart
+	RoleOf_SegmentVersionClient_Get            = RoleRead
+	RoleOf_SegmentVersionClient_GetX           = RoleRead
+	RoleOf_SegmentVersionClient_QueryWorkspace = RoleRead
+	RoleOf_SegmentVersion_QueryWorkspace       = RoleRead
+	RoleOf_SegmentVersionQuery_QueryWorkspace  = RoleRead
+	RoleOf_SegmentVersionClient_QuerySegment   = RoleRead
+	RoleOf_SegmentVersion_QuerySegment         = RoleRead
+	RoleOf_SegmentVersionQuery_QuerySegment    = RoleRead
+	RoleOf_SegmentVersionClient_QueryUser      = RoleRead
+	RoleOf_SegmentVersion_QueryUser            = RoleRead
+	RoleOf_SegmentVersionQuery_QueryUser       = RoleRead
+	RoleOf_SegmentVersionClient_QueryToken     = RoleRead
+	RoleOf_SegmentVersion_QueryToken           = RoleRead
+	RoleOf_SegmentVersionQuery_QueryToken      = RoleRead
+	RoleOf_SegmentVersion_Update               = RoleStart
 )
 
 // The types ent generates for SendCapLimiter.
@@ -7741,6 +7808,9 @@ const (
 	RoleOf_WorkspaceClient_QuerySegmentAuthors                 = RoleRead
 	RoleOf_Workspace_QuerySegmentAuthors                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegmentAuthors                  = RoleRead
+	RoleOf_WorkspaceClient_QuerySegmentVersions                = RoleRead
+	RoleOf_Workspace_QuerySegmentVersions                      = RoleRead
+	RoleOf_WorkspaceQuery_QuerySegmentVersions                 = RoleRead
 	RoleOf_WorkspaceClient_QuerySegmentErasures                = RoleRead
 	RoleOf_Workspace_QuerySegmentErasures                      = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegmentErasures                 = RoleRead

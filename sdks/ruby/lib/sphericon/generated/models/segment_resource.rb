@@ -96,6 +96,15 @@ module Sphericon
           @backing_store.set("updatedAt", value)
         end
 
+        # The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+        def version
+          @backing_store.get("version")
+        end
+
+        def version=(value)
+          @backing_store.set("version", value)
+        end
+
         # Instantiates a new SegmentResource and sets the default values.
         # @return a void
         def initialize
@@ -123,7 +132,8 @@ module Sphericon
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
+            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) },
+            "version" => ->(n) { @backing_store.set("version", n.get_number_value) }
           }
         end
 
@@ -141,6 +151,7 @@ module Sphericon
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
+          writer.write_number_value("version", @backing_store.get("version"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

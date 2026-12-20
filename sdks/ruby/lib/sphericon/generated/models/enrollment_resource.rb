@@ -186,7 +186,7 @@ module Sphericon
           @backing_store.set("resumeAt", value)
         end
 
-        # The reviewed Segment revision and observation that started this Enrollment.
+        # The Segment version and observation that started this Enrollment (ADR 0316).
         def segment_entry
           @backing_store.get("segmentEntry")
         end

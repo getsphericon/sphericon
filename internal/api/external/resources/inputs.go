@@ -49,7 +49,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -974,10 +973,7 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case externalapi.SegmentTriggerInputAutomationTriggerInputSum:
 		seg := t.OneOf.SegmentTriggerInput
-		refresh, _ := seg.Refresh.Get()
-		return automations.SegmentTrigger{
-			Snapshot: segmenttrigger.Snapshot{SegmentID: EntityKey(seg.SegmentId)}, Refresh: refresh,
-		}, nil
+		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentId)}, nil
 	case externalapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}

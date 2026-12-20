@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A reviewed copy of a saved Segment (ADR 0303).
+ * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment&apos;s latest version.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable {
@@ -59,14 +59,6 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
         return this.backingStore;
     }
     /**
-     * Gets the condition property value. A Segment&apos;s Condition: the tree of tests a Contact matches
-     * @return a {@link SegmentCondition}
-     */
-    @jakarta.annotation.Nullable
-    public SegmentCondition getCondition() {
-        return this.backingStore.get("condition");
-    }
-    /**
      * Gets the cooldownHours property value. The least time, in whole hours, from the beginning of a contact&apos;s previous enrollment in anautomation to the beginning of the next, under the `again` entry policy: at least one hour
      * @return a {@link Integer}
      */
@@ -88,14 +80,12 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
-        deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentCondition::createFromDiscriminatorValue)); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("cooldownHours", (n) -> { this.setCooldownHours(n.getIntegerValue()); });
         deserializerMap.put("entryPolicy", (n) -> { this.setEntryPolicy(n.getEnumValue(EntryPolicy::forValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SegmentTriggerKind::forValue)); });
-        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
-        deserializerMap.put("segmentName", (n) -> { this.setSegmentName(n.getStringValue()); });
-        deserializerMap.put("segmentRevision", (n) -> { this.setSegmentRevision(n.getIntegerValue()); });
+        deserializerMap.put("segment", (n) -> { this.setSegment(n.getObjectValue(SegmentRef::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentVersion", (n) -> { this.setSegmentVersion(n.getObjectValue(VersionNumber::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -107,28 +97,20 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @return a {@link String}
+     * Gets the segment property value. The segment the trigger observes, by its live reference
+     * @return a {@link SegmentRef}
      */
     @jakarta.annotation.Nullable
-    public String getSegmentId() {
-        return this.backingStore.get("segmentId");
+    public SegmentRef getSegment() {
+        return this.backingStore.get("segment");
     }
     /**
-     * Gets the segmentName property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
-     * @return a {@link String}
+     * Gets the segmentVersion property value. The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+     * @return a {@link VersionNumber}
      */
     @jakarta.annotation.Nullable
-    public String getSegmentName() {
-        return this.backingStore.get("segmentName");
-    }
-    /**
-     * Gets the segmentRevision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getSegmentRevision() {
-        return this.backingStore.get("segmentRevision");
+    public VersionNumber getSegmentVersion() {
+        return this.backingStore.get("segmentVersion");
     }
     /**
      * Serializes information the current object
@@ -136,13 +118,11 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeObjectValue("condition", this.getCondition());
         writer.writeIntegerValue("cooldownHours", this.getCooldownHours());
         writer.writeEnumValue("entryPolicy", this.getEntryPolicy());
         writer.writeEnumValue("kind", this.getKind());
-        writer.writeStringValue("segmentId", this.getSegmentId());
-        writer.writeStringValue("segmentName", this.getSegmentName());
-        writer.writeIntegerValue("segmentRevision", this.getSegmentRevision());
+        writer.writeObjectValue("segment", this.getSegment());
+        writer.writeObjectValue("segmentVersion", this.getSegmentVersion());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -159,13 +139,6 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the condition property value. A Segment&apos;s Condition: the tree of tests a Contact matches
-     * @param value Value to set for the condition property.
-     */
-    public void setCondition(@jakarta.annotation.Nullable final SegmentCondition value) {
-        this.backingStore.set("condition", value);
     }
     /**
      * Sets the cooldownHours property value. The least time, in whole hours, from the beginning of a contact&apos;s previous enrollment in anautomation to the beginning of the next, under the `again` entry policy: at least one hour
@@ -189,24 +162,17 @@ public class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsab
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @param value Value to set for the segmentId property.
+     * Sets the segment property value. The segment the trigger observes, by its live reference
+     * @param value Value to set for the segment property.
      */
-    public void setSegmentId(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("segmentId", value);
+    public void setSegment(@jakarta.annotation.Nullable final SegmentRef value) {
+        this.backingStore.set("segment", value);
     }
     /**
-     * Sets the segmentName property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
-     * @param value Value to set for the segmentName property.
+     * Sets the segmentVersion property value. The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+     * @param value Value to set for the segmentVersion property.
      */
-    public void setSegmentName(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("segmentName", value);
-    }
-    /**
-     * Sets the segmentRevision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @param value Value to set for the segmentRevision property.
-     */
-    public void setSegmentRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("segmentRevision", value);
+    public void setSegmentVersion(@jakarta.annotation.Nullable final VersionNumber value) {
+        this.backingStore.set("segmentVersion", value);
     }
 }

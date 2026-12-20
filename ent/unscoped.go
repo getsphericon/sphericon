@@ -206,6 +206,8 @@ type Unscoped struct {
 	SegmentErasure *SegmentErasureClient
 	// SegmentErasureCandidate is the client for interacting with the SegmentErasureCandidate builders.
 	SegmentErasureCandidate *SegmentErasureCandidateClient
+	// SegmentVersion is the client for interacting with the SegmentVersion builders.
+	SegmentVersion *SegmentVersionClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -372,6 +374,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		SegmentAuthor:                 c.SegmentAuthor,
 		SegmentErasure:                c.SegmentErasure,
 		SegmentErasureCandidate:       c.SegmentErasureCandidate,
+		SegmentVersion:                c.SegmentVersion,
 		SendCapLimiter:                c.SendCapLimiter,
 		SendingDomain:                 c.SendingDomain,
 		SendingDomainEnvelope:         c.SendingDomainEnvelope,

@@ -113,6 +113,8 @@ const (
 	EdgeSegments = "segments"
 	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
 	EdgeSegmentAuthors = "segment_authors"
+	// EdgeSegmentVersions holds the string denoting the segment_versions edge name in mutations.
+	EdgeSegmentVersions = "segment_versions"
 	// EdgeSegmentErasures holds the string denoting the segment_erasures edge name in mutations.
 	EdgeSegmentErasures = "segment_erasures"
 	// EdgeSegmentErasureCandidates holds the string denoting the segment_erasure_candidates edge name in mutations.
@@ -346,6 +348,13 @@ const (
 	SegmentAuthorsInverseTable = "segment_authors"
 	// SegmentAuthorsColumn is the table column denoting the segment_authors relation/edge.
 	SegmentAuthorsColumn = "workspace_id"
+	// SegmentVersionsTable is the table that holds the segment_versions relation/edge.
+	SegmentVersionsTable = "segment_versions"
+	// SegmentVersionsInverseTable is the table name for the SegmentVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "segmentversion" package.
+	SegmentVersionsInverseTable = "segment_versions"
+	// SegmentVersionsColumn is the table column denoting the segment_versions relation/edge.
+	SegmentVersionsColumn = "workspace_id"
 	// SegmentErasuresTable is the table that holds the segment_erasures relation/edge.
 	SegmentErasuresTable = "segment_erasures"
 	// SegmentErasuresInverseTable is the table name for the SegmentErasure entity.
@@ -1420,6 +1429,20 @@ func BySegmentAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
 func BySegmentAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSegmentAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// BySegmentVersionsCount orders the results by segment_versions count.
+func BySegmentVersionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSegmentVersionsStep(), opts...)
+	}
+}
+
+// BySegmentVersions orders the results by segment_versions terms.
+func BySegmentVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2731,6 +2754,13 @@ func newSegmentAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
 	)
 }
+func newSegmentVersionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentVersionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SegmentVersionsTable, SegmentVersionsColumn),
+	)
+}
 func newSegmentErasuresStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3400,6 +3430,10 @@ const (
 	ReadsOf_HasSegmentAuthorsWith                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthorsCount                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthors                      = "SegmentAuthor"
+	ReadsOf_HasSegmentVersions                    = "SegmentVersion"
+	ReadsOf_HasSegmentVersionsWith                = "SegmentVersion"
+	ReadsOf_BySegmentVersionsCount                = "SegmentVersion"
+	ReadsOf_BySegmentVersions                     = "SegmentVersion"
 	ReadsOf_HasSegmentErasures                    = "SegmentErasure"
 	ReadsOf_HasSegmentErasuresWith                = "SegmentErasure"
 	ReadsOf_BySegmentErasuresCount                = "SegmentErasure"

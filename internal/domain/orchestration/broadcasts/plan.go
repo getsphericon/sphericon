@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/pacing"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -170,7 +171,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 		return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.now())
 	}
 
-	// The Broadcast is read again: begin has taken the copy of a draft's Condition. An audience
+	// The Broadcast is read again: begin has pinned the version of a draft's Segment. An audience
 	// that cannot be resolved fails the Broadcast.
 	current, err := s.Broadcast().Get(ctx, b.ID)
 	if err != nil {
@@ -335,7 +336,7 @@ func freezeSpan(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 }
 
 // ErrNoAudience marks a Broadcast whose audience cannot be resolved: a Segment Broadcast without
-// the copy of its Condition, or a copy that no longer compiles. Its plan fails it.
+// a pinned version, or a pinned Condition that no longer compiles. Its plan fails it.
 var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot be resolved")
 
 // audiences resolves the audience of a Broadcast's plan: eligibility narrows it to the reachable
@@ -350,17 +351,24 @@ func newAudiences(now func() time.Time) audiences {
 }
 
 // of is the Contacts the plan of the Broadcast b, which has left draft, takes: the
-// Workspace's Contacts narrowed by the Condition copied from its Segment when it left draft (ADR
-// 0065) and by its Channel's Destination: they have
+// Workspace's Contacts narrowed by the Condition of the Segment version it pinned when it left draft
+// (ADR 0316) and by its Channel's Destination: they have
 // one, and it is eligible. Eligibility is derived (ADR 0001): suppressed destinations and ones
 // unsubscribed from the "broadcasts" source (or from everything) are excluded at the query level.
 // A Contact without a Destination (on Telegram, an eligible Binding on the routed Integration) is left out, so no row is created that could never send and
 // would block finalization forever.
 func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.ContactQuery, error) {
-	if b.Condition == nil {
-		return nil, fmt.Errorf("%w: broadcast %d: the condition of its segment was not copied", ErrNoAudience, b.ID)
+	if b.SegmentID == nil || b.SegmentVersion == nil {
+		return nil, fmt.Errorf("%w: broadcast %d: it pinned no version of its segment", ErrNoAudience, b.ID)
 	}
-	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), *b.Condition)
+	cond, err := segments.NewVersions().ConditionOf(ctx, s, *b.SegmentID, b.SegmentVersion)
+	if errors.Is(err, segments.ErrNotFound) || errors.Is(err, segments.ErrVersionNotFound) {
+		return nil, fmt.Errorf("%w: broadcast %d: %w", ErrNoAudience, b.ID, err)
+	}
+	if err != nil {
+		return nil, err
+	}
+	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}

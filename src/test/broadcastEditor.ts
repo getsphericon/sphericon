@@ -22,6 +22,7 @@ export const EVERYONE: SiteSegmentResource = {
   condition: EMPTY_CONDITION,
   authors: [],
   revision: 1,
+  version: 1,
   ...TIMESTAMPS,
 }
 

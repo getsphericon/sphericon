@@ -28,6 +28,12 @@ scalar Timestamp extends string;
 @minValue(1)
 scalar Revision extends integer;
 
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+scalar VersionNumber extends integer;
+
 /** The body of an editor's operation on stored content (Publish, Revert): the revision of what the
  * editor shows (ADR 0119) */
 model RevisionInput {

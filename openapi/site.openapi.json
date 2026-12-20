@@ -9457,7 +9457,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
-        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).",
+        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -9529,7 +9529,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/send": {
       "post": {
         "operationId": "SiteBroadcasts_send",
-        "description": "Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
+        "description": "Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -21030,6 +21030,268 @@
         },
         "tags": ["Site Segments"],
         "x-required-permissions": ["contacts:erase"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/uses": {
+      "get": {
+        "operationId": "SiteSegmentUses_list",
+        "description": "List where a segment is used: its armed uses with the version each pinned (ADR 0316)",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentUseList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/versions": {
+      "get": {
+        "operationId": "SiteSegmentVersions_list",
+        "description": "List a segment's versions, newest first (ADR 0316)",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SegmentVersionResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}": {
+      "get": {
+        "operationId": "SiteSegmentVersions_get",
+        "description": "Read one version of a segment by its number",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The version's number within the segment",
+            "schema": {
+              "$ref": "#/components/schemas/VersionNumber"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentVersionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/sending-domains": {
@@ -37175,7 +37437,7 @@
           },
           "segmentEntry": {
             "$ref": "#/components/schemas/SegmentEnrollmentEntry",
-            "description": "The reviewed Segment revision and observation that started this Enrollment."
+            "description": "The Segment version and observation that started this Enrollment (ADR 0316)."
           },
           "currentStepId": {
             "$ref": "#/components/schemas/StepId",
@@ -43694,16 +43956,17 @@
       },
       "SegmentEnrollmentEntry": {
         "type": "object",
-        "required": ["revision", "observedAt"],
+        "required": ["version", "observedAt"],
         "properties": {
-          "revision": {
-            "$ref": "#/components/schemas/Revision"
+          "version": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the Segment version the Trigger had pinned when the entry was observed"
           },
           "observedAt": {
             "$ref": "#/components/schemas/Timestamp"
           }
         },
-        "description": "The reviewed Segment observation that started an Enrollment or produced a recorded skip."
+        "description": "The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316)."
       },
       "SegmentObservation": {
         "type": "object",
@@ -43724,33 +43987,58 @@
         },
         "description": "Observation of the current Segment Trigger. Present while that Trigger is active."
       },
+      "SegmentRef": {
+        "type": "object",
+        "required": ["id", "name", "archivedAt", "version"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier of the segment"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The segment's current name"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it"
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment's latest version: a use that pinned an older one is behind it"
+          }
+        },
+        "description": "A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it"
+      },
       "SegmentTrigger": {
         "type": "object",
-        "required": [
-          "kind",
-          "segmentId",
-          "segmentName",
-          "segmentRevision",
-          "condition",
-          "entryPolicy",
-          "cooldownHours"
-        ],
+        "required": ["kind", "segment", "segmentVersion", "entryPolicy", "cooldownHours"],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["segment"]
           },
-          "segmentId": {
-            "$ref": "#/components/schemas/EntityId"
+          "segment": {
+            "$ref": "#/components/schemas/SegmentRef",
+            "description": "The segment the trigger observes, by its live reference"
           },
-          "segmentName": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "segmentRevision": {
-            "$ref": "#/components/schemas/Revision"
-          },
-          "condition": {
-            "$ref": "#/components/schemas/SegmentCondition"
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft"
           },
           "entryPolicy": {
             "$ref": "#/components/schemas/EntryPolicy"
@@ -43759,7 +44047,7 @@
             "$ref": "#/components/schemas/EntryCooldownHours"
           }
         },
-        "description": "A reviewed copy of a saved Segment (ADR 0303)."
+        "description": "A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version."
       },
       "SegmentTriggerInput": {
         "type": "object",
@@ -43772,11 +44060,6 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId"
           },
-          "refresh": {
-            "type": "boolean",
-            "description": "Replace the reviewed audience with the Segment's current Condition and source metadata.",
-            "default": false
-          },
           "entryPolicy": {
             "$ref": "#/components/schemas/EntryPolicy",
             "default": "once"
@@ -43786,8 +44069,125 @@
             "default": 1
           }
         },
-        "description": "Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.",
+        "description": "Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.",
         "additionalProperties": false
+      },
+      "SegmentUse": {
+        "type": "object",
+        "required": ["id", "kind", "name", "channel", "segmentVersion"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the broadcast, automation or on-site form, by its kind"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UsedByKind",
+            "description": "What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name of the broadcast, automation or on-site form"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The channel of a broadcast; null for an automation and an on-site form"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment version the use pinned"
+          }
+        },
+        "description": "One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one",
+        "examples": [
+          {
+            "id": "brd_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+            "kind": "broadcast",
+            "name": "Renewal reminder",
+            "channel": "email",
+            "segmentVersion": 1
+          }
+        ]
+      },
+      "SegmentUseList": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentUse"
+            }
+          }
+        },
+        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.",
+        "examples": [
+          {
+            "items": []
+          }
+        ]
+      },
+      "SegmentVersionResource": {
+        "type": "object",
+        "required": ["number", "condition", "author", "createdAt"],
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version's number within its segment: 1 for the first state, then 2, 3"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/SegmentCondition",
+            "description": "The condition of this state: the tree of tests"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Author"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who made the version; null for the first version of a segment that existed before versions were kept, and for a version a job made. Both its times are the version's `createdAt`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the version was made"
+          }
+        },
+        "description": "One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving a changed condition makes the next one; a rename, an archive and a save that changes nothing make none.",
+        "examples": [
+          {
+            "number": 2,
+            "condition": {
+              "kind": "group",
+              "combinator": "and",
+              "entries": [
+                {
+                  "kind": "tag",
+                  "name": "vip",
+                  "operator": "has"
+                }
+              ]
+            },
+            "author": {
+              "kind": "user",
+              "user": {
+                "id": "usr_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+                "name": "Ann Lee"
+              },
+              "firstWriteAt": "2026-03-14T09:30:00Z",
+              "lastWriteAt": "2026-03-14T09:30:00Z"
+            },
+            "createdAt": "2026-03-14T09:30:00Z"
+          }
+        ]
       },
       "SendCap": {
         "type": "object",
@@ -47327,7 +47727,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -47500,6 +47900,7 @@
         "type": "object",
         "required": [
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -47513,6 +47914,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -47605,11 +48017,15 @@
       },
       "SiteBroadcastOutsideWindowInput": {
         "type": "object",
-        "required": ["condition", "channel"],
+        "required": ["segmentId", "channel"],
         "properties": {
-          "condition": {
-            "$ref": "#/components/schemas/SegmentConditionInput",
-            "description": "The condition of the broadcast's segment"
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The segment the broadcast goes to; the server reads its condition"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)"
           },
           "channel": {
             "$ref": "#/components/schemas/BroadcastChannel",
@@ -47631,7 +48047,7 @@
             "description": "What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now"
           }
         },
-        "description": "Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment",
+        "description": "Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment",
         "additionalProperties": false
       },
       "SiteBroadcastOutsideWindowResult": {
@@ -47739,6 +48155,7 @@
         "required": [
           "id",
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -47757,6 +48174,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -47845,9 +48273,10 @@
           "id",
           "name",
           "channel",
-          "segmentId",
+          "segment",
           "topicId",
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -47871,10 +48300,10 @@
             "$ref": "#/components/schemas/BroadcastChannel",
             "description": "The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's"
           },
-          "segmentId": {
+          "segment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EntityId"
+                "$ref": "#/components/schemas/SegmentRef"
               },
               {
                 "type": "null"
@@ -47896,6 +48325,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -47967,7 +48407,7 @@
           "recipients": {
             "type": "integer",
             "format": "int32",
-            "description": "The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065)."
+            "description": "The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316)."
           },
           "unsent": {
             "type": "integer",
@@ -50578,6 +51018,7 @@
         "required": [
           "id",
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -50602,6 +51043,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -50698,7 +51150,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -52307,7 +52759,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The Segment selected for a membership or exclusion audience."
+            "description": "The Segment selected for a membership or exclusion audience. A published version reads the\nSegment's version it pinned at Publish, not its latest."
           },
           "delaySeconds": {
             "type": "integer",
@@ -52395,7 +52847,8 @@
           "activityState",
           "archivedAt",
           "liveVersion",
-          "draftVersion"
+          "draftVersion",
+          "liveSegment"
         ],
         "properties": {
           "id": {
@@ -52450,6 +52903,17 @@
           },
           "definition": {
             "$ref": "#/components/schemas/SiteOnsiteFormEditableDefinition"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteOnsiteFormLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment"
           }
         },
         "description": "Publication status and the draft definition, or the live definition when no draft exists."
@@ -52461,7 +52925,7 @@
       },
       "SiteOnsiteFormEditableDefinition": {
         "type": "object",
-        "required": ["content", "audience"],
+        "required": ["content", "audience", "segmentVersion"],
         "properties": {
           "content": {
             "description": "The ordered capture and success blocks and copied theme in Puck Data."
@@ -52471,7 +52935,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The Segment selected for a membership or exclusion audience."
+            "description": "The Segment selected for a membership or exclusion audience. A published version reads the\nSegment's version it pinned at Publish, not its latest."
           },
           "delaySeconds": {
             "type": "integer",
@@ -52544,6 +53008,17 @@
           "schedule": {
             "$ref": "#/components/schemas/SiteOnsiteFormReadSchedule",
             "description": "Start and end of display. ISO dates or times without an offset use the Workspace zone."
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of the selected Segment this published version pinned at Publish, which the\naudience reads (ADR 0316). Null in a draft, which pins when it is published, and when the\naudience names no Segment. A write never takes it."
           }
         }
       },
@@ -52664,6 +53139,21 @@
             "description": "New Contacts created by this form over the last 30 Report days."
           }
         }
+      },
+      "SiteOnsiteFormLiveSegment": {
+        "type": "object",
+        "required": ["segmentId", "segmentVersion"],
+        "properties": {
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the segment the live version's audience selects"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment version the live version pinned at Publish"
+          }
+        },
+        "description": "The Segment version a published On-site form's audience pinned (ADR 0316)"
       },
       "SiteOnsiteFormPreview": {
         "type": "object",
@@ -55421,6 +55911,7 @@
           "name",
           "condition",
           "archivedAt",
+          "version",
           "authors",
           "revision",
           "createdAt",
@@ -55449,6 +55940,10 @@
               }
             ],
             "description": "When the segment was archived; null while it is kept"
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves"
           },
           "authors": {
             "type": "array",
@@ -56994,6 +57489,7 @@
         "required": [
           "id",
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -57018,6 +57514,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -57114,7 +57621,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -57563,6 +58070,7 @@
         "required": [
           "id",
           "sendState",
+          "segmentVersion",
           "holdReason",
           "schedule",
           "sentAt",
@@ -57587,6 +58095,17 @@
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
           },
           "holdReason": {
             "anyOf": [
@@ -57683,7 +58202,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -58388,7 +58907,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -58421,6 +58940,9 @@
           },
           "sendState": {
             "description": "The resource's `sendState` as read: taken and ignored"
+          },
+          "segmentVersion": {
+            "description": "The resource's `segmentVersion` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -58767,6 +59289,9 @@
           "archivedAt": {
             "description": "The resource's `archivedAt` as read: taken and ignored"
           },
+          "version": {
+            "description": "The resource's `version` as read: taken and ignored"
+          },
           "authors": {
             "description": "The resource's `authors` as read: taken and ignored"
           },
@@ -58800,7 +59325,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -58833,6 +59358,9 @@
           },
           "sendState": {
             "description": "The resource's `sendState` as read: taken and ignored"
+          },
+          "segmentVersion": {
+            "description": "The resource's `segmentVersion` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -58888,7 +59416,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -58921,6 +59449,9 @@
           },
           "sendState": {
             "description": "The resource's `sendState` as read: taken and ignored"
+          },
+          "segmentVersion": {
+            "description": "The resource's `segmentVersion` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -62888,13 +63419,25 @@
       },
       "UsedByKind": {
         "type": "string",
-        "enum": ["broadcast", "automation", "segment", "rule", "enrollment"],
+        "enum": [
+          "broadcast",
+          "automation",
+          "segment",
+          "segmentErasure",
+          "rule",
+          "enrollment",
+          "onsiteForm"
+        ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
       },
       "UserName": {
         "type": "string",
         "maxLength": 100,
         "description": "What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are\ntrimmed; an empty name, or one with a control, line-breaking or invisible character, is refused\nby the handler (400), which applies the same limit to a Sign-in provider's name."
+      },
+      "VersionNumber": {
+        "type": "integer",
+        "description": "The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource's revision, which every write moves."
       },
       "WaitEventMatcher": {
         "type": "object",

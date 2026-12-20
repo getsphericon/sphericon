@@ -150,6 +150,11 @@ func TopicID(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldTopicID, v))
 }
 
+// SegmentVersion applies equality check predicate on the "segment_version" field. It's identical to SegmentVersionEQ.
+func SegmentVersion(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldSegmentVersion, v))
+}
+
 // IntegrationID applies equality check predicate on the "integration_id" field. It's identical to IntegrationIDEQ.
 func IntegrationID(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldIntegrationID, v))
@@ -1244,14 +1249,54 @@ func TopicIDNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldTopicID))
 }
 
-// ConditionIsNil applies the IsNil predicate on the "condition" field.
-func ConditionIsNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIsNull(FieldCondition))
+// SegmentVersionEQ applies the EQ predicate on the "segment_version" field.
+func SegmentVersionEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldSegmentVersion, v))
 }
 
-// ConditionNotNil applies the NotNil predicate on the "condition" field.
-func ConditionNotNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotNull(FieldCondition))
+// SegmentVersionNEQ applies the NEQ predicate on the "segment_version" field.
+func SegmentVersionNEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIn applies the In predicate on the "segment_version" field.
+func SegmentVersionIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionNotIn applies the NotIn predicate on the "segment_version" field.
+func SegmentVersionNotIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionGT applies the GT predicate on the "segment_version" field.
+func SegmentVersionGT(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionGTE applies the GTE predicate on the "segment_version" field.
+func SegmentVersionGTE(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLT applies the LT predicate on the "segment_version" field.
+func SegmentVersionLT(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLTE applies the LTE predicate on the "segment_version" field.
+func SegmentVersionLTE(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIsNil applies the IsNil predicate on the "segment_version" field.
+func SegmentVersionIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldSegmentVersion))
+}
+
+// SegmentVersionNotNil applies the NotNil predicate on the "segment_version" field.
+func SegmentVersionNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldSegmentVersion))
 }
 
 // IntegrationIDEQ applies the EQ predicate on the "integration_id" field.

@@ -223,6 +223,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("contact_dates", ContactDate.Type),
 		edge.To("segments", Segment.Type),
 		edge.To("segment_authors", SegmentAuthor.Type),
+		edge.To("segment_versions", SegmentVersion.Type),
 		edge.To("segment_erasures", SegmentErasure.Type),
 		edge.To("segment_erasure_candidates", SegmentErasureCandidate.Type),
 		edge.To("topics", Topic.Type),

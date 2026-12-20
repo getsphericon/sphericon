@@ -1,0 +1,6 @@
+- id: 1
+  revision: 1
+  name: Versions
+  collect_key: omck_test_segment_versions_key
+  engagement_tracking_default: track
+  attribution_window_days: 5

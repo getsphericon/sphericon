@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ * Select a saved Segment. The draft follows the segment&apos;s latest version, and Publish pins it.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentTriggerInput implements BackedModel, Parsable {
@@ -26,7 +26,6 @@ public class SegmentTriggerInput implements BackedModel, Parsable {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
         this.setCooldownHours(1);
         this.setEntryPolicy(EntryPolicy.forValue("once"));
-        this.setRefresh(false);
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -68,11 +67,10 @@ public class SegmentTriggerInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("cooldownHours", (n) -> { this.setCooldownHours(n.getIntegerValue()); });
         deserializerMap.put("entryPolicy", (n) -> { this.setEntryPolicy(n.getEnumValue(EntryPolicy::forValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SegmentTriggerInputKind::forValue)); });
-        deserializerMap.put("refresh", (n) -> { this.setRefresh(n.getBooleanValue()); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
         return deserializerMap;
     }
@@ -83,14 +81,6 @@ public class SegmentTriggerInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public SegmentTriggerInputKind getKind() {
         return this.backingStore.get("kind");
-    }
-    /**
-     * Gets the refresh property value. Replace the reviewed audience with the Segment&apos;s current Condition and source metadata.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getRefresh() {
-        return this.backingStore.get("refresh");
     }
     /**
      * Gets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
@@ -109,7 +99,6 @@ public class SegmentTriggerInput implements BackedModel, Parsable {
         writer.writeIntegerValue("cooldownHours", this.getCooldownHours());
         writer.writeEnumValue("entryPolicy", this.getEntryPolicy());
         writer.writeEnumValue("kind", this.getKind());
-        writer.writeBooleanValue("refresh", this.getRefresh());
         writer.writeStringValue("segmentId", this.getSegmentId());
     }
     /**
@@ -140,13 +129,6 @@ public class SegmentTriggerInput implements BackedModel, Parsable {
      */
     public void setKind(@jakarta.annotation.Nullable final SegmentTriggerInputKind value) {
         this.backingStore.set("kind", value);
-    }
-    /**
-     * Sets the refresh property value. Replace the reviewed audience with the Segment&apos;s current Condition and source metadata.
-     * @param value Value to set for the refresh property.
-     */
-    public void setRefresh(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("refresh", value);
     }
     /**
      * Sets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.

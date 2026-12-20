@@ -29,7 +29,8 @@ model OnsiteFormDefinition<URLRule, EntryCampaign, Schedule> {
 
   audience: SiteOnsiteFormAudience;
 
-  /** The Segment selected for a membership or exclusion audience. */
+  /** The Segment selected for a membership or exclusion audience. A published version reads the
+   * Segment's version it pinned at Publish, not its latest. */
   segmentId?: EntityId;
 
   ...FormDisplayRulesOf<URLRule, EntryCampaign>;
@@ -99,12 +100,29 @@ model SiteOnsiteFormEditableDefinition is OnsiteFormDefinition<
   SiteOnsiteFormReadURLRule,
   SiteOnsiteFormReadEntryCampaign,
   SiteOnsiteFormReadSchedule
->;
+> {
+  /** The version of the selected Segment this published version pinned at Publish, which the
+   * audience reads (ADR 0316). Null in a draft, which pins when it is published, and when the
+   * audience names no Segment. A write never takes it. */
+  segmentVersion: VersionNumber | null;
+}
+
+/** The Segment version a published On-site form's audience pinned (ADR 0316) */
+model SiteOnsiteFormLiveSegment {
+  /** The id of the segment the live version's audience selects */
+  segmentId: EntityId;
+
+  /** The number of the segment version the live version pinned at Publish */
+  segmentVersion: VersionNumber;
+}
 
 /** Publication status and the draft definition, or the live definition when no draft exists. */
 model SiteOnsiteFormDetail {
   ...SiteOnsiteFormStatus;
   definition?: SiteOnsiteFormEditableDefinition;
+
+  /** The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment */
+  liveSegment: SiteOnsiteFormLiveSegment | null;
 }
 
 /** What Publish would approve for the saved form. */

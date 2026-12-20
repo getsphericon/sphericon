@@ -97,6 +97,11 @@ func SegmentID(v int64) predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldSegmentID, v))
 }
 
+// SegmentVersion applies equality check predicate on the "segment_version" field. It's identical to SegmentVersionEQ.
+func SegmentVersion(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldSegmentVersion, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldCreatedAt, v))
@@ -467,14 +472,54 @@ func SegmentIDNotNil() predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(sql.FieldNotNull(FieldSegmentID))
 }
 
-// AudienceConditionIsNil applies the IsNil predicate on the "audience_condition" field.
-func AudienceConditionIsNil() predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldIsNull(FieldAudienceCondition))
+// SegmentVersionEQ applies the EQ predicate on the "segment_version" field.
+func SegmentVersionEQ(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldSegmentVersion, v))
 }
 
-// AudienceConditionNotNil applies the NotNil predicate on the "audience_condition" field.
-func AudienceConditionNotNil() predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldNotNull(FieldAudienceCondition))
+// SegmentVersionNEQ applies the NEQ predicate on the "segment_version" field.
+func SegmentVersionNEQ(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldNEQ(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIn applies the In predicate on the "segment_version" field.
+func SegmentVersionIn(vs ...int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionNotIn applies the NotIn predicate on the "segment_version" field.
+func SegmentVersionNotIn(vs ...int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldNotIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionGT applies the GT predicate on the "segment_version" field.
+func SegmentVersionGT(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldGT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionGTE applies the GTE predicate on the "segment_version" field.
+func SegmentVersionGTE(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldGTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLT applies the LT predicate on the "segment_version" field.
+func SegmentVersionLT(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldLT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLTE applies the LTE predicate on the "segment_version" field.
+func SegmentVersionLTE(v int64) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldLTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIsNil applies the IsNil predicate on the "segment_version" field.
+func SegmentVersionIsNil() predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldIsNull(FieldSegmentVersion))
+}
+
+// SegmentVersionNotNil applies the NotNil predicate on the "segment_version" field.
+func SegmentVersionNotNil() predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(sql.FieldNotNull(FieldSegmentVersion))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

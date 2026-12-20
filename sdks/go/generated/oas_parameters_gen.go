@@ -760,6 +760,30 @@ type RulesUpdateParams struct {
 	IfMatch string
 }
 
+// SegmentUsesListParams is parameters of SegmentUses_list operation.
+type SegmentUsesListParams struct {
+	// The id of the segment whose uses are listed.
+	SegmentId EntityId
+}
+
+// SegmentVersionsGetParams is parameters of SegmentVersions_get operation.
+type SegmentVersionsGetParams struct {
+	// The id of the segment the version belongs to.
+	SegmentId EntityId
+	// The version's number within the segment.
+	Number VersionNumber
+}
+
+// SegmentVersionsListParams is parameters of SegmentVersions_list operation.
+type SegmentVersionsListParams struct {
+	// The id of the segment whose versions are listed.
+	SegmentId EntityId
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

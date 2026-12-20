@@ -9,7 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class SegmentEnrollmentEntry(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+    The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -18,8 +18,8 @@ class SegmentEnrollmentEntry(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The observedAt property
     observed_at: Optional[datetime.datetime] = None
-    # The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-    revision: Optional[int] = None
+    # The number of the Segment version the Trigger had pinned when the entry was observed
+    version: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SegmentEnrollmentEntry:
@@ -39,7 +39,7 @@ class SegmentEnrollmentEntry(AdditionalDataHolder, BackedModel, Parsable):
         """
         fields: dict[str, Callable[[Any], None]] = {
             "observedAt": lambda n : setattr(self, 'observed_at', n.get_datetime_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "version": lambda n : setattr(self, 'version', n.get_int_value()),
         }
         return fields
     
@@ -52,7 +52,7 @@ class SegmentEnrollmentEntry(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_datetime_value("observedAt", self.observed_at)
-        writer.write_int_value("revision", self.revision)
+        writer.write_int_value("version", self.version)
         writer.write_additional_data_value(self.additional_data)
     
 

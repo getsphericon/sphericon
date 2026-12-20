@@ -26,7 +26,9 @@ test('edits the first name label and engagement permission statement in the popu
     draftVersion: 1,
     archivedAt: null,
     revision: 1,
+    liveSegment: null,
     definition: {
+      segmentVersion: null,
       audience: 'everyone',
       content: {
         content: [],
@@ -54,7 +56,7 @@ test('edits the first name label and engagement permission statement in the popu
     handleSiteOnsiteFormsGet(() => HttpResponse.json(draft)),
     handleSiteOnsiteFormsUpdate(async ({ request }) => {
       const saved = await request.json()
-      draft.definition = saved.definition
+      draft.definition = { ...saved.definition, segmentVersion: null }
       draft.revision += 1
       return HttpResponse.json(draft)
     }),

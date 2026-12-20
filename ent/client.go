@@ -110,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -341,6 +342,8 @@ type Client struct {
 	SegmentErasure *SegmentErasureClient
 	// SegmentErasureCandidate is the client for interacting with the SegmentErasureCandidate builders.
 	SegmentErasureCandidate *SegmentErasureCandidateClient
+	// SegmentVersion is the client for interacting with the SegmentVersion builders.
+	SegmentVersion *SegmentVersionClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -511,6 +514,7 @@ func (c *Client) init() {
 	c.SegmentAuthor = NewSegmentAuthorClient(c.config)
 	c.SegmentErasure = NewSegmentErasureClient(c.config)
 	c.SegmentErasureCandidate = NewSegmentErasureCandidateClient(c.config)
+	c.SegmentVersion = NewSegmentVersionClient(c.config)
 	c.SendCapLimiter = NewSendCapLimiterClient(c.config)
 	c.SendingDomain = NewSendingDomainClient(c.config)
 	c.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(c.config)
@@ -730,6 +734,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
 		SegmentErasure:                NewSegmentErasureClient(cfg),
 		SegmentErasureCandidate:       NewSegmentErasureCandidateClient(cfg),
+		SegmentVersion:                NewSegmentVersionClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -876,6 +881,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
 		SegmentErasure:                NewSegmentErasureClient(cfg),
 		SegmentErasureCandidate:       NewSegmentErasureCandidateClient(cfg),
+		SegmentVersion:                NewSegmentVersionClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -961,7 +967,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
 		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingSetupSubmission, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
 		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
@@ -1002,7 +1008,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
 		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingSetupSubmission, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
 		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
@@ -1208,6 +1214,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SegmentErasure.mutate(ctx, m)
 	case *SegmentErasureCandidateMutation:
 		return c.SegmentErasureCandidate.mutate(ctx, m)
+	case *SegmentVersionMutation:
+		return c.SegmentVersion.mutate(ctx, m)
 	case *SendCapLimiterMutation:
 		return c.SendCapLimiter.mutate(ctx, m)
 	case *SendingDomainMutation:
@@ -3582,6 +3590,22 @@ func (c *AutomationVersionClient) QueryRuns(_m *AutomationVersion) *AutomationRu
 			sqlgraph.From(automationversion.Table, automationversion.FieldID, id),
 			sqlgraph.To(automationrun.Table, automationrun.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automationversion.RunsTable, automationversion.RunsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTriggerSegment queries the trigger_segment edge of a AutomationVersion.
+func (c *AutomationVersionClient) QueryTriggerSegment(_m *AutomationVersion) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationversion.Table, automationversion.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automationversion.TriggerSegmentTable, automationversion.TriggerSegmentColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -17206,6 +17230,22 @@ func (c *SegmentClient) QueryAuthors(_m *Segment) *SegmentAuthorQuery {
 	return query
 }
 
+// QueryVersions queries the versions edge of a Segment.
+func (c *SegmentClient) QueryVersions(_m *Segment) *SegmentVersionQuery {
+	query := (&SegmentVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segment.Table, segment.FieldID, id),
+			sqlgraph.To(segmentversion.Table, segmentversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, segment.VersionsTable, segment.VersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *SegmentClient) Hooks() []Hook {
 	return c.hooks.Segment
@@ -17755,6 +17795,203 @@ func (c *SegmentErasureCandidateClient) mutate(ctx context.Context, m *SegmentEr
 		return (&SegmentErasureCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown SegmentErasureCandidate mutation op: %q", m.Op())
+	}
+}
+
+// SegmentVersionClient is a client for the SegmentVersion schema.
+type SegmentVersionClient struct {
+	config
+}
+
+// NewSegmentVersionClient returns a client for the SegmentVersion from the given config.
+func NewSegmentVersionClient(c config) *SegmentVersionClient {
+	return &SegmentVersionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentversion.Hooks(f(g(h())))`.
+func (c *SegmentVersionClient) Use(hooks ...Hook) {
+	c.hooks.SegmentVersion = append(c.hooks.SegmentVersion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentversion.Intercept(f(g(h())))`.
+func (c *SegmentVersionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentVersion = append(c.inters.SegmentVersion, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentVersion entity.
+func (c *SegmentVersionClient) Create() *SegmentVersionCreate {
+	mutation := newSegmentVersionMutation(c.config, OpCreate)
+	return &SegmentVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentVersion entities.
+func (c *SegmentVersionClient) CreateBulk(builders ...*SegmentVersionCreate) *SegmentVersionCreateBulk {
+	return &SegmentVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentVersionClient) MapCreateBulk(slice any, setFunc func(*SegmentVersionCreate, int)) *SegmentVersionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentVersionCreateBulk{err: fmt.Errorf("calling to SegmentVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentVersionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentVersion.
+func (c *SegmentVersionClient) Update() *SegmentVersionUpdate {
+	mutation := newSegmentVersionMutation(c.config, OpUpdate)
+	return &SegmentVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentVersionClient) UpdateOne(_m *SegmentVersion) *SegmentVersionUpdateOne {
+	mutation := newSegmentVersionMutation(c.config, OpUpdateOne, withSegmentVersion(_m))
+	return &SegmentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentVersionClient) UpdateOneID(id int64) *SegmentVersionUpdateOne {
+	mutation := newSegmentVersionMutation(c.config, OpUpdateOne, withSegmentVersionID(id))
+	return &SegmentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentVersion.
+func (c *SegmentVersionClient) Delete() *SegmentVersionDelete {
+	mutation := newSegmentVersionMutation(c.config, OpDelete)
+	return &SegmentVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentVersionClient) DeleteOne(_m *SegmentVersion) *SegmentVersionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentVersionClient) DeleteOneID(id int64) *SegmentVersionDeleteOne {
+	builder := c.Delete().Where(segmentversion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &SegmentVersionDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentVersion.
+func (c *SegmentVersionClient) Query() *SegmentVersionQuery {
+	return &SegmentVersionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentVersion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentVersion entity by its id.
+func (c *SegmentVersionClient) Get(ctx context.Context, id int64) (*SegmentVersion, error) {
+	return c.Query().Where(segmentversion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentVersionClient) GetX(ctx context.Context, id int64) *SegmentVersion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a SegmentVersion.
+func (c *SegmentVersionClient) QueryWorkspace(_m *SegmentVersion) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentversion.Table, segmentversion.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmentversion.WorkspaceTable, segmentversion.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegment queries the segment edge of a SegmentVersion.
+func (c *SegmentVersionClient) QuerySegment(_m *SegmentVersion) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentversion.Table, segmentversion.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmentversion.SegmentTable, segmentversion.SegmentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a SegmentVersion.
+func (c *SegmentVersionClient) QueryUser(_m *SegmentVersion) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentversion.Table, segmentversion.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentversion.UserTable, segmentversion.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryToken queries the token edge of a SegmentVersion.
+func (c *SegmentVersionClient) QueryToken(_m *SegmentVersion) *ApiTokenQuery {
+	query := (&ApiTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentversion.Table, segmentversion.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentversion.TokenTable, segmentversion.TokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentVersionClient) Hooks() []Hook {
+	return c.hooks.SegmentVersion
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentVersionClient) Interceptors() []Interceptor {
+	return c.inters.SegmentVersion
+}
+
+func (c *SegmentVersionClient) mutate(ctx context.Context, m *SegmentVersionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentVersion mutation op: %q", m.Op())
 	}
 }
 
@@ -22928,6 +23165,22 @@ func (c *WorkspaceClient) QuerySegmentAuthors(_m *Workspace) *SegmentAuthorQuery
 	return query
 }
 
+// QuerySegmentVersions queries the segment_versions edge of a Workspace.
+func (c *WorkspaceClient) QuerySegmentVersions(_m *Workspace) *SegmentVersionQuery {
+	query := (&SegmentVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(segmentversion.Table, segmentversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentVersionsTable, workspace.SegmentVersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySegmentErasures queries the segment_erasures edge of a Workspace.
 func (c *WorkspaceClient) QuerySegmentErasures(_m *Workspace) *SegmentErasureQuery {
 	query := (&SegmentErasureClient{config: c.config}).Query()
@@ -24582,13 +24835,14 @@ type (
 		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingSetupSubmission, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingSetupSubmission, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -24612,13 +24866,14 @@ type (
 		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingSetupSubmission, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingSetupSubmission, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

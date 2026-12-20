@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -23,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersionUpdate is the builder for updating AutomationVersion entities.
@@ -162,15 +162,50 @@ func (_u *AutomationVersionUpdate) ClearTriggerDate() *AutomationVersionUpdate {
 	return _u
 }
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (_u *AutomationVersionUpdate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionUpdate {
-	_u.mutation.SetTriggerSegment(v)
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (_u *AutomationVersionUpdate) SetTriggerSegmentID(v int64) *AutomationVersionUpdate {
+	_u.mutation.SetTriggerSegmentID(v)
 	return _u
 }
 
-// ClearTriggerSegment clears the value of the "trigger_segment" field.
-func (_u *AutomationVersionUpdate) ClearTriggerSegment() *AutomationVersionUpdate {
-	_u.mutation.ClearTriggerSegment()
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (_u *AutomationVersionUpdate) SetNillableTriggerSegmentID(v *int64) *AutomationVersionUpdate {
+	if v != nil {
+		_u.SetTriggerSegmentID(*v)
+	}
+	return _u
+}
+
+// ClearTriggerSegmentID clears the value of the "trigger_segment_id" field.
+func (_u *AutomationVersionUpdate) ClearTriggerSegmentID() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerSegmentID()
+	return _u
+}
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdate) SetTriggerSegmentVersion(v int64) *AutomationVersionUpdate {
+	_u.mutation.ResetTriggerSegmentVersion()
+	_u.mutation.SetTriggerSegmentVersion(v)
+	return _u
+}
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (_u *AutomationVersionUpdate) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionUpdate {
+	if v != nil {
+		_u.SetTriggerSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddTriggerSegmentVersion adds value to the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdate) AddTriggerSegmentVersion(v int64) *AutomationVersionUpdate {
+	_u.mutation.AddTriggerSegmentVersion(v)
+	return _u
+}
+
+// ClearTriggerSegmentVersion clears the value of the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdate) ClearTriggerSegmentVersion() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerSegmentVersion()
 	return _u
 }
 
@@ -273,6 +308,11 @@ func (_u *AutomationVersionUpdate) AddRuns(v ...*AutomationRun) *AutomationVersi
 	return _u.AddRunIDs(ids...)
 }
 
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (_u *AutomationVersionUpdate) SetTriggerSegment(v *Segment) *AutomationVersionUpdate {
+	return _u.SetTriggerSegmentID(v.ID)
+}
+
 // Mutation returns the AutomationVersionMutation object of the builder.
 func (_u *AutomationVersionUpdate) Mutation() *AutomationVersionMutation {
 	return _u.mutation
@@ -303,6 +343,12 @@ func (_u *AutomationVersionUpdate) RemoveRuns(v ...*AutomationRun) *AutomationVe
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRunIDs(ids...)
+}
+
+// ClearTriggerSegment clears the "trigger_segment" edge to the Segment entity.
+func (_u *AutomationVersionUpdate) ClearTriggerSegment() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerSegment()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -346,6 +392,11 @@ func (_u *AutomationVersionUpdate) check() error {
 	if v, ok := _u.mutation.PublicationState(); ok {
 		if err := automationversion.PublicationStateValidator(v); err != nil {
 			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.publication_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.TriggerSegmentVersion(); ok {
+		if err := automationversion.TriggerSegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "trigger_segment_version", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.trigger_segment_version": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.EntryPolicy(); ok {
@@ -426,11 +477,14 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.TriggerDateCleared() {
 		_spec.ClearField(automationversion.FieldTriggerDate, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.TriggerSegment(); ok {
-		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+	if value, ok := _u.mutation.TriggerSegmentVersion(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.TriggerSegmentCleared() {
-		_spec.ClearField(automationversion.FieldTriggerSegment, field.TypeJSON)
+	if value, ok := _u.mutation.AddedTriggerSegmentVersion(); ok {
+		_spec.AddField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.TriggerSegmentVersionCleared() {
+		_spec.ClearField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)
@@ -528,6 +582,35 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TriggerSegmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationversion.TriggerSegmentTable,
+			Columns: []string{automationversion.TriggerSegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TriggerSegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationversion.TriggerSegmentTable,
+			Columns: []string{automationversion.TriggerSegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -679,15 +762,50 @@ func (_u *AutomationVersionUpdateOne) ClearTriggerDate() *AutomationVersionUpdat
 	return _u
 }
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (_u *AutomationVersionUpdateOne) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionUpdateOne {
-	_u.mutation.SetTriggerSegment(v)
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (_u *AutomationVersionUpdateOne) SetTriggerSegmentID(v int64) *AutomationVersionUpdateOne {
+	_u.mutation.SetTriggerSegmentID(v)
 	return _u
 }
 
-// ClearTriggerSegment clears the value of the "trigger_segment" field.
-func (_u *AutomationVersionUpdateOne) ClearTriggerSegment() *AutomationVersionUpdateOne {
-	_u.mutation.ClearTriggerSegment()
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (_u *AutomationVersionUpdateOne) SetNillableTriggerSegmentID(v *int64) *AutomationVersionUpdateOne {
+	if v != nil {
+		_u.SetTriggerSegmentID(*v)
+	}
+	return _u
+}
+
+// ClearTriggerSegmentID clears the value of the "trigger_segment_id" field.
+func (_u *AutomationVersionUpdateOne) ClearTriggerSegmentID() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerSegmentID()
+	return _u
+}
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdateOne) SetTriggerSegmentVersion(v int64) *AutomationVersionUpdateOne {
+	_u.mutation.ResetTriggerSegmentVersion()
+	_u.mutation.SetTriggerSegmentVersion(v)
+	return _u
+}
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (_u *AutomationVersionUpdateOne) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionUpdateOne {
+	if v != nil {
+		_u.SetTriggerSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddTriggerSegmentVersion adds value to the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdateOne) AddTriggerSegmentVersion(v int64) *AutomationVersionUpdateOne {
+	_u.mutation.AddTriggerSegmentVersion(v)
+	return _u
+}
+
+// ClearTriggerSegmentVersion clears the value of the "trigger_segment_version" field.
+func (_u *AutomationVersionUpdateOne) ClearTriggerSegmentVersion() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerSegmentVersion()
 	return _u
 }
 
@@ -790,6 +908,11 @@ func (_u *AutomationVersionUpdateOne) AddRuns(v ...*AutomationRun) *AutomationVe
 	return _u.AddRunIDs(ids...)
 }
 
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (_u *AutomationVersionUpdateOne) SetTriggerSegment(v *Segment) *AutomationVersionUpdateOne {
+	return _u.SetTriggerSegmentID(v.ID)
+}
+
 // Mutation returns the AutomationVersionMutation object of the builder.
 func (_u *AutomationVersionUpdateOne) Mutation() *AutomationVersionMutation {
 	return _u.mutation
@@ -820,6 +943,12 @@ func (_u *AutomationVersionUpdateOne) RemoveRuns(v ...*AutomationRun) *Automatio
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRunIDs(ids...)
+}
+
+// ClearTriggerSegment clears the "trigger_segment" edge to the Segment entity.
+func (_u *AutomationVersionUpdateOne) ClearTriggerSegment() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerSegment()
+	return _u
 }
 
 // Where appends a list predicates to the AutomationVersionUpdate builder.
@@ -876,6 +1005,11 @@ func (_u *AutomationVersionUpdateOne) check() error {
 	if v, ok := _u.mutation.PublicationState(); ok {
 		if err := automationversion.PublicationStateValidator(v); err != nil {
 			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.publication_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.TriggerSegmentVersion(); ok {
+		if err := automationversion.TriggerSegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "trigger_segment_version", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.trigger_segment_version": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.EntryPolicy(); ok {
@@ -973,11 +1107,14 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 	if _u.mutation.TriggerDateCleared() {
 		_spec.ClearField(automationversion.FieldTriggerDate, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.TriggerSegment(); ok {
-		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+	if value, ok := _u.mutation.TriggerSegmentVersion(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.TriggerSegmentCleared() {
-		_spec.ClearField(automationversion.FieldTriggerSegment, field.TypeJSON)
+	if value, ok := _u.mutation.AddedTriggerSegmentVersion(); ok {
+		_spec.AddField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.TriggerSegmentVersionCleared() {
+		_spec.ClearField(automationversion.FieldTriggerSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)
@@ -1075,6 +1212,35 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TriggerSegmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationversion.TriggerSegmentTable,
+			Columns: []string{automationversion.TriggerSegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TriggerSegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationversion.TriggerSegmentTable,
+			Columns: []string{automationversion.TriggerSegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

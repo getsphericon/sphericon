@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -31,7 +30,8 @@ type Mutation struct {
 	audience            *onsiteformdef.Audience
 	segment_id          *int64
 	addsegment_id       *int64
-	audience_condition  **conditiontree.Segment
+	segment_version     *int64
+	addsegment_version  *int64
 	clearedFields       map[string]struct{}
 	workspace           *int64
 	clearedworkspace    bool
@@ -362,36 +362,57 @@ func (m *Mutation) ResetSegmentID() {
 	delete(m.clearedFields, FieldSegmentID)
 }
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (m *Mutation) SetAudienceCondition(c *conditiontree.Segment) {
-	m.audience_condition = &c
+// SetSegmentVersion sets the "segment_version" field.
+func (m *Mutation) SetSegmentVersion(i int64) {
+	m.segment_version = &i
+	m.addsegment_version = nil
 }
 
-// AudienceCondition returns the value of the "audience_condition" field in the mutation.
-func (m *Mutation) AudienceCondition() (r *conditiontree.Segment, exists bool) {
-	v := m.audience_condition
+// SegmentVersion returns the value of the "segment_version" field in the mutation.
+func (m *Mutation) SegmentVersion() (r int64, exists bool) {
+	v := m.segment_version
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearAudienceCondition clears the value of the "audience_condition" field.
-func (m *Mutation) ClearAudienceCondition() {
-	m.audience_condition = nil
-	m.clearedFields[FieldAudienceCondition] = struct{}{}
+// AddSegmentVersion adds i to the "segment_version" field.
+func (m *Mutation) AddSegmentVersion(i int64) {
+	if m.addsegment_version != nil {
+		*m.addsegment_version += i
+	} else {
+		m.addsegment_version = &i
+	}
 }
 
-// AudienceConditionCleared returns if the "audience_condition" field was cleared in this mutation.
-func (m *Mutation) AudienceConditionCleared() bool {
-	_, ok := m.clearedFields[FieldAudienceCondition]
+// AddedSegmentVersion returns the value that was added to the "segment_version" field in this mutation.
+func (m *Mutation) AddedSegmentVersion() (r int64, exists bool) {
+	v := m.addsegment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (m *Mutation) ClearSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
+	m.clearedFields[FieldSegmentVersion] = struct{}{}
+}
+
+// SegmentVersionCleared returns if the "segment_version" field was cleared in this mutation.
+func (m *Mutation) SegmentVersionCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentVersion]
 	return ok
 }
 
-// ResetAudienceCondition resets all changes to the "audience_condition" field.
-func (m *Mutation) ResetAudienceCondition() {
-	m.audience_condition = nil
-	delete(m.clearedFields, FieldAudienceCondition)
+// ResetSegmentVersion resets all changes to the "segment_version" field.
+func (m *Mutation) ResetSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
+	delete(m.clearedFields, FieldSegmentVersion)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -519,8 +540,8 @@ func (m *Mutation) Fields() []string {
 	if m.segment_id != nil {
 		fields = append(fields, FieldSegmentID)
 	}
-	if m.audience_condition != nil {
-		fields = append(fields, FieldAudienceCondition)
+	if m.segment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	return fields
 }
@@ -554,8 +575,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Audience()
 	case FieldSegmentID:
 		return m.SegmentID()
-	case FieldAudienceCondition:
-		return m.AudienceCondition()
+	case FieldSegmentVersion:
+		return m.SegmentVersion()
 	}
 	return nil, false
 }
@@ -656,12 +677,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSegmentID(v)
 		return nil
-	case FieldAudienceCondition:
-		v, ok := value.(*conditiontree.Segment)
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetAudienceCondition(v)
+		m.SetSegmentVersion(v)
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion field %s", name)
@@ -677,6 +698,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addsegment_id != nil {
 		fields = append(fields, FieldSegmentID)
 	}
+	if m.addsegment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
+	}
 	return fields
 }
 
@@ -689,6 +713,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedVersion()
 	case FieldSegmentID:
 		return m.AddedSegmentID()
+	case FieldSegmentVersion:
+		return m.AddedSegmentVersion()
 	}
 	return nil, false
 }
@@ -712,6 +738,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddSegmentID(v)
 		return nil
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSegmentVersion(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion numeric field %s", name)
 }
@@ -729,8 +762,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSegmentID) {
 		fields = append(fields, FieldSegmentID)
 	}
-	if m.FieldCleared(FieldAudienceCondition) {
-		fields = append(fields, FieldAudienceCondition)
+	if m.FieldCleared(FieldSegmentVersion) {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	return fields
 }
@@ -755,8 +788,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldSegmentID:
 		m.ClearSegmentID()
 		return nil
-	case FieldAudienceCondition:
-		m.ClearAudienceCondition()
+	case FieldSegmentVersion:
+		m.ClearSegmentVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion nullable field %s", name)
@@ -802,8 +835,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSegmentID:
 		m.ResetSegmentID()
 		return nil
-	case FieldAudienceCondition:
-		m.ResetAudienceCondition()
+	case FieldSegmentVersion:
+		m.ResetSegmentVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion field %s", name)

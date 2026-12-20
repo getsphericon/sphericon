@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
+import { Button, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -9,17 +9,15 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
+import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import { StatusLine } from '../../components/StatusLine.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
-  siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { BroadcastSendState } from '../../generated/site/types.gen.ts'
 import type {
   BroadcastChannel,
-  EntityId,
   SiteBroadcastFields,
   SiteBroadcastFigures,
   SiteBroadcastState,
@@ -36,51 +34,6 @@ import { BroadcastReportHold } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
-
-// Where the audience came from (ADR 0065): the Segment, archived or not. Past draft
-// the Broadcast holds a copy of the Segment's Condition, so an edit of the Segment since changes
-// nothing for it.
-function BroadcastAudience({
-  workspaceId,
-  segmentId: chosen,
-  sendState,
-}: {
-  workspaceId: string
-  segmentId: EntityId | null
-  sendState: BroadcastSendState
-}) {
-  const { t } = useTranslation()
-  const segmentId = chosen ?? ''
-  const segmentQuery = useQuery({
-    ...siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
-    enabled: segmentId !== '',
-  })
-
-  if (segmentId === '') {
-    return null
-  }
-  const segment = segmentQuery.data
-  if (!segment) {
-    return null
-  }
-  return (
-    <Stack gap={4}>
-      <Group gap="xs">
-        <Text size="sm">{t(($) => $.broadcasts.audience.segment, { name: segment.name })}</Text>
-        {segment.archivedAt && (
-          <Badge color="gray" variant="light" size="sm">
-            {t(($) => $.archive.archived)}
-          </Badge>
-        )}
-      </Group>
-      {sendState !== 'draft' && (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.broadcasts.audience.copied)}
-        </Text>
-      )}
-    </Stack>
-  )
-}
 
 // The per-link figures load beside the report: while they fail or are empty, the report stays.
 function BroadcastLinks({
@@ -234,10 +187,10 @@ export function BroadcastReportView({
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
           </Text>
         )}
-        <BroadcastAudience
+        <SegmentAudience
           workspaceId={workspaceId}
           segmentId={broadcast.segmentId}
-          sendState={broadcast.sendState}
+          segmentVersion={broadcast.segmentVersion}
         />
       </StatusLine>
       <BroadcastReportHold

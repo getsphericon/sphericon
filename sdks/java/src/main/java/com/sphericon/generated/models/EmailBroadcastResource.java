@@ -105,7 +105,7 @@ public class EmailBroadcastResource implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(EmailBroadcastResourceChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(EmailBroadcastContent::createFromDiscriminatorValue)); });
@@ -116,6 +116,7 @@ public class EmailBroadcastResource implements AdditionalDataHolder, BackedModel
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("schedule", (n) -> { this.setSchedule(n.getObjectValue(BroadcastSchedule::createFromDiscriminatorValue)); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentVersion", (n) -> { this.setSegmentVersion(n.getObjectValue(VersionNumber::createFromDiscriminatorValue)); });
         deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
@@ -155,12 +156,20 @@ public class EmailBroadcastResource implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("schedule");
     }
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
+     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment&apos;s latest version (`segmentVersion`), which its recipients are resolved from.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
     public EntityId getSegmentId() {
         return this.backingStore.get("segmentId");
+    }
+    /**
+     * Gets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version&apos;s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment&apos;s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @return a {@link VersionNumber}
+     */
+    @jakarta.annotation.Nullable
+    public VersionNumber getSegmentVersion() {
+        return this.backingStore.get("segmentVersion");
     }
     /**
      * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
@@ -210,6 +219,7 @@ public class EmailBroadcastResource implements AdditionalDataHolder, BackedModel
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("schedule", this.getSchedule());
         writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("segmentVersion", this.getSegmentVersion());
         writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeObjectValue("topicId", this.getTopicId());
@@ -295,11 +305,18 @@ public class EmailBroadcastResource implements AdditionalDataHolder, BackedModel
         this.backingStore.set("schedule", value);
     }
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
+     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment&apos;s latest version (`segmentVersion`), which its recipients are resolved from.
      * @param value Value to set for the segmentId property.
      */
     public void setSegmentId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("segmentId", value);
+    }
+    /**
+     * Sets the segmentVersion property value. The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version&apos;s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment&apos;s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+     * @param value Value to set for the segmentVersion property.
+     */
+    public void setSegmentVersion(@jakarta.annotation.Nullable final VersionNumber value) {
+        this.backingStore.set("segmentVersion", value);
     }
     /**
      * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.

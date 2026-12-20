@@ -543,6 +543,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "RuleFirings_list", Parameter: limit, Doc: "is the size of a page of the Firings of a Rule a read returns."},
 	{Spec: external, Operation: "Rules_list", Parameter: limit, Doc: "is the size of a page of the Rules a read returns."},
 	{Spec: external, Operation: "Segments_list", Parameter: limit, Doc: "is the size of a page of the Segments a read returns."},
+	{Spec: external, Operation: "SegmentVersions_list", Parameter: limit, Doc: "is the size of a page of the versions of a Segment a read returns."},
 	{Spec: external, Operation: "SendingDomains_list", Parameter: limit, Doc: "is the size of a page of the Sending domains a read returns."},
 	{Spec: external, Operation: "SkippedEntries_list", Parameter: limit, Doc: "is the size of a page of the skipped entries of an Automation a read returns."},
 	{Spec: external, Operation: "Tags_list", Parameter: limit, Doc: "is the size of a page of the Tags a read returns."},

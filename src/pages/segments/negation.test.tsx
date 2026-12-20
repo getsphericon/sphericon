@@ -6,6 +6,7 @@ import {
   handleSiteEventsActions,
   handleSiteSegmentsGet,
   handleSiteSegmentsUpdate,
+  handleSiteSegmentUsesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   LineFilterNode,
@@ -101,12 +102,14 @@ test.each(editors)(
       authors: [],
       archivedAt: null,
       revision: 1,
+      version: 1,
       ...TIMESTAMPS,
     })
     worker.use(
       ...appShell(),
       handleSiteCustomFieldsList({ body: page([]) }),
       handleSiteEventsActions({ body: eventActions() }),
+      handleSiteSegmentUsesList({ body: { items: [] } }),
       handleSiteSegmentsGet(() => HttpResponse.json(saved.current)),
       handleSiteSegmentsUpdate(async ({ request }) => {
         const body: { condition?: unknown } = await request.json()

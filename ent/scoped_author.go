@@ -137,6 +137,30 @@ func unsnapshot(v *string) string {
 	return *v
 }
 
+const RoleOf_SegmentVersion_Record = RoleNone
+
+// Record is who made a Segment version as an AuthorRecord, with the version's time as both of its
+// writes (a version is written once, ADR 0316); false for a version nobody wrote (the migration's
+// first version, a job), which has no kind.
+func (e *SegmentVersion) Record() (AuthorRecord, bool) {
+	if e.Kind == nil {
+		return AuthorRecord{}, false
+	}
+	return AuthorRecord{
+		Author: Author{
+			Kind:       *e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.CreatedAt,
+	}, true
+}
+
 // authoredAutomationVersion reports whether a write of a AutomationVersion records its author: it created the row
 // (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
 func authoredAutomationVersion(before, after *AutomationVersion) bool {
@@ -151,7 +175,7 @@ func authoredAutomationVersion(before, after *AutomationVersion) bool {
 		!reflect.DeepEqual(before.TriggerChannels, after.TriggerChannels) ||
 		!reflect.DeepEqual(before.TriggerFilter, after.TriggerFilter) ||
 		!reflect.DeepEqual(before.TriggerDate, after.TriggerDate) ||
-		!reflect.DeepEqual(before.TriggerSegment, after.TriggerSegment) ||
+		!reflect.DeepEqual(before.TriggerSegmentID, after.TriggerSegmentID) ||
 		!reflect.DeepEqual(before.Exits, after.Exits) ||
 		!reflect.DeepEqual(before.Goal, after.Goal) ||
 		!reflect.DeepEqual(before.EntryPolicy, after.EntryPolicy) ||

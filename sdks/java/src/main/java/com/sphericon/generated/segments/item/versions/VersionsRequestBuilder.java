@@ -1,0 +1,142 @@
+package com.sphericon.generated.segments.item.versions;
+
+import com.microsoft.kiota.BaseRequestBuilder;
+import com.microsoft.kiota.BaseRequestConfiguration;
+import com.microsoft.kiota.HttpMethod;
+import com.microsoft.kiota.QueryParameters;
+import com.microsoft.kiota.RequestAdapter;
+import com.microsoft.kiota.RequestInformation;
+import com.microsoft.kiota.RequestOption;
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.SegmentVersionList;
+import com.sphericon.generated.segments.item.versions.item.WithNumberItemRequestBuilder;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * Builds and executes requests for operations under /segments/{-id}/versions
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class VersionsRequestBuilder extends BaseRequestBuilder {
+    /**
+     * Gets an item from the com.sphericon.generated.segments.item.versions.item collection
+     * @param number The version&apos;s number within the segment
+     * @return a {@link WithNumberItemRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public WithNumberItemRequestBuilder byNumber(@jakarta.annotation.Nonnull final Integer number) {
+        Objects.requireNonNull(number);
+        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
+        urlTplParams.put("number", number);
+        return new WithNumberItemRequestBuilder(urlTplParams, requestAdapter);
+    }
+    /**
+     * Instantiates a new {@link VersionsRequestBuilder} and sets the default values.
+     * @param pathParameters Path parameters for the request
+     * @param requestAdapter The request adapter to use to execute the requests.
+     */
+    public VersionsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", pathParameters);
+    }
+    /**
+     * Instantiates a new {@link VersionsRequestBuilder} and sets the default values.
+     * @param rawUrl The raw URL to use for the request builder.
+     * @param requestAdapter The request adapter to use to execute the requests.
+     */
+    public VersionsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", rawUrl);
+    }
+    /**
+     * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+     * @return a {@link SegmentVersionList}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public SegmentVersionList get() {
+        return get(null);
+    }
+    /**
+     * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link SegmentVersionList}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public SegmentVersionList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, SegmentVersionList::createFromDiscriminatorValue);
+    }
+    /**
+     * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation() {
+        return toGetRequestInformation(null);
+    }
+    /**
+     * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
+    }
+    /**
+     * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+     * @param rawUrl The raw URL to use for the request builder.
+     * @return a {@link VersionsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public VersionsRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
+        Objects.requireNonNull(rawUrl);
+        return new VersionsRequestBuilder(rawUrl, requestAdapter);
+    }
+    /**
+     * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetQueryParameters implements QueryParameters {
+        /**
+         * The `nextCursor` of the page before, opaque; absent for the first page
+         */
+        @jakarta.annotation.Nullable
+        public String cursor;
+        /**
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         */
+        @jakarta.annotation.Nullable
+        public Integer limit;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
+            return allQueryParams;
+        }
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public GetQueryParameters queryParameters = new GetQueryParameters();
+    }
+}

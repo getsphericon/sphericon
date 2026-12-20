@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .telegram_broadcast_content import TelegramBroadcastContent
     from .telegram_broadcast_resource_channel import TelegramBroadcastResource_channel
     from .timestamp import Timestamp
+    from .version_number import VersionNumber
 
 @dataclass
 class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -42,8 +43,10 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # When the broadcast is scheduled to send, or null while it is not scheduled
     schedule: Optional[BroadcastSchedule] = None
-    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from.
     segment_id: Optional[EntityId] = None
+    # The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+    segment_version: Optional[VersionNumber] = None
     # Where the broadcast is in its sending. Broadcasts created here are always drafts.
     send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
@@ -75,6 +78,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         from .telegram_broadcast_content import TelegramBroadcastContent
         from .telegram_broadcast_resource_channel import TelegramBroadcastResource_channel
         from .timestamp import Timestamp
+        from .version_number import VersionNumber
 
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
@@ -82,6 +86,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         from .telegram_broadcast_content import TelegramBroadcastContent
         from .telegram_broadcast_resource_channel import TelegramBroadcastResource_channel
         from .timestamp import Timestamp
+        from .version_number import VersionNumber
 
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
@@ -94,6 +99,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "schedule": lambda n : setattr(self, 'schedule', n.get_object_value(BroadcastSchedule)),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
+            "segmentVersion": lambda n : setattr(self, 'segment_version', n.get_object_value(VersionNumber)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
@@ -119,6 +125,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("schedule", self.schedule)
         writer.write_object_value("segmentId", self.segment_id)
+        writer.write_object_value("segmentVersion", self.segment_version)
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("topicId", self.topic_id)

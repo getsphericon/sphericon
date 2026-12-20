@@ -30,12 +30,18 @@ const (
 	Automation Kind = "automation"
 	// Segment is a Segment whose rule names the row.
 	Segment Kind = "segment"
+	// SegmentErasure is a Segment whose running or stopping Contact erasure pinned a version that
+	// names the row (ADR 0316): the erasure re-checks each Contact against that version until it ends,
+	// whatever the Segment's own Condition names now.
+	SegmentErasure Kind = "segmentErasure"
 	// Rule is a kept Rule that uses the row in its live version or its draft: through a Condition
 	// leaf or an Action.
 	Rule Kind = "rule"
 	// Enrollment stands for the active Enrollments of an Automation: one User naming the
 	// Automation, with their Count.
 	Enrollment Kind = "enrollment"
+	// OnsiteForm is an On-site form whose published version pins a Segment version that names the row.
+	OnsiteForm Kind = "onsiteForm"
 )
 
 // Subject is the row a refused removal was for.
@@ -81,6 +87,13 @@ func Segments(rows []*ent.Segment) []User {
 	})
 }
 
+// SegmentErasures maps the Segments of running or stopping erasures to their Users, in the order given.
+func SegmentErasures(rows []*ent.Segment) []User {
+	return lo.Map(rows, func(seg *ent.Segment, _ int) User {
+		return User{Kind: SegmentErasure, ID: seg.ID, Name: seg.Name}
+	})
+}
+
 // AutomationUser is the User an Automation is.
 func AutomationUser(a *ent.Automation) User { return User{Kind: Automation, ID: a.ID, Name: a.Name} }
 
@@ -95,6 +108,11 @@ func BroadcastUser(b *ent.Broadcast) User { return User{Kind: Broadcast, ID: b.I
 // Broadcasts maps Broadcasts to their Users, in the order given.
 func Broadcasts(rows []*ent.Broadcast) []User {
 	return lo.Map(rows, func(b *ent.Broadcast, _ int) User { return BroadcastUser(b) })
+}
+
+// OnsiteForms maps On-site forms to their Users, in the order given.
+func OnsiteForms(rows []*ent.OnsiteForm) []User {
+	return lo.Map(rows, func(f *ent.OnsiteForm, _ int) User { return User{Kind: OnsiteForm, ID: f.ID, Name: f.Name} })
 }
 
 // Rules maps Rules to their Users, in the order given.

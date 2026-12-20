@@ -29,10 +29,14 @@ const (
 	FieldName = "name"
 	// FieldCondition holds the string denoting the condition field in the database.
 	FieldCondition = "condition"
+	// FieldVersion holds the string denoting the version field in the database.
+	FieldVersion = "version"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeAuthors holds the string denoting the authors edge name in mutations.
 	EdgeAuthors = "authors"
+	// EdgeVersions holds the string denoting the versions edge name in mutations.
+	EdgeVersions = "versions"
 	// Table holds the table name of the segment in the database.
 	Table = "segments"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -49,6 +53,13 @@ const (
 	AuthorsInverseTable = "segment_authors"
 	// AuthorsColumn is the table column denoting the authors relation/edge.
 	AuthorsColumn = "segment_id"
+	// VersionsTable is the table that holds the versions relation/edge.
+	VersionsTable = "segment_versions"
+	// VersionsInverseTable is the table name for the SegmentVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "segmentversion" package.
+	VersionsInverseTable = "segment_versions"
+	// VersionsColumn is the table column denoting the versions relation/edge.
+	VersionsColumn = "segment_id"
 )
 
 // Columns holds all SQL columns for segment fields.
@@ -61,6 +72,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldCondition,
+	FieldVersion,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -88,6 +100,8 @@ var (
 	NameValidator func(string) error
 	// DefaultCondition holds the default value on creation for the "condition" field.
 	DefaultCondition conditiontree.Segment
+	// VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	VersionValidator func(int64) error
 )
 
 // OrderOption defines the ordering options for the Segment queries.
@@ -128,6 +142,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
+// ByVersion orders the results by the version field.
+func ByVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVersion, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -148,6 +167,20 @@ func ByAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByVersionsCount orders the results by versions count.
+func ByVersionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newVersionsStep(), opts...)
+	}
+}
+
+// ByVersions orders the results by versions terms.
+func ByVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -162,6 +195,13 @@ func newAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
 	)
 }
+func newVersionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VersionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, VersionsTable, VersionsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -173,4 +213,8 @@ const (
 	ReadsOf_HasAuthorsWith   = "SegmentAuthor"
 	ReadsOf_ByAuthorsCount   = "SegmentAuthor"
 	ReadsOf_ByAuthors        = "SegmentAuthor"
+	ReadsOf_HasVersions      = "SegmentVersion"
+	ReadsOf_HasVersionsWith  = "SegmentVersion"
+	ReadsOf_ByVersionsCount  = "SegmentVersion"
+	ReadsOf_ByVersions       = "SegmentVersion"
 )

@@ -1,17 +1,19 @@
-import { Button, Select, Stack, Text } from '@mantine/core'
+import { Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { skipToken, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useContext, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionPreview } from '../../components/conditions/ConditionPreview.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteSegmentsGetOptions,
   siteSegmentsListOptions,
+  siteSegmentVersionsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SegmentTrigger, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
@@ -21,6 +23,8 @@ import { useControlError } from './useFilterErrors.ts'
 
 interface SegmentTriggerControlProps {
   segment: TriggerDraft['segment']
+  // The live version's Trigger, shown beside a draft (TriggerDraft's liveSegment).
+  live: TriggerDraft['liveSegment']
   onChange: (segment: TriggerDraft['segment']) => void
 }
 
@@ -42,6 +46,7 @@ export function SegmentTriggerControl(props: SegmentTriggerControlProps) {
 
 function LoadedSegmentTriggerControl({
   segment,
+  live,
   onChange,
   query,
   onSearchChange,
@@ -56,10 +61,9 @@ function LoadedSegmentTriggerControl({
       query: { pageSize: maxPageSize(zSiteSegmentsListQuery), ...(query && { search: query }) },
     }),
   )
-  const source = useQuery({
-    ...siteSegmentsGetOptions({ path: { workspaceId, id: segment?.id ?? '' } }),
-    enabled: segment !== undefined,
-  })
+  const sourceOptions = siteSegmentsGetOptions({ path: { workspaceId, id: segment?.id ?? '' } })
+  // Nothing is chosen yet: the placeholder id only keys the query, which skipToken never runs.
+  const source = useQuery({ ...sourceOptions, ...(!segment && { queryFn: skipToken }) })
   const options = segmentOptions(segments.data.items, segment, source.data)
 
   return (
@@ -73,19 +77,15 @@ function LoadedSegmentTriggerControl({
         error={errorOf('segmentId')}
         onChange={(id) => onChange(id === null ? undefined : { id })}
       />
-      {segment?.reviewed && (
-        <ReviewedSegment
-          reviewed={segment.reviewed}
+      {segment && (
+        <PinnedSegment
+          segment={segment}
           current={source.data}
           sourceError={source.isError}
-          refreshing={segment.refresh === true}
           workspaceId={workspaceId}
-          onRefresh={() => onChange({ ...segment, refresh: true })}
         />
       )}
-      {segment && !segment.reviewed && (
-        <Text size="sm">{t(($) => $.automations.segment.saveToReview)}</Text>
-      )}
+      {live && <LiveSegmentPin live={live} />}
       {Object.entries(panel.refusals)
         .filter(([path]) => path === 'condition' || path.startsWith('condition.'))
         .flatMap(([path, errors]) =>
@@ -108,7 +108,7 @@ function segmentOptions(
     ({ id, name }) => ({ value: id, label: name }),
   )
   if (selected && !options.some(({ value }) => value === selected.id)) {
-    const label = selected.reviewed?.segmentName ?? source?.name
+    const label = selected.trigger?.segment.name ?? source?.name
     if (label) {
       options.push({ value: selected.id, label, disabled: Boolean(source?.archivedAt) })
     }
@@ -116,47 +116,76 @@ function segmentOptions(
   return options
 }
 
-function ReviewedSegment({
-  reviewed,
+/**
+ * The version of the Segment the trigger observes: the one a live version pinned, with a mark when
+ * the Segment has a newer one; a draft follows the latest version, which Publish pins.
+ */
+function PinnedSegment({
+  segment,
   current,
   sourceError,
-  refreshing,
   workspaceId,
-  onRefresh,
 }: {
-  reviewed: SegmentTrigger
+  segment: NonNullable<TriggerDraft['segment']>
   current: SiteSegmentResource | undefined
   sourceError: boolean
-  refreshing: boolean
   workspaceId: string
-  onRefresh: () => void
 }) {
   const { t } = useTranslation()
-  const canRefresh = current?.archivedAt === null && current.revision !== reviewed.segmentRevision
+  const pinned = segment.trigger?.segmentVersion ?? null
+  const versionOptions = siteSegmentVersionsGetOptions({
+    path: { workspaceId, segmentId: segment.id, number: pinned ?? 0 },
+  })
+  // A draft pins no version: the placeholder number only keys the query, which skipToken never runs.
+  const version = useQuery({
+    ...versionOptions,
+    ...(pinned === null && { queryFn: skipToken }),
+  })
+  const condition = pinned === null ? current?.condition : version.data?.condition
+  const latest = current?.version
   return (
     <>
       <Text size="sm">
-        {t(($) => $.automations.segment.reviewed, {
-          name: reviewed.segmentName,
-          revision: reviewed.segmentRevision,
-        })}
+        {pinned === null
+          ? t(($) => $.automations.segment.follows)
+          : t(($) => $.automations.segment.pinned, { version: pinned })}
       </Text>
       {current?.archivedAt && <Text size="sm">{t(($) => $.automations.segment.archived)}</Text>}
       {sourceError && <Text size="sm">{t(($) => $.automations.segment.unavailable)}</Text>}
-      {canRefresh && !refreshing && (
-        <>
-          <Text size="sm">{t(($) => $.automations.segment.changed)}</Text>
-          <Button variant="light" onClick={onRefresh}>
-            {t(($) => $.automations.segment.refresh)}
-          </Button>
-        </>
+      {isBehind(pinned, latest) && (
+        <Text size="sm">{t(($) => $.automations.segment.newer, { version: latest })}</Text>
       )}
-      {refreshing && <Text size="sm">{t(($) => $.automations.segment.refreshPending)}</Text>}
-      <ConditionPreview
-        key={`${reviewed.segmentId}:${reviewed.segmentRevision}`}
-        workspaceId={workspaceId}
-        condition={reviewed.condition}
-      />
+      {condition && (
+        <ConditionPreview
+          key={`${segment.id}:${pinned ?? 'latest'}:${current?.version ?? ''}`}
+          workspaceId={workspaceId}
+          condition={condition}
+        />
+      )}
+    </>
+  )
+}
+
+// The version of the Segment the live version observes, beside a draft that follows the latest one,
+// with a mark when the Segment has a newer version than the live one pinned.
+function LiveSegmentPin({ live }: { live: NonNullable<TriggerDraft['liveSegment']> }) {
+  const { t } = useTranslation()
+  if (live.segmentVersion === null) {
+    return null
+  }
+  return (
+    <>
+      <Text size="sm">
+        {t(($) => $.automations.segment.livePinned, {
+          name: live.segment.name,
+          version: live.segmentVersion,
+        })}
+      </Text>
+      {isBehind(live.segmentVersion, live.segment.version) && (
+        <Text size="sm">
+          {t(($) => $.automations.segment.newer, { version: live.segment.version })}
+        </Text>
+      )}
     </>
   )
 }

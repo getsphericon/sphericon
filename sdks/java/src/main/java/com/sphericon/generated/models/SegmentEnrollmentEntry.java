@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+ * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel, Parsable {
@@ -67,7 +67,7 @@ public class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
         deserializerMap.put("observedAt", (n) -> { this.setObservedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        deserializerMap.put("version", (n) -> { this.setVersion(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
@@ -79,12 +79,12 @@ public class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("observedAt");
     }
     /**
-     * Gets the revision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
+     * Gets the version property value. The number of the Segment version the Trigger had pinned when the entry was observed
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
+    public Integer getVersion() {
+        return this.backingStore.get("version");
     }
     /**
      * Serializes information the current object
@@ -93,7 +93,7 @@ public class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("observedAt", this.getObservedAt());
-        writer.writeIntegerValue("revision", this.getRevision());
+        writer.writeIntegerValue("version", this.getVersion());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -119,10 +119,10 @@ public class SegmentEnrollmentEntry implements AdditionalDataHolder, BackedModel
         this.backingStore.set("observedAt", value);
     }
     /**
-     * Sets the revision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @param value Value to set for the revision property.
+     * Sets the version property value. The number of the Segment version the Trigger had pinned when the entry was observed
+     * @param value Value to set for the version property.
      */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
+    public void setVersion(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("version", value);
     }
 }

@@ -725,6 +725,49 @@ export function scheduleBroadcastInputExample() {
   };
 }
 
+export function segmentUseExample() {
+  return {
+    id: 'brd_01HZX8P1Q2R3S4T5V6W7X8Y9Z0',
+    kind: 'broadcast',
+    name: 'Renewal reminder',
+    channel: 'email',
+    segmentVersion: 1
+  };
+}
+
+export function segmentUseListExample() {
+  return {
+    items: []
+  };
+}
+
+export function segmentVersionResourceExample() {
+  return {
+    number: 2,
+    condition: {
+      kind: 'group',
+      combinator: 'and',
+      entries: [
+        {
+          kind: 'tag',
+          name: 'vip',
+          operator: 'has'
+        }
+      ]
+    },
+    author: {
+      kind: 'user',
+      user: {
+        id: 'usr_01HZX8K2M4N6P8Q0R2S4T6V8W0',
+        name: 'Ann Lee'
+      },
+      firstWriteAt: '2026-03-14T09:30:00Z',
+      lastWriteAt: '2026-03-14T09:30:00Z'
+    },
+    createdAt: '2026-03-14T09:30:00Z'
+  };
+}
+
 export function sendingDomainResourceExample() {
   return {
     id: '6001',

@@ -5,9 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -100,4 +103,43 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, preview.Recipients, scheduled.Recipients)
+}
+
+// Scheduling a scheduled Broadcast again pins the Segment's then latest version (ADR 0316): the
+// Segment's Condition is edited between the two schedules, and the second one answers the new
+// version and sends to its Contacts, where the first one's version would have sent to others.
+func TestSiteSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastProSegmentID)
+	schedule := func() *siteapi.SiteBroadcastSummary {
+		t.Helper()
+		// test writes: scheduling through the console is the operation under test.
+		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
+			Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
+			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
+		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, ID: id})
+		require.NoError(t, err)
+		return scheduled
+	}
+
+	assert.Equal(t, siteapi.NewNilVersionNumber(1), schedule().SegmentVersion)
+	// test writes: the edit of the Segment between the two schedules is the setup of the scenario.
+	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}}]}`)),
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, siteapi.NewNilVersionNumber(2), schedule().SegmentVersion, "the second schedule pins the version the edit made")
+	env.DeliverQueuedBroadcasts(t)
+
+	rows, err := env.Unscoped.BroadcastRecipient.Query().
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastProSegmentID)).WithContact().All(ctx)
+	require.NoError(t, err)
+	got := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) string { return lo.FromPtr(r.Edges.Contact.Email).String() })
+	assert.Contains(t, got, fixtures.ContactNoahEmail, "a free Contact matches the version the second schedule pinned")
+	assert.NotContains(t, got, fixtures.ContactLiamEmail, "a pro Contact matches only the version the Broadcast left")
 }

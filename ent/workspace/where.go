@@ -2524,6 +2524,29 @@ func HasSegmentAuthorsWith(preds ...predicate.SegmentAuthor) predicate.Workspace
 	})
 }
 
+// HasSegmentVersions applies the HasEdge predicate on the "segment_versions" edge.
+func HasSegmentVersions() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SegmentVersionsTable, SegmentVersionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSegmentVersionsWith applies the HasEdge predicate on the "segment_versions" edge with a given conditions (other predicates).
+func HasSegmentVersionsWith(preds ...predicate.SegmentVersion) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newSegmentVersionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSegmentErasures applies the HasEdge predicate on the "segment_erasures" edge.
 func HasSegmentErasures() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

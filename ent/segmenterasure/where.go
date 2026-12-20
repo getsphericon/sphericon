@@ -91,6 +91,11 @@ func ActorName(v string) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldEQ(FieldActorName, v))
 }
 
+// SegmentVersion applies equality check predicate on the "segment_version" field. It's identical to SegmentVersionEQ.
+func SegmentVersion(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldEQ(FieldSegmentVersion, v))
+}
+
 // Batch applies equality check predicate on the "batch" field. It's identical to BatchEQ.
 func Batch(v int) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldEQ(FieldBatch, v))
@@ -414,6 +419,46 @@ func ActorNameEqualFold(v string) predicate.SegmentErasure {
 // ActorNameContainsFold applies the ContainsFold predicate on the "actor_name" field.
 func ActorNameContainsFold(v string) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldContainsFold(FieldActorName, v))
+}
+
+// SegmentVersionEQ applies the EQ predicate on the "segment_version" field.
+func SegmentVersionEQ(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldEQ(FieldSegmentVersion, v))
+}
+
+// SegmentVersionNEQ applies the NEQ predicate on the "segment_version" field.
+func SegmentVersionNEQ(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldNEQ(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIn applies the In predicate on the "segment_version" field.
+func SegmentVersionIn(vs ...int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionNotIn applies the NotIn predicate on the "segment_version" field.
+func SegmentVersionNotIn(vs ...int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldNotIn(FieldSegmentVersion, vs...))
+}
+
+// SegmentVersionGT applies the GT predicate on the "segment_version" field.
+func SegmentVersionGT(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldGT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionGTE applies the GTE predicate on the "segment_version" field.
+func SegmentVersionGTE(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldGTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLT applies the LT predicate on the "segment_version" field.
+func SegmentVersionLT(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldLT(FieldSegmentVersion, v))
+}
+
+// SegmentVersionLTE applies the LTE predicate on the "segment_version" field.
+func SegmentVersionLTE(v int64) predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldLTE(FieldSegmentVersion, v))
 }
 
 // ProgressStateEQ applies the EQ predicate on the "progress_state" field.

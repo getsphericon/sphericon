@@ -1,5 +1,5 @@
 // Package broadcastsuse reads the use the Broadcasts make of a row: the Definition use of an armed
-// Broadcast's copied Condition (ADR 0065) and the Live use of the Broadcasts that will still send
+// Broadcast's pinned Segment version (ADR 0316) and the Live use of the Broadcasts that will still send
 // (ADR 0099). It is a reader of the Removal check (internal/domain/orchestration/removalcheck), the
 // one package easement lets import it, and which builds its Module, so every removal that checks a
 // row reads every holder. The broadcasts module does not import it.
@@ -13,8 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -27,32 +29,20 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // UsingTag returns the armed Broadcasts (scheduled, or sending and so still to be planned) whose
-// copied Condition names the Tag by its name, in id order (ADR 0065). The copy keeps the name, not
-// an id, so deleting the Tag would change who they reach. A draft follows its Segment, which
+// pinned Segment version names the Tag by its name, in id order (ADR 0316). The Condition keeps the
+// name, not an id, so deleting the Tag would change who they reach. A draft follows its Segment, which
 // answers for itself; a finished Broadcast resolves nothing any more.
 func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.Broadcast, error) {
-	armed, err := armedWithCondition(ctx, l)
-	if err != nil {
-		return nil, err
-	}
-	return lo.Filter(armed, func(b *ent.Broadcast, _ int) bool {
-		return condition.NamesTag(b.Condition.Group, name)
-	}), nil
+	return armedWhere(ctx, l, func(c conditiontree.Segment) bool { return condition.NamesTag(c.Group, name) })
 }
 
 // UnfitForCustomFieldType returns the armed Broadcasts (scheduled, or sending and so still to be
-// planned), in id order, whose copied Condition tests the Custom field key with a leaf a field of
-// type t does not take (ADR 0065), so retyping the field would fail their planning, or names the
+// planned), in id order, whose pinned Segment version tests the Custom field key with a leaf a field of
+// type t does not take (ADR 0316), so retyping the field would fail their planning, or names the
 // field in an event test's filter (ADR 0153), which any retype would leave naming a field that is
 // not there. A draft follows its Segment, which answers for itself.
 func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Broadcast, error) {
-	armed, err := armedWithCondition(ctx, l)
-	if err != nil {
-		return nil, err
-	}
-	return lo.Filter(armed, func(b *ent.Broadcast, _ int) bool {
-		return condition.HoldsCustomField(b.Condition.Group, key, t)
-	}), nil
+	return armedWhere(ctx, l, func(c conditiontree.Segment) bool { return condition.HoldsCustomField(c.Group, key, t) })
 }
 
 // ScheduledInTopic returns the Workspace's scheduled or sending Broadcasts that belong to the Topic, in
@@ -66,12 +56,27 @@ func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, t
 		All(ctx)
 }
 
-// armedWithCondition returns the armed Broadcasts that hold a copied Condition, in id order.
-func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Broadcast, error) {
-	return l.Broadcast().Query().
-		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending), broadcast.ConditionNotNil()).
+// armedWhere returns the armed Broadcasts whose pinned Segment version's Condition satisfies holds,
+// in id order.
+func armedWhere(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Segment) bool) ([]*ent.Broadcast, error) {
+	armed, err := l.Broadcast().Query().
+		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending), broadcast.SegmentIDNotNil(), broadcast.SegmentVersionNotNil()).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pinOf := func(b *ent.Broadcast) segments.Pin {
+		return segments.Pin{SegmentID: *b.SegmentID, Number: *b.SegmentVersion}
+	}
+	conditions, err := segments.NewVersions().PinnedConditions(ctx, l.Scope(), lo.Uniq(lo.Map(armed, func(b *ent.Broadcast, _ int) segments.Pin { return pinOf(b) })))
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(armed, func(b *ent.Broadcast, _ int) bool {
+		c, ok := conditions[pinOf(b)]
+		return ok && holds(c)
+	}), nil
 }
 
 // LiveSends returns the sends of the Broadcasts in Live use (ADR 0099), in id order: one per

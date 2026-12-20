@@ -131,3 +131,34 @@ func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.S
 	}
 	return new(mapper.SegmentContactPageToResource(page)), nil
 }
+
+// SiteSegmentVersionsList lists a Segment's versions a page at a time, newest first (ADR 0316).
+func (h *Handlers) SiteSegmentVersionsList(ctx context.Context, params siteapi.SiteSegmentVersionsListParams) (*siteapi.SiteSegmentVersionsListOK, error) {
+	page, err := h.Segments.Versions(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.SegmentVersionsListPage(page)
+}
+
+// SiteSegmentVersionsGet reads one version of a Segment by its number.
+func (h *Handlers) SiteSegmentVersionsGet(ctx context.Context, params siteapi.SiteSegmentVersionsGetParams) (*siteapi.SegmentVersionResource, error) {
+	v, err := h.Segments.Version(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId), int64(params.Number))
+	if err != nil {
+		return nil, err
+	}
+	res, err := mapper.SegmentVersionToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+// SiteSegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).
+func (h *Handlers) SiteSegmentUsesList(ctx context.Context, params siteapi.SiteSegmentUsesListParams) (*siteapi.SegmentUseList, error) {
+	uses, err := h.SegmentUses.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId))
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SegmentUseList{Items: mapper.SegmentUsesToResources(uses)}, nil
+}

@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+    /// The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SegmentEnrollmentEntry : IAdditionalDataHolder, IBackedModel, IParsable
@@ -28,11 +28,11 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("observedAt"); }
             set { BackingStore?.Set("observedAt", value); }
         }
-        /// <summary>The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job&apos;s record of its own (a delivery failure, a provider&apos;s reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.</summary>
-        public int? Revision
+        /// <summary>The number of the Segment version the Trigger had pinned when the entry was observed</summary>
+        public int? Version
         {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
+            get { return BackingStore?.Get<int?>("version"); }
+            set { BackingStore?.Set("version", value); }
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SegmentEnrollmentEntry"/> and sets the default values.
@@ -61,7 +61,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "observedAt", n => { ObservedAt = n.GetDateTimeOffsetValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
+                { "version", n => { Version = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("observedAt", ObservedAt);
-            writer.WriteIntValue("revision", Revision);
+            writer.WriteIntValue("version", Version);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

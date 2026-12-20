@@ -144,6 +144,30 @@ func unsnapshot(v *string) string {
 	return *v
 }
 
+const RoleOf_SegmentVersion_Record = RoleNone
+
+// Record is who made a Segment version as an AuthorRecord, with the version's time as both of its
+// writes (a version is written once, ADR 0316); false for a version nobody wrote (the migration's
+// first version, a job), which has no kind.
+func (e *SegmentVersion) Record() (AuthorRecord, bool) {
+	if e.Kind == nil {
+		return AuthorRecord{}, false
+	}
+	return AuthorRecord{
+		Author: Author{
+			Kind:       *e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.CreatedAt,
+	}, true
+}
+
 {{ range $n := authoredNodes }}
 {{- $N := $n.Name }}
 {{- $p := authorPath $n }}

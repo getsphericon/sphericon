@@ -13,7 +13,9 @@ if TYPE_CHECKING:
     from .broadcast_send_state import BroadcastSendState
     from .entity_id import EntityId
     from .hold_reason import HoldReason
+    from .segment_ref import SegmentRef
     from .timestamp import Timestamp
+    from .version_number import VersionNumber
 
 @dataclass
 class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
@@ -39,14 +41,16 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # Internal broadcast name
     name: Optional[str] = None
-    # The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+    # The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
     recipients: Optional[int] = None
     # The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
     revision: Optional[int] = None
     # When the broadcast is scheduled to send, or null while it is not scheduled
     schedule: Optional[BroadcastSchedule] = None
-    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-    segment_id: Optional[EntityId] = None
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+    segment: Optional[SegmentRef] = None
+    # The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+    segment_version: Optional[VersionNumber] = None
     # Where the broadcast is in its sending. Broadcasts created here are always drafts.
     send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
@@ -82,7 +86,9 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .hold_reason import HoldReason
+        from .segment_ref import SegmentRef
         from .timestamp import Timestamp
+        from .version_number import VersionNumber
 
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
@@ -90,7 +96,9 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .hold_reason import HoldReason
+        from .segment_ref import SegmentRef
         from .timestamp import Timestamp
+        from .version_number import VersionNumber
 
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
@@ -103,7 +111,8 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "schedule": lambda n : setattr(self, 'schedule', n.get_object_value(BroadcastSchedule)),
-            "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
+            "segment": lambda n : setattr(self, 'segment', n.get_object_value(SegmentRef)),
+            "segmentVersion": lambda n : setattr(self, 'segment_version', n.get_object_value(VersionNumber)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
@@ -131,7 +140,8 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("recipients", self.recipients)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("schedule", self.schedule)
-        writer.write_object_value("segmentId", self.segment_id)
+        writer.write_object_value("segment", self.segment)
+        writer.write_object_value("segmentVersion", self.segment_version)
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("stats", self.stats)

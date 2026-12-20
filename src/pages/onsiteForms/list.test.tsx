@@ -52,7 +52,7 @@ test('finds a form and distinguishes its draft from the live version', async () 
       searches.push(search)
       return HttpResponse.json(page(answerOf(formsBySearch, search)))
     }),
-    handleSiteOnsiteFormsGet({ body: FORM }),
+    handleSiteOnsiteFormsGet({ body: { ...FORM, liveSegment: null } }),
   )
   await renderWithRouter(<OnsiteFormsListPage />, {
     ...routeMount(listRoute, { workspaceId: '101' }),
@@ -207,7 +207,7 @@ test('opens a form report from the list with its totals and empty days', async (
   worker.use(
     ...appShell(),
     handleSiteOnsiteFormsList({ body: page([FORM]) }),
-    handleSiteOnsiteFormsGet({ body: FORM }),
+    handleSiteOnsiteFormsGet({ body: { ...FORM, liveSegment: null } }),
     reportResponse,
   )
   await renderApp(LIST)

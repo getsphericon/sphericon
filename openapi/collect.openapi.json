@@ -1155,8 +1155,20 @@
       },
       "UsedByKind": {
         "type": "string",
-        "enum": ["broadcast", "automation", "segment", "rule", "enrollment"],
+        "enum": [
+          "broadcast",
+          "automation",
+          "segment",
+          "segmentErasure",
+          "rule",
+          "enrollment",
+          "onsiteForm"
+        ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
+      },
+      "VersionNumber": {
+        "type": "integer",
+        "description": "The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource's revision, which every write moves."
       }
     },
     "securitySchemes": {

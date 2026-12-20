@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -176,15 +175,30 @@ func (_u *OnsiteFormVersionUpdate) ClearSegmentID() *OnsiteFormVersionUpdate {
 	return _u
 }
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (_u *OnsiteFormVersionUpdate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionUpdate {
-	_u.mutation.SetAudienceCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_u *OnsiteFormVersionUpdate) SetSegmentVersion(v int64) *OnsiteFormVersionUpdate {
+	_u.mutation.ResetSegmentVersion()
+	_u.mutation.SetSegmentVersion(v)
 	return _u
 }
 
-// ClearAudienceCondition clears the value of the "audience_condition" field.
-func (_u *OnsiteFormVersionUpdate) ClearAudienceCondition() *OnsiteFormVersionUpdate {
-	_u.mutation.ClearAudienceCondition()
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_u *OnsiteFormVersionUpdate) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionUpdate {
+	if v != nil {
+		_u.SetSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (_u *OnsiteFormVersionUpdate) AddSegmentVersion(v int64) *OnsiteFormVersionUpdate {
+	_u.mutation.AddSegmentVersion(v)
+	return _u
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (_u *OnsiteFormVersionUpdate) ClearSegmentVersion() *OnsiteFormVersionUpdate {
+	_u.mutation.ClearSegmentVersion()
 	return _u
 }
 
@@ -252,6 +266,11 @@ func (_u *OnsiteFormVersionUpdate) check() error {
 			return &ValidationError{Name: "audience", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.audience": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SegmentVersion(); ok {
+		if err := onsiteformversion.SegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "segment_version", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.segment_version": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OnsiteFormVersion.workspace"`)
 	}
@@ -315,11 +334,14 @@ func (_u *OnsiteFormVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.SegmentIDCleared() {
 		_spec.ClearField(onsiteformversion.FieldSegmentID, field.TypeInt64)
 	}
-	if value, ok := _u.mutation.AudienceCondition(); ok {
-		_spec.SetField(onsiteformversion.FieldAudienceCondition, field.TypeJSON, value)
+	if value, ok := _u.mutation.SegmentVersion(); ok {
+		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.AudienceConditionCleared() {
-		_spec.ClearField(onsiteformversion.FieldAudienceCondition, field.TypeJSON)
+	if value, ok := _u.mutation.AddedSegmentVersion(); ok {
+		_spec.AddField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(onsiteformversion.FieldSegmentVersion, field.TypeInt64)
 	}
 	if _u.mutation.OnsiteFormCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -515,15 +537,30 @@ func (_u *OnsiteFormVersionUpdateOne) ClearSegmentID() *OnsiteFormVersionUpdateO
 	return _u
 }
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (_u *OnsiteFormVersionUpdateOne) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionUpdateOne {
-	_u.mutation.SetAudienceCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_u *OnsiteFormVersionUpdateOne) SetSegmentVersion(v int64) *OnsiteFormVersionUpdateOne {
+	_u.mutation.ResetSegmentVersion()
+	_u.mutation.SetSegmentVersion(v)
 	return _u
 }
 
-// ClearAudienceCondition clears the value of the "audience_condition" field.
-func (_u *OnsiteFormVersionUpdateOne) ClearAudienceCondition() *OnsiteFormVersionUpdateOne {
-	_u.mutation.ClearAudienceCondition()
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_u *OnsiteFormVersionUpdateOne) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionUpdateOne {
+	if v != nil {
+		_u.SetSegmentVersion(*v)
+	}
+	return _u
+}
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (_u *OnsiteFormVersionUpdateOne) AddSegmentVersion(v int64) *OnsiteFormVersionUpdateOne {
+	_u.mutation.AddSegmentVersion(v)
+	return _u
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (_u *OnsiteFormVersionUpdateOne) ClearSegmentVersion() *OnsiteFormVersionUpdateOne {
+	_u.mutation.ClearSegmentVersion()
 	return _u
 }
 
@@ -602,6 +639,11 @@ func (_u *OnsiteFormVersionUpdateOne) check() error {
 	if v, ok := _u.mutation.Audience(); ok {
 		if err := onsiteformversion.AudienceValidator(v); err != nil {
 			return &ValidationError{Name: "audience", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.audience": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SegmentVersion(); ok {
+		if err := onsiteformversion.SegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "segment_version", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.segment_version": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
@@ -684,11 +726,14 @@ func (_u *OnsiteFormVersionUpdateOne) sqlSave(ctx context.Context) (_node *Onsit
 	if _u.mutation.SegmentIDCleared() {
 		_spec.ClearField(onsiteformversion.FieldSegmentID, field.TypeInt64)
 	}
-	if value, ok := _u.mutation.AudienceCondition(); ok {
-		_spec.SetField(onsiteformversion.FieldAudienceCondition, field.TypeJSON, value)
+	if value, ok := _u.mutation.SegmentVersion(); ok {
+		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
 	}
-	if _u.mutation.AudienceConditionCleared() {
-		_spec.ClearField(onsiteformversion.FieldAudienceCondition, field.TypeJSON)
+	if value, ok := _u.mutation.AddedSegmentVersion(); ok {
+		_spec.AddField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(onsiteformversion.FieldSegmentVersion, field.TypeInt64)
 	}
 	if _u.mutation.OnsiteFormCleared() {
 		edge := &sqlgraph.EdgeSpec{

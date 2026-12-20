@@ -47,7 +47,7 @@ func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.Entit
 	// A Schedule names the revision it was made on (ADR 0119), so the client reads the Broadcast first.
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
-	// test writes: scheduling through /api is the operation under test: the callers assert the audience condition the schedule copies and the one a reschedule takes
+	// test writes: scheduling through /api is the operation under test: the callers assert the version the schedule pins and the one a reschedule pins
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 	require.NoError(t, err)
@@ -58,10 +58,20 @@ func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.Ent
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Segment first.
 	seg, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: id})
 	require.NoError(t, err)
-	// test writes: the Segment update through /api is the operation under test: the callers assert that a scheduled Broadcast keeps the condition copied at schedule and a reschedule takes the new one
+	// test writes: the Segment update through /api is the operation under test: the callers assert that a scheduled Broadcast keeps the version pinned at schedule and a reschedule pins the new one
 	_, err = c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))},
 		externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
 	require.NoError(t, err)
+}
+
+// assertPinnedVersion checks the Segment version the Broadcast answers it pinned.
+func assertPinnedVersion(t *testing.T, c *externalapi.Client, id externalapi.EntityId, want int64) {
+	t.Helper()
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
+	require.NoError(t, err)
+	got, ok := read.SegmentVersion.Get()
+	require.True(t, ok, "an armed Broadcast names the version it pinned")
+	assert.Equal(t, want, int64(got))
 }
 
 // moveToPro puts the Contact on the pro plan.
@@ -70,17 +80,17 @@ func moveToPro(t *testing.T, c *externalapi.Client, contactID int64) {
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Contact first.
 	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: entityIDString(contactID)})
 	require.NoError(t, err)
-	// test writes: the Contact update through /api is the operation under test: the caller asserts that the schedule's copied condition, not the Contact's new plan, picks who gets the send
+	// test writes: the Contact update through /api is the operation under test: the caller asserts that the schedule's pinned version, not the Contact's new plan, picks who gets the send
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
 	}, externalapi.ContactsUpdateParams{ID: entityIDString(contactID), IfMatch: read.ETag})
 	require.NoError(t, err)
 }
 
-// A scheduled Broadcast keeps the Condition its Segment had when it was scheduled (ADR 0065): a
+// A scheduled Broadcast keeps the Segment version it pinned when it was scheduled (ADR 0316): a
 // token that can edit the Segment cannot change who receives it, while a Contact who comes to
-// match the copy after scheduling (Carol, on no plan until then) still does.
-func TestExternalScheduledBroadcastSendsToTheConditionCopiedAtSchedule(t *testing.T) {
+// match the pinned version after scheduling (Carol, on no plan until then) still does.
+func TestExternalScheduledBroadcastSendsToTheSegmentVersionPinnedAtSchedule(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, audienceScopes...)
 	id := entityIDString(fixtures.BroadcastProSegmentID)
@@ -89,6 +99,7 @@ func TestExternalScheduledBroadcastSendsToTheConditionCopiedAtSchedule(t *testin
 	setSegmentCondition(t, c, proSegment, freePlanCondition)
 	moveToPro(t, c, fixtures.ContactCarolID)
 	env.DeliverQueuedBroadcasts(t)
+	assertPinnedVersion(t, c, id, 1)
 
 	got := recipientEmails(t, env, fixtures.BroadcastProSegmentID)
 	assert.Contains(t, got, fixtures.ContactCarolEmail, "a Contact who matched after scheduling receives it")
@@ -96,9 +107,10 @@ func TestExternalScheduledBroadcastSendsToTheConditionCopiedAtSchedule(t *testin
 	assert.NotContains(t, got, fixtures.ContactNoahEmail, "a free Contact, who matches only the edited Segment, does not")
 }
 
-// A Tag named only in a scheduled Broadcast's copied Condition is in Definition use by that
-// Broadcast, while its Segment of origin is free to archive (ADR 0065).
-func TestExternalTagNamedInAScheduledBroadcastsCopyIsInDefinitionUse(t *testing.T) {
+// A Tag named only in the Segment version a scheduled Broadcast pinned is in Definition use by that
+// Broadcast, while its Segment of origin, whose latest version names no Tag, is free to archive
+// (ADR 0316). Once the Broadcast is unscheduled nothing pins the version, and the Tag can go.
+func TestExternalTagNamedInAScheduledBroadcastsPinnedVersionIsInDefinitionUse(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsWrite)
 
@@ -109,6 +121,20 @@ func TestExternalTagNamedInAScheduledBroadcastsCopyIsInDefinitionUse(t *testing.
 
 	_, err = c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{ID: entityIDString(fixtures.SegmentRenewalAudienceID)})
 	require.NoError(t, err)
+}
+
+// The Tag is released once the Broadcast that pinned the version names it no more: unscheduling
+// drops the pin, and the Segment's latest version names no Tag (ADR 0316).
+func TestExternalTagIsReleasedWhenTheBroadcastThatPinnedItsVersionIsUnscheduled(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, audienceScopes...)
+
+	// test writes: unscheduling over /api is the operation under test: it drops the pin that held the Tag
+	_, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: entityIDString(fixtures.BroadcastScheduledRenewalID)})
+	require.NoError(t, err)
+
+	// test writes: the Tag delete over /api is the operation under test: nothing pins the version that named it
+	require.NoError(t, c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: entityIDString(fixtures.TagRenewalDueID)}))
 }
 
 // An archived Segment takes no part in new work (ADR 0049): a Broadcast unscheduled after its
@@ -128,8 +154,27 @@ func TestExternalBroadcastOfAnArchivedSegmentIsNotScheduledAgain(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
-// Unscheduling drops the copy, and scheduling again takes the Segment's current Condition.
-func TestExternalRescheduledBroadcastTakesTheSegmentsCurrentCondition(t *testing.T) {
+// Scheduling a scheduled Broadcast again adopts the Segment's latest version (ADR 0316, story 13):
+// the answer names the new version and the send reaches that version's Contacts.
+func TestExternalSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, audienceScopes...)
+	id := entityIDString(fixtures.BroadcastProSegmentID)
+
+	scheduleBroadcast(t, c, id)
+	setSegmentCondition(t, c, proSegment, freePlanCondition)
+	assertPinnedVersion(t, c, id, 1)
+	scheduleBroadcast(t, c, id)
+	env.DeliverQueuedBroadcasts(t)
+
+	assertPinnedVersion(t, c, id, 2)
+	got := recipientEmails(t, env, fixtures.BroadcastProSegmentID)
+	assert.Contains(t, got, fixtures.ContactNoahEmail, "a free Contact matches the version pinned by the second schedule")
+	assert.NotContains(t, got, fixtures.ContactLiamEmail, "a pro Contact matches only the version the Broadcast left")
+}
+
+// Unscheduling drops the pin, and scheduling again pins the Segment's then latest version.
+func TestExternalRescheduledBroadcastPinsTheSegmentsLatestVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, audienceScopes...)
 	id := entityIDString(fixtures.BroadcastProSegmentID)
@@ -142,10 +187,68 @@ func TestExternalRescheduledBroadcastTakesTheSegmentsCurrentCondition(t *testing
 	scheduleBroadcast(t, c, id)
 	setSegmentCondition(t, c, proSegment, proPlanCondition)
 	env.DeliverQueuedBroadcasts(t)
+	assertPinnedVersion(t, c, id, 2)
 
 	got := recipientEmails(t, env, fixtures.BroadcastProSegmentID)
-	assert.Contains(t, got, fixtures.ContactNoahEmail, "a free Contact matches the Condition copied at the second schedule")
+	assert.Contains(t, got, fixtures.ContactNoahEmail, "a free Contact matches the version pinned at the second schedule")
 	assert.NotContains(t, got, fixtures.ContactLiamEmail, "a pro Contact matches only the Segment's later edit")
+}
+
+// A draft follows its Segment's latest version (ADR 0316): the review counts the Recipients on the
+// Condition the Segment has now, and Schedule pins that version, whose count it answers.
+func TestExternalDraftsReviewCountFollowsTheSegmentsLatestVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, audienceScopes...)
+	id := int64(fixtures.BroadcastProSegmentID)
+
+	pro := reviewOfAcme(t, env, id).Recipients
+	setSegmentCondition(t, c, proSegment, freePlanCondition)
+	free := reviewOfAcme(t, env, id).Recipients
+
+	require.True(t, pro.Set)
+	require.True(t, free.Set)
+	assert.NotEqual(t, pro.Value, free.Value, "the pro and free plans hold different Contacts")
+	assertNoPin(t, c, entityIDString(id))
+}
+
+// assertNoPin checks that the Broadcast answers it pinned no Segment version.
+func assertNoPin(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
+	t.Helper()
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
+	require.NoError(t, err)
+	assert.True(t, read.SegmentVersion.IsNull(), "a draft follows the latest version")
+}
+
+// A Tag named only by the Segment version a scheduled Broadcast pinned cannot be deleted; once the
+// Broadcast is sent nothing can act on that version, and the Tag goes, as the Segment's latest
+// version, edited meanwhile, names none (ADR 0316).
+func TestExternalTagOfAPinnedVersionIsReleasedOnceTheBroadcastIsSent(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, audienceScopes...)
+	tagged := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"unused","operator":"has"}]}`
+	// test writes: the Segment and Broadcast creates over /api are the setup of the scenario: a Segment naming the Tag and a Broadcast to it
+	seg, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
+		Name:      "Unused tag holders",
+		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, tagged),
+	}, externalapi.SegmentsCreateParams{})
+	require.NoError(t, err)
+	// test writes: the Broadcast create over /api is the setup of the scenario, as the Segment's above.
+	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
+		Name:      "Unused tag news",
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("News")}),
+		SegmentId: externalapi.NewOptEntityId(seg.Response.ID),
+	})
+	require.NoError(t, err)
+	scheduleBroadcast(t, c, created.Response.ID)
+	setSegmentCondition(t, c, seg.Response.ID, `{"kind":"group","combinator":"and","entries":[]}`)
+	deleteTag := func() error {
+		return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: entityIDString(fixtures.TagUnusedID)})
+	}
+
+	testhelper.ExternalRefusal(t, deleteTag(), http.StatusConflict)
+	env.DeliverQueuedBroadcasts(t)
+
+	require.NoError(t, deleteTag(), "a sent Broadcast pins nothing that can still act")
 }
 
 // A create names a Broadcast's Segment or leaves its audience to be chosen later (ADR 0202): left

@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentResource;
 
 /**
- * Builds and executes requests for operations under /segments/{id}/unarchive
+ * Builds and executes requests for operations under /segments/{-id}/unarchive
 */
 class UnarchiveRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class UnarchiveRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{id}/unarchive');
+        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{%2Did}/unarchive');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

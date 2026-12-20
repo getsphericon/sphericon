@@ -125,6 +125,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
+            'version' => fn(ParseNode $n) => $o->setVersion($n->getIntegerValue()),
         ];
     }
 
@@ -177,6 +178,18 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the version property value. The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+     * @return int|null
+    */
+    public function getVersion(): ?int {
+        $val = $this->getBackingStore()->get('version');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'version'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -189,6 +202,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeIntegerValue('version', $this->getVersion());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -270,6 +284,14 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setUpdatedAt(?DateTime $value): void {
         $this->getBackingStore()->set('updatedAt', $value);
+    }
+
+    /**
+     * Sets the version property value. The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+     * @param int|null $value Value to set for the version property.
+    */
+    public function setVersion(?int $value): void {
+        $this->getBackingStore()->set('version', $value);
     }
 
 }

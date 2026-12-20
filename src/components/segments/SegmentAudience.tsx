@@ -1,0 +1,78 @@
+import { Badge, Group, Stack, Text } from '@mantine/core'
+import { skipToken, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import {
+  siteSegmentVersionsGetOptions,
+  siteSegmentsGetOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { EntityId } from '../../generated/site/types.gen.ts'
+import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { conditionText } from './conditionText.ts'
+import { isBehind } from './pinnedVersion.ts'
+
+// The audience (ADR 0316): the Segment by its current name, archived or not, and its Condition. Past
+// draft the Broadcast pinned a version of the Segment, so an edit of the Segment since changes
+// nothing for it: the Condition shown is the pinned version's, and a newer version is marked. A draft
+// follows the Segment's latest.
+export function SegmentAudience({
+  workspaceId,
+  segmentId: chosen,
+  segmentVersion,
+}: {
+  workspaceId: string
+  segmentId: EntityId | null
+  segmentVersion: number | null
+}) {
+  const { t } = useTranslation()
+  const labelOf = useEventActionLabel()
+  const { formatDay, formatNumber, formatMoney } = useFormat()
+  // A placeholder id or number only keys a query that skipToken never runs.
+  const segmentOptions = siteSegmentsGetOptions({ path: { workspaceId, id: chosen ?? '' } })
+  const segmentQuery = useQuery({
+    ...segmentOptions,
+    ...(chosen === null && { queryFn: skipToken }),
+  })
+  const pinnedOptions = siteSegmentVersionsGetOptions({
+    path: { workspaceId, segmentId: chosen ?? '', number: segmentVersion ?? 0 },
+  })
+  const unpinned = chosen === null || segmentVersion === null
+  const pinnedQuery = useQuery({
+    ...pinnedOptions,
+    ...(unpinned && { queryFn: skipToken }),
+  })
+
+  if (chosen === null) {
+    return null
+  }
+  const segment = segmentQuery.data
+  if (!segment) {
+    return null
+  }
+  const shown = segmentVersion === null ? segment.condition : pinnedQuery.data?.condition
+  return (
+    <Stack gap={4}>
+      <Group gap="xs">
+        <Text size="sm">{t(($) => $.broadcasts.audience.segment, { name: segment.name })}</Text>
+        {segment.archivedAt && (
+          <Badge color="gray" variant="light" size="sm">
+            {t(($) => $.archive.archived)}
+          </Badge>
+        )}
+      </Group>
+      {shown && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.broadcasts.audience.condition, {
+            condition: conditionText({ t, labelOf, formatDay, formatNumber, formatMoney }, shown),
+          })}
+        </Text>
+      )}
+      {isBehind(segmentVersion, segment.version) && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.broadcasts.audience.changedSince, { version: segment.version })}
+        </Text>
+      )}
+    </Stack>
+  )
+}

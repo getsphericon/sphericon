@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -137,9 +136,17 @@ func (_c *OnsiteFormVersionCreate) SetNillableSegmentID(v *int64) *OnsiteFormVer
 	return _c
 }
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (_c *OnsiteFormVersionCreate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionCreate {
-	_c.mutation.SetAudienceCondition(v)
+// SetSegmentVersion sets the "segment_version" field.
+func (_c *OnsiteFormVersionCreate) SetSegmentVersion(v int64) *OnsiteFormVersionCreate {
+	_c.mutation.SetSegmentVersion(v)
+	return _c
+}
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_c *OnsiteFormVersionCreate) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionCreate {
+	if v != nil {
+		_c.SetSegmentVersion(*v)
+	}
 	return _c
 }
 
@@ -248,6 +255,11 @@ func (_c *OnsiteFormVersionCreate) check() error {
 			return &ValidationError{Name: "audience", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.audience": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.SegmentVersion(); ok {
+		if err := onsiteformversion.SegmentVersionValidator(v); err != nil {
+			return &ValidationError{Name: "segment_version", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormVersion.segment_version": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "OnsiteFormVersion.workspace"`)}
 	}
@@ -326,9 +338,9 @@ func (_c *OnsiteFormVersionCreate) createSpec() (*OnsiteFormVersion, *sqlgraph.C
 		_spec.SetField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
 		_node.SegmentID = &value
 	}
-	if value, ok := _c.mutation.AudienceCondition(); ok {
-		_spec.SetField(onsiteformversion.FieldAudienceCondition, field.TypeJSON, value)
-		_node.AudienceCondition = value
+	if value, ok := _c.mutation.SegmentVersion(); ok {
+		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
+		_node.SegmentVersion = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -185,6 +185,7 @@ var owners = map[string]string{
 	"SecondFactor":                  "internal/domain/identity/secondfactors",
 	"Segment":                       "internal/domain/contacts/segments",
 	"SegmentAuthor":                 "internal/domain/contacts/segments",
+	"SegmentVersion":                "internal/domain/contacts/segments",
 	"SegmentErasure":                "internal/domain/contacts/segments",
 	"SegmentErasureCandidate":       "internal/domain/contacts/segments",
 	"SendCapLimiter":                "internal/domain/sending/providerlimit",

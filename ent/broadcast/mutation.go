@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -46,7 +45,8 @@ type Mutation struct {
 	body                    *string
 	doc                     *json.RawMessage
 	appenddoc               json.RawMessage
-	condition               **conditiontree.Segment
+	segment_version         *int64
+	addsegment_version      *int64
 	send_state              *sendstate.State
 	scheduled_at            *time.Time
 	local_date              *time.Time
@@ -746,36 +746,57 @@ func (m *Mutation) ResetTopicID() {
 	delete(m.clearedFields, FieldTopicID)
 }
 
-// SetCondition sets the "condition" field.
-func (m *Mutation) SetCondition(c *conditiontree.Segment) {
-	m.condition = &c
+// SetSegmentVersion sets the "segment_version" field.
+func (m *Mutation) SetSegmentVersion(i int64) {
+	m.segment_version = &i
+	m.addsegment_version = nil
 }
 
-// Condition returns the value of the "condition" field in the mutation.
-func (m *Mutation) Condition() (r *conditiontree.Segment, exists bool) {
-	v := m.condition
+// SegmentVersion returns the value of the "segment_version" field in the mutation.
+func (m *Mutation) SegmentVersion() (r int64, exists bool) {
+	v := m.segment_version
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearCondition clears the value of the "condition" field.
-func (m *Mutation) ClearCondition() {
-	m.condition = nil
-	m.clearedFields[FieldCondition] = struct{}{}
+// AddSegmentVersion adds i to the "segment_version" field.
+func (m *Mutation) AddSegmentVersion(i int64) {
+	if m.addsegment_version != nil {
+		*m.addsegment_version += i
+	} else {
+		m.addsegment_version = &i
+	}
 }
 
-// ConditionCleared returns if the "condition" field was cleared in this mutation.
-func (m *Mutation) ConditionCleared() bool {
-	_, ok := m.clearedFields[FieldCondition]
+// AddedSegmentVersion returns the value that was added to the "segment_version" field in this mutation.
+func (m *Mutation) AddedSegmentVersion() (r int64, exists bool) {
+	v := m.addsegment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (m *Mutation) ClearSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
+	m.clearedFields[FieldSegmentVersion] = struct{}{}
+}
+
+// SegmentVersionCleared returns if the "segment_version" field was cleared in this mutation.
+func (m *Mutation) SegmentVersionCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentVersion]
 	return ok
 }
 
-// ResetCondition resets all changes to the "condition" field.
-func (m *Mutation) ResetCondition() {
-	m.condition = nil
-	delete(m.clearedFields, FieldCondition)
+// ResetSegmentVersion resets all changes to the "segment_version" field.
+func (m *Mutation) ResetSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
+	delete(m.clearedFields, FieldSegmentVersion)
 }
 
 // SetIntegrationID sets the "integration_id" field.
@@ -1644,8 +1665,8 @@ func (m *Mutation) Fields() []string {
 	if m.topic != nil {
 		fields = append(fields, FieldTopicID)
 	}
-	if m.condition != nil {
-		fields = append(fields, FieldCondition)
+	if m.segment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
@@ -1753,8 +1774,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SegmentID()
 	case FieldTopicID:
 		return m.TopicID()
-	case FieldCondition:
-		return m.Condition()
+	case FieldSegmentVersion:
+		return m.SegmentVersion()
 	case FieldIntegrationID:
 		return m.IntegrationID()
 	case FieldSendState:
@@ -1961,12 +1982,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTopicID(v)
 		return nil
-	case FieldCondition:
-		v, ok := value.(*conditiontree.Segment)
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCondition(v)
+		m.SetSegmentVersion(v)
 		return nil
 	case FieldIntegrationID:
 		v, ok := value.(int64)
@@ -2105,6 +2126,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
+	if m.addsegment_version != nil {
+		fields = append(fields, FieldSegmentVersion)
+	}
 	return fields
 }
 
@@ -2115,6 +2139,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldRevision:
 		return m.AddedRevision()
+	case FieldSegmentVersion:
+		return m.AddedSegmentVersion()
 	}
 	return nil, false
 }
@@ -2130,6 +2156,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRevision(v)
+		return nil
+	case FieldSegmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSegmentVersion(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast numeric field %s", name)
@@ -2181,8 +2214,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTopicID) {
 		fields = append(fields, FieldTopicID)
 	}
-	if m.FieldCleared(FieldCondition) {
-		fields = append(fields, FieldCondition)
+	if m.FieldCleared(FieldSegmentVersion) {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	if m.FieldCleared(FieldIntegrationID) {
 		fields = append(fields, FieldIntegrationID)
@@ -2291,8 +2324,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldTopicID:
 		m.ClearTopicID()
 		return nil
-	case FieldCondition:
-		m.ClearCondition()
+	case FieldSegmentVersion:
+		m.ClearSegmentVersion()
 		return nil
 	case FieldIntegrationID:
 		m.ClearIntegrationID()
@@ -2419,8 +2452,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldTopicID:
 		m.ResetTopicID()
 		return nil
-	case FieldCondition:
-		m.ResetCondition()
+	case FieldSegmentVersion:
+		m.ResetSegmentVersion()
 		return nil
 	case FieldIntegrationID:
 		m.ResetIntegrationID()

@@ -86,7 +86,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	enrolledContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	require.Equal(t, []siteapi.EntityId{alice}, enrolledContacts)
 	require.True(t, runs[0].SegmentEntry.Set)
-	assert.Equal(t, source.Revision, runs[0].SegmentEntry.Value.Revision)
+	assert.Equal(t, int(source.Version), int(runs[0].SegmentEntry.Value.Version))
 	assert.True(t, firstOutsideWindow.Equal(time.Time(runs[0].SegmentEntry.Value.ObservedAt)))
 	// Liam crosses while the observer is offline. Its next run silently
 	// establishes a baseline and preserves Alice's single entry.

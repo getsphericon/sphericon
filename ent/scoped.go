@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -309,6 +310,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_runs", "version_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_runs", "version_id"}]["AutomationVersion"] = edgeRef{edge: "runs", entity: "AutomationRun"}
+	if serves[column{"automation_versions", "trigger_segment_id"}] == nil {
+		serves[column{"automation_versions", "trigger_segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automation_versions", "trigger_segment_id"}]["AutomationVersion"] = edgeRef{edge: "trigger_segment", entity: "Segment"}
 	if serves[column{"bindings", "integration_id"}] == nil {
 		serves[column{"bindings", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -741,6 +746,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"segment_authors", "segment_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"segment_authors", "segment_id"}]["Segment"] = edgeRef{edge: "authors", entity: "SegmentAuthor"}
+	if serves[column{"segment_versions", "segment_id"}] == nil {
+		serves[column{"segment_versions", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_versions", "segment_id"}]["Segment"] = edgeRef{edge: "versions", entity: "SegmentVersion"}
 	if serves[column{"segment_authors", "segment_id"}] == nil {
 		serves[column{"segment_authors", "segment_id"}] = map[string]edgeRef{}
 	}
@@ -757,6 +766,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"segment_erasure_candidates", "segment_erasure_id"}]["SegmentErasureCandidate"] = edgeRef{edge: "segment_erasure", entity: "SegmentErasure"}
+	if serves[column{"segment_versions", "segment_id"}] == nil {
+		serves[column{"segment_versions", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_versions", "segment_id"}]["SegmentVersion"] = edgeRef{edge: "segment", entity: "Segment"}
+	if serves[column{"segment_versions", "token_id"}] == nil {
+		serves[column{"segment_versions", "token_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_versions", "token_id"}]["SegmentVersion"] = edgeRef{edge: "token", entity: "ApiToken"}
 	if serves[column{"sending_domain_envelopes", "sending_domain_id"}] == nil {
 		serves[column{"sending_domain_envelopes", "sending_domain_id"}] = map[string]edgeRef{}
 	}
@@ -13628,13 +13645,41 @@ func (x *AutomationVersionScopedCreate) SetTriggerDate(v *datetrigger.Date) *Aut
 
 const RoleOf_AutomationVersionScopedCreate_SetTriggerDate = RoleStep
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (x *AutomationVersionScopedCreate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedCreate {
-	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerSegment(v) })
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (x *AutomationVersionScopedCreate) SetTriggerSegmentID(v int64) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerSegmentID(v) })
 	return x
 }
 
-const RoleOf_AutomationVersionScopedCreate_SetTriggerSegment = RoleStep
+const RoleOf_AutomationVersionScopedCreate_SetTriggerSegmentID = RoleStep
+
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (x *AutomationVersionScopedCreate) SetNillableTriggerSegmentID(v *int64) *AutomationVersionScopedCreate {
+	if v != nil {
+		x.SetTriggerSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetNillableTriggerSegmentID = RoleStep
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (x *AutomationVersionScopedCreate) SetTriggerSegmentVersion(v int64) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetTriggerSegmentVersion = RoleStep
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (x *AutomationVersionScopedCreate) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionScopedCreate {
+	if v != nil {
+		x.SetTriggerSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetNillableTriggerSegmentVersion = RoleStep
 
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedCreate) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedCreate {
@@ -13709,6 +13754,14 @@ func (x *AutomationVersionScopedCreate) AddRuns(v ...*AutomationRun) *Automation
 }
 
 const RoleOf_AutomationVersionScopedCreate_AddRuns = RoleStep
+
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (x *AutomationVersionScopedCreate) SetTriggerSegment(v *Segment) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetTriggerSegment = RoleStep
 
 const (
 	TypeOf_AutomationVersionScopedCreate      = TypeScopedCreate
@@ -13992,21 +14045,65 @@ func (x *AutomationVersionScopedUpdateOne) ClearTriggerDate() *AutomationVersion
 
 const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerDate = RoleStep
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (x *AutomationVersionScopedUpdateOne) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerSegment(v) })
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerSegmentID(v int64) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerSegmentID(v) })
 	return x
 }
 
-const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerSegment = RoleStep
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerSegmentID = RoleStep
 
-// ClearTriggerSegment clears the value of the "trigger_segment" field.
-func (x *AutomationVersionScopedUpdateOne) ClearTriggerSegment() *AutomationVersionScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerSegment() })
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdateOne) SetNillableTriggerSegmentID(v *int64) *AutomationVersionScopedUpdateOne {
+	if v != nil {
+		x.SetTriggerSegmentID(*v)
+	}
 	return x
 }
 
-const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerSegment = RoleStep
+const RoleOf_AutomationVersionScopedUpdateOne_SetNillableTriggerSegmentID = RoleStep
+
+// ClearTriggerSegmentID clears the value of the "trigger_segment_id" field.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerSegmentID() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerSegmentID() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerSegmentID = RoleStep
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerSegmentVersion(v int64) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerSegmentVersion = RoleStep
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdateOne) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionScopedUpdateOne {
+	if v != nil {
+		x.SetTriggerSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetNillableTriggerSegmentVersion = RoleStep
+
+// AddTriggerSegmentVersion adds value to the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdateOne) AddTriggerSegmentVersion(v int64) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AddTriggerSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_AddTriggerSegmentVersion = RoleStep
+
+// ClearTriggerSegmentVersion clears the value of the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerSegmentVersion() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerSegmentVersion() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerSegmentVersion = RoleStep
 
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedUpdateOne) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedUpdateOne {
@@ -14165,6 +14262,22 @@ func (x *AutomationVersionScopedUpdateOne) RemoveRuns(v ...*AutomationRun) *Auto
 }
 
 const RoleOf_AutomationVersionScopedUpdateOne_RemoveRuns = RoleStep
+
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerSegment(v *Segment) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerSegment = RoleStep
+
+// ClearTriggerSegment clears the "trigger_segment" edge to the Segment entity.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerSegment() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerSegment() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerSegment = RoleStep
 
 // Save updates the AutomationVersion.
 func (x *AutomationVersionScopedUpdateOne) Save(ctx context.Context) (*AutomationVersion, error) {
@@ -14412,21 +14525,65 @@ func (x *AutomationVersionScopedUpdate) ClearTriggerDate() *AutomationVersionSco
 
 const RoleOf_AutomationVersionScopedUpdate_ClearTriggerDate = RoleStep
 
-// SetTriggerSegment sets the "trigger_segment" field.
-func (x *AutomationVersionScopedUpdate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedUpdate {
-	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerSegment(v) })
+// SetTriggerSegmentID sets the "trigger_segment_id" field.
+func (x *AutomationVersionScopedUpdate) SetTriggerSegmentID(v int64) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerSegmentID(v) })
 	return x
 }
 
-const RoleOf_AutomationVersionScopedUpdate_SetTriggerSegment = RoleStep
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerSegmentID = RoleStep
 
-// ClearTriggerSegment clears the value of the "trigger_segment" field.
-func (x *AutomationVersionScopedUpdate) ClearTriggerSegment() *AutomationVersionScopedUpdate {
-	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerSegment() })
+// SetNillableTriggerSegmentID sets the "trigger_segment_id" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdate) SetNillableTriggerSegmentID(v *int64) *AutomationVersionScopedUpdate {
+	if v != nil {
+		x.SetTriggerSegmentID(*v)
+	}
 	return x
 }
 
-const RoleOf_AutomationVersionScopedUpdate_ClearTriggerSegment = RoleStep
+const RoleOf_AutomationVersionScopedUpdate_SetNillableTriggerSegmentID = RoleStep
+
+// ClearTriggerSegmentID clears the value of the "trigger_segment_id" field.
+func (x *AutomationVersionScopedUpdate) ClearTriggerSegmentID() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerSegmentID() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerSegmentID = RoleStep
+
+// SetTriggerSegmentVersion sets the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdate) SetTriggerSegmentVersion(v int64) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerSegmentVersion = RoleStep
+
+// SetNillableTriggerSegmentVersion sets the "trigger_segment_version" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdate) SetNillableTriggerSegmentVersion(v *int64) *AutomationVersionScopedUpdate {
+	if v != nil {
+		x.SetTriggerSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetNillableTriggerSegmentVersion = RoleStep
+
+// AddTriggerSegmentVersion adds value to the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdate) AddTriggerSegmentVersion(v int64) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AddTriggerSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_AddTriggerSegmentVersion = RoleStep
+
+// ClearTriggerSegmentVersion clears the value of the "trigger_segment_version" field.
+func (x *AutomationVersionScopedUpdate) ClearTriggerSegmentVersion() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerSegmentVersion() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerSegmentVersion = RoleStep
 
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedUpdate) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedUpdate {
@@ -14585,6 +14742,22 @@ func (x *AutomationVersionScopedUpdate) RemoveRuns(v ...*AutomationRun) *Automat
 }
 
 const RoleOf_AutomationVersionScopedUpdate_RemoveRuns = RoleStep
+
+// SetTriggerSegment sets the "trigger_segment" edge to the Segment entity.
+func (x *AutomationVersionScopedUpdate) SetTriggerSegment(v *Segment) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerSegment = RoleStep
+
+// ClearTriggerSegment clears the "trigger_segment" edge to the Segment entity.
+func (x *AutomationVersionScopedUpdate) ClearTriggerSegment() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerSegment() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerSegment = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *AutomationVersionScopedUpdate) build(s *Scoped) *AutomationVersionUpdate {
@@ -17826,13 +17999,23 @@ func (x *BroadcastScopedCreate) SetNillableTopicID(v *int64) *BroadcastScopedCre
 
 const RoleOf_BroadcastScopedCreate_SetNillableTopicID = RoleStep
 
-// SetCondition sets the "condition" field.
-func (x *BroadcastScopedCreate) SetCondition(v *conditiontree.Segment) *BroadcastScopedCreate {
-	x.set = append(x.set, func(b *BroadcastCreate) { b.SetCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastScopedCreate) SetSegmentVersion(v int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedCreate_SetCondition = RoleStep
+const RoleOf_BroadcastScopedCreate_SetSegmentVersion = RoleStep
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableSegmentVersion(v *int64) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableSegmentVersion = RoleStep
 
 // SetIntegrationID sets the "integration_id" field.
 func (x *BroadcastScopedCreate) SetIntegrationID(v int64) *BroadcastScopedCreate {
@@ -18737,29 +18920,37 @@ func (u *BroadcastScopedUpsert) ClearTopicID() *BroadcastScopedUpsert {
 
 const RoleOf_BroadcastScopedUpsert_ClearTopicID = RoleStep
 
-// SetCondition sets the "condition" field.
-func (u *BroadcastScopedUpsert) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpsert {
-	u.u.Set(broadcast.FieldCondition, v)
+// SetSegmentVersion sets the "segment_version" field.
+func (u *BroadcastScopedUpsert) SetSegmentVersion(v int64) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldSegmentVersion, v)
 	return u
 }
 
-const RoleOf_BroadcastScopedUpsert_SetCondition = RoleStep
+const RoleOf_BroadcastScopedUpsert_SetSegmentVersion = RoleStep
 
-// UpdateCondition sets the "condition" field to the value that was provided on create.
-func (u *BroadcastScopedUpsert) UpdateCondition() *BroadcastScopedUpsert {
-	u.u.SetExcluded(broadcast.FieldCondition)
+// AddSegmentVersion adds v to the "segment_version" field.
+func (u *BroadcastScopedUpsert) AddSegmentVersion(v int64) *BroadcastScopedUpsert {
+	u.u.Add(broadcast.FieldSegmentVersion, v)
 	return u
 }
 
-const RoleOf_BroadcastScopedUpsert_UpdateCondition = RoleStep
+const RoleOf_BroadcastScopedUpsert_AddSegmentVersion = RoleStep
 
-// ClearCondition clears the value of the "condition" field.
-func (u *BroadcastScopedUpsert) ClearCondition() *BroadcastScopedUpsert {
-	u.u.SetNull(broadcast.FieldCondition)
+// UpdateSegmentVersion sets the "segment_version" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateSegmentVersion() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldSegmentVersion)
 	return u
 }
 
-const RoleOf_BroadcastScopedUpsert_ClearCondition = RoleStep
+const RoleOf_BroadcastScopedUpsert_UpdateSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (u *BroadcastScopedUpsert) ClearSegmentVersion() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldSegmentVersion)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearSegmentVersion = RoleStep
 
 // UpdateIntegrationID sets the "integration_id" field to the value that was provided on create.
 func (u *BroadcastScopedUpsert) UpdateIntegrationID() *BroadcastScopedUpsert {
@@ -19906,21 +20097,39 @@ func (x *BroadcastScopedUpdateOne) ClearTopicID() *BroadcastScopedUpdateOne {
 
 const RoleOf_BroadcastScopedUpdateOne_ClearTopicID = RoleStep
 
-// SetCondition sets the "condition" field.
-func (x *BroadcastScopedUpdateOne) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdateOne {
-	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastScopedUpdateOne) SetSegmentVersion(v int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdateOne_SetCondition = RoleStep
+const RoleOf_BroadcastScopedUpdateOne_SetSegmentVersion = RoleStep
 
-// ClearCondition clears the value of the "condition" field.
-func (x *BroadcastScopedUpdateOne) ClearCondition() *BroadcastScopedUpdateOne {
-	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearCondition() })
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableSegmentVersion(v *int64) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdateOne_ClearCondition = RoleStep
+const RoleOf_BroadcastScopedUpdateOne_SetNillableSegmentVersion = RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *BroadcastScopedUpdateOne) AddSegmentVersion(v int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *BroadcastScopedUpdateOne) ClearSegmentVersion() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearSegmentVersion = RoleStep
 
 // SetIntegrationID sets the "integration_id" field.
 func (x *BroadcastScopedUpdateOne) SetIntegrationID(v int64) *BroadcastScopedUpdateOne {
@@ -21035,21 +21244,39 @@ func (x *BroadcastScopedUpdate) ClearTopicID() *BroadcastScopedUpdate {
 
 const RoleOf_BroadcastScopedUpdate_ClearTopicID = RoleStep
 
-// SetCondition sets the "condition" field.
-func (x *BroadcastScopedUpdate) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdate {
-	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastScopedUpdate) SetSegmentVersion(v int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdate_SetCondition = RoleStep
+const RoleOf_BroadcastScopedUpdate_SetSegmentVersion = RoleStep
 
-// ClearCondition clears the value of the "condition" field.
-func (x *BroadcastScopedUpdate) ClearCondition() *BroadcastScopedUpdate {
-	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearCondition() })
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableSegmentVersion(v *int64) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdate_ClearCondition = RoleStep
+const RoleOf_BroadcastScopedUpdate_SetNillableSegmentVersion = RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *BroadcastScopedUpdate) AddSegmentVersion(v int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *BroadcastScopedUpdate) ClearSegmentVersion() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearSegmentVersion = RoleStep
 
 // SetIntegrationID sets the "integration_id" field.
 func (x *BroadcastScopedUpdate) SetIntegrationID(v int64) *BroadcastScopedUpdate {
@@ -67557,13 +67784,23 @@ func (x *OnsiteFormVersionScopedCreate) SetNillableSegmentID(v *int64) *OnsiteFo
 
 const RoleOf_OnsiteFormVersionScopedCreate_SetNillableSegmentID = RoleStep
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (x *OnsiteFormVersionScopedCreate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedCreate {
-	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetAudienceCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *OnsiteFormVersionScopedCreate) SetSegmentVersion(v int64) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_OnsiteFormVersionScopedCreate_SetAudienceCondition = RoleStep
+const RoleOf_OnsiteFormVersionScopedCreate_SetSegmentVersion = RoleStep
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillableSegmentVersion = RoleStep
 
 // SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
 func (x *OnsiteFormVersionScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedCreate {
@@ -67879,21 +68116,39 @@ func (x *OnsiteFormVersionScopedUpdateOne) ClearSegmentID() *OnsiteFormVersionSc
 
 const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearSegmentID = RoleStep
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (x *OnsiteFormVersionScopedUpdateOne) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedUpdateOne {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetAudienceCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetSegmentVersion(v int64) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_OnsiteFormVersionScopedUpdateOne_SetAudienceCondition = RoleStep
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetSegmentVersion = RoleStep
 
-// ClearAudienceCondition clears the value of the "audience_condition" field.
-func (x *OnsiteFormVersionScopedUpdateOne) ClearAudienceCondition() *OnsiteFormVersionScopedUpdateOne {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearAudienceCondition() })
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
 	return x
 }
 
-const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearAudienceCondition = RoleStep
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableSegmentVersion = RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdateOne) AddSegmentVersion(v int64) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_AddSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearSegmentVersion() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearSegmentVersion = RoleStep
 
 // SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
 func (x *OnsiteFormVersionScopedUpdateOne) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedUpdateOne {
@@ -68181,21 +68436,39 @@ func (x *OnsiteFormVersionScopedUpdate) ClearSegmentID() *OnsiteFormVersionScope
 
 const RoleOf_OnsiteFormVersionScopedUpdate_ClearSegmentID = RoleStep
 
-// SetAudienceCondition sets the "audience_condition" field.
-func (x *OnsiteFormVersionScopedUpdate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedUpdate {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetAudienceCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdate) SetSegmentVersion(v int64) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_OnsiteFormVersionScopedUpdate_SetAudienceCondition = RoleStep
+const RoleOf_OnsiteFormVersionScopedUpdate_SetSegmentVersion = RoleStep
 
-// ClearAudienceCondition clears the value of the "audience_condition" field.
-func (x *OnsiteFormVersionScopedUpdate) ClearAudienceCondition() *OnsiteFormVersionScopedUpdate {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearAudienceCondition() })
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
 	return x
 }
 
-const RoleOf_OnsiteFormVersionScopedUpdate_ClearAudienceCondition = RoleStep
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableSegmentVersion = RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdate) AddSegmentVersion(v int64) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_AddSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *OnsiteFormVersionScopedUpdate) ClearSegmentVersion() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearSegmentVersion = RoleStep
 
 // SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
 func (x *OnsiteFormVersionScopedUpdate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedUpdate {
@@ -83598,6 +83871,19 @@ func (s *Scoped) refusedParentsSegment(ctx context.Context, err error, ms ...*Se
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.VersionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.SegmentVersion.Query().Where(segmentversion.IDIn(ids...), segmentversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("versions: SegmentVersion: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -83899,6 +84185,14 @@ func (x *SegmentScopedCreate) SetNillableCondition(v *conditiontree.Segment) *Se
 
 const RoleOf_SegmentScopedCreate_SetNillableCondition = RoleStep
 
+// SetVersion sets the "version" field.
+func (x *SegmentScopedCreate) SetVersion(v int64) *SegmentScopedCreate {
+	x.set = append(x.set, func(b *SegmentCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_SegmentScopedCreate_SetVersion = RoleStep
+
 // AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
 func (x *SegmentScopedCreate) AddAuthorIDs(ids ...int64) *SegmentScopedCreate {
 	x.set = append(x.set, func(b *SegmentCreate) { b.AddAuthorIDs(ids...) })
@@ -83914,6 +84208,22 @@ func (x *SegmentScopedCreate) AddAuthors(v ...*SegmentAuthor) *SegmentScopedCrea
 }
 
 const RoleOf_SegmentScopedCreate_AddAuthors = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (x *SegmentScopedCreate) AddVersionIDs(ids ...int64) *SegmentScopedCreate {
+	x.set = append(x.set, func(b *SegmentCreate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedCreate_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (x *SegmentScopedCreate) AddVersions(v ...*SegmentVersion) *SegmentScopedCreate {
+	x.set = append(x.set, func(b *SegmentCreate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedCreate_AddVersions = RoleStep
 
 const (
 	TypeOf_SegmentScopedCreate      = TypeScopedCreate
@@ -84212,6 +84522,32 @@ func (x *SegmentScopedUpdateOne) SetNillableCondition(v *conditiontree.Segment) 
 
 const RoleOf_SegmentScopedUpdateOne_SetNillableCondition = RoleStep
 
+// SetVersion sets the "version" field.
+func (x *SegmentScopedUpdateOne) SetVersion(v int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_SetVersion = RoleStep
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (x *SegmentScopedUpdateOne) SetNillableVersion(v *int64) *SegmentScopedUpdateOne {
+	if v != nil {
+		x.SetVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_SetNillableVersion = RoleStep
+
+// AddVersion adds value to the "version" field.
+func (x *SegmentScopedUpdateOne) AddVersion(v int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddVersion(v) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_AddVersion = RoleStep
+
 // AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
 func (x *SegmentScopedUpdateOne) AddAuthorIDs(ids ...int64) *SegmentScopedUpdateOne {
 	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddAuthorIDs(ids...) })
@@ -84251,6 +84587,46 @@ func (x *SegmentScopedUpdateOne) RemoveAuthors(v ...*SegmentAuthor) *SegmentScop
 }
 
 const RoleOf_SegmentScopedUpdateOne_RemoveAuthors = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (x *SegmentScopedUpdateOne) AddVersionIDs(ids ...int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (x *SegmentScopedUpdateOne) AddVersions(v ...*SegmentVersion) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_AddVersions = RoleStep
+
+// ClearVersions clears the "versions" edges to the SegmentVersion entity.
+func (x *SegmentScopedUpdateOne) ClearVersions() *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_ClearVersions = RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to SegmentVersion entities by IDs.
+func (x *SegmentScopedUpdateOne) RemoveVersionIDs(ids ...int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_RemoveVersionIDs = RoleStep
+
+// RemoveVersions removes "versions" edges to SegmentVersion entities.
+func (x *SegmentScopedUpdateOne) RemoveVersions(v ...*SegmentVersion) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_RemoveVersions = RoleStep
 
 // Save updates the Segment.
 func (x *SegmentScopedUpdateOne) Save(ctx context.Context) (*Segment, error) {
@@ -84419,6 +84795,32 @@ func (x *SegmentScopedUpdate) SetNillableCondition(v *conditiontree.Segment) *Se
 
 const RoleOf_SegmentScopedUpdate_SetNillableCondition = RoleStep
 
+// SetVersion sets the "version" field.
+func (x *SegmentScopedUpdate) SetVersion(v int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_SetVersion = RoleStep
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (x *SegmentScopedUpdate) SetNillableVersion(v *int64) *SegmentScopedUpdate {
+	if v != nil {
+		x.SetVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_SetNillableVersion = RoleStep
+
+// AddVersion adds value to the "version" field.
+func (x *SegmentScopedUpdate) AddVersion(v int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.AddVersion(v) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_AddVersion = RoleStep
+
 // AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
 func (x *SegmentScopedUpdate) AddAuthorIDs(ids ...int64) *SegmentScopedUpdate {
 	x.set = append(x.set, func(b *SegmentUpdate) { b.AddAuthorIDs(ids...) })
@@ -84458,6 +84860,46 @@ func (x *SegmentScopedUpdate) RemoveAuthors(v ...*SegmentAuthor) *SegmentScopedU
 }
 
 const RoleOf_SegmentScopedUpdate_RemoveAuthors = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (x *SegmentScopedUpdate) AddVersionIDs(ids ...int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (x *SegmentScopedUpdate) AddVersions(v ...*SegmentVersion) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_AddVersions = RoleStep
+
+// ClearVersions clears the "versions" edges to the SegmentVersion entity.
+func (x *SegmentScopedUpdate) ClearVersions() *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_ClearVersions = RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to SegmentVersion entities by IDs.
+func (x *SegmentScopedUpdate) RemoveVersionIDs(ids ...int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_RemoveVersionIDs = RoleStep
+
+// RemoveVersions removes "versions" edges to SegmentVersion entities.
+func (x *SegmentScopedUpdate) RemoveVersions(v ...*SegmentVersion) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_RemoveVersions = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *SegmentScopedUpdate) build(s *Scoped) *SegmentUpdate {
@@ -86160,13 +86602,13 @@ func (x *SegmentErasureScopedCreate) SetNillableActorName(v *string) *SegmentEra
 
 const RoleOf_SegmentErasureScopedCreate_SetNillableActorName = RoleStep
 
-// SetCondition sets the "condition" field.
-func (x *SegmentErasureScopedCreate) SetCondition(v conditiontree.Segment) *SegmentErasureScopedCreate {
-	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetCondition(v) })
+// SetSegmentVersion sets the "segment_version" field.
+func (x *SegmentErasureScopedCreate) SetSegmentVersion(v int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetSegmentVersion(v) })
 	return x
 }
 
-const RoleOf_SegmentErasureScopedCreate_SetCondition = RoleStep
+const RoleOf_SegmentErasureScopedCreate_SetSegmentVersion = RoleStep
 
 // SetProgressState sets the "progress_state" field.
 func (x *SegmentErasureScopedCreate) SetProgressState(v erasureprogress.State) *SegmentErasureScopedCreate {
@@ -87390,6 +87832,642 @@ const (
 	RoleOf_SegmentErasureCandidateScopedUpdate_Modify = RoleStep
 	RoleOf_SegmentErasureCandidateScopedUpdate_Save   = RoleStep
 	RoleOf_SegmentErasureCandidateScopedUpdate_Exec   = RoleStep
+)
+
+// SegmentVersionScoped reaches SegmentVersion entities of one Workspace.
+type SegmentVersionScoped struct{ s *Scoped }
+
+// SegmentVersion returns the SegmentVersion entities of the Workspace.
+func (s *Scoped) SegmentVersion() *SegmentVersionScoped { return &SegmentVersionScoped{s: s} }
+
+const (
+	TypeOf_SegmentVersionScoped             = TypeWrapper
+	EntityOf_SegmentVersionScoped           = "SegmentVersion"
+	RoleOf_Scoped_SegmentVersion            = RoleNone
+	RoleOf_SegmentVersionScoped_Query       = RoleRead
+	RoleOf_SegmentVersionScoped_Get         = RoleRead
+	RoleOf_SegmentVersionScoped_DeleteOneID = RoleStart
+	RoleOf_SegmentVersionScoped_UpdateOneID = RoleStart
+	RoleOf_SegmentVersionScoped_Delete      = RoleStart
+	RoleOf_SegmentVersionScoped_Create      = RoleStart
+	RoleOf_SegmentVersionScoped_CreateBulk  = RoleStart
+	RoleOf_SegmentVersionScoped_Update      = RoleStart
+)
+
+// inSegmentVersion confines predicates of SegmentVersion rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inSegmentVersion(ps ...predicate.SegmentVersion) []predicate.SegmentVersion {
+	return append([]predicate.SegmentVersion{segmentversion.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a SegmentVersion query already confined to the Workspace.
+func (t *SegmentVersionScoped) Query() *SegmentVersionQuery {
+	return t.s.c.SegmentVersion.Query().Where(t.s.inSegmentVersion()...)
+}
+
+// Get returns the SegmentVersion with the id; a row of another Workspace is not found.
+func (t *SegmentVersionScoped) Get(ctx context.Context, id int64) (*SegmentVersion, error) {
+	return t.Query().Where(segmentversion.ID(id)).Only(ctx)
+}
+
+// writeSegmentVersion runs a write of SegmentVersion rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeSegmentVersion(ctx context.Context, verb string, where []predicate.SegmentVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentVersion], error)) error {
+	return refusedReference(s.unrefusedWriteSegmentVersion(ctx, verb, where, unchanged, run), "SegmentVersion")
+}
+
+// refusedParentsSegmentVersion is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// SegmentVersion rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsSegmentVersion(ctx context.Context, err error, ms ...*SegmentVersionMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteSegmentVersion is writeSegmentVersion before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteSegmentVersion(ctx context.Context, verb string, where []predicate.SegmentVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentVersion], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// SegmentVersionScopedDeleteOne deletes one SegmentVersion: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type SegmentVersionScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentVersion
+}
+
+// DeleteOneID deletes the SegmentVersion with the id; a row of another Workspace is not found.
+func (t *SegmentVersionScoped) DeleteOneID(id int64) *SegmentVersionScopedDeleteOne {
+	return &SegmentVersionScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentVersionScopedDeleteOne) Where(ps ...predicate.SegmentVersion) *SegmentVersionScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentVersionScopedDeleteOne       = TypeScopedDelete
+	EntityOf_SegmentVersionScopedDeleteOne     = "SegmentVersion"
+	RoleOf_SegmentVersionScopedDeleteOne_Where = RoleStep
+	RoleOf_SegmentVersionScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *SegmentVersionScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inSegmentVersion(x.where...)
+	return x.s.writeSegmentVersion(ctx, "delete", append([]predicate.SegmentVersion{segmentversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		return wrote[SegmentVersion]{gone: true}, s.c.SegmentVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// SegmentVersionScopedDelete deletes the SegmentVersion rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type SegmentVersionScopedDelete struct {
+	s     *Scoped
+	where []predicate.SegmentVersion
+}
+
+// Delete deletes the SegmentVersion entities of the Workspace that match the predicates.
+func (t *SegmentVersionScoped) Delete() *SegmentVersionScopedDelete {
+	return &SegmentVersionScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentVersionScopedDelete) Where(ps ...predicate.SegmentVersion) *SegmentVersionScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentVersionScopedDelete       = TypeScopedDelete
+	EntityOf_SegmentVersionScopedDelete     = "SegmentVersion"
+	RoleOf_SegmentVersionScopedDelete_Where = RoleStep
+	RoleOf_SegmentVersionScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *SegmentVersionScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inSegmentVersion(x.where...)
+	var n int
+	err := x.s.writeSegmentVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		var err error
+		n, err = s.c.SegmentVersion.Delete().Where(where...).Exec(ctx)
+		return wrote[SegmentVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// SegmentVersionScopedCreate creates a SegmentVersion of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type SegmentVersionScopedCreate struct {
+	s   *Scoped
+	set []func(*SegmentVersionCreate)
+}
+
+// Create starts a SegmentVersion in the Workspace.
+func (t *SegmentVersionScoped) Create() *SegmentVersionScopedCreate {
+	return &SegmentVersionScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *SegmentVersionScopedCreate) raw(s *Scoped) *SegmentVersionCreate {
+	b := s.c.SegmentVersion.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *SegmentVersionScopedCreate) build(s *Scoped) *SegmentVersionCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *SegmentVersionScopedCreate) SetCreatedAt(v time.Time) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableCreatedAt(v *time.Time) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentVersionScopedCreate) SetUpdatedAt(v time.Time) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableUpdatedAt(v *time.Time) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *SegmentVersionScopedCreate) SetSegmentID(v int64) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetSegmentID = RoleStep
+
+// SetNumber sets the "number" field.
+func (x *SegmentVersionScopedCreate) SetNumber(v int64) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetNumber(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNumber = RoleStep
+
+// SetCondition sets the "condition" field.
+func (x *SegmentVersionScopedCreate) SetCondition(v conditiontree.Segment) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetCondition(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetCondition = RoleStep
+
+// SetNillableCondition sets the "condition" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableCondition(v *conditiontree.Segment) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetCondition(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableCondition = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *SegmentVersionScopedCreate) SetKind(v authorkind.Kind) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetKind = RoleStep
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableKind(v *authorkind.Kind) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetKind(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *SegmentVersionScopedCreate) SetUserID(v int64) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableUserID(v *int64) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *SegmentVersionScopedCreate) SetUserName(v string) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableUserName(v *string) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *SegmentVersionScopedCreate) SetTokenID(v int64) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableTokenID(v *int64) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *SegmentVersionScopedCreate) SetTokenName(v string) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableTokenName(v *string) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *SegmentVersionScopedCreate) SetClientName(v string) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableClientName(v *string) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *SegmentVersionScopedCreate) SetClientHost(v string) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *SegmentVersionScopedCreate) SetNillableClientHost(v *string) *SegmentVersionScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetNillableClientHost = RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *SegmentVersionScopedCreate) SetSegment(v *Segment) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetSegment = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *SegmentVersionScopedCreate) SetUser(v *User) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *SegmentVersionScopedCreate) SetToken(v *ApiToken) *SegmentVersionScopedCreate {
+	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_SegmentVersionScopedCreate      = TypeScopedCreate
+	EntityOf_SegmentVersionScopedCreate    = "SegmentVersion"
+	RoleOf_SegmentVersionScopedCreate_Save = RoleStep
+	RoleOf_SegmentVersionScopedCreate_Exec = RoleStep
+)
+
+// Save creates the SegmentVersion.
+func (x *SegmentVersionScopedCreate) Save(ctx context.Context) (*SegmentVersion, error) {
+	var created *SegmentVersion
+	err := x.s.writeSegmentVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentVersion(ctx, err, b.Mutation())
+			return wrote[SegmentVersion]{}, err
+		}
+		return wrote[SegmentVersion]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentVersionScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// SegmentVersionScopedCreateBulk creates several SegmentVersion entities of one Workspace at once.
+type SegmentVersionScopedCreateBulk struct {
+	s  *Scoped
+	xs []*SegmentVersionScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *SegmentVersionScoped) CreateBulk(xs ...*SegmentVersionScopedCreate) *SegmentVersionScopedCreateBulk {
+	return &SegmentVersionScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *SegmentVersionScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("SegmentVersion: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *SegmentVersionScopedCreateBulk) build(s *Scoped) *SegmentVersionCreateBulk {
+	builders := make([]*SegmentVersionCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.SegmentVersion.CreateBulk(builders...)
+}
+
+// Save creates the SegmentVersion entities.
+func (b *SegmentVersionScopedCreateBulk) Save(ctx context.Context) ([]*SegmentVersion, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*SegmentVersion
+	err := b.s.writeSegmentVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentVersion(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[SegmentVersion]{}, err
+		}
+		return wrote[SegmentVersion]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *SegmentVersionScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentVersionScopedCreateBulk      = TypeScopedCreate
+	EntityOf_SegmentVersionScopedCreateBulk    = "SegmentVersion"
+	RoleOf_SegmentVersionScopedCreateBulk_Save = RoleStep
+	RoleOf_SegmentVersionScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// SegmentVersionScopedUpdateOne updates one SegmentVersion. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type SegmentVersionScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentVersion
+	set   []func(*SegmentVersionUpdateOne)
+}
+
+// UpdateOneID updates the SegmentVersion with the id; a row of another Workspace is not found.
+func (t *SegmentVersionScoped) UpdateOneID(id int64) *SegmentVersionScopedUpdateOne {
+	return &SegmentVersionScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentVersionScopedUpdateOne) Where(ps ...predicate.SegmentVersion) *SegmentVersionScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentVersionScopedUpdateOne) SetUpdatedAt(v time.Time) *SegmentVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentVersionUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the SegmentVersion.
+func (x *SegmentVersionScopedUpdateOne) Save(ctx context.Context) (*SegmentVersion, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *SegmentVersionScopedUpdateOne) build(s *Scoped) *SegmentVersionUpdateOne {
+	b := s.c.SegmentVersion.UpdateOneID(x.id).Where(s.inSegmentVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *SegmentVersionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SegmentVersion, error) {
+	where := x.s.inSegmentVersion(x.where...)
+	var updated *SegmentVersion
+	err := x.s.writeSegmentVersion(ctx, verb, append([]predicate.SegmentVersion{segmentversion.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsSegmentVersion(ctx, err, b.Mutation())
+		return wrote[SegmentVersion]{rows: []*SegmentVersion{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentVersionScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentVersionScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_SegmentVersionScopedUpdateOne     = "SegmentVersion"
+	RoleOf_SegmentVersionScopedUpdateOne_Where = RoleStep
+	RoleOf_SegmentVersionScopedUpdateOne_Save  = RoleStep
+	RoleOf_SegmentVersionScopedUpdateOne_Exec  = RoleStep
+)
+
+// SegmentVersionScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type SegmentVersionScopedUpdate struct {
+	s     *Scoped
+	where []predicate.SegmentVersion
+	set   []func(*SegmentVersionUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the SegmentVersion entities of the Workspace that match the predicates.
+func (t *SegmentVersionScoped) Update() *SegmentVersionScopedUpdate {
+	return &SegmentVersionScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentVersionScopedUpdate) Where(ps ...predicate.SegmentVersion) *SegmentVersionScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *SegmentVersionScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *SegmentVersionScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(segmentversion.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *SegmentVersionUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentVersionScopedUpdate) SetUpdatedAt(v time.Time) *SegmentVersionScopedUpdate {
+	x.set = append(x.set, func(b *SegmentVersionUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentVersionScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *SegmentVersionScopedUpdate) build(s *Scoped) *SegmentVersionUpdate {
+	b := s.c.SegmentVersion.Update().Where(s.inSegmentVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *SegmentVersionScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inSegmentVersion(x.where...)
+	var n int
+	err := x.s.writeSegmentVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SegmentVersion], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsSegmentVersion(ctx, err, b.Mutation())
+		return wrote[SegmentVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *SegmentVersionScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentVersionScopedUpdate        = TypeScopedUpdate
+	EntityOf_SegmentVersionScopedUpdate      = "SegmentVersion"
+	RoleOf_SegmentVersionScopedUpdate_Where  = RoleStep
+	RoleOf_SegmentVersionScopedUpdate_Modify = RoleStep
+	RoleOf_SegmentVersionScopedUpdate_Save   = RoleStep
+	RoleOf_SegmentVersionScopedUpdate_Exec   = RoleStep
 )
 
 // SendCapLimiterScoped reaches SendCapLimiter entities of one Workspace.

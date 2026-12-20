@@ -1,0 +1,108 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.base_request_builder import BaseRequestBuilder
+from kiota_abstractions.base_request_configuration import RequestConfiguration
+from kiota_abstractions.default_query_parameters import QueryParameters
+from kiota_abstractions.get_path_parameters import get_path_parameters
+from kiota_abstractions.method import Method
+from kiota_abstractions.request_adapter import RequestAdapter
+from kiota_abstractions.request_information import RequestInformation
+from kiota_abstractions.request_option import RequestOption
+from kiota_abstractions.serialization import Parsable, ParsableFactory
+from typing import Any, Optional, TYPE_CHECKING, Union
+from warnings import warn
+
+if TYPE_CHECKING:
+    from ....models.problem_details import ProblemDetails
+    from ....models.segment_version_list import SegmentVersionList
+    from .item.with_number_item_request_builder import WithNumberItemRequestBuilder
+
+class VersionsRequestBuilder(BaseRequestBuilder):
+    """
+    Builds and executes requests for operations under /segments/{-id}/versions
+    """
+    def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
+        """
+        Instantiates a new VersionsRequestBuilder and sets the default values.
+        param path_parameters: The raw url or the url-template parameters for the request.
+        param request_adapter: The request adapter to use to execute the requests.
+        Returns: None
+        """
+        super().__init__(request_adapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", path_parameters)
+    
+    def by_number(self,number: int) -> WithNumberItemRequestBuilder:
+        """
+        Gets an item from the sphericon.generated.segments.item.versions.item collection
+        param number: The version's number within the segment
+        Returns: WithNumberItemRequestBuilder
+        """
+        if number is None:
+            raise TypeError("number cannot be null.")
+        from .item.with_number_item_request_builder import WithNumberItemRequestBuilder
+
+        url_tpl_params = get_path_parameters(self.path_parameters)
+        url_tpl_params["number"] = number
+        return WithNumberItemRequestBuilder(self.request_adapter, url_tpl_params)
+    
+    async def get(self,request_configuration: Optional[RequestConfiguration[VersionsRequestBuilderGetQueryParameters]] = None) -> Optional[SegmentVersionList]:
+        """
+        List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[SegmentVersionList]
+        """
+        request_info = self.to_get_request_information(
+            request_configuration
+        )
+        from ....models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from ....models.segment_version_list import SegmentVersionList
+
+        return await self.request_adapter.send_async(request_info, SegmentVersionList, error_mapping)
+    
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[VersionsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
+        """
+        List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        return request_info
+    
+    def with_url(self,raw_url: str) -> VersionsRequestBuilder:
+        """
+        Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+        param raw_url: The raw URL to use for the request builder.
+        Returns: VersionsRequestBuilder
+        """
+        if raw_url is None:
+            raise TypeError("raw_url cannot be null.")
+        return VersionsRequestBuilder(self.request_adapter, raw_url)
+    
+    @dataclass
+    class VersionsRequestBuilderGetQueryParameters():
+        """
+        List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
+        """
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
+
+    
+    @dataclass
+    class VersionsRequestBuilderGetRequestConfiguration(RequestConfiguration[VersionsRequestBuilderGetQueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
+    
+

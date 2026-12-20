@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -28,6 +29,7 @@ type SegmentQuery struct {
 	predicates    []predicate.Segment
 	withWorkspace *WorkspaceQuery
 	withAuthors   *SegmentAuthorQuery
+	withVersions  *SegmentVersionQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -102,6 +104,28 @@ func (_q *SegmentQuery) QueryAuthors() *SegmentAuthorQuery {
 			sqlgraph.From(segment.Table, segment.FieldID, selector),
 			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, true, segment.AuthorsTable, segment.AuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryVersions chains the current query on the "versions" edge.
+func (_q *SegmentQuery) QueryVersions() *SegmentVersionQuery {
+	query := (&SegmentVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segment.Table, segment.FieldID, selector),
+			sqlgraph.To(segmentversion.Table, segmentversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, segment.VersionsTable, segment.VersionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -303,6 +327,7 @@ func (_q *SegmentQuery) Clone() *SegmentQuery {
 		predicates:    append([]predicate.Segment{}, _q.predicates...),
 		withWorkspace: _q.withWorkspace.Clone(),
 		withAuthors:   _q.withAuthors.Clone(),
+		withVersions:  _q.withVersions.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -329,6 +354,17 @@ func (_q *SegmentQuery) WithAuthors(opts ...func(*SegmentAuthorQuery)) *SegmentQ
 		opt(query)
 	}
 	_q.withAuthors = query
+	return _q
+}
+
+// WithVersions tells the query-builder to eager-load the nodes that are connected to
+// the "versions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SegmentQuery) WithVersions(opts ...func(*SegmentVersionQuery)) *SegmentQuery {
+	query := (&SegmentVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withVersions = query
 	return _q
 }
 
@@ -410,9 +446,10 @@ func (_q *SegmentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Segm
 	var (
 		nodes       = []*Segment{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withAuthors != nil,
+			_q.withVersions != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -446,6 +483,13 @@ func (_q *SegmentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Segm
 		if err := _q.loadAuthors(ctx, query, nodes,
 			func(n *Segment) { n.Edges.Authors = []*SegmentAuthor{} },
 			func(n *Segment, e *SegmentAuthor) { n.Edges.Authors = append(n.Edges.Authors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withVersions; query != nil {
+		if err := _q.loadVersions(ctx, query, nodes,
+			func(n *Segment) { n.Edges.Versions = []*SegmentVersion{} },
+			func(n *Segment, e *SegmentVersion) { n.Edges.Versions = append(n.Edges.Versions, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -496,6 +540,36 @@ func (_q *SegmentQuery) loadAuthors(ctx context.Context, query *SegmentAuthorQue
 	}
 	query.Where(predicate.SegmentAuthor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(segment.AuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.SegmentID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "segment_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *SegmentQuery) loadVersions(ctx context.Context, query *SegmentVersionQuery, nodes []*Segment, init func(*Segment), assign func(*Segment, *SegmentVersion)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Segment)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(segmentversion.FieldSegmentID)
+	}
+	query.Where(predicate.SegmentVersion(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(segment.VersionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

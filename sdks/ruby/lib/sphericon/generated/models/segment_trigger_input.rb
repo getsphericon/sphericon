@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+      # Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
       class SegmentTriggerInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # Replace the reviewed audience with the Segment's current Condition and source metadata.
-        def refresh
-          @backing_store.get("refresh")
-        end
-
-        def refresh=(value)
-          @backing_store.set("refresh", value)
-        end
-
         # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
         def segment_id
           @backing_store.get("segmentId")
@@ -64,7 +55,6 @@ module Sphericon
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
           @backing_store.set("cooldownHours", 1)
           @backing_store.set("entryPolicy", Sphericon::Generated::Models::EntryPolicy[:Once])
-          @backing_store.set("refresh", false)
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -83,7 +73,6 @@ module Sphericon
             "cooldownHours" => ->(n) { @backing_store.set("cooldownHours", n.get_number_value) },
             "entryPolicy" => ->(n) { @backing_store.set("entryPolicy", n.get_enum_value(Sphericon::Generated::Models::EntryPolicy)) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SegmentTriggerInputKind)) },
-            "refresh" => ->(n) { @backing_store.set("refresh", n.get_boolean_value) },
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) }
           }
         end
@@ -97,7 +86,6 @@ module Sphericon
           writer.write_number_value("cooldownHours", @backing_store.get("cooldownHours"))
           writer.write_enum_value("entryPolicy", @backing_store.get("entryPolicy"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_boolean_value("refresh", @backing_store.get("refresh"))
           writer.write_string_value("segmentId", @backing_store.get("segmentId"))
         end
       end

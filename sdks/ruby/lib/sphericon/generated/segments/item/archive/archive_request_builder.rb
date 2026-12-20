@@ -8,14 +8,14 @@ module Sphericon
     module Segments
       module Item
         module Archive
-          # Builds and executes requests for operations under #segments#{id}#archive
+          # Builds and executes requests for operations under #segments#{-id}#archive
           class ArchiveRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ArchiveRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/segments/{id}/archive")
+              super(path_parameters, request_adapter, "{+baseurl}/segments/{%2Did}/archive")
             end
 
             # Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.

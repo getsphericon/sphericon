@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentResource;
 
 /**
- * Builds and executes requests for operations under /segments/{id}/archive
+ * Builds and executes requests for operations under /segments/{-id}/archive
 */
 class ArchiveRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ArchiveRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{id}/archive');
+        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{%2Did}/archive');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

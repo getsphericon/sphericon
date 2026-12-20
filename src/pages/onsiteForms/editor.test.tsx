@@ -10,6 +10,7 @@ import {
   handleSiteOnsiteFormsList,
   handleSiteOnsiteFormsPreview,
   handleSiteOnsiteFormsUpdate,
+  handleSiteSegmentsGet,
 } from '../../generated/site/msw.gen.ts'
 import type {
   SiteOnsiteFormDetail,
@@ -38,6 +39,7 @@ const detail = {
   draftVersion: 1,
   archivedAt: null,
   revision: 1,
+  liveSegment: null,
 } as const
 
 // A popup that asks for an email and thanks the visitor, in the Brand kit's colors.
@@ -71,14 +73,14 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
     handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
     handleSiteOnsiteFormsCreate(async ({ request }) => {
       const body = await request.json()
-      stored.definition = body.definition
+      stored.definition = { ...body.definition, segmentVersion: null }
       listed.push({ ...detail, newContacts: 0, views: 0, submitRate: null })
       return HttpResponse.json(detail)
     }),
     handleSiteOnsiteFormsUpdate(async ({ request }) => {
       const body = await request.json()
       saves.push(body)
-      stored.definition = body.definition
+      stored.definition = { ...body.definition, segmentVersion: null }
       return HttpResponse.json({ ...stored, revision: detail.revision + 1 })
     }),
   )
@@ -214,6 +216,7 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   const stored: SiteOnsiteFormDetail = {
     ...detail,
     definition: {
+      segmentVersion: null,
       audience: 'everyone',
       content: {
         content: [],
@@ -241,7 +244,7 @@ test('adds an image and actions to both steps and reopens their saved fields', a
     handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
     handleSiteOnsiteFormsUpdate(async ({ request }) => {
       const body = await request.json()
-      stored.definition = body.definition
+      stored.definition = { ...body.definition, segmentVersion: null }
       stored.revision += 1
       return HttpResponse.json(stored)
     }),
@@ -332,7 +335,13 @@ test('opens and copies a saved draft preview after a temporary link request fail
   const reply = inTurn(revisionChanged, () => HttpResponse.json({ token: 'temporary-token' }))
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
   worker.use(
-    handleSiteOnsiteFormsGet({ body: { ...detail, revision: 7, definition } }),
+    handleSiteOnsiteFormsGet({
+      body: {
+        ...detail,
+        revision: 7,
+        definition: { ...definition, segmentVersion: null },
+      },
+    }),
     handleSiteOnsiteFormsPreview(async ({ request }) => {
       const body = await request.json()
       revisions.push(body.revision)
@@ -376,6 +385,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   const stored: SiteOnsiteFormDetail = {
     ...detail,
     definition: {
+      segmentVersion: null,
       audience: 'inSegment',
       segmentId: '451',
       content: popupContent,
@@ -383,7 +393,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   }
   const saves: SiteOnsiteFormInput[] = []
   const saveDraft = (body: SiteOnsiteFormInput) => {
-    stored.definition = body.definition
+    stored.definition = { ...body.definition, segmentVersion: null }
     stored.revision += 1
     return HttpResponse.json(stored)
   }
@@ -492,10 +502,56 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   expect(saves.at(-1)?.definition).not.toHaveProperty('event')
 })
 
+test('shows the Segment version the live version pinned beside a draft and marks a newer one', async () => {
+  const stored: SiteOnsiteFormDetail = {
+    ...detail,
+    liveSegment: { segmentId: '451', segmentVersion: 2 },
+    definition: {
+      segmentVersion: null,
+      audience: 'inSegment',
+      segmentId: '451',
+      content: popupContent,
+    },
+  }
+  const saves: SiteOnsiteFormInput[] = []
+  worker.use(
+    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
+    handleSiteSegmentsGet(() =>
+      HttpResponse.json({
+        id: '451',
+        name: 'Members',
+        version: 4,
+        createdAt: '2026-09-01T00:00:00Z',
+        updatedAt: '2026-10-01T00:00:00Z',
+      }),
+    ),
+    handleSiteOnsiteFormsUpdate(async ({ request }) => {
+      saves.push(await request.json())
+      return HttpResponse.json(stored)
+    }),
+  )
+  await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  await browser.getByText('Display rules', { exact: true }).click()
+
+  await expect
+    .element(browser.getByText('Reads version 2 of the Segment, pinned at Publish'))
+    .toBeVisible()
+  await expect
+    .element(browser.getByText('The Segment has a newer version, 4. Publishing adopts it.'))
+    .toBeVisible()
+  await browser.getByRole('spinbutton', { name: 'Delay (seconds)' }).fill('12')
+  await browser.getByRole('button', { name: 'Save draft' }).click()
+  await expect.poll(() => saves.at(-1)?.definition).toMatchObject({ segmentId: '451' })
+  expect(saves.at(-1)?.definition).not.toHaveProperty('segmentVersion')
+})
+
 test('a Display rule switched on without its value blocks the save with its message', async () => {
   const stored: SiteOnsiteFormDetail = {
     ...detail,
-    definition: { audience: 'everyone', content: popupContent },
+    definition: { audience: 'everyone', content: popupContent, segmentVersion: null },
   }
   const saves: SiteOnsiteFormInput[] = []
   worker.use(

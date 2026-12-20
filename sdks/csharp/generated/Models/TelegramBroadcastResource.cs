@@ -136,7 +136,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("schedule", value); }
         }
 #endif
-        /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.</summary>
+        /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment&apos;s latest version (`segmentVersion`), which its recipients are resolved from.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EntityId? SegmentId
@@ -150,6 +150,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("segmentId"); }
             set { BackingStore?.Set("segmentId", value); }
+        }
+#endif
+        /// <summary>The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version&apos;s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment&apos;s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.VersionNumber? SegmentVersion
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VersionNumber?>("segmentVersion"); }
+            set { BackingStore?.Set("segmentVersion", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.VersionNumber SegmentVersion
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VersionNumber>("segmentVersion"); }
+            set { BackingStore?.Set("segmentVersion", value); }
         }
 #endif
         /// <summary>Where the broadcast is in its sending. Broadcasts created here are always drafts.</summary>
@@ -232,6 +248,7 @@ namespace Sphericon.Generated.Models
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "schedule", n => { Schedule = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>(global::Sphericon.Generated.Models.BroadcastSchedule.CreateFromDiscriminatorValue); } },
                 { "segmentId", n => { SegmentId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "segmentVersion", n => { SegmentVersion = n.GetObjectValue<global::Sphericon.Generated.Models.VersionNumber>(global::Sphericon.Generated.Models.VersionNumber.CreateFromDiscriminatorValue); } },
                 { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
@@ -255,6 +272,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>("schedule", Schedule);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("segmentId", SegmentId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.VersionNumber>("segmentVersion", SegmentVersion);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);

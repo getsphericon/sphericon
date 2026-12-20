@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A reviewed copy of a saved Segment (ADR 0303).
+ * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
 */
 class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -59,18 +59,6 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the condition property value. A Segment's Condition: the tree of tests a Contact matches
-     * @return SegmentCondition|null
-    */
-    public function getCondition(): ?SegmentCondition {
-        $val = $this->getBackingStore()->get('condition');
-        if (is_null($val) || $val instanceof SegmentCondition) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'condition'");
-    }
-
-    /**
      * Gets the cooldownHours property value. The least time, in whole hours, from the beginning of a contact's previous enrollment in anautomation to the beginning of the next, under the `again` entry policy: at least one hour
      * @return int|null
     */
@@ -101,13 +89,11 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([SegmentCondition::class, 'createFromDiscriminatorValue'])),
             'cooldownHours' => fn(ParseNode $n) => $o->setCooldownHours($n->getIntegerValue()),
             'entryPolicy' => fn(ParseNode $n) => $o->setEntryPolicy($n->getEnumValue(EntryPolicy::class)),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SegmentTrigger_kind::class)),
-            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
-            'segmentName' => fn(ParseNode $n) => $o->setSegmentName($n->getStringValue()),
-            'segmentRevision' => fn(ParseNode $n) => $o->setSegmentRevision($n->getIntegerValue()),
+            'segment' => fn(ParseNode $n) => $o->setSegment($n->getObjectValue([SegmentRef::class, 'createFromDiscriminatorValue'])),
+            'segmentVersion' => fn(ParseNode $n) => $o->setSegmentVersion($n->getObjectValue([VersionNumber::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -124,39 +110,27 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @return string|null
+     * Gets the segment property value. The segment the trigger observes, by its live reference
+     * @return SegmentRef|null
     */
-    public function getSegmentId(): ?string {
-        $val = $this->getBackingStore()->get('segmentId');
-        if (is_null($val) || is_string($val)) {
+    public function getSegment(): ?SegmentRef {
+        $val = $this->getBackingStore()->get('segment');
+        if (is_null($val) || $val instanceof SegmentRef) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segment'");
     }
 
     /**
-     * Gets the segmentName property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
-     * @return string|null
+     * Gets the segmentVersion property value. The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+     * @return VersionNumber|null
     */
-    public function getSegmentName(): ?string {
-        $val = $this->getBackingStore()->get('segmentName');
-        if (is_null($val) || is_string($val)) {
+    public function getSegmentVersion(): ?VersionNumber {
+        $val = $this->getBackingStore()->get('segmentVersion');
+        if (is_null($val) || $val instanceof VersionNumber) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentName'");
-    }
-
-    /**
-     * Gets the segmentRevision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @return int|null
-    */
-    public function getSegmentRevision(): ?int {
-        $val = $this->getBackingStore()->get('segmentRevision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentRevision'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentVersion'");
     }
 
     /**
@@ -164,13 +138,11 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeIntegerValue('cooldownHours', $this->getCooldownHours());
         $writer->writeEnumValue('entryPolicy', $this->getEntryPolicy());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeStringValue('segmentId', $this->getSegmentId());
-        $writer->writeStringValue('segmentName', $this->getSegmentName());
-        $writer->writeIntegerValue('segmentRevision', $this->getSegmentRevision());
+        $writer->writeObjectValue('segment', $this->getSegment());
+        $writer->writeObjectValue('segmentVersion', $this->getSegmentVersion());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -188,14 +160,6 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
-    }
-
-    /**
-     * Sets the condition property value. A Segment's Condition: the tree of tests a Contact matches
-     * @param SegmentCondition|null $value Value to set for the condition property.
-    */
-    public function setCondition(?SegmentCondition $value): void {
-        $this->getBackingStore()->set('condition', $value);
     }
 
     /**
@@ -223,27 +187,19 @@ class SegmentTrigger implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @param string|null $value Value to set for the segmentId property.
+     * Sets the segment property value. The segment the trigger observes, by its live reference
+     * @param SegmentRef|null $value Value to set for the segment property.
     */
-    public function setSegmentId(?string $value): void {
-        $this->getBackingStore()->set('segmentId', $value);
+    public function setSegment(?SegmentRef $value): void {
+        $this->getBackingStore()->set('segment', $value);
     }
 
     /**
-     * Sets the segmentName property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
-     * @param string|null $value Value to set for the segmentName property.
+     * Sets the segmentVersion property value. The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+     * @param VersionNumber|null $value Value to set for the segmentVersion property.
     */
-    public function setSegmentName(?string $value): void {
-        $this->getBackingStore()->set('segmentName', $value);
-    }
-
-    /**
-     * Sets the segmentRevision property value. The revision of a resource a person edits (ADR 0119), starting at 1: every write of what itshows moves it, a background job's record of its own (a delivery failure, a provider's reading)does not.The resource carries the one of the state it shows, and an update names the one it was made on:a stale one is a 409 with code `revision_changed`, and nothing is written.
-     * @param int|null $value Value to set for the segmentRevision property.
-    */
-    public function setSegmentRevision(?int $value): void {
-        $this->getBackingStore()->set('segmentRevision', $value);
+    public function setSegmentVersion(?VersionNumber $value): void {
+        $this->getBackingStore()->set('segmentVersion', $value);
     }
 
 }

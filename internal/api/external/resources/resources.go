@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -364,7 +365,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
+// goverter:extend nilVersionNumber
 // goverter:extend revision
+// goverter:extend versionNumber
 // goverter:extend controlGroupShare
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
@@ -617,7 +620,10 @@ type Converter interface {
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
+	// goverter:map Segment | nilSegmentRef
 	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
+	// A Segment as a use names it (ADR 0316): live, with its latest version.
+	SegmentRefToResource(source segments.Ref) externalapi.SegmentRef
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
 	// goverter:map Sent SentCount
@@ -915,8 +921,22 @@ type Converter interface {
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
+	// An armed use of a Segment (ADR 0316): the version it pinned, and a Broadcast's Channel.
+	// goverter:map Version SegmentVersion
+	// goverter:map Channel | nilUseChannel
+	SegmentUseToResource(source segmentuses.Use) externalapi.SegmentUse
+	// goverter:enum:transform value
+	UsedByKindToResource(source segmentuses.Kind) externalapi.UsedByKind
+	// goverter:useEmptyOnNil:slice
+	SegmentUsesToResources(source []segmentuses.Use) []externalapi.SegmentUse
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
+	// A version's author is the one that made it, with both its times the version's (ADR 0316).
+	// goverter:map . Author | versionAuthor
+	SegmentVersionToResource(source *ent.SegmentVersion) (externalapi.SegmentVersionResource, error)
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*externalapi.SegmentVersionList, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
@@ -1935,16 +1955,17 @@ func segmentCondition(g conditiontree.Segment) (externalapi.SegmentCondition, er
 func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
 	case automations.SegmentTrigger:
-		snapshot := t.Snapshot
-		reviewed, err := segmentCondition(snapshot.Condition)
-		if err != nil {
-			return externalapi.AutomationTrigger{}, err
+		// The Segment's live reference is loaded with the version (WithTriggerSegment): its current name
+		// and archive time, never a copy.
+		seg := v.Edges.TriggerSegment
+		if seg == nil {
+			return externalapi.AutomationTrigger{}, fmt.Errorf("version %d has a Segment trigger without its Segment loaded", v.ID)
 		}
 		trigger := externalapi.SegmentTrigger{
-			Kind:      externalapi.SegmentTriggerKindSegment,
-			SegmentId: EntityID(snapshot.SegmentID), SegmentName: externalapi.Name(snapshot.Name),
-			SegmentRevision: externalapi.Revision(snapshot.Revision), Condition: reviewed,
-			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+			Kind:           externalapi.SegmentTriggerKindSegment,
+			Segment:        c.SegmentRefToResource(segments.RefOf(seg)),
+			SegmentVersion: nilVersionNumber(t.Version),
+			EntryPolicy:    c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 		}
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
@@ -2417,11 +2438,26 @@ func trackingDomainLocation(id externalapi.EntityId) string {
 	return apilinks.TrackingDomainsGet(string(id)).String()
 }
 
+// nilSegmentRef is null for a Broadcast whose audience is not chosen.
+func nilSegmentRef(c Converter, v *segments.Ref) externalapi.NilSegmentRef {
+	return convert.NilVia[externalapi.NilSegmentRef](v, c.SegmentRefToResource)
+}
+
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.
 func keepSummary(s *externalapi.BroadcastSummary) externalapi.BroadcastSummary { return *s }
 
 // revisionETag is the ETag of the Revision a contract resource carries.
 func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }
+
+// versionNumber is a Segment version's number (ADR 0316) as the contract carries it.
+func versionNumber(v int64) externalapi.VersionNumber {
+	return externalapi.VersionNumber(v)
+}
+
+// nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
+func nilVersionNumber(v *int64) externalapi.NilVersionNumber {
+	return convert.NilVia[externalapi.NilVersionNumber](v, versionNumber)
+}
 
 // revision is a row's revision (ADR 0119) as the contract carries it.
 func revision(v int64) externalapi.Revision {
@@ -2511,6 +2547,15 @@ func optRecipients(n *int) externalapi.OptInt32 {
 // optAuthor is an author that may be absent: the review's Segment author.
 func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
 	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// versionAuthor is who made a Segment version, null for a version nobody wrote (ADR 0316).
+func versionAuthor(c Converter, v *ent.SegmentVersion) externalapi.NilAuthor {
+	record, ok := v.Record()
+	if !ok {
+		return externalapi.NilAuthor{Null: true}
+	}
+	return externalapi.NewNilAuthor(c.AuthorToResource(record))
 }
 
 // segmentAuthors are the loaded authors of a Segment, earliest first.
@@ -2939,7 +2984,7 @@ func connectionLocation(id externalapi.EntityId) string {
 
 func segmentObservation(a *ent.Automation) externalapi.OptSegmentObservation {
 	c := a.Edges.OccurrenceCursor
-	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegmentID == nil {
 		return externalapi.OptSegmentObservation{}
 	}
 	return externalapi.NewOptSegmentObservation(externalapi.SegmentObservation{
@@ -2961,10 +3006,15 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentE
 		return externalapi.OptSegmentEnrollmentEntry{}
 	}
 	return externalapi.NewOptSegmentEnrollmentEntry(externalapi.SegmentEnrollmentEntry{
-		Revision:   revision(entry.Revision),
+		Version:    externalapi.VersionNumber(entry.Version),
 		ObservedAt: timestamp(entry.ObservedAt),
 	})
 }
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
+
+// nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.
+func nilUseChannel(c Converter, v *channels.Channel) externalapi.NilBroadcastChannel {
+	return convert.NilVia[externalapi.NilBroadcastChannel](v, c.BroadcastChannelToResource)
+}

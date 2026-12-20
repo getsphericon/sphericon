@@ -3,7 +3,6 @@
 package ent
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -12,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -35,8 +33,8 @@ type SegmentErasure struct {
 	UserID int64 `json:"user_id,omitempty"`
 	// ActorName holds the value of the "actor_name" field.
 	ActorName string `json:"actor_name,omitempty"`
-	// Condition holds the value of the "condition" field.
-	Condition conditiontree.Segment `json:"condition,omitempty"`
+	// SegmentVersion holds the value of the "segment_version" field.
+	SegmentVersion int64 `json:"segment_version,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
 	ProgressState erasureprogress.State `json:"progress_state,omitempty"`
 	// Batch holds the value of the "batch" field.
@@ -93,9 +91,7 @@ func (*SegmentErasure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case segmenterasure.FieldCondition:
-			values[i] = new([]byte)
-		case segmenterasure.FieldID, segmenterasure.FieldWorkspaceID, segmenterasure.FieldSegmentID, segmenterasure.FieldMemberID, segmenterasure.FieldUserID, segmenterasure.FieldBatch, segmenterasure.FieldRecoveries, segmenterasure.FieldBatchUpperCandidateID, segmenterasure.FieldTotal, segmenterasure.FieldErased, segmenterasure.FieldKept:
+		case segmenterasure.FieldID, segmenterasure.FieldWorkspaceID, segmenterasure.FieldSegmentID, segmenterasure.FieldMemberID, segmenterasure.FieldUserID, segmenterasure.FieldSegmentVersion, segmenterasure.FieldBatch, segmenterasure.FieldRecoveries, segmenterasure.FieldBatchUpperCandidateID, segmenterasure.FieldTotal, segmenterasure.FieldErased, segmenterasure.FieldKept:
 			values[i] = new(sql.NullInt64)
 		case segmenterasure.FieldActorName, segmenterasure.FieldProgressState:
 			values[i] = new(sql.NullString)
@@ -164,13 +160,11 @@ func (_m *SegmentErasure) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActorName = value.String
 			}
-		case segmenterasure.FieldCondition:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field condition", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Condition); err != nil {
-					return fmt.Errorf("unmarshal field condition: %w", err)
-				}
+		case segmenterasure.FieldSegmentVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field segment_version", values[i])
+			} else if value.Valid {
+				_m.SegmentVersion = value.Int64
 			}
 		case segmenterasure.FieldProgressState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -282,8 +276,8 @@ func (_m *SegmentErasure) String() string {
 	builder.WriteString("actor_name=")
 	builder.WriteString(_m.ActorName)
 	builder.WriteString(", ")
-	builder.WriteString("condition=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Condition))
+	builder.WriteString("segment_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SegmentVersion))
 	builder.WriteString(", ")
 	builder.WriteString("progress_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProgressState))

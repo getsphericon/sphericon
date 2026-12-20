@@ -1,0 +1,49 @@
+# Three versions of one Automation, each with the reviewed copy of the Segment the schema before kept:
+# one superseded, the live one and the draft above it.
+- id: 1
+  automation_id: 1
+  version: 1
+  publication_state: superseded
+  trigger_action: ''
+  trigger_segment: '{"segmentId":1,"name":"Buyers","revision":2,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000000001","steps":[]}'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2
+  automation_id: 1
+  version: 2
+  publication_state: live
+  trigger_action: ''
+  trigger_segment: '{"segmentId":1,"name":"Buyers","revision":3,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000000002","steps":[]}'
+  workspace_id: 1
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3
+  automation_id: 1
+  version: 3
+  publication_state: draft
+  trigger_action: ''
+  trigger_segment: '{"segmentId":1,"name":"Buyers","revision":4,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000000003","steps":[]}'
+  workspace_id: 1
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
+- id: 4
+  automation_id: 2
+  version: 1
+  publication_state: draft
+  trigger_action: contact.created
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000000004","steps":[]}'
+  workspace_id: 1
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'

@@ -378,11 +378,17 @@ enum UsedByKind {
   /** A Segment, through a rule that names a Tag */
   segment,
 
+  /** A Segment whose running Contact erasure pinned a version that names the row; the erasure keeps re-checking Contacts against that version until it ends, whatever the segment's own condition names now */
+  segmentErasure,
+
   /** An active Rule that uses the row, through a Condition leaf or an Action */
   rule,
 
   /** The active Enrollments of an Automation that is archived, as one entry carrying their count */
   enrollment,
+
+  /** A published On-site form whose Segment audience pins a version that names the row */
+  onsiteForm,
 }
 
 /** A row that uses the one a removal was refused for: what a client shows to say what to

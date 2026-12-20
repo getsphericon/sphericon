@@ -1,9 +1,12 @@
 import { Checkbox, Fieldset, NativeSelect, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { pickBy } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import type { Refusal } from '../../forms/refusals.ts'
+import { siteSegmentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   FormVisitKind,
   SiteOnsiteFormAudience,
@@ -14,6 +17,7 @@ import {
 } from '../../generated/site/types.gen.ts'
 import type {
   FormEntryCampaign,
+  SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
   SiteOnsiteFormReadUrlRule,
 } from '../../generated/site/types.gen.ts'
@@ -148,12 +152,54 @@ function URLMatch({
   )
 }
 
+// The version of the Segment the live version of the form pinned at Publish (ADR 0316), beside the
+// draft that follows the latest one, and a mark when the Segment has a newer version: publishing
+// the draft adopts it.
+function PinnedSegmentVersion({
+  workspaceId,
+  live,
+}: {
+  workspaceId: string
+  live: SiteOnsiteFormDetail['liveSegment']
+}) {
+  const { t } = useTranslation()
+  const segmentOptions = siteSegmentsGetOptions({
+    path: { workspaceId, id: live?.segmentId ?? '' },
+  })
+  // Nothing is published: the placeholder id only keys the query, which skipToken never runs.
+  const segment = useQuery({
+    ...segmentOptions,
+    ...(live === null && { queryFn: skipToken }),
+    retry: false,
+  })
+  if (live === null) {
+    return null
+  }
+  const latest = segment.data?.version
+  return (
+    <Stack gap={0}>
+      <Text size="sm">
+        {t(($) => $.onsiteForms.display.pinnedVersion, { version: live.segmentVersion })}
+      </Text>
+      {isBehind(live.segmentVersion, latest) && (
+        <Text size="sm" c="orange">
+          {t(($) => $.onsiteForms.display.newerVersion, { version: latest })}
+        </Text>
+      )}
+    </Stack>
+  )
+}
+
 export function DisplayRules({
+  workspaceId,
+  liveSegment,
   definition,
   savedDefinition,
   issues,
   onChange,
 }: {
+  workspaceId: string
+  liveSegment: SiteOnsiteFormDetail['liveSegment']
   definition: Definition
   savedDefinition: Definition
   issues: readonly Refusal[]
@@ -336,6 +382,7 @@ export function DisplayRules({
                 })
               }
             />
+            <PinnedSegmentVersion workspaceId={workspaceId} live={liveSegment} />
           </Stack>
           <Stack>
             <RuleSelect<NonNullable<Definition['visitor']> | ''>

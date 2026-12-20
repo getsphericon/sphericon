@@ -2,6 +2,7 @@ import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
+import { isEqual } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
@@ -30,6 +31,7 @@ import { SegmentFields } from './SegmentFields.tsx'
 import { blankSegment, segmentSchema } from './segmentSchema.ts'
 import type { SegmentValues } from './segmentSchema.ts'
 import { SegmentStatusLine } from './SegmentStatusLine.tsx'
+import { SegmentSaveNotice } from './SegmentUses.tsx'
 
 // A new Segment: a success opens its edit page, where the list reads it again (src/queryClient.ts).
 export function SegmentCreatePage() {
@@ -129,6 +131,11 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     await mutation.mutateAsync({ path, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  // The Condition itself, not whether the form changed: a rename makes no version (ADR 0316).
+  const conditionChanged = useSelector(
+    form.store,
+    (state) => !isEqual(state.values.condition, segment.condition),
+  )
   const kind = useResourceKind('segment')
 
   return (
@@ -142,6 +149,13 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <SegmentFields form={form} />
+          {conditionChanged && (
+            <SegmentSaveNotice
+              workspaceId={workspaceId}
+              segmentId={segmentId}
+              version={segment.version}
+            />
+          )}
           <SegmentButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>

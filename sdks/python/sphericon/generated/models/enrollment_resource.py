@@ -64,7 +64,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
     progress_state: Optional[EnrollmentProgressState] = None
     # When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
     resume_at: Optional[datetime.datetime] = None
-    # The reviewed Segment revision and observation that started this Enrollment.
+    # The Segment version and observation that started this Enrollment (ADR 0316).
     segment_entry: Optional[SegmentEnrollmentEntry] = None
     # The Steps the Enrollment reached, in order.
     timeline: Optional[list[EnrollmentTimelineStep]] = None

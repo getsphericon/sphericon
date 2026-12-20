@@ -20,6 +20,7 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -52,6 +53,7 @@ import (
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -1236,16 +1238,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pChannelsChannel != nil {
 		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
 	}
+	externalapiBroadcastSummary.Segment = nilSegmentRef(c, source.Segment)
 	var pInt642 *int64
 	if source.Broadcast != nil {
-		pInt642 = source.Broadcast.SegmentID
+		pInt642 = source.Broadcast.TopicID
 	}
-	externalapiBroadcastSummary.SegmentId = nilEntityID(pInt642)
-	var pInt643 *int64
-	if source.Broadcast != nil {
-		pInt643 = source.Broadcast.TopicID
-	}
-	externalapiBroadcastSummary.TopicId = nilEntityID(pInt643)
+	externalapiBroadcastSummary.TopicId = nilEntityID(pInt642)
 	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
 		pSendstateState = &source.Broadcast.SendState
@@ -1253,6 +1251,11 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pSendstateState != nil {
 		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.SegmentVersion
+	}
+	externalapiBroadcastSummary.SegmentVersion = nilVersionNumber(pInt643)
 	externalapiBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -2244,6 +2247,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiEmailBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
+		externalapiEmailBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiEmailBroadcastResource.Schedule = nilSchedule(source)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -3949,6 +3953,14 @@ func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) externa
 	externalapiPreviewSegmentResult.Recipients = optInt32(source.Recipients)
 	return externalapiPreviewSegmentResult
 }
+func (c *ConverterImpl) SegmentRefToResource(source segments.Ref) external.SegmentRef {
+	var externalapiSegmentRef external.SegmentRef
+	externalapiSegmentRef.ID = EntityID(source.ID)
+	externalapiSegmentRef.Name = external.Name(source.Name)
+	externalapiSegmentRef.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	externalapiSegmentRef.Version = versionNumber(source.Version)
+	return externalapiSegmentRef
+}
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.SegmentResource, error) {
 	var externalapiSegmentResource external.SegmentResource
 	if source != nil {
@@ -3960,12 +3972,57 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 		}
 		externalapiSegmentResource.Condition = externalapiSegmentCondition
 		externalapiSegmentResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSegmentResource.Version = versionNumber((*source).Version)
 		externalapiSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		externalapiSegmentResource.Revision = revision((*source).Revision)
 		externalapiSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiSegmentResource, nil
+}
+func (c *ConverterImpl) SegmentUseToResource(source segmentuses.Use) external.SegmentUse {
+	var externalapiSegmentUse external.SegmentUse
+	externalapiSegmentUse.ID = EntityID(source.ID)
+	externalapiSegmentUse.Kind = c.UsedByKindToResource(source.Kind)
+	externalapiSegmentUse.Name = external.Name(source.Name)
+	externalapiSegmentUse.Channel = nilUseChannel(c, source.Channel)
+	externalapiSegmentUse.SegmentVersion = versionNumber(source.Version)
+	return externalapiSegmentUse
+}
+func (c *ConverterImpl) SegmentUsesToResources(source []segmentuses.Use) []external.SegmentUse {
+	var externalapiSegmentUseList []external.SegmentUse
+	externalapiSegmentUseList = make([]external.SegmentUse, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiSegmentUseList[i] = c.SegmentUseToResource(source[i])
+	}
+	return externalapiSegmentUseList
+}
+func (c *ConverterImpl) SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*external.SegmentVersionList, error) {
+	var externalapiSegmentVersionList external.SegmentVersionList
+	externalapiSegmentVersionList.Items = make([]external.SegmentVersionResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiSegmentVersionResource, err := c.SegmentVersionToResource(source.Items[i])
+		if err != nil {
+			return nil, err
+		}
+		externalapiSegmentVersionList.Items[i] = externalapiSegmentVersionResource
+	}
+	externalapiSegmentVersionList.NextCursor = omitEmpty(source.Next)
+	return &externalapiSegmentVersionList, nil
+}
+func (c *ConverterImpl) SegmentVersionToResource(source *ent.SegmentVersion) (external.SegmentVersionResource, error) {
+	var externalapiSegmentVersionResource external.SegmentVersionResource
+	if source != nil {
+		externalapiSegmentVersionResource.Number = versionNumber((*source).Number)
+		externalapiSegmentCondition, err := segmentCondition((*source).Condition)
+		if err != nil {
+			return externalapiSegmentVersionResource, err
+		}
+		externalapiSegmentVersionResource.Condition = externalapiSegmentCondition
+		externalapiSegmentVersionResource.Author = versionAuthor(c, source)
+		externalapiSegmentVersionResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiSegmentVersionResource, nil
 }
 func (c *ConverterImpl) SegmentsToResources(source []*ent.Segment) ([]external.SegmentResource, error) {
 	var externalapiSegmentResourceList []external.SegmentResource
@@ -4363,6 +4420,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiSmsBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiSmsBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
+		externalapiSmsBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiSmsBroadcastResource.Schedule = nilSchedule(source)
 		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -4752,6 +4810,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiTelegramBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
+		externalapiTelegramBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiTelegramBroadcastResource.Schedule = nilSchedule(source)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -5098,6 +5157,28 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 		externalapiUnsubscribeResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiUnsubscribeResource
+}
+func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) external.UsedByKind {
+	var externalapiUsedByKind external.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		externalapiUsedByKind = external.UsedByKindAutomation
+	case liveuse.Broadcast:
+		externalapiUsedByKind = external.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		externalapiUsedByKind = external.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		externalapiUsedByKind = external.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		externalapiUsedByKind = external.UsedByKindRule
+	case liveuse.Segment:
+		externalapiUsedByKind = external.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		externalapiUsedByKind = external.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiUsedByKind
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExportVisitor {
 	var externalapiContactExportVisitor external.ContactExportVisitor

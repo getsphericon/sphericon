@@ -77,7 +77,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -455,7 +454,8 @@ type Inputs interface {
 	// goverter:ignore WorkspaceZone
 	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput) broadcasts.LocalScheduleInput
 	// The Workspace time zone is the caller's Workspace's, which the handler assigns.
-	// goverter:map Condition | windowConditionIn
+	// goverter:map SegmentId SegmentID
+	// goverter:map SegmentVersion | optVersionIn
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
@@ -1239,10 +1239,9 @@ func segmentConditionIn(o siteapi.OptSegmentConditionInput) (*conditiontree.Segm
 	return condition.FromOptionalDTO[conditiontree.Segment](o)
 }
 
-// windowConditionIn is the Condition of the Segment a Broadcast's share outside its Sending window
-// is counted on; all contacts is the empty one (ADR 0202).
-func windowConditionIn(in siteapi.SegmentConditionInput) (conditiontree.Segment, error) {
-	return condition.FromDTO[conditiontree.Segment](&in)
+// optVersionIn is the Segment version a request names, nil for the latest (ADR 0316).
+func optVersionIn(o siteapi.OptVersionNumber) *int64 {
+	return convert.PtrVia(o, func(v siteapi.VersionNumber) int64 { return int64(v) })
 }
 
 // automationTriggerIn is the Trigger a write gives, by its kind: an Event matcher, its filter the
@@ -1272,10 +1271,7 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case siteapi.SegmentTriggerInputAutomationTriggerInputSum:
 		seg := t.OneOf.SegmentTriggerInput
-		refresh, _ := seg.Refresh.Get()
-		return automations.SegmentTrigger{
-			Snapshot: segmenttrigger.Snapshot{SegmentID: EntityKey(seg.SegmentId)}, Refresh: refresh,
-		}, nil
+		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentId)}, nil
 	case siteapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}

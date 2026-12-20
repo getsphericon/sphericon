@@ -15629,6 +15629,30 @@ const (
 	SegmentArchivingAllID = 947950
 	// SegmentArchivingAllName is from fixtures/segments.
 	SegmentArchivingAllName = "All contacts"
+	// SegmentBcCap100AllID is from fixtures/segments.
+	SegmentBcCap100AllID = 920489
+	// SegmentBcCap100AllName is from fixtures/segments.
+	SegmentBcCap100AllName = "All contacts"
+	// SegmentBcCap1AllID is from fixtures/segments.
+	SegmentBcCap1AllID = 920409
+	// SegmentBcCap1AllName is from fixtures/segments.
+	SegmentBcCap1AllName = "All contacts"
+	// SegmentBcCap2AllID is from fixtures/segments.
+	SegmentBcCap2AllID = 920429
+	// SegmentBcCap2AllName is from fixtures/segments.
+	SegmentBcCap2AllName = "All contacts"
+	// SegmentBcCap2SpentAliceID is from fixtures/segments.
+	SegmentBcCap2SpentAliceID = 920448
+	// SegmentBcCap2SpentAliceName is from fixtures/segments.
+	SegmentBcCap2SpentAliceName = "BcCap2SpentAlice"
+	// SegmentBcCap2SpentAllID is from fixtures/segments.
+	SegmentBcCap2SpentAllID = 920449
+	// SegmentBcCap2SpentAllName is from fixtures/segments.
+	SegmentBcCap2SpentAllName = "All contacts"
+	// SegmentBcCap3AllID is from fixtures/segments.
+	SegmentBcCap3AllID = 920469
+	// SegmentBcCap3AllName is from fixtures/segments.
+	SegmentBcCap3AllName = "All contacts"
 	// SegmentBcPacerAllID is from fixtures/segments.
 	SegmentBcPacerAllID = 920300
 	// SegmentBcPacerAllName is from fixtures/segments.
@@ -15653,6 +15677,14 @@ const (
 	SegmentBcTopicAllID = 971000
 	// SegmentBcTopicAllName is from fixtures/segments.
 	SegmentBcTopicAllName = "All contacts"
+	// SegmentBcWindowBkkAllID is from fixtures/segments.
+	SegmentBcWindowBkkAllID = 920629
+	// SegmentBcWindowBkkAllName is from fixtures/segments.
+	SegmentBcWindowBkkAllName = "All contacts"
+	// SegmentBcWindowLAAllID is from fixtures/segments.
+	SegmentBcWindowLAAllID = 920609
+	// SegmentBcWindowLAAllName is from fixtures/segments.
+	SegmentBcWindowLAAllName = "All contacts"
 	// SegmentBcZonedAllID is from fixtures/segments.
 	SegmentBcZonedAllID = 920700
 	// SegmentBcZonedAllName is from fixtures/segments.
@@ -15897,6 +15929,10 @@ const (
 	SegmentOrRelayFrozenAllID = 938060
 	// SegmentOrRelayFrozenAllName is from fixtures/segments.
 	SegmentOrRelayFrozenAllName = "All contacts"
+	// SegmentOrWindowNYAllID is from fixtures/segments.
+	SegmentOrWindowNYAllID = 938059
+	// SegmentOrWindowNYAllName is from fixtures/segments.
+	SegmentOrWindowNYAllName = "All contacts"
 	// SegmentOrWindowNYTexthamID is from fixtures/segments.
 	SegmentOrWindowNYTexthamID = 938051
 	// SegmentOrWindowNYTexthamName is from fixtures/segments.
@@ -15977,6 +16013,18 @@ const (
 	SegmentSurgeFirstTwoID = 903800
 	// SegmentSurgeFirstTwoName is from fixtures/segments.
 	SegmentSurgeFirstTwoName = "First two groups"
+	// SegmentSurgeFourDomainsID is from fixtures/segments.
+	SegmentSurgeFourDomainsID = 903802
+	// SegmentSurgeFourDomainsName is from fixtures/segments.
+	SegmentSurgeFourDomainsName = "SurgeFourDomains"
+	// SegmentSurgeOneDomainID is from fixtures/segments.
+	SegmentSurgeOneDomainID = 903803
+	// SegmentSurgeOneDomainName is from fixtures/segments.
+	SegmentSurgeOneDomainName = "SurgeOneDomain"
+	// SegmentSurgeThreeDomainsID is from fixtures/segments.
+	SegmentSurgeThreeDomainsID = 903801
+	// SegmentSurgeThreeDomainsName is from fixtures/segments.
+	SegmentSurgeThreeDomainsName = "SurgeThreeDomains"
 	// SegmentTestInboxDraftAllID is from fixtures/segments.
 	SegmentTestInboxDraftAllID = 1000000
 	// SegmentTestInboxDraftAllName is from fixtures/segments.
@@ -16025,6 +16073,10 @@ const (
 	SegmentUnstatedConfirmingAllID = 900600
 	// SegmentUnstatedConfirmingAllName is from fixtures/segments.
 	SegmentUnstatedConfirmingAllName = "All contacts"
+	// SegmentWindowedAllID is from fixtures/segments.
+	SegmentWindowedAllID = 992009
+	// SegmentWindowedAllName is from fixtures/segments.
+	SegmentWindowedAllName = "Windowed contacts"
 	// SegmentWithoutTelegramID is from fixtures/segments.
 	SegmentWithoutTelegramID = 7400
 	// SegmentWithoutTelegramName is from fixtures/segments.

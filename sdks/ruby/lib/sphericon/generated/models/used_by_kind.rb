@@ -8,8 +8,10 @@ module Sphericon
         Broadcast: "broadcast",
         Automation: "automation",
         Segment: "segment",
+        SegmentErasure: "segmentErasure",
         Rule: "rule",
-        Enrollment: "enrollment"
+        Enrollment: "enrollment",
+        OnsiteForm: "onsiteForm"
       }.freeze
     end
   end

@@ -7262,7 +7262,7 @@ export type EnrollmentResource = {
    */
   occurrence?: EnrollmentOccurrence;
   /**
-   * The reviewed Segment revision and observation that started this Enrollment.
+   * The Segment version and observation that started this Enrollment (ADR 0316).
    */
   segmentEntry?: SegmentEnrollmentEntry;
   /**
@@ -11677,10 +11677,13 @@ export type SegmentConditionNodeInput = ({
 } & OrderLeafInput);
 
 /**
- * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+ * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
  */
 export type SegmentEnrollmentEntry = {
-  revision: Revision;
+  /**
+   * The number of the Segment version the Trigger had pinned when the entry was observed
+   */
+  version: VersionNumber;
   observedAt: Timestamp;
 };
 
@@ -11703,30 +11706,107 @@ export type SegmentObservation = {
 };
 
 /**
- * A reviewed copy of a saved Segment (ADR 0303).
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ */
+export type SegmentRef = {
+  /**
+   * Unique identifier of the segment
+   */
+  id: EntityId;
+  /**
+   * The segment's current name
+   */
+  name: Name;
+  /**
+   * When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The number of the segment's latest version: a use that pinned an older one is behind it
+   */
+  version: VersionNumber;
+};
+
+/**
+ * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
  */
 export type SegmentTrigger = {
   kind: 'segment';
-  segmentId: EntityId;
-  segmentName: Name;
-  segmentRevision: Revision;
-  condition: SegmentCondition;
+  /**
+   * The segment the trigger observes, by its live reference
+   */
+  segment: SegmentRef;
+  /**
+   * The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft
+   */
+  segmentVersion: VersionNumber | null;
   entryPolicy: EntryPolicy;
   cooldownHours: EntryCooldownHours;
 };
 
 /**
- * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
  */
 export type SegmentTriggerInput = {
   kind: 'segment';
   segmentId: EntityId;
-  /**
-   * Replace the reviewed audience with the Segment's current Condition and source metadata.
-   */
-  refresh?: boolean;
   entryPolicy?: EntryPolicy;
   cooldownHours?: EntryCooldownHours;
+};
+
+/**
+ * One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one
+ */
+export type SegmentUse = {
+  /**
+   * The id of the broadcast, automation or on-site form, by its kind
+   */
+  id: EntityId;
+  /**
+   * What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+   */
+  kind: UsedByKind;
+  /**
+   * The name of the broadcast, automation or on-site form
+   */
+  name: Name;
+  /**
+   * The channel of a broadcast; null for an automation and an on-site form
+   */
+  channel: BroadcastChannel | null;
+  /**
+   * The number of the segment version the use pinned
+   */
+  segmentVersion: VersionNumber;
+};
+
+/**
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ */
+export type SegmentUseList = {
+  items: Array<SegmentUse>;
+};
+
+/**
+ * One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving a changed condition makes the next one; a rename, an archive and a save that changes nothing make none.
+ */
+export type SegmentVersionResource = {
+  /**
+   * The version's number within its segment: 1 for the first state, then 2, 3
+   */
+  number: VersionNumber;
+  /**
+   * The condition of this state: the tree of tests
+   */
+  condition: SegmentCondition;
+  /**
+   * Who made the version; null for the first version of a segment that existed before versions were kept, and for a version a job made. Both its times are the version's `createdAt`
+   */
+  author: Author | null;
+  /**
+   * When the version was made
+   */
+  createdAt: Timestamp;
 };
 
 /**
@@ -14263,9 +14343,8 @@ export type SiteBroadcastFields = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -14374,6 +14453,10 @@ export type SiteBroadcastLifecycle = {
    */
   sendState: BroadcastSendState;
   /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
+  /**
    * Why sending is currently held, when it is
    */
   holdReason: HoldReason | null;
@@ -14432,13 +14515,17 @@ export type SiteBroadcastLinkClicksList = {
 };
 
 /**
- * Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
  */
 export type SiteBroadcastOutsideWindowInput = {
   /**
-   * The condition of the broadcast's segment
+   * The segment the broadcast goes to; the server reads its condition
    */
-  condition: SegmentConditionInput;
+  segmentId: EntityId;
+  /**
+   * The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)
+   */
+  segmentVersion?: VersionNumber;
   /**
    * The broadcast's Channel
    */
@@ -14535,6 +14622,10 @@ export type SiteBroadcastState = {
    */
   sendState: BroadcastSendState;
   /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
+  /**
    * Why sending is currently held, when it is
    */
   holdReason: HoldReason | null;
@@ -14593,7 +14684,7 @@ export type SiteBroadcastSummary = {
   /**
    * The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)
    */
-  segmentId: EntityId | null;
+  segment: SegmentRef | null;
   /**
    * The topic the broadcast belongs to (ADR 0276); null for none
    */
@@ -14602,6 +14693,10 @@ export type SiteBroadcastSummary = {
    * Where the broadcast is in its sending
    */
   sendState: BroadcastSendState;
+  /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
   /**
    * Why sending is currently held, when it is
    */
@@ -14635,7 +14730,7 @@ export type SiteBroadcastSummary = {
    */
   updatedAt: Timestamp;
   /**
-   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).
    */
   recipients?: number;
   /**
@@ -16255,6 +16350,10 @@ export type SiteEmailBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
+  /**
    * Why sending is currently held, when it is
    */
   holdReason: HoldReason | null;
@@ -16300,9 +16399,8 @@ export type SiteEmailBroadcastResource = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -17462,7 +17560,8 @@ export type SiteOnsiteFormDefinition = {
   content: unknown;
   audience: SiteOnsiteFormAudience;
   /**
-   * The Segment selected for a membership or exclusion audience.
+   * The Segment selected for a membership or exclusion audience. A published version reads the
+   * Segment's version it pinned at Publish, not its latest.
    */
   segmentId?: EntityId;
   delaySeconds?: number;
@@ -17523,6 +17622,10 @@ export type SiteOnsiteFormDetail = {
    */
   draftVersion: number | null;
   definition?: SiteOnsiteFormEditableDefinition;
+  /**
+   * The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment
+   */
+  liveSegment: SiteOnsiteFormLiveSegment | null;
 };
 
 /**
@@ -17542,7 +17645,8 @@ export type SiteOnsiteFormEditableDefinition = {
   content: unknown;
   audience: SiteOnsiteFormAudience;
   /**
-   * The Segment selected for a membership or exclusion audience.
+   * The Segment selected for a membership or exclusion audience. A published version reads the
+   * Segment's version it pinned at Publish, not its latest.
    */
   segmentId?: EntityId;
   delaySeconds?: number;
@@ -17579,6 +17683,12 @@ export type SiteOnsiteFormEditableDefinition = {
    * Start and end of display. ISO dates or times without an offset use the Workspace zone.
    */
   schedule?: SiteOnsiteFormReadSchedule;
+  /**
+   * The version of the selected Segment this published version pinned at Publish, which the
+   * audience reads (ADR 0316). Null in a draft, which pins when it is published, and when the
+   * audience names no Segment. A write never takes it.
+   */
+  segmentVersion: VersionNumber | null;
 };
 
 /**
@@ -17646,6 +17756,20 @@ export type SiteOnsiteFormListItem = {
    * New Contacts created by this form over the last 30 Report days.
    */
   newContacts: number;
+};
+
+/**
+ * The Segment version a published On-site form's audience pinned (ADR 0316)
+ */
+export type SiteOnsiteFormLiveSegment = {
+  /**
+   * The id of the segment the live version's audience selects
+   */
+  segmentId: EntityId;
+  /**
+   * The number of the segment version the live version pinned at Publish
+   */
+  segmentVersion: VersionNumber;
 };
 
 /**
@@ -19713,6 +19837,10 @@ export type SiteSegmentResource = {
    */
   archivedAt: Timestamp | null;
   /**
+   * The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves
+   */
+  version: VersionNumber;
+  /**
    * Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved
    */
   authors: Array<Author>;
@@ -21096,6 +21224,10 @@ export type SiteSmsBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
+  /**
    * Why sending is currently held, when it is
    */
   holdReason: HoldReason | null;
@@ -21141,9 +21273,8 @@ export type SiteSmsBroadcastResource = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -21451,6 +21582,10 @@ export type SiteTelegramBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
+   * The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
+   */
+  segmentVersion: VersionNumber | null;
+  /**
    * Why sending is currently held, when it is
    */
   holdReason: HoldReason | null;
@@ -21496,9 +21631,8 @@ export type SiteTelegramBroadcastResource = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -22048,9 +22182,8 @@ export type SiteUpdateEmailBroadcastInput = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -22074,6 +22207,10 @@ export type SiteUpdateEmailBroadcastInput = {
    * The resource's `sendState` as read: taken and ignored
    */
   sendState?: unknown;
+  /**
+   * The resource's `segmentVersion` as read: taken and ignored
+   */
+  segmentVersion?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -22406,6 +22543,10 @@ export type SiteUpdateSegmentInput = {
    */
   archivedAt?: unknown;
   /**
+   * The resource's `version` as read: taken and ignored
+   */
+  version?: unknown;
+  /**
    * The resource's `authors` as read: taken and ignored
    */
   authors?: unknown;
@@ -22433,9 +22574,8 @@ export type SiteUpdateSmsBroadcastInput = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -22459,6 +22599,10 @@ export type SiteUpdateSmsBroadcastInput = {
    * The resource's `sendState` as read: taken and ignored
    */
   sendState?: unknown;
+  /**
+   * The resource's `segmentVersion` as read: taken and ignored
+   */
+  segmentVersion?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -22515,9 +22659,8 @@ export type SiteUpdateTelegramBroadcastInput = {
   name: Name;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 400; the stored one written again
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
@@ -22541,6 +22684,10 @@ export type SiteUpdateTelegramBroadcastInput = {
    * The resource's `sendState` as read: taken and ignored
    */
   sendState?: unknown;
+  /**
+   * The resource's `segmentVersion` as read: taken and ignored
+   */
+  segmentVersion?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -25295,8 +25442,10 @@ export const UsedByKind = {
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   SEGMENT: 'segment',
+  SEGMENT_ERASURE: 'segmentErasure',
   RULE: 'rule',
-  ENROLLMENT: 'enrollment'
+  ENROLLMENT: 'enrollment',
+  ONSITE_FORM: 'onsiteForm'
 } as const;
 
 /**
@@ -25311,6 +25460,12 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
  * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export type UserName = string;
+
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export type VersionNumber = number;
 
 /**
  * An Event matcher that a Wait for event awaits (ADR 0124).
@@ -37326,6 +37481,139 @@ export type SiteSegmentErasureOperationsStopResponses = {
 };
 
 export type SiteSegmentErasureOperationsStopResponse = SiteSegmentErasureOperationsStopResponses[keyof SiteSegmentErasureOperationsStopResponses];
+
+export type SiteSegmentUsesListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/uses';
+};
+
+export type SiteSegmentUsesListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentUsesListError = SiteSegmentUsesListErrors[keyof SiteSegmentUsesListErrors];
+
+export type SiteSegmentUsesListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SegmentUseList;
+};
+
+export type SiteSegmentUsesListResponse = SiteSegmentUsesListResponses[keyof SiteSegmentUsesListResponses];
+
+export type SiteSegmentVersionsListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+  };
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/versions';
+};
+
+export type SiteSegmentVersionsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentVersionsListError = SiteSegmentVersionsListErrors[keyof SiteSegmentVersionsListErrors];
+
+export type SiteSegmentVersionsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SegmentVersionResource>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteSegmentVersionsListResponse = SiteSegmentVersionsListResponses[keyof SiteSegmentVersionsListResponses];
+
+export type SiteSegmentVersionsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+    /**
+     * The version's number within the segment
+     */
+    number: VersionNumber;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}';
+};
+
+export type SiteSegmentVersionsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentVersionsGetError = SiteSegmentVersionsGetErrors[keyof SiteSegmentVersionsGetErrors];
+
+export type SiteSegmentVersionsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SegmentVersionResource;
+};
+
+export type SiteSegmentVersionsGetResponse = SiteSegmentVersionsGetResponses[keyof SiteSegmentVersionsGetResponses];
 
 export type SiteSendingDomainsListData = {
   body?: never;

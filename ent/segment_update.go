@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -106,6 +107,27 @@ func (_u *SegmentUpdate) SetNillableCondition(v *conditiontree.Segment) *Segment
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *SegmentUpdate) SetVersion(v int64) *SegmentUpdate {
+	_u.mutation.ResetVersion()
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableVersion(v *int64) *SegmentUpdate {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// AddVersion adds value to the "version" field.
+func (_u *SegmentUpdate) AddVersion(v int64) *SegmentUpdate {
+	_u.mutation.AddVersion(v)
+	return _u
+}
+
 // AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
 func (_u *SegmentUpdate) AddAuthorIDs(ids ...int64) *SegmentUpdate {
 	_u.mutation.AddAuthorIDs(ids...)
@@ -119,6 +141,21 @@ func (_u *SegmentUpdate) AddAuthors(v ...*SegmentAuthor) *SegmentUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAuthorIDs(ids...)
+}
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (_u *SegmentUpdate) AddVersionIDs(ids ...int64) *SegmentUpdate {
+	_u.mutation.AddVersionIDs(ids...)
+	return _u
+}
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (_u *SegmentUpdate) AddVersions(v ...*SegmentVersion) *SegmentUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVersionIDs(ids...)
 }
 
 // Mutation returns the SegmentMutation object of the builder.
@@ -145,6 +182,27 @@ func (_u *SegmentUpdate) RemoveAuthors(v ...*SegmentAuthor) *SegmentUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAuthorIDs(ids...)
+}
+
+// ClearVersions clears all "versions" edges to the SegmentVersion entity.
+func (_u *SegmentUpdate) ClearVersions() *SegmentUpdate {
+	_u.mutation.ClearVersions()
+	return _u
+}
+
+// RemoveVersionIDs removes the "versions" edge to SegmentVersion entities by IDs.
+func (_u *SegmentUpdate) RemoveVersionIDs(ids ...int64) *SegmentUpdate {
+	_u.mutation.RemoveVersionIDs(ids...)
+	return _u
+}
+
+// RemoveVersions removes "versions" edges to SegmentVersion entities.
+func (_u *SegmentUpdate) RemoveVersions(v ...*SegmentVersion) *SegmentUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVersionIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -195,6 +253,11 @@ func (_u *SegmentUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Segment.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Version(); ok {
+		if err := segment.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "Segment.version": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Segment.workspace"`)
 	}
@@ -240,6 +303,12 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(segment.FieldCondition, field.TypeJSON, value)
 	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(segment.FieldVersion, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedVersion(); ok {
+		_spec.AddField(segment.FieldVersion, field.TypeInt64, value)
+	}
 	if _u.mutation.AuthorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -278,6 +347,51 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVersionsIDs(); len(nodes) > 0 && !_u.mutation.VersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -382,6 +496,27 @@ func (_u *SegmentUpdateOne) SetNillableCondition(v *conditiontree.Segment) *Segm
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *SegmentUpdateOne) SetVersion(v int64) *SegmentUpdateOne {
+	_u.mutation.ResetVersion()
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableVersion(v *int64) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// AddVersion adds value to the "version" field.
+func (_u *SegmentUpdateOne) AddVersion(v int64) *SegmentUpdateOne {
+	_u.mutation.AddVersion(v)
+	return _u
+}
+
 // AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
 func (_u *SegmentUpdateOne) AddAuthorIDs(ids ...int64) *SegmentUpdateOne {
 	_u.mutation.AddAuthorIDs(ids...)
@@ -395,6 +530,21 @@ func (_u *SegmentUpdateOne) AddAuthors(v ...*SegmentAuthor) *SegmentUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAuthorIDs(ids...)
+}
+
+// AddVersionIDs adds the "versions" edge to the SegmentVersion entity by IDs.
+func (_u *SegmentUpdateOne) AddVersionIDs(ids ...int64) *SegmentUpdateOne {
+	_u.mutation.AddVersionIDs(ids...)
+	return _u
+}
+
+// AddVersions adds the "versions" edges to the SegmentVersion entity.
+func (_u *SegmentUpdateOne) AddVersions(v ...*SegmentVersion) *SegmentUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVersionIDs(ids...)
 }
 
 // Mutation returns the SegmentMutation object of the builder.
@@ -421,6 +571,27 @@ func (_u *SegmentUpdateOne) RemoveAuthors(v ...*SegmentAuthor) *SegmentUpdateOne
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAuthorIDs(ids...)
+}
+
+// ClearVersions clears all "versions" edges to the SegmentVersion entity.
+func (_u *SegmentUpdateOne) ClearVersions() *SegmentUpdateOne {
+	_u.mutation.ClearVersions()
+	return _u
+}
+
+// RemoveVersionIDs removes the "versions" edge to SegmentVersion entities by IDs.
+func (_u *SegmentUpdateOne) RemoveVersionIDs(ids ...int64) *SegmentUpdateOne {
+	_u.mutation.RemoveVersionIDs(ids...)
+	return _u
+}
+
+// RemoveVersions removes "versions" edges to SegmentVersion entities.
+func (_u *SegmentUpdateOne) RemoveVersions(v ...*SegmentVersion) *SegmentUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVersionIDs(ids...)
 }
 
 // Where appends a list predicates to the SegmentUpdate builder.
@@ -482,6 +653,11 @@ func (_u *SegmentUpdateOne) check() error {
 	if v, ok := _u.mutation.Name(); ok {
 		if err := segment.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Segment.name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Version(); ok {
+		if err := segment.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "Segment.version": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
@@ -546,6 +722,12 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(segment.FieldCondition, field.TypeJSON, value)
 	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(segment.FieldVersion, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedVersion(); ok {
+		_spec.AddField(segment.FieldVersion, field.TypeInt64, value)
+	}
 	if _u.mutation.AuthorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -584,6 +766,51 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVersionsIDs(); len(nodes) > 0 && !_u.mutation.VersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   segment.VersionsTable,
+			Columns: []string{segment.VersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

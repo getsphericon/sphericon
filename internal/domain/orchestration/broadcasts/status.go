@@ -112,27 +112,29 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State
 	return m
 }
 
-// copyCondition writes the copy of the Segment's Condition that a move needs (ADR 0065): leaving
-// draft arms the Broadcast and takes the copy, returning to draft drops it, and every other move
-// (a reschedule included) keeps it. A draft with no Segment chosen does not leave draft
+// pinVersion writes the pin of the Segment's version that a move needs (ADR 0316): leaving draft
+// arms the Broadcast and pins the Segment's latest version, returning to draft drops the pin, a
+// Schedule or a Send of a scheduled Broadcast adopts the Segment's then latest version (story 13),
+// and every other move (the plan and the resume of a job) keeps the pin. A draft with no Segment chosen does not leave draft
 // (ErrAudienceNotChosen, ADR 0202). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
-func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
+func pinVersion(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, c change, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
 	if to == sendstate.Draft {
-		u.ClearCondition()
+		u.ClearSegmentVersion()
 		return nil
 	}
-	if from != sendstate.Draft {
+	adopts := from == sendstate.Scheduled && (c.trigger == triggerSchedule || c.trigger == triggerSend)
+	if from != sendstate.Draft && !adopts {
 		return nil
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
-	// instead of pairing one Segment's copy with another as provenance.
+	// instead of pinning one Segment's version under another's id.
 	seg, err := keptAudience(ctx, segs, s, b)
 	if err != nil {
 		return err
 	}
-	u.Where(broadcast.SegmentID(*b.SegmentID)).SetCondition(&seg.Condition)
+	u.Where(broadcast.SegmentID(*b.SegmentID)).SetSegmentVersion(seg.Version)
 	return nil
 }
 
@@ -140,7 +142,7 @@ func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b 
 // sending does at the time at in the scope s. tableOn makes the one that does it for real.
 type tableOf struct {
 	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *ent.Scoped, at time.Time) *stateless.StateMachine
-	// segments is the owner of the Segment a move out of draft copies the Condition of (copyCondition).
+	// segments is the owner of the Segment a move out of draft pins the version of (pinVersion).
 	segments *segments.Module
 }
 
@@ -193,7 +195,7 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 			if set != nil {
 				set(u)
 			}
-			if err := copyCondition(ctx, newTable.segments, s, b, from, to, u); err != nil {
+			if err := pinVersion(ctx, newTable.segments, s, b, c, from, to, u); err != nil {
 				return false, err
 			}
 			n, err := u.Save(ctx)
