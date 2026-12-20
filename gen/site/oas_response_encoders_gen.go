@@ -762,6 +762,19 @@ func encodeSiteAutomationsArchiveResponse(response *SiteAutomationResource, w ht
 	return nil
 }
 
+func encodeSiteAutomationsCheckUnknownPathResponse(response *BranchUnknownPathResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAutomationsCreateResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -788,19 +801,6 @@ func encodeSiteAutomationsDeactivateResponse(response *SiteAutomationResource, w
 	return nil
 }
 
-func encodeSiteAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteAutomationsGetResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -815,6 +815,19 @@ func encodeSiteAutomationsGetResponse(response *SiteAutomationResource, w http.R
 }
 
 func encodeSiteAutomationsListResponse(response *SiteAutomationsListOK, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAutomationsPreviewHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -867,19 +880,6 @@ func encodeSiteAutomationsReviewResponse(response *SiteAutomationDraftReview, w 
 }
 
 func encodeSiteAutomationsUnarchiveResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteAutomationsUnknownPathResponse(response *BranchUnknownPathResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1129,35 +1129,17 @@ func encodeSiteCapturedMessagesListResponse(response *SiteCapturedMessagesListOK
 	return nil
 }
 
-func encodeSiteConfirmationRequestsCreateResponse(response SiteConfirmationRequestsCreateRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *SiteConfirmationRequestsCreateOK:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
+func encodeSiteConfirmationRequestsCreateResponse(response *ConfirmationRequestResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *SiteConfirmationRequestsCreateAccepted:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(202)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
 	}
+
+	return nil
 }
 
 func encodeSiteConnectionsCatalogResponse(response []SiteProviderCatalogEntry, w http.ResponseWriter, span trace.Span) error {
@@ -2053,7 +2035,20 @@ func encodeSiteEmailPreviewRenderResponse(response *SitePreviewEmailResult, w ht
 	return nil
 }
 
-func encodeSiteEngagementTrackingCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEngagementTrackingGrantsCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteEngagementTrackingRefusalsCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2123,6 +2118,19 @@ func encodeSiteEventSourcesEnableResponse(response *SiteEventSourcesEnableNoCont
 	return nil
 }
 
+func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -2140,25 +2148,16 @@ func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w ht
 	return nil
 }
 
-func encodeSiteEventSourcesReissueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesListKeysResponse(response []SiteEventSourceKeyResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2166,13 +2165,13 @@ func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource
 	return nil
 }
 
-func encodeSiteEventSourcesRetirePreviousKeyResponse(response *SiteEventSourcesRetirePreviousKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRetireKeyResponse(response *SiteEventSourcesRetireKeyNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteEventSourcesRevokeKeyResponse(response *SiteEventSourcesRevokeKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRevokeKeysResponse(response *SiteEventSourcesRevokeKeysNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -3376,19 +3375,6 @@ func encodeSiteRulesDeleteResponse(response *SiteRulesDeleteNoContent, w http.Re
 	return nil
 }
 
-func encodeSiteRulesDryRunResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteRulesGetResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -3403,6 +3389,19 @@ func encodeSiteRulesGetResponse(response *SiteRuleResource, w http.ResponseWrite
 }
 
 func encodeSiteRulesListResponse(response *SiteRulesListOK, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteRulesPreviewFiringResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3595,7 +3594,7 @@ func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactList, w h
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsGetResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasureJobsGetResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3608,7 +3607,7 @@ func encodeSiteSegmentErasureOperationsGetResponse(response *SiteSegmentErasure,
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStartResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasureJobsStopResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3621,7 +3620,20 @@ func encodeSiteSegmentErasureOperationsStartResponse(response *SiteSegmentErasur
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStopResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentErasurePreviewsGetResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSegmentErasuresStartResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

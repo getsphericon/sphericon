@@ -455,8 +455,9 @@ type Inputs interface {
 	// The evidence of consent a batch item carries, with when it was given.
 	ConsentEvidence(source externalapi.ImportedConsentEvidence) confirmations.Evidence
 	// An Engagement tracking observation: the provenance is the surface's, imported on /api, which
-	// the handler assigns.
+	// the handler assigns, and so is the state, a grant or a refusal by the operation.
 	// goverter:ignore Provenance
+	// goverter:ignore State
 	EngagementTracking(source *externalapi.RecordEngagementTrackingInput) engagementtracking.RecordInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source externalapi.EngagementTrackingChannel) channels.Channel

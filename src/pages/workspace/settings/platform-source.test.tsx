@@ -9,11 +9,10 @@ import {
   handleSiteEventSourcesDisable,
   handleSiteEventSourcesEnable,
   handleSiteEventSourcesAddInput,
-  handleSiteEventSourcesRenameInput,
   handleSiteEventSourcesList,
-  handleSiteEventSourcesRetirePreviousKey,
-  handleSiteEventSourcesReissueKey,
-  handleSiteEventSourcesRevokeKey,
+  handleSiteEventSourcesRetireKey,
+  handleSiteEventSourcesIssueKey,
+  handleSiteEventSourcesRevokeKeys,
   handleSiteEventSourcesRotateKey,
   handleSiteEventSourcesUnarchive,
   handleSiteEventSourcesUpdate,
@@ -24,7 +23,7 @@ import type {
   SiteEventSourceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace, siteProvider } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -170,6 +169,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
     ...segment,
     serverOnly: true,
     previousKey: {
+      id: testId(72),
       prefix: 'klmnopqrst34',
       issuedAt: TIMESTAMPS.createdAt,
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
@@ -179,7 +179,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
   let revoked = false
   worker.use(
     handleSiteEventSourcesList(() => HttpResponse.json([listed])),
-    handleSiteEventSourcesRevokeKey(() => {
+    handleSiteEventSourcesRevokeKeys(() => {
       revoked = true
       listed = { ...disconnected, serverOnly: true }
       return new HttpResponse(null, { status: 204 })
@@ -248,7 +248,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
     .toHaveValue('omes_klmnopqrst34_fresh')
 
   await expect.element(toggle).toBeChecked()
-  expect(sent).toEqual({ serverOnly: true })
+  expect(sent).toEqual({ name: 'Default', serverOnly: true })
   await expectAccessible()
 })
 
@@ -495,11 +495,11 @@ test('adds and renames inputs on one platform page', async () => {
   let listed = [segment]
   worker.use(
     handleSiteEventSourcesList(() => HttpResponse.json(listed)),
-    handleSiteEventSourcesRenameInput(async ({ request }) => {
+    handleSiteEventSourcesUpdate(async ({ request }) => {
       const { name } = await request.json()
       const renamed = { ...segment, inputName: name }
       listed = [renamed]
-      return HttpResponse.json(renamed)
+      return HttpResponse.json({ resource: renamed })
     }),
     handleSiteEventSourcesAddInput(async ({ request }) => {
       const { name, serverOnly = false } = await request.json()
@@ -558,6 +558,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     archivedAt: TIMESTAMPS.createdAt,
   }
   const previousKey = {
+    id: testId(72),
     prefix: 'abcdefghij12',
     issuedAt: TIMESTAMPS.createdAt,
     expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
@@ -573,11 +574,11 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
         { status: 201 },
       )
     }),
-    handleSiteEventSourcesRetirePreviousKey(() => {
+    handleSiteEventSourcesRetireKey(() => {
       listed = replacement
       return new HttpResponse(null, { status: 204 })
     }),
-    handleSiteEventSourcesRevokeKey(() => {
+    handleSiteEventSourcesRevokeKeys(() => {
       listed = disconnected
       return new HttpResponse(null, { status: 204 })
     }),
@@ -725,7 +726,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
       listed = { ...listed, archivedAt: null }
       return new HttpResponse(null, { status: 204 })
     }),
-    handleSiteEventSourcesReissueKey(() => {
+    handleSiteEventSourcesIssueKey(() => {
       listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: TIMESTAMPS.createdAt }
       return HttpResponse.json(
         { resource: listed, key: 'omes_klmnopqrst34_fresh' },

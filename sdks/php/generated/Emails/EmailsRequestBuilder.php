@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Emails\Lint\LintRequestBuilder;
 use Sphericon\Generated\Emails\Schema\SchemaRequestBuilder;
 use Sphericon\Generated\Models\MessageResource;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -19,13 +18,6 @@ use Sphericon\Generated\Models\SendTransactionalEmailInput;
 */
 class EmailsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * The lint property
-    */
-    public function lint(): LintRequestBuilder {
-        return new LintRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
     /**
      * The schema property
     */

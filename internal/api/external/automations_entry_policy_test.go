@@ -50,7 +50,6 @@ func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRepeatPurchaseID)})
 	require.NoError(t, err)
 	second, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationRepeatPurchaseID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID),
 	})
 	require.NoError(t, err)

@@ -20,7 +20,7 @@ func TestMCPEnrollmentsShowTheWaitOfTheirSend(t *testing.T) {
 	since := time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
 
 	res := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationDeferringID), "enrollmentId": testhelper.ID(fixtures.AutomationRunDeferringDeeID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunDeferringDeeID),
 	})
 
 	require.False(t, res.IsError, res.Text)

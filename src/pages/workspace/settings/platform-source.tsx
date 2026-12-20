@@ -34,8 +34,8 @@ import {
   siteAttentionGetOptions,
   siteConnectionsCatalogOptions,
   siteEventSourcesListOptions,
-  siteEventSourcesReissueKeyMutation,
-  siteEventSourcesRevokeKeyMutation,
+  siteEventSourcesIssueKeyMutation,
+  siteEventSourcesRevokeKeysMutation,
   siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -49,7 +49,7 @@ import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
@@ -258,7 +258,7 @@ function PlatformOverview({
                 meta: { type: 'actions' },
                 cell: ({ row: { original } }) => (
                   <PlatformInputRowActions
-                    path={{ workspaceId, platform, inputId: original.inputId }}
+                    path={{ workspaceId, inputId: original.inputId }}
                     source={original}
                     canManage={canManage}
                     onEdit={() => openInput(original)}
@@ -311,7 +311,6 @@ function PlatformOverview({
               <PlatformInput
                 key={selected.inputId}
                 workspaceId={workspaceId}
-                platform={platform}
                 canManage={canManage}
                 source={selected}
                 available={available}
@@ -373,12 +372,11 @@ function PlatformInputRowActions({
 
 function PlatformInput({
   workspaceId,
-  platform,
   canManage,
   source,
   available,
   paths,
-}: Pick<PlatformProps, 'workspaceId' | 'platform' | 'canManage'> & {
+}: Pick<PlatformProps, 'workspaceId' | 'canManage'> & {
   source: SiteEventSourceResource
   available: boolean
   paths: SiteEventSourcePaths | undefined
@@ -386,7 +384,7 @@ function PlatformInput({
   const { t } = useTranslation()
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const archived = source.archivedAt !== null
-  const path = { workspaceId, platform, inputId: source.inputId }
+  const path = { workspaceId, inputId: source.inputId }
 
   return (
     <Stack>
@@ -566,12 +564,12 @@ function PlatformActions({
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const reissue = useResourceMutation({
-    mutation: siteEventSourcesReissueKeyMutation(),
+    mutation: siteEventSourcesIssueKeyMutation(),
     errorTitle: t(($) => $.settings.eventSources.issueError),
     onDone: onKeyChange,
   })
   const revoke = useResourceMutation({
-    mutation: siteEventSourcesRevokeKeyMutation(),
+    mutation: siteEventSourcesRevokeKeysMutation(),
     errorTitle: t(($) => $.settings.eventSources.disconnectError),
     onDone: () => onKeyChange(null),
   })
@@ -581,11 +579,7 @@ function PlatformActions({
   }
   return (
     <>
-      <PlatformInputNameAction
-        workspaceId={path.workspaceId}
-        platform={path.platform}
-        source={source}
-      />
+      <PlatformInputNameAction path={path} source={source} />
       {source.keyPrefix === null && (
         <Button loading={reissue.isPending} onClick={() => reissue.mutate({ path })}>
           {t(($) => $.settings.eventSources.issueNewKey)}
@@ -647,7 +641,7 @@ function ServerOnlySwitch({
   const changeTrust = (serverOnly: boolean) =>
     declare.mutate({
       path,
-      body: { serverOnly },
+      body: { name: source.inputName, serverOnly },
     })
 
   if (!canManage) {

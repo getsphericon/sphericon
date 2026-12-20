@@ -129,15 +129,6 @@ func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params Au
 	return r, ht.ErrNotImplemented
 }
 
-// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /automations/dry-run-http-step
-func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // AutomationsGet implements Automations_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -153,6 +144,15 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /http-step-previews
+func (UnimplementedHandler) AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -445,16 +445,17 @@ func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params Cap
 // Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 // a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
 // `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
-// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
-// naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 400 when the contact has no email address. At most 3
-// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
-// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
-// the confirmations:send scope, and mcp:send over MCP.
+// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
+// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
+// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
+// which: soliciting a person who left is itself a violation, and only the person returns, through a
+// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
+// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
+// scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
-func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (r ConfirmationRequestsCreateRes, _ error) {
+func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (r *ConfirmationRequestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -871,7 +872,7 @@ func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupD
 // its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 // result.
 //
-// POST /emails/lint
+// POST /email-lint-reports
 func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -910,26 +911,25 @@ func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransaction
 	return r, ht.ErrNotImplemented
 }
 
-// EngagementTrackingCreate implements EngagementTracking_create operation.
-//
-// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
-// collected outside sphericon (a consent banner, an account setting). A `denied` always applies, and
-// is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted` is kept in
-// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing `denied`:
-// only the person can lift a refusal. An observation that occurred before the consent standing changes
-// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
-//
-// POST /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // EngagementTrackingGet implements EngagementTracking_get operation.
 //
 // Read an Engagement tracking consent by its id, the one a create answered.
 //
 // GET /engagement-tracking-consents/{engagementTrackingConsentId}
 func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EngagementTrackingGrantsCreate implements EngagementTrackingGrants_create operation.
+//
+// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
+// collected outside sphericon (a consent banner, an account setting). It is kept in
+// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing refusal: only
+// the person can lift one. An observation that occurred before the consent standing changes nothing
+// and is answered as `superseded`.
+//
+// POST /engagement-tracking-grants
+func (UnimplementedHandler) EngagementTrackingGrantsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -943,11 +943,24 @@ func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params E
 	return r, ht.ErrNotImplemented
 }
 
+// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
+//
+// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
+// collected outside sphericon. A refusal always applies, and is kept in the immutable
+// `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+// standing changes nothing and is answered as `superseded`; of two of the same moment the refusal
+// wins.
+//
+// POST /engagement-tracking-refusals
+func (UnimplementedHandler) EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // EnrollmentsGet implements Enrollments_get operation.
 //
-// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}
+// GET /enrollments/{enrollmentId}
 func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -965,7 +978,7 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 //
 // Read an Enrollment's recorded path. Needs the automations:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+// GET /enrollments/{enrollmentId}/timeline
 func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (r *EnrollmentTimeline, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1111,16 +1124,6 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 	return ht.ErrNotImplemented
 }
 
-// RulesDryRun implements Rules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing. Needs the automations:read scope.
-//
-// POST /rules/{ruleId}/dry-run
-func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RulesGet implements Rules_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -1136,6 +1139,16 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RulesPreviewFiring implements Rules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing. Needs the automations:read scope.
+//
+// POST /rules/{ruleId}/firing-previews
+func (UnimplementedHandler) RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

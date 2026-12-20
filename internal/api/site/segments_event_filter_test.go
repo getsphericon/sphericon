@@ -253,8 +253,7 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	negated := `{"kind":"group","combinator":"and","not":true,"entries":[` + leaf + `]}`
 	refuse := func(contactID int64, address string) {
 		t.Helper()
-		_, err := c.SiteEngagementTrackingCreate(ctx, trackingOfEmail(address, siteapi.EngagementTrackingStateDenied),
-			siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ContactId: testhelper.EID[siteapi.EntityId](contactID)})
+		_, err := testhelper.RecordSiteTracking(ctx, c, siteapi.EngagementTrackingStateDenied, trackingOfEmail(address), testhelper.EID[siteapi.EntityId](fixtures.DunderID), testhelper.EID[siteapi.EntityId](contactID))
 		require.NoError(t, err)
 	}
 	clicked, err := createDunderSegment(t, c, "Pricing in the newsletter", leaf)

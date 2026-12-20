@@ -95,7 +95,7 @@ test('an expired link asks for a new one instead of confirming', async () => {
     handleSitePublicConfirmationsRead(() => HttpResponse.json(page(true))),
     handleSitePublicConfirmationsRenew(() => {
       calls.push('renewed')
-      return HttpResponse.json({ status: 'accepted' }, { status: 202 })
+      return HttpResponse.json({ outcome: 'sent' })
     }),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)

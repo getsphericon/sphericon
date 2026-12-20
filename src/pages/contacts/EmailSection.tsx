@@ -102,7 +102,7 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
     mutation: siteConfirmationRequestsCreateMutation(),
     invalidate: false,
     successMessage: (data) =>
-      data.status === 'confirmed'
+      data.outcome === 'alreadyConfirmed'
         ? t(($) => $.contacts.confirmationRequestConfirmed)
         : t(($) => $.contacts.confirmationRequestSent),
     errorTitle: t(($) => $.contacts.confirmationRequestError),

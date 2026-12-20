@@ -45,7 +45,7 @@ func trackingIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channe
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the Destination's observation of tracking through /api is the operation under test in every caller: each asserts what it does after the messages were sent (a refusal stops the message's click recording and withdraws its tracking) or the reach-back job or Event it queues, which an Erasure must leave no trace of
-	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination, State: state}, externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), c, state, &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination})
 	require.NoError(t, err)
 }
 

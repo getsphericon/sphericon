@@ -84,7 +84,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
+		"automations_preview_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_preview_firing", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
@@ -93,7 +93,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",

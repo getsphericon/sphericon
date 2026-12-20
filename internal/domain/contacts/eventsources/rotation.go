@@ -20,6 +20,7 @@ var (
 
 // PreviousKey holds safe metadata about a Key during the rotation overlap.
 type PreviousKey struct {
+	ID         int64
 	Prefix     string
 	IssuedAt   time.Time
 	ExpiresAt  time.Time
@@ -32,18 +33,18 @@ func previousKey(input *ent.EventSourceInput) *PreviousKey {
 	}
 	row := input.Edges.Keys[1]
 	return &PreviousKey{
-		Prefix: row.Prefix, IssuedAt: row.IssuedAt, ExpiresAt: *row.ExpiresAt, LastUsedAt: row.LastUsedAt,
+		ID: row.ID, Prefix: row.Prefix, IssuedAt: row.IssuedAt, ExpiresAt: *row.ExpiresAt, LastUsedAt: row.LastUsedAt,
 	}
 }
 
 // RotateKey issues a replacement and schedules expiry of its predecessor in the same transaction.
-func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) (Issued, error) {
+func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
 	var out Issued
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now().Truncate(time.Microsecond)
-			input, err := findInput(ctx, ts, platform, inputID, now)
+			input, err := findInput(ctx, ts, inputID, now)
 			if err != nil {
 				return err
 			}
@@ -70,7 +71,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, platform Platform
 				return err
 			}
 			out.Source.PreviousKey = &PreviousKey{
-				Prefix: old.Prefix, IssuedAt: old.IssuedAt, ExpiresAt: expiresAt, LastUsedAt: old.LastUsedAt,
+				ID: old.ID, Prefix: old.Prefix, IssuedAt: old.IssuedAt, ExpiresAt: expiresAt, LastUsedAt: old.LastUsedAt,
 			}
 			return nil
 		})
@@ -78,16 +79,44 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, platform Platform
 	return out, err
 }
 
-// RetirePreviousKey invalidates only the previous Key. Repeating it after expiry or retirement is safe.
-func (m *Module) RetirePreviousKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) error {
+// KeyView is the safe metadata of one valid Key of an input.
+type KeyView struct {
+	ID         int64
+	Prefix     string
+	IssuedAt   time.Time
+	ExpiresAt  *time.Time
+	LastUsedAt *time.Time
+}
+
+// Keys lists an input's valid Keys: the current one, then a rotation's predecessor with the end of its overlap.
+func (m *Module) Keys(ctx context.Context, s *ent.Scoped, inputID int64) ([]KeyView, error) {
+	input, err := findInput(ctx, s, inputID, m.now())
+	if err != nil {
+		return nil, err
+	}
+	out := make([]KeyView, 0, len(input.Edges.Keys))
+	for _, row := range input.Edges.Keys {
+		out = append(out, KeyView{ID: row.ID, Prefix: row.Prefix, IssuedAt: row.IssuedAt, ExpiresAt: row.ExpiresAt, LastUsedAt: row.LastUsedAt})
+	}
+	return out, nil
+}
+
+// RetireKey invalidates one Key of the input; a Key it does not hold is not found.
+func (m *Module) RetireKey(ctx context.Context, s *ent.Scoped, inputID, keyID int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		input, err := findInput(ctx, ts, platform, inputID, m.now())
+		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {
 			return err
 		}
-		_, err = ts.EventSourceKey().Delete().
-			Where(eventsourcekey.EventSourceInputID(input.ID), eventsourcekey.ExpiresAtNotNil()).Exec(ctx)
-		return err
+		n, err := ts.EventSourceKey().Delete().
+			Where(eventsourcekey.EventSourceInputID(input.ID), eventsourcekey.ID(keyID)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return ErrNotFound
+		}
+		return nil
 	})
 }

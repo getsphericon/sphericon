@@ -39,7 +39,7 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	// Eli's Enrollment in AutomationEnrollingPurchase stands on its Wait for event, for an hour (fixtures).
 	automationID, runID := int64(fixtures.AutomationEnrollingPurchaseID), int64(fixtures.AutomationRunEnrollingPurchaseWaitingID)
-	get := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)}
+	get := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
 
 	waiting, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)

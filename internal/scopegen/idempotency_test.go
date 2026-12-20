@@ -18,7 +18,7 @@ func TestGenerateExternalIdempotentListsThePostsThatCreateOrAct(t *testing.T) {
 	out, err := idempotentTable(t, `
 	 "/contacts":{"post":{"operationId":"Contacts_create","x-effect":"create","parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}]}},
 	 "/emails":{"post":{"operationId":"Emails_send","x-effect":"send","parameters":[{"name":"Idempotency-Key","in":"header"}]}},
-	 "/emails/lint":{"post":{"operationId":"EmailLint_lint","x-effect":"read"}},
+	 "/email-lint-reports":{"post":{"operationId":"EmailLint_lint","x-effect":"read"}},
 	 "/initial-tokens":{"post":{"operationId":"Auth_initialTokensCreate","x-effect":"create","security":[{"BootstrapTokenAuth":[]}]}},
 	 "/contacts/{id}":{"get":{"operationId":"Contacts_get","x-effect":"read"}}`)
 	require.NoError(t, err)

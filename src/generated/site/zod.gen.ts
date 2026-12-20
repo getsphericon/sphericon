@@ -993,15 +993,15 @@ export const zConfirmationEventProperties = z.object({
 });
 
 /**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
  */
-export const zConfirmationRequestStatus = z.enum(['accepted', 'confirmed']);
+export const zConfirmationRequestOutcome = z.enum(['sent', 'alreadyConfirmed']);
 
 /**
  * The answer to a Confirmation request
  */
 export const zConfirmationRequestResult = z.object({
-  status: zConfirmationRequestStatus
+  outcome: zConfirmationRequestOutcome
 });
 
 export const zConnectionAccountBalance = z.object({
@@ -5450,8 +5450,15 @@ export const zSiteEventReference = z.object({
   name: z.string()
 });
 
-export const zSiteEventSourceInputName = z.strictObject({
+export const zSiteEventSourceInputName = z.object({
   name: zEventSourceInputLabel
+});
+
+/**
+ * A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap.
+ */
+export const zSiteEventSourceKeyRotation = z.object({
+  id: zEntityId
 });
 
 /**
@@ -6325,12 +6332,11 @@ export const zSitePublicationDecision = z.enum([
 ]);
 
 /**
- * An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`
+ * An Engagement tracking grant or refusal a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to
  */
 export const zSiteRecordEngagementTrackingInput = z.strictObject({
   channel: zEngagementTrackingChannel,
-  destination: z.string().max(320),
-  state: zEngagementTrackingState
+  destination: z.string().max(320)
 });
 
 /**
@@ -7350,9 +7356,10 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
 });
 
 /**
- * Change an Event source: today, whether it is declared to receive only from server-side sources
+ * Replace an input's name and its server-only declaration.
  */
 export const zSiteUpdateEventSourceInput = z.strictObject({
+  name: zEventSourceInputLabel,
   serverOnly: z.boolean()
 });
 
@@ -10173,9 +10180,21 @@ export const zSiteEmailTemplateResource = z.object({
 });
 
 /**
+ * One Key of an input: safe metadata only, never the secret.
+ */
+export const zSiteEventSourceKeyResource = z.object({
+  id: zEntityId,
+  prefix: z.string(),
+  issuedAt: zTimestamp,
+  expiresAt: zTimestamp.nullable(),
+  lastUsedAt: zTimestamp.nullable()
+});
+
+/**
  * The predecessor during a Key rotation.
  */
 export const zSiteEventSourcePreviousKey = z.object({
+  id: zEntityId,
   prefix: z.string(),
   issuedAt: zTimestamp,
   expiresAt: zTimestamp,
@@ -14267,6 +14286,55 @@ export const zSiteEmailTemplateResourceParentKey = zEntityId;
 export const zSiteEventResourceParentKey = zEntityId;
 
 /**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyResourceKeyInputId = zEntityId;
+
+/**
+ * Unique identifier
+ */
+export const zSiteEventSourceKeyResourceKeyKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyResourceParentKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyResourceParentKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyRotationParentKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyRotationParentKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceResourceKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceResourceKeyWorkspaceId = zEntityId;
+
+/**
  * Unique identifier
  */
 export const zSiteIntegrationResourceKeyIntegrationId = zEntityId;
@@ -14799,6 +14867,24 @@ export const zSitePublicPreferencesRequestConfirmationPath = z.object({
  */
 export const zSitePublicPreferencesRequestConfirmationResponse = zSitePreferenceResult;
 
+export const zSitePublicPreferencesGrantTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesGrantTrackingResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesRefuseTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesRefuseTrackingResponse = zSitePreferenceResult;
+
 export const zSitePublicPreferencesRequestFreshLinkPath = z.object({
   token: z.string()
 });
@@ -14829,24 +14915,6 @@ export const zSitePublicPreferencesReturnToSourcePath = z.object({
  * The request has succeeded.
  */
 export const zSitePublicPreferencesReturnToSourceResponse = zSitePreferenceResult;
-
-export const zSitePublicPreferencesGrantTrackingPath = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSitePublicPreferencesGrantTrackingResponse = zSitePreferenceResult;
-
-export const zSitePublicPreferencesRefuseTrackingPath = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSitePublicPreferencesRefuseTrackingResponse = zSitePreferenceResult;
 
 /**
  * There is no content to send for this request, but the headers may be useful.
@@ -15260,17 +15328,6 @@ export const zSiteAuditSetRetentionPath = z.object({
  */
 export const zSiteAuditSetRetentionResponse = zSiteAuditRetention;
 
-export const zSiteAutomationsDryRunHttpStepBody = zDryRunHttpStepInput;
-
-export const zSiteAutomationsDryRunHttpStepPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteAutomationsDryRunHttpStepResponse = zDryRunHttpStepResult;
-
 export const zSiteAutomationEnrollmentTargetsListPath = z.object({
   workspaceId: zEntityId
 });
@@ -15330,17 +15387,6 @@ export const zSiteEnrollmentsListResponse = z.object({
   totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
-
-export const zSiteEnrollmentsGetPath = z.object({
-  workspaceId: zEntityId,
-  automationId: zEntityId,
-  enrollmentId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEnrollmentsGetResponse = zEnrollmentResource;
 
 export const zSiteAutomationPathPreviewsPreviewBody = zPathPreviewInput;
 
@@ -16265,9 +16311,9 @@ export const zSiteContactConsentsGetPath = z.object({
  */
 export const zSiteContactConsentsGetResponse = zContactConsent;
 
-export const zSiteEngagementTrackingCreateBody = zSiteRecordEngagementTrackingInput;
+export const zSiteEngagementTrackingGrantsCreateBody = zSiteRecordEngagementTrackingInput;
 
-export const zSiteEngagementTrackingCreatePath = z.object({
+export const zSiteEngagementTrackingGrantsCreatePath = z.object({
   workspaceId: zEntityId,
   contactId: zEntityId
 });
@@ -16275,7 +16321,19 @@ export const zSiteEngagementTrackingCreatePath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteEngagementTrackingCreateResponse = zEngagementTrackingObservationResult;
+export const zSiteEngagementTrackingGrantsCreateResponse = zEngagementTrackingObservationResult;
+
+export const zSiteEngagementTrackingRefusalsCreateBody = zSiteRecordEngagementTrackingInput;
+
+export const zSiteEngagementTrackingRefusalsCreatePath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEngagementTrackingRefusalsCreateResponse = zEngagementTrackingObservationResult;
 
 export const zSiteContactOptOutsCreateBody = zContactOptOutInput;
 
@@ -16499,6 +16557,119 @@ export const zSiteWorkspacesSetEngagementTrackingDefaultPath = z.object({
  */
 export const zSiteWorkspacesSetEngagementTrackingDefaultResponse = zSiteWorkspaceResource;
 
+export const zSiteEnrollmentsGetPath = z.object({
+  workspaceId: zEntityId,
+  enrollmentId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEnrollmentsGetResponse = zEnrollmentResource;
+
+export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+
+export const zSiteEventSourcesUpdatePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesUpdateResponse = zSiteEventSourceTrustResponse;
+
+export const zSiteEventSourcesArchivePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesArchiveResponse = z.void();
+
+export const zSiteEventSourcesDisablePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesDisableResponse = z.void();
+
+export const zSiteEventSourcesEnablePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesEnableResponse = z.void();
+
+export const zSiteEventSourcesRotateKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesRotateKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRevokeKeysPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRevokeKeysResponse = z.void();
+
+export const zSiteEventSourcesListKeysPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesListKeysResponse = z.array(zSiteEventSourceKeyResource);
+
+export const zSiteEventSourcesIssueKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRetireKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId,
+  keyId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRetireKeyResponse = z.void();
+
+export const zSiteEventSourcesUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesUnarchiveResponse = z.void();
+
 export const zSiteEventSourcesListPath = z.object({
   workspaceId: zEntityId
 });
@@ -16519,120 +16690,6 @@ export const zSiteEventSourcesAddInputPath = z.object({
  * The request has succeeded and a new resource has been created as a result.
  */
 export const zSiteEventSourcesAddInputResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
-
-export const zSiteEventSourcesUpdatePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEventSourcesUpdateResponse = zSiteEventSourceTrustResponse;
-
-export const zSiteEventSourcesArchivePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesArchiveResponse = z.void();
-
-export const zSiteEventSourcesDisablePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesDisableResponse = z.void();
-
-export const zSiteEventSourcesEnablePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesEnableResponse = z.void();
-
-export const zSiteEventSourcesRevokeKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesRevokeKeyResponse = z.void();
-
-export const zSiteEventSourcesReissueKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesReissueKeyResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesRetirePreviousKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesRetirePreviousKeyResponse = z.void();
-
-export const zSiteEventSourcesRotateKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesRotateKeyResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesRenameInputBody = zSiteEventSourceInputName;
-
-export const zSiteEventSourcesRenameInputPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEventSourcesRenameInputResponse = zSiteEventSourceResource;
-
-export const zSiteEventSourcesUnarchivePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesUnarchiveResponse = z.void();
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId
@@ -16695,6 +16752,17 @@ export const zSiteEventsPropertyKeysQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteEventsPropertyKeysResponse = zSiteEventPropertyKeysResult;
+
+export const zSiteAutomationsPreviewHttpStepBody = zDryRunHttpStepInput;
+
+export const zSiteAutomationsPreviewHttpStepPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAutomationsPreviewHttpStepResponse = zDryRunHttpStepResult;
 
 export const zSiteIdentitySecretGetPath = z.object({
   workspaceId: zEntityId
@@ -17310,9 +17378,9 @@ export const zSiteRulesDeletePath = z.object({
  */
 export const zSiteRulesDeleteResponse = z.void();
 
-export const zSiteRulesDryRunBody = zDryRunRuleInput;
+export const zSiteRulesPreviewFiringBody = zDryRunRuleInput;
 
-export const zSiteRulesDryRunPath = z.object({
+export const zSiteRulesPreviewFiringPath = z.object({
   workspaceId: zEntityId,
   ruleId: zEntityId
 });
@@ -17320,7 +17388,7 @@ export const zSiteRulesDryRunPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteRulesDryRunResponse = zRuleDryRunResource;
+export const zSiteRulesPreviewFiringResponse = zRuleDryRunResource;
 
 export const zSiteRuleFiringsListPath = z.object({
   workspaceId: zEntityId,
@@ -17375,6 +17443,26 @@ export const zSiteWorkspacesRequireSecondFactorPath = z.object({
  */
 export const zSiteWorkspacesRequireSecondFactorResponse = zSiteWorkspaceResource;
 
+export const zSiteSegmentErasureJobsGetPath = z.object({
+  workspaceId: zEntityId,
+  erasureId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureJobsGetResponse = zSiteSegmentErasureJob;
+
+export const zSiteSegmentErasureJobsStopPath = z.object({
+  workspaceId: zEntityId,
+  erasureId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureJobsStopResponse = zSiteSegmentErasureJob;
+
 export const zSiteSegmentContactsListPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
@@ -17391,7 +17479,7 @@ export const zSiteSegmentContactsListQuery = z.object({
  */
 export const zSiteSegmentContactsListResponse = zSiteSegmentContactList;
 
-export const zSiteSegmentErasureOperationsGetPath = z.object({
+export const zSiteSegmentErasurePreviewsGetPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
 });
@@ -17399,11 +17487,11 @@ export const zSiteSegmentErasureOperationsGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSegmentErasureOperationsGetResponse = zSiteSegmentErasure;
+export const zSiteSegmentErasurePreviewsGetResponse = zSiteSegmentErasure;
 
-export const zSiteSegmentErasureOperationsStartBody = zSiteStartSegmentErasureInput;
+export const zSiteSegmentErasuresStartBody = zSiteStartSegmentErasureInput;
 
-export const zSiteSegmentErasureOperationsStartPath = z.object({
+export const zSiteSegmentErasuresStartPath = z.object({
   workspaceId: zEntityId,
   segmentId: zEntityId
 });
@@ -17411,18 +17499,7 @@ export const zSiteSegmentErasureOperationsStartPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSegmentErasureOperationsStartResponse = zSiteSegmentErasure;
-
-export const zSiteSegmentErasureOperationsStopPath = z.object({
-  workspaceId: zEntityId,
-  segmentId: zEntityId,
-  erasureId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSegmentErasureOperationsStopResponse = zSiteSegmentErasureJob;
+export const zSiteSegmentErasuresStartResponse = zSiteSegmentErasure;
 
 export const zSiteSegmentUsesListPath = z.object({
   workspaceId: zEntityId,
@@ -18033,17 +18110,6 @@ export const zSiteAutomationsCreatePath = z.object({
  */
 export const zSiteAutomationsCreateResponse = zSiteAutomationResource;
 
-export const zSiteAutomationsUnknownPathBody = zBranchUnknownPathInput;
-
-export const zSiteAutomationsUnknownPathPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteAutomationsUnknownPathResponse = zBranchUnknownPathResult;
-
 export const zSiteAutomationsGetPath = z.object({
   workspaceId: zEntityId,
   automationId: zEntityId
@@ -18324,3 +18390,14 @@ export const zSiteSegmentVersionsGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSegmentVersionsGetResponse = zSegmentVersionResource;
+
+export const zSiteAutomationsCheckUnknownPathBody = zBranchUnknownPathInput;
+
+export const zSiteAutomationsCheckUnknownPathPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAutomationsCheckUnknownPathResponse = zBranchUnknownPathResult;

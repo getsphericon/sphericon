@@ -21,7 +21,7 @@ model SitePreviewEmailResult {
   body: string;
 }
 
-@route("/workspaces/{workspaceId}/email-preview")
+@route("/workspaces/{workspaceId}/email-previews")
 @tag("Site Email Preview")
 namespace SiteEmailPreview {
   /**
