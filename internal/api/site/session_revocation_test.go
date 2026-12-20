@@ -113,7 +113,7 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 // the confirmation token mailed to it.
 func emailChangeLink(t *testing.T, env *testhelper.TestEnv, newEmail string) string {
 	t.Helper()
-	res := sendWithSession(t, env, http.MethodPost, "/site/me/email-change", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
+	res := sendWithSession(t, env, http.MethodPost, "/site/me/email-changes", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
 		`{"newEmail":"`+newEmail+`","currentPassword":"`+fixtures.OwnerJohnPassword+`"}`)
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
@@ -178,7 +178,7 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/me/sign-out-everywhere", acting, "")
+	res := sendWithSession(t, env, http.MethodDelete, "/site/me/sessions", acting, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -200,6 +200,6 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 
 func TestSignOutEverywhereNeedsASession(t *testing.T) {
 	env := testhelper.Setup(t)
-	res := sendWithSession(t, env, http.MethodPost, "/site/me/sign-out-everywhere", "", "")
+	res := sendWithSession(t, env, http.MethodDelete, "/site/me/sessions", "", "")
 	assert.Equal(t, http.StatusUnauthorized, res.Code)
 }

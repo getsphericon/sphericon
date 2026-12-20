@@ -22,11 +22,11 @@ func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedI
 	return new(mapper.LinkedIdentitiesToResource(resources.LinkedIdentities{Rows: rows, Standing: resources.Standing{PasswordSet: passwordSet, IdentityProofFresh: proofFresh}})), nil
 }
 
-// SiteIdentitiesLink begins linking a provider account to the session User once they prove their
+// SiteIdentitiesLinksCreate begins linking a provider account to the session User once they prove their
 // identity (the password, or a fresh provider login or Passkey check; signup.Module.StartLink):
 // the same flow as a sign-in, but the signed flow cookie also names the User the callback adds
 // the subject to. The browser is sent on to the provider's URL.
-func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIdentityLinkInput) (*siteapi.SiteIdentityLinkStartedHeaders, error) {
+func (h *Handlers) SiteIdentitiesLinksCreate(ctx context.Context, req *siteapi.SiteIdentityLinkInput) (*siteapi.SiteIdentityLinkStartedHeaders, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.IdentityLinkStart(req)
 	in.Proof = proof

@@ -57,8 +57,8 @@ namespace SiteLegalDocuments {
    * version's label. Public; empty when the Instance has none. */
   @useAuth(NoAuth)
   @get
-  @route("/signup-items")
-  op signupItems():
+  @route("/sign-up-items")
+  op signUpItemsList():
     | {
         @statusCode statusCode: 200;
         @body body: SiteSignupItemList;

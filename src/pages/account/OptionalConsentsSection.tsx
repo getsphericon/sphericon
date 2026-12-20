@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import {
   siteOptionalConsentsListOptions,
-  siteOptionalConsentsSetMutation,
+  siteOptionalConsentsAcceptMutation,
+  siteOptionalConsentsWithdrawMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { SiteOptionalConsentDecision } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -19,8 +20,13 @@ export function OptionalConsentsSection() {
   const { t } = useTranslation()
   const consentsQuery = useQuery(siteOptionalConsentsListOptions())
 
-  const setConsent = useResourceMutation({
-    mutation: siteOptionalConsentsSetMutation(),
+  const accept = useResourceMutation({
+    mutation: siteOptionalConsentsAcceptMutation(),
+    successMessage: t(($) => $.profile.consentsSaved),
+    errorTitle: t(($) => $.profile.consentsErrorTitle),
+  })
+  const withdraw = useResourceMutation({
+    mutation: siteOptionalConsentsWithdrawMutation(),
     successMessage: t(($) => $.profile.consentsSaved),
     errorTitle: t(($) => $.profile.consentsErrorTitle),
   })
@@ -41,13 +47,15 @@ export function OptionalConsentsSection() {
           key={consent.key}
           label={consent.title}
           checked={consent.decision === SiteOptionalConsentDecision.ACCEPTED}
-          disabled={setConsent.isPending}
-          onChange={(event) =>
-            setConsent.mutate({
-              path: { key: consent.key },
-              body: { version: consent.version, accepted: event.currentTarget.checked },
-            })
-          }
+          disabled={accept.isPending || withdraw.isPending}
+          onChange={(event) => {
+            const change = { path: { key: consent.key }, body: { version: consent.version } }
+            if (event.currentTarget.checked) {
+              accept.mutate(change)
+            } else {
+              withdraw.mutate(change)
+            }
+          }}
           description={
             <AnchorLink
               to={legalDocumentRoute.to}

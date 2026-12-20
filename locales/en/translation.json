@@ -3349,6 +3349,7 @@
     "deleteUserConfirm": "Your user, its workspace memberships, sign-in methods and second factor will be deleted at once. This cannot be undone.",
     "deleteUserDescription": "Delete your own user and sign out everywhere. You are removed from every workspace; the contacts and data of those workspaces are not touched. This cannot be undone.",
     "deleteUserEmailLabel": "Type your email to confirm",
+    "deleteUserEmailMismatch": "Type your own email address to confirm",
     "deleteUserErrorTitle": "Could not delete your user",
     "deleteUserLinkButton": "Email me a link",
     "deleteUserLinkDescription": "You sign in without a password. Type your email and we will mail you a one-time link that finishes deleting your user. You are removed from every workspace; the contacts and data of those workspaces are not touched. This cannot be undone.",

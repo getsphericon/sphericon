@@ -66,6 +66,16 @@ func (env *TestEnv) SiteActor(t *testing.T, email string) *siteapi.Client {
 	return c
 }
 
+// SiteActorProven is SiteActor whose session holds a fresh proof (ADR 0176) of the kind a
+// password proof or a mailed deletion link leaves: the one User deletion asks. It carries one
+// session token minted for the call, not a new one per request.
+func (env *TestEnv) SiteActorProven(t *testing.T, email string) *siteapi.Client {
+	t.Helper()
+	now := Module[app.Clock](env)()
+	token := env.SiteToken(t, email, func(c *apiauth.SessionClaims) { c.Proof = jwt.NewNumericDate(now) })
+	return env.siteClient(t, token)
+}
+
 // SiteWithToken returns a /site client carrying the given raw session token (for
 // tests of tokens in states a login never issues, minted with SiteToken).
 func (env *TestEnv) SiteWithToken(t *testing.T, token string) *siteapi.Client {

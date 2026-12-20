@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuthSignInProvidersList,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteLegalDocumentsSignUpItemsList,
   handleSitePublicInvitationsAccept,
   handleSitePublicInvitationsLookup,
   handleSiteWorkspacesList,
@@ -62,7 +62,7 @@ test('the session and the Sign-up items are read while the invitation is looked 
       reads.push('session')
       return problem(401)
     }),
-    handleSiteLegalDocumentsSignupItems(() => {
+    handleSiteLegalDocumentsSignUpItemsList(() => {
       reads.push('items')
       return HttpResponse.json({ items: [] })
     }),
@@ -198,7 +198,7 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -232,7 +232,7 @@ test('shows the refusal of a required acceptance under its box, and clears it on
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(() =>
       problem(400, {
         detail: 'accept the Terms of service to sign up',
@@ -259,7 +259,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)

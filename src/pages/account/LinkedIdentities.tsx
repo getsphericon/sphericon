@@ -9,7 +9,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSignInProvidersListOptions,
-  siteIdentitiesLinkMutation,
+  siteIdentitiesLinksCreateMutation,
   siteIdentitiesListOptions,
   siteIdentitiesUnlinkMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -156,7 +156,7 @@ function ConnectForm({
     },
   })
   const start = useResourceMutation({
-    mutation: siteIdentitiesLinkMutation(),
+    mutation: siteIdentitiesLinksCreateMutation(),
     // A link only begins here: nothing changes until the provider sends the browser back.
     invalidate: false,
     errorTitle: t(($) => $.signin.linked.errorTitle),

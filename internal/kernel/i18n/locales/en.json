@@ -432,7 +432,6 @@
   "errors.delete_user_only_owner": "you are the only owner of these workspaces: make another member an owner or delete each workspace first",
   "errors.delete_user_use_password": "confirm with your password instead of a link",
   "errors.delete_user_proof_stale": "your sign-in method changed while you were confirming: start the deletion again",
-  "errors.delete_user_email_mismatch": "type your own email address to confirm",
   "errors.currency_unknown": "unknown currency: use an ISO 4217 code such as EUR",
   "errors.timezone_unknown": "unknown time zone: use an IANA name such as Europe/Berlin",
   "errors.regional_format_malformed": "not a regional format: use a language tag with a region such as de-DE",

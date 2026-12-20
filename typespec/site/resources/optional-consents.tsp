@@ -38,13 +38,16 @@ model SiteOptionalConsentList {
   items: SiteOptionalConsent[];
 }
 
-/** A change of the User's answer to an optional consent */
-model SiteOptionalConsentChange {
+/** The User's acceptance of an optional consent */
+model SiteOptionalConsentAcceptance {
   /** The label of the version the page showed; one that is no longer current refuses the change */
   version: LegalDocumentLabel;
+}
 
-  /** True gives the consent, false withdraws it */
-  accepted: boolean;
+/** The User's withdrawal of an optional consent */
+model SiteOptionalConsentWithdrawal {
+  /** The label of the version the page showed; one that is no longer current refuses the change */
+  version: LegalDocumentLabel;
 }
 
 @route("/me/optional-consents")
@@ -62,14 +65,31 @@ namespace SiteOptionalConsents {
       }
     | Problem;
 
-  /** Give or withdraw an optional consent. Giving it records `accepted` on the current version,
-   * withdrawing a given one records `withdrawn`, both with the source account settings; a change
-   * that leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a
-   * required acceptance or a notice, which cannot be changed here, and for a version that is not
-   * the current one (field `version`). */
+  /** Give an optional consent: records `accepted` on the current version, with the source account
+   * settings; accepting one already given records nothing. 404 for an item not in effect. 400 for
+   * a required acceptance or a notice, which cannot be changed here, and for a version that is
+   * not the current one (field `version`). */
   @put
   @route("/{key}")
-  op set(@path key: SignupItemKey, @body body: SiteOptionalConsentChange):
+  op accept(
+    @path key: SignupItemKey,
+    @body body: SiteOptionalConsentAcceptance,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteOptionalConsent;
+      }
+    | Problem;
+
+  /** Withdraw an optional consent: records `withdrawn` on the current version, with the source
+   * account settings; withdrawing one that is not given records nothing. Errors are those of
+   * `accept`. */
+  @delete
+  @route("/{key}")
+  op withdraw(
+    @path key: SignupItemKey,
+    @body body: SiteOptionalConsentWithdrawal,
+  ):
     | {
         @statusCode statusCode: 200;
         @body body: SiteOptionalConsent;

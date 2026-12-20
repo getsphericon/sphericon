@@ -5344,29 +5344,19 @@ export const zSiteCreateWorkspaceInput = z.strictObject({
 });
 
 /**
- * Confirmation of User deletion (ADR 0050): the User's own email typed in, their password
- * (a User with no password sends the token of the mailed link instead) and, when a Second
- * factor is enrolled, a current code.
- */
-export const zSiteDeleteUserInput = z.strictObject({
-  email: zEmailAddress,
-  currentPassword: z.string().exactOptional(),
-  token: z.string().exactOptional(),
-  code: z.string().exactOptional()
-});
-
-/**
- * The request for the one-time deletion link of a User with no password (ADR 0050)
- */
-export const zSiteDeleteUserLinkInput = z.strictObject({
-  email: zEmailAddress
-});
-
-/**
  * Delete a Workspace (ADR 0043): the typed name must equal the stored name.
  */
 export const zSiteDeleteWorkspaceInput = z.strictObject({
   name: z.string()
+});
+
+/**
+ * A fresh proof of a User with no password (ADR 0176, ADR 0330): the token of the one-time
+ * deletion link mailed to them and, when a Second factor is enrolled, a current code.
+ */
+export const zSiteDeletionLinkProofInput = z.strictObject({
+  token: z.string(),
+  code: z.string().exactOptional()
 });
 
 /**
@@ -5856,11 +5846,10 @@ export const zSiteOnsiteFormInput = z.strictObject({
 });
 
 /**
- * A change of the User's answer to an optional consent
+ * The User's acceptance of an optional consent
  */
-export const zSiteOptionalConsentChange = z.strictObject({
-  version: zLegalDocumentLabel,
-  accepted: z.boolean()
+export const zSiteOptionalConsentAcceptance = z.strictObject({
+  version: zLegalDocumentLabel
 });
 
 /**
@@ -5872,6 +5861,13 @@ export const zSiteOptionalConsentDecision = z.enum([
   'declined',
   'withdrawn'
 ]);
+
+/**
+ * The User's withdrawal of an optional consent
+ */
+export const zSiteOptionalConsentWithdrawal = z.strictObject({
+  version: zLegalDocumentLabel
+});
 
 /**
  * Select the authoritative feed for one external system and its stable store or account.
@@ -6076,6 +6072,15 @@ export const zSitePasskeyCreationOptions = z.object({
  */
 export const zSitePasskeyRegistrationBegun = z.object({
   options: zSitePasskeyCreationOptions
+});
+
+/**
+ * A fresh proof of a User with a password (ADR 0176, ADR 0330): the password and, when a Second
+ * factor is enrolled, a current code.
+ */
+export const zSitePasswordProofInput = z.strictObject({
+  currentPassword: z.string(),
+  code: z.string().exactOptional()
 });
 
 /**
@@ -14567,6 +14572,11 @@ export const zSiteLegalDocumentsGetResponse = zSiteLegalDocument;
 export const zSiteAuthLinkedIdentityRevocationsCreateBody = zSiteSigninNotMeInput;
 
 /**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteUserDeleteMeResponse = z.void();
+
+/**
  * The request has succeeded.
  */
 export const zSiteUserGetMeResponse = zSiteUserResource;
@@ -14578,28 +14588,19 @@ export const zSiteUserUpdateMeBody = zSiteUpdateMeInput;
  */
 export const zSiteUserUpdateMeResponse = zSiteUserResource;
 
-export const zSiteUserDeleteUserBody = zSiteDeleteUserInput;
+export const zSiteUserDeletionLinkProofsCreateBody = zSiteDeletionLinkProofInput;
 
 /**
  * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteUserDeleteUserResponse = z.void();
+export const zSiteUserDeletionLinkProofsCreateResponse = z.void();
 
-export const zSiteUserDeleteUserLinkBody = zSiteDeleteUserLinkInput;
-
-export const zSiteUserEmailChangeBody = zSiteEmailChangeInput;
+export const zSiteUserEmailChangesCreateBody = zSiteEmailChangeInput;
 
 /**
  * The request has succeeded.
  */
 export const zSiteIdentitiesListResponse = zSiteLinkedIdentities;
-
-export const zSiteIdentitiesLinkBody = zSiteIdentityLinkInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteIdentitiesLinkResponse = zSiteIdentityLinkStarted;
 
 export const zSiteIdentitiesUnlinkPath = z.object({
   identityId: zEntityId
@@ -14610,50 +14611,68 @@ export const zSiteIdentitiesUnlinkPath = z.object({
  */
 export const zSiteIdentitiesUnlinkResponse = z.void();
 
+export const zSiteIdentitiesLinksCreateBody = zSiteIdentityLinkInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteIdentitiesLinksCreateResponse = zSiteIdentityLinkStarted;
+
 /**
  * The request has succeeded.
  */
 export const zSiteOptionalConsentsListResponse = zSiteOptionalConsentList;
 
-export const zSiteOptionalConsentsSetBody = zSiteOptionalConsentChange;
+export const zSiteOptionalConsentsWithdrawBody = zSiteOptionalConsentWithdrawal;
 
-export const zSiteOptionalConsentsSetPath = z.object({
+export const zSiteOptionalConsentsWithdrawPath = z.object({
   key: zSignupItemKey
 });
 
 /**
  * The request has succeeded.
  */
-export const zSiteOptionalConsentsSetResponse = zSiteOptionalConsent;
+export const zSiteOptionalConsentsWithdrawResponse = zSiteOptionalConsent;
+
+export const zSiteOptionalConsentsAcceptBody = zSiteOptionalConsentAcceptance;
+
+export const zSiteOptionalConsentsAcceptPath = z.object({
+  key: zSignupItemKey
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOptionalConsentsAcceptResponse = zSiteOptionalConsent;
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePasskeysChallengeCreateResponse = zSitePasskeyRegistrationBegun;
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePasskeysCheckChallengeCreateResponse = zSitePasskeyCheckBegun;
+
+export const zSitePasskeysChecksCreateBody = zSitePasskeyCheckInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSitePasskeysChecksCreateResponse = z.void();
 
 /**
  * The request has succeeded.
  */
 export const zSitePasskeysListResponse = zSitePasskeyList;
 
-/**
- * The request has succeeded.
- */
-export const zSitePasskeysBeginCheckResponse = zSitePasskeyCheckBegun;
-
-export const zSitePasskeysFinishCheckBody = zSitePasskeyCheckInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSitePasskeysFinishCheckResponse = z.void();
+export const zSitePasskeysCreateBody = zSitePasskeyRegistrationInput;
 
 /**
  * The request has succeeded.
  */
-export const zSitePasskeysBeginRegistrationResponse = zSitePasskeyRegistrationBegun;
-
-export const zSitePasskeysFinishRegistrationBody = zSitePasskeyRegistrationInput;
-
-/**
- * The request has succeeded.
- */
-export const zSitePasskeysFinishRegistrationResponse = zSitePasskey;
+export const zSitePasskeysCreateResponse = zSitePasskey;
 
 export const zSitePasskeysRemoveBody = zSitePasskeyRemoveInput;
 
@@ -14677,10 +14696,12 @@ export const zSitePasskeysRenamePath = z.object({
  */
 export const zSitePasskeysRenameResponse = zSitePasskey;
 
+export const zSiteUserPasswordProofsCreateBody = zSitePasswordProofInput;
+
 /**
- * The request has succeeded.
+ * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteSecondFactorGetStatusResponse = zSiteSecondFactorStatus;
+export const zSiteUserPasswordProofsCreateResponse = z.void();
 
 export const zSiteSecondFactorDisableBody = zSiteSecondFactorDisableInput;
 
@@ -14688,6 +14709,11 @@ export const zSiteSecondFactorDisableBody = zSiteSecondFactorDisableInput;
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteSecondFactorDisableResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSecondFactorGetStatusResponse = zSiteSecondFactorStatus;
 
 export const zSiteSecondFactorStartEnrollmentBody = zSiteSecondFactorStartInput;
 
@@ -14713,14 +14739,14 @@ export const zSiteSecondFactorRegenerateRecoveryCodesResponse = zSiteRecoveryCod
 /**
  * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteUserSignOutEverywhereResponse = z.void();
+export const zSiteUserSessionsDeleteResponse = z.void();
 
-export const zSiteSignupSurveySubmitBody = zSiteSignupSurveyInput;
+export const zSiteSignupSurveyCreateBody = zSiteSignupSurveyInput;
 
 /**
  * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteSignupSurveySubmitResponse = z.void();
+export const zSiteSignupSurveyCreateResponse = z.void();
 
 export const zSiteOAuthDescribeQuery = z.object({
   clientId: z.string(),
@@ -14929,17 +14955,17 @@ export const zSiteAuthSignInProviderCallbackQuery = z.object({
  */
 export const zSiteAuthSignInProviderCallbackResponse = zProblemDetails;
 
+/**
+ * The request has succeeded.
+ */
+export const zSiteLegalDocumentsSignUpItemsListResponse = zSiteSignupItemList;
+
 export const zSiteAuthSignUpsCreateBody = zSiteSignUpInput;
 
 /**
  * The request has been accepted for processing, but processing has not yet completed.
  */
 export const zSiteAuthSignUpsCreateResponse = zSiteVerificationRequestAccepted;
-
-/**
- * The request has succeeded.
- */
-export const zSiteLegalDocumentsSignupItemsResponse = zSiteSignupItemList;
 
 export const zSiteAuthVerificationEmailsCreateBody = zSiteResendVerificationInput;
 

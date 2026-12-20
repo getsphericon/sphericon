@@ -32,7 +32,7 @@ func confirmLoginEmail(t *testing.T, env *testhelper.TestEnv, old, password, nex
 	t.Helper()
 	previous := noticeHeaders(env.SystemMail.Messages())
 	// test writes: the confirmation of the new login email is the operation under test: both callers assert the recovery notice and its lifetime
-	err := env.SiteActor(t, old).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(next), CurrentPassword: password})
+	err := env.SiteActor(t, old).SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(next), CurrentPassword: password})
 	require.NoError(t, err)
 	msgs := env.SystemMail.Messages()
 	headers := noticeHeaders(msgs)
@@ -61,7 +61,7 @@ func TestEarlierMailboxCanRecoverAfterASecondChange(t *testing.T) {
 	// These requests are still in the mail queue when the old mailbox recovers.
 	require.NoError(t, pub.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: second}))
 	secondActor := env.SiteActor(t, second)
-	require.NoError(t, secondActor.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: "pending@example.com", CurrentPassword: password}))
+	require.NoError(t, secondActor.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: "pending@example.com", CurrentPassword: password}))
 	require.NoError(t, pub.SiteAuthEmailChangeReversalsCreate(t.Context(), undo))
 	afterRecovery := env.SystemMail.Messages()
 	assert.Equal(t, delivered, afterRecovery, "pending requests from before recovery issue no new links")

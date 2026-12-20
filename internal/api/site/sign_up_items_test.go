@@ -189,7 +189,7 @@ func TestDeletingTheAccountRemovesTheUsersConsentRecords(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := currentAnswers(t, env, fixtures.MemberMaryID)
 
-	err := deleteUser(t, env.SiteActor(t, fixtures.MemberMaryEmail), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), &deleteUserInput{
 		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
 	})
 

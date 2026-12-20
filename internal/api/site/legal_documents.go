@@ -6,9 +6,9 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteLegalDocumentsSignupItems is what the sign-up form asks (ADR 0062): the Sign-up items in
+// SiteLegalDocumentsSignUpItemsList is what the sign-up form asks (ADR 0062): the Sign-up items in
 // effect, each with the label of its current version. Public.
-func (h *Handlers) SiteLegalDocumentsSignupItems(ctx context.Context) (*siteapi.SiteSignupItemList, error) {
+func (h *Handlers) SiteLegalDocumentsSignUpItemsList(ctx context.Context) (*siteapi.SiteSignupItemList, error) {
 	docs, err := h.SignupItems.InEffect(ctx)
 	if err != nil {
 		return nil, err

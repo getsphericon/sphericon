@@ -31918,7 +31918,7 @@ func (s *Server) handleSiteEventsPropertyKeysRequest(args [1]string, argsEscaped
 	}
 }
 
-// handleSiteIdentitiesLinkRequest handles SiteIdentities_link operation.
+// handleSiteIdentitiesLinksCreateRequest handles SiteIdentities_linksCreate operation.
 //
 // Start linking another Sign-in provider account to the authenticated User, proving the password (or a
 // fresh provider login or Passkey check) as adding a Passkey does. Works like `start` of a sign-in,
@@ -31929,23 +31929,23 @@ func (s *Server) handleSiteEventsPropertyKeysRequest(args [1]string, argsEscaped
 // 403 on a wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with
 // none, no fresh proof, 404 for a provider that is not configured.
 //
-// POST /me/identities/link
-func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/identity-links
+func (s *Server) handleSiteIdentitiesLinksCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/identities/link"
+	r.Pattern = "/me/identity-links"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteIdentities_link"),
+		otelogen.OperationID("SiteIdentities_linksCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/identities/link"),
+		semconv.HTTPRouteKey.String("/me/identity-links"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteIdentitiesLinkOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteIdentitiesLinksCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -32000,15 +32000,15 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteIdentitiesLinkOperation,
-			ID:   "SiteIdentities_link",
+			Name: SiteIdentitiesLinksCreateOperation,
+			ID:   "SiteIdentities_linksCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteIdentitiesLinkOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteIdentitiesLinksCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -32052,7 +32052,7 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteIdentitiesLinkRequest(r)
+	request, rawBody, close, err := s.decodeSiteIdentitiesLinksCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -32073,9 +32073,9 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteIdentitiesLinkOperation,
+			OperationName:    SiteIdentitiesLinksCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteIdentities_link",
+			OperationID:      "SiteIdentities_linksCreate",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -32097,12 +32097,12 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteIdentitiesLink(ctx, request)
+				response, err = s.h.SiteIdentitiesLinksCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteIdentitiesLink(ctx, request)
+		response, err = s.h.SiteIdentitiesLinksCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -32121,7 +32121,7 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 		return
 	}
 
-	if err := encodeSiteIdentitiesLinkResponse(response, w, span); err != nil {
+	if err := encodeSiteIdentitiesLinksCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -37775,28 +37775,28 @@ func (s *Server) handleSiteLegalDocumentsGetRequest(args [1]string, argsEscaped 
 	}
 }
 
-// handleSiteLegalDocumentsSignupItemsRequest handles SiteLegalDocuments_signupItems operation.
+// handleSiteLegalDocumentsSignUpItemsListRequest handles SiteLegalDocuments_signUpItemsList operation.
 //
 // The Sign-up items in effect: those not deleted that have a published version, with that version's
 // label. Public; empty when the Instance has none.
 //
-// GET /signup-items
-func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /sign-up-items
+func (s *Server) handleSiteLegalDocumentsSignUpItemsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items"
+	r.Pattern = "/sign-up-items"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteLegalDocuments_signupItems"),
+		otelogen.OperationID("SiteLegalDocuments_signUpItemsList"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/signup-items"),
+		semconv.HTTPRouteKey.String("/sign-up-items"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteLegalDocumentsSignupItemsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteLegalDocumentsSignUpItemsListOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -37858,9 +37858,9 @@ func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, args
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteLegalDocumentsSignupItemsOperation,
+			OperationName:    SiteLegalDocumentsSignUpItemsListOperation,
 			OperationSummary: "",
-			OperationID:      "SiteLegalDocuments_signupItems",
+			OperationID:      "SiteLegalDocuments_signUpItemsList",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -37882,12 +37882,12 @@ func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, args
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteLegalDocumentsSignupItems(ctx)
+				response, err = s.h.SiteLegalDocumentsSignUpItemsList(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteLegalDocumentsSignupItems(ctx)
+		response, err = s.h.SiteLegalDocumentsSignUpItemsList(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -37906,7 +37906,7 @@ func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, args
 		return
 	}
 
-	if err := encodeSiteLegalDocumentsSignupItemsResponse(response, w, span); err != nil {
+	if err := encodeSiteLegalDocumentsSignUpItemsListResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -42445,6 +42445,230 @@ func (s *Server) handleSiteOnsiteFormsUpdateRequest(args [2]string, argsEscaped 
 	}
 }
 
+// handleSiteOptionalConsentsAcceptRequest handles SiteOptionalConsents_accept operation.
+//
+// Give an optional consent: records `accepted` on the current version, with the source account
+// settings; accepting one already given records nothing. 404 for an item not in effect. 400 for a
+// required acceptance or a notice, which cannot be changed here, and for a version that is not the
+// current one (field `version`).
+//
+// PUT /me/optional-consents/{key}
+func (s *Server) handleSiteOptionalConsentsAcceptRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/me/optional-consents/{key}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteOptionalConsents_accept"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRouteKey.String("/me/optional-consents/{key}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteOptionalConsentsAcceptOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteOptionalConsentsAcceptOperation,
+			ID:   "SiteOptionalConsents_accept",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteOptionalConsentsAcceptOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteOptionalConsentsAcceptParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteOptionalConsentsAcceptRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteOptionalConsent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteOptionalConsentsAcceptOperation,
+			OperationSummary: "",
+			OperationID:      "SiteOptionalConsents_accept",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "key",
+					In:   "path",
+				}: params.Key,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteOptionalConsentAcceptance
+			Params   = SiteOptionalConsentsAcceptParams
+			Response = *SiteOptionalConsent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteOptionalConsentsAcceptParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteOptionalConsentsAccept(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteOptionalConsentsAccept(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteOptionalConsentsAcceptResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteOptionalConsentsListRequest handles SiteOptionalConsents_list operation.
 //
 // The optional consents in effect (not deleted, with a published version) and the User's current
@@ -42636,31 +42860,28 @@ func (s *Server) handleSiteOptionalConsentsListRequest(args [0]string, argsEscap
 	}
 }
 
-// handleSiteOptionalConsentsSetRequest handles SiteOptionalConsents_set operation.
+// handleSiteOptionalConsentsWithdrawRequest handles SiteOptionalConsents_withdraw operation.
 //
-// Give or withdraw an optional consent. Giving it records `accepted` on the current version,
-// withdrawing a given one records `withdrawn`, both with the source account settings; a change that
-// leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a required
-// acceptance or a notice, which cannot be changed here, and for a version that is not the current one
-// (field `version`).
+// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
+// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
 //
-// PUT /me/optional-consents/{key}
-func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /me/optional-consents/{key}
+func (s *Server) handleSiteOptionalConsentsWithdrawRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/me/optional-consents/{key}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteOptionalConsents_set"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		otelogen.OperationID("SiteOptionalConsents_withdraw"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
 		semconv.HTTPRouteKey.String("/me/optional-consents/{key}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteOptionalConsentsSetOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteOptionalConsentsWithdrawOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -42715,15 +42936,15 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteOptionalConsentsSetOperation,
-			ID:   "SiteOptionalConsents_set",
+			Name: SiteOptionalConsentsWithdrawOperation,
+			ID:   "SiteOptionalConsents_withdraw",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteOptionalConsentsSetOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteOptionalConsentsWithdrawOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -42765,7 +42986,7 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 			return
 		}
 	}
-	params, err := decodeSiteOptionalConsentsSetParams(args, argsEscaped, r)
+	params, err := decodeSiteOptionalConsentsWithdrawParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -42778,7 +42999,7 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteOptionalConsentsSetRequest(r)
+	request, rawBody, close, err := s.decodeSiteOptionalConsentsWithdrawRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -42799,9 +43020,9 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteOptionalConsentsSetOperation,
+			OperationName:    SiteOptionalConsentsWithdrawOperation,
 			OperationSummary: "",
-			OperationID:      "SiteOptionalConsents_set",
+			OperationID:      "SiteOptionalConsents_withdraw",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -42815,8 +43036,8 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 		}
 
 		type (
-			Request  = *SiteOptionalConsentChange
-			Params   = SiteOptionalConsentsSetParams
+			Request  = *SiteOptionalConsentWithdrawal
+			Params   = SiteOptionalConsentsWithdrawParams
 			Response = *SiteOptionalConsent
 		)
 		response, err = middleware.HookMiddleware[
@@ -42826,14 +43047,14 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 		](
 			m,
 			mreq,
-			unpackSiteOptionalConsentsSetParams,
+			unpackSiteOptionalConsentsWithdrawParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteOptionalConsentsSet(ctx, request, params)
+				response, err = s.h.SiteOptionalConsentsWithdraw(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteOptionalConsentsSet(ctx, request, params)
+		response, err = s.h.SiteOptionalConsentsWithdraw(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -42852,7 +43073,7 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 		return
 	}
 
-	if err := encodeSiteOptionalConsentsSetResponse(response, w, span); err != nil {
+	if err := encodeSiteOptionalConsentsWithdrawResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -42861,221 +43082,29 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 	}
 }
 
-// handleSitePasskeysBeginCheckRequest handles SitePasskeys_beginCheck operation.
-//
-// Begin a fresh Passkey check: the request options for the browser, naming the User's own Passkeys,
-// with the challenge in a signed, httpOnly cookie. Nothing is written. The check stands in for the
-// password of a User who has none (ADR 0052). 404 when Passkeys are unavailable or the User holds
-// none.
-//
-// POST /me/passkeys/check
-func (s *Server) handleSitePasskeysBeginCheckRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/me/passkeys/check"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePasskeys_beginCheck"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/passkeys/check"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysBeginCheckOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SitePasskeysBeginCheckOperation,
-			ID:   "SitePasskeys_beginCheck",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysBeginCheckOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-
-	var response *SitePasskeyCheckBegunHeaders
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SitePasskeysBeginCheckOperation,
-			OperationSummary: "",
-			OperationID:      "SitePasskeys_beginCheck",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			ParamsStruct:     nil,
-			Raw:              r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = struct{}
-			Response = *SitePasskeyCheckBegunHeaders
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SitePasskeysBeginCheck(ctx)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SitePasskeysBeginCheck(ctx)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSitePasskeysBeginCheckResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSitePasskeysBeginRegistrationRequest handles SitePasskeys_beginRegistration operation.
+// handleSitePasskeysChallengeCreateRequest handles SitePasskeys_challengeCreate operation.
 //
 // Begin registering a Passkey: the creation options for the browser, with the challenge in a signed,
 // httpOnly cookie. Nothing is written: the ceremony is stateless until it finishes (ADR 0051). The
 // options exclude the Passkeys the User already holds.
 //
-// POST /me/passkeys/registration
-func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/passkey-challenge
+func (s *Server) handleSitePasskeysChallengeCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/passkeys/registration"
+	r.Pattern = "/me/passkey-challenge"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePasskeys_beginRegistration"),
+		otelogen.OperationID("SitePasskeys_challengeCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/passkeys/registration"),
+		semconv.HTTPRouteKey.String("/me/passkey-challenge"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysBeginRegistrationOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysChallengeCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -43130,15 +43159,15 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SitePasskeysBeginRegistrationOperation,
-			ID:   "SitePasskeys_beginRegistration",
+			Name: SitePasskeysChallengeCreateOperation,
+			ID:   "SitePasskeys_challengeCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysBeginRegistrationOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysChallengeCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -43187,9 +43216,9 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SitePasskeysBeginRegistrationOperation,
+			OperationName:    SitePasskeysChallengeCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SitePasskeys_beginRegistration",
+			OperationID:      "SitePasskeys_challengeCreate",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -43211,12 +43240,12 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SitePasskeysBeginRegistration(ctx)
+				response, err = s.h.SitePasskeysChallengeCreate(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SitePasskeysBeginRegistration(ctx)
+		response, err = s.h.SitePasskeysChallengeCreate(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -43235,7 +43264,7 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 		return
 	}
 
-	if err := encodeSitePasskeysBeginRegistrationResponse(response, w, span); err != nil {
+	if err := encodeSitePasskeysChallengeCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -43244,30 +43273,30 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 	}
 }
 
-// handleSitePasskeysFinishCheckRequest handles SitePasskeys_finishCheck operation.
+// handleSitePasskeysCheckChallengeCreateRequest handles SitePasskeys_checkChallengeCreate operation.
 //
-// Finish a Passkey check. The authenticator must have verified the person, by a Passkey of the
-// session's own User, against a challenge not used before. The acting session is reissued carrying the
-// time of the check, which counts as the proof of identity for the next few minutes; no session ends.
-// 403 for any response that does not verify.
+// Begin a fresh Passkey check: the request options for the browser, naming the User's own Passkeys,
+// with the challenge in a signed, httpOnly cookie. Nothing is written. The check stands in for the
+// password of a User who has none (ADR 0052). 404 when Passkeys are unavailable or the User holds
+// none.
 //
-// POST /me/passkeys/check/finish
-func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/passkey-check-challenge
+func (s *Server) handleSitePasskeysCheckChallengeCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/passkeys/check/finish"
+	r.Pattern = "/me/passkey-check-challenge"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePasskeys_finishCheck"),
+		otelogen.OperationID("SitePasskeys_checkChallengeCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/passkeys/check/finish"),
+		semconv.HTTPRouteKey.String("/me/passkey-check-challenge"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysFinishCheckOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysCheckChallengeCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -43322,15 +43351,15 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SitePasskeysFinishCheckOperation,
-			ID:   "SitePasskeys_finishCheck",
+			Name: SitePasskeysCheckChallengeCreateOperation,
+			ID:   "SitePasskeys_checkChallengeCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysFinishCheckOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysCheckChallengeCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -43372,7 +43401,199 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 			return
 		}
 	}
-	params, err := decodeSitePasskeysFinishCheckParams(args, argsEscaped, r)
+
+	var rawBody []byte
+
+	var response *SitePasskeyCheckBegunHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SitePasskeysCheckChallengeCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SitePasskeys_checkChallengeCreate",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = struct{}
+			Response = *SitePasskeyCheckBegunHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SitePasskeysCheckChallengeCreate(ctx)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SitePasskeysCheckChallengeCreate(ctx)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSitePasskeysCheckChallengeCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSitePasskeysChecksCreateRequest handles SitePasskeys_checksCreate operation.
+//
+// Finish a Passkey check. The authenticator must have verified the person, by a Passkey of the
+// session's own User, against a challenge not used before. The acting session is reissued carrying the
+// time of the check, which counts as the proof of identity for the next few minutes; no session ends.
+// 403 for any response that does not verify.
+//
+// POST /me/passkey-checks
+func (s *Server) handleSitePasskeysChecksCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/me/passkey-checks"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePasskeys_checksCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/me/passkey-checks"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysChecksCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SitePasskeysChecksCreateOperation,
+			ID:   "SitePasskeys_checksCreate",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysChecksCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSitePasskeysChecksCreateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -43385,7 +43606,7 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSitePasskeysFinishCheckRequest(r)
+	request, rawBody, close, err := s.decodeSitePasskeysChecksCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -43402,13 +43623,13 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 		}
 	}()
 
-	var response *SitePasskeysFinishCheckNoContent
+	var response *SitePasskeysChecksCreateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SitePasskeysFinishCheckOperation,
+			OperationName:    SitePasskeysChecksCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SitePasskeys_finishCheck",
+			OperationID:      "SitePasskeys_checksCreate",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -43423,8 +43644,8 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 
 		type (
 			Request  = *SitePasskeyCheckInput
-			Params   = SitePasskeysFinishCheckParams
-			Response = *SitePasskeysFinishCheckNoContent
+			Params   = SitePasskeysChecksCreateParams
+			Response = *SitePasskeysChecksCreateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -43433,14 +43654,14 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 		](
 			m,
 			mreq,
-			unpackSitePasskeysFinishCheckParams,
+			unpackSitePasskeysChecksCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SitePasskeysFinishCheck(ctx, request, params)
+				response, err = s.h.SitePasskeysChecksCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SitePasskeysFinishCheck(ctx, request, params)
+		response, err = s.h.SitePasskeysChecksCreate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -43459,7 +43680,7 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 		return
 	}
 
-	if err := encodeSitePasskeysFinishCheckResponse(response, w, span); err != nil {
+	if err := encodeSitePasskeysChecksCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -43468,7 +43689,7 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 	}
 }
 
-// handleSitePasskeysFinishRegistrationRequest handles SitePasskeys_finishRegistration operation.
+// handleSitePasskeysCreateRequest handles SitePasskeys_create operation.
 //
 // Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The
 // authenticator must have verified the user and the challenge must not have been used before. On
@@ -43477,23 +43698,23 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 // expired or spent challenge, a response the library refuses, an authenticator that did not verify the
 // user, or a credential already registered.
 //
-// POST /me/passkeys/registration/finish
-func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/passkeys
+func (s *Server) handleSitePasskeysCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/passkeys/registration/finish"
+	r.Pattern = "/me/passkeys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePasskeys_finishRegistration"),
+		otelogen.OperationID("SitePasskeys_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/passkeys/registration/finish"),
+		semconv.HTTPRouteKey.String("/me/passkeys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysFinishRegistrationOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SitePasskeysCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -43548,15 +43769,15 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SitePasskeysFinishRegistrationOperation,
-			ID:   "SitePasskeys_finishRegistration",
+			Name: SitePasskeysCreateOperation,
+			ID:   "SitePasskeys_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysFinishRegistrationOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SitePasskeysCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -43598,7 +43819,7 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 			return
 		}
 	}
-	params, err := decodeSitePasskeysFinishRegistrationParams(args, argsEscaped, r)
+	params, err := decodeSitePasskeysCreateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -43611,7 +43832,7 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSitePasskeysFinishRegistrationRequest(r)
+	request, rawBody, close, err := s.decodeSitePasskeysCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -43632,9 +43853,9 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SitePasskeysFinishRegistrationOperation,
+			OperationName:    SitePasskeysCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SitePasskeys_finishRegistration",
+			OperationID:      "SitePasskeys_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -43649,7 +43870,7 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 
 		type (
 			Request  = *SitePasskeyRegistrationInput
-			Params   = SitePasskeysFinishRegistrationParams
+			Params   = SitePasskeysCreateParams
 			Response = *SitePasskey
 		)
 		response, err = middleware.HookMiddleware[
@@ -43659,14 +43880,14 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 		](
 			m,
 			mreq,
-			unpackSitePasskeysFinishRegistrationParams,
+			unpackSitePasskeysCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SitePasskeysFinishRegistration(ctx, request, params)
+				response, err = s.h.SitePasskeysCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SitePasskeysFinishRegistration(ctx, request, params)
+		response, err = s.h.SitePasskeysCreate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -43685,7 +43906,7 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 		return
 	}
 
-	if err := encodeSitePasskeysFinishRegistrationResponse(response, w, span); err != nil {
+	if err := encodeSitePasskeysCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -50706,17 +50927,17 @@ func (s *Server) handleSiteSecondFactorConfirmEnrollmentRequest(args [0]string, 
 // acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
 // throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
 //
-// POST /me/second-factor/disable
+// DELETE /me/second-factor
 func (s *Server) handleSiteSecondFactorDisableRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/second-factor/disable"
+	r.Pattern = "/me/second-factor"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSecondFactor_disable"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/second-factor/disable"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/me/second-factor"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -56254,7 +56475,7 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 	}
 }
 
-// handleSiteSignupSurveySubmitRequest handles SiteSignupSurvey_submit operation.
+// handleSiteSignupSurveyCreateRequest handles SiteSignupSurvey_create operation.
 //
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -56262,23 +56483,23 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 // joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
 // `…Other` text over its length. Nothing is stored for a refused request.
 //
-// POST /me/signup-survey
-func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/sign-up-survey-answers
+func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/signup-survey"
+	r.Pattern = "/me/sign-up-survey-answers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSignupSurvey_submit"),
+		otelogen.OperationID("SiteSignupSurvey_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/signup-survey"),
+		semconv.HTTPRouteKey.String("/me/sign-up-survey-answers"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSignupSurveySubmitOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSignupSurveyCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -56333,15 +56554,15 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSignupSurveySubmitOperation,
-			ID:   "SiteSignupSurvey_submit",
+			Name: SiteSignupSurveyCreateOperation,
+			ID:   "SiteSignupSurvey_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSignupSurveySubmitOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSignupSurveyCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -56385,7 +56606,7 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteSignupSurveySubmitRequest(r)
+	request, rawBody, close, err := s.decodeSiteSignupSurveyCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -56402,13 +56623,13 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 		}
 	}()
 
-	var response *SiteSignupSurveySubmitNoContent
+	var response *SiteSignupSurveyCreateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSignupSurveySubmitOperation,
+			OperationName:    SiteSignupSurveyCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSignupSurvey_submit",
+			OperationID:      "SiteSignupSurvey_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -56419,7 +56640,7 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 		type (
 			Request  = *SiteSignupSurveyInput
 			Params   = struct{}
-			Response = *SiteSignupSurveySubmitNoContent
+			Response = *SiteSignupSurveyCreateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -56430,12 +56651,12 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteSignupSurveySubmit(ctx, request)
+				err = s.h.SiteSignupSurveyCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteSignupSurveySubmit(ctx, request)
+		err = s.h.SiteSignupSurveyCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -56454,7 +56675,7 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 		return
 	}
 
-	if err := encodeSiteSignupSurveySubmitResponse(response, w, span); err != nil {
+	if err := encodeSiteSignupSurveyCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -65379,35 +65600,33 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 	}
 }
 
-// handleSiteUserDeleteUserRequest handles SiteUser_deleteUser operation.
+// handleSiteUserDeleteMeRequest handles SiteUser_deleteMe operation.
 //
 // Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
 // identity, the Second factor and the Recovery codes go, every session ends (the cookie is cleared
-// here) and one email tells the address. Needs the User's own email, the password (a User with no
-// password, signed in only through a Sign-in provider, sends the token of the link mailed by
-// `deleteUserLink` instead: 400 when it is expired, used, or was issued to another User) and, with a
-// Second factor, a current code. 403 on a wrong password or code (both feed the Login throttle: 429
-// while its delay runs). 400 when the typed email is not the User's, or while the User is the only
-// Owner of a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
-// deleted. A Workspace in its deletion window does not block.
+// here) and one email tells the address. It takes no body: the proof is the session's own, a fresh
+// Passkey check, Sign-in provider login, or the proof of `passwordProofsCreate` or
+// `deletionLinkProofsCreate` (ADR 0176); the typed email is the console dialog's alone. 403 without a
+// fresh proof. 400 while the User is the only Owner of a Workspace that is not in its deletion window:
+// the Workspaces are listed and nothing is deleted. A Workspace in its deletion window does not block.
 //
-// POST /me/delete
-func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /me
+func (s *Server) handleSiteUserDeleteMeRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/delete"
+	r.Pattern = "/me"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_deleteUser"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/delete"),
+		otelogen.OperationID("SiteUser_deleteMe"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/me"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserDeleteUserOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserDeleteMeOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -65462,15 +65681,15 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteUserDeleteUserOperation,
-			ID:   "SiteUser_deleteUser",
+			Name: SiteUserDeleteMeOperation,
+			ID:   "SiteUser_deleteMe",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserDeleteUserOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserDeleteMeOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -65514,31 +65733,15 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteUserDeleteUserRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
-	var response *SiteUserDeleteUserNoContent
+	var response *SiteUserDeleteMeNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteUserDeleteUserOperation,
+			OperationName:    SiteUserDeleteMeOperation,
 			OperationSummary: "",
-			OperationID:      "SiteUser_deleteUser",
-			Body:             request,
+			OperationID:      "SiteUser_deleteMe",
+			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
 			ParamsStruct:     nil,
@@ -65546,9 +65749,9 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *SiteDeleteUserInput
+			Request  = struct{}
 			Params   = struct{}
-			Response = *SiteUserDeleteUserNoContent
+			Response = *SiteUserDeleteMeNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -65559,12 +65762,12 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteUserDeleteUser(ctx, request)
+				response, err = s.h.SiteUserDeleteMe(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteUserDeleteUser(ctx, request)
+		response, err = s.h.SiteUserDeleteMe(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -65583,7 +65786,7 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 		return
 	}
 
-	if err := encodeSiteUserDeleteUserResponse(response, w, span); err != nil {
+	if err := encodeSiteUserDeleteMeResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -65592,30 +65795,239 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 	}
 }
 
-// handleSiteUserDeleteUserLinkRequest handles SiteUser_deleteUserLink operation.
+// handleSiteUserDeletionLinkProofsCreateRequest handles SiteUser_deletionLinkProofsCreate operation.
+//
+// Prove the mailbox of a User with no password with the token of the deletion link mailed by
+// `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the acting
+// session is reissued carrying the time of the proof, as `passwordProofsCreate` does. 400 when the
+// token is expired, used, or was issued to another User; 403 on a wrong code (it feeds the Login
+// throttle: 429 while its delay runs).
+//
+// POST /me/deletion-link-proofs
+func (s *Server) handleSiteUserDeletionLinkProofsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/me/deletion-link-proofs"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteUser_deletionLinkProofsCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/me/deletion-link-proofs"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserDeletionLinkProofsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteUserDeletionLinkProofsCreateOperation,
+			ID:   "SiteUser_deletionLinkProofsCreate",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserDeletionLinkProofsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteUserDeletionLinkProofsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteUserDeletionLinkProofsCreateNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteUserDeletionLinkProofsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteUser_deletionLinkProofsCreate",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
+		}
+
+		type (
+			Request  = *SiteDeletionLinkProofInput
+			Params   = struct{}
+			Response = *SiteUserDeletionLinkProofsCreateNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteUserDeletionLinkProofsCreate(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteUserDeletionLinkProofsCreate(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteUserDeletionLinkProofsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteUserDeletionLinksCreateRequest handles SiteUser_deletionLinksCreate operation.
 //
 // Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the User's
 // Verified email, is bound to the User (not the address), expires after an hour and works once. 202
-// whether or not a mail is due (a mail flood is throttled silently). 400 when the typed email is not
-// the User's, or when the User has a password and confirms with it instead.
+// whether or not a mail is due (a mail flood is throttled silently). 400 when the User has a password
+// and proves it instead.
 //
-// POST /me/delete/link
-func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/deletion-links
+func (s *Server) handleSiteUserDeletionLinksCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/delete/link"
+	r.Pattern = "/me/deletion-links"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_deleteUserLink"),
+		otelogen.OperationID("SiteUser_deletionLinksCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/delete/link"),
+		semconv.HTTPRouteKey.String("/me/deletion-links"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserDeleteUserLinkOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserDeletionLinksCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -65670,15 +66082,15 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteUserDeleteUserLinkOperation,
-			ID:   "SiteUser_deleteUserLink",
+			Name: SiteUserDeletionLinksCreateOperation,
+			ID:   "SiteUser_deletionLinksCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserDeleteUserLinkOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserDeletionLinksCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -65722,31 +66134,15 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteUserDeleteUserLinkRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
-	var response *SiteUserDeleteUserLinkAccepted
+	var response *SiteUserDeletionLinksCreateAccepted
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteUserDeleteUserLinkOperation,
+			OperationName:    SiteUserDeletionLinksCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteUser_deleteUserLink",
-			Body:             request,
+			OperationID:      "SiteUser_deletionLinksCreate",
+			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
 			ParamsStruct:     nil,
@@ -65754,9 +66150,9 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 		}
 
 		type (
-			Request  = *SiteDeleteUserLinkInput
+			Request  = struct{}
 			Params   = struct{}
-			Response = *SiteUserDeleteUserLinkAccepted
+			Response = *SiteUserDeletionLinksCreateAccepted
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -65767,12 +66163,12 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteUserDeleteUserLink(ctx, request)
+				err = s.h.SiteUserDeletionLinksCreate(ctx)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteUserDeleteUserLink(ctx, request)
+		err = s.h.SiteUserDeletionLinksCreate(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -65791,7 +66187,7 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 		return
 	}
 
-	if err := encodeSiteUserDeleteUserLinkResponse(response, w, span); err != nil {
+	if err := encodeSiteUserDeletionLinksCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -65800,29 +66196,29 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 	}
 }
 
-// handleSiteUserEmailChangeRequest handles SiteUser_emailChange operation.
+// handleSiteUserEmailChangesCreateRequest handles SiteUser_emailChangesCreate operation.
 //
 // Request an email change; sends a confirmation link to the new address. Requires the current
 // password. A taken address answers 202 like a free one: its owner gets a notice by mail instead of
 // the link (ADR 0031).
 //
-// POST /me/email-change
-func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/email-changes
+func (s *Server) handleSiteUserEmailChangesCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/email-change"
+	r.Pattern = "/me/email-changes"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_emailChange"),
+		otelogen.OperationID("SiteUser_emailChangesCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/email-change"),
+		semconv.HTTPRouteKey.String("/me/email-changes"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserEmailChangeOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserEmailChangesCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -65877,15 +66273,15 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteUserEmailChangeOperation,
-			ID:   "SiteUser_emailChange",
+			Name: SiteUserEmailChangesCreateOperation,
+			ID:   "SiteUser_emailChangesCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserEmailChangeOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserEmailChangesCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -65929,7 +66325,7 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteUserEmailChangeRequest(r)
+	request, rawBody, close, err := s.decodeSiteUserEmailChangesCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -65946,13 +66342,13 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 		}
 	}()
 
-	var response *SiteUserEmailChangeAccepted
+	var response *SiteUserEmailChangesCreateAccepted
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteUserEmailChangeOperation,
+			OperationName:    SiteUserEmailChangesCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteUser_emailChange",
+			OperationID:      "SiteUser_emailChangesCreate",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -65963,7 +66359,7 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 		type (
 			Request  = *SiteEmailChangeInput
 			Params   = struct{}
-			Response = *SiteUserEmailChangeAccepted
+			Response = *SiteUserEmailChangesCreateAccepted
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -65974,12 +66370,12 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteUserEmailChange(ctx, request)
+				err = s.h.SiteUserEmailChangesCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteUserEmailChange(ctx, request)
+		err = s.h.SiteUserEmailChangesCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -65998,7 +66394,7 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 		return
 	}
 
-	if err := encodeSiteUserEmailChangeResponse(response, w, span); err != nil {
+	if err := encodeSiteUserEmailChangesCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -66196,28 +66592,31 @@ func (s *Server) handleSiteUserGetMeRequest(args [0]string, argsEscaped bool, w 
 	}
 }
 
-// handleSiteUserSignOutEverywhereRequest handles SiteUser_signOutEverywhere operation.
+// handleSiteUserPasswordProofsCreateRequest handles SiteUser_passwordProofsCreate operation.
 //
-// Sign out everywhere: end every session of the user, on every device, including the one making the
-// request (its cookie is cleared).
+// Prove the User's password, and with a Second factor a current code, for the steps that ask a fresh
+// proof (ADR 0176): the acting session is reissued carrying the time of the proof, which counts for a
+// few minutes; no session ends. 403 on a wrong password (or none set) or a wrong code (both feed the
+// Login throttle: 429 while its delay runs), 400 for a blank password or a blank code of a User with a
+// Second factor.
 //
-// POST /me/sign-out-everywhere
-func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /me/password-proofs
+func (s *Server) handleSiteUserPasswordProofsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/me/sign-out-everywhere"
+	r.Pattern = "/me/password-proofs"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_signOutEverywhere"),
+		otelogen.OperationID("SiteUser_passwordProofsCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/sign-out-everywhere"),
+		semconv.HTTPRouteKey.String("/me/password-proofs"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserSignOutEverywhereOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserPasswordProofsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -66272,15 +66671,221 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteUserSignOutEverywhereOperation,
-			ID:   "SiteUser_signOutEverywhere",
+			Name: SiteUserPasswordProofsCreateOperation,
+			ID:   "SiteUser_passwordProofsCreate",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserSignOutEverywhereOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserPasswordProofsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteUserPasswordProofsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteUserPasswordProofsCreateNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteUserPasswordProofsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteUser_passwordProofsCreate",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
+		}
+
+		type (
+			Request  = *SitePasswordProofInput
+			Params   = struct{}
+			Response = *SiteUserPasswordProofsCreateNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteUserPasswordProofsCreate(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteUserPasswordProofsCreate(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteUserPasswordProofsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteUserSessionsDeleteRequest handles SiteUser_sessionsDelete operation.
+//
+// Sign out everywhere: end every session of the user, on every device, including the one making the
+// request (its cookie is cleared).
+//
+// DELETE /me/sessions
+func (s *Server) handleSiteUserSessionsDeleteRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/me/sessions"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteUser_sessionsDelete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/me/sessions"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserSessionsDeleteOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteUserSessionsDeleteOperation,
+			ID:   "SiteUser_sessionsDelete",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserSessionsDeleteOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -66325,13 +66930,13 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 
 	var rawBody []byte
 
-	var response *SiteUserSignOutEverywhereNoContent
+	var response *SiteUserSessionsDeleteNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteUserSignOutEverywhereOperation,
+			OperationName:    SiteUserSessionsDeleteOperation,
 			OperationSummary: "",
-			OperationID:      "SiteUser_signOutEverywhere",
+			OperationID:      "SiteUser_sessionsDelete",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -66342,7 +66947,7 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *SiteUserSignOutEverywhereNoContent
+			Response = *SiteUserSessionsDeleteNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -66353,12 +66958,12 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteUserSignOutEverywhere(ctx)
+				response, err = s.h.SiteUserSessionsDelete(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteUserSignOutEverywhere(ctx)
+		response, err = s.h.SiteUserSessionsDelete(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -66377,7 +66982,7 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 		return
 	}
 
-	if err := encodeSiteUserSignOutEverywhereResponse(response, w, span); err != nil {
+	if err := encodeSiteUserSessionsDeleteResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

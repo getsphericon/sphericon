@@ -19,7 +19,6 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	joinlinks "github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -1422,15 +1421,6 @@ func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Vi
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefVisit
-}
-func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
-	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
-	if source != nil {
-		// consentrecordsSetOptionalConsentInput.Key: ignore
-		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
-		consentrecordsSetOptionalConsentInput.Accepted = (*source).Accepted
-	}
-	return consentrecordsSetOptionalConsentInput
 }
 func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	var orderoriginFeed orderorigin.Feed

@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -717,10 +716,6 @@ type Inputs interface {
 	ContactImportRefusalChannelIn(source siteapi.ContactImportRefusalChannel) channels.Channel
 	// goverter:enum:transform value
 	ContactImportConsentChannelIn(source siteapi.ContactImportConsentChannel) channels.Channel
-	// The optional consent changed is the path's key, not the request's: the handler sets it.
-	// goverter:ignore Key
-	OptionalConsentChange(source *siteapi.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput
-
 	// Every answer was checked against the contract's enums when the request was decoded.
 	SignupSurvey(source *siteapi.SiteSignupSurveyInput) signupsurveyresponses.Answers
 

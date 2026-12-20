@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAuthSignInProvidersList,
   handleSiteAuthSignUpsCreate,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteLegalDocumentsSignUpItemsList,
   handleSitePublicJoinLinksAccept,
   handleSitePublicJoinLinksLookup,
   handleSiteWorkspacesList,
@@ -48,7 +48,7 @@ test('a signed-out person signs up from the link, which the sign-up carries', as
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicJoinLinksLookup({ body: { workspaceName: 'Acme' } }),
     handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: false } }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: [] } }),
     handleSiteAuthSignUpsCreate(recording(bodies, {}, 202)),
   )
   const { screen } = await renderWithRouter(<JoinWorkspacePage />, MOUNT)

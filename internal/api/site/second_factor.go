@@ -94,7 +94,7 @@ func (h *Handlers) identityProof(ctx context.Context, password siteapi.OptString
 // sessionProof is the proof of identity the request's session holds, with the password typed.
 func sessionProof(ctx context.Context, password string) users.IdentityProof {
 	a := auth.GetSiteAuth(ctx)
-	return users.IdentityProof{Password: password, ProviderLoginAt: a.ProviderLoginAt, PasskeyCheckAt: a.PasskeyCheckAt}
+	return users.IdentityProof{Password: password, ProviderLoginAt: a.ProviderLoginAt, PasskeyCheckAt: a.PasskeyCheckAt, ProofAt: a.ProofAt}
 }
 
 // passwordStanding is whether the User has a password and whether the session's proof of identity

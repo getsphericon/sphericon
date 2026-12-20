@@ -706,7 +706,7 @@ func encodeSiteEventSourcesUpdateRequest(
 	return nil
 }
 
-func encodeSiteIdentitiesLinkRequest(
+func encodeSiteIdentitiesLinksCreateRequest(
 	req *SiteIdentityLinkInput,
 	r *http.Request,
 ) error {
@@ -912,8 +912,8 @@ func encodeSiteOnsiteFormsUpdateRequest(
 	return nil
 }
 
-func encodeSiteOptionalConsentsSetRequest(
-	req *SiteOptionalConsentChange,
+func encodeSiteOptionalConsentsAcceptRequest(
+	req *SiteOptionalConsentAcceptance,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -926,7 +926,21 @@ func encodeSiteOptionalConsentsSetRequest(
 	return nil
 }
 
-func encodeSitePasskeysFinishCheckRequest(
+func encodeSiteOptionalConsentsWithdrawRequest(
+	req *SiteOptionalConsentWithdrawal,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePasskeysChecksCreateRequest(
 	req *SitePasskeyCheckInput,
 	r *http.Request,
 ) error {
@@ -940,7 +954,7 @@ func encodeSitePasskeysFinishCheckRequest(
 	return nil
 }
 
-func encodeSitePasskeysFinishRegistrationRequest(
+func encodeSitePasskeysCreateRequest(
 	req *SitePasskeyRegistrationInput,
 	r *http.Request,
 ) error {
@@ -1234,7 +1248,7 @@ func encodeSiteSendingDomainsUpdateRequest(
 	return nil
 }
 
-func encodeSiteSignupSurveySubmitRequest(
+func encodeSiteSignupSurveyCreateRequest(
 	req *SiteSignupSurveyInput,
 	r *http.Request,
 ) error {
@@ -1500,8 +1514,8 @@ func encodeSiteTrackingDomainsSetRequest(
 	return nil
 }
 
-func encodeSiteUserDeleteUserRequest(
-	req *SiteDeleteUserInput,
+func encodeSiteUserDeletionLinkProofsCreateRequest(
+	req *SiteDeletionLinkProofInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1514,22 +1528,22 @@ func encodeSiteUserDeleteUserRequest(
 	return nil
 }
 
-func encodeSiteUserDeleteUserLinkRequest(
-	req *SiteDeleteUserLinkInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteUserEmailChangeRequest(
+func encodeSiteUserEmailChangesCreateRequest(
 	req *SiteEmailChangeInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteUserPasswordProofsCreateRequest(
+	req *SitePasswordProofInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

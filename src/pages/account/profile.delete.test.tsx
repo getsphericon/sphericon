@@ -3,9 +3,10 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteSecondFactorGetStatus,
-  handleSiteUserDeleteUser,
-  handleSiteUserDeleteUserLink,
+  handleSiteUserDeleteMe,
+  handleSiteUserDeletionLinksCreate,
   handleSiteUserGetMe,
+  handleSiteUserPasswordProofsCreate,
   handleSiteWorkspacesListDeleted,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -56,7 +57,8 @@ const shared: SiteDeletedWorkspaceResource = {
   onlyOwner: false,
 }
 
-// Serves the profile page's reads and records every body the deletion receives.
+// Serves the profile page's reads and records every body the password proof receives; the deletion
+// that follows takes none.
 function serve(
   bodies: unknown[],
   over: Partial<SiteSecondFactorStatus> = {},
@@ -66,14 +68,12 @@ function serve(
     handleSiteUserGetMe(() => HttpResponse.json(user)),
     handleSiteSecondFactorGetStatus(() => HttpResponse.json(status(over))),
     handleSiteWorkspacesListDeleted(() => HttpResponse.json(deleted)),
+    handleSiteUserPasswordProofsCreate(async ({ request }) => {
+      bodies.push(await request.clone().json())
+      return new Response(null, { status: 204 })
+    }),
   )
-  return (response: () => Response) =>
-    worker.use(
-      handleSiteUserDeleteUser(async ({ request }) => {
-        bodies.push(await request.clone().json())
-        return response()
-      }),
-    )
+  return (response: () => Response) => worker.use(handleSiteUserDeleteMe(() => response()))
 }
 
 const noContent = () => new Response(null, { status: 204 })
@@ -89,9 +89,7 @@ test('deleting the user sends the typed email and password, then lands on the lo
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass', code: '' }])
+  await expect.poll(() => bodies).toEqual([{ currentPassword: 'secret-pass', code: '' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
@@ -106,9 +104,7 @@ test('a user with a second factor also sends a code', async () => {
   await screen.getByLabelText(/^Second factor code/).fill('123456')
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass', code: '123456' }])
+  await expect.poll(() => bodies).toEqual([{ currentPassword: 'secret-pass', code: '123456' }])
   // The deletion's success refetches the page's reads and leaves for the login screen; the test
   // ends only after, so no read reaches the worker once its handlers are reset.
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
@@ -162,12 +158,12 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
-test('a user with no password asks for the mailed link with their typed email', async () => {
-  const bodies: unknown[] = []
+test('a user with no password asks for the mailed link once the typed email is theirs', async () => {
+  const asked: string[] = []
   serve([], { passwordSet: false })(noContent)
   worker.use(
-    handleSiteUserDeleteUserLink(async ({ request }) => {
-      bodies.push(await request.clone().json())
+    handleSiteUserDeletionLinksCreate(({ request }) => {
+      asked.push(request.method)
       return new Response(null, { status: 202 })
     }),
   )
@@ -179,6 +175,22 @@ test('a user with no password asks for the mailed link with their typed email', 
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Email me a link' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ email: 'info@getsphericon.com' }])
+  await expect.poll(() => asked).toEqual(['POST'])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test("an email that is not the user's own stops the deletion before any request", async () => {
+  const bodies: unknown[] = []
+  serve(bodies)(noContent)
+  const { screen } = await renderWithRouter(<ProfilePage />)
+
+  await screen.getByRole('button', { name: 'Delete my user' }).click()
+  await screen.getByLabelText(/^Type your email/).fill('someone@example.com')
+  await screen.getByLabelText(/^Password to confirm/).fill('secret-pass')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
+
+  await expect
+    .element(screen.getByText('Type your own email address to confirm'))
+    .toBeInTheDocument()
+  expect(bodies).toEqual([])
 })

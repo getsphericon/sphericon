@@ -15,7 +15,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteLegalDocumentsSignupItemsOptions,
+  siteLegalDocumentsSignUpItemsListOptions,
   sitePublicInvitationsAcceptMutation,
   sitePublicInvitationsLookupOptions,
   siteWorkspacesListOptions,
@@ -58,7 +58,7 @@ export function AcceptInvitationPage() {
   // All three start with the page, before the boundary below waits for the first of them.
   usePrefetchQuery(lookupOptions(token))
   usePrefetchQuery(sessionOptions())
-  usePrefetchQuery(siteLegalDocumentsSignupItemsOptions())
+  usePrefetchQuery(siteLegalDocumentsSignUpItemsListOptions())
 
   return (
     <QueryBoundary
@@ -97,7 +97,7 @@ function AcceptInvitation() {
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,

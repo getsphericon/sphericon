@@ -187,17 +187,17 @@ func TestSiteUserUpdateMeWrongCurrentPasswordsAreThrottled(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests, "while the delay runs even the right password is refused")
 }
 
-func TestSiteUserEmailChangeWrongCurrentPasswordsAreThrottled(t *testing.T) {
+func TestSiteUserEmailChangesCreateWrongCurrentPasswordsAreThrottled(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	for range 3 {
-		err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+		err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 			NewEmail: "new-john@gmail.com", CurrentPassword: "wrong",
 		})
 		testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	}
 
-	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 		NewEmail: "new-john@gmail.com", CurrentPassword: fixtures.OwnerJohnPassword,
 	})
 

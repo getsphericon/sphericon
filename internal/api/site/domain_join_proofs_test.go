@@ -108,7 +108,7 @@ func TestAProviderTakeOverOfAPendingSignUpJoinsTheUser(t *testing.T) {
 func changeEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, to string) {
 	t.Helper()
 	// test writes: the email change and its confirmation are the proof under test: every caller asserts whether the confirmed address joins the domain Workspace
-	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(to), CurrentPassword: joinerPassword})
+	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(to), CurrentPassword: joinerPassword})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	// test writes: the email change and its confirmation are the proof under test: every caller asserts whether the confirmed address joins the domain Workspace

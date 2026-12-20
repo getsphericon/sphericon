@@ -6,7 +6,7 @@ import {
   handleSiteAuthSignUpsCreate,
   handleSiteAuthVerificationEmailsCreate,
   handleSiteAuthSignInProvidersList,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteLegalDocumentsSignUpItemsList,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { inTurn } from '../../test/answers.ts'
@@ -444,7 +444,7 @@ const SIGNUP_ITEMS = [
 ]
 
 test('asks each Sign-up item unticked, links each to its page, and sends the answers', async () => {
-  worker.use(handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }))
+  worker.use(handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }))
   const bodies: unknown[] = []
   worker.use(
     handleSiteAuthSignUpsCreate(async ({ request }) => {
@@ -482,7 +482,7 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
 })
 
 test('shows the refusal of a required acceptance under its box', async () => {
-  worker.use(handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }))
+  worker.use(handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }))
   worker.use(
     handleSiteAuthSignUpsCreate(() =>
       problem(400, {

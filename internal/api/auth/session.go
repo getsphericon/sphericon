@@ -42,6 +42,9 @@ type SessionClaims struct {
 	// a step-up check (ADR 0052). Like ProviderLogin it is a stateless proof for a User with no
 	// password, and a reissue keeps the original time.
 	PasskeyCheck *jwt.NumericDate `json:"passkey_check,omitempty"`
+	// Proof is the time of the last fresh proof of the password with a Second factor code, or of a
+	// mailed deletion link (ADR 0176): the stateless proof User deletion asks.
+	Proof *jwt.NumericDate `json:"proof,omitempty"`
 }
 
 // NewSessionClaims are the claims of a session of u that begins at now and lives ttl: its id,
@@ -62,6 +65,9 @@ func NewSessionClaims(u *ent.User, sess sessions.Session, now time.Time, ttl tim
 	}
 	if !sess.PasskeyCheckAt.IsZero() {
 		c.PasskeyCheck = jwt.NewNumericDate(sess.PasskeyCheckAt)
+	}
+	if !sess.ProofAt.IsZero() {
+		c.Proof = jwt.NewNumericDate(sess.ProofAt)
 	}
 	return c
 }
@@ -84,6 +90,9 @@ func (c SessionClaims) session() sessions.Session {
 	}
 	if c.PasskeyCheck != nil {
 		sess.PasskeyCheckAt = c.PasskeyCheck.Time
+	}
+	if c.Proof != nil {
+		sess.ProofAt = c.Proof.Time
 	}
 	return sess
 }

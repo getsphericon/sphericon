@@ -56,19 +56,31 @@ type IdentityProof struct {
 	Password        string
 	ProviderLoginAt time.Time
 	PasskeyCheckAt  time.Time
+	// ProofAt is when the session last held a fresh proof by the password with a code or by a
+	// mailed deletion link (ADR 0176): it counts for User deletion only (FreshForDeletionAt).
+	ProofAt time.Time
+}
+
+// recentAt is whether at is no later than now and at most identityProofTTL before it.
+func recentAt(at, now time.Time) bool {
+	if at.IsZero() {
+		return false
+	}
+	age := now.Sub(at)
+	return age >= 0 && age <= identityProofTTL
 }
 
 // FreshAt is whether the session holds, at now, a Sign-in provider login or a Passkey check of
 // the last identityProofTTL. A time ahead of now is no proof.
 func (p IdentityProof) FreshAt(now time.Time) bool {
-	recent := func(at time.Time) bool {
-		if at.IsZero() {
-			return false
-		}
-		age := now.Sub(at)
-		return age >= 0 && age <= identityProofTTL
-	}
-	return recent(p.ProviderLoginAt) || recent(p.PasskeyCheckAt)
+	return recentAt(p.ProviderLoginAt, now) || recentAt(p.PasskeyCheckAt, now)
+}
+
+// FreshForDeletionAt is whether the session holds, at now, the fresh proof User deletion asks
+// (ADR 0176, ADR 0330): a Sign-in provider login, a Passkey check, or a proof by the password
+// with a code or by the mailed deletion link, any of the last identityProofTTL.
+func (p IdentityProof) FreshForDeletionAt(now time.Time) bool {
+	return p.FreshAt(now) || recentAt(p.ProofAt, now)
 }
 
 // StandsInFor is whether the proof, at now, stands in for the password of u: u has none and the

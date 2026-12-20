@@ -148,8 +148,7 @@ namespace SiteSecondFactor {
    * other session ends; the acting one continues under the cookie set here. 403 on
    * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
    * on a wrong code, 409 without an active Second factor. */
-  @post
-  @route("/disable")
+  @delete
   op disable(@body body: SiteSecondFactorDisableInput):
     | {
         @statusCode statusCode: 204;

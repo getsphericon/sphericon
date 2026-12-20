@@ -38,7 +38,7 @@ model SiteSignupSurveyInput {
   heardFromOther?: string;
 }
 
-@route("/me/signup-survey")
+@route("/me/sign-up-survey-answers")
 @tag("Site User")
 namespace SiteSignupSurvey {
   /** Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers
@@ -48,5 +48,5 @@ namespace SiteSignupSurvey {
    * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
    * a refused request. */
   @post
-  op submit(@body body: SiteSignupSurveyInput): NoContentResponse | Problem;
+  op create(@body body: SiteSignupSurveyInput): NoContentResponse | Problem;
 }

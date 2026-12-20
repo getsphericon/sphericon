@@ -5,6 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 )
 
 // SiteOptionalConsentsList is the account settings' optional consents (ADR 0062): each one in
@@ -19,12 +20,18 @@ func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteO
 	return &siteapi.SiteOptionalConsentList{Items: mapper.OptionalConsentsToSite(consents)}, nil
 }
 
-// SiteOptionalConsentsSet gives or withdraws one of the authenticated User's optional consents.
-func (h *Handlers) SiteOptionalConsentsSet(ctx context.Context, req *siteapi.SiteOptionalConsentChange, params siteapi.SiteOptionalConsentsSetParams) (*siteapi.SiteOptionalConsent, error) {
-	a := auth.GetSiteAuth(ctx)
-	in := inputs.OptionalConsentChange(req)
-	in.Key = string(params.Key)
-	consent, err := h.ConsentRecords.SetOptionalConsent(ctx, a.User.ID, in)
+// SiteOptionalConsentsAccept gives one of the authenticated User's optional consents.
+func (h *Handlers) SiteOptionalConsentsAccept(ctx context.Context, req *siteapi.SiteOptionalConsentAcceptance, params siteapi.SiteOptionalConsentsAcceptParams) (*siteapi.SiteOptionalConsent, error) {
+	return h.setOptionalConsent(ctx, consentrecords.SetOptionalConsentInput{Key: string(params.Key), Version: string(req.Version), Accepted: true})
+}
+
+// SiteOptionalConsentsWithdraw withdraws one of the authenticated User's optional consents.
+func (h *Handlers) SiteOptionalConsentsWithdraw(ctx context.Context, req *siteapi.SiteOptionalConsentWithdrawal, params siteapi.SiteOptionalConsentsWithdrawParams) (*siteapi.SiteOptionalConsent, error) {
+	return h.setOptionalConsent(ctx, consentrecords.SetOptionalConsentInput{Key: string(params.Key), Version: string(req.Version)})
+}
+
+func (h *Handlers) setOptionalConsent(ctx context.Context, in consentrecords.SetOptionalConsentInput) (*siteapi.SiteOptionalConsent, error) {
+	consent, err := h.ConsentRecords.SetOptionalConsent(ctx, auth.GetSiteAuth(ctx).User.ID, in)
 	if err != nil {
 		return nil, err
 	}

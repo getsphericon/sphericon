@@ -4,10 +4,10 @@ import { expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuthSignInProvidersList,
-  handleSitePasskeysBeginCheck,
-  handleSitePasskeysBeginRegistration,
-  handleSitePasskeysFinishCheck,
-  handleSitePasskeysFinishRegistration,
+  handleSitePasskeysCheckChallengeCreate,
+  handleSitePasskeysChallengeCreate,
+  handleSitePasskeysChecksCreate,
+  handleSitePasskeysCreate,
   handleSitePasskeysList,
   handleSitePasskeysRemove,
   handleSitePasskeysRename,
@@ -80,8 +80,8 @@ test('adding a Passkey passes the options to the authenticator and finishes with
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
-    handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
+    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
+    handleSitePasskeysCreate(recording(finished, LAPTOP)),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -101,7 +101,7 @@ test('a blank name, or one of spaces, starts no registration', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   const begun: unknown[] = []
   worker.use(
-    handleSitePasskeysBeginRegistration(() => {
+    handleSitePasskeysChallengeCreate(() => {
       begun.push('begin')
       return HttpResponse.json({ options: OPTIONS })
     }),
@@ -144,8 +144,8 @@ test('a User with no password adds one after a fresh provider login, with no pas
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
-    handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
+    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
+    handleSitePasskeysCreate(recording(finished, LAPTOP)),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -197,8 +197,8 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
   registration.check.mockResolvedValue(ASSERTION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysBeginCheck({ body: { options: REQUEST_OPTIONS } }),
-    handleSitePasskeysFinishCheck(async ({ request }) => {
+    handleSitePasskeysCheckChallengeCreate({ body: { options: REQUEST_OPTIONS } }),
+    handleSitePasskeysChecksCreate(async ({ request }) => {
       finished.push(await request.json())
       fresh = true
       return new HttpResponse(null, { status: 204 })
@@ -218,10 +218,8 @@ test('a refused registration is reported', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   registration.start.mockResolvedValue(ATTESTATION)
   worker.use(
-    handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
-    handleSitePasskeysFinishRegistration(() =>
-      problem(400, 'the passkey could not be added: start again'),
-    ),
+    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
+    handleSitePasskeysCreate(() => problem(400, 'the passkey could not be added: start again')),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 

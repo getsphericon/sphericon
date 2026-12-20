@@ -250,7 +250,7 @@ func TestADeletedUserIsATombstone(t *testing.T) {
 	_, saved := usersFrom(t, c, "")
 
 	// test writes: the User deletion is the operation under test: the feed must carry a tombstone for it
-	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.MemberMaryID, Email: fixtures.MemberMaryEmail, Password: fixtures.MemberMaryPassword})
+	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), fixtures.MemberMaryID)
 	require.NoError(t, err)
 
 	got, saved := usersFrom(t, c, saved)

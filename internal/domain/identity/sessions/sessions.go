@@ -47,6 +47,10 @@ type Session struct {
 	Method          Method
 	ProviderLoginAt time.Time
 	PasskeyCheckAt  time.Time
+	// ProofAt is the time of the session's last fresh proof by the password with a Second factor
+	// code, or by a mailed deletion link (ADR 0176, ADR 0330). Unlike the two above it stands in
+	// for nothing but the steps that ask it, as User deletion does.
+	ProofAt time.Time
 }
 
 // Password is the session of a login by password with no Second factor step.
@@ -82,6 +86,13 @@ func (s Session) WithProviderLogin(at time.Time) Session {
 // password for a few minutes.
 func (s Session) WithPasskeyCheck(at time.Time) Session {
 	s.PasskeyCheckAt = at
+	return s
+}
+
+// WithProof is the session after a fresh proof at at, by the password with a code or by a
+// mailed deletion link.
+func (s Session) WithProof(at time.Time) Session {
+	s.ProofAt = at
 	return s
 }
 

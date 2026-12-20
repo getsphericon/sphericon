@@ -1147,12 +1147,10 @@
             }
           }
         }
-      }
-    },
-    "/me/delete": {
-      "post": {
-        "operationId": "SiteUser_deleteUser",
-        "description": "Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,\nLinked identity, the Second factor and the Recovery codes go, every session ends (the\ncookie is cleared here) and one email tells the address. Needs the User's own email, the\npassword (a User with no password, signed in only through a Sign-in provider, sends the\ntoken of the link mailed by `deleteUserLink` instead: 400 when it is expired, used, or\nwas issued to another User) and, with a Second factor, a current code. 403 on a wrong\npassword or code (both feed the Login throttle: 429 while its delay runs). 400 when the typed email is not the\nUser's, or while the User is the only Owner of a Workspace that is not in its deletion\nwindow: the Workspaces are listed and nothing is deleted. A Workspace in its deletion\nwindow does not block.",
+      },
+      "delete": {
+        "operationId": "SiteUser_deleteMe",
+        "description": "Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,\nLinked identity, the Second factor and the Recovery codes go, every session ends (the\ncookie is cleared here) and one email tells the address. It takes no body: the proof is the\nsession's own, a fresh Passkey check, Sign-in provider login, or the proof of\n`passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the\nconsole dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of\na Workspace that is not in its deletion window: the Workspaces are listed and nothing is\ndeleted. A Workspace in its deletion window does not block.",
         "parameters": [],
         "responses": {
           "204": {
@@ -1202,27 +1200,26 @@
             }
           }
         },
-        "tags": ["Site User"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteDeleteUserInput"
-              }
-            }
-          }
-        }
+        "tags": ["Site User"]
       }
     },
-    "/me/delete/link": {
+    "/me/deletion-link-proofs": {
       "post": {
-        "operationId": "SiteUser_deleteUserLink",
-        "description": "Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the\nUser's Verified email, is bound to the User (not the address), expires after an hour and\nworks once. 202 whether or not a mail is due (a mail flood is throttled silently). 400\nwhen the typed email is not the User's, or when the User has a password and confirms with\nit instead.",
+        "operationId": "SiteUser_deletionLinkProofsCreate",
+        "description": "Prove the mailbox of a User with no password with the token of the deletion link mailed by\n`deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the\nacting session is reissued carrying the time of the proof, as `passwordProofsCreate`\ndoes. 400 when the token is expired, used, or was issued to another User; 403 on a wrong\ncode (it feeds the Login throttle: 429 while its delay runs).",
         "parameters": [],
         "responses": {
-          "202": {
-            "description": "The request has been accepted for processing, but processing has not yet completed."
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. ",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The acting session reissued with the proof",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -1265,16 +1262,63 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteDeleteUserLinkInput"
+                "$ref": "#/components/schemas/SiteDeletionLinkProofInput"
               }
             }
           }
         }
       }
     },
-    "/me/email-change": {
+    "/me/deletion-links": {
       "post": {
-        "operationId": "SiteUser_emailChange",
+        "operationId": "SiteUser_deletionLinksCreate",
+        "description": "Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the\nUser's Verified email, is bound to the User (not the address), expires after an hour and\nworks once. 202 whether or not a mail is due (a mail flood is throttled silently). 400\nwhen the User has a password and proves it instead.",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "The request has been accepted for processing, but processing has not yet completed."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"]
+      }
+    },
+    "/me/email-changes": {
+      "post": {
+        "operationId": "SiteUser_emailChangesCreate",
         "description": "Request an email change; sends a confirmation link to the new address.\nRequires the current password. A taken address answers 202 like a free one: its\nowner gets a notice by mail instead of the link (ADR 0031).",
         "parameters": [],
         "responses": {
@@ -1383,9 +1427,74 @@
         "tags": ["Site Linked Identities"]
       }
     },
-    "/me/identities/link": {
+    "/me/identities/{identityId}": {
+      "delete": {
+        "operationId": "SiteIdentities_unlink",
+        "description": "Unlink an identity. 409 when it would leave the User no way to sign in (no password\nand no other identity). Every other session ends; the acting one continues under the\ncookie set here.",
+        "parameters": [
+          {
+            "name": "identityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. ",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The acting session reissued under the new session epoch",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Linked Identities"]
+      }
+    },
+    "/me/identity-links": {
       "post": {
-        "operationId": "SiteIdentities_link",
+        "operationId": "SiteIdentities_linksCreate",
         "description": "Start linking another Sign-in provider account to the authenticated User, proving the\npassword (or a fresh provider login or Passkey check) as adding a Passkey does. Works like\n`start` of a sign-in, but the flow cookie also names the User, and the shared callback\nadds the provider's subject to that User whatever email the provider reports; the owner\nis then mailed a notice with a link that undoes it. The browser is sent on to\n`redirectUrl`; the callback lands on the account security page, with the `error` code\nof a refusal (see SiteSigninError). 400 on a blank password of a User who has one, 403 on\na wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with\nnone, no fresh proof, 404 for a provider that is not\nconfigured.",
         "parameters": [],
         "responses": {
@@ -1456,71 +1565,6 @@
         }
       }
     },
-    "/me/identities/{identityId}": {
-      "delete": {
-        "operationId": "SiteIdentities_unlink",
-        "description": "Unlink an identity. 409 when it would leave the User no way to sign in (no password\nand no other identity). Every other session ends; the acting one continues under the\ncookie set here.",
-        "parameters": [
-          {
-            "name": "identityId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful. ",
-            "headers": {
-              "Set-Cookie": {
-                "required": true,
-                "description": "The acting session reissued under the new session epoch",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Linked Identities"]
-      }
-    },
     "/me/optional-consents": {
       "get": {
         "operationId": "SiteOptionalConsents_list",
@@ -1577,8 +1621,8 @@
     },
     "/me/optional-consents/{key}": {
       "put": {
-        "operationId": "SiteOptionalConsents_set",
-        "description": "Give or withdraw an optional consent. Giving it records `accepted` on the current version,\nwithdrawing a given one records `withdrawn`, both with the source account settings; a change\nthat leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a\nrequired acceptance or a notice, which cannot be changed here, and for a version that is not\nthe current one (field `version`).",
+        "operationId": "SiteOptionalConsents_accept",
+        "description": "Give an optional consent: records `accepted` on the current version, with the source account\nsettings; accepting one already given records nothing. 404 for an item not in effect. 400 for\na required acceptance or a notice, which cannot be changed here, and for a version that is\nnot the current one (field `version`).",
         "parameters": [
           {
             "name": "key",
@@ -1641,25 +1685,105 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteOptionalConsentChange"
+                "$ref": "#/components/schemas/SiteOptionalConsentAcceptance"
               }
             }
           }
         }
-      }
-    },
-    "/me/passkeys": {
-      "get": {
-        "operationId": "SitePasskeys_list",
-        "description": "List the authenticated User's Passkeys",
-        "parameters": [],
+      },
+      "delete": {
+        "operationId": "SiteOptionalConsents_withdraw",
+        "description": "Withdraw an optional consent: records `withdrawn` on the current version, with the source\naccount settings; withdrawing one that is not given records nothing. Errors are those of\n`accept`.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SignupItemKey"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "The request has succeeded.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SitePasskeyList"
+                  "$ref": "#/components/schemas/SiteOptionalConsent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteOptionalConsentWithdrawal"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkey-challenge": {
+      "post": {
+        "operationId": "SitePasskeys_challengeCreate",
+        "description": "Begin registering a Passkey: the creation options for the browser, with the challenge\nin a signed, httpOnly cookie. Nothing is written: the ceremony is stateless until it\nfinishes (ADR 0051). The options exclude the Passkeys the User already holds.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The ceremony cookie carrying the challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePasskeyRegistrationBegun"
                 }
               }
             }
@@ -1702,9 +1826,9 @@
         "tags": ["Site Passkeys"]
       }
     },
-    "/me/passkeys/check": {
+    "/me/passkey-check-challenge": {
       "post": {
-        "operationId": "SitePasskeys_beginCheck",
+        "operationId": "SitePasskeys_checkChallengeCreate",
         "description": "Begin a fresh Passkey check: the request options for the browser, naming the User's own\nPasskeys, with the challenge in a signed, httpOnly cookie. Nothing is written. The check\nstands in for the password of a User who has none (ADR 0052). 404 when Passkeys are\nunavailable or the User holds none.",
         "parameters": [],
         "responses": {
@@ -1765,16 +1889,16 @@
         "tags": ["Site Passkeys"]
       }
     },
-    "/me/passkeys/check/finish": {
+    "/me/passkey-checks": {
       "post": {
-        "operationId": "SitePasskeys_finishCheck",
+        "operationId": "SitePasskeys_checksCreate",
         "description": "Finish a Passkey check. The authenticator must have verified the person, by a Passkey of\nthe session's own User, against a challenge not used before. The acting session is\nreissued carrying the time of the check, which counts as the proof of identity for the\nnext few minutes; no session ends. 403 for any response that does not verify.",
         "parameters": [
           {
             "name": "PASSKEY",
             "in": "cookie",
             "required": false,
-            "description": "The ceremony cookie set by `beginCheck`",
+            "description": "The ceremony cookie set by `checkChallengeCreate`",
             "schema": {
               "type": "string"
             },
@@ -1842,27 +1966,18 @@
         }
       }
     },
-    "/me/passkeys/registration": {
-      "post": {
-        "operationId": "SitePasskeys_beginRegistration",
-        "description": "Begin registering a Passkey: the creation options for the browser, with the challenge\nin a signed, httpOnly cookie. Nothing is written: the ceremony is stateless until it\nfinishes (ADR 0051). The options exclude the Passkeys the User already holds.",
+    "/me/passkeys": {
+      "get": {
+        "operationId": "SitePasskeys_list",
+        "description": "List the authenticated User's Passkeys",
         "parameters": [],
         "responses": {
           "200": {
             "description": "The request has succeeded.",
-            "headers": {
-              "Set-Cookie": {
-                "required": true,
-                "description": "The ceremony cookie carrying the challenge",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SitePasskeyRegistrationBegun"
+                  "$ref": "#/components/schemas/SitePasskeyList"
                 }
               }
             }
@@ -1903,18 +2018,16 @@
           }
         },
         "tags": ["Site Passkeys"]
-      }
-    },
-    "/me/passkeys/registration/finish": {
+      },
       "post": {
-        "operationId": "SitePasskeys_finishRegistration",
+        "operationId": "SitePasskeys_create",
         "description": "Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The\nauthenticator must have verified the user and the challenge must not have been used\nbefore. On success the owner is mailed; every session of the User goes on. 403 on a wrong password (it feeds the Login throttle:\n429 while its delay runs), 400 when the ceremony fails: no ceremony cookie, an expired\nor spent challenge, a response the library refuses, an authenticator that did not verify\nthe user, or a credential already registered.",
         "parameters": [
           {
             "name": "PASSKEY",
             "in": "cookie",
             "required": false,
-            "description": "The ceremony cookie set by `beginRegistration`",
+            "description": "The ceremony cookie set by `challengeCreate`",
             "schema": {
               "type": "string"
             },
@@ -2126,6 +2239,72 @@
         }
       }
     },
+    "/me/password-proofs": {
+      "post": {
+        "operationId": "SiteUser_passwordProofsCreate",
+        "description": "Prove the User's password, and with a Second factor a current code, for the steps that ask\na fresh proof (ADR 0176): the acting session is reissued carrying the time of the proof,\nwhich counts for a few minutes; no session ends. 403 on a wrong password (or none set) or a\nwrong code (both feed the Login throttle: 429 while its delay runs), 400 for a blank password\nor a blank code of a User with a Second factor.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. ",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The acting session reissued with the proof",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePasswordProofInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/second-factor": {
       "get": {
         "operationId": "SiteSecondFactor_getStatus",
@@ -2178,10 +2357,8 @@
           }
         },
         "tags": ["Site Second Factor"]
-      }
-    },
-    "/me/second-factor/disable": {
-      "post": {
+      },
+      "delete": {
         "operationId": "SiteSecondFactor_disable",
         "description": "Disable the Second factor, proving the password and a current code. Every\nother session ends; the acting one continues under the cookie set here. 403 on\na wrong password (it feeds the Login throttle: 429 while its delay runs), 400\non a wrong code, 409 without an active Second factor.",
         "parameters": [],
@@ -2456,9 +2633,9 @@
         }
       }
     },
-    "/me/sign-out-everywhere": {
-      "post": {
-        "operationId": "SiteUser_signOutEverywhere",
+    "/me/sessions": {
+      "delete": {
+        "operationId": "SiteUser_sessionsDelete",
         "description": "Sign out everywhere: end every session of the user, on every device,\nincluding the one making the request (its cookie is cleared).",
         "parameters": [],
         "responses": {
@@ -2512,9 +2689,9 @@
         "tags": ["Site User"]
       }
     },
-    "/me/signup-survey": {
+    "/me/sign-up-survey-answers": {
       "post": {
-        "operationId": "SiteSignupSurvey_submit",
+        "operationId": "SiteSignupSurvey_create",
         "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
@@ -4297,6 +4474,61 @@
         "security": [{}]
       }
     },
+    "/sign-up-items": {
+      "get": {
+        "operationId": "SiteLegalDocuments_signUpItemsList",
+        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSignupItemList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Legal Documents"],
+        "security": [{}]
+      }
+    },
     "/sign-ups": {
       "post": {
         "operationId": "SiteAuth_signUpsCreate",
@@ -4370,61 +4602,6 @@
         },
         "security": [{}],
         "x-rate-limit": "signup"
-      }
-    },
-    "/signup-items": {
-      "get": {
-        "operationId": "SiteLegalDocuments_signupItems",
-        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteSignupItemList"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Legal Documents"],
-        "security": [{}]
       }
     },
     "/verification-emails": {
@@ -49752,42 +49929,6 @@
         },
         "description": "Observable activity and configuration across the current connections of one service."
       },
-      "SiteDeleteUserInput": {
-        "type": "object",
-        "required": ["email"],
-        "properties": {
-          "email": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The User's own email address, typed in"
-          },
-          "currentPassword": {
-            "type": "string",
-            "description": "Current password; required of a User who has one"
-          },
-          "token": {
-            "type": "string",
-            "description": "The token of the one-time link mailed to a User with no password; required of that User"
-          },
-          "code": {
-            "type": "string",
-            "description": "A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled"
-          }
-        },
-        "description": "Confirmation of User deletion (ADR 0050): the User's own email typed in, their password\n(a User with no password sends the token of the mailed link instead) and, when a Second\nfactor is enrolled, a current code.",
-        "additionalProperties": false
-      },
-      "SiteDeleteUserLinkInput": {
-        "type": "object",
-        "required": ["email"],
-        "properties": {
-          "email": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The User's own email address, typed in"
-          }
-        },
-        "description": "The request for the one-time deletion link of a User with no password (ADR 0050)",
-        "additionalProperties": false
-      },
       "SiteDeleteWorkspaceInput": {
         "type": "object",
         "required": ["name"],
@@ -49826,6 +49967,22 @@
           }
         },
         "description": "A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and\nhidden, restorable until its data is erased."
+      },
+      "SiteDeletionLinkProofInput": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token of the mailed deletion link"
+          },
+          "code": {
+            "type": "string",
+            "description": "A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled"
+          }
+        },
+        "description": "A fresh proof of a User with no password (ADR 0176, ADR 0330): the token of the one-time\ndeletion link mailed to them and, when a Second factor is enrolled, a current code.",
+        "additionalProperties": false
       },
       "SiteDomainJoinResource": {
         "type": "object",
@@ -52564,20 +52721,16 @@
         },
         "description": "An optional consent in effect, with the User's current answer to it (ADR 0062)"
       },
-      "SiteOptionalConsentChange": {
+      "SiteOptionalConsentAcceptance": {
         "type": "object",
-        "required": ["version", "accepted"],
+        "required": ["version"],
         "properties": {
           "version": {
             "$ref": "#/components/schemas/LegalDocumentLabel",
             "description": "The label of the version the page showed; one that is no longer current refuses the change"
-          },
-          "accepted": {
-            "type": "boolean",
-            "description": "True gives the consent, false withdraws it"
           }
         },
-        "description": "A change of the User's answer to an optional consent",
+        "description": "The User's acceptance of an optional consent",
         "additionalProperties": false
       },
       "SiteOptionalConsentDecision": {
@@ -52597,6 +52750,18 @@
           }
         },
         "description": "The optional consents in effect, in the order of the sign-up form"
+      },
+      "SiteOptionalConsentWithdrawal": {
+        "type": "object",
+        "required": ["version"],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/LegalDocumentLabel",
+            "description": "The label of the version the page showed; one that is no longer current refuses the change"
+          }
+        },
+        "description": "The User's withdrawal of an optional consent",
+        "additionalProperties": false
       },
       "SiteOrderFeedRule": {
         "type": "object",
@@ -52967,6 +53132,22 @@
           }
         },
         "description": "The account a Passkey is created for"
+      },
+      "SitePasswordProofInput": {
+        "type": "object",
+        "required": ["currentPassword"],
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password"
+          },
+          "code": {
+            "type": "string",
+            "description": "A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled"
+          }
+        },
+        "description": "A fresh proof of a User with a password (ADR 0176, ADR 0330): the password and, when a Second\nfactor is enrolled, a current code.",
+        "additionalProperties": false
       },
       "SitePendingSignup": {
         "type": "object",
