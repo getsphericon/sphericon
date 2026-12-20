@@ -10,8 +10,10 @@ import type {
   SiteSetupSender,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
+import { headerControl } from '../headerControl.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { BusinessDetailsSetup } from './BusinessDetailsSetup.tsx'
@@ -90,7 +92,8 @@ export function SenderSetupSections({
   )
 }
 
-// Marketing and Transactional email, each on a line, and a test send through every ready sender.
+// Marketing and Transactional email, each on a line, and a test send through every ready sender in
+// the section's header, its outcome a toast.
 function ReadinessSection({
   workspace,
   senders,
@@ -110,7 +113,18 @@ function ReadinessSection({
       : [],
   )
   return (
-    <SetupSection title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}>
+    <SetupSection
+      title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}
+      actions={
+        canTest && ready.length > 0 ? (
+          <Group gap="xs">
+            {ready.map((sender) => (
+              <TestSend key={sender.id} workspaceId={workspace.id} sender={sender} />
+            ))}
+          </Group>
+        ) : undefined
+      }
+    >
       <Stack gap="xs">
         <Text size="sm" c={marketing ? 'teal' : 'dimmed'}>
           {marketing
@@ -146,10 +160,6 @@ function ReadinessSection({
             {t(($) => $.settings.integrations.feedback.missing)}
           </Alert>
         ))}
-      {canTest &&
-        ready.map((sender) => (
-          <TestSend key={sender.id} workspaceId={workspace.id} sender={sender} />
-        ))}
     </SetupSection>
   )
 }
@@ -162,34 +172,29 @@ function TestSend({
   sender: SiteIntegrationResource
 }) {
   const { t } = useTranslation()
+  const notify = useNotify()
   const test = useResourceMutation({
     mutation: siteIntegrationsTestSendMutation(),
     errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
     invalidate: false,
+    onDone: ({ from, sender: sentBy }) => {
+      notify({
+        outcome: sentBy === 'system' ? 'warning' : 'success',
+        title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
+        message:
+          sentBy === 'system'
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
+            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
+      })
+    },
   })
-  const result = test.data
   return (
-    <Stack gap="xs" align="start">
-      <Group>
-        <Button
-          variant="default"
-          loading={test.isPending}
-          onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
-        >
-          {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
-        </Button>
-      </Group>
-      {result && (
-        <Alert color={result.sender === 'system' ? 'yellow' : 'green'}>
-          {result.sender === 'system'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
-                from: result.from,
-              })
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, {
-                from: result.from,
-              })}
-        </Alert>
-      )}
-    </Stack>
+    <Button
+      {...headerControl}
+      loading={test.isPending}
+      onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
+    >
+      {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
+    </Button>
   )
 }

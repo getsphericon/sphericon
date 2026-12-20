@@ -209,6 +209,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
     handleSiteIntegrationsList({ body: [sender] }),
+    handleSiteConnectionsList({ body: [] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -222,7 +223,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
     .toHaveAttribute('aria-valuetext', '0 of 2 complete')
   await expect
     .poll(() => linkTarget(screen.getByRole('link', { name: 'Continue setup' }).element()))
-    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/accounts/10' })
+    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/smtp/accounts/10' })
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
@@ -251,6 +252,7 @@ test('Continue setup links to the account page from its first render', async () 
       await delay(300)
       return HttpResponse.json([sender])
     }),
+    handleSiteConnectionsList({ body: [] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -258,11 +260,11 @@ test('Continue setup links to the account page from its first render', async () 
   const link = screen.getByRole('link', { name: 'Continue setup' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toMatchObject({
-    path: '/workspaces/101/settings/sending-providers/accounts/10',
+    path: '/workspaces/101/settings/sending-providers/smtp/accounts/10',
   })
 })
 
-test('a sender with no Connection has no account page: Continue setup opens it in the list', async () => {
+test('a sender with no Connection has no account page: Continue setup opens the Provider page', async () => {
   const bare = emailIntegration(pendingSender.id, pendingSender.name)
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
@@ -279,7 +281,7 @@ test('a sender with no Connection has no account page: Continue setup opens it i
   await expect
     .poll(() => linkTarget(link.element()))
     .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/senders/${pendingSender.id}`,
+      path: '/workspaces/101/settings/sending-providers/smtp',
       search: {},
     })
 })

@@ -1,29 +1,28 @@
-import { EmptyState, Menu } from '@mantine/core'
-import { IconAdjustments, IconKey, IconStar, IconTrash } from '@tabler/icons-react'
+import { Badge, EmptyState } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { AddButtonLink } from '../../../components/PageHeader.tsx'
-import { AnchorLink, ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
-import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
-import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
+import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { siteIntegrationsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  IntegrationChannel,
-  SiteIntegrationResource,
-} from '../../../generated/site/types.gen.ts'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
-import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
-import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
-import { ProviderLimitModal } from '../ProviderLimitModal.tsx'
-import { useSenderActions } from '../useSenderActions.ts'
-import { accountSenders } from './accountSenders.ts'
+import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
+import { ProviderIssueBadge, ProviderIssuesModal } from '../ProviderIssues.tsx'
+import { accountSenders, addableChannels } from './accountSenders.ts'
+import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
+import { useChannelLabels } from './useChannelLabels.ts'
 
-// The account's senders with their Channel and default.
+// The account's senders with their status, Channel and default. A row opens the sender's modal over
+// the account's page; Add sender, in the section's header, opens the one that adds.
 export function SendingAccountSenders({
   workspace,
   connection,
@@ -31,19 +30,22 @@ export function SendingAccountSenders({
   canManage,
 }: SendingAccountSectionProps) {
   const { t } = useTranslation()
+  const channelLabels = useChannelLabels()
   const listOptions = siteIntegrationsListOptions({ path: { workspaceId: workspace.id } })
   const { data: all } = useSuspenseQuery(listOptions)
   const rows = accountSenders(all, connection.id)
-  const [limits, setLimits] = useState<SiteIntegrationResource | null>(null)
-  const { makeDefault, deleteIntegration } = useSenderActions(workspace.id)
-  const tile = provider && sendingProviderTile(provider)
-  const channelLabels: Record<IntegrationChannel, string> = {
-    email: t(($) => $.settings.integrations.channels.email),
-    sms: t(($) => $.settings.integrations.channels.sms),
-    telegram: t(($) => $.settings.integrations.channels.telegram),
-  }
-  const params = { workspaceId: workspace.id, connectionId: connection.id }
-  const canAdd = canManage && tile !== undefined && !connection.paused
+  const historyOffered = useAuditLogOffered(workspace.id, rows.length > 0)
+  const [issuesId, setIssuesId] = useState<string | null>(null)
+  const selected = rows.find((record) => record.id === issuesId)
+  const providerId = connection.providerId
+  const params = { workspaceId: workspace.id, providerId, accountId: connection.id }
+  const link = (record: SiteIntegrationResource) =>
+    linkOptions({ to: senderRoute.to, params: { ...params, senderId: record.id } })
+  const canAdd =
+    canManage &&
+    !connection.paused &&
+    provider !== undefined &&
+    addableChannels(provider, rows).length > 0
   return (
     <SendingAccountSection
       title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
@@ -62,7 +64,7 @@ export function SendingAccountSenders({
         refreshQueryKey={listOptions.queryKey}
         data={rows}
         getRowId={(record) => record.id}
-        rowClick="none"
+        rowClick={{ link }}
         emptyState={
           <EmptyState title={t(($) => $.settings.sendingProviders.account.noSenders)}>
             {canAdd && (
@@ -79,31 +81,36 @@ export function SendingAccountSenders({
             accessorKey: 'name',
             header: t(($) => $.settings.integrations.nameLabel),
             cell: ({ row: { original: record } }) => (
-              <AnchorLink
-                to={senderRoute.to}
-                params={{ workspaceId: workspace.id, senderId: record.id }}
-              >
-                {record.name}
-              </AnchorLink>
+              <RowLink link={link(record)}>{record.name}</RowLink>
             ),
           },
           {
             id: 'sender',
             header: t(($) => $.settings.sendingProviders.sender),
-            accessorFn: ({ config }) => {
-              if (config.kind === 'connectedSms') {
-                return config.settings.from
-              }
-              if ('from' in config) {
-                return config.from
-              }
-              return config.kind === 'connectedTelegram' ? `@${config.username}` : '-'
-            },
+            accessorFn: (record) => senderAddress(record),
           },
           {
             id: 'channel',
             header: t(($) => $.settings.sendingProviders.channel),
             accessorFn: (record) => channelLabels[record.channel],
+          },
+          {
+            id: 'status',
+            header: t(($) => $.settings.sendingProviders.columns.status),
+            cell: ({ row: { original: record } }) => (
+              <ProviderIssueBadge
+                workspaceId={workspace.id}
+                record={record}
+                onOpen={() => setIssuesId(record.id)}
+                fallback={
+                  <Badge variant="light" color={record.enabled ? 'green' : 'gray'}>
+                    {record.enabled
+                      ? t(($) => $.settings.integrations.senderStatus.enabled)
+                      : t(($) => $.settings.integrations.senderStatus.disabled)}
+                  </Badge>
+                }
+              />
+            ),
           },
           {
             accessorKey: 'isDefault',
@@ -115,48 +122,25 @@ export function SendingAccountSenders({
             id: 'actions',
             header: '',
             meta: { type: 'actions' },
-            cell: ({ row: { original: record } }) =>
-              canManage ? (
-                <RowActionsMenu>
-                  {!record.isDefault && (
-                    <Menu.Item
-                      leftSection={<IconStar size={16} />}
-                      onClick={() => makeDefault(record.id)}
-                    >
-                      {t(($) => $.settings.integrations.makeDefault)}
-                    </Menu.Item>
-                  )}
-                  {record.editableSettings && (
-                    <MenuItemLink
-                      leftSection={<IconKey size={16} />}
-                      to={editSenderRoute.to}
-                      params={{ workspaceId: workspace.id, senderId: record.id }}
-                    >
-                      {t(($) => $.settings.integrations.credentials.editSender)}
-                    </MenuItemLink>
-                  )}
-                  <Menu.Item
-                    leftSection={<IconAdjustments size={16} />}
-                    onClick={() => setLimits(record)}
-                  >
-                    {t(($) => $.settings.integrations.providerLimit.edit)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<IconTrash size={16} />}
-                    onClick={() => deleteIntegration(record.id, record.name)}
-                  >
-                    {t(($) => $.actions.delete)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              ) : null,
+            cell: ({ row: { original: record } }) => (
+              <SenderRowActions
+                workspaceId={workspace.id}
+                sender={record}
+                canManage={canManage}
+                historyOffered={historyOffered}
+              />
+            ),
           },
         ]}
       />
-      <ProviderLimitModal
-        workspaceId={workspace.id}
-        integration={canManage ? limits : null}
-        onClose={() => setLimits(null)}
-      />
+      {selected ? (
+        <ProviderIssuesModal
+          workspaceId={workspace.id}
+          record={selected}
+          canManage={canManage}
+          onClose={() => setIssuesId(null)}
+        />
+      ) : null}
     </SendingAccountSection>
   )
 }

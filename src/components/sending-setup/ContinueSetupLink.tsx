@@ -1,35 +1,28 @@
 import type { ButtonProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 
-import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
+import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { ButtonLink } from '../RouterLink.tsx'
+import { senderPageLink } from './senderLink.ts'
 
-// Where a sender's setup is finished: the page of the account it sends through. A sender with no
-// Connection opens its own settings until it is attached to an account.
+// Where a sender's setup is finished: the page of the account it sends through (a Built-in
+// provider's sender has none, and leads to the Provider's page).
 export function ContinueSetupLink({
   workspaceId,
-  senderId,
-  connectionId,
+  sender,
+  connections,
   children,
   ...button
 }: ButtonProps & {
   workspaceId: string
-  senderId: string
-  connectionId: string | undefined
+  sender: SiteIntegrationResource
+  connections: ConnectionResource[]
   target?: '_blank'
   rel?: string
   children: ReactNode
 }) {
-  if (connectionId === undefined) {
-    return (
-      <ButtonLink {...button} to={senderRoute.to} params={{ workspaceId, senderId }}>
-        {children}
-      </ButtonLink>
-    )
-  }
   return (
-    <ButtonLink {...button} to={accountRoute.to} params={{ workspaceId, connectionId }}>
+    <ButtonLink {...button} {...senderPageLink(workspaceId, sender, connections)}>
       {children}
     </ButtonLink>
   )

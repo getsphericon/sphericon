@@ -7,8 +7,8 @@ import {
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
   handleSiteConnectionsUpdate,
-  handleSiteIntegrationsDelete,
   handleSiteIntegrationsCreate,
+  handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
   handleSiteIntegrationsTestSend,
@@ -29,9 +29,9 @@ import type {
   SiteIntegrationResource,
   SiteSetupSender,
 } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
-import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -47,9 +47,9 @@ import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
-import { NewSendingAccountSenderPage } from './new-sending-account-sender.tsx'
+import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
+import { SenderModal } from './sending-sender.tsx'
 
 const account: ConnectionResource = {
   id: testId(10),
@@ -75,6 +75,7 @@ const catalog = handleSiteConnectionsCatalog({
       categories: ['email'],
       capabilities: ['emailSend'],
       setupSteps: ALL_SETUP_STEPS,
+      sendersPerAccount: 'many',
       setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
@@ -151,10 +152,14 @@ async function mount(
     handleSiteSendingDomainsList({ body: page([]) }),
   )
   return renderWithRouter(<SendingAccountPage />, {
-    ...routeMount(Route, { workspaceId: workspace.id, connectionId: record.id }),
+    ...routeMount(Route, {
+      workspaceId: workspace.id,
+      providerId: record.providerId,
+      accountId: record.id,
+    }),
     destinations: [
-      { route: newSenderRoute, ui: <NewSendingAccountSenderPage /> },
-      { route: noticesRoute, ui: <DeliveryNotificationsPage /> },
+      { route: newSenderRoute, ui: <NewSenderModal /> },
+      { route: senderRoute, ui: <SenderModal /> },
     ],
   })
 }
@@ -265,17 +270,19 @@ test('replaces the token of the selected bot and checks its access again', async
     { record: bot },
   )
   await expect.element(screen.getByText('@study_bot')).toBeVisible()
-  await expect.element(screen.getByText('Access refused')).toBeVisible()
-  await screen.getByRole('button', { name: 'Change token' }).click()
+  await expect.element(screen.getByText('Access refused').first()).toBeVisible()
+  await screen.getByRole('button', { name: 'Replace credentials' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await screen.getByRole('button', { name: 'Change token' }).click()
+  await screen.getByRole('button', { name: 'Replace credentials' }).click()
   await expect.element(dialog.getByLabelText(/^Bot token/)).toHaveValue('')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await dialog.getByRole('button', { name: 'Save changes' }).click()
-  await expect.element(screen.getByText('Access works')).toBeVisible()
+  // The check again says its outcome in a toast and in the status.
+  await expect.element(screen.getByText('The access check finished.')).toBeVisible()
+  await expect.element(screen.getByText('Access works').first()).toBeVisible()
   await expectAccessible()
 })
 
@@ -298,14 +305,16 @@ test('checks the webhook independently of token access and updates it on retry',
     ],
     { record: bot },
   )
-  const webhook = screen.getByRole('region', { name: 'Webhook' })
-  await expect.element(screen.getByText('Access works')).toBeVisible()
-  await expect.element(webhook.getByText('Telegram is not using this webhook.')).toBeVisible()
+  // The webhook is a finding of its own, under the access of the account.
+  const access = screen.getByRole('region', { name: 'Access' })
+  await expect
+    .element(access.getByText('The delivery callback is waiting for setup.'))
+    .toBeVisible()
   await screen.getByRole('button', { name: 'Check again' }).click()
-  await expect.element(webhook.getByText('Verified by Telegram')).toBeVisible()
+  await expect.element(access.getByText('The callback is verified.')).toBeVisible()
 })
 
-test('manages the selected bot as a single sender and opens its webhook', async () => {
+test('sets the only sender of a bot account as its default from its row', async () => {
   let isDefault = false
   const { screen } = await mount(
     ['integrations:manage'],
@@ -321,10 +330,12 @@ test('manages the selected bot as a single sender and opens its webhook', async 
     ],
     { record: bot },
   )
-  await screen.getByRole('button', { name: 'Set as default' }).click()
-  await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
-  await screen.getByRole('link', { name: 'View webhook' }).click()
-  await expect.element(screen.getByText(studyBot.hookUrl)).toBeVisible()
+  const row = screen
+    .getByRole('region', { name: 'Senders' })
+    .getByRole('row', { name: /Study club/ })
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Set as default' }).click()
+  await expect.element(row.getByText('Default')).toBeVisible()
   await expectAccessible()
 })
 
@@ -422,34 +433,6 @@ test('says that an account without senders has none and adds a sender on the acc
   ])
 })
 
-test('refreshes the access check when returning to the account after adding a sender', async () => {
-  const checked: string[] = []
-  const records: ReturnType<typeof sender>[] = []
-  const { screen } = await mount(
-    ['integrations:manage'],
-    [
-      handleSiteConnectionsCheck(({ params }) => {
-        checked.push(params.id)
-        return HttpResponse.json(available)
-      }),
-      handleSiteIntegrationsList(() => HttpResponse.json(records)),
-      handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteIntegrationsCreate(() => {
-        const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
-        records.push(added)
-        return HttpResponse.json(added, { status: 201 })
-      }),
-    ],
-  )
-  await expect.element(screen.getByText('Access works')).toBeVisible()
-  const senders = screen.getByRole('region', { name: 'Senders' })
-  await senders.getByRole('link', { name: 'Add sender' }).click()
-  await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-  await screen.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
-  await expect.poll(() => checked).toEqual([account.id, account.id])
-})
-
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {
   const { screen } = await mount(
     [],
@@ -459,9 +442,10 @@ test('a Member without the permission to manage integrations reads the page and 
       }),
     ],
   )
-  const access = screen.getByRole('region', { name: 'Access' })
+  // Why the account is in its state is the status's popover, read by anyone.
+  await screen.getByRole('button', { name: 'Authorization refused' }).first().click()
   await expect
-    .element(access.getByText('The Provider refused the saved credentials.'))
+    .element(screen.getByText('The Provider refused the saved credentials.'))
     .toBeVisible()
   const senders = screen.getByRole('region', { name: 'Senders' })
   await expect.element(senders.getByRole('row', { name: /Newsletter/ })).toBeVisible()
@@ -507,7 +491,11 @@ test('a Connection that is not in the Workspace is not found', async () => {
   )
   const { screen } = await renderWithRouter(
     <SendingAccountPage />,
-    routeMount(Route, { workspaceId: workspace.id, connectionId: testId(77) }),
+    routeMount(Route, {
+      workspaceId: workspace.id,
+      providerId: 'smtp',
+      accountId: testId(77),
+    }),
   )
   await expect.element(screen.getByText('404')).toBeVisible()
 })
@@ -683,7 +671,8 @@ test('a finished section is one line, a verified domain is shared, and a part th
   await expect.element(readyNow.getByText('Ready for marketing email')).toBeVisible()
   await expect.element(readyNow.getByText('Ready for transactional email')).toBeVisible()
   await readyNow.getByRole('button', { name: 'Send a test email from Newsletter' }).click()
-  await expect.element(readyNow.getByText('Test email sent from news@example.com')).toBeVisible()
+  // The outcome of a test send is a toast.
+  await expect.element(screen.getByText('Test email sent from news@example.com')).toBeVisible()
   expect(requests).toEqual([news.id])
   await expectAccessible()
 })

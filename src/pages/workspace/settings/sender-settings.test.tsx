@@ -1,6 +1,8 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { InboundForm } from '../../../components/sending-setup/InboundForm.tsx'
 import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
@@ -23,8 +25,7 @@ import type {
   SiteTelegramConfig,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
-import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -39,8 +40,7 @@ import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
-import { EditSenderSettingsPage } from './sender-credentials.tsx'
+import { SenderModal } from './sending-sender.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
@@ -61,16 +61,23 @@ let listed: SiteIntegrationResource | undefined
 
 async function render(workspace = manager, kind: 'notices' | 'edit' = 'notices') {
   worker.use(handleSiteWorkspacesList({ body: [workspace] }))
-  const senderId = listed?.id ?? smtp.id
+  const sender = listed ?? smtp
   const { screen } =
     kind === 'notices'
       ? await renderWithRouter(
-          <DeliveryNotificationsPage />,
-          routeMount(noticesRoute, { workspaceId: workspace.id, senderId }),
+          // The inbound settings are the form of a sender's delivery notifications section.
+          <QueryBoundary fallback={null} errorTitle="Could not load">
+            <InboundForm workspaceId={workspace.id} id={sender.id} onClose={() => undefined} />
+          </QueryBoundary>,
         )
       : await renderWithRouter(
-          <EditSenderSettingsPage />,
-          routeMount(editSenderRoute, { workspaceId: workspace.id, senderId }),
+          <SenderModal />,
+          routeMount(senderRoute, {
+            workspaceId: workspace.id,
+            providerId: 'smtp',
+            accountId: 'connectionId' in sender.config ? sender.config.connectionId : 'account',
+            senderId: sender.id,
+          }),
         )
   return screen
 }
@@ -490,7 +497,7 @@ test('retires the old secrets of a rotating adapter', async () => {
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()
 
   await expect.poll(() => bodies).toEqual([{ retireSecrets: true }])
-  await expect.element(screen.getByRole('heading', { name: /^Inbound/ })).toBeInTheDocument()
+  await expect.element(screen.getByText('Inbound adapter', { exact: true })).toBeInTheDocument()
 })
 
 test('regenerates the hook URL after a confirmation', async () => {

@@ -19,16 +19,23 @@ import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
 import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
+import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
+import { hasSetupAfterReady } from '../../components/sending-setup/senderSetup.ts'
 import {
+  siteConnectionsListOptions,
   siteIntegrationsListOptions,
   siteSetupChecklistDismissMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteSetupProgress } from '../../generated/site/types.gen.ts'
+import type {
+  ConnectionResource,
+  SiteIntegrationResource,
+  SiteSetupProgress,
+  SiteSetupSender,
+} from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
@@ -73,7 +80,7 @@ export function SetupChecklist(props: ChecklistProps) {
   return can(workspace, 'integrations:manage') ? (
     <ManagerChecklist {...props} />
   ) : (
-    <ChecklistBlock {...props} canManage={false} connectionOf={() => undefined} />
+    <ChecklistBlock {...props} canManage={false} senders={[]} connections={[]} />
   )
 }
 
@@ -81,21 +88,66 @@ function ManagerChecklist(props: ChecklistProps) {
   const { data: records } = useSuspenseQuery(
     siteIntegrationsListOptions({ path: { workspaceId: props.workspaceId } }),
   )
-  const connectionOf = (senderId: string) => {
-    const config = records.find(({ id }) => id === senderId)?.config
-    return config && 'connectionId' in config ? config.connectionId : undefined
+  const { data: connections } = useSuspenseQuery(
+    siteConnectionsListOptions({ path: { workspaceId: props.workspaceId } }),
+  )
+  return <ChecklistBlock {...props} canManage senders={records} connections={connections} />
+}
+
+// Where a sender of the checklist is looked after: its account's page, as manage when it cannot
+// send, as continue or test otherwise.
+function SenderLink({
+  workspaceId,
+  sender,
+  connections,
+  status,
+  channel,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource | undefined
+  connections: ConnectionResource[]
+  status: SiteSetupSender['status']
+  channel: SiteSetupSender['channel']
+}) {
+  const { t } = useTranslation()
+  if (sender === undefined) {
+    return null
   }
-  return <ChecklistBlock {...props} canManage connectionOf={connectionOf} />
+  if (status === 'unavailable') {
+    return (
+      <AnchorLink {...senderPageLink(workspaceId, sender, connections)} size="sm">
+        {t(($) => $.setupChecklist.manageSender)}
+      </AnchorLink>
+    )
+  }
+  if (status === 'ready' && !hasSetupAfterReady(channel)) {
+    return null
+  }
+  return (
+    <ContinueSetupLink
+      {...headerControl}
+      variant="default"
+      workspaceId={workspaceId}
+      sender={sender}
+      connections={connections}
+    >
+      {status === 'ready'
+        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+        : t(($) => $.settings.sendingProviders.continueSetup)}
+    </ContinueSetupLink>
+  )
 }
 
 function ChecklistBlock({
   workspaceId,
   checklist,
   canManage,
-  connectionOf,
+  senders,
+  connections,
 }: ChecklistProps & {
   canManage: boolean
-  connectionOf: (senderId: string) => string | undefined
+  senders: SiteIntegrationResource[]
+  connections: ConnectionResource[]
 }) {
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
@@ -180,26 +232,15 @@ function ChecklistBlock({
                   {transactionalReady && t(($) => $.setupChecklist.transactionalReady)}
                 </Text>
               </Stack>
-              {canManage &&
-                (status === 'unavailable' ? (
-                  <AnchorLink to={senderRoute.to} params={{ workspaceId, senderId: id }} size="sm">
-                    {t(($) => $.setupChecklist.manageSender)}
-                  </AnchorLink>
-                ) : (
-                  (status !== 'ready' || channel === 'email') && (
-                    <ContinueSetupLink
-                      {...headerControl}
-                      variant="default"
-                      workspaceId={workspaceId}
-                      senderId={id}
-                      connectionId={connectionOf(id)}
-                    >
-                      {status === 'ready'
-                        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
-                        : t(($) => $.settings.sendingProviders.continueSetup)}
-                    </ContinueSetupLink>
-                  )
-                ))}
+              {canManage && (
+                <SenderLink
+                  workspaceId={workspaceId}
+                  sender={senders.find((sender) => sender.id === id)}
+                  connections={connections}
+                  status={status}
+                  channel={channel}
+                />
+              )}
             </Group>
           ))}
         </Stack>

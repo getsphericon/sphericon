@@ -1,6 +1,8 @@
 import { Accordion, Box, Group, Stack, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
+import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
@@ -8,8 +10,13 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
+import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
+  siteIntegrationsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { HoldReason } from '../../generated/site/types.gen.ts'
 import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
@@ -19,18 +26,21 @@ import { Route as automationReportRoute } from '../../routes/workspaces/$workspa
 import { Route as platformInputRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials.tsx'
-import { Route as noticesRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
 import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
+// The page a sender is looked after on, from its id: an item names its sender by the id alone, and the
+// page needs its Provider and account, which AttentionRows reads once for every item.
+const SenderPages = createContext<(senderId: string) => LinkOptions | undefined>(() => undefined)
+
 interface Subject {
   workspaceId: string
   subject: SiteAttentionSubject | null
+  // The page a sender is looked after on, which an item names by its id alone.
+  senderPage: (senderId: string) => LinkOptions | undefined
 }
 
 // workspacePage is an action that opens a page of the Workspace, the same for every item.
@@ -39,16 +49,12 @@ const workspacePage = (to: WorkspacePage) => ({
   link: ({ workspaceId }: Subject) => linkOptions({ to, params: { workspaceId } }),
 })
 
-// Inbound settings show the Integration's callback URL and delivery notice receipt.
-const inboundSettings = {
+// The sender an item is about: its settings, its credentials and its delivery notifications are
+// looked after on its account's page.
+const sender = {
   object: true,
-  link: ({ workspaceId, subject }: Subject) =>
-    subject?.type === 'integration'
-      ? linkOptions({
-          to: noticesRoute.to,
-          params: { workspaceId, senderId: subject.id },
-        })
-      : undefined,
+  link: ({ subject, senderPage }: Subject) =>
+    subject?.type === 'integration' ? senderPage(subject.id) : undefined,
 }
 
 // ACTIONS are where each action of KINDS opens (src/utils/attention.ts). An `object` action opens the object an item is about rather than
@@ -64,30 +70,12 @@ const ACTIONS = {
         search: { search: subject?.type === 'sendingDomain' ? subject.name : undefined },
       }),
   },
-  // Open the affected sender in Sending providers.
-  channel: {
-    object: true,
-    link: ({ workspaceId, subject }: Subject) =>
-      subject?.type === 'integration'
-        ? linkOptions({
-            to: senderRoute.to,
-            params: { workspaceId, senderId: subject.id },
-          })
-        : undefined,
-  },
-  // credentials opens the form that saves an Integration's credentials again.
-  credentials: {
-    object: true,
-    link: ({ workspaceId, subject }: Subject) =>
-      subject?.type === 'integration'
-        ? linkOptions({
-            to: credentialsRoute.to,
-            params: { workspaceId, senderId: subject.id },
-          })
-        : undefined,
-  },
-  inbound: inboundSettings,
-  checkInbound: inboundSettings,
+  // Open the affected sender's account in Sending providers.
+  channel: sender,
+  // credentials opens the account whose credentials are saved again.
+  credentials: sender,
+  inbound: sender,
+  checkInbound: sender,
   // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
   // about a Broadcast, so any other subject has no link.
   broadcast: {
@@ -126,9 +114,14 @@ const ACTIONS = {
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's
 // own. An action with no link for the subject shows the label alone.
-function ActionLink({ action, label, ...subject }: Subject & { action: Action; label?: string }) {
+function ActionLink({
+  action,
+  label,
+  ...subject
+}: Omit<Subject, 'senderPage'> & { action: Action; label?: string }) {
   const { t } = useTranslation()
-  const link = ACTIONS[action].link(subject)
+  const senderPage = use(SenderPages)
+  const link = ACTIONS[action].link({ ...subject, senderPage })
   if (link === undefined) {
     return label ?? null
   }
@@ -264,24 +257,41 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
   })
   const eventSourceNames = new Map(catalog?.map((entry) => [entry.providerId, entry.displayName]))
+  const aboutSenders = rows.some((row) =>
+    row.items.some((item) => item.subject?.type === 'integration'),
+  )
+  const { data: senders = [] } = useQuery({
+    ...siteIntegrationsListOptions({ path: { workspaceId } }),
+    enabled: aboutSenders,
+  })
+  const { data: connections = [] } = useQuery({
+    ...siteConnectionsListOptions({ path: { workspaceId } }),
+    enabled: aboutSenders,
+  })
+  const senderPage = (senderId: string) => {
+    const record = senders.find(({ id }) => id === senderId)
+    return record && senderPageLink(workspaceId, record, connections)
+  }
   const [first] = rows
   if (!first) {
     return <CenteredEmptyState title={t(($) => $.attention.empty)} />
   }
 
   return (
-    <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
-      <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
-        {rows.map((row) => (
-          <AttentionRowItem
-            key={row.key}
-            row={row}
-            workspaceId={workspaceId}
-            eventSourceNames={eventSourceNames}
-          />
-        ))}
-      </Box>
-    </Accordion>
+    <SenderPages value={senderPage}>
+      <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
+        <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
+          {rows.map((row) => (
+            <AttentionRowItem
+              key={row.key}
+              row={row}
+              workspaceId={workspaceId}
+              eventSourceNames={eventSourceNames}
+            />
+          ))}
+        </Box>
+      </Accordion>
+    </SenderPages>
   )
 }
 

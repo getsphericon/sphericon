@@ -36,14 +36,15 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../../generated/site/zod.gen.ts'
+import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
-import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
+import { SenderRowActions } from './SenderRowActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { useChannelLabels } from './useChannelLabels.ts'
 
@@ -206,7 +207,10 @@ function AccountsTable({
   const path = { workspaceId }
   const single = provider.sendersPerAccount === 'one'
   const link = ({ connection }: ProviderAccount) =>
-    linkOptions({ to: accountRoute.to, params: { workspaceId, connectionId: connection.id } })
+    linkOptions({
+      to: accountRoute.to,
+      params: { workspaceId, providerId: provider.providerId, accountId: connection.id },
+    })
   return (
     <DataTable
       striped
@@ -352,8 +356,7 @@ function BuiltInSenders({
   const channelLabels = useChannelLabels()
   const create = useAddBuiltInSender(workspaceId, provider)
   const path = { workspaceId }
-  const link = (sender: SiteIntegrationResource) =>
-    linkOptions({ to: senderRoute.to, params: { workspaceId, senderId: sender.id } })
+  const historyOffered = useAuditLogOffered(workspaceId, senders.length > 0)
   return (
     <Stack gap="xs">
       <Group>
@@ -370,7 +373,7 @@ function BuiltInSenders({
         striped
         data={senders}
         getRowId={(sender) => sender.id}
-        rowClick={{ link }}
+        rowClick="none"
         refreshQueryKey={siteIntegrationsListOptions({ path }).queryKey}
         emptyState={
           <EmptyState title={t(($) => $.settings.sendingProviders.noSenders)}>
@@ -388,9 +391,6 @@ function BuiltInSenders({
             id: 'name',
             header: t(($) => $.settings.integrations.nameLabel),
             accessorFn: (sender) => sender.name,
-            cell: ({ row: { original: sender } }) => (
-              <RowLink link={link(sender)}>{sender.name}</RowLink>
-            ),
           },
           {
             id: 'channel',
@@ -402,6 +402,19 @@ function BuiltInSenders({
             header: t(($) => $.settings.integrations.default),
             accessorFn: (sender) =>
               sender.isDefault ? t(($) => $.settings.integrations.default) : '',
+          },
+          {
+            id: 'actions',
+            header: '',
+            meta: { type: 'actions' },
+            cell: ({ row: { original: sender } }) => (
+              <SenderRowActions
+                workspaceId={workspaceId}
+                sender={sender}
+                canManage={canManage}
+                historyOffered={historyOffered}
+              />
+            ),
           },
         ]}
       />

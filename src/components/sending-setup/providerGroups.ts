@@ -27,7 +27,10 @@ function sendsMessages(provider: SiteProviderCatalogEntry | undefined) {
 }
 
 // The Provider a sender sends through: its generic config names it, a typed one has its Connection's.
-function senderProviderId(sender: SiteIntegrationResource, connections: ConnectionResource[]) {
+export function senderProviderId(
+  sender: SiteIntegrationResource,
+  connections: ConnectionResource[],
+) {
   const { config } = sender
   if (config.kind === 'generic') {
     return config.providerId
@@ -38,7 +41,7 @@ function senderProviderId(sender: SiteIntegrationResource, connections: Connecti
   return sender.provider
 }
 
-function connectionIdOf(sender: SiteIntegrationResource) {
+export function connectionIdOf(sender: SiteIntegrationResource) {
   return 'connectionId' in sender.config ? sender.config.connectionId : undefined
 }
 

@@ -1,7 +1,9 @@
-import { Badge, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
@@ -18,8 +20,8 @@ import {
   siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { accountSenders } from './accountSenders.ts'
@@ -28,12 +30,11 @@ import { SendingAccountAccess } from './SendingAccountAccess.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSenders } from './SendingAccountSenders.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { SingleSenderSettings } from './SingleSenderSettings.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
 
-// The account's one status: paused wins, since nothing sends through it then, and otherwise what the
-// access check says.
+// The account's one status, with why in a popover (docs/standards/ui.md, "Status and its details"):
+// paused wins, since nothing sends through it then, and otherwise what the access check says.
 function AccountStatus({
   access,
   paused,
@@ -47,76 +48,104 @@ function AccountStatus({
   const { state, checking } = access
   if (paused) {
     return (
-      <Badge variant="light" color="yellow">
+      <DetailsBadge
+        variant="light"
+        color="yellow"
+        details={[t(($) => $.settings.sendingProviders.account.pausedDetails)]}
+      >
         {t(($) => $.settings.connections.paused)}
-      </Badge>
+      </DetailsBadge>
     )
   }
-  if (checking) {
+  if (checking && access.report === undefined) {
     return (
-      <Badge variant="light" color="gray">
+      <DetailsBadge variant="light" color="gray">
         {t(($) => $.settings.sendingProviders.account.checking)}
-      </Badge>
+      </DetailsBadge>
     )
   }
   const statuses = {
-    working: { color: 'green', label: t(($) => $.settings.sendingProviders.account.accessWorks) },
-    refused: { color: 'red', label: t(($) => $.settings.sendingProviders.account.accessRefused) },
+    working: {
+      color: 'green',
+      label: t(($) => $.settings.sendingProviders.account.accessWorks),
+      details: undefined,
+    },
+    refused: {
+      color: 'red',
+      label: t(($) => $.settings.sendingProviders.account.accessRefused),
+      details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
+    },
     unconfirmed: {
       color: 'yellow',
       label: t(($) => $.settings.sendingProviders.account.accessUnconfirmed),
+      details: t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint),
     },
     unchecked: refused
-      ? { color: 'red', label: t(($) => $.settings.sendingProviders.authorizationRefused) }
-      : { color: 'gray', label: t(($) => $.settings.sendingProviders.authorizationConfigured) },
+      ? {
+          color: 'red',
+          label: t(($) => $.settings.sendingProviders.authorizationRefused),
+          details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
+        }
+      : {
+          color: 'gray',
+          label: t(($) => $.settings.sendingProviders.authorizationConfigured),
+          details: t(($) => $.settings.sendingProviders.account.accessConfigured),
+        },
   }
+  const status = statuses[state]
   return (
-    <Badge variant="light" color={statuses[state].color}>
-      {statuses[state].label}
-    </Badge>
+    <DetailsBadge variant="light" color={status.color} details={[status.details]}>
+      {status.label}
+    </DetailsBadge>
   )
 }
 
+// An account's page, edited in place, with its senders as modals over it (ADR 0319).
 function SendingAccount() {
-  const { workspaceId, connectionId } = Route.useParams()
+  const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
   const { t } = useTranslation()
   const kind = useResourceKind('sendingProvider')
   const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsGetOptions({ path: { ...path, id: connectionId } }),
+      siteConnectionsGetOptions({ path: { ...path, id: accountId } }),
       siteConnectionsCatalogOptions({ path }),
       siteIntegrationsListOptions({ path }),
     ],
   })
   const provider = catalog.find((entry) => entry.providerId === connection.providerId)
   return (
-    <SettingsFrame
-      workspaceId={workspaceId}
-      title={connection.name}
-      kind={kind}
-      logo={provider && <SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
-      renderAdd={(workspace) => (
-        <ConnectionActions
-          workspaceId={workspaceId}
-          connection={connection}
-          canManage={can(workspace, 'integrations:manage')}
-          accessOnPage
-          menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
-          onDelete={() => void navigate({ to: listRoute.to, params: path })}
-        />
-      )}
-    >
-      {(workspace) => (
-        <AccountSections
-          workspace={workspace}
-          connection={connection}
-          provider={provider}
-          senders={accountSenders(senders, connection.id)}
-        />
-      )}
-    </SettingsFrame>
+    <>
+      <SettingsFrame
+        workspaceId={workspaceId}
+        title={connection.name}
+        kind={kind}
+        logo={provider && <SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
+        renderAdd={(workspace) => (
+          <ConnectionActions
+            workspaceId={workspaceId}
+            connection={connection}
+            canManage={can(workspace, 'integrations:manage')}
+            accessOnPage
+            menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
+            onDelete={() =>
+              void navigate({ to: providerRoute.to, params: { workspaceId, providerId } })
+            }
+          />
+        )}
+      >
+        {(workspace) => (
+          <AccountSections
+            workspace={workspace}
+            connection={connection}
+            provider={provider}
+            senders={accountSenders(senders, connection.id)}
+          />
+        )}
+      </SettingsFrame>
+      <Outlet />
+    </>
   )
 }
 
@@ -131,67 +160,36 @@ function AccountSections({
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const section = { workspace, connection, provider, canManage }
-  const bots = senders.flatMap((sender) =>
-    sender.config.kind === 'connectedTelegram'
-      ? [{ sender, username: sender.config.username }]
-      : [],
-  )
-  const active = bots.find(({ sender }) => sender.enabled)?.sender
   const access = useAccountAccess({
     connection,
     workspaceId: workspace.id,
     canCheck: canManage,
-    bot: active,
+    bot: senders.find((sender) => sender.channel === 'telegram' && sender.enabled),
   })
-  const hookState = access.report?.features.find(
-    ({ capability }) => capability === 'telegramBot',
-  )?.hookState
   const refused = senders.some((record) => record.authorizationRefused)
   return (
     <Stack gap="lg">
       <StatusLine
         status={<AccountStatus access={access} paused={connection.paused} refused={refused} />}
       >
-        {bots.length > 0 ? (
-          bots.map(({ sender, username }) => (
-            <Text key={sender.id} size="sm">
-              {`@${username}`}
-            </Text>
-          ))
-        ) : (
-          <Text size="sm">
-            {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
-          </Text>
-        )}
+        <Text size="sm">
+          {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
+        </Text>
         {connection.managed && <Text size="sm">{t(($) => $.settings.connections.managed)}</Text>}
       </StatusLine>
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
-      <SendingAccountAccess {...section} access={access} refused={refused} />
-      {bots.length > 0 ? (
-        bots.map(({ sender }) => (
-          <SingleSenderSettings
-            hookState={sender.enabled && !access.checking ? hookState : undefined}
-            key={sender.id}
-            workspaceId={workspace.id}
-            sender={sender}
-            canManage={canManage}
-          />
-        ))
-      ) : (
-        <>
-          <QueryBoundary
-            fallback={<TableSkeleton />}
-            errorTitle={t(($) => $.settings.integrations.loadError)}
-          >
-            <SenderSetupSections
-              workspace={workspace}
-              senders={senders}
-              steps={provider?.setupSteps ?? []}
-            />
-          </QueryBoundary>
-          <SendingAccountSenders {...section} />
-        </>
-      )}
+      <SendingAccountAccess {...section} access={access} />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.integrations.loadError)}
+      >
+        <SenderSetupSections
+          workspace={workspace}
+          senders={senders}
+          steps={provider?.setupSteps ?? []}
+        />
+      </QueryBoundary>
+      <SendingAccountSenders {...section} />
     </Stack>
   )
 }
