@@ -134,13 +134,20 @@ func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, erro
 	return hooked, nil
 }
 
-// SendingName is the display name of the Provider when it sends: its manifest gives a use schema for
-// a sending Capability. A Provider that is not installed, or sends nothing (a store, an event
-// source), says ok false.
-func (m *Module) SendingName(ctx context.Context, provider providers.ID) (name string, ok bool, err error) {
+// SendingProvider says whether a Provider sends and how it is named.
+type SendingProvider struct {
+	// Name is the Provider's display name, blank for a Provider that is not installed.
+	Name string
+	// Sends holds when the manifest gives a use schema for a sending Capability. A Provider that is not
+	// installed, or sends nothing (a store, an event source), does not send.
+	Sends bool
+}
+
+// SendingName reads whether the Provider sends, with its display name.
+func (m *Module) SendingName(ctx context.Context, provider providers.ID) (SendingProvider, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
-		return "", false, err
+		return SendingProvider{}, err
 	}
 	for i := range entries {
 		if entries[i].ProviderID != provider {
@@ -148,11 +155,11 @@ func (m *Module) SendingName(ctx context.Context, provider providers.ID) (name s
 		}
 		for _, channel := range channels.All() {
 			if capability, ok := SenderCapability(channel); ok && entries[i].UseSchemas[capability] != "" {
-				return entries[i].DisplayName, true, nil
+				return SendingProvider{Name: entries[i].DisplayName, Sends: true}, nil
 			}
 		}
 	}
-	return "", false, nil
+	return SendingProvider{}, nil
 }
 
 // BuiltInProviders are the Providers whose manifest says they are the app's own: a sender of one has

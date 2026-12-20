@@ -30,11 +30,11 @@ func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account conne
 // RequireFirstSender refuses to save an account of a Provider that sends without its first sender:
 // there is no half-saved account, so such an account is created with CreateAccount.
 func (m *Module) RequireFirstSender(ctx context.Context, provider providers.ID) error {
-	name, sends, err := m.providerCatalog.SendingName(ctx, provider)
-	if err != nil || !sends {
+	sending, err := m.providerCatalog.SendingName(ctx, provider)
+	if err != nil || !sending.Sends {
 		return err
 	}
-	return refuse(fieldname.Sender, i18n.ErrorsConnectionSenderRequired, map[string]any{providerKey: name})
+	return refuse(fieldname.Sender, i18n.ErrorsConnectionSenderRequired, map[string]any{providerKey: sending.Name})
 }
 
 // withPendingAccount marks the sender as one of the account its own transaction inserts: it names
