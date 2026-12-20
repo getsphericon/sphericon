@@ -29,7 +29,7 @@ func TestCatalogValidate(t *testing.T) {
 
 	require.ErrorIs(t, cat.Validate(providers.SMTP, nil), boom)
 	require.NoError(t, cat.Validate(providers.SES, nil), "no Validate hook means nothing to check")
-	assert.ErrorContains(t, cat.Validate(providers.Inbox, nil), "unknown provider")
+	assert.ErrorContains(t, cat.Validate(providers.Provider("made-up"), nil), "unknown provider")
 }
 
 func TestCatalogBuildEmail(t *testing.T) {
@@ -48,7 +48,8 @@ func TestCatalogBuildEmail(t *testing.T) {
 			Build:    func([]byte, messaging.Deps) (any, error) { return nil, boom },
 		},
 		messaging.ProviderDescriptor{
-			Provider: providers.Inbox,
+			Provider: providers.Provider("made-up"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return "not a sender", nil },
 		},
 	)
@@ -60,7 +61,7 @@ func TestCatalogBuildEmail(t *testing.T) {
 	_, err = cat.BuildEmail(providers.SES, nil, messaging.Deps{})
 	require.ErrorIs(t, err, boom)
 
-	_, err = cat.BuildEmail(providers.Inbox, nil, messaging.Deps{})
+	_, err = cat.BuildEmail(providers.Provider("made-up"), nil, messaging.Deps{})
 	require.ErrorContains(t, err, "did not build an EmailSender")
 
 	_, err = cat.BuildEmail(providers.Provider("missing"), nil, messaging.Deps{})

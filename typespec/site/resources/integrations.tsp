@@ -165,7 +165,6 @@ union SiteIntegrationConfig {
   smtp: SiteSmtpConfig,
   ses: SiteSesConfig,
   sesCompatible: SiteSesCompatibleConfig,
-  inbox: InboxConfig,
   telegram: SiteTelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
@@ -187,7 +186,6 @@ union SiteIntegrationConfigInput {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
   connectedSmtp: SiteConnectedSmtpConfigInput,
-  inbox: InboxConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   connectedSes: SiteConnectedSesConfigInput,
@@ -200,7 +198,7 @@ model SiteInboundInput {
   ...InboundInput;
 }
 
-/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
+/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name?: Name;

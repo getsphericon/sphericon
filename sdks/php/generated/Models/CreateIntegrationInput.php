@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
 */
 class CreateIntegrationInput implements BackedModel, Parsable 
 {
@@ -97,7 +97,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Gets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
      * @return bool|null
     */
     public function getIsDefault(): ?bool {
@@ -191,7 +191,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Sets the isDefault property value. Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
      * @param bool|null $value Value to set for the isDefault property.
     */
     public function setIsDefault(?bool $value): void {

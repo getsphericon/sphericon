@@ -6427,8 +6427,8 @@ export type CreateIntegrationConfigInput = ({
 } & ConnectedSmtpConfigInput) | ({
   kind: 'connectedSes';
 } & ConnectedSesConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
+  kind: 'generic';
+} & GenericConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
@@ -6437,7 +6437,7 @@ export type CreateIntegrationConfigInput = ({
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
  * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 export type CreateIntegrationInput = {
   /**
@@ -6446,7 +6446,7 @@ export type CreateIntegrationInput = {
   name: Name;
   enabled?: boolean;
   /**
-   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
    */
   isDefault?: boolean;
   /**
@@ -9856,6 +9856,56 @@ export type FrequencyCapMaxMessages = number;
 export type FrequencyCapPeriodMinutes = number;
 
 /**
+ * A sender of any Provider as returned.
+ */
+export type GenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+   */
+  values: SenderValues;
+  /**
+   * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+   */
+  address: string;
+};
+
+/**
+ * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+ */
+export type GenericConfigInput = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+   */
+  values: SenderValues;
+};
+
+/**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
  * API's read/write vocabulary. Token management scopes are deliberately absent,
  * so a connector can never mint further credentials.
@@ -10204,20 +10254,6 @@ export type InboundValues = {
 };
 
 /**
- * The Test inbox has no settings
- */
-export type InboxConfig = {
-  kind: 'inbox';
-};
-
-/**
- * The Test inbox takes no credentials: a Workspace has at most one
- */
-export type InboxConfigInput = {
-  kind: 'inbox';
-};
-
-/**
  * Instance activity actions recorded in the Workspace selected by Staff.
  * Only the Instance can write these actions. They enter the Activity Workspace as ordinary
  * Events and pass through its usual Rule, Automation and Webhook checks.
@@ -10294,8 +10330,8 @@ export type IntegrationConfig = ({
 } & SesConfig) | ({
   kind: 'sesCompatible';
 } & SesCompatibleConfig) | ({
-  kind: 'inbox';
-} & InboxConfig) | ({
+  kind: 'generic';
+} & GenericConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
@@ -10311,8 +10347,8 @@ export type IntegrationConfigInput = ({
 } & ConnectedSmtpConfigInput) | ({
   kind: 'connectedSes';
 } & ConnectedSesConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
+  kind: 'generic';
+} & GenericConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
@@ -10342,7 +10378,6 @@ export type IntegrationOptionDependencies = {
 export const IntegrationProvider = {
   SMTP: 'smtp',
   SES: 'ses',
-  INBOX: 'inbox',
   TELEGRAM: 'telegram',
   SMS: 'sms',
   GENERIC: 'generic'
@@ -14355,6 +14390,13 @@ export type SendTransactionalEmailInput = {
    * are kept by address.
    */
   track?: boolean;
+};
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export type SenderValues = {
+  [key: string]: string;
 };
 
 /**

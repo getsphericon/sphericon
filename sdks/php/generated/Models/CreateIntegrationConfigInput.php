@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, InboxConfigInput
+ * Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,8 +45,8 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
                 $result->setConnectedSmtpConfigInput(new ConnectedSmtpConfigInput());
             } else if ('connectedTelegram' === $mappingValue) {
                 $result->setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
-            } else if ('inbox' === $mappingValue) {
-                $result->setInboxConfigInput(new InboxConfigInput());
+            } else if ('generic' === $mappingValue) {
+                $result->setGenericConfigInput(new GenericConfigInput());
             }
         }
         return $result;
@@ -121,22 +121,22 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             return $this->getConnectedSmtpConfigInput()->getFieldDeserializers();
         } else if ($this->getConnectedTelegramConfigInput() !== null) {
             return $this->getConnectedTelegramConfigInput()->getFieldDeserializers();
-        } else if ($this->getInboxConfigInput() !== null) {
-            return $this->getInboxConfigInput()->getFieldDeserializers();
+        } else if ($this->getGenericConfigInput() !== null) {
+            return $this->getGenericConfigInput()->getFieldDeserializers();
         }
         return [];
     }
 
     /**
-     * Gets the InboxConfigInput property value. Composed type representation for type InboxConfigInput
-     * @return InboxConfigInput|null
+     * Gets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
+     * @return GenericConfigInput|null
     */
-    public function getInboxConfigInput(): ?InboxConfigInput {
-        $val = $this->getBackingStore()->get('inboxConfigInput');
-        if (is_null($val) || $val instanceof InboxConfigInput) {
+    public function getGenericConfigInput(): ?GenericConfigInput {
+        $val = $this->getBackingStore()->get('genericConfigInput');
+        if (is_null($val) || $val instanceof GenericConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'inboxConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'genericConfigInput'");
     }
 
     /**
@@ -152,8 +152,8 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             $writer->writeObjectValue(null, $this->getConnectedSmtpConfigInput());
         } else if ($this->getConnectedTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getConnectedTelegramConfigInput());
-        } else if ($this->getInboxConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getInboxConfigInput());
+        } else if ($this->getGenericConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getGenericConfigInput());
         }
     }
 
@@ -198,11 +198,11 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the InboxConfigInput property value. Composed type representation for type InboxConfigInput
-     * @param InboxConfigInput|null $value Value to set for the InboxConfigInput property.
+     * Sets the GenericConfigInput property value. Composed type representation for type GenericConfigInput
+     * @param GenericConfigInput|null $value Value to set for the GenericConfigInput property.
     */
-    public function setInboxConfigInput(?InboxConfigInput $value): void {
-        $this->getBackingStore()->set('inboxConfigInput', $value);
+    public function setGenericConfigInput(?GenericConfigInput $value): void {
+        $this->getBackingStore()->set('genericConfigInput', $value);
     }
 
 }

@@ -4049,7 +4049,6 @@ export default interface Resources {
       "installStatusUnavailable": "Website activity is unavailable",
       "installStatusWaiting": "No accepted website events in the last 24 hours",
       "integrations": {
-        "add": "Add integration",
         "advanced": "Advanced settings",
         "channels": {
           "email": "Email",
@@ -4076,7 +4075,6 @@ export default interface Resources {
         "deleteConsequence": "The provider stops sending and is deleted for good: it cannot be restored. What it already sent keeps its history and reports.",
         "deleteError": "Failed to delete the provider",
         "deleted": "Provider deleted",
-        "empty": "No providers connected yet",
         "feedback": {
           "missing": "Bounces and complaints are not configured",
           "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
@@ -4121,7 +4119,6 @@ export default interface Resources {
           "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one",
           "title": "Inbound callbacks: {{name}}"
         },
-        "inboxExplanation": "The Test inbox keeps every message it is given and delivers none. Read them on the Captured messages page. A workspace has one.",
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
@@ -4160,17 +4157,12 @@ export default interface Resources {
           "unlimitedWarning": "Set a limit that matches your provider account. Without a limit, a large send may be throttled or blocked by the provider."
         },
         "providers": {
-          "inbox": "Test inbox",
-          "inboxHint": "Keeps messages instead of sending them. No credentials.",
           "telegram": "Telegram bot"
         },
         "saved": "Provider saved",
         "senderStatus": {
-          "disable": "Disable sender",
           "disabled": "Disabled",
-          "enable": "Enable sender",
-          "enabled": "Enabled",
-          "updateError": "Failed to change sender status"
+          "enabled": "Enabled"
         },
         "smsCallbacks": {
           "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
@@ -4181,19 +4173,6 @@ export default interface Resources {
         "telegramWarning": {
           "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
           "title": "Connecting replaces the bot's webhook"
-        },
-        "testInbox": {
-          "defaultHint": "Make it the default to capture email that names no provider.",
-          "defaultWarningBody": "Email sent through the default is not delivered. It is captured in the Test inbox.",
-          "defaultWarningTitle": "The Test inbox is the default",
-          "off": "The Test inbox is off. Someone who can manage integrations can turn it on.",
-          "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
-          "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
-          "statusOff": "Off",
-          "statusOffDetail": "Captures no email",
-          "statusOn": "On",
-          "statusOnDetail": "Captures email instead of delivering it",
-          "turnOn": "Turn on"
         },
         "warnings": {
           "settingNotFound": {
@@ -4535,14 +4514,21 @@ export default interface Resources {
           "saved": "This submission saved an account."
         },
         "accounts": "Accounts",
+        "addNoun": "Add {{noun}}",
+        "addProvider": "Add provider",
         "addSender": "Add sender",
         "addSenderTo": "Add sender to {{name}}",
-        "authorization": "Authorization",
         "authorizationConfigured": "Configured",
         "authorizationRefused": "Authorization refused",
+        "builtIn": "Built-in",
         "channel": "Channel",
+        "channels": "Channels",
         "checkSavedSetup": "Check again",
         "chooseAccount": "Choose an existing account or connect another one.",
+        "columns": {
+          "provider": "Provider",
+          "status": "Status"
+        },
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
@@ -4551,6 +4537,7 @@ export default interface Resources {
           "submit": "Connect"
         },
         "connectAccount": "Connect a new account",
+        "connected": "Connected",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
         "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
@@ -4565,8 +4552,14 @@ export default interface Resources {
           "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
           "transactionalReady": "Ready for transactional email"
         },
+        "empty": "No sending providers",
+        "howToConnect": "How to connect {{provider}}",
         "messengers": "Messengers",
         "noAvailableProviders": "No sending providers are available.",
+        "noNouns": "No {{nouns}}",
+        "noSenders": "No senders",
+        "open": "View",
+        "pausedCount": "{{count, number}} paused" | "{{count, number}} paused",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
         "senderSetupRepair": {
@@ -4588,6 +4581,8 @@ export default interface Resources {
           "retryable": "This sender submission can be retried with the original settings.",
           "unconfirmed": "The Provider change could not be confirmed. Inspect the account to continue recovery."
         },
+        "senders": "Senders",
+        "sentLast24h": "Sent (24 h)",
         "setup": {
           "businessDetailsDone": "The postal address and the Consent statement are in place.",
           "businessDetailsTitle": "Business details for marketing email",
@@ -4607,6 +4602,13 @@ export default interface Resources {
         "setupRepairNotRequired": "This account has no unresolved sender setup",
         "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
+        "status": {
+          "attention": "{{count, number}} needs attention" | "{{count, number}} need attention",
+          "needsAttention": "Needs attention",
+          "off": "Off",
+          "ok": "OK",
+          "on": "On"
+        },
         "title": "Sending providers"
       },
       "sendingRules": {

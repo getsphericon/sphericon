@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @dataclass
 class CreateIntegrationInput(BackedModel, Parsable):
     """
-    Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+    Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -25,7 +25,7 @@ class CreateIntegrationInput(BackedModel, Parsable):
     enabled: Optional[bool] = None
     # The Inbound adapter to read provider callbacks with, and its settings.
     inbound: Optional[InboundInput] = None
-    # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+    # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
     is_default: Optional[bool] = None
     # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
     max_per_day: Optional[MaxPerDay] = None

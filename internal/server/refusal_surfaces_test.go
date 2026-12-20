@@ -260,32 +260,6 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 	}
 }
 
-func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
-	// Globex keeps its Test inbox (a fixture), so a second one is the conflict.
-	env := testhelper.Setup(t)
-	k := kindSurfaces{siteAnswer: &answer{}, extAnswer: &answer{}}
-	k.site = env.SiteActorVia(t, fixtures.OwnerJaneEmail, capture(k.siteAnswer))
-	k.ext = env.ExternalVia(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeIntegrationsWrite), capture(k.extAnswer))
-	inbox := siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(
-		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)}
-
-	// test writes: the site create of a second Test inbox is refused with 409 "at most one Test inbox"
-	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	// test writes: the API create of a second Test inbox is refused with 409 "at most one Test inbox"
-	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.CreateIntegrationConfigInput{
-		OneOf: externalapi.NewInboxConfigInputCreateIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
-	}}, externalapi.IntegrationsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
-
-	want := `{"code":"invalid_state","status":409,"title":"Conflict","detail":"a workspace has at most one Test inbox: use the one it has, or archive it first"}`
-	assert.Equal(t, http.StatusConflict, k.siteAnswer.status)
-	assert.JSONEq(t, want, k.siteAnswer.body)
-	assert.Equal(t, http.StatusConflict, k.extAnswer.status)
-	assert.JSONEq(t, want, k.extAnswer.body)
-}
-
 // Content that cannot render is the author's to fix: 400 with the reason, alike on both surfaces.
 func TestContentThatCannotRenderAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)

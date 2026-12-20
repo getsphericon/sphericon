@@ -79,14 +79,10 @@ var ErrNotFound = validation.NotFound("integrations: integration not found", i18
 // (ADR 0168) and does not move it. Nothing is written.
 var ErrRevisionChanged = validation.Conflict("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged).Coded(validation.CodeRevisionChanged)
 
-// ErrOneInbox means the Workspace already keeps a Test inbox: it has at most one (ADR 0058).
-var ErrOneInbox = validation.Conflict("a workspace has at most one Test inbox", i18n.ErrorsIntegrationOneInbox)
-
-// The unique constraints of the Integrations (ADR 0106): one default per channel and one kept
-// Test inbox per Workspace are refused; the ingest key is random.
+// The unique constraints of the Integrations (ADR 0106): one default per channel is refused; the
+// ingest key is random.
 var constraints = db.Declare(
 	db.Refusal("integration_workspace_id_channel", ErrDefaultConflict),
-	db.Refusal("integrations_one_inbox_per_workspace", ErrOneInbox),
 	db.Fault("integrations_ingest_key_key", "an ingest key is random (credentials.GenerateIngestKey)"),
 	db.Fault("integration_provider_state_integration_id_key", "a provider state is made once, with its Integration (Create)"),
 )
@@ -171,9 +167,6 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 // SMTPConfig and SESConfig are the write-side provider settings: the Connection that holds the
 // account's credentials, and what the sender adds to it.
 type (
-	// InboxConfig is the Test inbox's settings: it has none.
-	InboxConfig struct{}
-
 	SMTPConfig struct {
 		ConnectionID int64
 		From         string
@@ -192,7 +185,6 @@ type (
 type ConfigInput struct {
 	SMTP     *SMTPConfig
 	SES      *SESConfig
-	Inbox    *InboxConfig
 	Telegram *TelegramConfig
 	SMS      *SMSConfig
 	Generic  *GenericConfig
@@ -200,7 +192,7 @@ type ConfigInput struct {
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
 // Enabled defaults to true when nil; a nil Provider limit is no limit. The first Integration of a
-// Channel is its default whatever IsDefault says, but a Test inbox.
+// Channel is its default whatever IsDefault says, but a sender of a Built-in provider.
 type CreateInput struct {
 	Name         string
 	Enabled      *bool
@@ -330,7 +322,8 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return nil
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, provider: provider, channel: channel, managed: managed, setup: setup,
+		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil,
+		managed: managed, setup: setup,
 	}, insert)
 	if err != nil {
 		if undo != nil && setup == nil {
@@ -351,14 +344,16 @@ type senderWrite struct {
 	input    *CreateInput
 	provider providers.Provider
 	channel  channels.Channel
-	managed  *connections.PreparedManagedVonage
-	setup    *senderSetup
+	// builtIn is a sender of a Built-in provider: its Provider has no Connection to give it.
+	builtIn bool
+	managed *connections.PreparedManagedVonage
+	setup   *senderSetup
 }
 
 // writeSender holds the Workspace lock while choosing the default and committing the sender.
-// A Test inbox that does not request the default needs only its own transaction.
+// A sender of a Built-in provider that does not request the default needs only its own transaction.
 func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrite, insert func(*ent.Scoped, events.Enqueuer, func() (bool, error)) error) error {
-	if plan.input.IsDefault || plan.provider != providers.Inbox {
+	if plan.input.IsDefault || !plan.builtIn {
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
 		write := func() error {
@@ -371,7 +366,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 					plan.input.Config.SMS.ConnectionID = account.ID
 				}
 				err := insert(wl.Scope(), q, func() (bool, error) {
-					return prepareDefault(ctx, wl, plan.provider, plan.channel, plan.input.IsDefault)
+					return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
 				})
 				if errors.Is(err, errSenderRemotePlanned) {
 					return nil
@@ -814,8 +809,6 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (pr
 			Endpoint: strings.TrimSpace(account["endpoint"]), ConfigurationSet: set,
 		})
 		return providers.SES, providers.SES.Channel(), plaintext, err
-	case in.Inbox != nil:
-		return providers.Inbox, providers.Inbox.Channel(), []byte("{}"), nil
 	case in.SMS != nil:
 		plaintext, err := json.Marshal(smsroute.Config{Settings: connections.SMSSenderOptions{Settings: in.SMS.Settings}.Trimmed()})
 		return providers.SMS, providers.SMS.Channel(), plaintext, err
@@ -861,9 +854,8 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 			requiredField(fieldname.Region, c.Region, 1),
 			requiredField("accessKeyId", c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
-	case providers.Inbox, providers.Telegram, providers.SMS, providers.Generic:
-		// A Test inbox has no fields, and a bot's, an account's or a generic sender's are checked
-		// with its provider.
+	case providers.Telegram, providers.SMS, providers.Generic:
+		// A bot's, an account's or a generic sender's fields are checked with its provider.
 	}
 	return nil
 }
@@ -900,23 +892,21 @@ func defaultName(c RedactedConfig) string {
 			return u.Host
 		}
 		return "Amazon SES (" + c.SES.Region + ")"
-	case c.Inbox != nil:
-		return "Test inbox"
 	case c.Telegram != nil:
 		return "Telegram bot"
 	case c.SMS != nil:
 		return "SMS (" + c.SMS.Settings[providers.SMSSenderSetting] + ")"
 	case c.Generic != nil:
-		return cmp.Or(c.Generic.Address, string(c.Generic.ProviderID))
+		return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
 	}
 	return ""
 }
 
 // prepareDefault chooses the Channel's first Integration or a requested default, and clears any
-// previous default in the same locked transaction. A Test inbox is the default only when asked
-// (ADR 0058).
-func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, provider providers.Provider, channel channels.Channel, asked bool) (bool, error) {
-	if !asked && provider != providers.Inbox {
+// previous default in the same locked transaction. A Built-in provider's sender is the default only
+// when asked (ADR 0058 as amended by ADR 0319).
+func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, builtIn bool, channel channels.Channel, asked bool) (bool, error) {
+	if !asked && !builtIn {
 		kept, err := wl.Integration().Query().Where(integration.ChannelEQ(channel)).Exist(ctx)
 		if err != nil || kept {
 			return false, err
@@ -938,16 +928,12 @@ func configError(err error) error {
 type RedactedConfig struct {
 	SMTP     *RedactedSMTP
 	SES      *RedactedSES
-	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
 	SMS      *SMSConfig
 	Generic  *RedactedGeneric
 }
 
 type (
-	// RedactedInbox is the Test inbox's config: it has no field.
-	RedactedInbox struct{}
-
 	RedactedSMTP struct {
 		ConnectionID     int64
 		ExecutorProvider providers.ID
@@ -1030,11 +1016,6 @@ func redactSES(plaintext []byte) (RedactedConfig, error) {
 		Region: c.Region, From: c.From.String(), FromName: c.FromName, Endpoint: c.Endpoint, AccessKeyIDLast4: last4,
 		ConfigurationSet: c.ConfigurationSet, ConfigurationSetMissing: c.ConfigurationSetMissing,
 	}}, nil
-}
-
-// redactInbox is the read side of the Test inbox's config, which has no field.
-func redactInbox([]byte) (RedactedConfig, error) {
-	return RedactedConfig{Inbox: &RedactedInbox{}}, nil
 }
 
 // parseFrom is a provider's default From written in a config, in its Email case with its domain in

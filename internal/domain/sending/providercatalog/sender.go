@@ -28,6 +28,8 @@ type SenderUse struct {
 	Schema *Schema
 	// BuiltIn is the Provider's own flag: a sender of a Built-in provider has no Connection.
 	BuiltIn bool
+	// DisplayName is the Provider's name, which names a sender that has no address to be shown by.
+	DisplayName string
 }
 
 // SenderUse reads the use schema the Provider's manifest gives for the Channel. A Provider that
@@ -58,7 +60,7 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 		if err != nil || schema == nil {
 			return SenderUse{}, errSetupUnsupported
 		}
-		return SenderUse{Schema: schema, BuiltIn: entry.BuiltIn}, nil
+		return SenderUse{Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName}, nil
 	}
 	return SenderUse{}, errSetupUnsupported
 }

@@ -785,7 +785,7 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
 
 	denied := call(t, read, "integrations_create", map[string]any{
-		"name": "x", "config": map[string]any{"kind": "inbox"},
+		"name": "x", "config": map[string]any{"kind": "generic", "providerId": "inbox", "channel": "email", "values": map[string]any{}},
 	})
 	assert.True(t, denied.IsError, "integrations:write is required")
 

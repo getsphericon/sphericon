@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
+      # Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, GenericConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
       class IntegrationConfig
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -49,13 +49,13 @@ module Sphericon
           @backing_store.set("ConnectedTelegramConfig", value)
         end
 
-        # Composed type representation for type InboxConfig
-        def inbox_config
-          @backing_store.get("InboxConfig")
+        # Composed type representation for type GenericConfig
+        def generic_config
+          @backing_store.get("GenericConfig")
         end
 
-        def inbox_config=(value)
-          @backing_store.set("InboxConfig", value)
+        def generic_config=(value)
+          @backing_store.set("GenericConfig", value)
         end
 
         # Composed type representation for type SesCompatibleConfig
@@ -116,8 +116,8 @@ module Sphericon
             result.connected_smtp_config = Sphericon::Generated::Models::ConnectedSmtpConfig.new
           elsif mapping_value&.downcase == "connectedTelegram".downcase
             result.connected_telegram_config = Sphericon::Generated::Models::ConnectedTelegramConfig.new
-          elsif mapping_value&.downcase == "inbox".downcase
-            result.inbox_config = Sphericon::Generated::Models::InboxConfig.new
+          elsif mapping_value&.downcase == "generic".downcase
+            result.generic_config = Sphericon::Generated::Models::GenericConfig.new
           elsif mapping_value&.downcase == "sesCompatible".downcase
             result.ses_compatible_config = Sphericon::Generated::Models::SesCompatibleConfig.new
           elsif mapping_value&.downcase == "ses".downcase
@@ -131,7 +131,7 @@ module Sphericon
             result.connected_sms_config = Sphericon::Generated::Models::ConnectedSmsConfig.new
             result.connected_smtp_config = Sphericon::Generated::Models::ConnectedSmtpConfig.new
             result.connected_telegram_config = Sphericon::Generated::Models::ConnectedTelegramConfig.new
-            result.inbox_config = Sphericon::Generated::Models::InboxConfig.new
+            result.generic_config = Sphericon::Generated::Models::GenericConfig.new
             result.ses_compatible_config = Sphericon::Generated::Models::SesCompatibleConfig.new
             result.ses_config = Sphericon::Generated::Models::SesConfig.new
             result.smtp_config = Sphericon::Generated::Models::SmtpConfig.new
@@ -143,7 +143,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSesConfig"), @backing_store.get("ConnectedSmsConfig"), @backing_store.get("ConnectedSmtpConfig"), @backing_store.get("ConnectedTelegramConfig"), @backing_store.get("InboxConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig")) if @backing_store.get("ConnectedSesConfig") || @backing_store.get("ConnectedSmsConfig") || @backing_store.get("ConnectedSmtpConfig") || @backing_store.get("ConnectedTelegramConfig") || @backing_store.get("InboxConfig") || @backing_store.get("SesCompatibleConfig") || @backing_store.get("SesConfig") || @backing_store.get("SmtpConfig") || @backing_store.get("TelegramConfig")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ConnectedSesConfig"), @backing_store.get("ConnectedSmsConfig"), @backing_store.get("ConnectedSmtpConfig"), @backing_store.get("ConnectedTelegramConfig"), @backing_store.get("GenericConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig")) if @backing_store.get("ConnectedSesConfig") || @backing_store.get("ConnectedSmsConfig") || @backing_store.get("ConnectedSmtpConfig") || @backing_store.get("ConnectedTelegramConfig") || @backing_store.get("GenericConfig") || @backing_store.get("SesCompatibleConfig") || @backing_store.get("SesConfig") || @backing_store.get("SmtpConfig") || @backing_store.get("TelegramConfig")
 
           {}
         end
@@ -154,7 +154,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ConnectedSesConfig"), @backing_store.get("ConnectedSmsConfig"), @backing_store.get("ConnectedSmtpConfig"), @backing_store.get("ConnectedTelegramConfig"), @backing_store.get("InboxConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig")].compact
+          composed_values = [@backing_store.get("ConnectedSesConfig"), @backing_store.get("ConnectedSmsConfig"), @backing_store.get("ConnectedSmtpConfig"), @backing_store.get("ConnectedTelegramConfig"), @backing_store.get("GenericConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

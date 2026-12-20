@@ -126,25 +126,8 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 		return providerexecutor.SettingsIncompatible
 	}
 	for _, use := range row.Edges.Integrations {
-		switch use.Provider {
-		case providers.SMS:
-			if status := c.checkSMSUse(ctx, scope, check, from, use); status != "" {
-				return status
-			}
-		case providers.SES, providers.SMTP:
-			// Email routes store their settings in fixed app-owned formats.
-			if routeSetup(use.Provider) != check.kind || from != check.setup.Version ||
-				(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
-				return providerexecutor.SettingsIncompatible
-			}
-		case providers.Telegram:
-			if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
-				return providerexecutor.SettingsIncompatible
-			}
-		case providers.Inbox:
-			return providerexecutor.SettingsIncompatible
-		case providers.Generic:
-			// A generic sender keeps no setting of the account's, only its own values.
+		if status := c.checkUse(ctx, scope, check, from, use); status != "" {
+			return status
 		}
 	}
 	if from == check.setup.Version {
@@ -162,6 +145,28 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	return ""
 }
 
+// checkUse is whether one Integration that sends through the Connection still fits the candidate
+// settings.
+func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
+	switch use.Provider {
+	case providers.SMS:
+		return c.checkSMSUse(ctx, scope, check, from, use)
+	case providers.SES, providers.SMTP:
+		// Email routes store their settings in fixed app-owned formats.
+		if routeSetup(use.Provider) != check.kind || from != check.setup.Version ||
+			(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
+			return providerexecutor.SettingsIncompatible
+		}
+	case providers.Telegram:
+		if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
+			return providerexecutor.SettingsIncompatible
+		}
+	case providers.Generic:
+		// A generic sender keeps no setting of the account's, only its own values.
+	}
+	return ""
+}
+
 // routeSetup is the setup flow whose fixed-format settings an email or bot route of the provider
 // stores, empty for any other: an SMS route is checked against its use schema (checkSMSUse).
 func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
@@ -172,7 +177,7 @@ func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
 		return providercatalog.SetupSMTP
 	case providers.Telegram:
 		return providercatalog.SetupTelegram
-	case providers.SMS, providers.Inbox, providers.Generic:
+	case providers.SMS, providers.Generic:
 		return ""
 	}
 	return ""

@@ -10,12 +10,12 @@ if TYPE_CHECKING:
     from .connected_sms_config_input import ConnectedSmsConfigInput
     from .connected_smtp_config_input import ConnectedSmtpConfigInput
     from .connected_telegram_config_input import ConnectedTelegramConfigInput
-    from .inbox_config_input import InboxConfigInput
+    from .generic_config_input import GenericConfigInput
 
 @dataclass
 class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, InboxConfigInput
+    Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, GenericConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -28,8 +28,8 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     connected_smtp_config_input: Optional[ConnectedSmtpConfigInput] = None
     # Composed type representation for type ConnectedTelegramConfigInput
     connected_telegram_config_input: Optional[ConnectedTelegramConfigInput] = None
-    # Composed type representation for type InboxConfigInput
-    inbox_config_input: Optional[InboxConfigInput] = None
+    # Composed type representation for type GenericConfigInput
+    generic_config_input: Optional[GenericConfigInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateIntegrationConfigInput:
@@ -62,10 +62,10 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .connected_telegram_config_input import ConnectedTelegramConfigInput
 
             result.connected_telegram_config_input = ConnectedTelegramConfigInput()
-        elif mapping_value and mapping_value.casefold() == "inbox".casefold():
-            from .inbox_config_input import InboxConfigInput
+        elif mapping_value and mapping_value.casefold() == "generic".casefold():
+            from .generic_config_input import GenericConfigInput
 
-            result.inbox_config_input = InboxConfigInput()
+            result.generic_config_input = GenericConfigInput()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -77,7 +77,7 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .connected_sms_config_input import ConnectedSmsConfigInput
         from .connected_smtp_config_input import ConnectedSmtpConfigInput
         from .connected_telegram_config_input import ConnectedTelegramConfigInput
-        from .inbox_config_input import InboxConfigInput
+        from .generic_config_input import GenericConfigInput
 
         if self.connected_ses_config_input:
             return self.connected_ses_config_input.get_field_deserializers()
@@ -87,8 +87,8 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.connected_smtp_config_input.get_field_deserializers()
         if self.connected_telegram_config_input:
             return self.connected_telegram_config_input.get_field_deserializers()
-        if self.inbox_config_input:
-            return self.inbox_config_input.get_field_deserializers()
+        if self.generic_config_input:
+            return self.generic_config_input.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -107,7 +107,7 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.connected_smtp_config_input)
         elif self.connected_telegram_config_input is not None:
             writer.write_object_value(None, self.connected_telegram_config_input)
-        elif self.inbox_config_input is not None:
-            writer.write_object_value(None, self.inbox_config_input)
+        elif self.generic_config_input is not None:
+            writer.write_object_value(None, self.generic_config_input)
     
 

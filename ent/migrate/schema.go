@@ -2938,7 +2938,7 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "inbox", "telegram", "sms", "generic"}},
+		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "telegram", "sms", "generic"}},
 		{Name: "config_encrypted", Type: field.TypeString},
 		{Name: "inbound_adapter", Type: field.TypeString, Nullable: true},
 		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
@@ -2986,14 +2986,6 @@ var (
 				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
-				},
-			},
-			{
-				Name:    "integrations_one_inbox_per_workspace",
-				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[7]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "provider = 'inbox' AND discarded_at IS NULL",
 				},
 			},
 		},

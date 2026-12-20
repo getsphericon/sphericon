@@ -139,7 +139,7 @@ func TestSiteTestInboxTakesNoAdapter(t *testing.T) {
 	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Inbox"),
 		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
+			OneOf: inboxInput().OneOf,
 		},
 		Inbound: snsInbound(acmeTopic),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

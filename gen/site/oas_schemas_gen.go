@@ -33995,106 +33995,6 @@ func (s *InboundValues) init() InboundValues {
 	return m
 }
 
-// The Test inbox has no settings.
-// Ref: #/components/schemas/InboxConfig
-type InboxConfig struct {
-	Kind InboxConfigKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfig) GetKind() InboxConfigKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfig) SetKind(val InboxConfigKind) {
-	s.Kind = val
-}
-
-// The Test inbox takes no credentials: a Workspace has at most one.
-// Ref: #/components/schemas/InboxConfigInput
-type InboxConfigInput struct {
-	Kind InboxConfigInputKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfigInput) GetKind() InboxConfigInputKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfigInput) SetKind(val InboxConfigInputKind) {
-	s.Kind = val
-}
-
-type InboxConfigInputKind string
-
-const (
-	InboxConfigInputKindInbox InboxConfigInputKind = "inbox"
-)
-
-// AllValues returns all InboxConfigInputKind values.
-func (InboxConfigInputKind) AllValues() []InboxConfigInputKind {
-	return []InboxConfigInputKind{
-		InboxConfigInputKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigInputKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigInputKind) UnmarshalText(data []byte) error {
-	switch InboxConfigInputKind(data) {
-	case InboxConfigInputKindInbox:
-		*s = InboxConfigInputKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type InboxConfigKind string
-
-const (
-	InboxConfigKindInbox InboxConfigKind = "inbox"
-)
-
-// AllValues returns all InboxConfigKind values.
-func (InboxConfigKind) AllValues() []InboxConfigKind {
-	return []InboxConfigKind{
-		InboxConfigKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigKind) UnmarshalText(data []byte) error {
-	switch InboxConfigKind(data) {
-	case InboxConfigKindInbox:
-		*s = InboxConfigKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Instance activity actions recorded in the Workspace selected by Staff. Only the Instance can write
 // these actions. They enter the Activity Workspace as ordinary Events and pass through its usual Rule,
 // Automation and Webhook checks.
@@ -34494,7 +34394,6 @@ type IntegrationProvider string
 const (
 	IntegrationProviderSMTP     IntegrationProvider = "smtp"
 	IntegrationProviderSes      IntegrationProvider = "ses"
-	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderSMS      IntegrationProvider = "sms"
 	IntegrationProviderGeneric  IntegrationProvider = "generic"
@@ -34505,7 +34404,6 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 	return []IntegrationProvider{
 		IntegrationProviderSMTP,
 		IntegrationProviderSes,
-		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderSMS,
 		IntegrationProviderGeneric,
@@ -34518,8 +34416,6 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderSMTP:
 		return []byte(s), nil
 	case IntegrationProviderSes:
-		return []byte(s), nil
-	case IntegrationProviderInbox:
 		return []byte(s), nil
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
@@ -34540,9 +34436,6 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
-		return nil
-	case IntegrationProviderInbox:
-		*s = IntegrationProviderInbox
 		return nil
 	case IntegrationProviderTelegram:
 		*s = IntegrationProviderTelegram
@@ -76475,7 +76368,6 @@ type SiteCreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         SiteCreateIntegrationConfigInputSumType
 	SiteConnectedSmtpConfigInput SiteConnectedSmtpConfigInput
-	InboxConfigInput             InboxConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
@@ -76488,7 +76380,6 @@ type SiteCreateIntegrationConfigInputSumType string
 // Possible values for SiteCreateIntegrationConfigInputSumType.
 const (
 	SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "connectedSmtp"
-	InboxConfigInputSiteCreateIntegrationConfigInputSum             SiteCreateIntegrationConfigInputSumType = "inbox"
 	ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum      SiteCreateIntegrationConfigInputSumType = "connectedSms"
 	SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum  SiteCreateIntegrationConfigInputSumType = "connectedSes"
@@ -76498,11 +76389,6 @@ const (
 // IsSiteConnectedSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
 func (s SiteCreateIntegrationConfigInputSum) IsSiteConnectedSmtpConfigInput() bool {
 	return s.Type == SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum
-}
-
-// IsInboxConfigInput reports whether SiteCreateIntegrationConfigInputSum is InboxConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputSiteCreateIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether SiteCreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -76543,27 +76429,6 @@ func (s SiteCreateIntegrationConfigInputSum) GetSiteConnectedSmtpConfigInput() (
 func NewSiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum(v SiteConnectedSmtpConfigInput) SiteCreateIntegrationConfigInputSum {
 	var s SiteCreateIntegrationConfigInputSum
 	s.SetSiteConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetInboxConfigInput sets SiteCreateIntegrationConfigInputSum to InboxConfigInput.
-func (s *SiteCreateIntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputSiteCreateIntegrationConfigInputSum
-	s.InboxConfigInput = v
-}
-
-// GetInboxConfigInput returns InboxConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is InboxConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
-		return v, false
-	}
-	return s.InboxConfigInput, true
-}
-
-// NewInboxConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputSiteCreateIntegrationConfigInputSum(v InboxConfigInput) SiteCreateIntegrationConfigInputSum {
-	var s SiteCreateIntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
 	return s
 }
 
@@ -76651,11 +76516,11 @@ func NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(v SiteGenericC
 	return s
 }
 
-// Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test
-// inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is
-// refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before
-// the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before
-// the save.
+// Connect a provider from the console. The provider and channel are derived from `config.kind`. A
+// Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never
+// becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook
+// set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the
+// provider before the save.
 // Ref: #/components/schemas/SiteCreateIntegrationInput
 type SiteCreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
@@ -80574,7 +80439,6 @@ type SiteIntegrationConfigSum struct {
 	SiteSmtpConfig          SiteSmtpConfig
 	SiteSesConfig           SiteSesConfig
 	SiteSesCompatibleConfig SiteSesCompatibleConfig
-	InboxConfig             InboxConfig
 	SiteTelegramConfig      SiteTelegramConfig
 	ConnectedTelegramConfig ConnectedTelegramConfig
 	ConnectedSmsConfig      ConnectedSmsConfig
@@ -80591,7 +80455,6 @@ const (
 	SiteSmtpConfigSiteIntegrationConfigSum          SiteIntegrationConfigSumType = "smtp"
 	SiteSesConfigSiteIntegrationConfigSum           SiteIntegrationConfigSumType = "ses"
 	SiteSesCompatibleConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "sesCompatible"
-	InboxConfigSiteIntegrationConfigSum             SiteIntegrationConfigSumType = "inbox"
 	SiteTelegramConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "telegram"
 	ConnectedTelegramConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "connectedSms"
@@ -80617,11 +80480,6 @@ func (s SiteIntegrationConfigSum) IsSiteSesConfig() bool {
 // IsSiteSesCompatibleConfig reports whether SiteIntegrationConfigSum is SiteSesCompatibleConfig.
 func (s SiteIntegrationConfigSum) IsSiteSesCompatibleConfig() bool {
 	return s.Type == SiteSesCompatibleConfigSiteIntegrationConfigSum
-}
-
-// IsInboxConfig reports whether SiteIntegrationConfigSum is InboxConfig.
-func (s SiteIntegrationConfigSum) IsInboxConfig() bool {
-	return s.Type == InboxConfigSiteIntegrationConfigSum
 }
 
 // IsSiteTelegramConfig reports whether SiteIntegrationConfigSum is SiteTelegramConfig.
@@ -80730,27 +80588,6 @@ func (s SiteIntegrationConfigSum) GetSiteSesCompatibleConfig() (v SiteSesCompati
 func NewSiteSesCompatibleConfigSiteIntegrationConfigSum(v SiteSesCompatibleConfig) SiteIntegrationConfigSum {
 	var s SiteIntegrationConfigSum
 	s.SetSiteSesCompatibleConfig(v)
-	return s
-}
-
-// SetInboxConfig sets SiteIntegrationConfigSum to InboxConfig.
-func (s *SiteIntegrationConfigSum) SetInboxConfig(v InboxConfig) {
-	s.Type = InboxConfigSiteIntegrationConfigSum
-	s.InboxConfig = v
-}
-
-// GetInboxConfig returns InboxConfig and true boolean if SiteIntegrationConfigSum is InboxConfig.
-func (s SiteIntegrationConfigSum) GetInboxConfig() (v InboxConfig, ok bool) {
-	if !s.IsInboxConfig() {
-		return v, false
-	}
-	return s.InboxConfig, true
-}
-
-// NewInboxConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from InboxConfig.
-func NewInboxConfigSiteIntegrationConfigSum(v InboxConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetInboxConfig(v)
 	return s
 }
 

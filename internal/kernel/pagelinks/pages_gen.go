@@ -524,6 +524,11 @@ func WorkspacesWorkspaceIdSettingsSendingProvidersConnectProviderId(workspaceId,
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/connect/{providerId}").Link(workspaceId, providerId)
 }
 
+// WorkspacesWorkspaceIdSettingsSendingProvidersProviderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/$providerId.
+func WorkspacesWorkspaceIdSettingsSendingProvidersProviderId(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}").Link(workspaceId, providerId)
+}
+
 // WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId.
 func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderId(workspaceId, senderId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}").Link(workspaceId, senderId)
@@ -542,11 +547,6 @@ func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdDeliveryNotific
 // WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEdit is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/senders/$senderId/edit.
 func WorkspacesWorkspaceIdSettingsSendingProvidersSendersSenderIdEdit(workspaceId, senderId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/senders/{senderId}/edit").Link(workspaceId, senderId)
-}
-
-// WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/test-inbox.
-func WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/test-inbox").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsTeam is the link of the app's page /workspaces/$workspaceId/settings/team.

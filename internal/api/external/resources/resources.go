@@ -1560,6 +1560,9 @@ type Converter interface {
 	// goverter:enum:map SkipNotifyCap @panic
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
+	// goverter:map . Kind | genericConfigKind
+	// goverter:map ConnectionID ConnectionId | optEntityID
+	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -2750,8 +2753,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
 	case integrations.KindSES:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
-	case integrations.KindInbox:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
+	case integrations.KindGeneric:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
@@ -2968,3 +2971,7 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentE
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
+
+func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKind {
+	return externalapi.GenericConfigKindGeneric
+}

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
@@ -29,13 +30,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func inboxInput() siteapi.SiteCreateIntegrationConfigInput {
+// builtInInput is a sender of the Built-in provider with no Connection and no value.
+func builtInInput(providerID string) siteapi.SiteCreateIntegrationConfigInput {
 	return siteapi.SiteCreateIntegrationConfigInput{
-		OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{
-			Kind: siteapi.InboxConfigInputKindInbox,
+		OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteGenericConfigInput{
+			ProviderId: providerID, Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{},
 		}),
 	}
 }
+
+func inboxInput() siteapi.SiteCreateIntegrationConfigInput { return builtInInput(string(inbox.ID)) }
 
 func createInbox(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
@@ -135,12 +139,13 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 	created, err := createInbox(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	require.NoError(t, err)
-	assert.Equal(t, "inbox", created.Provider)
 	assert.Equal(t, siteapi.IntegrationChannelEmail, created.Channel)
 	assert.False(t, created.IsDefault, "a Test inbox never becomes the default by itself")
-	kind, ok := created.Config.OneOf.GetInboxConfig()
+	assert.Equal(t, "Test inbox", created.Name)
+	config, ok := created.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, siteapi.InboxConfigKindInbox, kind.Kind)
+	assert.Equal(t, string(inbox.ID), config.ProviderId)
+	assert.False(t, config.ConnectionId.IsSet(), "a Built-in provider's sender has no Connection")
 	defaults := env.Unscoped.Integration.Query().
 		Where(integration.WorkspaceID(fixtures.AcmeID), integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDsX(t.Context())
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
@@ -162,26 +167,54 @@ func TestSiteTestInboxCanBeChosenAsTheDefaultLikeAnyIntegration(t *testing.T) {
 	assert.True(t, row.IsDefault)
 }
 
-func TestSiteSecondTestInboxIsRefusedNamingTheRule(t *testing.T) {
-	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+// The first sender of a Channel becomes its default, unless the Provider is a Built-in one: real
+// sends never go to the Test inbox by accident. Setting it as the default by hand works (ADR 0319).
+func TestSiteFirstSenderOfAWorkspaceIsNotTheDefaultWhenItIsABuiltInProviders(t *testing.T) {
+	for name, tc := range map[string]struct {
+		provider string
+		env      func(t *testing.T) *testhelper.TestEnv
+	}{
+		"the Test inbox": {string(inbox.ID), func(t *testing.T) *testhelper.TestEnv {
+			t.Helper()
+			return testhelper.Setup(t)
+		}},
+		"a made-up Built-in provider": {testhelper.FixtureBuiltInProviderID, func(t *testing.T) *testhelper.TestEnv {
+			t.Helper()
+			return testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureBuiltInExecutor(t)))
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := tc.env(t)
+			c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+			workspace := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
 
-	// Globex keeps a Test inbox already.
-	_, err := createInbox(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
+			// test writes: the first email sender of the Workspace is the operation under test
+			created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: builtInInput(tc.provider)},
+				siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+			require.NoError(t, err)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, refused.Detail.Value, "at most one Test inbox")
+			assert.False(t, created.IsDefault, "a Built-in provider's sender is not the default by itself")
+			config, ok := created.Config.OneOf.GetSiteGenericConfig()
+			require.True(t, ok)
+			assert.False(t, config.ConnectionId.IsSet())
+			makeDefault(t, c, workspace, testhelper.Key(created.ID))
+			row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.ID))
+			assert.True(t, row.IsDefault, "setting it as the default by hand works")
+		})
+	}
 }
 
-func TestSiteDeletingATestInboxFreesThePlaceForAnother(t *testing.T) {
+func TestSiteCatalogListsTheTestInboxAsBuiltIn(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	err := jane.SiteIntegrationsDelete(t.Context(),
-		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.IntegrationGlobexInboxID)})
-	require.NoError(t, err)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err = createInbox(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
-	assert.NoError(t, err, "the deleted one frees the place")
+	catalog, err := c.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+
+	require.NoError(t, err)
+	entry, ok := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderId == string(inbox.ID) })
+	require.True(t, ok, "the Test inbox is a catalog entry like any adapter's")
+	assert.True(t, entry.BuiltIn)
+	assert.Contains(t, lo.Keys(entry.UseSchemas), "emailSend")
 }
 
 func TestSiteCapturedMessagesAreListedNewestFirstAndOnlyForTheOwnWorkspace(t *testing.T) {
