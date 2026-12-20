@@ -2,7 +2,6 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
-  handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
   handleSiteConnectionsDelete,
@@ -19,9 +18,6 @@ import {
   handleSiteDataSourcesList,
   handleSiteInstanceGetRelease,
   handleSiteIntegrationsList,
-  handleSiteSendingSetupCreateAccount,
-  handleSiteSendingSetupCreateKnownSender,
-  handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -31,7 +27,6 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
-import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
@@ -43,8 +38,6 @@ import { problem } from '../../../test/problem.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { docsLink } from '../../../utils/docs.ts'
-import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
 import { ConnectStorePage } from './connect-store.tsx'
 import { SendingProviderPage } from './sending-provider.tsx'
 
@@ -70,151 +63,6 @@ beforeEach(() => {
   )
 })
 
-test('validates the manifest fields and connects the account, its sender chosen on the next step', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const records: ConnectionResource[] = []
-  const authorization = { apiKey: 'fixture-key', apiSecret: 'fixture-secret', region: 'eu' }
-  const requested: unknown[] = []
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList(() => HttpResponse.json(records)),
-    handleSiteConnectionsCatalog({
-      body: [
-        siteProvider({
-          providerId: 'vonage',
-          displayName: 'Vonage',
-          description: 'Send SMS with your Vonage account.',
-          documentationUrl: '',
-          maturity: 'beta',
-          categories: ['messaging', 'sms'],
-          capabilities: ['smsSend'],
-          setup: 'accountSchema',
-          senderSetupMode: 'afterAccount',
-          logoHash: '',
-          accountSchema: JSON.stringify({
-            $schema: 'https://json-schema.org/draft/2020-12/schema',
-            type: 'object',
-            required: ['apiKey', 'apiSecret', 'region'],
-            properties: {
-              apiKey: { type: 'string', title: 'API key', writeOnly: true },
-              apiSecret: { type: 'string', title: 'API secret', writeOnly: true },
-              region: {
-                type: 'string',
-                title: 'Account region',
-                description: 'The region of the account.',
-                oneOf: [
-                  { const: 'eu', title: 'Europe' },
-                  { const: 'us', title: 'US' },
-                ],
-              },
-            },
-          }),
-          smsSendSchema: '',
-        }),
-      ],
-    }),
-    handleSiteSendingSetupCreateAccount(async ({ request }) => {
-      requested.push(await request.json())
-      const record = {
-        id: testId(12),
-        name: 'Test account',
-        providerId: 'vonage',
-        settingsVersion: 1,
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-        orderSubscriptionState: 'inactive' as const,
-        canSetPause: true,
-        canDelete: true,
-      }
-      records.push(record)
-      return HttpResponse.json({ state: 'saved', connectionId: record.id })
-    }),
-  )
-  const { screen, router } = await renderWithRouter(
-    <ConnectSendingProviderPage />,
-    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-  const dialog = screen
-  await expect.element(screen.getByRole('heading', { level: 1, name: 'Vonage' })).toBeVisible()
-  await expectAccessible()
-  await screen.getByRole('button', { name: 'Advanced settings' }).click()
-  await dialog.getByLabelText(/^Account name/).fill('Test account')
-  const key = dialog.getByLabelText(/^API key/)
-  await expect.element(key).toHaveAttribute('type', 'password')
-  await key.fill(authorization.apiKey)
-  await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
-  await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect
-    .element(dialog.getByText('Account region is required. Fill it in.'))
-    .toBeInTheDocument()
-  expect(requested).toEqual([])
-
-  const region = dialog.getByRole('combobox', { name: 'Account region' })
-  await expect.element(dialog.getByText('The region of the account.')).toBeVisible()
-  await region.click()
-  await screen.getByRole('option', { name: 'Europe' }).click()
-  await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      `/workspaces/${workspace.id}/settings/sending-providers/vonage/accounts/${testId(12)}/senders/new`,
-    )
-  expect(requested).toEqual([
-    { submissionId: expect.any(String), name: 'Test account', providerId: 'vonage', authorization },
-  ])
-})
-
-test('shows a credential the server refused under its field', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...vonage,
-          accountSchema: JSON.stringify({
-            $schema: 'https://json-schema.org/draft/2020-12/schema',
-            type: 'object',
-            required: ['apiKey'],
-            properties: { apiKey: { type: 'string', title: 'API key', writeOnly: true } },
-          }),
-        },
-      ],
-    }),
-    handleSiteSendingSetupCreateAccount(() =>
-      HttpResponse.json(
-        {
-          code: 'invalid_request',
-          status: 400,
-          title: 'Bad Request',
-          detail: 'check the apiKey',
-          errors: [
-            {
-              pointer: '/authorization/apiKey',
-              code: 'invalid_value',
-              detail: 'apiKey has characters or a form it may not have',
-            },
-          ],
-        },
-        { status: 400 },
-      ),
-    ),
-  )
-  const { screen } = await renderWithRouter(
-    <ConnectSendingProviderPage />,
-    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-  await screen.getByRole('button', { name: 'Advanced settings' }).click()
-  await screen.getByLabelText(/^Account name/).fill('Test account')
-  await screen.getByLabelText(/^API key/).fill('not a key')
-  await screen.getByRole('button', { name: 'Connect' }).click()
-  await expect
-    .element(screen.getByText('apiKey has characters or a form it may not have'))
-    .toBeVisible()
-})
-
 test('keeps blank credentials on edit and requires new credentials on creation', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const account: ConnectionResource = {
@@ -230,9 +78,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     canDelete: true,
   }
   const records = [account]
-  const added = { ...account, id: testId(13), name: 'Vonage' }
   const updated: unknown[] = []
-  const created: unknown[] = []
   worker.use(
     handleSiteInstanceGetRelease({ body: {} }),
     handleSiteConnectionsCatalog({
@@ -256,23 +102,11 @@ test('keeps blank credentials on edit and requires new credentials on creation',
       ],
     }),
     handleSiteConnectionsList(() => HttpResponse.json(records)),
-    handleSiteConnectionsGet({ body: added }),
-    handleSiteConnectionsCheck({
-      body: { access: 'available', permissions: [], features: [], warnings: [] },
-    }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
-    handleSiteAuditList(() => problem(402)),
     handleSiteConnectionsUpdate(async ({ request }) => {
       updated.push(await request.json())
       const edited = { ...account, name: 'Renamed account' }
       records.splice(0, 1, edited)
       return HttpResponse.json(edited)
-    }),
-    handleSiteSendingSetupCreateAccount(async ({ request }) => {
-      created.push(await request.json())
-      records.push(added)
-      return HttpResponse.json({ state: 'saved', connectionId: added.id })
     }),
     handleSiteWorkspacesList({ body: [workspace] }),
   )
@@ -295,120 +129,8 @@ test('keeps blank credentials on edit and requires new credentials on creation',
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
 
   await screen.getByRole('link', { name: 'Add account' }).first().click()
-  await screen.getByRole('button', { name: 'Connect a new account' }).click()
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Add account' })).toBeVisible()
   await expect.element(screen.getByLabelText(/^API key/)).toHaveValue('')
-  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect.element(screen.getByText('API key is required. Fill it in.')).toBeVisible()
-  expect(created).toEqual([])
-
-  await screen.getByLabelText(/^API key/).fill('new-key')
-  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect
-    .poll(() => created)
-    .toEqual([
-      {
-        name: 'Vonage',
-        providerId: 'vonage',
-        authorization: { apiKey: 'new-key' },
-        submissionId: expect.any(String),
-      },
-    ])
-  await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
-})
-
-test('offers known values by name, takes another one and links to the setup guide', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const requested: unknown[] = []
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        siteProvider({
-          providerId: 'ses',
-          displayName: 'Amazon SES',
-          description: 'Send email through Amazon SES.',
-          documentationUrl: '',
-          maturity: 'stable',
-          categories: ['messaging', 'email'],
-          capabilities: ['emailSend'],
-          setup: 'accountSchema',
-          logoHash: '',
-          accountSchema: JSON.stringify({
-            type: 'object',
-            required: ['region', 'port'],
-            properties: {
-              region: {
-                type: 'string',
-                title: 'Region',
-                examples: ['eu-central-1', 'us-east-1'],
-              },
-              port: {
-                type: 'string',
-                title: 'Port',
-                default: '587',
-                oneOf: [
-                  { const: '587', title: '587 (STARTTLS)' },
-                  { const: '465', title: '465 (TLS from the start)' },
-                ],
-              },
-            },
-          }),
-          smsSendSchema: '',
-          senderSetupMode: 'known',
-        }),
-      ],
-    }),
-    handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
-      requested.push(await request.json())
-      return HttpResponse.json({
-        state: 'connected',
-        connectionId: testId(12),
-        senderId: testId(1),
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <ConnectSendingProviderPage />,
-    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'ses' }),
-  )
-  const dialog = screen
-  await expect
-    .element(dialog.getByRole('link', { name: 'How to connect Amazon SES' }))
-    .toHaveAttribute('href', docsLink('integration-ses'))
-  await screen.getByRole('button', { name: 'Advanced settings' }).click()
-  await dialog.getByLabelText(/^Account name/).fill('Newsletters')
-  await expect.element(dialog.getByRole('combobox', { name: 'Port' })).toHaveValue('587 (STARTTLS)')
-
-  await dialog.getByRole('combobox', { name: 'Port' }).click()
-  await screen.getByRole('option', { name: '465 (TLS from the start)' }).click()
-  const region = dialog.getByRole('combobox', { name: 'Region' })
-  await expectAccessible()
-  await dialog.getByRole('textbox', { name: 'From address' }).fill('hi@example.com')
-  await region.fill('custom-region-9')
-  await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect
-    .poll(() => requested)
-    .toEqual([
-      {
-        name: 'Newsletters',
-        providerId: 'ses',
-        authorization: { region: 'custom-region-9', port: '465' },
-        submissionId: expect.any(String),
-        sender: {
-          name: '',
-          isDefault: false,
-          maxPerSecond: null,
-          maxPerDay: null,
-          config: {
-            kind: 'connectedSes',
-            from: 'hi@example.com',
-            fromName: '',
-            configurationSet: '',
-          },
-        },
-      },
-    ])
 })
 
 test('pauses an account and shows senders that block deletion', async () => {

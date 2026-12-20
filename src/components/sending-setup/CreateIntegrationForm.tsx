@@ -2,15 +2,14 @@ import { Alert, Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { placeFieldErrors, placeRefusals } from '../../forms/refusals.ts'
+import { placeRefusals } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteSendingSetupCreateSenderMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource } from '../../generated/site/types.gen.ts'
-import { zCreateSenderSetupInput } from '../../generated/site/zod.gen.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
@@ -40,15 +39,6 @@ export function CreateIntegrationForm({
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const saved = () => {
-    notify({
-      outcome: 'success',
-      title: t(($) => $.notifications.successTitle),
-      message: t(($) => $.settings.integrations.saved),
-    })
-    onDone()
-  }
   const setup = useSchemaParts()
   const smsSetup = { ...setup, schemaFor: () => smsSendSchema || undefined }
   const defaultValues = blankSender(tile, connection.id, smsSendSchema)
@@ -58,21 +48,11 @@ export function CreateIntegrationForm({
   const form = useAppForm({
     defaultValues,
     validators: {
-      onDynamic: zCreateSenderSetupInput.shape.sender,
+      onDynamic: zSiteCreateIntegrationInput,
+      // The server's refusals come back at the field they name.
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
         try {
-          const outcome = await save(value)
-          if (outcome.state === 'senderRequired') {
-            const { fields: refusals, unplaced } = placeFieldErrors(formApi, outcome.errors)
-            if (unplaced !== undefined) {
-              notify({
-                outcome: 'error',
-                title: t(($) => $.settings.integrations.createError),
-                message: Object.values(unplaced).flat()[0],
-              })
-            }
-            return { form: 'refused', fields: refusals }
-          }
+          await save(value)
           return undefined
         } catch (error) {
           return { form: 'refused', fields: placeRefusals(formApi, error).fields }
@@ -81,24 +61,17 @@ export function CreateIntegrationForm({
     },
   })
   const mutation = useResourceMutation({
-    mutation: siteSendingSetupCreateSenderMutation(),
+    mutation: siteIntegrationsCreateMutation(),
+    successMessage: t(($) => $.settings.integrations.saved),
     errorTitle: t(($) => $.settings.integrations.createError),
     form,
-    onDone: (outcome) => {
-      if (outcome.state === 'connected') {
-        saved()
-      }
-    },
+    onDone,
   })
-  const pending = mutation.isPending
-
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
-    return await mutation.mutateAsync({
-      path: { workspaceId },
-      body: { submissionId: crypto.randomUUID(), sender: body },
-    })
+    return await mutation.mutateAsync({ path: { workspaceId }, body })
   }
+  const pending = mutation.isPending
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 

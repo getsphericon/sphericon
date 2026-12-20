@@ -568,7 +568,7 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
   const smtp = modal.getByRole('link', { name: /^SMTP/ })
   await expect.element(smtp).toBeVisible()
   expect(linkTarget(smtp.element()).path).toBe(
-    '/workspaces/101/settings/sending-providers/connect/smtp',
+    '/workspaces/101/settings/sending-providers/smtp/accounts/new',
   )
 })
 

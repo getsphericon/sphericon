@@ -94,9 +94,6 @@
       "name": "Site Connections"
     },
     {
-      "name": "Site Sending Setup"
-    },
-    {
       "name": "Site Data sources"
     },
     {
@@ -10282,6 +10279,80 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connection-previews/sender-options": {
+      "post": {
+        "operationId": "SiteConnections_previewSenderOptions",
+        "description": "Read the sender choices the given access would offer, before any account is saved: nothing is stored.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOptionsPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewSenderOptionsInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/connections": {
       "get": {
         "operationId": "SiteConnections_list",
@@ -10345,7 +10416,7 @@
       },
       "post": {
         "operationId": "SiteConnections_create",
-        "description": "Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.",
+        "description": "Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceParentKey"
@@ -10403,7 +10474,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateConnectionInput"
+                "$ref": "#/components/schemas/SiteCreateConnectionInput"
               }
             }
           }
@@ -11448,138 +11519,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetConnectionPauseInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/connections/{id}/setup-repair": {
-      "get": {
-        "operationId": "SiteSendingSetup_repairStatus",
-        "description": "Find an unresolved sender setup on the exact saved Connection.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupRepairStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "x-required-permissions": ["integrations:manage"]
-      },
-      "post": {
-        "operationId": "SiteSendingSetup_repair",
-        "description": "Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteCreateIntegrationInput"
               }
             }
           }
@@ -21606,308 +21545,6 @@
           }
         },
         "x-required-permissions": ["workspace:update"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/account-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createAccount",
-        "description": "Save one account for a sender whose choices require authorization first.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAccountSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/known-sender-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createKnownSender",
-        "description": "Save one account and its known first sender.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateKnownSenderSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/sender-submissions": {
-      "post": {
-        "operationId": "SiteSendingSetup_createSender",
-        "description": "Save a sender on an existing Connection.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSenderSetupInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}": {
-      "get": {
-        "operationId": "SiteSendingSetup_outcome",
-        "description": "Recover the outcome of a sending setup submission made by the current caller.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "operation",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SendingSetupOperation"
-            }
-          },
-          {
-            "name": "submissionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SendingSetupSubmissionID"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "x-required-permissions": ["integrations:manage"]
       }
     },
     "/workspaces/{workspaceId}/setup-checklist": {
@@ -33919,25 +33556,6 @@
         "pattern": "^[A-Z]{2}$",
         "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
       },
-      "CreateAccountSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "name", "providerId", "authorization"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "name": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "providerId": {
-            "type": "string"
-          },
-          "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
-          }
-        },
-        "additionalProperties": false
-      },
       "CreateAutomationInput": {
         "type": "object",
         "required": ["name", "trigger"],
@@ -34038,8 +33656,7 @@
               "apiSecret": "example-secret"
             }
           }
-        ],
-        "additionalProperties": false
+        ]
       },
       "CreateContactInput": {
         "type": "object",
@@ -34287,28 +33904,6 @@
           }
         ]
       },
-      "CreateKnownSenderSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "name", "providerId", "authorization", "sender"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "name": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "providerId": {
-            "type": "string"
-          },
-          "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
-          },
-          "sender": {
-            "$ref": "#/components/schemas/KnownSenderSetupInput"
-          }
-        },
-        "additionalProperties": false
-      },
       "CreateRuleInput": {
         "type": "object",
         "required": ["name", "triggerEvents"],
@@ -34386,19 +33981,6 @@
             }
           }
         ],
-        "additionalProperties": false
-      },
-      "CreateSenderSetupInput": {
-        "type": "object",
-        "required": ["submissionId", "sender"],
-        "properties": {
-          "submissionId": {
-            "$ref": "#/components/schemas/SendingSetupSubmissionID"
-          },
-          "sender": {
-            "$ref": "#/components/schemas/SiteCreateIntegrationInput"
-          }
-        },
         "additionalProperties": false
       },
       "CreateSendingDomainInput": {
@@ -37812,6 +37394,172 @@
         "description": "A test of one property of the Event or line a filter is about, its key in a field of its own,\nso a key holding a dot is one key. It names no subject: a filter tests the one object it is\nabout.",
         "additionalProperties": false
       },
+      "FirstSenderConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FirstSenderSmtpConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderSesConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderSmsConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderTelegramConfig"
+          },
+          {
+            "$ref": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "connectedSmtp": "#/components/schemas/FirstSenderSmtpConfig",
+            "connectedSes": "#/components/schemas/FirstSenderSesConfig",
+            "connectedSms": "#/components/schemas/FirstSenderSmsConfig",
+            "connectedTelegram": "#/components/schemas/FirstSenderTelegramConfig",
+            "generic": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        },
+        "description": "A sender whose Connection is the one being created with it."
+      },
+      "FirstSenderGenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderInput": {
+        "type": "object",
+        "required": ["config"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether it may be used for sending; true when omitted"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
+          },
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+          },
+          "config": {
+            "$ref": "#/components/schemas/FirstSenderConfigInput"
+          }
+        },
+        "description": "The first sender of a new account: a sender whose Connection is the account the request creates.",
+        "additionalProperties": false
+      },
+      "FirstSenderSesConfig": {
+        "type": "object",
+        "required": ["kind", "from", "fromName", "configurationSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderSmsConfig": {
+        "type": "object",
+        "required": ["kind", "settings"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderSmtpConfig": {
+        "type": "object",
+        "required": ["kind", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderTelegramConfig": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
       "FontFamily": {
         "type": "string",
         "maxLength": 200,
@@ -38703,77 +38451,6 @@
       "KeptSecret": {
         "type": "string",
         "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
-      },
-      "KnownSenderConfigInput": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SetupSmtpSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupSesSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupSmsSenderConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SetupTelegramSenderConfig"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "connectedSmtp": "#/components/schemas/SetupSmtpSenderConfig",
-            "connectedSes": "#/components/schemas/SetupSesSenderConfig",
-            "connectedSms": "#/components/schemas/SetupSmsSenderConfig",
-            "connectedTelegram": "#/components/schemas/SetupTelegramSenderConfig"
-          }
-        },
-        "description": "A sender whose Connection will be supplied by this submission."
-      },
-      "KnownSenderSetupInput": {
-        "type": "object",
-        "required": ["config"],
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Name",
-            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether it may be used for sending; true when omitted"
-          },
-          "isDefault": {
-            "type": "boolean",
-            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
-          },
-          "maxPerSecond": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerSecond"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
-          },
-          "config": {
-            "$ref": "#/components/schemas/KnownSenderConfigInput"
-          }
-        },
-        "additionalProperties": false
       },
       "LegalDocumentLabel": {
         "type": "string",
@@ -41710,6 +41387,23 @@
         "type": "string",
         "enum": ["sent", "deferred", "skipped"]
       },
+      "PreviewSenderOptionsInput": {
+        "type": "object",
+        "required": ["providerId", "authorization", "lookup"],
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "lookup": {
+            "$ref": "#/components/schemas/ConnectionOptionsInput"
+          }
+        },
+        "description": "The access of an account that is not saved yet, and what to look up with it.",
+        "additionalProperties": false
+      },
       "PreviewText": {
         "type": "string",
         "maxLength": 500,
@@ -44052,192 +43746,6 @@
           }
         ]
       },
-      "SendingSetupConnected": {
-        "type": "object",
-        "required": ["state", "connectionId", "senderId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["connected"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "senderId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupExpired": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["expired"]
-          }
-        }
-      },
-      "SendingSetupMissing": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["missing"]
-          }
-        }
-      },
-      "SendingSetupOperation": {
-        "type": "string",
-        "enum": ["account", "sender", "knownSender"]
-      },
-      "SendingSetupOutcome": {
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SendingSetupMissing"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupPending"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupRetryable"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupSaved"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupRejected"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupExpired"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupConnected"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupSenderRequired"
-          },
-          {
-            "$ref": "#/components/schemas/SendingSetupUnconfirmed"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "state",
-          "mapping": {
-            "missing": "#/components/schemas/SendingSetupMissing",
-            "pending": "#/components/schemas/SendingSetupPending",
-            "retryable": "#/components/schemas/SendingSetupRetryable",
-            "saved": "#/components/schemas/SendingSetupSaved",
-            "rejected": "#/components/schemas/SendingSetupRejected",
-            "expired": "#/components/schemas/SendingSetupExpired",
-            "connected": "#/components/schemas/SendingSetupConnected",
-            "senderRequired": "#/components/schemas/SendingSetupSenderRequired",
-            "unconfirmed": "#/components/schemas/SendingSetupUnconfirmed"
-          }
-        }
-      },
-      "SendingSetupPending": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["pending"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupRejected": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["rejected"]
-          }
-        }
-      },
-      "SendingSetupRepairStatus": {
-        "type": "object",
-        "required": ["required"],
-        "properties": {
-          "required": {
-            "type": "boolean",
-            "description": "The Connection has an unresolved sender setup attempt."
-          }
-        }
-      },
-      "SendingSetupRetryable": {
-        "type": "object",
-        "required": ["state"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["retryable"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupSaved": {
-        "type": "object",
-        "required": ["state", "connectionId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["saved"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
-      "SendingSetupSenderRequired": {
-        "type": "object",
-        "required": ["state", "connectionId", "errors"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["senderRequired"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "description": "Safe field reasons from a refused sender setup."
-          }
-        }
-      },
-      "SendingSetupSubmissionID": {
-        "type": "string",
-        "format": "uuid",
-        "description": "The opaque ID minted by the console for one sending setup submission."
-      },
-      "SendingSetupUnconfirmed": {
-        "type": "object",
-        "required": ["state", "connectionId"],
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": ["unconfirmed"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          }
-        }
-      },
       "SendingSource": {
         "type": "object",
         "required": ["kind"],
@@ -45056,72 +44564,6 @@
             "permission": "webhooks:manage"
           }
         ]
-      },
-      "SetupSesSenderConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupSmsSenderConfig": {
-        "type": "object",
-        "required": ["kind", "settings"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSms"]
-          },
-          "settings": {
-            "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupSmtpSenderConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "SetupTelegramSenderConfig": {
-        "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedTelegram"]
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
       },
       "SigningSecret": {
         "type": "string",
@@ -49100,6 +48542,26 @@
           }
         },
         "description": "The fields every Channel's create takes beside its content (ADR 0210)"
+      },
+      "SiteCreateConnectionInput": {
+        "type": "object",
+        "required": ["name", "providerId", "authorization"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/FirstSenderInput"
+          }
+        },
+        "description": "Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.",
+        "additionalProperties": false
       },
       "SiteCreateContactInput": {
         "type": "object",

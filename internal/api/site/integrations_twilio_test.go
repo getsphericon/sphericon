@@ -22,7 +22,7 @@ func siteTwilioAccount(t *testing.T, c *siteapi.Client, workspace siteapi.Entity
 		settings["apiKeySid"], settings["apiKeySecret"] = key.SID, key.Secret
 	}
 	// test writes: authorize the account against which this test verifies sender setup.
-	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Acme SMS", ProviderId: "twilio", Authorization: settings,
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)

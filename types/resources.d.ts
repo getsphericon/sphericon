@@ -3775,7 +3775,6 @@ export default interface Resources {
         "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
-        "pendingSenderSetup": "Repair the unresolved sender setup before removing this connection",
         "remove": "Delete connection",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
@@ -4055,7 +4054,6 @@ export default interface Resources {
           "sms": "SMS",
           "telegram": "Telegram"
         },
-        "create": "Connect provider",
         "createError": "Failed to save provider",
         "credentials": {
           "attachAccount": "Choose the account this sender will use.",
@@ -4492,18 +4490,6 @@ export default interface Resources {
           "title": "Sending account",
           "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
         },
-        "accountSubmission": {
-          "checking": "Checking this account submission.",
-          "expired": "This submission has expired. Check your saved accounts before starting over.",
-          "failed": "The account submission could not be checked. Check again.",
-          "inspectAccounts": "Inspect saved accounts",
-          "missing": "This submission has no saved account yet.",
-          "pending": "This account submission is still in progress.",
-          "rejected": "The Provider refused the credentials. Start over with corrected credentials.",
-          "retry": "Retry this submission",
-          "retryable": "This account submission can be retried with the original details.",
-          "saved": "This submission saved an account."
-        },
         "accounts": "Accounts",
         "addNoun": "Add {{noun}}",
         "addProvider": "Add provider",
@@ -4513,8 +4499,6 @@ export default interface Resources {
         "builtIn": "Built-in",
         "channel": "Channel",
         "channels": "Channels",
-        "checkSavedSetup": "Check again",
-        "chooseAccount": "Choose an existing account or connect another one.",
         "columns": {
           "provider": "Provider",
           "status": "Status"
@@ -4522,11 +4506,9 @@ export default interface Resources {
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-          "bots": "Connected bots",
           "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
           "submit": "Connect"
         },
-        "connectAccount": "Connect a new account",
         "connected": "Connected",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
@@ -4545,20 +4527,18 @@ export default interface Resources {
         "empty": "No sending providers",
         "howToConnect": "How to connect {{provider}}",
         "messengers": "Messengers",
+        "newAccount": {
+          "access": "Access",
+          "firstSender": "First sender",
+          "next": "Next",
+          "title": "Add account"
+        },
         "noAvailableProviders": "No sending providers are available.",
         "noNouns": "No {{nouns}}",
         "noSenders": "No senders",
         "open": "View",
         "pausedCount": "{{count, number}} paused" | "{{count, number}} paused",
-        "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
-        "senderSubmission": {
-          "connected": "This submission saved a sender. Check its readiness on the account.",
-          "correct": "Correct sender settings",
-          "inspect": "Inspect the account and its senders",
-          "rejected": "The sender was refused. Correct its settings and submit again.",
-          "unconfirmed": "The Provider change could not be confirmed. Inspect the account to continue recovery."
-        },
         "senders": "Senders",
         "sentLast24h": "Sent (24 h)",
         "setup": {
@@ -4577,7 +4557,6 @@ export default interface Resources {
           "transactionalNotReady": "Not ready for transactional email"
         },
         "setupSender": "Set up sender",
-        "startSetupOver": "Start a new attempt",
         "status": {
           "attention": "{{count, number}} needs attention" | "{{count, number}} need attention",
           "needsAttention": "Needs attention",

@@ -387,15 +387,11 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
-	pending, err := hasRemoteSetup(ctx, s, id)
-	if err != nil {
-		return Dependencies{}, err
-	}
 	hasOrderSubscription := orderSubscriptionInUse(current)
 	return Dependencies{
 		Senders:           rows,
 		OrderSubscription: hasOrderSubscription,
-		DeleteBlockedBy:   deleteBlocker(current, len(rows) > 0 || pending),
+		DeleteBlockedBy:   deleteBlocker(current, len(rows) > 0),
 	}, nil
 }
 
@@ -415,11 +411,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		pending, err := hasRemoteSetup(ctx, scope, id)
-		if err != nil {
-			return err
-		}
-		switch deleteBlocker(current, used || pending) {
+		switch deleteBlocker(current, used) {
 		case DeleteBlockerManaged:
 			return errManagedAction
 		case DeleteBlockerOrderSubscription, DeleteBlockerSenders:
@@ -453,4 +445,11 @@ func orderSubscriptionInUse(current *ent.Connection) bool {
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {
 	return s.Integration().Query().Where(integration.ConnectionIDEQ(id))
+}
+
+// Withdraw physically removes an account whose creation was not completed: one saved for a first
+// sender that was then refused. It has no sender, order subscription or history, so nothing refers
+// to it.
+func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, id int64) error {
+	return s.Connection().PurgeOneID(id).Exec(ctx)
 }

@@ -62,7 +62,7 @@ func TestSiteConnectionRefusesCredentialsTheProviderRejectsAtCreation(t *testing
 	before, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: acme})
 	require.NoError(t, err)
 
-	_, err = owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	_, err = owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Refused account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
@@ -94,7 +94,7 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 			acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 			// test writes: the account is saved although the check could not confirm it.
-			created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+			created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 				ProviderId:    "vonage",
 				Name:          "Unconfirmed account",
 				Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},

@@ -7,8 +7,7 @@ import {
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
   handleSiteConnectionsUpdate,
-  handleSiteSendingSetupCreateSender,
-  handleSiteSendingSetupRepairStatus,
+  handleSiteIntegrationsCreate,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -135,9 +134,6 @@ async function mount(
     handleSiteAuditList(() => problem(402)),
     ...extra,
     catalog,
-    handleSiteSendingSetupRepairStatus(({ params }) =>
-      params.id === record.id ? HttpResponse.json({ required: false }) : problem(404),
-    ),
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
   )
@@ -397,16 +393,11 @@ test('says that an account without senders has none and adds a sender on the acc
       handleSiteConnectionsCheck({ body: available }),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
       handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteSendingSetupCreateSender(async ({ request }) => {
-        const { sender: input } = await request.json()
-        bodies.push(input)
+      handleSiteIntegrationsCreate(async ({ request }) => {
+        bodies.push(await request.json())
         const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
         records.push(added)
-        return HttpResponse.json({
-          state: 'connected',
-          connectionId: account.id,
-          senderId: added.id,
-        })
+        return HttpResponse.json(added, { status: 201 })
       }),
     ],
   )

@@ -88,7 +88,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -1101,21 +1100,6 @@ func (_c *WorkspaceCreate) AddSendingDomains(v ...*SendingDomain) *WorkspaceCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddSendingDomainIDs(ids...)
-}
-
-// AddSendingSetupSubmissionIDs adds the "sending_setup_submissions" edge to the SendingSetupSubmission entity by IDs.
-func (_c *WorkspaceCreate) AddSendingSetupSubmissionIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddSendingSetupSubmissionIDs(ids...)
-	return _c
-}
-
-// AddSendingSetupSubmissions adds the "sending_setup_submissions" edges to the SendingSetupSubmission entity.
-func (_c *WorkspaceCreate) AddSendingSetupSubmissions(v ...*SendingSetupSubmission) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddSendingSetupSubmissionIDs(ids...)
 }
 
 // AddJoinDomainIDs adds the "join_domains" edge to the JoinDomain entity by IDs.
@@ -3000,22 +2984,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sendingdomain.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.SendingSetupSubmissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.SendingSetupSubmissionsTable,
-			Columns: []string{workspace.SendingSetupSubmissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

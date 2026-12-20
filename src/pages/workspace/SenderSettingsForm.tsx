@@ -101,6 +101,7 @@ export function SenderSettingsForm({
             workspaceId={workspaceId}
             section="all"
             fixedConnection={false}
+            access={undefined}
             smsSetup={senderSetup}
           />
           <FromNameField form={form} fields={{ config: 'config' }} section="all" />

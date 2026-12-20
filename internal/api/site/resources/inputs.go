@@ -78,7 +78,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
@@ -141,7 +140,7 @@ import (
 // goverter:extend inboundPtrIn
 // goverter:extend inboundPatch
 // goverter:extend integrationCreateConfigIn
-// goverter:extend knownSenderConfigIn
+// goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend int32ToInt
@@ -201,22 +200,17 @@ type Inputs interface {
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID
-	ConnectionCreate(input *siteapi.CreateConnectionInput) connections.CreateInput
+	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
-	// goverter:map ProviderId ProviderID
-	AccountSetupCreate(input *siteapi.CreateAccountSetupInput) connections.CreateInput
-
-	// goverter:map . Account
-	KnownSenderSetup(source *siteapi.CreateKnownSenderSetupInput) (integrations.KnownSenderInput, error)
-
-	// goverter:map ProviderId ProviderID
-	KnownSenderAccount(source siteapi.CreateKnownSenderSetupInput) connections.CreateInput
-
+	// The first sender's Inbound adapter is set on the account's page, after the account exists.
 	// goverter:ignore Inbound
-	KnownSenderCreate(source siteapi.KnownSenderSetupInput) (integrations.CreateInput, error)
+	FirstSenderCreate(source siteapi.FirstSenderInput) (integrations.CreateInput, error)
 
-	// goverter:enum:transform value
-	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetup.Operation
+	// goverter:map ProviderId Provider
+	// goverter:map Lookup.Dependencies.Value Dependencies
+	// goverter:map Lookup.Search Search
+	// goverter:map Lookup.PageToken PageToken
+	PreviewSenderOptions(input *siteapi.PreviewSenderOptionsInput) connections.PreviewSenderOptionsInput
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -1505,22 +1499,27 @@ func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.
 	}}
 }
 
-// knownSenderConfigIn maps settings supplied before a Connection exists.
-func knownSenderConfigIn(in siteapi.KnownSenderConfigInput) (integrations.ConfigInput, error) {
+// firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
+func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case siteapi.SetupSesSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSesSenderConfig
+	case siteapi.FirstSenderSesConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderSesConfig
 		return integrations.ConfigInput{SES: &integrations.SESConfig{
 			From: string(cfg.From), FromName: cfg.FromName, ConfigurationSet: string(cfg.ConfigurationSet),
 		}}, nil
-	case siteapi.SetupSmsSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSmsSenderConfig
+	case siteapi.FirstSenderSmsConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderSmsConfig
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{Settings: cfg.Settings}}, nil
-	case siteapi.SetupSmtpSenderConfigKnownSenderConfigInputSum:
-		cfg := in.OneOf.SetupSmtpSenderConfig
+	case siteapi.FirstSenderSmtpConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderSmtpConfig
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case siteapi.SetupTelegramSenderConfigKnownSenderConfigInputSum:
+	case siteapi.FirstSenderTelegramConfigFirstSenderConfigInputSum:
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}}, nil
+	case siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum:
+		cfg := in.OneOf.FirstSenderGenericConfig
+		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

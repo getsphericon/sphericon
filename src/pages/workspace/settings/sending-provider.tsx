@@ -41,7 +41,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
-import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
+import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SenderRowActions } from './SenderRowActions.tsx'
@@ -139,7 +139,7 @@ function AddAccount({
   const { t } = useTranslation()
   return (
     <AddButtonLink
-      to={connectRoute.to}
+      to={newAccountRoute.to}
       params={{ workspaceId, providerId: provider.providerId }}
       label={t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
     />
@@ -229,7 +229,7 @@ function AccountsTable({
             <EmptyState.Actions>
               <ButtonLink
                 variant="default"
-                to={connectRoute.to}
+                to={newAccountRoute.to}
                 params={{ workspaceId, providerId: provider.providerId }}
               >
                 {t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}

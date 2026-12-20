@@ -53,7 +53,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	require.Equal(t, siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount), catalog[0].SenderSetupMode)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"dependsOn": ["region"]`)
 	// test writes: configure an account for the dependent sender setup.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
@@ -93,7 +93,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: configure an account for the dependent sender setup.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId: "vonage", Name: "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
@@ -119,7 +119,7 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: configure a Vonage account for its sender.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId: "vonage", Name: "Sender fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
