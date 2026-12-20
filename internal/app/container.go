@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -1036,7 +1037,10 @@ var contentPackage = do.Package(
 var sendingPackage = do.Package(
 	// The handler that passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
 	do.Lazy(func(i do.Injector) (*inboundhandler.Handler, error) {
-		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
+		if err != nil {
+			return nil, err
+		}
 		return inboundhandler.New(callbacks), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
@@ -1203,7 +1207,10 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		hooks := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		hooks, err := executorAs[providerexec.HookConfigurer](i)
+		if err != nil {
+			return nil, err
+		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
@@ -1219,13 +1226,19 @@ var sendingPackage = do.Package(
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
-		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
+		if err != nil {
+			return nil, err
+		}
 		return callbackinterpretation.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i),
 			callbacks), nil
 	}),
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.OrderHooks, error) {
-		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
+		if err != nil {
+			return nil, err
+		}
 		return callbackinterpretation.NewOrderHooks(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks, do.MustInvoke[Clock](i)), nil
 	}),
@@ -1837,4 +1850,14 @@ func licenseFeatureOf(f licensekey.Feature) instancestates.LicenseFeature {
 		return instancestates.LicenseStaff
 	}
 	panic("app: unknown License feature " + string(f))
+}
+
+// executorAs is the Provider executor as one of its capabilities. Every executor the app runs has them
+// all, so one without it is a wiring fault that stops the container at start (ADR 0167).
+func executorAs[T any](i do.Injector) (T, error) {
+	capability, ok := do.MustInvoke[providerexec.Executor](i).(T)
+	if !ok {
+		return capability, fmt.Errorf("the provider executor lacks %T", (*T)(nil))
+	}
+	return capability, nil
 }
