@@ -1028,9 +1028,6 @@ func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, 
 // refuse records that the provider refused the Integration's credentials (ProviderRefusedAt), which
 // holds the Integration's Send route (holdreason.ProviderRefused).
 func (m *Module) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
-	if integ == nil {
-		return nil
-	}
 	if err := m.standing.RecordRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused integration: %w", err)
 	}
@@ -1404,7 +1401,7 @@ func EnrollmentVariables(eventAction string, eventProperties map[string]any, kep
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
 	now := m.now()
-	integrationID := integrationIDOf(g)
+	integ := g.route.Integration
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
@@ -1438,12 +1435,10 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			if subject != "" {
 				upd.SetSubject(subject)
 			}
-			if integrationID != 0 {
-				upd.SetIntegrationID(integrationID)
-			}
-			if route := g.route.Integration; route != nil && route.Edges.Connection != nil {
-				upd.SetAcceptedConnectionID(route.Edges.Connection.ID).
-					SetAcceptedConnectionManaged(route.Edges.Connection.Managed)
+			upd.SetIntegrationID(integ.ID)
+			if integ.Edges.Connection != nil {
+				upd.SetAcceptedConnectionID(integ.Edges.Connection.ID).
+					SetAcceptedConnectionManaged(integ.Edges.Connection.Managed)
 			}
 			if receipt.MessageID != "" {
 				upd.SetProviderMessageID(receipt.MessageID)

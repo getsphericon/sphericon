@@ -29,7 +29,7 @@ var ErrRouteHeld = validation.Conflict("outbound: the send route cannot send", i
 // holds the send, never the default in its place" is written once, in Route.
 type Route struct {
 	// Integration is the Integration the send goes through: the one named, else its Channel's
-	// default. Nil when the route is held, or when the sender has no Integration row (a test double).
+	// default. Nil when the route is held.
 	Integration *ent.Integration
 	// Sender is the Channel's provider adapter built for the Integration; nil when the route is held.
 	Sender Adapter
@@ -37,8 +37,7 @@ type Route struct {
 	// email a send through it needs a verified Sending domain. A sender that keeps its messages (a
 	// Test inbox) does not.
 	DeliversOutside bool
-	// Limits are the Integration's effective Provider limit (ADR 0023): none without an Integration
-	// row.
+	// Limits are the Integration's effective Provider limit (ADR 0023).
 	Limits providerlimit.Limits
 	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.ProviderStopped); ""
 	// when it can send.
@@ -90,22 +89,18 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if err != nil && !errors.Is(err, messaging.ErrNoProvider) {
 		return Route{}, fmt.Errorf("outbound: load integration: %w", err)
 	}
-	if integ == nil && integrationID != nil {
+	if integ == nil {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
-	r := Route{Integration: integ}
-	if integ != nil {
-		r.Limits = providerlimit.EffectiveOf(integ).Limits()
-		switch {
-		case providerlimit.Stopped(integ):
-			r.Hold = holdreason.ProviderStopped
-			return r, nil
-		case providerlimit.Refused(integ) != nil:
-			r.Hold = holdreason.ProviderRefused
-			return r, nil
-		}
+	r := Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits()}
+	switch {
+	case providerlimit.Stopped(integ):
+		r.Hold = holdreason.ProviderStopped
+		return r, nil
+	case providerlimit.Refused(integ) != nil:
+		r.Hold = holdreason.ProviderRefused
+		return r, nil
 	}
-	// Without a default row the sender is still asked: a test double sends for any Workspace.
 	adapter, err := part.adapter(ctx, s, integ)
 	if errors.Is(err, messaging.ErrNoProvider) {
 		return Route{Hold: holdreason.NoIntegration}, nil

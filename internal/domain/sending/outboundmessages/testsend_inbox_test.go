@@ -19,8 +19,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Globex has no verified Sending domain; Jane is its owner.
-func globexTestSend(env *testhelper.TestEnv, via senders, to string) (outboundmessages.Result, error) {
+// Globex has no verified Sending domain and no default email Integration; Jane is its owner. A
+// Test send names the Integration it goes through, or none (integrationID nil).
+func globexTestSend(env *testhelper.TestEnv, via senders, to string, integrationID *int64) (outboundmessages.Result, error) {
 	m := outboundmessages.New(
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
@@ -32,8 +33,9 @@ func globexTestSend(env *testhelper.TestEnv, via senders, to string) (outboundme
 	)
 	// test writes: SendTest is the operation under test: the caller asserts where the test send goes
 	return m.SendTest(context.Background(), asJane(env, fixtures.GlobexID), outboundmessages.TestRequest{
-		To:      to,
-		Content: outboundmessages.EmailContent{Subject: "[Test] Hi", Body: htmlBody},
+		To:            to,
+		Content:       outboundmessages.EmailContent{Subject: "[Test] Hi", Body: htmlBody},
+		IntegrationID: integrationID,
 	})
 }
 
@@ -41,7 +43,7 @@ func TestTestSendThroughASenderThatDeliversNowhereIsCapturedNotRoutedToTheSystem
 	env := testhelper.Setup(t)
 	kept := &keepingSender{}
 
-	res, err := globexTestSend(env, senders{sender: kept}, "someone-else@example.com")
+	res, err := globexTestSend(env, senders{sender: kept}, "someone-else@example.com", new(int64(fixtures.IntegrationGlobexID)))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -61,7 +63,7 @@ func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDelivers
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			res, err := globexTestSend(env, via(env), fixtures.OwnerJaneEmail)
+			res, err := globexTestSend(env, via(env), fixtures.OwnerJaneEmail, nil)
 			require.NoError(t, err)
 
 			assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -71,7 +73,7 @@ func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDelivers
 			assert.Equal(t, notices[0].From.String(), res.From)
 			assert.Empty(t, env.CustomerMail.Messages())
 
-			other, err := globexTestSend(env, via(env), "stranger@example.com")
+			other, err := globexTestSend(env, via(env), "stranger@example.com", nil)
 			require.NoError(t, err)
 			assert.Equal(t, outboundmessages.Refused, other.Outcome, "only the asker's own address")
 			assert.Equal(t, outboundmessages.RefuseOtherRecipient, other.Refusal)
