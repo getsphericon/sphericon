@@ -1,4 +1,4 @@
-import { Button, EmptyState, Menu, Skeleton, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Menu, Skeleton, Stack, Tabs, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -88,36 +88,34 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <Stack gap={0}>
-        <PageHeader title={segmentQuery.data.name} kind={kind}>
-          {segmentQuery.data.archivedAt ? (
-            <ResourceActionsMenu label={t(($) => $.segments.actions)}>
+      <PageHeader title={segmentQuery.data.name} kind={kind}>
+        {segmentQuery.data.archivedAt ? (
+          <ResourceActionsMenu label={t(($) => $.segments.actions)}>
+            <Menu.Item
+              leftSection={<IconArchiveOff size={16} />}
+              disabled={restore.isPending}
+              onClick={() => restore.mutate({ path })}
+            >
+              {t(($) => $.actions.unarchive)}
+            </Menu.Item>
+          </ResourceActionsMenu>
+        ) : (
+          <Button.Group>
+            <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+            <ResourceActionsChevron label={t(($) => $.segments.actions)}>
               <Menu.Item
-                leftSection={<IconArchiveOff size={16} />}
-                disabled={restore.isPending}
-                onClick={() => restore.mutate({ path })}
+                leftSection={<IconArchive size={16} />}
+                disabled={archive.isPending}
+                onClick={() => archive.mutate({ path })}
               >
-                {t(($) => $.actions.unarchive)}
+                {t(($) => $.actions.archive)}
               </Menu.Item>
-            </ResourceActionsMenu>
-          ) : (
-            <Button.Group>
-              <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
-              <ResourceActionsChevron label={t(($) => $.segments.actions)}>
-                <Menu.Item
-                  leftSection={<IconArchive size={16} />}
-                  disabled={archive.isPending}
-                  onClick={() => archive.mutate({ path })}
-                >
-                  {t(($) => $.actions.archive)}
-                </Menu.Item>
-                {canErase && <SegmentErasureMenuItem path={erasurePath} onClick={openErasure} />}
-              </ResourceActionsChevron>
-            </Button.Group>
-          )}
-        </PageHeader>
-        <SegmentStatusLine segment={segmentQuery.data} />
-      </Stack>
+              {canErase && <SegmentErasureMenuItem path={erasurePath} onClick={openErasure} />}
+            </ResourceActionsChevron>
+          </Button.Group>
+        )}
+      </PageHeader>
+      <SegmentStatusLine segment={segmentQuery.data} />
 
       {canErase && (
         <QueryBoundary
@@ -128,35 +126,51 @@ function SegmentDetail() {
         </QueryBoundary>
       )}
 
-      <QueryBoundary
-        fallback={<Skeleton height={80} />}
-        errorTitle={t(($) => $.alerts.loadErrorTitle)}
-      >
-        <SegmentUses
-          workspaceId={workspaceId}
-          segmentId={segmentId}
-          latest={segmentQuery.data.version}
-        />
-      </QueryBoundary>
-
-      <QueryBoundary
-        fallback={<Skeleton height={80} />}
-        errorTitle={t(($) => $.alerts.loadErrorTitle)}
-      >
-        <SegmentVersions
-          workspaceId={workspaceId}
-          segmentId={segmentId}
-          latest={segmentQuery.data.version}
-        />
-      </QueryBoundary>
-
-      <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
-        <SegmentContacts
-          workspaceId={workspaceId}
-          segmentId={segmentId}
-          onExport={can(workspace, 'contacts:export') ? openExport : undefined}
-        />
-      </QueryBoundary>
+      {/* The Segment's three lists, one at a time: whom it matches first, then what uses it and its
+          versions. */}
+      <Tabs defaultValue="contacts">
+        <Tabs.List>
+          <Tabs.Tab value="contacts">{t(($) => $.segments.matchingContacts)}</Tabs.Tab>
+          <Tabs.Tab value="uses">{t(($) => $.segments.uses.title)}</Tabs.Tab>
+          <Tabs.Tab value="versions">{t(($) => $.segments.versions.title)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="contacts" pt="md">
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.alerts.loadErrorTitle)}
+          >
+            <SegmentContacts
+              workspaceId={workspaceId}
+              segmentId={segmentId}
+              onExport={can(workspace, 'contacts:export') ? openExport : undefined}
+            />
+          </QueryBoundary>
+        </Tabs.Panel>
+        <Tabs.Panel value="uses" pt="md">
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.alerts.loadErrorTitle)}
+          >
+            <SegmentUses
+              workspaceId={workspaceId}
+              segmentId={segmentId}
+              latest={segmentQuery.data.version}
+            />
+          </QueryBoundary>
+        </Tabs.Panel>
+        <Tabs.Panel value="versions" pt="md">
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.alerts.loadErrorTitle)}
+          >
+            <SegmentVersions
+              workspaceId={workspaceId}
+              segmentId={segmentId}
+              latest={segmentQuery.data.version}
+            />
+          </QueryBoundary>
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }

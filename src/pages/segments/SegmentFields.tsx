@@ -30,6 +30,9 @@ export const SegmentFields = withForm({
               withBlockChildren
               label={t(($) => $.segments.conditionLabel)}
               description={t(($) => $.segments.conditionHint)}
+              // The hint is about the whole Condition, so it stands under the label, over the
+              // builder, as Mantine places a description by default (as the Rule form's Actions do).
+              inputWrapperOrder={['label', 'description', 'input', 'error']}
             >
               <Stack gap="xs">
                 <ConditionField

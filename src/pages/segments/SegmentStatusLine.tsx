@@ -1,28 +1,18 @@
-import { Badge, Text, Tooltip } from '@mantine/core'
+import { Badge } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { conditionText } from '../../components/segments/conditionText.ts'
-import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
+import { StatusLine } from '../../components/StatusLine.tsx'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 
 // A Segment's status line, on its page and its edit page (docs/standards/ui.md, "Page header"):
-// Archived while it is archived (ADR 0100), then its Condition in words, so the page says whom it
-// holds without the editor, and when it last changed. A long Condition shrinks to the line's free width,
-// cut to two lines, and shows whole on hover.
+// Archived while it is archived (ADR 0100), then when it last changed. Its Condition is not on the
+// line: a long one does not fit it, and the page shows it whole in its versions and its editor.
 export function SegmentStatusLine({
   segment,
 }: {
-  segment: Pick<SiteSegmentResource, 'archivedAt' | 'condition' | 'updatedAt'>
+  segment: Pick<SiteSegmentResource, 'archivedAt' | 'updatedAt'>
 }) {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
-  const { formatDay, formatNumber, formatMoney } = useFormat()
-  const text = conditionText(
-    { t, labelOf, formatDay, formatNumber, formatMoney },
-    segment.condition,
-  )
   return (
     <StatusLine
       status={
@@ -33,12 +23,6 @@ export function SegmentStatusLine({
         ) : null
       }
       updatedAt={segment.updatedAt}
-    >
-      <Tooltip label={text} multiline maw={480}>
-        <Text size="sm" lineClamp={2} flex="0 1 auto" miw={0}>
-          {t(($) => $.segments.conditionLabel)} <StatusLineValue>{text}</StatusLineValue>
-        </Text>
-      </Tooltip>
-    </StatusLine>
+    />
   )
 }

@@ -3623,6 +3623,7 @@ export default interface Resources {
       "subjectTag": "Tag {{name}}",
       "uses": {
         "behind": "latest is {{latest}}",
+        "empty": "No broadcast, automation or on-site form uses this segment",
         "kind": "Used as",
         "name": "Name",
         "notice": "{{uses}} stays on version {{version}}" | "{{uses}} stay on version {{version}}",

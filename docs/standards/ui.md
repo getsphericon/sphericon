@@ -142,7 +142,7 @@ tables and controls use the width their layout provides.
   (`StatusLine`, `src/components/StatusLine.tsx`): the status first, then its live version in
   dimmed words (its number, what fires or enrolls it, what it does or aims at, the events and
   Actions by name in the text color, not as badges), or "Not published yet" before its first
-  publish, then "Updated" and when, relative. A page names what is its own (a Segment its Condition, a Webhook its events, a
+  publish, then "Updated" and when, relative. A page names what is its own (a Webhook its events, a
   Broadcast's report its subject, when it goes or went out and its audience); what the page edits
   right below is not repeated (a draft Broadcast's checklist). A Broadcast past its draft changes no
   more and leaves "Updated" out. The line replaces a block of the same facts on the page: a

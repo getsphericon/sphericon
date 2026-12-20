@@ -120,30 +120,6 @@ test('names a matching contact as the contacts list does: the name, with the ema
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
 })
 
-test('says the segment condition on its status line', async () => {
-  const condition: SiteSegmentResource['condition'] = and({
-    kind: 'tag',
-    name: 'newsletter',
-    operator: 'has',
-  })
-  worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('Condition Has tag "newsletter"')).toBeVisible()
-})
-
-test('says an empty condition matches every contact', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('Condition Every contact')).toBeVisible()
-})
-
 const PHOTO = 'https://pixel.test/vip.gif'
 
 test("asks for a member's photo only after its click, which leaves the row closed", async () => {
@@ -324,9 +300,19 @@ test('shows which tests share a list element in the Segment Condition', async ()
   worker.use(
     handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
     handleSiteSegmentContactsList({ body: NO_CONTACTS }),
+    handleSiteSegmentVersionsList({
+      body: {
+        items: [version(1, { condition })],
+        page: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+      },
+    }),
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Versions' }).click()
 
   await expect
     .element(
@@ -460,6 +446,7 @@ test('lists the versions of the segment newest first, with their conditions, and
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Versions' }).click()
 
   const latest = screen.getByRole('row', { name: /Has tag "vip"/ })
   const earlier = screen.getByRole('row', { name: /Has tag "newsletter"/ })
@@ -496,8 +483,8 @@ test('lists where the segment is used, each linked and with the version it pinne
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Used by' }).click()
 
-  await expect.element(screen.getByText('Used by', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(5)}/report`)
@@ -507,13 +494,4 @@ test('lists where the segment is used, each linked and with the version it pinne
   await expect
     .element(screen.getByRole('link', { name: 'Footer form' }))
     .toHaveAttribute('href', `/workspaces/101/onsite-forms/${testId(8)}`)
-})
-
-test('shows no uses section for a segment nothing uses', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
-  expect(screen.getByText('Used by', { exact: true }).elements()).toEqual([])
 })

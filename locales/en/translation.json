@@ -3701,6 +3701,7 @@
     "subjectTag": "Tag {{name}}",
     "uses": {
       "behind": "latest is {{latest}}",
+      "empty": "No broadcast, automation or on-site form uses this segment",
       "kind": "Used as",
       "name": "Name",
       "notice_one": "{{uses}} stays on version {{version}}",

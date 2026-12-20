@@ -1,4 +1,4 @@
-import { Alert, Group, Text } from '@mantine/core'
+import { Alert, EmptyState, Group, Text } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -48,17 +48,15 @@ export function SegmentUses({
   const { t } = useTranslation()
   const options = siteSegmentUsesListOptions({ path: { workspaceId, segmentId } })
   const { data } = useSuspenseQuery(options)
-  if (data.items.length === 0) {
-    return null
-  }
   return (
     <DataTable
       data={data.items}
       getRowId={(use) => `${use.kind}-${use.id}`}
       rowClick={{ link: (use) => linkFor(workspaceId, use) }}
       search={false}
-      refreshQueryKey={options.queryKey}
       switches={<Text fw={600}>{t(($) => $.segments.uses.title)}</Text>}
+      emptyState={<EmptyState title={t(($) => $.segments.uses.empty)} />}
+      refreshQueryKey={options.queryKey}
       columns={[
         {
           accessorKey: 'name',
