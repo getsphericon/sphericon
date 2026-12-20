@@ -554,8 +554,8 @@ The Presentation of a Site message on a page of the customer's site, inline or o
 returns on every visit, on any device, until the person closes it or clicks the message, its
 Display until passes or the message has **Ended**; closing it leaves the message's Inbox item
 (ADR 0322). It has an On-site form's Formats, shows where its **Page rules** match and shares the
-page with On-site forms by one **On-site priority**; a pause by the site or a route that no longer
-matches takes it away without closing it (ADR 0328).
+page with On-site forms by one **On-site priority**; once on screen it stays until it is closed
+(ADR 0328).
 _Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
 
 **Inbox item**:
@@ -2538,14 +2538,15 @@ _Avoid_: Targeting rules, conditions (a Condition is the Segment grammar), trigg
 
 **Page rules**:
 Where on the customer's sites an On-site form or a Display may show: URLs, with their host, to
-include and exclude, and the device. Checked when it would show and again on each navigation. They
+include and exclude, and the device. Checked when it would show, and again on each navigation while it
+waits. They
 say where, never whom: a Display's recipient is the sender's, and a Site message whose Page rules
 never match stays in the Inbox (ADR 0328).
 _Avoid_: Targeting, page targeting, audience, URL rules
 
 **On-site priority**:
 Which of several On-site forms and Displays that qualify at once takes the page: `high`, `normal`
-or `low`; on a tie a Display before a form, then the newest send or publish. One overlay (a popup
+or `low`; on a tie the newest send or publish. One overlay (a popup
 or a slide-in) at most per page view, one bar, one occupant per Placement; what is on screen is
 never replaced, and the loser waits for a later page view (ADRs 0092, 0328).
 _Avoid_: Form priority, weight, rank, order
@@ -2559,8 +2560,7 @@ _Avoid_: Launcher, tab, minimized form
 How an On-site form or a Display sits on the page: `popup` (a modal over the page), `slide-in` (a
 box in a corner), `bar` (a strip at the top or the bottom) or `embedded` (inside the page, in a
 Placement). A form's is chosen when the form is created and never changed; a form in another
-Format is made by **Duplicate**. A Display's is part of its Message content, and on a phone its
-`popup` shows as a `slide-in` (ADR 0328).
+Format is made by **Duplicate**. A Display's is part of its Message content (ADR 0328).
 _Avoid_: Type, layout, kind
 
 **Form step**:

@@ -6,7 +6,7 @@ terms: [End event, Display until]
 
 # A Site message keeps one state for every device and ends for good
 
-> **Amended by [[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority-and-a-site-or-a-route-only-puts-it-off]]:**
+> **Amended by [[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]:**
 > A popup or slide-in Display returns once per visit, a bar or an embedded one on every page view that
 > matches; where it shows is its Page rules'.
 

@@ -5,7 +5,7 @@ build: [3269]
 
 # An On-site form shows on its first trigger, and only while its conditions hold
 
-> **Amended by [[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority-and-a-site-or-a-route-only-puts-it-off]]:**
+> **Amended by [[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]:**
 > The URL and device conditions are the Page rules, which a Display shares; a Display in a popup or a
 > slide-in takes these triggers.
 
