@@ -205164,7 +205164,15 @@
 							},
 							{
 								"kind": "text",
-								"text": ". A request without a\nkey sends each time."
+								"text": ". A request without a\nkey sends each time.\n\nA provider that did not take the message answers "
+							},
+							{
+								"kind": "code",
+								"text": "`503`"
+							},
+							{
+								"kind": "text",
+								"text": ": nothing was sent and the send is not\nqueued, so send it again; the key is freed for that retry."
 							}
 						]
 					},
