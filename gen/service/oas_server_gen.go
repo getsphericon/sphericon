@@ -12,7 +12,7 @@ type Handler interface {
 	//
 	// Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 	//
-	// DELETE /workspaces/{workspaceId}/holds/{key}
+	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 	ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error)
 	// ServiceHoldsList implements ServiceHolds_list operation.
 	//
@@ -26,7 +26,7 @@ type Handler interface {
 	// same hold twice changes nothing and says so (`changed` false); renewing with a different expiry is a
 	// change.
 	//
-	// PUT /workspaces/{workspaceId}/holds/{key}
+	// PUT /workspaces/{workspaceId}/holds/{holdKey}
 	ServiceHoldsSet(ctx context.Context, req *HoldInput, params ServiceHoldsSetParams) (*HoldSetResult, error)
 	// ServiceIdentityGet implements ServiceIdentity_get operation.
 	//

@@ -17,7 +17,7 @@ var _ Handler = UnimplementedHandler{}
 //
 // Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 //
-// DELETE /workspaces/{workspaceId}/holds/{key}
+// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 func (UnimplementedHandler) ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (r *HoldClearResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -37,7 +37,7 @@ func (UnimplementedHandler) ServiceHoldsList(ctx context.Context, params Service
 // same hold twice changes nothing and says so (`changed` false); renewing with a different expiry is a
 // change.
 //
-// PUT /workspaces/{workspaceId}/holds/{key}
+// PUT /workspaces/{workspaceId}/holds/{holdKey}
 func (UnimplementedHandler) ServiceHoldsSet(ctx context.Context, req *HoldInput, params ServiceHoldsSetParams) (r *HoldSetResult, _ error) {
 	return r, ht.ErrNotImplemented
 }

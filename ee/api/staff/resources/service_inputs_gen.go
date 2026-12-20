@@ -14,7 +14,7 @@ type ServiceInputsImpl struct{}
 func (c *ServiceInputsImpl) ClearHold(source service.ServiceHoldsClearParams) workspaceoversight.ClearHoldInput {
 	var workspaceoversightClearHoldInput workspaceoversight.ClearHoldInput
 	// workspaceoversightClearHoldInput.Credential: ignore
-	workspaceoversightClearHoldInput.Key = source.Key
+	workspaceoversightClearHoldInput.Key = source.HoldKey
 	return workspaceoversightClearHoldInput
 }
 func (c *ServiceInputsImpl) HoldSet(source *service.HoldInput) holds.Input {

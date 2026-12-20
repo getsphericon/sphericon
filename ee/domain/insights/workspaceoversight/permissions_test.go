@@ -60,11 +60,11 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 		},
 		func() error {
 			// test writes: the hold set is the operation under test: the grants decide whether it is allowed
-			return testhelper.ErrOf(c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: id, Key: "review"}))
+			return testhelper.ErrOf(c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: id, HoldKey: "review"}))
 		},
 		func() error {
 			// test writes: the hold clear is the operation under test: the grants decide whether it is allowed
-			return testhelper.ErrOf(c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: id, Key: "review"}))
+			return testhelper.ErrOf(c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: id, HoldKey: "review"}))
 		},
 	}
 	for _, call := range refused {
@@ -189,7 +189,7 @@ func staffHoldInput(h *harness) *staffeeapi.HoldInput {
 func (h *harness) setStaffHold(t *testing.T, c *staffeeapi.Client, key string) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
 	// test writes: the Staff hold set is what its callers check: that it changed, the hold the console then lists as set by this Staff member, and the audit entry
-	change, err := c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), Key: key})
+	change, err := c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), HoldKey: key})
 	require.NoError(t, err)
 	return change
 }
@@ -197,7 +197,7 @@ func (h *harness) setStaffHold(t *testing.T, c *staffeeapi.Client, key string) *
 func clearStaffHold(t *testing.T, c *staffeeapi.Client, key string) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
 	// test writes: the Staff hold clear is what its callers check: that it changed, and which holds of the key stay
-	change, err := c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), Key: key})
+	change, err := c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), HoldKey: key})
 	require.NoError(t, err)
 	return change
 }

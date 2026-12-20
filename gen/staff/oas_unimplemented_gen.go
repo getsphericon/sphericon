@@ -233,7 +233,7 @@ func (UnimplementedHandler) StaffInstanceSetTelemetry(ctx context.Context, req *
 //
 // Invalidate an invitation and any activation in progress.
 //
-// DELETE /invitations/{id}
+// DELETE /invitations/{invitationId}
 func (UnimplementedHandler) StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error {
 	return ht.ErrNotImplemented
 }
@@ -260,28 +260,28 @@ func (UnimplementedHandler) StaffInvitationsList(ctx context.Context) (r *StaffI
 //
 // Replace an unconsumed invitation's link, keeping the address and initial permissions.
 //
-// POST /invitations/{id}/reissue
+// POST /invitations/{invitationId}/reissue
 func (UnimplementedHandler) StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (r *StaffInvitationIssued, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // StaffJobsCancel implements StaffJobs_cancel operation.
 //
-// POST /job-queue/jobs/{id}/cancel
+// POST /job-queue/jobs/{jobId}/cancel
 func (UnimplementedHandler) StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error {
 	return ht.ErrNotImplemented
 }
 
 // StaffJobsDelete implements StaffJobs_delete operation.
 //
-// DELETE /job-queue/jobs/{id}
+// DELETE /job-queue/jobs/{jobId}
 func (UnimplementedHandler) StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
 
 // StaffJobsGet implements StaffJobs_get operation.
 //
-// GET /job-queue/jobs/{id}
+// GET /job-queue/jobs/{jobId}
 func (UnimplementedHandler) StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (r *StaffJob, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -304,21 +304,21 @@ func (UnimplementedHandler) StaffJobsListQueues(ctx context.Context) (r *StaffJo
 
 // StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
 //
-// PUT /job-queue/queues/{name}/pause
+// PUT /job-queue/queues/{queueName}/pause
 func (UnimplementedHandler) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
 	return ht.ErrNotImplemented
 }
 
 // StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
 //
-// PUT /job-queue/queues/{name}/resume
+// PUT /job-queue/queues/{queueName}/resume
 func (UnimplementedHandler) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
 	return ht.ErrNotImplemented
 }
 
 // StaffJobsRetry implements StaffJobs_retry operation.
 //
-// POST /job-queue/jobs/{id}/retry
+// POST /job-queue/jobs/{jobId}/retry
 func (UnimplementedHandler) StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error {
 	return ht.ErrNotImplemented
 }
@@ -363,7 +363,7 @@ func (UnimplementedHandler) StaffMeStartAuthenticatorReplacement(ctx context.Con
 //
 // Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 //
-// POST /members/{id}/disable
+// POST /members/{memberId}/disable
 func (UnimplementedHandler) StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error {
 	return ht.ErrNotImplemented
 }
@@ -372,7 +372,7 @@ func (UnimplementedHandler) StaffMembersDisable(ctx context.Context, params Staf
 //
 // Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 //
-// PUT /members/{id}/grants/{permission}
+// PUT /members/{memberId}/grants/{permission}
 func (UnimplementedHandler) StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error {
 	return ht.ErrNotImplemented
 }
@@ -390,7 +390,7 @@ func (UnimplementedHandler) StaffMembersList(ctx context.Context) (r *StaffMembe
 //
 // Revoke a permission. Existing sessions lose it on their next request.
 //
-// DELETE /members/{id}/grants/{permission}
+// DELETE /members/{memberId}/grants/{permission}
 func (UnimplementedHandler) StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error {
 	return ht.ErrNotImplemented
 }
@@ -412,7 +412,7 @@ func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *Sta
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /signup-items/{id}
+// DELETE /signup-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -421,7 +421,7 @@ func (UnimplementedHandler) StaffSignupItemsDelete(ctx context.Context, params S
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /signup-items/{id}
+// GET /signup-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -440,7 +440,7 @@ func (UnimplementedHandler) StaffSignupItemsList(ctx context.Context) (r *StaffS
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /signup-items/{id}/versions
+// GET /signup-items/{signupItemId}/versions
 func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (r *StaffLegalDocumentVersionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -451,7 +451,7 @@ func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, pa
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /signup-items/{id}/versions
+// POST /signup-items/{signupItemId}/versions
 func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -471,7 +471,7 @@ func (UnimplementedHandler) StaffSignupItemsReorder(ctx context.Context, req *St
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /signup-items/{id}/draft
+// PUT /signup-items/{signupItemId}/draft
 func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -481,7 +481,7 @@ func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /signup-items/{id}
+// PATCH /signup-items/{signupItemId}
 func (UnimplementedHandler) StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

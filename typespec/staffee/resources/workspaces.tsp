@@ -306,20 +306,20 @@ namespace StaffWorkspaces {
   op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Set or renew a hold under a Workspace key owned by the signed-in Staff member. */
-  @route("/{workspaceId}/holds/{key}")
+  @route("/{workspaceId}/holds/{holdKey}")
   @put
   @requiresStaffPermissions(#[StaffPermission.workspaceHoldsWrite])
   op setHold(
     @path workspaceId: EntityId,
-    @path key: string,
+    @path holdKey: string,
     @body body: HoldInput,
   ): StaffWorkspaceChange | Problem;
 
   /** Clear a hold owned by the signed-in Staff member. A missing hold changes nothing. */
-  @route("/{workspaceId}/holds/{key}")
+  @route("/{workspaceId}/holds/{holdKey}")
   @delete
   @requiresStaffPermissions(#[StaffPermission.workspaceHoldsWrite])
-  op clearHold(@path workspaceId: EntityId, @path key: string):
+  op clearHold(@path workspaceId: EntityId, @path holdKey: string):
     | StaffWorkspaceChange
     | Problem;
 

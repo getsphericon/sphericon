@@ -481,7 +481,7 @@
         "x-required-scopes": ["holds:write"]
       }
     },
-    "/workspaces/{workspaceId}/holds/{key}": {
+    "/workspaces/{workspaceId}/holds/{holdKey}": {
       "put": {
         "operationId": "ServiceHolds_set",
         "description": "Set a hold under a key, or renew it by setting it again with a later expiry.\nIdempotent: setting the same hold twice changes nothing and says so (`changed` false);\nrenewing with a different expiry is a change.",
@@ -495,7 +495,7 @@
             }
           },
           {
-            "name": "key",
+            "name": "holdKey",
             "in": "path",
             "required": true,
             "schema": {
@@ -575,7 +575,7 @@
             }
           },
           {
-            "name": "key",
+            "name": "holdKey",
             "in": "path",
             "required": true,
             "schema": {

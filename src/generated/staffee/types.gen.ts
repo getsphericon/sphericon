@@ -1587,10 +1587,10 @@ export type StaffWorkspacesClearHoldData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    key: string;
+    holdKey: string;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/holds/{key}';
+  url: '/workspaces/{workspaceId}/holds/{holdKey}';
 };
 
 export type StaffWorkspacesClearHoldErrors = {
@@ -1620,10 +1620,10 @@ export type StaffWorkspacesSetHoldData = {
   body: HoldInput;
   path: {
     workspaceId: EntityId;
-    key: string;
+    holdKey: string;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/holds/{key}';
+  url: '/workspaces/{workspaceId}/holds/{holdKey}';
 };
 
 export type StaffWorkspacesSetHoldErrors = {

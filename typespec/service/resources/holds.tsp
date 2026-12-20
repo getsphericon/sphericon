@@ -63,20 +63,20 @@ namespace ServiceHolds {
   /** Set a hold under a key, or renew it by setting it again with a later expiry.
    * Idempotent: setting the same hold twice changes nothing and says so (`changed` false);
    * renewing with a different expiry is a change. */
-  @route("/{key}")
+  @route("/{holdKey}")
   @put
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
   op set(
     @path workspaceId: EntityId,
-    @path key: string,
+    @path holdKey: string,
     @body body: HoldInput,
   ): HoldSetResult | Problem;
 
   /** Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false. */
-  @route("/{key}")
+  @route("/{holdKey}")
   @delete
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
-  op clear(@path workspaceId: EntityId, @path key: string):
+  op clear(@path workspaceId: EntityId, @path holdKey: string):
     | HoldClearResult
     | Problem;
 }

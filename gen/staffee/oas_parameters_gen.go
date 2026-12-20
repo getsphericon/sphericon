@@ -365,7 +365,7 @@ func decodeStaffWorkspaceAuditListParams(args [1]string, argsEscaped bool, r *ht
 // StaffWorkspacesClearHoldParams is parameters of StaffWorkspaces_clearHold operation.
 type StaffWorkspacesClearHoldParams struct {
 	WorkspaceId EntityId
-	Key         string
+	HoldKey     string
 }
 
 func unpackStaffWorkspacesClearHoldParams(packed middleware.Parameters) (params StaffWorkspacesClearHoldParams) {
@@ -378,10 +378,10 @@ func unpackStaffWorkspacesClearHoldParams(packed middleware.Parameters) (params 
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 		}
-		params.Key = packed[key].(string)
+		params.HoldKey = packed[key].(string)
 	}
 	return params
 }
@@ -447,7 +447,7 @@ func decodeStaffWorkspacesClearHoldParams(args [2]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
-	// Decode path: key.
+	// Decode path: holdKey.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -459,7 +459,7 @@ func decodeStaffWorkspacesClearHoldParams(args [2]string, argsEscaped bool, r *h
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "key",
+				Param:   "holdKey",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -476,7 +476,7 @@ func decodeStaffWorkspacesClearHoldParams(args [2]string, argsEscaped bool, r *h
 					return err
 				}
 
-				params.Key = c
+				params.HoldKey = c
 				return nil
 			}(); err != nil {
 				return err
@@ -487,7 +487,7 @@ func decodeStaffWorkspacesClearHoldParams(args [2]string, argsEscaped bool, r *h
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 			Err:  err,
 		}
@@ -1045,7 +1045,7 @@ func decodeStaffWorkspacesListParams(args [0]string, argsEscaped bool, r *http.R
 // StaffWorkspacesSetHoldParams is parameters of StaffWorkspaces_setHold operation.
 type StaffWorkspacesSetHoldParams struct {
 	WorkspaceId EntityId
-	Key         string
+	HoldKey     string
 }
 
 func unpackStaffWorkspacesSetHoldParams(packed middleware.Parameters) (params StaffWorkspacesSetHoldParams) {
@@ -1058,10 +1058,10 @@ func unpackStaffWorkspacesSetHoldParams(packed middleware.Parameters) (params St
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 		}
-		params.Key = packed[key].(string)
+		params.HoldKey = packed[key].(string)
 	}
 	return params
 }
@@ -1127,7 +1127,7 @@ func decodeStaffWorkspacesSetHoldParams(args [2]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
-	// Decode path: key.
+	// Decode path: holdKey.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -1139,7 +1139,7 @@ func decodeStaffWorkspacesSetHoldParams(args [2]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "key",
+				Param:   "holdKey",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1156,7 +1156,7 @@ func decodeStaffWorkspacesSetHoldParams(args [2]string, argsEscaped bool, r *htt
 					return err
 				}
 
-				params.Key = c
+				params.HoldKey = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1167,7 +1167,7 @@ func decodeStaffWorkspacesSetHoldParams(args [2]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 			Err:  err,
 		}

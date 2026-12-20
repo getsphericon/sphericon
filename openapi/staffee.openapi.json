@@ -458,7 +458,7 @@
         "x-required-permissions": ["workspace_abuse.write"]
       }
     },
-    "/workspaces/{workspaceId}/holds/{key}": {
+    "/workspaces/{workspaceId}/holds/{holdKey}": {
       "put": {
         "operationId": "StaffWorkspaces_setHold",
         "description": "Set or renew a hold under a Workspace key owned by the signed-in Staff member.",
@@ -472,7 +472,7 @@
             }
           },
           {
-            "name": "key",
+            "name": "holdKey",
             "in": "path",
             "required": true,
             "schema": {
@@ -552,7 +552,7 @@
             }
           },
           {
-            "name": "key",
+            "name": "holdKey",
             "in": "path",
             "required": true,
             "schema": {
