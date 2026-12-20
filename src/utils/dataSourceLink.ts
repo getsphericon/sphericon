@@ -1,8 +1,8 @@
 import { ProviderCapability } from '../generated/site/types.gen.ts'
 import type { SiteProviderCatalogEntry } from '../generated/site/types.gen.ts'
-import { Route as connectStoreRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as guideRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as platformRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as connectStoreRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 
 type DataSourceKind = 'platform' | 'store' | 'guide'
 
@@ -21,7 +21,7 @@ export function dataSourceLink(workspaceId: string, providerId: string, kind: Da
     return { to: platformRoute.to, params: { workspaceId, platform: providerId } }
   }
   if (kind === 'store') {
-    return { to: connectStoreRoute.to, params: { workspaceId, providerId } }
+    return { to: connectStoreRoute.to, params: { workspaceId }, search: { providerId } }
   }
   return { to: guideRoute.to, params: { workspaceId, providerId } }
 }

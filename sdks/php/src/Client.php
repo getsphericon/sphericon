@@ -10,7 +10,7 @@ use Microsoft\Kiota\Http\GuzzleRequestAdapter;
 use Microsoft\Kiota\Http\KiotaClientFactory;
 use Sphericon\Generated\ApiClient;
 use Sphericon\Generated\Contacts\ContactsRequestBuilderGetRequestConfiguration as ListContacts;
-use Sphericon\Generated\Contacts\Item\ContactItemRequestBuilderPatchRequestConfiguration;
+use Sphericon\Generated\Contacts\Item\WithContactItemRequestBuilderPatchRequestConfiguration;
 use Sphericon\Generated\Models\ApiVersion;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\UpdateContactInput;
@@ -64,7 +64,7 @@ final class Client
      */
     public function updateContact(string $id, UpdateContactInput $input, string $etag): ContactResource
     {
-        $configuration = new ContactItemRequestBuilderPatchRequestConfiguration(['If-Match' => $etag]);
+        $configuration = new WithContactItemRequestBuilderPatchRequestConfiguration(['If-Match' => $etag]);
 
         return $this->api->contacts()->byContactId($id)->patch($input, $configuration)->wait();
     }

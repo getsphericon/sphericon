@@ -73,16 +73,10 @@ model UpdateConnectionInput {
   authorization?: ConnectionSettings;
 }
 
-/** Change whether the Connection permits attached uses to run. */
-@example(#{ paused: true })
-model SetConnectionPauseInput {
-  paused: boolean;
-}
-
-/** Register or release live paid order delivery. */
-@example(#{ active: true })
-model SetOrderSubscriptionInput {
-  active: boolean;
+/** Where a Connection's live paid order subscription stands. */
+@example(#{ state: OrderSubscriptionState.active })
+model OrderSubscription {
+  state: OrderSubscriptionState;
 }
 
 /** Search the available sender resources on this account. */
@@ -333,6 +327,7 @@ enum CustomerImportMode {
 }
 
 /** The saved customer import configuration for a store Connection. */
+@example(#{ mode: CustomerImportMode.manual, fields: #["country"] })
 model CustomerImportSettings {
   mode: CustomerImportMode;
   fields: string[];

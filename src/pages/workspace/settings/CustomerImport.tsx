@@ -9,9 +9,9 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteConnectionsPreviewCustomerImportMutation,
+  siteConnectionsCreateCustomerImportPreviewMutation,
   siteConnectionsRunCustomerImportMutation,
-  siteConnectionsSetCustomerImportMutation,
+  siteConnectionsUpdateCustomerImportMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { siteConnectionsRunCustomerImport } from '../../../generated/site/sdk.gen.ts'
 import type {
@@ -35,7 +35,7 @@ export function CustomerImport({
   const path = { workspaceId, connectionId }
   const errorTitle = t(($) => $.settings.customerImport.error)
   const preview = useResourceMutation({
-    mutation: siteConnectionsPreviewCustomerImportMutation(),
+    mutation: siteConnectionsCreateCustomerImportPreviewMutation(),
     invalidate: false,
     errorTitle,
     onDone: (data, request) => {
@@ -117,7 +117,7 @@ function CustomerImportSettingsForm({
     },
   })
   const save = useResourceMutation({
-    mutation: siteConnectionsSetCustomerImportMutation(),
+    mutation: siteConnectionsUpdateCustomerImportMutation(),
     errorTitle,
     successMessage: t(($) => $.settings.customerImport.saved),
     form,

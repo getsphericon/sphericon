@@ -17,17 +17,16 @@ if TYPE_CHECKING:
     from ...models.connection_resource import ConnectionResource
     from ...models.problem_details import ProblemDetails
     from ...models.update_connection_input import UpdateConnectionInput
+    from .authorization.authorization_request_builder import AuthorizationRequestBuilder
     from .check.check_request_builder import CheckRequestBuilder
+    from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
     from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .order_import.order_import_request_builder import OrderImportRequestBuilder
-    from .preview_customer_import.preview_customer_import_request_builder import PreviewCustomerImportRequestBuilder
-    from .revoke_oauth.revoke_oauth_request_builder import RevokeOauthRequestBuilder
-    from .run_customer_import.run_customer_import_request_builder import RunCustomerImportRequestBuilder
+    from .order_subscription.order_subscription_request_builder import OrderSubscriptionRequestBuilder
+    from .pause.pause_request_builder import PauseRequestBuilder
+    from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
-    from .set_customer_import.set_customer_import_request_builder import SetCustomerImportRequestBuilder
-    from .set_order_subscription.set_order_subscription_request_builder import SetOrderSubscriptionRequestBuilder
-    from .set_pause.set_pause_request_builder import SetPauseRequestBuilder
 
 class WithConnectionItemRequestBuilder(BaseRequestBuilder):
     """
@@ -80,7 +79,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, ConnectionResource, error_mapping)
     
-    async def put(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
+    async def patch(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
         """
         Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         param body: Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
@@ -89,7 +88,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = self.to_put_request_information(
+        request_info = self.to_patch_request_information(
             body, request_configuration
         )
         from ...models.problem_details import ProblemDetails
@@ -125,7 +124,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def to_put_request_information(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_patch_request_information(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         param body: Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
@@ -134,10 +133,10 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = RequestInformation(Method.PUT, self.url_template, self.path_parameters)
+        request_info = RequestInformation(Method.PATCH, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
-        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
+        request_info.set_content_from_parsable(self.request_adapter, "application/merge-patch+json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> WithConnectionItemRequestBuilder:
@@ -151,6 +150,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return WithConnectionItemRequestBuilder(self.request_adapter, raw_url)
     
     @property
+    def authorization(self) -> AuthorizationRequestBuilder:
+        """
+        The authorization property
+        """
+        from .authorization.authorization_request_builder import AuthorizationRequestBuilder
+
+        return AuthorizationRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def check(self) -> CheckRequestBuilder:
         """
         The check property
@@ -158,6 +166,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .check.check_request_builder import CheckRequestBuilder
 
         return CheckRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def customer_import(self) -> CustomerImportRequestBuilder:
+        """
+        The customerImport property
+        """
+        from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
+
+        return CustomerImportRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def dependencies(self) -> DependenciesRequestBuilder:
@@ -187,31 +204,31 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return OrderImportRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def preview_customer_import(self) -> PreviewCustomerImportRequestBuilder:
+    def order_subscription(self) -> OrderSubscriptionRequestBuilder:
         """
-        The previewCustomerImport property
+        The orderSubscription property
         """
-        from .preview_customer_import.preview_customer_import_request_builder import PreviewCustomerImportRequestBuilder
+        from .order_subscription.order_subscription_request_builder import OrderSubscriptionRequestBuilder
 
-        return PreviewCustomerImportRequestBuilder(self.request_adapter, self.path_parameters)
+        return OrderSubscriptionRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def revoke_oauth(self) -> RevokeOauthRequestBuilder:
+    def pause(self) -> PauseRequestBuilder:
         """
-        The revokeOauth property
+        The pause property
         """
-        from .revoke_oauth.revoke_oauth_request_builder import RevokeOauthRequestBuilder
+        from .pause.pause_request_builder import PauseRequestBuilder
 
-        return RevokeOauthRequestBuilder(self.request_adapter, self.path_parameters)
+        return PauseRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def run_customer_import(self) -> RunCustomerImportRequestBuilder:
+    def resume(self) -> ResumeRequestBuilder:
         """
-        The runCustomerImport property
+        The resume property
         """
-        from .run_customer_import.run_customer_import_request_builder import RunCustomerImportRequestBuilder
+        from .resume.resume_request_builder import ResumeRequestBuilder
 
-        return RunCustomerImportRequestBuilder(self.request_adapter, self.path_parameters)
+        return ResumeRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def sender_options(self) -> SenderOptionsRequestBuilder:
@@ -221,33 +238,6 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
 
         return SenderOptionsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def set_customer_import(self) -> SetCustomerImportRequestBuilder:
-        """
-        The setCustomerImport property
-        """
-        from .set_customer_import.set_customer_import_request_builder import SetCustomerImportRequestBuilder
-
-        return SetCustomerImportRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def set_order_subscription(self) -> SetOrderSubscriptionRequestBuilder:
-        """
-        The setOrderSubscription property
-        """
-        from .set_order_subscription.set_order_subscription_request_builder import SetOrderSubscriptionRequestBuilder
-
-        return SetOrderSubscriptionRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def set_pause(self) -> SetPauseRequestBuilder:
-        """
-        The setPause property
-        """
-        from .set_pause.set_pause_request_builder import SetPauseRequestBuilder
-
-        return SetPauseRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithConnectionItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):
@@ -264,7 +254,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
     
     @dataclass
-    class WithConnectionItemRequestBuilderPutRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class WithConnectionItemRequestBuilderPatchRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

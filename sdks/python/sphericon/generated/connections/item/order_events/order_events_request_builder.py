@@ -16,7 +16,6 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
     from ....models.store_order_event_history import StoreOrderEventHistory
-    from .item.with_order_event_item_request_builder import WithOrderEventItemRequestBuilder
 
 class OrderEventsRequestBuilder(BaseRequestBuilder):
     """
@@ -30,20 +29,6 @@ class OrderEventsRequestBuilder(BaseRequestBuilder):
         Returns: None
         """
         super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", path_parameters)
-    
-    def by_order_event_id(self,order_event_id: str) -> WithOrderEventItemRequestBuilder:
-        """
-        Gets an item from the sphericon.generated.connections.item.orderEvents.item collection
-        param order_event_id: The failed order delivery ID.
-        Returns: WithOrderEventItemRequestBuilder
-        """
-        if order_event_id is None:
-            raise TypeError("order_event_id cannot be null.")
-        from .item.with_order_event_item_request_builder import WithOrderEventItemRequestBuilder
-
-        url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["orderEventId"] = order_event_id
-        return WithOrderEventItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[OrderEventsRequestBuilderGetQueryParameters]] = None) -> Optional[StoreOrderEventHistory]:
         """

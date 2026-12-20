@@ -522,12 +522,40 @@ func (UnimplementedHandler) ConnectionsCreate(ctx context.Context, req *CreateCo
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
+//
+// Preview the fields in a page from the connected store.
+//
+// POST /connections/{connectionId}/customer-import/previews
+func (UnimplementedHandler) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsDelete implements Connections_delete operation.
 //
 // Remove an unused Connection and its authorization.
 //
 // DELETE /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// ConnectionsDeleteAuthorization implements Connections_deleteAuthorization operation.
+//
+// Revoke the Provider authorization for a Connection after releasing its live subscription.
+//
+// DELETE /connections/{connectionId}/authorization
+func (UnimplementedHandler) ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error {
+	return ht.ErrNotImplemented
+}
+
+// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
+//
+// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+// nothing.
+//
+// DELETE /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -549,12 +577,30 @@ func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params Connectio
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
+//
+// Read the saved import mode and the fields selected for manual import.
+//
+// GET /connections/{connectionId}/customer-import
+func (UnimplementedHandler) ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (r *CustomerImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 //
 // Read the saved progress of this store's historical order import.
 //
 // GET /connections/{connectionId}/order-import
 func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
+//
+// Read where this Connection's paid order subscription stands.
+//
+// GET /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (r *OrderSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -576,12 +622,32 @@ func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsPreviewCustomerImport implements Connections_previewCustomerImport operation.
+// ConnectionsPause implements Connections_pause operation.
 //
-// Preview the fields in a page from the connected store.
+// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
-// POST /connections/{connectionId}/preview-customer-import
-func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
+// POST /connections/{connectionId}/pause
+func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
+//
+// Register this Connection's live paid order subscription with the Provider. Registering an active
+// subscription changes nothing.
+//
+// PUT /connections/{connectionId}/order-subscription
+func (UnimplementedHandler) ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (r *OrderSubscription, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsResume implements Connections_resume operation.
+//
+// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+// nothing.
+//
+// POST /connections/{connectionId}/resume
+func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -589,17 +655,8 @@ func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /connections/{connectionId}/order-events/{orderEventId}/retry
+// POST /order-events/{orderEventId}/retry
 func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ConnectionsRevokeOAuth implements Connections_revokeOAuth operation.
-//
-// Revoke the Provider authorization for a Connection after releasing its live subscription.
-//
-// POST /connections/{connectionId}/revoke-oauth
-func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -607,7 +664,7 @@ func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params C
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /connections/{connectionId}/run-customer-import
+// POST /connections/{connectionId}/customer-import/run
 func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -616,7 +673,7 @@ func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, re
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /connections/{connectionId}/order-import
+// POST /connections/{connectionId}/order-import/run
 func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -630,40 +687,23 @@ func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *C
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsSetCustomerImport implements Connections_setCustomerImport operation.
-//
-// Save the import mode and the fields selected for manual import.
-//
-// POST /connections/{connectionId}/set-customer-import
-func (UnimplementedHandler) ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ConnectionsSetOrderSubscription implements Connections_setOrderSubscription operation.
-//
-// Register or release this Connection's live paid order subscription.
-//
-// POST /connections/{connectionId}/set-order-subscription
-func (UnimplementedHandler) ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsSetPause implements Connections_setPause operation.
-//
-// Pause or resume all attached uses.
-//
-// POST /connections/{connectionId}/set-pause
-func (UnimplementedHandler) ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsUpdate implements Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /connections/{connectionId}
+// PATCH /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
+//
+// Save the import mode and the fields selected for manual import. The answer reads back what was
+// saved.
+//
+// PATCH /connections/{connectionId}/customer-import
+func (UnimplementedHandler) ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

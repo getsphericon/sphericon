@@ -803,14 +803,6 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 	}
 	return unsubscriberecordingOptOutInput, nil
 }
-func (c *InputsImpl) OrderSubscription(source *external.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
-	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
-	if source != nil {
-		connectionsOrderSubscriptionInput.Active = (*source).Active
-		// connectionsOrderSubscriptionInput.Origin: ignore
-	}
-	return connectionsOrderSubscriptionInput
-}
 func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum
 	externalapiAutomationStepInputSum.Type = c.PathStepInputType(source.Type)

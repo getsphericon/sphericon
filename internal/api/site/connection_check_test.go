@@ -153,8 +153,7 @@ func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 	require.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 
 	// test writes: pause is a configuration change the audit log records.
-	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: workspace, ConnectionId: id})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: id})
 	require.NoError(t, err)
 
 	failures := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.setup_failed")
