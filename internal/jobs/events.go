@@ -12,7 +12,6 @@ import (
 	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -59,30 +58,21 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
-// matches. It is a raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the
-// scope handed to the dispatcher is built here.
-//
-// An event that names a Contact delivers nothing once the Contact is gone (QueuePurger: a consumer
-// that loads the Contact finds it gone). The envelope alone would deliver the Contact's data of a
-// job Erasure left running, so the worker reads the Contact under a share lock in the transaction
-// that queues the deliveries (contactlock.Module.Shared). Erasure holds the Contact's lock from its
-// first step to its commit and purges the deliveries in between, so the two never interleave: the
-// worker either waits for the Erasure and finds the Contact gone, or commits its deliveries first
-// and the Erasure, waiting for it, purges them.
+// matches, and none for an event whose Contact Erasure removed while this job ran. It is a
+// raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the scope handed to the
+// dispatcher is built here.
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
 	ent        *ent.Client
-	bus        *events.Bus
 	dispatcher events.WebhookDispatcher
 	registry   *events.Registry
-	locks      *contactlock.Module
 }
 
-// NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher, in
-// transactions of the bus.
-func NewWebhookEventWorker(client *ent.Client, bus *events.Bus, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
-	return &WebhookEventWorker{ent: client, bus: bus, dispatcher: dispatcher, registry: registry, locks: contactlock.New()}
+// NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher, which
+// reads the events through the bus's registry.
+func NewWebhookEventWorker(client *ent.Client, bus *events.Bus, dispatcher events.WebhookDispatcher) *WebhookEventWorker {
+	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: bus.Registry()}
 }
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
@@ -91,15 +81,7 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 	if err != nil || !allowed {
 		return err
 	}
-	return w.bus.WithinScopedEnqueueTx(ctx, w.ent.Scoped(env.WorkspaceID), func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		if d.ContactID != 0 {
-			present, err := w.locks.Shared(ctx, s, d.ContactID)
-			if err != nil || present == 0 {
-				return err
-			}
-		}
-		return w.dispatcher.Dispatch(ctx, s, q, d)
-	})
+	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the

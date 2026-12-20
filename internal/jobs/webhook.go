@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -74,40 +75,43 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
-// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the
-// Enqueuer of the transaction its caller holds.
-func NewWebhookDispatcher() events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
+// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event in a transaction of
+// the bus, held on the Contact the event names (contactlock.Queueing.WhilePresent).
+func NewWebhookDispatcher(bus *events.Bus) events.WebhookDispatcher {
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), queueing: contactlock.NewQueueing(bus)}
 }
 
 type webhookDispatcher struct {
 	subscriptions *webhookendpoints.Subscriptions
+	queueing      *contactlock.Queueing
 }
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
-// (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
-// comes from the caller (the webhooks consumer, which scopes to the event's Workspace), and so does
-// the transaction q queues them in.
-func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, q events.Enqueuer, delivery events.WebhookDelivery) error {
-	endpoints, err := d.subscriptions.Subscribed(ctx, s, delivery)
-	if err != nil || len(endpoints) == 0 {
-		return err
-	}
-	body, err := delivery.Body(ctx)
-	if err != nil {
-		return err
-	}
-	for _, e := range endpoints {
-		err := q.Enqueue(ctx, DeliverWebhookArgs{
-			WorkspaceID: e.WorkspaceID,
-			EndpointID:  e.ID,
-			EventName:   delivery.Name,
-			DeliveryID:  delivery.ID,
-			Body:        body,
-		}, nil)
+// (webhookendpoints.Subscriptions), queueing one delivery job each in one transaction, and none for
+// an event whose Contact is gone. The scope comes from the caller (the webhooks consumer, which
+// scopes to the event's Workspace).
+func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
+	return d.queueing.WhilePresent(ctx, s, delivery.ContactID, func(ts *ent.Scoped, q events.Enqueuer) error {
+		endpoints, err := d.subscriptions.Subscribed(ctx, ts, delivery)
+		if err != nil || len(endpoints) == 0 {
+			return err
+		}
+		body, err := delivery.Body(ctx)
 		if err != nil {
 			return err
 		}
-	}
-	return nil
+		for _, e := range endpoints {
+			err := q.Enqueue(ctx, DeliverWebhookArgs{
+				WorkspaceID: e.WorkspaceID,
+				EndpointID:  e.ID,
+				EventName:   delivery.Name,
+				DeliveryID:  delivery.ID,
+				Body:        body,
+			}, nil)
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }

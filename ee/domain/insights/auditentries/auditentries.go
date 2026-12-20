@@ -45,11 +45,11 @@ type forwarder struct {
 	lic  *licensekey.License
 }
 
-func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, q events.Enqueuer, d events.WebhookDelivery) error {
+func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, d events.WebhookDelivery) error {
 	if d.Name == events.NameAuditEntry && !f.lic.Has(licensekey.FeatureAudit) {
 		return nil
 	}
-	return f.next.Dispatch(ctx, s, q, d)
+	return f.next.Dispatch(ctx, s, d)
 }
 
 func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *events.AuditEntry) error {

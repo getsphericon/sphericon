@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Locked stands for the Contact's row locked by Lock to the end of the transaction (ADR 0108): a
@@ -83,22 +84,48 @@ func (m *Module) Referenced(ctx context.Context, s *ent.Scoped, contactID int64)
 	return contactID, nil
 }
 
-// Shared is contactID while the Contact is in the Workspace, read under FOR SHARE to the end of the
-// transaction s is bound to, 0 when it is gone already. FOR SHARE conflicts with the lock Lock takes,
-// which an Erasure holds from its first step to its commit: a reader that queues work naming the
-// Contact (a webhook delivery) either waits for the Erasure and finds the Contact gone, or commits
-// its work first, and the Erasure, waiting for it, then purges that work. contactID 0 is 0.
-func (m *Module) Shared(ctx context.Context, s *ent.Scoped, contactID int64) (int64, error) {
-	if contactID == 0 {
-		return 0, nil
+// Queueing queues the jobs about a Contact in a transaction that holds the Contact's row, so no job
+// about an erased Contact is left behind by a consumer that was already running when the Erasure
+// purged the queue.
+type Queueing struct{ bus *events.Bus }
+
+// NewQueueing builds the module over the bus whose transactions it queues in.
+func NewQueueing(bus *events.Bus) *Queueing { return &Queueing{bus: bus} }
+
+// WhilePresent runs queue in a transaction of the bus on s's scope, after reading the Contact under
+// FOR SHARE, and queues nothing when the Contact is gone. contactID 0 names no Contact: queue runs
+// with no lock.
+//
+// FOR SHARE conflicts with the lock Lock takes, which an Erasure holds from its first step to its
+// commit, and the Erasure purges the queued jobs (QueuePurger) between the two. So a consumer whose
+// job the purge left running (river never deletes one) either waits for the Erasure and finds the
+// Contact gone, or commits its jobs first, and the Erasure, waiting for it, purges them as it does
+// any queued job. A read of the Contact outside the transaction that queues, or one under FOR KEY
+// SHARE (which Lock leaves free), would leave a window.
+//
+// What this does not close: from the consumer's commit to the Erasure's purge the jobs are queued
+// and river may fetch one, a running job is not purged, and one that fails is retried with the
+// Contact's data (QueuePurger).
+func (q *Queueing) WhilePresent(ctx context.Context, s *ent.Scoped, contactID int64, queue func(ts *ent.Scoped, q events.Enqueuer) error) error {
+	return q.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, enq events.Enqueuer) error {
+		if contactID != 0 {
+			present, err := shared(ctx, ts, contactID)
+			if err != nil || !present {
+				return err
+			}
+		}
+		return queue(ts, enq)
+	})
+}
+
+// shared reports whether the Contact is in the Workspace, reading it under FOR SHARE to the end of
+// the transaction s is bound to.
+func shared(ctx context.Context, s *ent.Scoped, contactID int64) (bool, error) {
+	_, err := lock(ctx, s, contactID, entsql.LockShare)
+	if ent.IsNotFound(err) {
+		return false, nil
 	}
-	q := s.Contact().Query().Where(contact.ID(contactID))
-	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockShare) })
-	ids, err := q.IDs(ctx)
-	if err != nil || len(ids) == 0 {
-		return 0, err
-	}
-	return contactID, nil
+	return err == nil, err
 }
 
 // Reference reads the Contact matching by under FOR KEY SHARE for a fact about to reference it.

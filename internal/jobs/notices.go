@@ -9,11 +9,13 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
@@ -42,15 +44,17 @@ func callsForNotices(p events.Published) bool {
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
+	ent      *ent.Client
 	notices  *noticedelivery.Module
+	queueing *contactlock.Queueing
 	sender   messaging.EmailSender
 	registry *events.Registry
 }
 
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
 // sender (nil on an Instance with no outbound mail).
-func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
-	return &NoticeEventWorker{notices: notices, sender: sender, registry: registry}
+func NewNoticeEventWorker(client *ent.Client, bus *events.Bus, notices *noticedelivery.Module, sender messaging.EmailSender) *NoticeEventWorker {
+	return &NoticeEventWorker{ent: client, notices: notices, queueing: contactlock.NewQueueing(bus), sender: sender, registry: bus.Registry()}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -67,22 +71,35 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		switch n.Delivery {
-		case noticedelivery.DeliveryAboutContact:
-			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
-			// Contact, so an Erasure finds it.
-			return SendNotifyNoticeArgs{
-				WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
+	// The Notices of one event are about one Contact or none: the queue waits for an Erasure of that
+	// Contact and queues nothing once it is gone (contactlock.Queueing.WhilePresent).
+	about, _ := lo.Find(notices, func(n noticedelivery.Notice) bool { return n.Delivery == noticedelivery.DeliveryAboutContact })
+	err = w.queueing.WhilePresent(ctx, w.ent.Scoped(env.WorkspaceID), about.ContactID, func(_ *ent.Scoped, q events.Enqueuer) error {
+		for _, n := range notices {
+			if err := q.Enqueue(ctx, noticeJob(env, n), nil); err != nil {
+				return err
 			}
-		case noticedelivery.DeliveryPlain:
 		}
-		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
+		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
 	}
 	return nil
+}
+
+// noticeJob is the send job of one Notice of the event env.
+func noticeJob(env events.Envelope, n noticedelivery.Notice) river.JobArgs {
+	switch n.Delivery {
+	case noticedelivery.DeliveryAboutContact:
+		// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
+		// Contact, so an Erasure finds it.
+		return SendNotifyNoticeArgs{
+			WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
+		}
+	case noticedelivery.DeliveryPlain:
+	}
+	return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 }
 
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and
