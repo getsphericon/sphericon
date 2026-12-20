@@ -8,17 +8,16 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.connections.item.authorization.AuthorizationRequestBuilder;
 import com.sphericon.generated.connections.item.check.CheckRequestBuilder;
+import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
 import com.sphericon.generated.connections.item.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.connections.item.orderimport.OrderImportRequestBuilder;
-import com.sphericon.generated.connections.item.previewcustomerimport.PreviewCustomerImportRequestBuilder;
-import com.sphericon.generated.connections.item.revokeoauth.RevokeOauthRequestBuilder;
-import com.sphericon.generated.connections.item.runcustomerimport.RunCustomerImportRequestBuilder;
+import com.sphericon.generated.connections.item.ordersubscription.OrderSubscriptionRequestBuilder;
+import com.sphericon.generated.connections.item.pause.PauseRequestBuilder;
+import com.sphericon.generated.connections.item.resume.ResumeRequestBuilder;
 import com.sphericon.generated.connections.item.senderoptions.SenderOptionsRequestBuilder;
-import com.sphericon.generated.connections.item.setcustomerimport.SetCustomerImportRequestBuilder;
-import com.sphericon.generated.connections.item.setordersubscription.SetOrderSubscriptionRequestBuilder;
-import com.sphericon.generated.connections.item.setpause.SetPauseRequestBuilder;
 import com.sphericon.generated.models.ConnectionResource;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateConnectionInput;
@@ -32,12 +31,28 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     /**
+     * The authorization property
+     * @return a {@link AuthorizationRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AuthorizationRequestBuilder authorization() {
+        return new AuthorizationRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The check property
      * @return a {@link CheckRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public CheckRequestBuilder check() {
         return new CheckRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The customerImport property
+     * @return a {@link CustomerImportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public CustomerImportRequestBuilder customerImport() {
+        return new CustomerImportRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The dependencies property
@@ -64,28 +79,28 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new OrderImportRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The previewCustomerImport property
-     * @return a {@link PreviewCustomerImportRequestBuilder}
+     * The orderSubscription property
+     * @return a {@link OrderSubscriptionRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public PreviewCustomerImportRequestBuilder previewCustomerImport() {
-        return new PreviewCustomerImportRequestBuilder(pathParameters, requestAdapter);
+    public OrderSubscriptionRequestBuilder orderSubscription() {
+        return new OrderSubscriptionRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The revokeOauth property
-     * @return a {@link RevokeOauthRequestBuilder}
+     * The pause property
+     * @return a {@link PauseRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public RevokeOauthRequestBuilder revokeOauth() {
-        return new RevokeOauthRequestBuilder(pathParameters, requestAdapter);
+    public PauseRequestBuilder pause() {
+        return new PauseRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The runCustomerImport property
-     * @return a {@link RunCustomerImportRequestBuilder}
+     * The resume property
+     * @return a {@link ResumeRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public RunCustomerImportRequestBuilder runCustomerImport() {
-        return new RunCustomerImportRequestBuilder(pathParameters, requestAdapter);
+    public ResumeRequestBuilder resume() {
+        return new ResumeRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The senderOptions property
@@ -94,30 +109,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SenderOptionsRequestBuilder senderOptions() {
         return new SenderOptionsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The setCustomerImport property
-     * @return a {@link SetCustomerImportRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public SetCustomerImportRequestBuilder setCustomerImport() {
-        return new SetCustomerImportRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The setOrderSubscription property
-     * @return a {@link SetOrderSubscriptionRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public SetOrderSubscriptionRequestBuilder setOrderSubscription() {
-        return new SetOrderSubscriptionRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The setPause property
-     * @return a {@link SetPauseRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public SetPauseRequestBuilder setPause() {
-        return new SetPauseRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithConnectionItemRequestBuilder} and sets the default values.
@@ -182,8 +173,8 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ConnectionResource put(@jakarta.annotation.Nonnull final UpdateConnectionInput body) {
-        return put(body, null);
+    public ConnectionResource patch(@jakarta.annotation.Nonnull final UpdateConnectionInput body) {
+        return patch(body, null);
     }
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
@@ -193,9 +184,9 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ConnectionResource put(@jakarta.annotation.Nonnull final UpdateConnectionInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public ConnectionResource patch(@jakarta.annotation.Nonnull final UpdateConnectionInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPutRequestInformation(body, requestConfiguration);
+        final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
@@ -246,8 +237,8 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateConnectionInput body) {
-        return toPutRequestInformation(body, null);
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateConnectionInput body) {
+        return toPatchRequestInformation(body, null);
     }
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
@@ -256,12 +247,12 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateConnectionInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateConnectionInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PUT, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PutRequestConfiguration::new);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PATCH, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
-        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
+        requestInfo.setContentFromParsable(requestAdapter, "application/merge-patch+json", body);
         return requestInfo;
     }
     /**
@@ -290,6 +281,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PutRequestConfiguration extends BaseRequestConfiguration {
+    public class PatchRequestConfiguration extends BaseRequestConfiguration {
     }
 }

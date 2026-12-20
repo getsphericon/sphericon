@@ -6,8 +6,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
@@ -95,8 +97,16 @@ func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.Updat
 	return &resource, nil
 }
 
-func (h *Handlers) SiteConnectionsSetPause(ctx context.Context, req *siteapi.SetConnectionPauseInput, params siteapi.SiteConnectionsSetPauseParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), req.Paused)
+func (h *Handlers) SiteConnectionsPause(ctx context.Context, params siteapi.SiteConnectionsPauseParams) (*siteapi.ConnectionResource, error) {
+	return h.setPaused(ctx, params.ConnectionId, true)
+}
+
+func (h *Handlers) SiteConnectionsResume(ctx context.Context, params siteapi.SiteConnectionsResumeParams) (*siteapi.ConnectionResource, error) {
+	return h.setPaused(ctx, params.ConnectionId, false)
+}
+
+func (h *Handlers) setPaused(ctx context.Context, connectionID siteapi.EntityId, paused bool) (*siteapi.ConnectionResource, error) {
+	row, err := h.Connections.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +153,7 @@ func (h *Handlers) SiteConnectionsCheck(ctx context.Context, params siteapi.Site
 	return mapper.ConnectionCheckReport(report), nil
 }
 
-func (h *Handlers) SiteConnectionsStartOAuth(ctx context.Context, req *siteapi.SiteStartConnectionOAuthInput, _ siteapi.SiteConnectionsStartOAuthParams) (*siteapi.SiteConnectionOAuthRedirect, error) {
+func (h *Handlers) SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *siteapi.SiteStartConnectionOAuthInput, _ siteapi.SiteConnectionsCreateOAuthAttemptParams) (*siteapi.SiteConnectionOAuthRedirect, error) {
 	redirect, err := h.Connections.StartOAuth(ctx, workspaceScope(ctx), inputs.ConnectionOAuth(req))
 	if err != nil {
 		return nil, err
@@ -151,7 +161,7 @@ func (h *Handlers) SiteConnectionsStartOAuth(ctx context.Context, req *siteapi.S
 	return &siteapi.SiteConnectionOAuthRedirect{AuthorizationUrl: redirect}, nil
 }
 
-func (h *Handlers) SiteConnectionsCompleteOAuth(ctx context.Context, req *siteapi.SiteCompleteConnectionOAuthInput, _ siteapi.SiteConnectionsCompleteOAuthParams) (*siteapi.ConnectionResource, error) {
+func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *siteapi.SiteCompleteConnectionOAuthInput, _ siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams) (*siteapi.ConnectionResource, error) {
 	row, err := h.Connections.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
 	if err != nil {
 		return nil, err
@@ -160,17 +170,31 @@ func (h *Handlers) SiteConnectionsCompleteOAuth(ctx context.Context, req *siteap
 	return &resource, nil
 }
 
-func (h *Handlers) SiteConnectionsRevokeOAuth(ctx context.Context, params siteapi.SiteConnectionsRevokeOAuthParams) error {
+func (h *Handlers) SiteConnectionsDeleteAuthorization(ctx context.Context, params siteapi.SiteConnectionsDeleteAuthorizationParams) error {
 	return h.Connections.RevokeOAuth(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId))
 }
 
-func (h *Handlers) SiteConnectionsSetOrderSubscription(ctx context.Context, req *siteapi.SetOrderSubscriptionInput, params siteapi.SiteConnectionsSetOrderSubscriptionParams) (*siteapi.ConnectionResource, error) {
-	in := inputs.OrderSubscription(req)
-	in.Origin = h.AppURL
-	row, err := h.Connections.SetOrderSubscription(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), in)
+func (h *Handlers) SiteConnectionsGetOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsGetOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
+	row, err := h.Connections.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId))
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.ConnectionToResource(row)
-	return &result, nil
+	return &siteapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+}
+
+func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsPutOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
+	row, err := h.setOrderSubscription(ctx, params.ConnectionId, true)
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+}
+
+func (h *Handlers) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsDeleteOrderSubscriptionParams) error {
+	_, err := h.setOrderSubscription(ctx, params.ConnectionId, false)
+	return err
+}
+
+func (h *Handlers) setOrderSubscription(ctx context.Context, connectionID siteapi.EntityId, active bool) (*ent.Connection, error) {
+	return h.Connections.SetOrderSubscription(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), connections.OrderSubscriptionInput{Active: active, Origin: h.AppURL})
 }

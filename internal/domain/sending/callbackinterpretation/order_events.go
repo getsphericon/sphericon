@@ -123,19 +123,23 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, id, before
 	return page, err
 }
 
-func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, id, eventID int64) error {
+func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
 	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
+		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
+		if ent.IsNotFound(err) {
+			return errOrderEventNotFound
+		}
+		if err != nil {
+			return err
+		}
+		id := event.ConnectionID
 		account, err := m.connections.OrderImport(ctx, ts, id)
 		if err != nil {
 			return err
 		}
-		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(id), storeorderevent.ID(eventID)).Only(ctx)
-		if ent.IsNotFound(err) {
-			return errOrderEventNotFound
-		}
-		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
-			return err
+		if event.ProcessingState != storeorderprocessing.Failed {
+			return nil
 		}
 		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err

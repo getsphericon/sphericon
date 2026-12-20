@@ -159,8 +159,7 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "replacement"}),
 	}, update)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: workspace, ConnectionId: id})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx,
 		siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ConnectionId: id}), http.StatusForbidden)

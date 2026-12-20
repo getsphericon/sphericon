@@ -8,7 +8,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import {
   siteConnectionsCatalogOptions,
-  siteConnectionsCompleteOAuthMutation,
+  siteConnectionsCreateOAuthAttemptCompletionMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
@@ -28,7 +28,7 @@ export function ProviderOAuthPage() {
   const attempt = workspaceId ? readStoreOAuth(workspaceId) : undefined
   const pending = attempt?.state === state ? attempt : undefined
   const finish = useResourceMutation({
-    mutation: siteConnectionsCompleteOAuthMutation(),
+    mutation: siteConnectionsCreateOAuthAttemptCompletionMutation(),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
     onDone: (_result, request) => {
       if (pending) {

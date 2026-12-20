@@ -14,12 +14,12 @@ import type {
   ConnectionDetails,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConnectStorePage } from './connect-store.tsx'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -51,7 +51,7 @@ const provider: SiteProviderCatalogEntry = {
 async function renderStore() {
   return renderWithRouter(
     <ConnectStorePage />,
-    routeMount(Route, { workspaceId: '101', providerId: provider.providerId }),
+    withSearch(routeMount(Route, { workspaceId: '101' }), { providerId: provider.providerId }),
   )
 }
 
