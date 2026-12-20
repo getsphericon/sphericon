@@ -22,8 +22,8 @@ import {
   siteConnectionsListOptions,
   siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
-import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { hasDefaultSender } from './accountSenders.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -93,7 +93,10 @@ function NewSendingAccount() {
               accountNames={connections.map(({ name }) => name)}
               hasActive={tile !== undefined && hasDefaultSender(senders, tile)}
               onSaved={(connectionId) =>
-                void navigate({ to: accountRoute.to, params: { workspaceId, connectionId } })
+                void navigate({
+                  to: accountRoute.to,
+                  params: { workspaceId, providerId, accountId: connectionId },
+                })
               }
             />
           )

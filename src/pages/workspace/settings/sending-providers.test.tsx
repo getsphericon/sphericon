@@ -147,7 +147,7 @@ test('the catalog groups providers by Channel and marks the ones in use', async 
   const bot = dialog.getByRole('link', { name: /^Fixture Bot/ })
   await expect.element(bot.getByText('Connected')).not.toBeInTheDocument()
   expect(linkTarget(bot.element()).path).toBe(
-    `/workspaces/${manager.id}/settings/sending-providers/connect/fixture-bot`,
+    `/workspaces/${manager.id}/settings/sending-providers/fixture-bot/accounts/new`,
   )
   // A Built-in provider has no account to add: it opens its page.
   expect(linkTarget(dialog.getByRole('link', { name: /^Fixture Inbox/ }).element()).path).toBe(
