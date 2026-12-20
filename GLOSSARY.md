@@ -1311,6 +1311,17 @@ as `http.<name>`, untrusted. Distinct from a Webhook endpoint: that one is subsc
 one runs when an Enrollment reaches it.
 _Avoid_: Webhook step, action
 
+**HTTP step preview**:
+Calling an HTTP step's URL once with its headers and body rendered against sample or chosen data, to
+see the response before the Automation is published. It calls the third party for real, stores no
+Enrollment and records no step result.
+_Avoid_: Dry run (an HTTP step preview does send the call)
+
+**Firing preview**:
+Showing what a Rule would do for one chosen Event and Contact: whether its Condition holds and which
+Actions would run. It runs none of them and records no **Firing**.
+_Avoid_: Dry run, simulation
+
 **Broadcast series**:
 A Versioned definition that makes an ordinary Broadcast, an **issue**, at each occurrence of its
 weekly or monthly schedule in the Workspace time zone, from the content and the **Segment version**
@@ -1760,6 +1771,12 @@ A single-purpose credential without scopes for a Workspace's browser tracking, a
 **Ingest hook** or one **Event source input**. The collect key is public, while the ingest
 key and Event source key are secret and belong only to the hook or input they authorize.
 _Avoid_: Token (for these), API key
+
+**Key rotation**:
+Replacing an **Event source input**'s Key with a new one while the previous Key keeps working for a
+stated overlap, so the source can switch over without a gap. The previous Key is then retired. A
+rotation has its own record: when it started, and until when the previous Key still works.
+_Avoid_: Regenerate, reset
 
 **Staff member**:
 A person who runs the Instance (its operator; on the SaaS, the platform's staff) and acts on it

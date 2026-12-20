@@ -5,6 +5,10 @@ build: [2196, 2197, 2198, 2199, 2200, 2201, 2202, 2203]
 
 # A Broadcast's pages and contract are per Channel
 
+> **Amended by [[0330-every-url-follows-resource-routing]]:** the per-Channel paths become
+> `…/<channel>-broadcasts/{broadcastId}` (the split by Channel is kept), and the console pages become
+> `<channel>-broadcasts/$broadcastId/edit` and `…/report`.
+
 > **Amended by [[0287-a-channel-is-compared-exhaustively-wherever-channels-mix]]:**
 > Automation steps, Integrations and Suppressions are not split, and stop being exceptions of the
 > check.
