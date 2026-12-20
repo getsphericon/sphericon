@@ -22,23 +22,23 @@ namespace StaffMembers {
 
   /** Grant a permission the actor currently holds. Requires a recent TOTP confirmation. */
   @put
-  @route("/{id}/grants/{permission}")
+  @route("/{memberId}/grants/{permission}")
   @requiresStaffPermissions(#[StaffPermission.staffGrantsGrant])
-  op grant(@path id: EntityId, @path permission: StaffPermission):
+  op grant(@path memberId: EntityId, @path permission: StaffPermission):
     | NoContentResponse
     | Problem;
 
   /** Revoke a permission. Existing sessions lose it on their next request. */
   @delete
-  @route("/{id}/grants/{permission}")
+  @route("/{memberId}/grants/{permission}")
   @requiresStaffPermissions(#[StaffPermission.staffGrantsRevoke])
-  op revoke(@path id: EntityId, @path permission: StaffPermission):
+  op revoke(@path memberId: EntityId, @path permission: StaffPermission):
     | NoContentResponse
     | Problem;
 
   /** Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation. */
   @post
-  @route("/{id}/disable")
+  @route("/{memberId}/disable")
   @requiresStaffPermissions(#[StaffPermission.staffMembersDisable])
-  op disable(@path id: EntityId): NoContentResponse | Problem;
+  op disable(@path memberId: EntityId): NoContentResponse | Problem;
 }

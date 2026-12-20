@@ -1,6 +1,6 @@
 import type { PublicForm } from './formDisplay.ts'
-import { formAudienceReadPath } from './generated/forms/paths.gen.ts'
-import type { FormAudienceInput } from './generated/forms/types.gen.ts'
+import { formAudienceGrantCreatePath } from './generated/forms/paths.gen.ts'
+import type { FormAudienceGrantInput } from './generated/forms/types.gen.ts'
 
 export function createFormAudience(
   { origin, key }: { origin: string; key: string },
@@ -49,8 +49,8 @@ export function createFormAudience(
 
   async function read(visitorId: string, versions: string[], signal: AbortSignal): Promise<void> {
     try {
-      const body: FormAudienceInput = { key, visitorId, versions, granted: true }
-      const response = await fetch(new URL(formAudienceReadPath, origin), {
+      const body: FormAudienceGrantInput = { key, visitorId, versions }
+      const response = await fetch(new URL(formAudienceGrantCreatePath, origin), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

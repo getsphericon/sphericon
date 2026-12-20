@@ -27,7 +27,7 @@ import { useStaffAccess } from './useStaffAccess.ts'
 
 function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const job = useSuspenseQuery(staffJobsGetOptions({ path: { id } })).data
+  const job = useSuspenseQuery(staffJobsGetOptions({ path: { jobId: id } })).data
 
   return (
     <Stack>
@@ -66,7 +66,7 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
     errorTitle,
     onDone: onClose,
   })
-  const path = { id: job.id }
+  const path = { jobId: job.id }
   const allowed = jobActions[job.state]
 
   function cancelJob() {
@@ -163,7 +163,7 @@ function QueueAction({ queue }: { queue: StaffJobQueue }) {
     <Button
       variant="default"
       loading={action.isPending}
-      onClick={() => action.mutate({ path: { name: queue.name } })}
+      onClick={() => action.mutate({ path: { queueName: queue.name } })}
     >
       {queue.pausedAt ? t(($) => $.console.jobs.resume) : t(($) => $.console.jobs.pause)}
     </Button>

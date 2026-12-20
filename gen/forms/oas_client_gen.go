@@ -28,12 +28,18 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// FormAudienceRead invokes formAudienceRead operation.
+	// FormAudienceGrantCreate invokes formAudienceGrantCreate operation.
 	//
 	// Resolve eligible forms for this Visitor and the versions the browser received.
 	//
-	// POST /audience
-	FormAudienceRead(ctx context.Context, request *FormAudienceInput) ([]EntityId, error)
+	// POST /audience-grants
+	FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) ([]EntityId, error)
+	// FormAudienceRefusalCreate invokes formAudienceRefusalCreate operation.
+	//
+	// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
+	//
+	// POST /audience-refusals
+	FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) ([]EntityId, error)
 	// FormChallengeCreate invokes formChallengeCreate operation.
 	//
 	// Issue a signed ALTCHA challenge for a filling of one version of a form.
@@ -58,14 +64,14 @@ type Invoker interface {
 	//
 	// POST /preview
 	FormPreviewRead(ctx context.Context, request *FormPreviewInput) (*FormPreviewContent, error)
-	// FormSubmitCreate invokes formSubmitCreate operation.
+	// FormSubmissionCreate invokes formSubmissionCreate operation.
 	//
-	// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
-	// the email as typed with a field error (an address new to the Workspace at a domain that cannot
-	// receive mail).
+	// Accept answers against the displayed version once per filling, or offer an email suggestion (the
+	// outcome of one `200`), or refuse the email as typed with a field error (an address new to the
+	// Workspace at a domain that cannot receive mail).
 	//
-	// POST /submit
-	FormSubmitCreate(ctx context.Context, request *FormSubmitInput) (FormSubmitCreateRes, error)
+	// POST /submissions
+	FormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (*FormSubmission, error)
 }
 
 // Client implements OAS client.
@@ -107,21 +113,21 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
-// FormAudienceRead invokes formAudienceRead operation.
+// FormAudienceGrantCreate invokes formAudienceGrantCreate operation.
 //
 // Resolve eligible forms for this Visitor and the versions the browser received.
 //
-// POST /audience
-func (c *Client) FormAudienceRead(ctx context.Context, request *FormAudienceInput) ([]EntityId, error) {
-	res, err := c.sendFormAudienceRead(ctx, request)
+// POST /audience-grants
+func (c *Client) FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) ([]EntityId, error) {
+	res, err := c.sendFormAudienceGrantCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendFormAudienceRead(ctx context.Context, request *FormAudienceInput) (res []EntityId, err error) {
+func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) (res []EntityId, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("formAudienceRead"),
+		otelogen.OperationID("formAudienceGrantCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/audience"),
+		semconv.URLTemplateKey.String("/audience-grants"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -137,7 +143,7 @@ func (c *Client) sendFormAudienceRead(ctx context.Context, request *FormAudience
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, FormAudienceReadOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, FormAudienceGrantCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -155,7 +161,7 @@ func (c *Client) sendFormAudienceRead(ctx context.Context, request *FormAudience
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/audience"
+	pathParts[0] = "/audience-grants"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -163,7 +169,7 @@ func (c *Client) sendFormAudienceRead(ctx context.Context, request *FormAudience
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeFormAudienceReadRequest(request, r); err != nil {
+	if err := encodeFormAudienceGrantCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -182,7 +188,90 @@ func (c *Client) sendFormAudienceRead(ctx context.Context, request *FormAudience
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeFormAudienceReadResponse(resp)
+	result, err := decodeFormAudienceGrantCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// FormAudienceRefusalCreate invokes formAudienceRefusalCreate operation.
+//
+// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
+//
+// POST /audience-refusals
+func (c *Client) FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) ([]EntityId, error) {
+	res, err := c.sendFormAudienceRefusalCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) (res []EntityId, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("formAudienceRefusalCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/audience-refusals"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, FormAudienceRefusalCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/audience-refusals"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeFormAudienceRefusalCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeFormAudienceRefusalCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -683,23 +772,23 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 	return result, nil
 }
 
-// FormSubmitCreate invokes formSubmitCreate operation.
+// FormSubmissionCreate invokes formSubmissionCreate operation.
 //
-// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
-// the email as typed with a field error (an address new to the Workspace at a domain that cannot
-// receive mail).
+// Accept answers against the displayed version once per filling, or offer an email suggestion (the
+// outcome of one `200`), or refuse the email as typed with a field error (an address new to the
+// Workspace at a domain that cannot receive mail).
 //
-// POST /submit
-func (c *Client) FormSubmitCreate(ctx context.Context, request *FormSubmitInput) (FormSubmitCreateRes, error) {
-	res, err := c.sendFormSubmitCreate(ctx, request)
+// POST /submissions
+func (c *Client) FormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (*FormSubmission, error) {
+	res, err := c.sendFormSubmissionCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendFormSubmitCreate(ctx context.Context, request *FormSubmitInput) (res FormSubmitCreateRes, err error) {
+func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (res *FormSubmission, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("formSubmitCreate"),
+		otelogen.OperationID("formSubmissionCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/submit"),
+		semconv.URLTemplateKey.String("/submissions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -715,7 +804,7 @@ func (c *Client) sendFormSubmitCreate(ctx context.Context, request *FormSubmitIn
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, FormSubmitCreateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, FormSubmissionCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -733,7 +822,7 @@ func (c *Client) sendFormSubmitCreate(ctx context.Context, request *FormSubmitIn
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/submit"
+	pathParts[0] = "/submissions"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -741,7 +830,7 @@ func (c *Client) sendFormSubmitCreate(ctx context.Context, request *FormSubmitIn
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeFormSubmitCreateRequest(request, r); err != nil {
+	if err := encodeFormSubmissionCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -760,7 +849,7 @@ func (c *Client) sendFormSubmitCreate(ctx context.Context, request *FormSubmitIn
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeFormSubmitCreateResponse(resp)
+	result, err := decodeFormSubmissionCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

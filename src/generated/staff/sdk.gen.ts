@@ -507,7 +507,7 @@ export const staffInvitationsCancel = <ThrowOnError extends boolean = false>(opt
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/invitations/{id}',
+  url: '/invitations/{invitationId}',
   ...options
 });
 
@@ -525,7 +525,7 @@ export const staffInvitationsReissue = <ThrowOnError extends boolean = false>(op
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/invitations/{id}/reissue',
+  url: '/invitations/{invitationId}/reissue',
   ...options
 });
 
@@ -558,7 +558,7 @@ export const staffJobsDelete = <ThrowOnError extends boolean = false>(options: O
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/jobs/{id}',
+  url: '/job-queue/jobs/{jobId}',
   ...options
 });
 
@@ -573,7 +573,7 @@ export const staffJobsGet = <ThrowOnError extends boolean = false>(options: Opti
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/jobs/{id}',
+  url: '/job-queue/jobs/{jobId}',
   ...options
 });
 
@@ -588,7 +588,7 @@ export const staffJobsCancel = <ThrowOnError extends boolean = false>(options: O
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/jobs/{id}/cancel',
+  url: '/job-queue/jobs/{jobId}/cancel',
   ...options
 });
 
@@ -603,7 +603,7 @@ export const staffJobsRetry = <ThrowOnError extends boolean = false>(options: Op
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/jobs/{id}/retry',
+  url: '/job-queue/jobs/{jobId}/retry',
   ...options
 });
 
@@ -633,7 +633,7 @@ export const staffJobsPauseQueue = <ThrowOnError extends boolean = false>(option
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/queues/{name}/pause',
+  url: '/job-queue/queues/{queueName}/pause',
   ...options
 });
 
@@ -648,7 +648,7 @@ export const staffJobsResumeQueue = <ThrowOnError extends boolean = false>(optio
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/job-queue/queues/{name}/resume',
+  url: '/job-queue/queues/{queueName}/resume',
   ...options
 });
 
@@ -764,7 +764,7 @@ export const staffMembersDisable = <ThrowOnError extends boolean = false>(option
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/members/{id}/disable',
+  url: '/members/{memberId}/disable',
   ...options
 });
 
@@ -782,7 +782,7 @@ export const staffMembersRevoke = <ThrowOnError extends boolean = false>(options
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/members/{id}/grants/{permission}',
+  url: '/members/{memberId}/grants/{permission}',
   ...options
 });
 
@@ -800,7 +800,7 @@ export const staffMembersGrant = <ThrowOnError extends boolean = false>(options:
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/members/{id}/grants/{permission}',
+  url: '/members/{memberId}/grants/{permission}',
   ...options
 });
 
@@ -885,7 +885,7 @@ export const staffSignupItemsDelete = <ThrowOnError extends boolean = false>(opt
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}',
+  url: '/signup-items/{signupItemId}',
   ...options
 });
 
@@ -903,7 +903,7 @@ export const staffSignupItemsGet = <ThrowOnError extends boolean = false>(option
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}',
+  url: '/signup-items/{signupItemId}',
   ...options
 });
 
@@ -923,7 +923,7 @@ export const staffSignupItemsUpdate = <ThrowOnError extends boolean = false>(opt
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}',
+  url: '/signup-items/{signupItemId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -946,7 +946,7 @@ export const staffSignupItemsSaveDraft = <ThrowOnError extends boolean = false>(
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}/draft',
+  url: '/signup-items/{signupItemId}/draft',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -969,7 +969,7 @@ export const staffSignupItemsListVersions = <ThrowOnError extends boolean = fals
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}/versions',
+  url: '/signup-items/{signupItemId}/versions',
   ...options
 });
 
@@ -989,7 +989,7 @@ export const staffSignupItemsPublish = <ThrowOnError extends boolean = false>(op
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-items/{id}/versions',
+  url: '/signup-items/{signupItemId}/versions',
   ...options,
   headers: {
     'Content-Type': 'application/json',

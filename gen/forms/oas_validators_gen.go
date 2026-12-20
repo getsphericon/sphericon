@@ -72,7 +72,7 @@ func (s *FieldProblem) Validate() error {
 	return nil
 }
 
-func (s *FormAudienceInput) Validate() error {
+func (s *FormAudienceGrantInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -425,29 +425,6 @@ func (s *FormDisplayRules) Validate() error {
 	return nil
 }
 
-func (s *FormEmailTypo) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.SuggestedEmail.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "suggestedEmail",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *FormPreviewContent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -554,6 +531,58 @@ func (s *FormResponseContext) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *FormSubmission) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Outcome.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "outcome",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SuggestedEmail.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "suggestedEmail",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s FormSubmissionOutcome) Validate() error {
+	switch s {
+	case "accepted":
+		return nil
+	case "emailSuggestion":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *FormSubmitInput) Validate() error {

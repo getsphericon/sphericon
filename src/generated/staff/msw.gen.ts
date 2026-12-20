@@ -664,14 +664,14 @@ export type HandleStaffInvitationsCancelResponse = {
 };
 
 /**
- * Handler for the `DELETE /invitations/{id}` operation.
+ * Handler for the `DELETE /invitations/{invitationId}` operation.
  */
 export function handleStaffInvitationsCancel(response?: HandleStaffInvitationsCancelResponse | HttpResponseResolver<{
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:invitationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -695,14 +695,14 @@ export type HandleStaffInvitationsReissueResponse = {
 };
 
 /**
- * Handler for the `POST /invitations/{id}/reissue` operation.
+ * Handler for the `POST /invitations/{invitationId}/reissue` operation.
  */
 export function handleStaffInvitationsReissue(response?: HandleStaffInvitationsReissueResponse | HttpResponseResolver<{
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id/reissue`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:invitationId/reissue`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -753,14 +753,14 @@ export type HandleStaffJobsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+ * Handler for the `DELETE /job-queue/jobs/{jobId}` operation.
  */
 export function handleStaffJobsDelete(response?: HandleStaffJobsDeleteResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -784,14 +784,14 @@ export type HandleStaffJobsGetResponse = {
 };
 
 /**
- * Handler for the `GET /job-queue/jobs/{id}` operation.
+ * Handler for the `GET /job-queue/jobs/{jobId}` operation.
  */
 export function handleStaffJobsGet(response?: HandleStaffJobsGetResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -815,14 +815,14 @@ export type HandleStaffJobsCancelResponse = {
 };
 
 /**
- * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+ * Handler for the `POST /job-queue/jobs/{jobId}/cancel` operation.
  */
 export function handleStaffJobsCancel(response?: HandleStaffJobsCancelResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/cancel`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId/cancel`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -846,14 +846,14 @@ export type HandleStaffJobsRetryResponse = {
 };
 
 /**
- * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+ * Handler for the `POST /job-queue/jobs/{jobId}/retry` operation.
  */
 export function handleStaffJobsRetry(response?: HandleStaffJobsRetryResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/retry`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId/retry`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -904,14 +904,14 @@ export type HandleStaffJobsPauseQueueResponse = {
 };
 
 /**
- * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+ * Handler for the `PUT /job-queue/queues/{queueName}/pause` operation.
  */
 export function handleStaffJobsPauseQueue(response?: HandleStaffJobsPauseQueueResponse | HttpResponseResolver<{
-  name: string;
+  queueName: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    name: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/pause`, info => {
+    queueName: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:queueName/pause`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -935,14 +935,14 @@ export type HandleStaffJobsResumeQueueResponse = {
 };
 
 /**
- * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+ * Handler for the `PUT /job-queue/queues/{queueName}/resume` operation.
  */
 export function handleStaffJobsResumeQueue(response?: HandleStaffJobsResumeQueueResponse | HttpResponseResolver<{
-  name: string;
+  queueName: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    name: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/resume`, info => {
+    queueName: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:queueName/resume`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1101,14 +1101,14 @@ export type HandleStaffMembersDisableResponse = {
 };
 
 /**
- * Handler for the `POST /members/{id}/disable` operation.
+ * Handler for the `POST /members/{memberId}/disable` operation.
  */
 export function handleStaffMembersDisable(response?: HandleStaffMembersDisableResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/disable`, info => {
+    memberId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/disable`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1132,16 +1132,16 @@ export type HandleStaffMembersRevokeResponse = {
 };
 
 /**
- * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+ * Handler for the `DELETE /members/{memberId}/grants/{permission}` operation.
  */
 export function handleStaffMembersRevoke(response?: HandleStaffMembersRevokeResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
   permission: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
+    memberId: string;
     permission: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/grants/:permission`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1165,16 +1165,16 @@ export type HandleStaffMembersGrantResponse = {
 };
 
 /**
- * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+ * Handler for the `PUT /members/{memberId}/grants/{permission}` operation.
  */
 export function handleStaffMembersGrant(response?: HandleStaffMembersGrantResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
   permission: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    id: string;
+    memberId: string;
     permission: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/grants/:permission`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1279,14 +1279,14 @@ export type HandleStaffSignupItemsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /signup-items/{id}` operation.
+ * Handler for the `DELETE /signup-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsDelete(response?: HandleStaffSignupItemsDeleteResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1310,14 +1310,14 @@ export type HandleStaffSignupItemsGetResponse = {
 };
 
 /**
- * Handler for the `GET /signup-items/{id}` operation.
+ * Handler for the `GET /signup-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsGet(response?: HandleStaffSignupItemsGetResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1341,14 +1341,14 @@ export type HandleStaffSignupItemsUpdateResponse = {
 };
 
 /**
- * Handler for the `PATCH /signup-items/{id}` operation.
+ * Handler for the `PATCH /signup-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsUpdate(response?: HandleStaffSignupItemsUpdateResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.patch<{
-    id: string;
-  }, StaffSignupItemsUpdateData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsUpdateData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1372,14 +1372,14 @@ export type HandleStaffSignupItemsSaveDraftResponse = {
 };
 
 /**
- * Handler for the `PUT /signup-items/{id}/draft` operation.
+ * Handler for the `PUT /signup-items/{signupItemId}/draft` operation.
  */
 export function handleStaffSignupItemsSaveDraft(response?: HandleStaffSignupItemsSaveDraftResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsSaveDraftData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    id: string;
-  }, StaffSignupItemsSaveDraftData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id/draft`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsSaveDraftData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId/draft`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1403,14 +1403,14 @@ export type HandleStaffSignupItemsListVersionsResponse = {
 };
 
 /**
- * Handler for the `GET /signup-items/{id}/versions` operation.
+ * Handler for the `GET /signup-items/{signupItemId}/versions` operation.
  */
 export function handleStaffSignupItemsListVersions(response?: HandleStaffSignupItemsListVersionsResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id/versions`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId/versions`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1434,14 +1434,14 @@ export type HandleStaffSignupItemsPublishResponse = {
 };
 
 /**
- * Handler for the `POST /signup-items/{id}/versions` operation.
+ * Handler for the `POST /signup-items/{signupItemId}/versions` operation.
  */
 export function handleStaffSignupItemsPublish(response?: HandleStaffSignupItemsPublishResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, StaffSignupItemsPublishData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id/versions`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsPublishData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:signupItemId/versions`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1557,11 +1557,11 @@ export type MswHandlerFactories = {
    */
   staffInvitationsCreate: typeof handleStaffInvitationsCreate;
   /**
-   * Handler for the `DELETE /invitations/{id}` operation.
+   * Handler for the `DELETE /invitations/{invitationId}` operation.
    */
   staffInvitationsCancel: typeof handleStaffInvitationsCancel;
   /**
-   * Handler for the `POST /invitations/{id}/reissue` operation.
+   * Handler for the `POST /invitations/{invitationId}/reissue` operation.
    */
   staffInvitationsReissue: typeof handleStaffInvitationsReissue;
   /**
@@ -1569,19 +1569,19 @@ export type MswHandlerFactories = {
    */
   staffJobsList: typeof handleStaffJobsList;
   /**
-   * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+   * Handler for the `DELETE /job-queue/jobs/{jobId}` operation.
    */
   staffJobsDelete: typeof handleStaffJobsDelete;
   /**
-   * Handler for the `GET /job-queue/jobs/{id}` operation.
+   * Handler for the `GET /job-queue/jobs/{jobId}` operation.
    */
   staffJobsGet: typeof handleStaffJobsGet;
   /**
-   * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+   * Handler for the `POST /job-queue/jobs/{jobId}/cancel` operation.
    */
   staffJobsCancel: typeof handleStaffJobsCancel;
   /**
-   * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+   * Handler for the `POST /job-queue/jobs/{jobId}/retry` operation.
    */
   staffJobsRetry: typeof handleStaffJobsRetry;
   /**
@@ -1589,11 +1589,11 @@ export type MswHandlerFactories = {
    */
   staffJobsListQueues: typeof handleStaffJobsListQueues;
   /**
-   * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+   * Handler for the `PUT /job-queue/queues/{queueName}/pause` operation.
    */
   staffJobsPauseQueue: typeof handleStaffJobsPauseQueue;
   /**
-   * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+   * Handler for the `PUT /job-queue/queues/{queueName}/resume` operation.
    */
   staffJobsResumeQueue: typeof handleStaffJobsResumeQueue;
   /**
@@ -1617,15 +1617,15 @@ export type MswHandlerFactories = {
    */
   staffMembersList: typeof handleStaffMembersList;
   /**
-   * Handler for the `POST /members/{id}/disable` operation.
+   * Handler for the `POST /members/{memberId}/disable` operation.
    */
   staffMembersDisable: typeof handleStaffMembersDisable;
   /**
-   * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+   * Handler for the `DELETE /members/{memberId}/grants/{permission}` operation.
    */
   staffMembersRevoke: typeof handleStaffMembersRevoke;
   /**
-   * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+   * Handler for the `PUT /members/{memberId}/grants/{permission}` operation.
    */
   staffMembersGrant: typeof handleStaffMembersGrant;
   /**
@@ -1641,27 +1641,27 @@ export type MswHandlerFactories = {
    */
   staffSignupItemsReorder: typeof handleStaffSignupItemsReorder;
   /**
-   * Handler for the `DELETE /signup-items/{id}` operation.
+   * Handler for the `DELETE /signup-items/{signupItemId}` operation.
    */
   staffSignupItemsDelete: typeof handleStaffSignupItemsDelete;
   /**
-   * Handler for the `GET /signup-items/{id}` operation.
+   * Handler for the `GET /signup-items/{signupItemId}` operation.
    */
   staffSignupItemsGet: typeof handleStaffSignupItemsGet;
   /**
-   * Handler for the `PATCH /signup-items/{id}` operation.
+   * Handler for the `PATCH /signup-items/{signupItemId}` operation.
    */
   staffSignupItemsUpdate: typeof handleStaffSignupItemsUpdate;
   /**
-   * Handler for the `PUT /signup-items/{id}/draft` operation.
+   * Handler for the `PUT /signup-items/{signupItemId}/draft` operation.
    */
   staffSignupItemsSaveDraft: typeof handleStaffSignupItemsSaveDraft;
   /**
-   * Handler for the `GET /signup-items/{id}/versions` operation.
+   * Handler for the `GET /signup-items/{signupItemId}/versions` operation.
    */
   staffSignupItemsListVersions: typeof handleStaffSignupItemsListVersions;
   /**
-   * Handler for the `POST /signup-items/{id}/versions` operation.
+   * Handler for the `POST /signup-items/{signupItemId}/versions` operation.
    */
   staffSignupItemsPublish: typeof handleStaffSignupItemsPublish;
 };

@@ -132,17 +132,17 @@ namespace StaffSignupItems {
 
   /** One Sign-up item, a deleted one too */
   @get
-  @route("/{id}")
+  @route("/{signupItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
-  op get(@path id: EntityId): StaffSignupItemResource | Problem;
+  op get(@path signupItemId: EntityId): StaffSignupItemResource | Problem;
 
   /** Change a Sign-up item. A blank title and a mailings consent on an item that is not an
    * optional consent are refused (400), a second mailings consent (409); a deleted item is not
    * found. */
   @patch
-  @route("/{id}")
+  @route("/{signupItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op update(@path id: EntityId, @body body: StaffSignupItemUpdate):
+  op update(@path signupItemId: EntityId, @body body: StaffSignupItemUpdate):
     | StaffSignupItemResource
     | Problem;
 
@@ -151,33 +151,39 @@ namespace StaffSignupItems {
    * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
    * until it is unmarked. */
   @delete
-  @route("/{id}")
+  @route("/{signupItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op delete(@path id: EntityId): NoContentResponse | Problem;
+  op delete(@path signupItemId: EntityId): NoContentResponse | Problem;
 
   /** Every published version of the item's Legal document with who published it and when, the
    * latest first */
   @get
-  @route("/{id}/versions")
+  @route("/{signupItemId}/versions")
   @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
-  op listVersions(@path id: EntityId): StaffLegalDocumentVersionList | Problem;
+  op listVersions(@path signupItemId: EntityId):
+    | StaffLegalDocumentVersionList
+    | Problem;
 
   /** Save the draft of the item's Legal document. It is edited freely and changes nothing a
    * visitor sees until it is published. A deleted item is not found. */
   @put
-  @route("/{id}/draft")
+  @route("/{signupItemId}/draft")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op saveDraft(@path id: EntityId, @body body: StaffLegalDocumentDraftInput):
-    | StaffSignupItemResource
-    | Problem;
+  op saveDraft(
+    @path signupItemId: EntityId,
+    @body body: StaffLegalDocumentDraftInput,
+  ): StaffSignupItemResource | Problem;
 
   /** Publish the draft as a new version under a label: sign-up asks for it at once, Users who
    * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
    * already has (409); a deleted item is not found. */
   @post
-  @route("/{id}/versions")
+  @route("/{signupItemId}/versions")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op publish(@path id: EntityId, @body body: StaffLegalDocumentPublishInput):
+  op publish(
+    @path signupItemId: EntityId,
+    @body body: StaffLegalDocumentPublishInput,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: StaffSignupItemResource;

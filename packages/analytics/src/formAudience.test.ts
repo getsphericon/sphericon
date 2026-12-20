@@ -5,14 +5,14 @@ import { page } from 'vitest/browser'
 import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument, signupFields } from './formTestDocument.ts'
-import type { FormAudienceInput } from './generated/forms/types.gen.ts'
+import type { FormAudienceGrantInput } from './generated/forms/types.gen.ts'
 import { getTrackerConsent, identify, initTracking, setTrackerConsent } from './index.ts'
 
 test('checks personalized forms after grants, Identify, replacement and a successful submit', async () => {
   const runtime = new URL('./formDisplay.ts', import.meta.url)
-  const calls: FormAudienceInput[] = []
+  const calls: FormAudienceGrantInput[] = []
   const key = 'ck_form_audience'
-  const audience = { key, granted: true }
+  const audience = { key }
   const contentURL = `${location.origin}/forms/content?key=${key}&id=51&version=81`
   const served = vi.fn<(url: string) => void>()
   let version = '81'
@@ -43,7 +43,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
           headers: { 'Content-Type': 'text/javascript' },
         }),
     ),
-    http.post<never, FormAudienceInput>('/forms/audience', async ({ request }) => {
+    http.post<never, FormAudienceGrantInput>('/forms/audience-grants', async ({ request }) => {
       const body = await request.json()
       calls.push(body)
       return replyAudience()
@@ -62,11 +62,11 @@ test('checks personalized forms after grants, Identify, replacement and a succes
       }),
     ),
     http.post<never, { version: string; visitorId: string }>(
-      '/forms/submit',
+      '/forms/submissions',
       async ({ request }) => {
         const submitted = await request.json()
         submits.push({ version: submitted.version, visitorId: submitted.visitorId })
-        return new HttpResponse(null, { status: 204 })
+        return HttpResponse.json({ outcome: 'accepted' })
       },
     ),
     http.get('/forms/content', ({ request }) => {

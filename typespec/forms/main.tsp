@@ -82,11 +82,17 @@ model FormFilling {
   submissionId: string;
 }
 
-model FormAudienceInput {
+/** A Visitor's Tracker consent is granted: the personal audiences of these versions are resolved. */
+model FormAudienceGrantInput {
   key: string;
   visitorId: string;
-  granted: boolean;
   versions: EntityId[];
+}
+
+/** A Visitor's Tracker consent is refused: no personal audience is resolved. */
+model FormAudienceRefusalInput {
+  key: string;
+  visitorId: string;
 }
 
 model FormProof {
@@ -143,9 +149,18 @@ op formContentRead(
 ): FormContentResponse | NotModifiedResponse | Problem;
 
 /** Resolve eligible forms for this Visitor and the versions the browser received. */
-@route("/audience")
+@route("/audience-grants")
 @post
-op formAudienceRead(@body body: FormAudienceInput): EntityId[] | Problem;
+op formAudienceGrantCreate(@body body: FormAudienceGrantInput):
+  | EntityId[]
+  | Problem;
+
+/** Record that the Visitor refused Tracker consent; the answer holds no personal audience. */
+@route("/audience-refusals")
+@post
+op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
+  | EntityId[]
+  | Problem;
 
 /** Issue a signed ALTCHA challenge for a filling of one version of a form. */
 @route("/challenge")
@@ -157,19 +172,24 @@ op formChallengeCreate(
   @query submissionId: string,
 ): FormChallenge | Problem;
 
-model FormEmailTypo {
-  suggestedEmail: EmailAddress;
+enum FormSubmissionOutcome {
+  accepted,
+  emailSuggestion,
 }
 
-/** Accept answers against the displayed version once per filling, offer an email suggestion, or
- * refuse the email as typed with a field error (an address new to the Workspace at a domain that
- * cannot receive mail). */
-@route("/submit")
+model FormSubmission {
+  outcome: FormSubmissionOutcome;
+
+  /** Set with `emailSuggestion`: the address the visitor may review and confirm. */
+  suggestedEmail?: EmailAddress;
+}
+
+/** Accept answers against the displayed version once per filling, or offer an email suggestion
+ * (the outcome of one `200`), or refuse the email as typed with a field error (an address new to
+ * the Workspace at a domain that cannot receive mail). */
+@route("/submissions")
 @post
-op formSubmitCreate(@body body: FormSubmitInput):
-  | NoContentResponse
-  | FormEmailTypo
-  | Problem;
+op formSubmissionCreate(@body body: FormSubmitInput): FormSubmission | Problem;
 
 model NotModifiedResponse {
   @statusCode statusCode: 304;

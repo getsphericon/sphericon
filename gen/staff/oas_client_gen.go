@@ -183,7 +183,7 @@ type Invoker interface {
 	//
 	// Invalidate an invitation and any activation in progress.
 	//
-	// DELETE /invitations/{id}
+	// DELETE /invitations/{invitationId}
 	StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error
 	// StaffInvitationsCreate invokes StaffInvitations_create operation.
 	//
@@ -201,19 +201,19 @@ type Invoker interface {
 	//
 	// Replace an unconsumed invitation's link, keeping the address and initial permissions.
 	//
-	// POST /invitations/{id}/reissue
+	// POST /invitations/{invitationId}/reissue
 	StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error)
 	// StaffJobsCancel invokes StaffJobs_cancel operation.
 	//
-	// POST /job-queue/jobs/{id}/cancel
+	// POST /job-queue/jobs/{jobId}/cancel
 	StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error
 	// StaffJobsDelete invokes StaffJobs_delete operation.
 	//
-	// DELETE /job-queue/jobs/{id}
+	// DELETE /job-queue/jobs/{jobId}
 	StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error
 	// StaffJobsGet invokes StaffJobs_get operation.
 	//
-	// GET /job-queue/jobs/{id}
+	// GET /job-queue/jobs/{jobId}
 	StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error)
 	// StaffJobsList invokes StaffJobs_list operation.
 	//
@@ -227,15 +227,15 @@ type Invoker interface {
 	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
 	// StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 	//
-	// PUT /job-queue/queues/{name}/pause
+	// PUT /job-queue/queues/{queueName}/pause
 	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
 	// StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 	//
-	// PUT /job-queue/queues/{name}/resume
+	// PUT /job-queue/queues/{queueName}/resume
 	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
 	// StaffJobsRetry invokes StaffJobs_retry operation.
 	//
-	// POST /job-queue/jobs/{id}/retry
+	// POST /job-queue/jobs/{jobId}/retry
 	StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error
 	// StaffMeChangePassword invokes StaffMe_changePassword operation.
 	//
@@ -265,13 +265,13 @@ type Invoker interface {
 	//
 	// Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 	//
-	// POST /members/{id}/disable
+	// POST /members/{memberId}/disable
 	StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error
 	// StaffMembersGrant invokes StaffMembers_grant operation.
 	//
 	// Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 	//
-	// PUT /members/{id}/grants/{permission}
+	// PUT /members/{memberId}/grants/{permission}
 	StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error
 	// StaffMembersList invokes StaffMembers_list operation.
 	//
@@ -283,7 +283,7 @@ type Invoker interface {
 	//
 	// Revoke a permission. Existing sessions lose it on their next request.
 	//
-	// DELETE /members/{id}/grants/{permission}
+	// DELETE /members/{memberId}/grants/{permission}
 	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
 	// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 	//
@@ -299,13 +299,13 @@ type Invoker interface {
 	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
-	// DELETE /signup-items/{id}
+	// DELETE /signup-items/{signupItemId}
 	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error
 	// StaffSignupItemsGet invokes StaffSignupItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
-	// GET /signup-items/{id}
+	// GET /signup-items/{signupItemId}
 	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsList invokes StaffSignupItems_list operation.
 	//
@@ -318,7 +318,7 @@ type Invoker interface {
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
-	// GET /signup-items/{id}/versions
+	// GET /signup-items/{signupItemId}/versions
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
 	//
@@ -326,7 +326,7 @@ type Invoker interface {
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
-	// POST /signup-items/{id}/versions
+	// POST /signup-items/{signupItemId}/versions
 	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsReorder invokes StaffSignupItems_reorder operation.
 	//
@@ -340,14 +340,14 @@ type Invoker interface {
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
-	// PUT /signup-items/{id}/draft
+	// PUT /signup-items/{signupItemId}/draft
 	StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
-	// PATCH /signup-items/{id}
+	// PATCH /signup-items/{signupItemId}
 	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
 }
 
@@ -2841,7 +2841,7 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 //
 // Invalidate an invitation and any activation in progress.
 //
-// DELETE /invitations/{id}
+// DELETE /invitations/{invitationId}
 func (c *Client) StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error {
 	_, err := c.sendStaffInvitationsCancel(ctx, params)
 	return err
@@ -2851,7 +2851,7 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_cancel"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/invitations/{id}"),
+		semconv.URLTemplateKey.String("/invitations/{invitationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2887,14 +2887,14 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 	var pathParts [2]string
 	pathParts[0] = "/invitations/"
 	{
-		// Encode "id" parameter.
+		// Encode "invitationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "invitationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.InvitationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3204,7 +3204,7 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 //
 // Replace an unconsumed invitation's link, keeping the address and initial permissions.
 //
-// POST /invitations/{id}/reissue
+// POST /invitations/{invitationId}/reissue
 func (c *Client) StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error) {
 	res, err := c.sendStaffInvitationsReissue(ctx, params)
 	return res, err
@@ -3214,7 +3214,7 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_reissue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/invitations/{id}/reissue"),
+		semconv.URLTemplateKey.String("/invitations/{invitationId}/reissue"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3250,14 +3250,14 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 	var pathParts [3]string
 	pathParts[0] = "/invitations/"
 	{
-		// Encode "id" parameter.
+		// Encode "invitationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "invitationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.InvitationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3337,7 +3337,7 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 
 // StaffJobsCancel invokes StaffJobs_cancel operation.
 //
-// POST /job-queue/jobs/{id}/cancel
+// POST /job-queue/jobs/{jobId}/cancel
 func (c *Client) StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error {
 	_, err := c.sendStaffJobsCancel(ctx, params)
 	return err
@@ -3347,7 +3347,7 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/job-queue/jobs/{id}/cancel"),
+		semconv.URLTemplateKey.String("/job-queue/jobs/{jobId}/cancel"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3383,14 +3383,14 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
-		// Encode "id" parameter.
+		// Encode "jobId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "jobId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JobId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3470,7 +3470,7 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 
 // StaffJobsDelete invokes StaffJobs_delete operation.
 //
-// DELETE /job-queue/jobs/{id}
+// DELETE /job-queue/jobs/{jobId}
 func (c *Client) StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error {
 	_, err := c.sendStaffJobsDelete(ctx, params)
 	return err
@@ -3480,7 +3480,7 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/job-queue/jobs/{id}"),
+		semconv.URLTemplateKey.String("/job-queue/jobs/{jobId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3516,14 +3516,14 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 	var pathParts [2]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
-		// Encode "id" parameter.
+		// Encode "jobId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "jobId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JobId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3602,7 +3602,7 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 
 // StaffJobsGet invokes StaffJobs_get operation.
 //
-// GET /job-queue/jobs/{id}
+// GET /job-queue/jobs/{jobId}
 func (c *Client) StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error) {
 	res, err := c.sendStaffJobsGet(ctx, params)
 	return res, err
@@ -3612,7 +3612,7 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/job-queue/jobs/{id}"),
+		semconv.URLTemplateKey.String("/job-queue/jobs/{jobId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3648,14 +3648,14 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 	var pathParts [2]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
-		// Encode "id" parameter.
+		// Encode "jobId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "jobId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JobId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4013,7 +4013,7 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 
 // StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 //
-// PUT /job-queue/queues/{name}/pause
+// PUT /job-queue/queues/{queueName}/pause
 func (c *Client) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
 	_, err := c.sendStaffJobsPauseQueue(ctx, params)
 	return err
@@ -4023,7 +4023,7 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_pauseQueue"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/job-queue/queues/{name}/pause"),
+		semconv.URLTemplateKey.String("/job-queue/queues/{queueName}/pause"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4059,14 +4059,14 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/queues/"
 	{
-		// Encode "name" parameter.
+		// Encode "queueName" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "name",
+			Param:   "queueName",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Name))
+			return e.EncodeValue(conv.StringToString(params.QueueName))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4143,7 +4143,7 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 
 // StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 //
-// PUT /job-queue/queues/{name}/resume
+// PUT /job-queue/queues/{queueName}/resume
 func (c *Client) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
 	_, err := c.sendStaffJobsResumeQueue(ctx, params)
 	return err
@@ -4153,7 +4153,7 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_resumeQueue"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/job-queue/queues/{name}/resume"),
+		semconv.URLTemplateKey.String("/job-queue/queues/{queueName}/resume"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4189,14 +4189,14 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/queues/"
 	{
-		// Encode "name" parameter.
+		// Encode "queueName" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "name",
+			Param:   "queueName",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Name))
+			return e.EncodeValue(conv.StringToString(params.QueueName))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4273,7 +4273,7 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 
 // StaffJobsRetry invokes StaffJobs_retry operation.
 //
-// POST /job-queue/jobs/{id}/retry
+// POST /job-queue/jobs/{jobId}/retry
 func (c *Client) StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error {
 	_, err := c.sendStaffJobsRetry(ctx, params)
 	return err
@@ -4283,7 +4283,7 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_retry"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/job-queue/jobs/{id}/retry"),
+		semconv.URLTemplateKey.String("/job-queue/jobs/{jobId}/retry"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4319,14 +4319,14 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
-		// Encode "id" parameter.
+		// Encode "jobId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "jobId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JobId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4866,7 +4866,7 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 //
 // Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 //
-// POST /members/{id}/disable
+// POST /members/{memberId}/disable
 func (c *Client) StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error {
 	_, err := c.sendStaffMembersDisable(ctx, params)
 	return err
@@ -4876,7 +4876,7 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_disable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/members/{id}/disable"),
+		semconv.URLTemplateKey.String("/members/{memberId}/disable"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4912,14 +4912,14 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 	var pathParts [3]string
 	pathParts[0] = "/members/"
 	{
-		// Encode "id" parameter.
+		// Encode "memberId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "memberId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MemberId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5001,7 +5001,7 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 //
 // Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 //
-// PUT /members/{id}/grants/{permission}
+// PUT /members/{memberId}/grants/{permission}
 func (c *Client) StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error {
 	_, err := c.sendStaffMembersGrant(ctx, params)
 	return err
@@ -5011,7 +5011,7 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_grant"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/members/{id}/grants/{permission}"),
+		semconv.URLTemplateKey.String("/members/{memberId}/grants/{permission}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5047,14 +5047,14 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 	var pathParts [4]string
 	pathParts[0] = "/members/"
 	{
-		// Encode "id" parameter.
+		// Encode "memberId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "memberId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MemberId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5267,7 +5267,7 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 //
 // Revoke a permission. Existing sessions lose it on their next request.
 //
-// DELETE /members/{id}/grants/{permission}
+// DELETE /members/{memberId}/grants/{permission}
 func (c *Client) StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error {
 	_, err := c.sendStaffMembersRevoke(ctx, params)
 	return err
@@ -5277,7 +5277,7 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_revoke"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/members/{id}/grants/{permission}"),
+		semconv.URLTemplateKey.String("/members/{memberId}/grants/{permission}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5313,14 +5313,14 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 	var pathParts [4]string
 	pathParts[0] = "/members/"
 	{
-		// Encode "id" parameter.
+		// Encode "memberId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "memberId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MemberId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5540,7 +5540,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /signup-items/{id}
+// DELETE /signup-items/{signupItemId}
 func (c *Client) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
 	_, err := c.sendStaffSignupItemsDelete(ctx, params)
 	return err
@@ -5550,7 +5550,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/signup-items/{id}"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5586,14 +5586,14 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	var pathParts [2]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5674,7 +5674,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /signup-items/{id}
+// GET /signup-items/{signupItemId}
 func (c *Client) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsGet(ctx, params)
 	return res, err
@@ -5684,7 +5684,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-items/{id}"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5720,14 +5720,14 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	var pathParts [2]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5922,7 +5922,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /signup-items/{id}/versions
+// GET /signup-items/{signupItemId}/versions
 func (c *Client) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error) {
 	res, err := c.sendStaffSignupItemsListVersions(ctx, params)
 	return res, err
@@ -5932,7 +5932,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-items/{id}/versions"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5968,14 +5968,14 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	var pathParts [3]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6059,7 +6059,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /signup-items/{id}/versions
+// POST /signup-items/{signupItemId}/versions
 func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsPublish(ctx, request, params)
 	return res, err
@@ -6069,7 +6069,7 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/signup-items/{id}/versions"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6105,14 +6105,14 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 	var pathParts [3]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6315,7 +6315,7 @@ func (c *Client) sendStaffSignupItemsReorder(ctx context.Context, request *Staff
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /signup-items/{id}/draft
+// PUT /signup-items/{signupItemId}/draft
 func (c *Client) StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsSaveDraft(ctx, request, params)
 	return res, err
@@ -6325,7 +6325,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/signup-items/{id}/draft"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}/draft"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6361,14 +6361,14 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	var pathParts [3]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6454,7 +6454,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /signup-items/{id}
+// PATCH /signup-items/{signupItemId}
 func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error) {
 	res, err := c.sendStaffSignupItemsUpdate(ctx, request, params)
 	return res, err
@@ -6464,7 +6464,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/signup-items/{id}"),
+		semconv.URLTemplateKey.String("/signup-items/{signupItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6500,14 +6500,14 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	var pathParts [2]string
 	pathParts[0] = "/signup-items/"
 	{
-		// Encode "id" parameter.
+		// Encode "signupItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "signupItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SignupItemId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil

@@ -35,7 +35,7 @@ func (c *StaffInputsImpl) AuditEntries(source staffee.StaffWorkspaceAuditListPar
 func (c *StaffInputsImpl) ClearHold(source staffee.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput {
 	var workspaceoversightClearStaffHoldInput workspaceoversight.ClearStaffHoldInput
 	// workspaceoversightClearStaffHoldInput.By: ignore
-	workspaceoversightClearStaffHoldInput.Key = source.Key
+	workspaceoversightClearStaffHoldInput.Key = source.HoldKey
 	return workspaceoversightClearStaffHoldInput
 }
 func (c *StaffInputsImpl) HoldSet(source *staffee.HoldInput) holds.Input {

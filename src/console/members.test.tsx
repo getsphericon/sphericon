@@ -41,8 +41,8 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
       StaffPermission.JOBS_READ,
     ]),
     handleStaffMembersList(() => HttpResponse.json({ items: [member] })),
-    handleStaffMembersGrant(({ params: { id, permission } }) => {
-      attempts.push({ id, permission })
+    handleStaffMembersGrant(({ params: { memberId, permission } }) => {
+      attempts.push({ id: memberId, permission })
       return grant()
     }),
     handleStaffAuthReconfirmTotp(async ({ request }) => {

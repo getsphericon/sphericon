@@ -35,7 +35,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
     )
   const submit = inTurn(
     () => HttpResponse.error(),
-    () => new HttpResponse(null, { status: 204 }),
+    () => HttpResponse.json({ outcome: 'accepted' }),
   )
   const runtime = new URL('./formDisplay.ts', import.meta.url)
   worker.use(
@@ -117,7 +117,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
     }),
     http.get('https://media.example/:image', () => HttpResponse.error()),
     http.get('/forms/challenge', formChallenge),
-    http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
+    http.post<never, FormSubmitInput>('/forms/submissions', async ({ request }) => {
       const payload = await request.json()
       fillingIds.push(payload.submissionId)
       expect(payload).not.toHaveProperty('visitorId')
@@ -217,7 +217,7 @@ test('keeps invalid draft targets out of the DOM and restores focus after a clos
 test('shows a final message when the displayed version is closed', async () => {
   worker.use(
     http.get('/forms/challenge', formChallenge),
-    http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
+    http.post<never, FormSubmitInput>('/forms/submissions', async ({ request }) => {
       const answers = await request.json()
       expect(answers).not.toHaveProperty('firstName')
       expect(answers).not.toHaveProperty('permission')
@@ -259,11 +259,11 @@ test('shows a refused email inline and submits the same filling once the address
         },
         { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
       ),
-    () => new HttpResponse(null, { status: 204 }),
+    () => HttpResponse.json({ outcome: 'accepted' }),
   )
   worker.use(
     http.get('/forms/challenge', formChallenge),
-    http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
+    http.post<never, FormSubmitInput>('/forms/submissions', async ({ request }) => {
       sent.push(await request.json())
       return replies()
     }),
@@ -364,14 +364,14 @@ test.each([
   async ({ choice, acceptedEmail }) => {
     const sent: FormSubmitInput[] = []
     const replies = inTurn(
-      () => HttpResponse.json({ suggestedEmail: 'first@gmail.com' }),
-      () => HttpResponse.json({ suggestedEmail: 'edited@gmail.com' }),
+      () => HttpResponse.json({ outcome: 'emailSuggestion', suggestedEmail: 'first@gmail.com' }),
+      () => HttpResponse.json({ outcome: 'emailSuggestion', suggestedEmail: 'edited@gmail.com' }),
       () => new HttpResponse(null, { status: 500 }),
-      () => new HttpResponse(null, { status: 204 }),
+      () => HttpResponse.json({ outcome: 'accepted' }),
     )
     worker.use(
       http.get('/forms/challenge', formChallenge),
-      http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
+      http.post<never, FormSubmitInput>('/forms/submissions', async ({ request }) => {
         sent.push(await request.json())
         return replies()
       }),

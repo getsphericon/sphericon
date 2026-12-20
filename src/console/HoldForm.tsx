@@ -14,7 +14,7 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
 
 const holdForm = zHoldInput.extend({
-  key: zStaffWorkspacesSetHoldPath.shape.key.min(1),
+  key: zStaffWorkspacesSetHoldPath.shape.holdKey.min(1),
   expiresAt: z.string().min(1),
   actionUrl: z.union([z.literal(''), zHoldInput.shape.actionUrl.unwrap().unwrap()]),
 })
@@ -65,7 +65,7 @@ export function HoldForm({
     expiresAt,
   }: typeof form.state.values) {
     await mutation.mutateAsync({
-      path: { workspaceId, key },
+      path: { workspaceId, holdKey: key },
       body: {
         reasonCode,
         message,

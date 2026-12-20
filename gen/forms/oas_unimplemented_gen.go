@@ -13,12 +13,21 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// FormAudienceRead implements formAudienceRead operation.
+// FormAudienceGrantCreate implements formAudienceGrantCreate operation.
 //
 // Resolve eligible forms for this Visitor and the versions the browser received.
 //
-// POST /audience
-func (UnimplementedHandler) FormAudienceRead(ctx context.Context, req *FormAudienceInput) (r []EntityId, _ error) {
+// POST /audience-grants
+func (UnimplementedHandler) FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) (r []EntityId, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// FormAudienceRefusalCreate implements formAudienceRefusalCreate operation.
+//
+// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
+//
+// POST /audience-refusals
+func (UnimplementedHandler) FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) (r []EntityId, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -58,14 +67,14 @@ func (UnimplementedHandler) FormPreviewRead(ctx context.Context, req *FormPrevie
 	return r, ht.ErrNotImplemented
 }
 
-// FormSubmitCreate implements formSubmitCreate operation.
+// FormSubmissionCreate implements formSubmissionCreate operation.
 //
-// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
-// the email as typed with a field error (an address new to the Workspace at a domain that cannot
-// receive mail).
+// Accept answers against the displayed version once per filling, or offer an email suggestion (the
+// outcome of one `200`), or refuse the email as typed with a field error (an address new to the
+// Workspace at a domain that cannot receive mail).
 //
-// POST /submit
-func (UnimplementedHandler) FormSubmitCreate(ctx context.Context, req *FormSubmitInput) (r FormSubmitCreateRes, _ error) {
+// POST /submissions
+func (UnimplementedHandler) FormSubmissionCreate(ctx context.Context, req *FormSubmitInput) (r *FormSubmission, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

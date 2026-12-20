@@ -194,16 +194,16 @@ export type HandleStaffWorkspacesClearHoldResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/holds/{holdKey}` operation.
  */
 export function handleStaffWorkspacesClearHold(response?: HandleStaffWorkspacesClearHoldResponse | HttpResponseResolver<{
   workspaceId: string;
-  key: string;
+  holdKey: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    key: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
+    holdKey: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:holdKey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -227,16 +227,16 @@ export type HandleStaffWorkspacesSetHoldResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/holds/{holdKey}` operation.
  */
 export function handleStaffWorkspacesSetHold(response?: HandleStaffWorkspacesSetHoldResponse | HttpResponseResolver<{
   workspaceId: string;
-  key: string;
+  holdKey: string;
 }, StaffWorkspacesSetHoldData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    key: string;
-  }, StaffWorkspacesSetHoldData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
+    holdKey: string;
+  }, StaffWorkspacesSetHoldData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:holdKey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -435,11 +435,11 @@ export type MswHandlerFactories = {
    */
   staffWorkspacesExempt: typeof handleStaffWorkspacesExempt;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/holds/{holdKey}` operation.
    */
   staffWorkspacesClearHold: typeof handleStaffWorkspacesClearHold;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/holds/{holdKey}` operation.
    */
   staffWorkspacesSetHold: typeof handleStaffWorkspacesSetHold;
   /**

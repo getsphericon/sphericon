@@ -649,17 +649,17 @@ func (s *Server) handleStaffWorkspaceAuditListRequest(args [1]string, argsEscape
 //
 // Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 //
-// DELETE /workspaces/{workspaceId}/holds/{key}
+// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 func (s *Server) handleStaffWorkspacesClearHoldRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/holds/{key}"
+	r.Pattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_clearHold"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -799,9 +799,9 @@ func (s *Server) handleStaffWorkspacesClearHoldRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "key",
+					Name: "holdKey",
 					In:   "path",
-				}: params.Key,
+				}: params.HoldKey,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1693,17 +1693,17 @@ func (s *Server) handleStaffWorkspacesListRequest(args [0]string, argsEscaped bo
 //
 // Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 //
-// PUT /workspaces/{workspaceId}/holds/{key}
+// PUT /workspaces/{workspaceId}/holds/{holdKey}
 func (s *Server) handleStaffWorkspacesSetHoldRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/holds/{key}"
+	r.Pattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_setHold"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1859,9 +1859,9 @@ func (s *Server) handleStaffWorkspacesSetHoldRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "key",
+					Name: "holdKey",
 					In:   "path",
-				}: params.Key,
+				}: params.HoldKey,
 			},
 			ParamsStruct: params,
 			Raw:          r,

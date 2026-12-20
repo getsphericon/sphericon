@@ -1,8 +1,8 @@
 import type { FormStep } from './formDocument.ts'
-import { formChallengeCreatePath, formSubmitCreatePath } from './generated/forms/paths.gen.ts'
+import { formChallengeCreatePath, formSubmissionCreatePath } from './generated/forms/paths.gen.ts'
 import type {
   FormChallenge,
-  FormEmailTypo,
+  FormSubmission as FormSubmissionResult,
   FormResponseContext,
   FormSubmitInput,
   ProblemDetails,
@@ -35,7 +35,7 @@ export async function submitForm(
   { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
   submissionId: string,
   { answers, reviewedEmail }: { answers: FormData; reviewedEmail: string | undefined },
-): Promise<FormEmailTypo | undefined> {
+): Promise<{ suggestedEmail: string } | undefined> {
   const challengeURL = new URL(formChallengeCreatePath, origin)
   challengeURL.search = new URLSearchParams({ key, id, version, submissionId }).toString()
   const challengeResponse = await fetch(challengeURL, requestOptions)
@@ -68,7 +68,7 @@ export async function submitForm(
     ...(reviewedEmail === email && { reviewedEmail }),
     ...(typeof firstName === 'string' && { firstName }),
   }
-  const response = await fetch(new URL(formSubmitCreatePath, origin), {
+  const response = await fetch(new URL(formSubmissionCreatePath, origin), {
     ...requestOptions,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -84,12 +84,9 @@ export async function submitForm(
       throw new FormEmailRefusedError(refusal.detail)
     }
   }
-  if (response.status === 200) {
-    const warning: FormEmailTypo = await response.json()
-    return warning
-  }
-  if (response.status !== 204) {
+  if (response.status !== 200) {
     throw new Error('Form submission refused')
   }
-  return undefined
+  const { outcome, suggestedEmail }: FormSubmissionResult = await response.json()
+  return outcome === 'emailSuggestion' && suggestedEmail ? { suggestedEmail } : undefined
 }
