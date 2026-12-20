@@ -296,6 +296,14 @@ type Storage struct {
 	Bucket *blob.Bucket
 }
 
+// Shutdown closes the bucket, when the Instance has one.
+func (s Storage) Shutdown() error {
+	if s.Bucket == nil {
+		return nil
+	}
+	return s.Bucket.Close()
+}
+
 // OAuthFetcher downloads OAuth Client ID Metadata Documents (ADR 0016).
 type OAuthFetcher struct {
 	webhook.Doer
@@ -362,11 +370,13 @@ type queueDepthGauge struct{ gauges }
 // License has lapsed.
 type instanceGauges struct{ gauges }
 
-// consentBus is the domain-event bus with the consent modules the Channel stops react in, built
-// together: the reaction subscribes on the bus and publishes through it, so neither can be built
-// before the other.
+// consentBus is the domain-event bus with the modules its subscribers run in, built together: a
+// subscriber is registered on the bus and its module writes through it, so neither can be built
+// before the other. The consent modules the Channel stops react in and the Workspaces the Setup
+// checklist reads are these.
 type consentBus struct {
 	bus           *events.Bus
+	workspaces    *workspaces.Module
 	unsubscribes  *unsubscribes.Module
 	confirmations *confirmations.Module
 	stops         *channelstop.Module
@@ -458,10 +468,7 @@ var infraPackage = do.Package(
 			}
 			return messaging.SMSAuthorization{Provider: auth.Provider, SettingsVersion: auth.Version, Credentials: auth.SendCredentials(), DeliveryReports: len(auth.CallbackCredentials()) != 0}, nil
 		}
-		executor, err := do.Invoke[providerexec.Executor](i)
-		if err != nil {
-			return nil, err
-		}
+		executor := do.MustInvoke[providerexec.Executor](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			messaging.WithCapturers(captured.Capturer),
 			messaging.WithProviderExecutor(executor, authorize)), nil
@@ -495,8 +502,8 @@ var infraPackage = do.Package(
 		return EventRegistry(), nil
 	}),
 	// The domain-event bus over the main pool: a publish stores the Event and queues its jobs. The
-	// Channel stops react over this bus, so the consent modules their reaction runs in are built with
-	// it, here, and the container hands out these same ones.
+	// Channel stops and the Setup checklist react over this bus, so the modules their reactions run
+	// in are built with it, here, and the container hands out these same ones.
 	do.Lazy(func(i do.Injector) (*consentBus, error) {
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
@@ -506,7 +513,8 @@ var infraPackage = do.Package(
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
-		bus.UseSubscribers(setupchecklist.Subscribers(workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock))...)
+		spaces := workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock)
+		bus.UseSubscribers(setupchecklist.Subscribers(spaces)...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
@@ -514,7 +522,7 @@ var infraPackage = do.Package(
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
 		bus.OnStored(jobs.RecordSendOutcome)
-		return &consentBus{bus: bus, unsubscribes: unsubs, confirmations: confs, stops: stops}, nil
+		return &consentBus{bus: bus, workspaces: spaces, unsubscribes: unsubs, confirmations: confs, stops: stops}, nil
 	}),
 	do.Lazy(func(i do.Injector) (*events.Bus, error) { return do.MustInvoke[*consentBus](i).bus, nil }),
 	do.Lazy(func(i do.Injector) (*riverPool, error) {
@@ -762,9 +770,9 @@ var identityPackage = do.Package(
 		return suspension.NewDefaultSendCap(do.MustInvoke[*ent.Client](i), bool(do.MustInvoke[providerlimit.SendCaps](i))), nil
 	}),
 	// The Workspace with its settings (ADR 0102), over the raw client: the tenant row has no scoped
-	// wrapper.
+	// wrapper. The Setup checklist's subscribers read it, so it is the bus's (consentBus).
 	do.Lazy(func(i do.Injector) (*workspaces.Module, error) {
-		return workspaces.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return do.MustInvoke[*consentBus](i).workspaces, nil
 	}),
 	// The Memberships (ADR 0102): the lookup of a Workspace's scope and the changes of a Role, and
 	// the creation of a Workspace with its Owner, with the Send cap its caller hands it.
@@ -1170,11 +1178,7 @@ var sendingPackage = do.Package(
 			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*providercatalog.Module, error) {
-		executor, err := do.Invoke[providerexec.Executor](i)
-		if err != nil {
-			return nil, err
-		}
-		catalog := providercatalog.New(executor)
+		catalog := providercatalog.New(do.MustInvoke[providerexec.Executor](i))
 		cfg := do.MustInvoke[*config.Config](i)
 		apps := make(map[providers.ID]providercatalog.OAuthApp, len(cfg.ProviderOAuthApps))
 		for providerID, app := range cfg.ProviderOAuthApps {

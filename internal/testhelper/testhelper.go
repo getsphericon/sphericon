@@ -686,9 +686,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	if st.turnstileURL != "" {
 		do.OverrideValue(injector, st.turnstileURL)
 	}
-	if !st.remoteProviderExecution {
-		do.OverrideValue(injector, certs)
-	}
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
 	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox.
 	do.Override(injector, func(i do.Injector) (outboundmessages.Senders, error) {
@@ -701,9 +698,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	handler, err := do.Invoke[app.Handler](injector)
 	require.NoError(t, err, "build server")
-	if storage := do.MustInvoke[app.Storage](injector); storage.Bucket != nil {
-		t.Cleanup(func() { cleanup.Close(storage.Bucket, "the test storage") })
-	}
+	// The container closes the bucket; the test's Instance is not shut down whole, since its
+	// database is the cleaner's.
+	t.Cleanup(func() { cleanup.Report("close the test storage", do.Shutdown[app.Storage](injector)) })
 	internal, err := do.Invoke[app.InternalHandler](injector)
 	require.NoError(t, err, "build internal handler")
 	edition := do.MustInvoke[*ee.Edition](injector)
