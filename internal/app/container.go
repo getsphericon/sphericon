@@ -1036,7 +1036,7 @@ var contentPackage = do.Package(
 var sendingPackage = do.Package(
 	// The handler that passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
 	do.Lazy(func(i do.Injector) (*inboundhandler.Handler, error) {
-		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
 		return inboundhandler.New(callbacks), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
@@ -1203,9 +1203,7 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		// An executor that cannot configure hooks advertises no Provider with hook setup, so none is asked
-		// for one: the same optional capability as the callbacks'.
-		hooks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		hooks := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
@@ -1221,13 +1219,13 @@ var sendingPackage = do.Package(
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
-		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
 		return callbackinterpretation.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i),
 			callbacks), nil
 	}),
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.OrderHooks, error) {
-		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		callbacks := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
 		return callbackinterpretation.NewOrderHooks(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks, do.MustInvoke[Clock](i)), nil
 	}),
