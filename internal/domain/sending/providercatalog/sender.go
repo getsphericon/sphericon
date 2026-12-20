@@ -75,3 +75,32 @@ func (s *Schema) Address(values map[string]string) string {
 	}
 	return ""
 }
+
+// InboundAdapters are the Inbound adapters each Provider's manifest lists, by Provider (ADR 0319);
+// a Provider that is not installed, or lists none, has no entry.
+func (m *Module) InboundAdapters(ctx context.Context) (map[providers.ID][]InboundAdapter, error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	adapters := make(map[providers.ID][]InboundAdapter, len(entries))
+	for i := range entries {
+		if len(entries[i].InboundAdapters) > 0 {
+			adapters[entries[i].ProviderID] = entries[i].InboundAdapters
+		}
+	}
+	return adapters, nil
+}
+
+// Schema is the schema of the adapter's fields, compiled. An adapter whose schema the app cannot
+// take is a setup the app does not support.
+func (a InboundAdapter) Schema() (*Schema, error) {
+	schema, err := parseSchema(a.SecretSchema)
+	if err != nil || schema == nil {
+		return nil, errSetupUnsupported
+	}
+	return schema, nil
+}
+
+// IsSecret reports whether the schema marks the field `writeOnly`: a secret the app never shows.
+func (s *Schema) IsSecret(name string) bool { return s.Properties[name].WriteOnly }

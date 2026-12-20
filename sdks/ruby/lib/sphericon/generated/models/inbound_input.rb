@@ -5,13 +5,12 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+      # The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
       class InboundInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
-        include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # The adapter property
+        # The adapter's name, as the Provider's manifest in the provider catalog lists it
         def adapter
           @backing_store.get("adapter")
         end
@@ -20,59 +19,22 @@ module Sphericon
           @backing_store.set("adapter", value)
         end
 
-        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-        def additional_data
-          @backing_store.get("AdditionalData")
-        end
-
-        def additional_data=(value)
-          @backing_store.set("AdditionalData", value)
-        end
-
         # Stores model information.
         attr_accessor :backing_store
 
-        # The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
-        def form
-          @backing_store.get("form")
+        # The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+        def values
+          @backing_store.get("values")
         end
 
-        def form=(value)
-          @backing_store.set("form", value)
-        end
-
-        # The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-        def secret
-          @backing_store.get("secret")
-        end
-
-        def secret=(value)
-          @backing_store.set("secret", value)
-        end
-
-        # The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-        def signing_key
-          @backing_store.get("signingKey")
-        end
-
-        def signing_key=(value)
-          @backing_store.set("signingKey", value)
-        end
-
-        # The basic auth user name set in the webhook URL
-        def user
-          @backing_store.get("user")
-        end
-
-        def user=(value)
-          @backing_store.set("user", value)
+        def values=(value)
+          @backing_store.set("values", value)
         end
 
         # Instantiates a new InboundInput and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
-          @backing_store.set("AdditionalData", {})
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -88,11 +50,8 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "adapter" => ->(n) { @backing_store.set("adapter", n.get_enum_value(Sphericon::Generated::Models::InboundInputAdapter)) },
-            "form" => ->(n) { @backing_store.set("form", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesFormInput.create_from_discriminator_value(pn) })) },
-            "secret" => ->(n) { @backing_store.set("secret", n.get_string_value) },
-            "signingKey" => ->(n) { @backing_store.set("signingKey", n.get_string_value) },
-            "user" => ->(n) { @backing_store.set("user", n.get_string_value) }
+            "adapter" => ->(n) { @backing_store.set("adapter", n.get_string_value) },
+            "values" => ->(n) { @backing_store.set("values", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundValues.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -102,12 +61,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_enum_value("adapter", @backing_store.get("adapter"))
-          writer.write_object_value("form", @backing_store.get("form"))
-          writer.write_string_value("secret", @backing_store.get("secret"))
-          writer.write_string_value("signingKey", @backing_store.get("signingKey"))
-          writer.write_string_value("user", @backing_store.get("user"))
-          writer.write_additional_data(@backing_store.get("AdditionalData"))
+          writer.write_string_value("adapter", @backing_store.get("adapter"))
+          writer.write_object_value("values", @backing_store.get("values"))
         end
       end
     end

@@ -69,7 +69,7 @@ const catalog = handleSiteConnectionsCatalog({
       documentationUrl: '',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -225,7 +225,7 @@ test('opens settings for a bot that has no account yet', async () => {
     channel: 'telegram',
     provider: 'telegram',
     config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
-    inbound: { adapter: 'telegram' },
+    inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
     warnings: [],
     inboundAdapters: [],
     attachmentSettings: { kind: 'connectedTelegram' },

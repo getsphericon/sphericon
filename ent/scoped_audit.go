@@ -755,7 +755,6 @@ func (e *Integration) auditFields() map[string]any {
 		"config_encrypted":           e.ConfigEncrypted,
 		"connection_id":              derefAudit(e.ConnectionID),
 		"inbound_adapter":            derefAudit(e.InboundAdapter),
-		"inbound_form":               derefAudit(e.InboundForm),
 		"inbound_settings_encrypted": e.InboundSettingsEncrypted,
 		"ingest_key":                 e.IngestKey,
 		"enabled":                    e.Enabled,

@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Interpreter reads the facts of one Channel for what they mean there: a Delivery notice
@@ -63,9 +64,10 @@ type Tx struct {
 	// Pub publishes System events in the transaction.
 	Pub         events.Publisher
 	Integration *ent.Integration
-	// Adapter is the Inbound adapter that parsed the request: its name is the provider an email
-	// delivery Event names.
+	// Adapter is the Inbound adapter that parsed the request.
 	Adapter inboundadapter.Adapter
+	// Provider is the Provider the Integration sends through, which an email delivery Event names.
+	Provider providers.ID
 	// reporting is what the Integration's source reports, read from its adapter and
 	// settings when the notice arrives (ADR 0232).
 	reporting inbound.Reporting
@@ -131,7 +133,9 @@ func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out 
 type InterpretInput struct {
 	Integration *ent.Integration
 	Adapter     inboundadapter.Adapter
-	Result      inboundfacts.Result
+	// Provider is the Provider the Integration sends through.
+	Provider providers.ID
+	Result   inboundfacts.Result
 }
 
 // interpreterFor is the Interpreter of a Channel. A new Channel value fails the exhaustive
@@ -154,11 +158,12 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 // mistake: it is dropped and logged, so the rest of the request still counts and the provider
 // does not redeliver it forever.
 func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
-	return m.interpret(ctx, s, in.Integration, in.Adapter, in.Result, m.now(), 0)
+	return m.interpret(ctx, s, in.Integration, source{adapter: in.Adapter, provider: in.Provider}, in.Result, m.now(), 0)
 }
 
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
-func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, adapter inboundadapter.Adapter, res inboundfacts.Result, now time.Time, attempt int) error {
+func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, from source, res inboundfacts.Result, now time.Time, attempt int) error {
+	adapter := from.adapter
 	if res.Empty() {
 		return nil
 	}
@@ -194,7 +199,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 		ts := l.Scope()
 		after = after[:0]
 		acceptedNotice := false
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: from.provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {
@@ -237,6 +242,13 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 		cancel()
 	}
 	return nil
+}
+
+// source is where a request's facts come from: the Inbound adapter that read it, which is empty for
+// a callback no adapter of the Integration read (an SMS sender's), and the Provider it is of.
+type source struct {
+	adapter  inboundadapter.Adapter
+	provider providers.ID
 }
 
 // reportingOf is what the source behind the Integration reports (ADR 0232): its Inbound adapter's

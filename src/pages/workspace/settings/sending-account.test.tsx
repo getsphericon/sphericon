@@ -41,6 +41,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
   siteProvider,
+  ALL_SETUP_STEPS,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -73,7 +74,8 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'beta',
       categories: ['email'],
       capabilities: ['emailSend'],
-      setup: 'smtp',
+      setupSteps: ALL_SETUP_STEPS,
+      setup: 'accountSchema',
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -90,7 +92,8 @@ const catalog = handleSiteConnectionsCatalog({
       maturity: 'stable',
       categories: ['sms'],
       capabilities: ['smsSend'],
-      setup: 'smtp',
+      setupSteps: ['deliveryNotifications'],
+      setup: 'accountSchema',
       accountSchema: '',
       smsSendSchema: '',
       logoHash: '',
@@ -191,7 +194,7 @@ const studyBot = emailIntegration(testId(7), 'Study club', {
   channel: 'telegram',
   provider: 'telegram',
   config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
-  inbound: { adapter: 'telegram' },
+  inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   warnings: [],
   inboundAdapters: [],
 })
@@ -214,7 +217,7 @@ test('replaces the token of the selected bot and checks its access again', async
             documentationUrl: '',
             categories: ['chat'],
             capabilities: ['telegramBot'],
-            setup: 'telegram',
+            setup: 'accountSchema',
             accountSchema: JSON.stringify({
               type: 'object',
               required: ['token'],
@@ -527,9 +530,9 @@ function checklist(...senders: SiteSetupSender[]) {
 }
 
 const mailgunNotices = {
-  adapter: 'mailgun' as const,
-  signingKey: '',
-  secretsSet: ['signingKey' as const],
+  adapter: 'mailgun',
+  values: {},
+  secretsSet: ['signingKey'],
   secretsRetiring: [],
 }
 
@@ -581,10 +584,11 @@ test('shows every part of the setup together while DNS is pending, and each can 
   await domain.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(domain.getByText(/The DKIM record was not found/)).toBeVisible()
 
-  await notices.getByRole('combobox', { name: 'Inbound adapter' }).click()
-  await screen.getByRole('option', { name: 'Mailgun' }).click()
-  await notices.getByLabelText(/^HTTP webhook signing key/).fill('key-123')
-  await notices.getByRole('button', { name: 'Save delivery notifications' }).click()
+  await notices.getByRole('button', { name: 'Change the inbound adapter' }).click()
+  await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'mailgun' }).click()
+  await screen.getByLabelText(/^Webhook signing key/).fill('key-123')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
   await expect.element(notices.getByText('Done', { exact: true })).toBeVisible()
 
   await business.getByRole('button', { name: 'State that the list agreed' }).click()

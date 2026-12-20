@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -37,6 +38,40 @@ func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integratio
 	return report, nil
 }
 
+// FixtureHookSignatureHeader is the header the made-up Provider's `fixture-hook` adapter reads its
+// secret from, and FixtureHookDestination the address every verified callback reports as a hard
+// bounce.
+const (
+	FixtureHookSignatureHeader = "X-Fixture-Signature"
+	FixtureHookDestination     = "alice@example.com"
+)
+
+// VerifyCallback is the `fixture-hook` adapter: a callback whose signature header is the adapter's
+// secret reports a hard bounce of FixtureHookDestination, any other is unauthentic.
+func (fixtureSendingProvider) VerifyCallback(_ context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	if req.GetSettings()["adapter"] != "fixture-hook" {
+		return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED}, nil
+	}
+	secret := req.GetCredentials()["secret"]
+	for _, header := range req.GetHeaders() {
+		if !strings.EqualFold(header.GetName(), FixtureHookSignatureHeader) {
+			continue
+		}
+		for _, value := range header.GetValues() {
+			if secret != "" && string(value) == secret {
+				return &integrationv1.VerifyCallbackResponse{
+					Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
+					Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{
+						EventId: "fixture-event-1", Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_BOUNCED, Destination: FixtureHookDestination,
+						Email: &integrationv1.EmailDeliveryDetails{HardBounce: true, SendingDomain: "codebasics.dev"},
+					}}}},
+				}, nil
+			}
+		}
+	}
+	return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC}, nil
+}
+
 func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 	const (
 		draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
@@ -64,6 +99,12 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
 		}},
 	}
+}
+
+// FixtureSendingManifest is the made-up sending Provider's manifest, for a test that registers a
+// variation of it (another id, no Inbound adapter) in a catalog of its own.
+func FixtureSendingManifest() *integrationv1.ProviderManifest {
+	return fixtureSendingProvider{}.Manifest()
 }
 
 type fixtureBuiltInProvider struct{}

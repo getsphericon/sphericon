@@ -43,7 +43,7 @@ func TestSimultaneousTelegramSTOPCallbacksConsumeOneObservation(t *testing.T) {
 	bot, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeTelegramID)
 	require.NoError(t, err)
 	u := testhelper.Module[*callbackinterpretation.Module](env)
-	in := callbackinterpretation.InterpretInput{Integration: bot, Adapter: inboundadapter.Telegram, Result: inboundfacts.Result{
+	in := callbackinterpretation.InterpretInput{Integration: bot, Adapter: inboundadapter.Adapter("telegram"), Result: inboundfacts.Result{
 		InboundMessages: []inboundfacts.InboundMessage{{ID: "1", Channel: "telegram", Destination: fixtures.BindingLiamDestination, Text: "/stop"}},
 	}}
 	done := make(chan error, 1)

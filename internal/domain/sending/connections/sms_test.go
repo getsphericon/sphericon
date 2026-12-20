@@ -16,7 +16,7 @@ import (
 func vonageAccount(t require.TestingT, authorization map[string]string) connections.SMSAccount {
 	manifest := vonage.New(http.DefaultClient, "https://api.example.com").Manifest()
 	setup, status := providercatalog.ManifestSetup(manifest)
-	require.Equal(t, providercatalog.SetupSMS, status)
+	require.Equal(t, providercatalog.SetupAccountSchema, status)
 	return connections.SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}
 }
 

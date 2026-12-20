@@ -11,7 +11,7 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # The adapter property
+        # The adapter's name, as the Provider's manifest in the provider catalog lists it
         def adapter
           @backing_store.get("adapter")
         end
@@ -32,16 +32,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The form SES's callbacks are read in, as saved
-        def form
-          @backing_store.get("form")
-        end
-
-        def form=(value)
-          @backing_store.set("form", value)
-        end
-
-        # The secret settings that are rotating: a retiring value is still accepted beside the current one
+        # The names of the secret fields that are rotating: their old value is still accepted
         def secrets_retiring
           @backing_store.get("secretsRetiring")
         end
@@ -50,7 +41,7 @@ module Sphericon
           @backing_store.set("secretsRetiring", value)
         end
 
-        # The secret settings that have a stored value, which no read shows
+        # The names of the secret fields that have a saved value, which no read shows
         def secrets_set
           @backing_store.get("secretsSet")
         end
@@ -59,13 +50,13 @@ module Sphericon
           @backing_store.set("secretsSet", value)
         end
 
-        # The basic auth user name the webhook is verified with
-        def user
-          @backing_store.get("user")
+        # The settings that are not secrets, by field name
+        def values
+          @backing_store.get("values")
         end
 
-        def user=(value)
-          @backing_store.set("user", value)
+        def values=(value)
+          @backing_store.set("values", value)
         end
 
         # Instantiates a new InboundResource and sets the default values.
@@ -88,11 +79,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "adapter" => ->(n) { @backing_store.set("adapter", n.get_enum_value(Sphericon::Generated::Models::InboundResourceAdapter)) },
-            "form" => ->(n) { @backing_store.set("form", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesFormResource.create_from_discriminator_value(pn) })) },
-            "secretsRetiring" => ->(n) { @backing_store.set("secretsRetiring", n.get_collection_of_enum_values(Sphericon::Generated::Models::PostmarkSecret)) },
-            "secretsSet" => ->(n) { @backing_store.set("secretsSet", n.get_collection_of_enum_values(Sphericon::Generated::Models::PostmarkSecret)) },
-            "user" => ->(n) { @backing_store.set("user", n.get_string_value) }
+            "adapter" => ->(n) { @backing_store.set("adapter", n.get_string_value) },
+            "secretsRetiring" => ->(n) { @backing_store.set("secretsRetiring", n.get_collection_of_primitive_values(String)) },
+            "secretsSet" => ->(n) { @backing_store.set("secretsSet", n.get_collection_of_primitive_values(String)) },
+            "values" => ->(n) { @backing_store.set("values", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundValues.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -102,11 +92,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_enum_value("adapter", @backing_store.get("adapter"))
-          writer.write_object_value("form", @backing_store.get("form"))
-          writer.write_collection_of_enum_values("secretsRetiring", @backing_store.get("secretsRetiring"))
-          writer.write_collection_of_enum_values("secretsSet", @backing_store.get("secretsSet"))
-          writer.write_string_value("user", @backing_store.get("user"))
+          writer.write_string_value("adapter", @backing_store.get("adapter"))
+          writer.write_collection_of_primitive_values("secretsRetiring", @backing_store.get("secretsRetiring"))
+          writer.write_collection_of_primitive_values("secretsSet", @backing_store.get("secretsSet"))
+          writer.write_object_value("values", @backing_store.get("values"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

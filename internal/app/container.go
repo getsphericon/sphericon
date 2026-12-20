@@ -109,8 +109,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	inboundbuiltin "github.com/getsphericon/sphericon/internal/domain/sending/inbound/builtin"
+	inboundhandler "github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -198,7 +197,7 @@ import (
 // already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
-// inbound.Certificates, integrations.Confirmer, *db.SchemaWatch and
+// integrations.Confirmer, *db.SchemaWatch and
 // apisite.Migrations. Every other
 // difference from production is configuration.
 //
@@ -1013,16 +1012,10 @@ var contentPackage = do.Package(
 // sendingPackage provides the sending context: Integrations, Outbound send, the domains it
 // sends and tracks on, and its limits.
 var sendingPackage = do.Package(
-	// The Inbound adapters built into the binary, over the certificates an SNS signature is checked
-	// against (ADR 0254).
-	do.Lazy(func(i do.Injector) (*inbound.Registry, error) {
+	// The handler that passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
+	do.Lazy(func(i do.Injector) (*inboundhandler.Handler, error) {
 		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
-		// Only the offline SNS fixture overrides the executor's certificate verifier.
-		certs, err := do.Invoke[inbound.Certificates](i)
-		if err != nil {
-			certs = nil
-		}
-		return inboundbuiltin.Registry(certs, callbacks), nil
+		return inboundhandler.New(callbacks), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
 	// Integration, and the site API reads it.
@@ -1193,7 +1186,7 @@ var sendingPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		smsCallbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.SMSCallbackConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i), telegram.NewWebhooks(cfg.TelegramBotAPIURL)), nil
+			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i), telegram.NewWebhooks(cfg.TelegramBotAPIURL)), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.

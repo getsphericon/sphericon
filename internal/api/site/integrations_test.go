@@ -321,8 +321,8 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 }
 
 func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
-	for provider, adapters := range map[string][]siteapi.InboundAdapterName{
-		"smtp": nil, "mailgun": {siteapi.InboundAdapterNameMailgun}, "postmark": {siteapi.InboundAdapterNamePostmark},
+	for provider, adapters := range map[string][]string{
+		"smtp": {"sns", "eventPublishing", "postmark", "mailgun"}, "mailgun": {"mailgun"}, "postmark": {"postmark"},
 	} {
 		t.Run(provider, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -357,7 +357,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			sender, ok := created.Config.OneOf.GetSiteConnectedSmtpConfig()
 			require.True(t, ok)
 			assert.Equal(t, connection.ID, sender.ConnectionId)
-			assert.ElementsMatch(t, adapters, created.InboundAdapters)
+			assert.ElementsMatch(t, adapters, lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
 		})
 	}
 }

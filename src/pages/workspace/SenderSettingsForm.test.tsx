@@ -134,7 +134,7 @@ async function open(
           maturity: 'stable',
           categories: ['sms'],
           capabilities: ['smsSend'],
-          setup: 'sms',
+          setup: 'accountSchema',
           logoHash: '',
           accountSchema: '',
           smsSendSchema: JSON.stringify({

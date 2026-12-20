@@ -45,7 +45,7 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	row, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesID)
 	require.NoError(t, err)
-	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.SES, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
+	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.SNS, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
 }
 
 func (r *bounceRun) report(t *testing.T, id string, kind inboundfacts.Kind, code, providerID string) error {

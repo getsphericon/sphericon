@@ -3,95 +3,118 @@ package inbound
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
-	"fmt"
+	"maps"
 	"slices"
 
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
-// Settings are an Integration's settings for the Inbound adapter that reads its callbacks: one
-// struct per adapter, each declaring only what its adapter takes (the contract's union has an arm of
-// the same shape). A write builds one from the contract's arm, carrying a secret as it was typed;
-// the stored settings are the same type, decoded strictly (a field the type does not have is an
-// error; Decode). An adapter is given its own type (Adapter). A type switch over them that misses
-// one fails the lint (gochecksumtype).
-//
-//sumtype:decl
-type Settings interface {
-	// Adapter is the adapter that reads with these settings.
-	Adapter() inboundadapter.Adapter
-	// FormName is the Form the settings are of, for the adapter that reads more than one (SES);
-	// false for every other.
-	FormName() (inboundadapter.Form, bool)
-	// Issues are what is wrong with the settings of a write that the contract's schema cannot see,
-	// once the stored secrets are carried over (Over).
-	Issues() []Issue
-	// mapSecrets is the settings with each of their secrets replaced by f of its name and value:
-	// the one place a type names its secrets, which Over, Retired, Redacted and SecretsOf read.
-	mapSecrets(f func(SecretName, Secret) Secret) Settings
+// Settings are an Integration's settings for the Inbound adapter that reads its callbacks (ADR 0254,
+// ADR 0319): the adapter's name as its Provider's manifest gives it, the values of the adapter's
+// fields and, apart, its secrets, the fields the adapter's schema marks `writeOnly`. The app knows
+// no adapter's fields: the manifest's schema for the adapter is what checks them. The zero value
+// names no adapter.
+type Settings struct {
+	// Adapter is the adapter's name; it is a column of the Integration, not part of the stored JSON.
+	Adapter inboundadapter.Adapter `json:"-"`
+	// Values are the fields that are not secrets.
+	Values map[string]string `json:"values,omitempty"`
+	// Secrets are the secret fields, each rotating (Secret).
+	Secrets map[string]Secret `json:"secrets,omitempty"`
 }
 
-// SecretName names a secret setting as the contract does.
-//
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
-type SecretName string
+// IsZero reports whether the settings name no adapter.
+func (s Settings) IsZero() bool { return s.Adapter == "" }
 
-const (
-	// SecretNameSecret is the `secret` of a basic auth or Telegram setting.
-	SecretNameSecret SecretName = "secret"
-	// SecretNameSigningKey is Mailgun's `signingKey`.
-	SecretNameSigningKey SecretName = "signingKey"
-)
-
-// NamedSecret is a secret setting with its name.
-type NamedSecret struct {
-	Name   SecretName
-	Secret Secret
+// Input is the Inbound adapter a write names: its name and the value of each of its fields as
+// they were typed, a secret too (a blank one keeps the saved secret).
+type Input struct {
+	Adapter inboundadapter.Adapter
+	Values  map[string]string
 }
 
-// SecretsOf are the secrets of the settings, in the order they declare them.
-func SecretsOf(s Settings) []NamedSecret {
-	var secrets []NamedSecret
-	s.mapSecrets(func(name SecretName, secret Secret) Secret {
-		secrets = append(secrets, NamedSecret{Name: name, Secret: secret})
-		return secret
-	})
-	return secrets
+// Of builds the settings a write names; secret says which fields the adapter's schema marks
+// `writeOnly`. A secret is carried as it was typed, as the one current value (Over then rotates it).
+func Of(in Input, secret func(name string) bool) Settings {
+	s := Settings{Adapter: in.Adapter, Values: map[string]string{}, Secrets: map[string]Secret{}}
+	for name, value := range in.Values {
+		if secret(name) {
+			s.Secrets[name] = NewSecret(value)
+		} else {
+			s.Values[name] = value
+		}
+	}
+	return s
 }
 
-// sameShape reports whether two settings are of one adapter and, for SES, of one Form: no secret
-// of one is valid for another.
-func sameShape(a, b Settings) bool {
-	formA, hasA := a.FormName()
-	formB, hasB := b.FormName()
-	return a.Adapter() == b.Adapter() && hasA == hasB && formA == formB
+// Fields are every field of the adapter with the value the adapter reads today: the values and
+// the current value of each secret, the one a schema checks.
+func (s Settings) Fields() map[string]string {
+	fields := maps.Clone(s.Values)
+	if fields == nil {
+		fields = make(map[string]string, len(s.Secrets))
+	}
+	for name, secret := range s.Secrets {
+		fields[name] = secret.Current
+	}
+	return fields
+}
+
+// SecretsSet are the names of the secrets that have a stored value, in name order.
+func (s Settings) SecretsSet() []string {
+	return s.secretNames(Secret.Set)
+}
+
+// SecretsRetiring are the names of the secrets that are rotating, in name order.
+func (s Settings) SecretsRetiring() []string {
+	return s.secretNames(Secret.Rotating)
+}
+
+func (s Settings) secretNames(keep func(Secret) bool) []string {
+	names := []string{}
+	for _, name := range slices.Sorted(maps.Keys(s.Secrets)) {
+		if keep(s.Secrets[name]) {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 // Over carries the stored secrets over to the settings of a write: a blank secret keeps the stored
-// one, a new one rotates it (Secret.Over). Settings of another adapter or Form (or none stored) carry
+// one, a new one rotates it (Secret.Over). Settings of another adapter (or none stored) carry
 // nothing, since no secret of one is valid for another.
 func Over(s, stored Settings) Settings {
-	if stored == nil || !sameShape(s, stored) {
+	if stored.IsZero() || s.Adapter != stored.Adapter {
 		return s
 	}
-	prev := SecretsOf(stored)
-	return s.mapSecrets(func(name SecretName, secret Secret) Secret {
-		i := slices.IndexFunc(prev, func(p NamedSecret) bool { return p.Name == name })
-		return secret.Over(prev[i].Secret)
-	})
+	secrets := make(map[string]Secret, len(s.Secrets))
+	for name, secret := range s.Secrets {
+		secrets[name] = secret.Over(stored.Secrets[name])
+	}
+	// A secret the write leaves out stays as stored: only a write names a field to change.
+	for name, secret := range stored.Secrets {
+		if _, named := secrets[name]; !named {
+			secrets[name] = secret
+		}
+	}
+	s.Secrets = secrets
+	return s
 }
 
 // Retired is the settings with the retiring value of every rotating secret dropped.
 func Retired(s Settings) Settings {
-	return s.mapSecrets(func(_ SecretName, secret Secret) Secret { return secret.Retired() })
+	secrets := make(map[string]Secret, len(s.Secrets))
+	for name, secret := range s.Secrets {
+		secrets[name] = secret.Retired()
+	}
+	s.Secrets = secrets
+	return s
 }
 
 // Redacted is the settings without their secrets, for the readers of an Integration.
 func Redacted(s Settings) Settings {
-	return s.mapSecrets(func(SecretName, Secret) Secret { return Secret{} })
+	s.Secrets = nil
+	return s
 }
 
 // Secret is a secret setting, which rotates: a new value is accepted beside the one it replaces, the
@@ -132,177 +155,14 @@ func (s Secret) Over(stored Secret) Secret {
 // Retired is the secret without its retiring value.
 func (s Secret) Retired() Secret { return Secret{Current: s.Current} }
 
-// Issue is what is wrong with one setting of a write.
-type Issue struct {
-	// Field is the setting's name in the contract.
-	Field string
-	Kind  IssueKind
-	// Detail is the setting's own words for IssueInvalid.
-	Detail string
-}
-
-// IssueKind is the way a setting is wrong.
-type IssueKind string
-
-const (
-	// IssueRequired: the setting is required and is missing.
-	IssueRequired IssueKind = "required"
-	// IssueInvalid: the setting is set, and is not a value it takes.
-	IssueInvalid IssueKind = "invalid"
-)
-
-func requiredSecret(field string, s Secret) []Issue {
-	if s.Set() {
-		return nil
-	}
-	return []Issue{{Field: field, Kind: IssueRequired}}
-}
-
-// SESSettings are the settings of the Amazon SES adapter: those of the Form its events are read in.
-type SESSettings struct {
-	Form SESForm
-}
-
-// SESForm is the settings of one Form of SES's callbacks. A type switch over it that misses one
-// fails the lint (gochecksumtype).
-//
-//sumtype:decl
-type SESForm interface {
-	// formName is the Form these are the settings of.
-	formName() inboundadapter.Form
-	issues() []Issue
-	mapSecrets(f func(SecretName, Secret) Secret) SESForm
-}
-
-// SESSNSForm are the settings of SES's SNS form: the one topic the notifications come from. A valid
-// signature proves AWS sent a notification, not whose topic it came from.
-type SESSNSForm struct {
-	// Topic is the ARN of the SNS topic, in the form the contract checks (SnsTopicArn).
-	Topic string `json:"topic"`
-}
-
-// SESEventPublishingForm are the settings of SES's event-publishing form: the HTTP basic auth the
-// sender posts with.
-type SESEventPublishingForm struct {
-	User   string `json:"user"`
-	Secret Secret `json:"secret"`
-}
-
-func (SESSNSForm) formName() inboundadapter.Form             { return inboundadapter.SNS }
-func (SESEventPublishingForm) formName() inboundadapter.Form { return inboundadapter.EventPublishing }
-func (SESSNSForm) issues() []Issue                           { return nil }
-func (s SESEventPublishingForm) issues() []Issue {
-	return requiredSecret(validation.Nested(fieldname.Form, fieldname.Secret), s.Secret)
-}
-func (s SESSNSForm) mapSecrets(func(SecretName, Secret) Secret) SESForm { return s }
-func (s SESEventPublishingForm) mapSecrets(f func(SecretName, Secret) Secret) SESForm {
-	s.Secret = f(SecretNameSecret, s.Secret)
-	return s
-}
-
-func (SESSettings) Adapter() inboundadapter.Adapter { return inboundadapter.SES }
-func (s SESSettings) FormName() (inboundadapter.Form, bool) {
-	return s.Form.formName(), true
-}
-func (s SESSettings) Issues() []Issue { return s.Form.issues() }
-func (s SESSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.Form = s.Form.mapSecrets(f)
-	return s
-}
-
-// MarshalJSON stores the settings of the Form alone: the Form itself is a column of the Integration.
-func (s SESSettings) MarshalJSON() ([]byte, error) { return json.Marshal(s.Form) }
-
-// PostmarkSettings are the settings of the Postmark adapter: the basic auth its webhook URL carries.
-type PostmarkSettings struct {
-	User   string `json:"user"`
-	Secret Secret `json:"secret"`
-}
-
-func (PostmarkSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Postmark }
-func (PostmarkSettings) FormName() (inboundadapter.Form, bool) {
-	return "", false
-}
-func (s PostmarkSettings) Issues() []Issue { return requiredSecret(fieldname.Secret, s.Secret) }
-func (s PostmarkSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.Secret = f(SecretNameSecret, s.Secret)
-	return s
-}
-
-// MailgunSettings are the settings of the Mailgun adapter: the account's webhook signing key.
-type MailgunSettings struct {
-	SigningKey Secret `json:"signingKey"`
-}
-
-func (MailgunSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Mailgun }
-func (MailgunSettings) FormName() (inboundadapter.Form, bool) {
-	return "", false
-}
-func (s MailgunSettings) Issues() []Issue { return requiredSecret(fieldname.SigningKey, s.SigningKey) }
-func (s MailgunSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.SigningKey = f(SecretNameSigningKey, s.SigningKey)
-	return s
-}
-
-// TelegramSettings are the settings of the Telegram adapter: the webhook's secret token, which the
-// app generates and registers with the bot, so no write names it (a write that names the adapter
-// leaves it blank, which Over keeps as stored).
-type TelegramSettings struct {
-	Secret Secret `json:"secret"`
-}
-
-func (TelegramSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Telegram }
-func (TelegramSettings) FormName() (inboundadapter.Form, bool) {
-	return "", false
-}
-func (TelegramSettings) Issues() []Issue { return nil }
-func (s TelegramSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.Secret = f(SecretNameSecret, s.Secret)
-	return s
-}
-
-// decodeStrict reads stored settings, refusing a field the type does not have.
-func decodeStrict[S any](raw []byte) (S, error) {
-	var s S
+// Decode reads the stored settings of an adapter, strictly: a field its settings do not have is an
+// error.
+func Decode(adapter inboundadapter.Adapter, raw []byte) (Settings, error) {
+	s := Settings{Adapter: adapter}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	err := dec.Decode(&s)
-	return s, err
-}
-
-// Decode reads the stored settings of an adapter (and, for SES, its Form), strictly: a field its
-// settings do not have is an error.
-func Decode(adapter inboundadapter.Adapter, form *inboundadapter.Form, raw []byte) (Settings, error) {
-	switch adapter {
-	case inboundadapter.SES:
-		return decodeSES(form, raw)
-	case inboundadapter.Postmark:
-		return decodeStrict[PostmarkSettings](raw)
-	case inboundadapter.Mailgun:
-		return decodeStrict[MailgunSettings](raw)
-	case inboundadapter.Telegram:
-		return decodeStrict[TelegramSettings](raw)
+	if err := dec.Decode(&s); err != nil {
+		return Settings{}, err
 	}
-	return nil, fmt.Errorf("inbound: the adapter %q is not built", adapter)
-}
-
-func decodeSES(form *inboundadapter.Form, raw []byte) (Settings, error) {
-	if form == nil {
-		return nil, errors.New("inbound: an SES Integration stores no Form")
-	}
-	switch *form {
-	case inboundadapter.SNS:
-		return decodeSESForm[SESSNSForm](raw)
-	case inboundadapter.EventPublishing:
-		return decodeSESForm[SESEventPublishingForm](raw)
-	}
-	return nil, fmt.Errorf("inbound: the SES form %q is not built", *form)
-}
-
-func decodeSESForm[F SESForm](raw []byte) (Settings, error) {
-	form, err := decodeStrict[F](raw)
-	if err != nil {
-		return nil, err
-	}
-	return SESSettings{Form: form}, nil
+	return s, nil
 }

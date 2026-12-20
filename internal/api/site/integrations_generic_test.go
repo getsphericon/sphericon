@@ -2,11 +2,15 @@ package site_test
 
 import (
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -96,4 +100,47 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		}, params)
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
+}
+
+// The Inbound adapter of a made-up Provider is set and read from its manifest alone, and a callback
+// reaches it through the one generic path (ADR 0254, ADR 0319): the app knows no `fixture-hook`.
+func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
+	const secret = "fixture-hook-secret"
+
+	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "hello@example.com"}),
+		)},
+		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+
+	require.NoError(t, err)
+	require.False(t, created.Inbound.Null)
+	assert.Equal(t, "fixture-hook", created.Inbound.Value.Adapter)
+	assert.Equal(t, []string{"secret"}, created.Inbound.Value.SecretsSet)
+	assert.NotContains(t, created.Inbound.Value.Values, "secret")
+	offered := lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name })
+	assert.Equal(t, []string{"fixture-hook"}, offered)
+	secretSchemas := lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.SecretSchema })
+	assert.Contains(t, secretSchemas, `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`)
+
+	hookPath := strings.TrimPrefix(created.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(created.HookUrl, "https://"), "/", 2)[0])
+	post := func(signature string) int {
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, hookPath, strings.NewReader(`{}`))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set(testhelper.FixtureHookSignatureHeader, signature)
+		return env.Serve(req).Code
+	}
+	assert.Equal(t, http.StatusForbidden, post("not-the-secret"))
+	assert.Equal(t, http.StatusOK, post(secret))
+	suppressed, err := env.Unscoped.Suppression.Query().
+		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination(testhelper.FixtureHookDestination), suppression.LiftedAtIsNil()).
+		Exist(ctx)
+	require.NoError(t, err)
+	assert.True(t, suppressed, "the adapter's hard bounce suppresses the address")
 }

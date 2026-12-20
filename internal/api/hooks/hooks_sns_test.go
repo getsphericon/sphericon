@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -339,8 +340,8 @@ func TestSESFormsRefuseEachOthersCallbacks(t *testing.T) {
 	eventPublishingAtEventPublishing := postFeedback(t, env, eventPublishing, secretA, failureBody("evt_2", fixtures.ContactAliceEmail, true))
 	require.Equal(t, http.StatusOK, eventPublishingAtEventPublishing.Code)
 	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
-	providers := lo.Map(accepted, func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
-	assert.ElementsMatch(t, []string{"ses", "ses"}, providers)
+	senders := lo.Map(accepted, func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
+	assert.ElementsMatch(t, []string{string(providers.SES), string(providers.SMTP)}, senders)
 }
 
 // Real sends use the clock the fixture Workspace's Staff holds have already lapsed at.

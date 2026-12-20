@@ -164,8 +164,7 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 	assert.Equal(t, int64(acmeBotID), cfg.BotId)
 	assert.Equal(t, siteapi.IntegrationChannelTelegram, row.Channel)
 	assert.Equal(t, "telegram", row.Provider)
-	_, ok = row.Inbound.Value.OneOf.GetSiteTelegramInbound()
-	require.True(t, ok, "inbound is the telegram adapter, got %v", row.Inbound.Value.OneOf.Type)
+	assert.Equal(t, "telegram", row.Inbound.Value.Adapter, "inbound is the telegram adapter")
 	assert.Equal(t, siteapi.NewNilInt32(30), row.ProviderLimit.PerSecond.Limit)
 	assert.Equal(t, siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider), row.ProviderLimit.PerSecond.Source)
 	assert.True(t, row.ProviderLimit.PerDay.Limit.Null, "no 24-hour value")
@@ -393,10 +392,10 @@ func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	id := testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeTelegramID)
-	telegram := siteapi.SiteTelegramInboundInput{Adapter: siteapi.SiteTelegramInboundInputAdapterTelegram}
+	telegram := inboundOf("telegram", nil)
 
 	t.Run("a Telegram integration takes no other adapter", func(t *testing.T) {
-		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate("arn:aws:sns:eu-west-1:123456789012:acme")})
+		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: snsInbound("arn:aws:sns:eu-west-1:123456789012:acme")})
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/inbound/adapter")
@@ -410,17 +409,16 @@ func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	})
 
 	t.Run("sending the adapter back as read changes nothing", func(t *testing.T) {
-		row, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: updateWith(siteapi.NewSiteTelegramInboundInputSiteInboundInputSum(telegram))})
+		row, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(telegram)})
 
 		require.NoError(t, err)
-		_, ok := row.Inbound.Value.OneOf.GetSiteTelegramInbound()
-		assert.True(t, ok)
+		assert.Equal(t, "telegram", row.Inbound.Value.Adapter)
 	})
 
 	t.Run("no other integration takes the telegram adapter", func(t *testing.T) {
 		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 			Name: siteapi.NewOptName("SMTP"), Config: smtpInput(t, c, "smtp.acme.test", "pw"),
-			Inbound: createWith(siteapi.NewSiteTelegramInboundInputSiteCreateInboundInputSum(telegram)),
+			Inbound: createWith(telegram),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 		problem := problemOf(t, err)

@@ -43,7 +43,7 @@ const madeUp = siteProvider({
   providerId: 'fixture-sender',
   displayName: 'Fixture Sender',
   description: 'A made-up Provider.',
-  setup: 'guideOnly',
+  setup: 'accountSchema',
   categories: ['email'],
   capabilities: ['emailSend'],
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
@@ -216,7 +216,7 @@ test('looks the sender choices up with the access of the first step and saves no
 test('links to the setup guide of the Provider the account is for', async () => {
   worker.use(
     handleSiteConnectionsCatalog({
-      body: [{ ...madeUp, providerId: 'ses', displayName: 'Amazon SES', setup: 'ses' }],
+      body: [{ ...madeUp, providerId: 'ses', displayName: 'Amazon SES', setup: 'accountSchema' }],
     }),
   )
   const { screen } = await render('ses')

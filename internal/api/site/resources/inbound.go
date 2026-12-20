@@ -1,152 +1,65 @@
 package resources
 
 import (
-	"github.com/samber/lo"
+	"maps"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
-// The Inbound adapter of an Integration (ADR 0254) between the contract's unions and the typed
-// settings of the integrations module (inbound.Settings): an arm of each union maps to the settings
-// type of its adapter, and an arm of SES's form union to the settings of its form. A provider's
-// adapter is one more arm of each union and one more case here (docs/architecture/inbound-adapters.md).
+// The Inbound adapter of an Integration (ADR 0254, ADR 0319) between the contract's generic
+// settings (an adapter's name and the values of its fields) and the integrations module's. The
+// contract names no adapter: the provider catalog lists them with the schemas of their fields.
 //
 // The external API's inbound.go is this file over its own generated types. The two packages' types
 // are distinct and nothing in Go lets one function take both, so the mapping is written for each.
 
-// secretNames is the secret settings a read names, as the arm's own enum of them: the arm's enum
-// has the contract's names of the ones its adapter takes (inbound.SecretName).
-func secretNames[T ~string](names []inbound.SecretName) []T {
-	return lo.Map(names, func(n inbound.SecretName, _ int) T { return T(n) })
-}
-
-// inboundResource is the adapter an Integration reads its callbacks with as the contract's oneOf,
-// null when it names none. A secret is read blank, as the console writes one (ADR 0206).
-func inboundResource(_ Converter, v *integrations.InboundView) siteapi.NilSiteInbound {
+// inboundResource is the adapter an Integration reads its callbacks with, null when it names none.
+// A secret is read blank, as the console writes one (ADR 0206): it is not among the values.
+func inboundResource(_ Converter, v *integrations.InboundView) siteapi.NilInboundResource {
 	if v == nil {
-		return siteapi.NilSiteInbound{Null: true}
+		return siteapi.NilInboundResource{Null: true}
 	}
-	var sum siteapi.SiteInboundSum
-	switch s := v.Settings.(type) {
-	case inbound.SESSettings:
-		sum = siteapi.NewSiteSesInboundSiteInboundSum(siteapi.SiteSesInbound{
-			Adapter: siteapi.SiteSesInboundAdapterSes, Form: siteapi.SiteSesForm{OneOf: sesFormResource(s.Form, v)},
-		})
-	case inbound.PostmarkSettings:
-		sum = siteapi.NewSitePostmarkInboundSiteInboundSum(siteapi.SitePostmarkInbound{
-			Adapter: siteapi.SitePostmarkInboundAdapterPostmark, User: s.User,
-			SecretsSet:      secretNames[siteapi.PostmarkSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[siteapi.PostmarkSecret](v.SecretsRetiring),
-		})
-	case inbound.MailgunSettings:
-		sum = siteapi.NewSiteMailgunInboundSiteInboundSum(siteapi.SiteMailgunInbound{
-			Adapter:         siteapi.SiteMailgunInboundAdapterMailgun,
-			SecretsSet:      secretNames[siteapi.MailgunSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[siteapi.MailgunSecret](v.SecretsRetiring),
-		})
-	case inbound.TelegramSettings:
-		sum = siteapi.NewSiteTelegramInboundSiteInboundSum(siteapi.SiteTelegramInbound{
-			Adapter: siteapi.SiteTelegramInboundAdapterTelegram,
-		})
-	}
-	return siteapi.NewNilSiteInbound(siteapi.SiteInbound{OneOf: sum})
+	return siteapi.NewNilInboundResource(siteapi.InboundResource{
+		Adapter: string(v.Settings.Adapter), Values: siteapi.InboundValues(valuesOf(v.Settings.Values)),
+		SecretsSet: v.SecretsSet, SecretsRetiring: v.SecretsRetiring,
+	})
 }
 
-// sesFormResource is the Form SES's callbacks are read in, as the contract's oneOf.
-func sesFormResource(form inbound.SESForm, v *integrations.InboundView) siteapi.SiteSesFormSum {
-	var sum siteapi.SiteSesFormSum
-	switch f := form.(type) {
-	case inbound.SESSNSForm:
-		sum = siteapi.NewSiteSesSnsFormSiteSesFormSum(siteapi.SiteSesSnsForm{Form: siteapi.SiteSesSnsFormFormSns, Topic: f.Topic})
-	case inbound.SESEventPublishingForm:
-		sum = siteapi.NewSiteSesEventPublishingFormSiteSesFormSum(siteapi.SiteSesEventPublishingForm{
-			Form: siteapi.SiteSesEventPublishingFormFormEventPublishing, User: f.User,
-			SecretsSet:      secretNames[siteapi.SesEventPublishingSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[siteapi.SesEventPublishingSecret](v.SecretsRetiring),
-		})
+// valuesOf is the values of a read, an empty object where it has none.
+func valuesOf(values map[string]string) map[string]string {
+	if values == nil {
+		return map[string]string{}
 	}
-	return sum
-}
-
-// inboundCreateIn is the settings a create names.
-func inboundCreateIn(_ Inputs, in *siteapi.SiteCreateInboundInput) inbound.Settings {
-	var settings inbound.Settings
-	switch o := in.OneOf; o.Type {
-	case siteapi.SiteCreateSesInboundInputSiteCreateInboundInputSum:
-		settings = inbound.SESSettings{Form: sesFormCreateIn(o.SiteCreateSesInboundInput.Form.OneOf)}
-	case siteapi.SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
-		a := o.SiteCreatePostmarkInboundInput
-		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
-	case siteapi.SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
-		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteCreateMailgunInboundInput.SigningKey))}
-	case siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
-		settings = inbound.TelegramSettings{}
-	}
-	return settings
-}
-
-func sesFormCreateIn(in siteapi.SiteCreateSesFormInputSum) inbound.SESForm {
-	var form inbound.SESForm
-	switch in.Type {
-	case siteapi.SiteSesSnsFormInputSiteCreateSesFormInputSum:
-		form = inbound.SESSNSForm{Topic: string(in.SiteSesSnsFormInput.Topic)}
-	case siteapi.SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum:
-		a := in.SiteCreateSesEventPublishingFormInput
-		form = inbound.SESEventPublishingForm{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
-	}
-	return form
+	return maps.Clone(values)
 }
 
 // inboundUpdateIn is the settings an update names: a blank secret is carried over from the saved
-// settings when they are of the same adapter and form (inbound.Over).
-func inboundUpdateIn(_ Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
-	var settings inbound.Settings
-	switch o := in.OneOf; o.Type {
-	case siteapi.SiteSesInboundInputSiteInboundInputSum:
-		settings = inbound.SESSettings{Form: sesFormUpdateIn(o.SiteSesInboundInput.Form.OneOf)}
-	case siteapi.SitePostmarkInboundInputSiteInboundInputSum:
-		a := o.SitePostmarkInboundInput
-		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
-	case siteapi.SiteMailgunInboundInputSiteInboundInputSum:
-		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteMailgunInboundInput.SigningKey))}
-	case siteapi.SiteTelegramInboundInputSiteInboundInputSum:
-		settings = inbound.TelegramSettings{}
-	}
-	return settings
+// settings when they are of the same adapter (inbound.Over).
+func inboundUpdateIn(_ Inputs, in *siteapi.SiteInboundInput) inbound.Input {
+	return inbound.Input{Adapter: inboundadapter.Adapter(in.Adapter), Values: maps.Clone(in.Values)}
 }
 
-func sesFormUpdateIn(in siteapi.SiteSesFormInputSum) inbound.SESForm {
-	var form inbound.SESForm
-	switch in.Type {
-	case siteapi.SiteSesSnsFormInputSiteSesFormInputSum:
-		form = inbound.SESSNSForm{Topic: string(in.SiteSesSnsFormInput.Topic)}
-	case siteapi.SiteSesEventPublishingFormInputSiteSesFormInputSum:
-		a := in.SiteSesEventPublishingFormInput
-		form = inbound.SESEventPublishingForm{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
-	}
-	return form
-}
-
-// inboundPtrIn is the settings a create names, nil for none.
-func inboundPtrIn(c Inputs, o siteapi.OptNilSiteCreateInboundInput) inbound.Settings {
+// inboundPtrIn is the settings a create names, the zero value for none.
+func inboundPtrIn(c Inputs, o siteapi.OptNilSiteInboundInput) inbound.Input {
 	v, ok := o.Get()
 	if !ok {
-		return nil
+		return inbound.Input{}
 	}
-	return inboundCreateIn(c, &v)
+	return inboundUpdateIn(c, &v)
 }
 
 // inboundPatch is the settings an update names: kept when absent, cleared by null.
-func inboundPatch(c Inputs, o siteapi.OptNilSiteInboundInput) patch.Field[inbound.Settings] {
+func inboundPatch(c Inputs, o siteapi.OptNilSiteInboundInput) patch.Field[inbound.Input] {
 	if o.IsNull() {
-		return patch.Clear[inbound.Settings]()
+		return patch.Clear[inbound.Input]()
 	}
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[inbound.Settings]()
+		return patch.Keep[inbound.Input]()
 	}
 	return patch.Set(inboundUpdateIn(c, &v))
 }

@@ -13,7 +13,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/tidwall/sjson"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -96,7 +95,42 @@ type Entry struct {
 	AccountNounPlural string
 	BuiltIn           bool
 	InboundAdapters   []InboundAdapter
-	settings          Setup
+	// SetupSteps are the parts of an account's setup after its credentials, in the order the page
+	// shows them.
+	SetupSteps []SetupStep
+	settings   Setup
+}
+
+// SetupStep is a part of an account's setup that follows its credentials.
+type SetupStep string
+
+const (
+	StepSendingDomain         SetupStep = "sendingDomain"
+	StepDeliveryNotifications SetupStep = "deliveryNotifications"
+	StepBusinessDetails       SetupStep = "businessDetails"
+)
+
+// setupSteps are the steps of an account of the Provider: a Sending domain and business details
+// for what sends email, delivery notifications when the Provider takes callbacks. They come from
+// the Channel, the Capabilities and the Inbound adapters, never from the Provider's id (ADR 0319).
+// A Built-in provider sends nothing outside, so it has none.
+func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
+	if manifest.GetBuiltIn() {
+		return []SetupStep{}
+	}
+	capabilities := manifest.GetCapabilities()
+	email := slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_EMAIL_SEND)
+	steps := []SetupStep{}
+	if email {
+		steps = append(steps, StepSendingDomain)
+	}
+	if len(manifest.GetInboundAdapters()) > 0 || slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP) {
+		steps = append(steps, StepDeliveryNotifications)
+	}
+	if email {
+		steps = append(steps, StepBusinessDetails)
+	}
+	return steps
 }
 
 // SendersPerAccount is how many senders one account of a Provider takes.
@@ -156,7 +190,7 @@ func accountNouns(manifest *integrationv1.ProviderManifest) (singular, plural st
 
 // SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
 func (e Entry) SenderOptionsRequired() bool {
-	return e.Setup == SetupSMS && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
+	return e.settings.SMS != nil && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
 }
 
 // Entries reads only the chosen executor. It never falls back to embedded metadata for
@@ -305,6 +339,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		AccountNounPlural:    nounPlural,
 		BuiltIn:              manifest.GetBuiltIn(),
 		InboundAdapters:      inboundAdapters(manifest),
+		SetupSteps:           setupSteps(manifest),
 		settings:             settings,
 	}
 }
@@ -377,8 +412,16 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 	return errEventSourceUnknown
 }
 
+// SMSSetup is the setup of an account whose Provider describes SMS senders.
 func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, error) {
-	return m.accountSetup(ctx, provider, SetupSMS)
+	setup, err := m.accountSetup(ctx, provider, SetupAccountSchema)
+	if err != nil {
+		return Setup{}, err
+	}
+	if setup.SMS == nil {
+		return Setup{}, errSetupUnsupported
+	}
+	return setup, nil
 }
 
 // UsesAccountSettings identifies setup flows whose credentials follow the manifest schema.
@@ -386,7 +429,7 @@ func UsesAccountSettings(kind SetupStatus) bool {
 	return slices.Contains(accountKinds, kind)
 }
 
-var accountKinds = []SetupStatus{SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
+var accountKinds = []SetupStatus{SetupAccountSchema}
 
 func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup, error) {
 	return m.accountSetup(ctx, provider, accountKinds...)
@@ -542,8 +585,8 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	if status == SetupOAuth && !oauthAccountSupported(settings.Account) {
 		return manifestReading{settings: settings, status: SetupUnsupportedProvider}
 	}
-	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
-		(status == SetupSMS && !settings.compatibleSMS()) {
+	if status == SetupAccountSchema && (settings.Account == nil ||
+		(slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && !settings.compatibleSMS())) {
 		return manifestReading{settings: settings, status: SetupUpgradeRequired}
 	}
 	return manifestReading{settings: settings, status: status}
@@ -595,25 +638,15 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		}
 		return SetupUnsupportedProvider
 	}
-	if ManifestID(manifest) == providers.Telegram.ID() {
-		if manifest.GetSettingsVersion() != 1 ||
-			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
+	if sends(manifest) {
+		if manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+			return SetupAccountSchema
+		}
+		// A Provider that sends email or messages through a bot has an account schema of its own.
+		if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_EMAIL_SEND) ||
+			slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
 			return SetupUpgradeRequired
 		}
-		return SetupTelegram
-	}
-	if id := ManifestID(manifest); id == smtp.ID || id == smtp.PostmarkID || id == smtp.MailgunID || id == providers.SES.ID() {
-		if manifest.GetSettingsVersion() != 1 ||
-			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EMAIL_SEND) {
-			return SetupUpgradeRequired
-		}
-		if id == providers.SES.ID() {
-			return SetupSES
-		}
-		return SetupSMTP
-	}
-	if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
-		return SetupSMS
 	}
 	if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
 		return eventSourceSetup(manifest)
@@ -622,6 +655,13 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupGuideOnly
 	}
 	return SetupUnsupportedProvider
+}
+
+// sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
+func sends(manifest *integrationv1.ProviderManifest) bool {
+	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
+		return slices.Contains(manifest.GetCapabilities(), capability)
+	})
 }
 
 func documentationURL(raw string) string {

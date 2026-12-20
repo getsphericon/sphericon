@@ -6,8 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .create_inbound_input import CreateInboundInput
     from .create_integration_config_input import CreateIntegrationConfigInput
+    from .inbound_input import InboundInput
     from .max_per_day import MaxPerDay
     from .max_per_second import MaxPerSecond
 
@@ -24,7 +24,7 @@ class CreateIntegrationInput(BackedModel, Parsable):
     # The enabled property
     enabled: Optional[bool] = None
     # The Inbound adapter to read provider callbacks with, and its settings.
-    inbound: Optional[CreateInboundInput] = None
+    inbound: Optional[InboundInput] = None
     # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
     is_default: Optional[bool] = None
     # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
@@ -50,20 +50,20 @@ class CreateIntegrationInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .create_inbound_input import CreateInboundInput
         from .create_integration_config_input import CreateIntegrationConfigInput
+        from .inbound_input import InboundInput
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
-        from .create_inbound_input import CreateInboundInput
         from .create_integration_config_input import CreateIntegrationConfigInput
+        from .inbound_input import InboundInput
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
         fields: dict[str, Callable[[Any], None]] = {
             "config": lambda n : setattr(self, 'config', n.get_object_value(CreateIntegrationConfigInput)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
-            "inbound": lambda n : setattr(self, 'inbound', n.get_object_value(CreateInboundInput)),
+            "inbound": lambda n : setattr(self, 'inbound', n.get_object_value(InboundInput)),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(MaxPerSecond)),

@@ -118,7 +118,7 @@ export function SendingProviderLogo({
     <ProviderLogo
       entry={{ displayName, logoHash }}
       workspaceId={workspaceId}
-      fallbackIcon={provider.setup === 'smtp' ? IconMail : IconPlug}
+      fallbackIcon={provider.capabilities.includes('emailSend') ? IconMail : IconPlug}
       {...(size !== undefined && { size })}
     />
   )

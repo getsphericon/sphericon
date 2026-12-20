@@ -66,7 +66,7 @@ const telegramBot: SiteIntegrationResource = {
   },
   attachmentSettings: { kind: 'connectedTelegram' },
   config: { kind: 'telegram', token: '', botId: 7000000001, username: 'acme_news_bot' },
-  inbound: { adapter: 'telegram' },
+  inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
   warnings: [],
   inboundAdapters: [],
@@ -243,7 +243,7 @@ test('repair uses the owning Connection and updates the destination when the sen
           maturity: 'stable',
           categories: ['chat'],
           capabilities: ['telegramBot'],
-          setup: 'telegram',
+          setup: 'accountSchema',
           logoHash: '',
           accountSchema: JSON.stringify({
             type: 'object',

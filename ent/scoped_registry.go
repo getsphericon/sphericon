@@ -3932,9 +3932,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.InboundAdapter != nil {
 					b.SetInboundAdapter(*src.InboundAdapter)
 				}
-				if src.InboundForm != nil {
-					b.SetInboundForm(*src.InboundForm)
-				}
 				if !reflect.ValueOf(src.InboundSettingsEncrypted).IsZero() {
 					b.SetInboundSettingsEncrypted(src.InboundSettingsEncrypted)
 				}
