@@ -97,7 +97,7 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 		Sender:        smsFirstSenderFrom("vonage", "Globex"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	sender := senderOfAccount(t, t.Context(), owner, workspace, account.ID)
+	sender := senderOfAccount(t.Context(), t, owner, workspace, account.ID)
 
 	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: account.ID}
 	remove := siteapi.SiteConnectionsDeleteParams(dependencyParams)

@@ -76,7 +76,7 @@ func connectedTelegram(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	account, err := telegramAccount(t, c, workspace, token)
 	require.NoError(t, err)
-	sender := senderOfAccount(t, t.Context(), c, workspace, account.ID)
+	sender := senderOfAccount(t.Context(), t, c, workspace, account.ID)
 	return &sender, token
 }
 
@@ -106,7 +106,7 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	account, err := telegramAccount(t, c, workspace, token)
 	require.NoError(t, err)
 	// The bot route holds the Connection's webhook and blocks its removal.
-	route := senderOfAccount(t, t.Context(), c, workspace, account.ID)
+	route := senderOfAccount(t.Context(), t, c, workspace, account.ID)
 	cfg, ok := route.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.NewOptEntityId(account.ID), cfg.ConnectionId)

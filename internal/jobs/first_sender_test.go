@@ -26,7 +26,7 @@ func smsFirstSender(provider, from string) siteapi.OptFirstSenderInput {
 }
 
 // senderOfAccount is the sender the account was saved with.
-func senderOfAccount(t *testing.T, ctx context.Context, c *siteapi.Client, workspace, account siteapi.EntityId) *siteapi.SiteIntegrationResource {
+func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, workspace, account siteapi.EntityId) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	rows, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)

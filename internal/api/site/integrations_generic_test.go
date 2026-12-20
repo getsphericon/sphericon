@@ -46,7 +46,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		if err != nil {
 			return nil, err
 		}
-		row := senderOfAccount(t, ctx, c, workspace, account.ID)
+		row := senderOfAccount(ctx, t, c, workspace, account.ID)
 		return &row, nil
 	}
 
@@ -120,7 +120,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
-	first := senderOfAccount(t, t.Context(), c, workspace, connection)
+	first := senderOfAccount(t.Context(), t, c, workspace, connection)
 	const secret = "fixture-hook-secret"
 
 	// test writes: the Inbound adapter is set on the account's own sender.

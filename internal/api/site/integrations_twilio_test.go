@@ -63,7 +63,7 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			from, sid := sender(env.Twilio, account)
 			id, err := siteTwilioAccount(t, c, workspace, account, key, kind, from)
 			require.NoError(t, err)
-			row := senderOfAccount(t, t.Context(), c, workspace, id)
+			row := senderOfAccount(t.Context(), t, c, workspace, id)
 			cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, "twilio", row.Provider)
@@ -89,7 +89,7 @@ func TestSiteTwilioLeavesTheAddressToCopyWhenTheKeyMayNotChangeTheNumber(t *test
 
 	id, err := siteTwilioAccount(t, c, workspace, account, key, "number", connectedTwilioNumber)
 	require.NoError(t, err)
-	row := senderOfAccount(t, t.Context(), c, workspace, id)
+	row := senderOfAccount(t.Context(), t, c, workspace, id)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.CallbackSetupManual, cfg.CallbackSetup.Or(""))

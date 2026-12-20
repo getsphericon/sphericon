@@ -136,7 +136,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			Authorization: siteapi.ConnectionSettings{"apiKey": "hooked-key"}, Sender: firstSender(siteapi.SiteSenderValues{"from": "hooked@example.com"}),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
-		sender := senderOfAccount(t, ctx, owner, workspace, hookedAccount.ID)
+		sender := senderOfAccount(ctx, t, owner, workspace, hookedAccount.ID)
 		hooked, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
 		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: sender.ID})

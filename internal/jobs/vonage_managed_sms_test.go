@@ -117,7 +117,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	// The explicit route contrasted with the managed default is the account's first sender.
-	override = senderOfAccount(t, t.Context(), actor, workspace, account.ID)
+	override = senderOfAccount(t.Context(), t, actor, workspace, account.ID)
 	assert.True(t, managed.IsDefault)
 	assert.False(t, override.IsDefault)
 	assert.NotEqual(t, managed.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""), override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))

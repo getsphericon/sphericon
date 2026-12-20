@@ -17,7 +17,7 @@ import (
 )
 
 // senderOfAccount is the one sender that sends through the account.
-func senderOfAccount(t *testing.T, ctx context.Context, c *siteapi.Client, workspace, account siteapi.EntityId) siteapi.SiteIntegrationResource {
+func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, workspace, account siteapi.EntityId) siteapi.SiteIntegrationResource {
 	t.Helper()
 	rows, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
@@ -70,7 +70,7 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 		Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "acme_sms"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	row := senderOfAccount(t, t.Context(), c, workspace, created.ID)
+	row := senderOfAccount(t.Context(), t, c, workspace, created.ID)
 	received := hooks.Received()
 	require.NotEmpty(t, received)
 	secret := received[0].Secret
@@ -132,7 +132,7 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 		Sender: firstSenderOf(testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "NUMBER1"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	row := senderOfAccount(t, t.Context(), c, workspace, created.ID)
+	row := senderOfAccount(t.Context(), t, c, workspace, created.ID)
 	state := callbackSetupOf(t, &row)
 	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
 	assert.Equal(t, []testhelper.FixtureHookCall{{

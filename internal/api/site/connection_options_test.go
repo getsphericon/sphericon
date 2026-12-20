@@ -80,7 +80,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(problem.Errors))
 	// The account was saved with the sender its dependency authorizes.
-	sender := senderOfAccount(t, t.Context(), actor, workspace, account.ID)
+	sender := senderOfAccount(t.Context(), t, actor, workspace, account.ID)
 	require.Equal(t, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}, sender.Config.OneOf.SiteGenericConfig.Values)
 }
 

@@ -329,7 +329,7 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		Sender:        smsFirstSender("vonage", primary),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	first := senderOfAccount(t, t.Context(), actor, workspace, connection.ID)
+	first := senderOfAccount(t.Context(), t, actor, workspace, connection.ID)
 	create := func(from string, isDefault bool) *siteapi.SiteIntegrationResource {
 		// test writes: configure the two competing send routes each worker selects from.
 		route, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
