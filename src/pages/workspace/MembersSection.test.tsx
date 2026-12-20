@@ -261,6 +261,28 @@ test('shows a refused address on the field', async () => {
   await expect.element(dialog.getByText('is not a valid email address')).toBeVisible()
 })
 
+test('refuses an empty address field without asking the server', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    ...members(),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteInvitationsCreate(recording(bodies, { invitations: [], skipped: [] }, 201)),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const dialog = screen.getByRole('dialog')
+  const field = dialog.getByLabelText(/^Email addresses/)
+  await field.fill(' , \n ')
+  await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect.element(field).toHaveAttribute('aria-invalid', 'true')
+  expect(bodies).toEqual([])
+})
+
 test('resends an invitation and shows its new link once', async () => {
   worker.use(
     ...members(),

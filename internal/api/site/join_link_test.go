@@ -500,3 +500,40 @@ func workspaceNamesOf(t *testing.T, env *testhelper.TestEnv, email string) []str
 	require.NoError(t, err)
 	return lo.Map(members, func(m *ent.Membership, _ int) string { return m.Edges.Workspace.Name })
 }
+
+// Leaving deletes the Membership (ADR 0318), so the person is a stranger again and the link that is
+// still valid admits them like anyone, with source `link`.
+func TestAMemberWhoLeftRejoinsByTheLinkThatIsStillValid(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	// test writes: leaving and following the link are the operations under test
+	require.NoError(t, mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: acmeID}))
+	before := workspaceIDs(t, mary)
+	require.NotContains(t, before, acmeID)
+
+	joined, err := mary.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkAcmeToken})
+
+	require.NoError(t, err)
+	assert.Equal(t, acmeID, joined.WorkspaceId)
+	after := workspaceIDs(t, mary)
+	assert.Contains(t, after, acmeID)
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), fixtures.MemberMaryEmail))
+	assert.Equal(t, []memberFacts{linkJoiner(fixtures.MemberMaryEmail)}, members)
+}
+
+// Delete for good ends a Deactivation too: the person may join again like anyone (ADR 0318).
+func TestADeactivatedMemberDeletedForGoodRejoinsByTheLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	lou := env.SiteActor(t, fixtures.InitechLapsedLouEmail)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	initech := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
+	// test writes: Delete for good and following the link are the operations under test
+	require.NoError(t, olga.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams(deactivateParams(fixtures.InitechID, fixtures.InitechLapsedLouMembershipID))))
+
+	joined, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
+
+	require.NoError(t, err)
+	assert.Equal(t, initech, joined.WorkspaceId)
+	ids := workspaceIDs(t, lou)
+	assert.Contains(t, ids, initech)
+}
