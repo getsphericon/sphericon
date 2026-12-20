@@ -41,6 +41,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
+	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -1296,6 +1297,20 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Unsent = optInt32(source.Unsent)
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
+}
+func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) external.CallbackSetup {
+	var externalapiCallbackSetup external.CallbackSetup
+	switch source {
+	case smsroute.CallbacksManual:
+		externalapiCallbackSetup = external.CallbackSetupManual
+	case smsroute.CallbacksNone:
+		externalapiCallbackSetup = external.CallbackSetupNone
+	case smsroute.CallbacksRegistered:
+		externalapiCallbackSetup = external.CallbackSetupRegistered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
 	var externalapiCapturedMessageList external.CapturedMessageList
@@ -2613,7 +2628,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
-	externalapiGenericConfig.CallbackSetup = optCallbackSetup(source.CallbackSetup)
+	externalapiGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {

@@ -1728,6 +1728,8 @@ type Converter interface {
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) siteapi.CallbackSetup
+	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
 	// goverter:enum:transform value
 	IntegrationProviderToResource(source providers.Provider) siteapi.IntegrationProvider
@@ -3845,9 +3847,9 @@ func nilUseChannel(c Converter, v *channels.Channel) siteapi.NilBroadcastChannel
 }
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
-func optCallbackSetup(v smsroute.CallbackSetup) siteapi.OptCallbackSetup {
+func optCallbackSetup(c Converter, v smsroute.CallbackSetup) siteapi.OptCallbackSetup {
 	if v == "" {
 		return siteapi.OptCallbackSetup{}
 	}
-	return siteapi.NewOptCallbackSetup(siteapi.CallbackSetup(v))
+	return siteapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }

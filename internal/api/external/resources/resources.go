@@ -1556,6 +1556,8 @@ type Converter interface {
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
+	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
 	IntegrationProviderToResource(source providers.Provider) externalapi.IntegrationProvider
@@ -2935,9 +2937,9 @@ func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKi
 }
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
-func optCallbackSetup(v smsroute.CallbackSetup) externalapi.OptCallbackSetup {
+func optCallbackSetup(c Converter, v smsroute.CallbackSetup) externalapi.OptCallbackSetup {
 	if v == "" {
 		return externalapi.OptCallbackSetup{}
 	}
-	return externalapi.NewOptCallbackSetup(externalapi.CallbackSetup(v))
+	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }

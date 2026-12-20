@@ -58,6 +58,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
+	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -1628,6 +1629,20 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
+}
+func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) site.CallbackSetup {
+	var siteapiCallbackSetup site.CallbackSetup
+	switch source {
+	case smsroute.CallbacksManual:
+		siteapiCallbackSetup = site.CallbackSetupManual
+	case smsroute.CallbacksNone:
+		siteapiCallbackSetup = site.CallbackSetupNone
+	case smsroute.CallbacksRegistered:
+		siteapiCallbackSetup = site.CallbackSetupRegistered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) site.CapturedMessageSurface {
 	var siteapiCapturedMessageSurface site.CapturedMessageSurface
@@ -3834,7 +3849,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	siteapiSiteGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
 	siteapiSiteGenericConfig.Address = source.Address
-	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(source.CallbackSetup)
+	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	return siteapiSiteGenericConfig
 }
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {

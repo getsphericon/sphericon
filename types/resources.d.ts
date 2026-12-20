@@ -1250,7 +1250,7 @@ export default interface Resources {
         "description": "Sending is paused. Nothing is lost: the remaining recipients are sent automatically once the hold lifts.",
         "title": "Sending is on hold"
       },
-      "integrationDefault": "broadcasts.integrationDefault",
+      "integrationDefault": "Workspace default",
       "integrationLabel": "Sender",
       "kinds": {
         "email": "Email broadcast",
@@ -1305,15 +1305,15 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
-      "selectedSenderUnavailable": "broadcasts.selectedSenderUnavailable",
+      "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
       "sendNowReview": "Send now…",
-      "senderDefault": "broadcasts.senderDefault",
-      "senderUnavailable": "broadcasts.senderUnavailable",
+      "senderDefault": "Workspace default · {{sender}}",
+      "senderUnavailable": "{{sender}} (unavailable)",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",

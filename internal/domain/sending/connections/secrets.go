@@ -1,13 +1,18 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // SecretSweeps rewraps stored authorizations across Workspaces during key rotation.
@@ -27,4 +32,34 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 			return n > 0, err
 		},
 	}}
+}
+
+// refuseClaimed refuses an account whose identity another kept account of the Provider, of any
+// Workspace, already has. The read spans every Workspace, so no scope's Query leaves the discarded
+// ones out, and it does. An account whose authorization does not open cannot be told apart and is
+// passed over.
+func (m *Module) refuseClaimed(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, authorization map[string]string, except int64) error {
+	client, err := m.bus.UnscopedIn(s)
+	if err != nil {
+		return err
+	}
+	rows, err := client.Connection.Query().
+		Where(connection.ProviderIDEQ(setup.ProviderID), connection.DiscardedAtIsNil(), connection.IDNEQ(except)).
+		Select(connection.FieldAuthorizationEncrypted).All(ctx)
+	if err != nil {
+		return err
+	}
+	identity := setup.Account.IdentityValue(authorization)
+	for _, row := range rows {
+		other, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
+		if err != nil {
+			continue
+		}
+		if setup.Account.IdentityValue(other) == identity {
+			field := setup.Account.Identity[0]
+			return validation.ConflictField(validation.Nested(fieldname.Authorization, field),
+				"connections: the account's identity is taken", i18n.ErrorsConnectionIdentityTaken).Args(map[string]any{"Field": cmp.Or(setup.Account.Properties[field].Title, field)})
+		}
+	}
+	return nil
 }
