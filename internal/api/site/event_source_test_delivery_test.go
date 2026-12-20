@@ -79,7 +79,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 
 	// test writes: exercise the disabled input through both test endpoints.
 	require.NoError(t, owner.SiteEventSourcesDisable(t.Context(), siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: acme(), Platform: "segment", InputId: issued.Resource.InputId,
+		WorkspaceId: acme(), InputId: issued.Resource.InputId,
 	}))
 	send(live+"/test-auth", issued.Key, "", http.StatusForbidden)
 	send(live+"/test", issued.Key, track, http.StatusForbidden)

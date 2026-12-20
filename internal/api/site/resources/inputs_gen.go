@@ -1046,14 +1046,14 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.Policy {
 	}
 	return entrypolicyPolicy
 }
-func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
-	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
+func (c *InputsImpl) EventSourceUpdate(source *site.SiteUpdateEventSourceInput) eventsources.UpdateInput {
+	var eventsourcesUpdateInput eventsources.UpdateInput
 	if source != nil {
-		// eventsourcesSetServerOnlyInput.Platform: ignore
-		// eventsourcesSetServerOnlyInput.InputID: ignore
-		eventsourcesSetServerOnlyInput.ServerOnly = (*source).ServerOnly
+		// eventsourcesUpdateInput.InputID: ignore
+		eventsourcesUpdateInput.Name = string((*source).Name)
+		eventsourcesUpdateInput.ServerOnly = (*source).ServerOnly
 	}
-	return eventsourcesSetServerOnlyInput
+	return eventsourcesUpdateInput
 }
 func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogpage.LogFilter {
 	var eventlogpageLogFilter eventlogpage.LogFilter

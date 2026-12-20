@@ -1417,6 +1417,11 @@ type Converter interface {
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
 	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
+	// goverter:useEmptyOnNil:slice
+	EventSourceKeysToResources(source []eventsources.KeyView) []siteapi.SiteEventSourceKeyResource
+	// goverter:map ExpiresAt | nilTimestamp
+	// goverter:map LastUsedAt | nilTimestamp
+	EventSourceKeyToResource(source eventsources.KeyView) siteapi.SiteEventSourceKeyResource
 
 	// The View carries the row and the records the module builds for it.
 	// goverter:autoMap Domain

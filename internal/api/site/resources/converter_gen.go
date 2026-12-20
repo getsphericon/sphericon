@@ -3748,8 +3748,26 @@ func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) 
 	siteapiSiteEventSourceKeyResponse.Resource = c.EventSourceToResource(source.Source)
 	return siteapiSiteEventSourceKeyResponse
 }
+func (c *ConverterImpl) EventSourceKeyToResource(source eventsources.KeyView) site.SiteEventSourceKeyResource {
+	var siteapiSiteEventSourceKeyResource site.SiteEventSourceKeyResource
+	siteapiSiteEventSourceKeyResource.ID = EntityID(source.ID)
+	siteapiSiteEventSourceKeyResource.Prefix = source.Prefix
+	siteapiSiteEventSourceKeyResource.IssuedAt = timestamp(source.IssuedAt)
+	siteapiSiteEventSourceKeyResource.ExpiresAt = nilTimestamp(source.ExpiresAt)
+	siteapiSiteEventSourceKeyResource.LastUsedAt = nilTimestamp(source.LastUsedAt)
+	return siteapiSiteEventSourceKeyResource
+}
+func (c *ConverterImpl) EventSourceKeysToResources(source []eventsources.KeyView) []site.SiteEventSourceKeyResource {
+	var siteapiSiteEventSourceKeyResourceList []site.SiteEventSourceKeyResource
+	siteapiSiteEventSourceKeyResourceList = make([]site.SiteEventSourceKeyResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteEventSourceKeyResourceList[i] = c.EventSourceKeyToResource(source[i])
+	}
+	return siteapiSiteEventSourceKeyResourceList
+}
 func (c *ConverterImpl) EventSourcePreviousKeyToResource(source eventsources.PreviousKey) site.SiteEventSourcePreviousKey {
 	var siteapiSiteEventSourcePreviousKey site.SiteEventSourcePreviousKey
+	siteapiSiteEventSourcePreviousKey.ID = EntityID(source.ID)
 	siteapiSiteEventSourcePreviousKey.Prefix = source.Prefix
 	siteapiSiteEventSourcePreviousKey.IssuedAt = timestamp(source.IssuedAt)
 	siteapiSiteEventSourcePreviousKey.ExpiresAt = timestamp(source.ExpiresAt)

@@ -2008,6 +2008,19 @@ func encodeSiteEventSourcesEnableResponse(response *SiteEventSourcesEnableNoCont
 	return nil
 }
 
+func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -2025,25 +2038,16 @@ func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w ht
 	return nil
 }
 
-func encodeSiteEventSourcesReissueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesListKeysResponse(response []SiteEventSourceKeyResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2051,13 +2055,13 @@ func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource
 	return nil
 }
 
-func encodeSiteEventSourcesRetirePreviousKeyResponse(response *SiteEventSourcesRetirePreviousKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRetireKeyResponse(response *SiteEventSourcesRetireKeyNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteEventSourcesRevokeKeyResponse(response *SiteEventSourcesRevokeKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRevokeKeysResponse(response *SiteEventSourcesRevokeKeysNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil

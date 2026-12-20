@@ -999,69 +999,70 @@ type Handler interface {
 	//
 	// Archive the input and immediately revoke all its Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
 	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error
 	// SiteEventSourcesDisable implements SiteEventSources_disable operation.
 	//
 	// Pause intake while keeping the input and its Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/disable
 	SiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) error
 	// SiteEventSourcesEnable implements SiteEventSources_enable operation.
 	//
 	// Resume intake using the input’s still-valid Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
 	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error
+	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
+	//
+	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList implements SiteEventSources_list operation.
 	//
 	// List the Workspace's Event source inputs and safe Key metadata.
 	//
 	// GET /workspaces/{workspaceId}/event-sources
 	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
-	// SiteEventSourcesReissueKey implements SiteEventSources_reissueKey operation.
+	// SiteEventSourcesListKeys implements SiteEventSources_listKeys operation.
 	//
-	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	// List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its
+	// overlap.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-	SiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (*SiteEventSourceKeyResponse, error)
-	// SiteEventSourcesRenameInput implements SiteEventSources_renameInput operation.
+	// GET /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesListKeys(ctx context.Context, params SiteEventSourcesListKeysParams) ([]SiteEventSourceKeyResource, error)
+	// SiteEventSourcesRetireKey implements SiteEventSources_retireKey operation.
 	//
-	// Rename an input without changing its Keys, Visitor namespace or message history.
+	// Retire one Key at once, such as the previous Key during a rotation's overlap.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
-	SiteEventSourcesRenameInput(ctx context.Context, req *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (*SiteEventSourceResource, error)
-	// SiteEventSourcesRetirePreviousKey implements SiteEventSources_retirePreviousKey operation.
+	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}
+	SiteEventSourcesRetireKey(ctx context.Context, params SiteEventSourcesRetireKeyParams) error
+	// SiteEventSourcesRevokeKeys implements SiteEventSources_revokeKeys operation.
 	//
-	// Retire the previous Key early, leaving the replacement in service.
+	// Revoke all of an input's Keys immediately while preserving its activity and Visitors.
 	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
-	SiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) error
-	// SiteEventSourcesRevokeKey implements SiteEventSources_revokeKey operation.
-	//
-	// Revoke an input's Keys immediately while preserving its activity and Visitors.
-	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
+	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesRevokeKeys(ctx context.Context, params SiteEventSourcesRevokeKeysParams) error
 	// SiteEventSourcesRotateKey implements SiteEventSources_rotateKey operation.
 	//
 	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
 	// overlap.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
 	SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesUnarchive implements SiteEventSources_unarchive operation.
 	//
 	// Restore an archived input and its history. A fresh Key is required for intake.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive
 	SiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) error
 	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
 	//
-	// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
-	// keeps access.
+	// Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a
+	// fresh one. Lowering trust keeps access.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
+	// PUT /workspaces/{workspaceId}/event-source-inputs/{inputId}
 	SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceTrustResponse, error)
 	// SiteEventsActions implements SiteEvents_actions operation.
 	//

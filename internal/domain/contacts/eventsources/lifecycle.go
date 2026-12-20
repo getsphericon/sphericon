@@ -4,26 +4,20 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-func onPlatform(platform Platform) predicate.EventSourceInput {
-	return eventsourceinput.HasEventSourceWith(eventsource.Platform(platform))
-}
-
 // SetEnabled changes admission of new deliveries without changing any credential.
-func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, ref InputRef, enabled bool) error {
+func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, inputID int64, enabled bool) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		err := l.Scope().EventSourceInput().UpdateOneID(ref.InputID).
-			Where(onPlatform(ref.Platform), eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
+		err := l.Scope().EventSourceInput().UpdateOneID(inputID).
+			Where(eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		archived, err := l.Scope().EventSourceInput().QueryArchived().Where(eventsourceinput.ID(ref.InputID), onPlatform(ref.Platform)).Exist(ctx)
+		archived, err := l.Scope().EventSourceInput().QueryArchived().Where(eventsourceinput.ID(inputID)).Exist(ctx)
 		if err != nil {
 			return err
 		}
@@ -35,10 +29,10 @@ func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, ref InputRef, en
 }
 
 // Archive removes the input from use and revokes all its Keys in the same transaction.
-func (m *Module) Archive(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) error {
+func (m *Module) Archive(ctx context.Context, s *ent.Scoped, inputID int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		if err := ts.EventSourceInput().Archive(ctx, inputID, m.now(), onPlatform(platform)); err != nil {
+		if err := ts.EventSourceInput().Archive(ctx, inputID, m.now()); err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
 		}
 		return revokeIn(ctx, ts, inputID)
@@ -46,10 +40,10 @@ func (m *Module) Archive(ctx context.Context, s *ent.Scoped, platform Platform, 
 }
 
 // Unarchive restores the input and its history. A new Key must be issued separately.
-func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) error {
+func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, inputID int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		inputs := l.Scope().EventSourceInput()
-		found, err := inputs.QueryWithArchived().Where(eventsourceinput.ID(inputID), onPlatform(platform)).Exist(ctx)
+		found, err := inputs.QueryWithArchived().Where(eventsourceinput.ID(inputID)).Exist(ctx)
 		if err != nil {
 			return err
 		}

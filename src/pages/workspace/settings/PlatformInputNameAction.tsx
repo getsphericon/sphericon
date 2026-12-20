@@ -9,7 +9,7 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteEventSourcesRenameInputMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteEventSourcesUpdateMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEventSourceInputName,
   SiteEventSourceResource,
@@ -19,20 +19,18 @@ import {
   zSiteEventSourceInputName,
 } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 
 export function PlatformInputNameAction({
-  workspaceId,
-  platform,
+  path,
   source,
 }: {
-  workspaceId: string
-  platform: string
+  path: EventSourceInputPath
   source: SiteEventSourceResource
 }) {
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
   const label = t(($) => $.settings.eventSources.renameInput)
-  const path = { workspaceId, platform, inputId: source.inputId }
 
   function close() {
     setOpened(false)
@@ -48,12 +46,12 @@ export function PlatformInputNameAction({
   })
   const rename = useResourceMutation({
     form,
-    mutation: siteEventSourcesRenameInputMutation(),
+    mutation: siteEventSourcesUpdateMutation(),
     errorTitle: t(($) => $.settings.eventSources.renameInputError),
     onDone: close,
   })
   async function save(value: SiteEventSourceInputName) {
-    await rename.mutateAsync({ path, body: value })
+    await rename.mutateAsync({ path, body: { name: value.name, serverOnly: source.serverOnly } })
   }
 
   const pending = rename.isPending

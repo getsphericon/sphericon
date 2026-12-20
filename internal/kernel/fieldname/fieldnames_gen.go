@@ -220,6 +220,7 @@ const (
 	JoinDomainID                                  = "joinDomainId"
 	JoinLink                                      = "joinLink"
 	Key                                           = "key"
+	KeyID                                         = "keyId"
 	Kind                                          = "kind"
 	Label                                         = "label"
 	LastDeliveryNoticeAt                          = "lastDeliveryNoticeAt"

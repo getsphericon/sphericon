@@ -1397,7 +1397,7 @@ func (UnimplementedHandler) SiteEventSourcesAddInput(ctx context.Context, req *S
 //
 // Archive the input and immediately revoke all its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
 func (UnimplementedHandler) SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1406,7 +1406,7 @@ func (UnimplementedHandler) SiteEventSourcesArchive(ctx context.Context, params 
 //
 // Pause intake while keeping the input and its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/disable
 func (UnimplementedHandler) SiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1415,9 +1415,18 @@ func (UnimplementedHandler) SiteEventSourcesDisable(ctx context.Context, params 
 //
 // Resume intake using the input’s still-valid Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
 func (UnimplementedHandler) SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error {
 	return ht.ErrNotImplemented
+}
+
+// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
+//
+// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+//
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (UnimplementedHandler) SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (r *SiteEventSourceKeyResponse, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SiteEventSourcesList implements SiteEventSources_list operation.
@@ -1429,39 +1438,31 @@ func (UnimplementedHandler) SiteEventSourcesList(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
-// SiteEventSourcesReissueKey implements SiteEventSources_reissueKey operation.
+// SiteEventSourcesListKeys implements SiteEventSources_listKeys operation.
 //
-// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+// List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its
+// overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (UnimplementedHandler) SiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (r *SiteEventSourceKeyResponse, _ error) {
+// GET /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (UnimplementedHandler) SiteEventSourcesListKeys(ctx context.Context, params SiteEventSourcesListKeysParams) (r []SiteEventSourceKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SiteEventSourcesRenameInput implements SiteEventSources_renameInput operation.
+// SiteEventSourcesRetireKey implements SiteEventSources_retireKey operation.
 //
-// Rename an input without changing its Keys, Visitor namespace or message history.
+// Retire one Key at once, such as the previous Key during a rotation's overlap.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
-func (UnimplementedHandler) SiteEventSourcesRenameInput(ctx context.Context, req *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (r *SiteEventSourceResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteEventSourcesRetirePreviousKey implements SiteEventSources_retirePreviousKey operation.
-//
-// Retire the previous Key early, leaving the replacement in service.
-//
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
-func (UnimplementedHandler) SiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) error {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}
+func (UnimplementedHandler) SiteEventSourcesRetireKey(ctx context.Context, params SiteEventSourcesRetireKeyParams) error {
 	return ht.ErrNotImplemented
 }
 
-// SiteEventSourcesRevokeKey implements SiteEventSources_revokeKey operation.
+// SiteEventSourcesRevokeKeys implements SiteEventSources_revokeKeys operation.
 //
-// Revoke an input's Keys immediately while preserving its activity and Visitors.
+// Revoke all of an input's Keys immediately while preserving its activity and Visitors.
 //
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (UnimplementedHandler) SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (UnimplementedHandler) SiteEventSourcesRevokeKeys(ctx context.Context, params SiteEventSourcesRevokeKeysParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -1470,7 +1471,7 @@ func (UnimplementedHandler) SiteEventSourcesRevokeKey(ctx context.Context, param
 // Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
 // overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
 func (UnimplementedHandler) SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (r *SiteEventSourceKeyResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1479,17 +1480,17 @@ func (UnimplementedHandler) SiteEventSourcesRotateKey(ctx context.Context, param
 //
 // Restore an archived input and its history. A fresh Key is required for intake.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive
 func (UnimplementedHandler) SiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) error {
 	return ht.ErrNotImplemented
 }
 
 // SiteEventSourcesUpdate implements SiteEventSources_update operation.
 //
-// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
-// keeps access.
+// Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a
+// fresh one. Lowering trust keeps access.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
+// PUT /workspaces/{workspaceId}/event-source-inputs/{inputId}
 func (UnimplementedHandler) SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (r *SiteEventSourceTrustResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }

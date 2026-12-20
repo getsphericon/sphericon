@@ -166,8 +166,8 @@ type Inputs interface {
 	// goverter:map ServerOnly.Value ServerOnly
 	CreateEventSourceInput(source *siteapi.SiteCreateEventSourceInput) eventsources.NewInput
 
-	// goverter:ignore Platform InputID
-	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+	// goverter:ignore InputID
+	EventSourceUpdate(source *siteapi.SiteUpdateEventSourceInput) eventsources.UpdateInput
 
 	// goverter:map NotifyMe Notify
 	// goverter:ignore CreatorID

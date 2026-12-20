@@ -1,17 +1,23 @@
 using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
 /** One named input of a Workspace's Event source. Its Key is only shown on issuance. Inputs for a platform share the same Visitors. */
+@resource("event-source-inputs")
+@segment("event-source-inputs")
+@parentResource(SiteWorkspaceResource)
 model SiteEventSourceResource {
-  /** Unique identifier */
+  /** Unique identifier of the platform's Event source, which its inputs share */
   id: EntityId;
 
   /** The platform it receives from */
   platform: EventSourcePlatform;
 
   /** Stable identifier of the input */
+  @key("inputId")
   inputId: EntityId;
 
   /** Name of the input */
@@ -65,6 +71,9 @@ model SiteCreateEventSourceInput {
 
 /** The predecessor during a Key rotation. */
 model SiteEventSourcePreviousKey {
+  /** Unique identifier of the Key, to retire it at `…/keys/{keyId}` */
+  id: EntityId;
+
   /** Public prefix of the previous Key */
   prefix: string;
 
@@ -78,10 +87,44 @@ model SiteEventSourcePreviousKey {
   lastUsedAt: Timestamp | null;
 }
 
-/** Change an Event source: today, whether it is declared to receive only from server-side sources */
+/** Replace an input's name and its server-only declaration. */
 model SiteUpdateEventSourceInput {
-  /** True when every source connected to the platform's destination runs on a server, so its Identify calls are proven */
+  name: EventSourceInputLabel;
+
+  /** True when every source connected to the platform's destination runs on a server, so its Identify calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access. */
   serverOnly: boolean;
+}
+
+/** One Key of an input: safe metadata only, never the secret. */
+@resource("keys")
+@segment("keys")
+@parentResource(SiteEventSourceResource)
+model SiteEventSourceKeyResource {
+  /** Unique identifier */
+  @key("keyId")
+  id: EntityId;
+
+  /** Public prefix of the Key */
+  prefix: string;
+
+  /** When the Key was issued */
+  issuedAt: Timestamp;
+
+  /** When the Key stops authenticating; null while it has no scheduled end. A rotation's predecessor holds the end of its overlap. */
+  expiresAt: Timestamp | null;
+
+  /** When the Key last authenticated; null while unused */
+  lastUsedAt: Timestamp | null;
+}
+
+/** A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap. */
+@resource("key-rotations")
+@segment("key-rotations")
+@parentResource(SiteEventSourceResource)
+model SiteEventSourceKeyRotation {
+  /** Unique identifier */
+  @key("keyRotationId")
+  id: EntityId;
 }
 
 /** An Event source with its Key, which is shown only once */
@@ -98,17 +141,19 @@ model SiteEventSourceTrustResponse {
   resource: SiteEventSourceResource;
 }
 
-@route("/workspaces/{workspaceId}/event-sources")
 @tag("Site Event Sources")
 namespace SiteEventSources {
+  // A hand-written route: the list is the whole Workspace's, across platforms, and an input is
+  // created under its platform, the one parent an input does not yet have an id under (ADR 0330).
   /** List the Workspace's Event source inputs and safe Key metadata. */
   @get
+  @route("/workspaces/{workspaceId}/event-sources")
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId): SiteEventSourceResource[] | Problem;
 
   /** Create a named input with its first Key, creating the platform source when needed. */
   @post
-  @route("/{platform}/inputs")
+  @route("/workspaces/{workspaceId}/event-sources/{platform}/inputs")
   @requiresPermissions(#[Permission.eventSourcesManage])
   op addInput(
     @path workspaceId: EntityId,
@@ -121,26 +166,34 @@ namespace SiteEventSources {
       }
     | Problem;
 
-  /** Rename an input without changing its Keys, Visitor namespace or message history. */
-  @patch
-  @route("/{platform}/inputs/{inputId}/name")
+  /** Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a fresh one. Lowering trust keeps access. */
+  @updatesResource(SiteEventSourceResource)
+  @put
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op renameInput(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-    @body body: SiteEventSourceInputName,
-  ): SiteEventSourceResource | Problem;
+  op update(
+    ...ResourceParameters<SiteEventSourceResource>,
+    @body body: SiteUpdateEventSourceInput,
+  ): SiteEventSourceTrustResponse | Problem;
+
+  /** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+  @listsResource(SiteEventSourceKeyResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op listKeys(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteEventSourceKeyResource[];
+      }
+    | Problem;
 
   /** Issue an input's Key after loss of access. Refuses to replace a valid Key. */
+  @createsResource(SiteEventSourceKeyResource)
   @post
-  @route("/{platform}/inputs/{inputId}/key")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op reissueKey(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ):
+  op issueKey(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
@@ -148,88 +201,64 @@ namespace SiteEventSources {
     | Problem;
 
   /** Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap. */
+  @createsResource(SiteEventSourceKeyRotation)
   @post
-  @route("/{platform}/inputs/{inputId}/key/rotate")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op rotateKey(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ):
+  op rotateKey(...ResourceCollectionParameters<SiteEventSourceKeyRotation>):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
       }
     | Problem;
 
-  /** Retire the previous Key early, leaving the replacement in service. */
+  /** Retire one Key at once, such as the previous Key during a rotation's overlap. */
+  @deletesResource(SiteEventSourceKeyResource)
   @delete
-  @route("/{platform}/inputs/{inputId}/key/previous")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op retirePreviousKey(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
+  op retireKey(...ResourceParameters<SiteEventSourceKeyResource>):
+    | NoContentResponse
+    | Problem;
 
-  /** Revoke an input's Keys immediately while preserving its activity and Visitors. */
+  /** Revoke all of an input's Keys immediately while preserving its activity and Visitors. */
+  @segmentOf(SiteEventSourceKeyResource)
   @delete
-  @route("/{platform}/inputs/{inputId}/key")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op revokeKey(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
-
-  /** Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust keeps access. */
-  @patch
-  @route("/{platform}/inputs/{inputId}")
-  @requiresPermissions(#[Permission.eventSourcesManage])
-  op update(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-    @body body: SiteUpdateEventSourceInput,
-  ): SiteEventSourceTrustResponse | Problem;
+  op revokeKeys(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
+    | NoContentResponse
+    | Problem;
 
   /** Pause intake while keeping the input and its Keys. */
-  @post
-  @route("/{platform}/inputs/{inputId}/disable")
+  @action("disable")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op disable(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
+  op disable(...ResourceParameters<SiteEventSourceResource>):
+    | NoContentResponse
+    | Problem;
 
   /** Resume intake using the input’s still-valid Keys. */
-  @post
-  @route("/{platform}/inputs/{inputId}/enable")
+  @action("enable")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op enable(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
+  op enable(...ResourceParameters<SiteEventSourceResource>):
+    | NoContentResponse
+    | Problem;
 
   /** Archive the input and immediately revoke all its Keys. */
-  @post
-  @route("/{platform}/inputs/{inputId}/archive")
+  @action("archive")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op archive(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
+  op archive(...ResourceParameters<SiteEventSourceResource>):
+    | NoContentResponse
+    | Problem;
 
   /** Restore an archived input and its history. A fresh Key is required for intake. */
-  @post
-  @route("/{platform}/inputs/{inputId}/unarchive")
+  @action("unarchive")
+  @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op unarchive(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-    @path inputId: EntityId,
-  ): NoContentResponse | Problem;
+  op unarchive(...ResourceParameters<SiteEventSourceResource>):
+    | NoContentResponse
+    | Problem;
 }

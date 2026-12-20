@@ -16041,6 +16041,32 @@ export type SiteEventSourceInputName = {
 };
 
 /**
+ * One Key of an input: safe metadata only, never the secret.
+ */
+export type SiteEventSourceKeyResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Public prefix of the Key
+   */
+  prefix: string;
+  /**
+   * When the Key was issued
+   */
+  issuedAt: Timestamp;
+  /**
+   * When the Key stops authenticating; null while it has no scheduled end. A rotation's predecessor holds the end of its overlap.
+   */
+  expiresAt: Timestamp | null;
+  /**
+   * When the Key last authenticated; null while unused
+   */
+  lastUsedAt: Timestamp | null;
+};
+
+/**
  * An Event source with its Key, which is shown only once
  */
 export type SiteEventSourceKeyResponse = {
@@ -16049,6 +16075,16 @@ export type SiteEventSourceKeyResponse = {
    */
   key: string;
   resource: SiteEventSourceResource;
+};
+
+/**
+ * A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap.
+ */
+export type SiteEventSourceKeyRotation = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
 };
 
 /**
@@ -16064,6 +16100,10 @@ export type SiteEventSourcePaths = {
  * The predecessor during a Key rotation.
  */
 export type SiteEventSourcePreviousKey = {
+  /**
+   * Unique identifier of the Key, to retire it at `…/keys/{keyId}`
+   */
+  id: EntityId;
   /**
    * Public prefix of the previous Key
    */
@@ -16087,7 +16127,7 @@ export type SiteEventSourcePreviousKey = {
  */
 export type SiteEventSourceResource = {
   /**
-   * Unique identifier
+   * Unique identifier of the platform's Event source, which its inputs share
    */
   id: EntityId;
   /**
@@ -21526,11 +21566,12 @@ export type SiteUpdateEmailBroadcastInput = {
 };
 
 /**
- * Change an Event source: today, whether it is declared to receive only from server-side sources
+ * Replace an input's name and its server-only declaration.
  */
 export type SiteUpdateEventSourceInput = {
+  name: EventSourceInputLabel;
   /**
-   * True when every source connected to the platform's destination runs on a server, so its Identify calls are proven
+   * True when every source connected to the platform's destination runs on a server, so its Identify calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access.
    */
   serverOnly: boolean;
 };
@@ -25658,6 +25699,55 @@ export type SiteEmailTemplateResourceParentKey = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteEventResourceParentKey = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyResourceKeyInputId = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type SiteEventSourceKeyResourceKeyKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyResourceKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyResourceParentKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyResourceParentKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyRotationParentKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyRotationParentKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceResourceKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceResourceKeyWorkspaceId = EntityId;
 
 /**
  * Unique identifier
@@ -33358,6 +33448,410 @@ export type SiteWorkspacesSetEngagementTrackingDefaultResponses = {
 
 export type SiteWorkspacesSetEngagementTrackingDefaultResponse = SiteWorkspacesSetEngagementTrackingDefaultResponses[keyof SiteWorkspacesSetEngagementTrackingDefaultResponses];
 
+export type SiteEventSourcesUpdateData = {
+  body: SiteUpdateEventSourceInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}';
+};
+
+export type SiteEventSourcesUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
+
+export type SiteEventSourcesUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEventSourceTrustResponse;
+};
+
+export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
+
+export type SiteEventSourcesArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive';
+};
+
+export type SiteEventSourcesArchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
+
+export type SiteEventSourcesArchiveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesArchiveResponse = SiteEventSourcesArchiveResponses[keyof SiteEventSourcesArchiveResponses];
+
+export type SiteEventSourcesDisableData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable';
+};
+
+export type SiteEventSourcesDisableErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesDisableError = SiteEventSourcesDisableErrors[keyof SiteEventSourcesDisableErrors];
+
+export type SiteEventSourcesDisableResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesDisableResponse = SiteEventSourcesDisableResponses[keyof SiteEventSourcesDisableResponses];
+
+export type SiteEventSourcesEnableData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable';
+};
+
+export type SiteEventSourcesEnableErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesEnableError = SiteEventSourcesEnableErrors[keyof SiteEventSourcesEnableErrors];
+
+export type SiteEventSourcesEnableResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesEnableResponse = SiteEventSourcesEnableResponses[keyof SiteEventSourcesEnableResponses];
+
+export type SiteEventSourcesRotateKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations';
+};
+
+export type SiteEventSourcesRotateKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRotateKeyError = SiteEventSourcesRotateKeyErrors[keyof SiteEventSourcesRotateKeyErrors];
+
+export type SiteEventSourcesRotateKeyResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesRotateKeyResponse = SiteEventSourcesRotateKeyResponses[keyof SiteEventSourcesRotateKeyResponses];
+
+export type SiteEventSourcesRevokeKeysData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesRevokeKeysErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRevokeKeysError = SiteEventSourcesRevokeKeysErrors[keyof SiteEventSourcesRevokeKeysErrors];
+
+export type SiteEventSourcesRevokeKeysResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesRevokeKeysResponse = SiteEventSourcesRevokeKeysResponses[keyof SiteEventSourcesRevokeKeysResponses];
+
+export type SiteEventSourcesListKeysData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesListKeysErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesListKeysError = SiteEventSourcesListKeysErrors[keyof SiteEventSourcesListKeysErrors];
+
+export type SiteEventSourcesListKeysResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteEventSourceKeyResource>;
+};
+
+export type SiteEventSourcesListKeysResponse = SiteEventSourcesListKeysResponses[keyof SiteEventSourcesListKeysResponses];
+
+export type SiteEventSourcesIssueKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesIssueKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesIssueKeyError = SiteEventSourcesIssueKeyErrors[keyof SiteEventSourcesIssueKeyErrors];
+
+export type SiteEventSourcesIssueKeyResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesIssueKeyResponse = SiteEventSourcesIssueKeyResponses[keyof SiteEventSourcesIssueKeyResponses];
+
+export type SiteEventSourcesRetireKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+    /**
+     * Unique identifier
+     */
+    keyId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}';
+};
+
+export type SiteEventSourcesRetireKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRetireKeyError = SiteEventSourcesRetireKeyErrors[keyof SiteEventSourcesRetireKeyErrors];
+
+export type SiteEventSourcesRetireKeyResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesRetireKeyResponse = SiteEventSourcesRetireKeyResponses[keyof SiteEventSourcesRetireKeyResponses];
+
+export type SiteEventSourcesUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive';
+};
+
+export type SiteEventSourcesUnarchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesUnarchiveError = SiteEventSourcesUnarchiveErrors[keyof SiteEventSourcesUnarchiveErrors];
+
+export type SiteEventSourcesUnarchiveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesUnarchiveResponse = SiteEventSourcesUnarchiveResponses[keyof SiteEventSourcesUnarchiveResponses];
+
 export type SiteEventSourcesListData = {
   body?: never;
   path: {
@@ -33422,346 +33916,6 @@ export type SiteEventSourcesAddInputResponses = {
 };
 
 export type SiteEventSourcesAddInputResponse = SiteEventSourcesAddInputResponses[keyof SiteEventSourcesAddInputResponses];
-
-export type SiteEventSourcesUpdateData = {
-  body: SiteUpdateEventSourceInput;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}';
-};
-
-export type SiteEventSourcesUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
-
-export type SiteEventSourcesUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEventSourceTrustResponse;
-};
-
-export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
-
-export type SiteEventSourcesArchiveData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive';
-};
-
-export type SiteEventSourcesArchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
-
-export type SiteEventSourcesArchiveResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesArchiveResponse = SiteEventSourcesArchiveResponses[keyof SiteEventSourcesArchiveResponses];
-
-export type SiteEventSourcesDisableData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable';
-};
-
-export type SiteEventSourcesDisableErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesDisableError = SiteEventSourcesDisableErrors[keyof SiteEventSourcesDisableErrors];
-
-export type SiteEventSourcesDisableResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesDisableResponse = SiteEventSourcesDisableResponses[keyof SiteEventSourcesDisableResponses];
-
-export type SiteEventSourcesEnableData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable';
-};
-
-export type SiteEventSourcesEnableErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesEnableError = SiteEventSourcesEnableErrors[keyof SiteEventSourcesEnableErrors];
-
-export type SiteEventSourcesEnableResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesEnableResponse = SiteEventSourcesEnableResponses[keyof SiteEventSourcesEnableResponses];
-
-export type SiteEventSourcesRevokeKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key';
-};
-
-export type SiteEventSourcesRevokeKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRevokeKeyError = SiteEventSourcesRevokeKeyErrors[keyof SiteEventSourcesRevokeKeyErrors];
-
-export type SiteEventSourcesRevokeKeyResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesRevokeKeyResponse = SiteEventSourcesRevokeKeyResponses[keyof SiteEventSourcesRevokeKeyResponses];
-
-export type SiteEventSourcesReissueKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key';
-};
-
-export type SiteEventSourcesReissueKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesReissueKeyError = SiteEventSourcesReissueKeyErrors[keyof SiteEventSourcesReissueKeyErrors];
-
-export type SiteEventSourcesReissueKeyResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesReissueKeyResponse = SiteEventSourcesReissueKeyResponses[keyof SiteEventSourcesReissueKeyResponses];
-
-export type SiteEventSourcesRetirePreviousKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous';
-};
-
-export type SiteEventSourcesRetirePreviousKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRetirePreviousKeyError = SiteEventSourcesRetirePreviousKeyErrors[keyof SiteEventSourcesRetirePreviousKeyErrors];
-
-export type SiteEventSourcesRetirePreviousKeyResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesRetirePreviousKeyResponse = SiteEventSourcesRetirePreviousKeyResponses[keyof SiteEventSourcesRetirePreviousKeyResponses];
-
-export type SiteEventSourcesRotateKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate';
-};
-
-export type SiteEventSourcesRotateKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRotateKeyError = SiteEventSourcesRotateKeyErrors[keyof SiteEventSourcesRotateKeyErrors];
-
-export type SiteEventSourcesRotateKeyResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesRotateKeyResponse = SiteEventSourcesRotateKeyResponses[keyof SiteEventSourcesRotateKeyResponses];
-
-export type SiteEventSourcesRenameInputData = {
-  body: SiteEventSourceInputName;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name';
-};
-
-export type SiteEventSourcesRenameInputErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRenameInputError = SiteEventSourcesRenameInputErrors[keyof SiteEventSourcesRenameInputErrors];
-
-export type SiteEventSourcesRenameInputResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEventSourceResource;
-};
-
-export type SiteEventSourcesRenameInputResponse = SiteEventSourcesRenameInputResponses[keyof SiteEventSourcesRenameInputResponses];
-
-export type SiteEventSourcesUnarchiveData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive';
-};
-
-export type SiteEventSourcesUnarchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesUnarchiveError = SiteEventSourcesUnarchiveErrors[keyof SiteEventSourcesUnarchiveErrors];
-
-export type SiteEventSourcesUnarchiveResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesUnarchiveResponse = SiteEventSourcesUnarchiveResponses[keyof SiteEventSourcesUnarchiveResponses];
 
 export type SiteEventsListData = {
   body?: never;

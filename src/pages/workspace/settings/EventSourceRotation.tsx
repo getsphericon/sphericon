@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import {
-  siteEventSourcesRetirePreviousKeyMutation,
+  siteEventSourcesRetireKeyMutation,
   siteEventSourcesRotateKeyMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -37,11 +37,12 @@ export function EventSourceRotationActions({
     onDone: onKeyChange,
   })
   const retire = useResourceMutation({
-    mutation: siteEventSourcesRetirePreviousKeyMutation(),
+    mutation: siteEventSourcesRetireKeyMutation(),
     errorTitle: t(($) => $.settings.eventSources.retireError),
   })
 
-  if (source.previousKey) {
+  const previousKey = source.previousKey
+  if (previousKey) {
     return (
       <Menu.Item
         leftSection={<IconKeyOff size={16} />}
@@ -52,7 +53,7 @@ export function EventSourceRotationActions({
             description: t(($) => $.settings.eventSources.retireConfirmDescription),
             confirmLabel: t(($) => $.settings.eventSources.retireKey),
             typedName: source.inputName,
-            onConfirm: () => retire.mutate({ path }),
+            onConfirm: () => retire.mutate({ path: { ...path, keyId: previousKey.id } }),
           })
         }
       >

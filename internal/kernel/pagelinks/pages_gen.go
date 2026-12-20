@@ -489,9 +489,9 @@ func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform(workspaceId, plat
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}").Link(workspaceId, platform)
 }
 
-// WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId.
-func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId(workspaceId, platform, inputId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/{inputId}").Link(workspaceId, platform, inputId)
+// WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/inputs/$inputId.
+func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId(workspaceId, platform, inputId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/inputs/{inputId}").Link(workspaceId, platform, inputId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesWebsite is the link of the app's page /workspaces/$workspaceId/settings/data-sources/website.

@@ -18,25 +18,27 @@ func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEvent
 	return mapper.EventSourcesToResources(rows), nil
 }
 
-// SiteEventSourcesRevokeKey revokes the platform's Key; its Event source stays.
-func (h *Handlers) SiteEventSourcesRevokeKey(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeyParams) error {
-	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), params.Platform, resources.EntityKey(params.InputId))
-}
-
-// SiteEventSourcesUpdate declares whether an Event source receives only from server-side sources.
-func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceTrustResponse, error) {
-	change := inputs.EventSourceTrust(req)
-	change.Platform = params.Platform
-	change.InputID = resources.EntityKey(params.InputId)
-	row, err := h.EventSources.SetServerOnly(ctx, workspaceScope(ctx), change)
+// SiteEventSourcesListKeys lists the input's valid Keys.
+func (h *Handlers) SiteEventSourcesListKeys(ctx context.Context, params siteapi.SiteEventSourcesListKeysParams) ([]siteapi.SiteEventSourceKeyResource, error) {
+	rows, err := h.EventSources.Keys(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.EventSourceTrustToResource(row)), nil
+	return mapper.EventSourceKeysToResources(rows), nil
 }
 
-func (h *Handlers) SiteEventSourcesReissueKey(ctx context.Context, params siteapi.SiteEventSourcesReissueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.ReissueKey(ctx, workspaceScope(ctx), params.Platform, resources.EntityKey(params.InputId))
+// SiteEventSourcesRevokeKeys revokes all the input's Keys; the input stays.
+func (h *Handlers) SiteEventSourcesRevokeKeys(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeysParams) error {
+	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+}
+
+// SiteEventSourcesRetireKey retires one Key of the input.
+func (h *Handlers) SiteEventSourcesRetireKey(ctx context.Context, params siteapi.SiteEventSourcesRetireKeyParams) error {
+	return h.EventSources.RetireKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId), resources.EntityKey(params.KeyId))
+}
+
+func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
+	issued, err := h.EventSources.ReissueKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
 	if err != nil {
 		return nil, err
 	}

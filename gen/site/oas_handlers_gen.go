@@ -27555,17 +27555,17 @@ func (s *Server) handleSiteEventSourcesAddInputRequest(args [2]string, argsEscap
 //
 // Archive the input and immediately revoke all its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
-func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
+func (s *Server) handleSiteEventSourcesArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27705,10 +27705,6 @@ func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -27768,17 +27764,17 @@ func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscape
 //
 // Pause intake while keeping the input and its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
-func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/disable
+func (s *Server) handleSiteEventSourcesDisableRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_disable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27918,10 +27914,6 @@ func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -27981,17 +27973,17 @@ func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscape
 //
 // Resume intake using the input’s still-valid Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
-func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
+func (s *Server) handleSiteEventSourcesEnableRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_enable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -28131,10 +28123,6 @@ func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -28182,6 +28170,215 @@ func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped
 	}
 
 	if err := encodeSiteEventSourcesEnableResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteEventSourcesIssueKeyRequest handles SiteEventSources_issueKey operation.
+//
+// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+//
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesIssueKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_issueKey"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesIssueKeyOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteEventSourcesIssueKeyOperation,
+			ID:   "SiteEventSources_issueKey",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesIssueKeyOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteEventSourcesIssueKeyParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteEventSourceKeyResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteEventSourcesIssueKeyOperation,
+			OperationSummary: "",
+			OperationID:      "SiteEventSources_issueKey",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "inputId",
+					In:   "path",
+				}: params.InputId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteEventSourcesIssueKeyParams
+			Response = *SiteEventSourceKeyResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteEventSourcesIssueKeyParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteEventSourcesIssueKey(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteEventSourcesIssueKey(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteEventSourcesIssueKeyResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -28395,27 +28592,28 @@ func (s *Server) handleSiteEventSourcesListRequest(args [1]string, argsEscaped b
 	}
 }
 
-// handleSiteEventSourcesReissueKeyRequest handles SiteEventSources_reissueKey operation.
+// handleSiteEventSourcesListKeysRequest handles SiteEventSources_listKeys operation.
 //
-// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+// List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its
+// overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesListKeysRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_reissueKey"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
+		otelogen.OperationID("SiteEventSources_listKeys"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesReissueKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesListKeysOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -28470,15 +28668,15 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesReissueKeyOperation,
-			ID:   "SiteEventSources_reissueKey",
+			Name: SiteEventSourcesListKeysOperation,
+			ID:   "SiteEventSources_listKeys",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesReissueKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesListKeysOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -28520,7 +28718,7 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesReissueKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesListKeysParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -28534,13 +28732,13 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 
 	var rawBody []byte
 
-	var response *SiteEventSourceKeyResponse
+	var response []SiteEventSourceKeyResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesReissueKeyOperation,
+			OperationName:    SiteEventSourcesListKeysOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_reissueKey",
+			OperationID:      "SiteEventSources_listKeys",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -28548,10 +28746,6 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",
@@ -28563,8 +28757,8 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesReissueKeyParams
-			Response = *SiteEventSourceKeyResponse
+			Params   = SiteEventSourcesListKeysParams
+			Response = []SiteEventSourceKeyResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -28573,14 +28767,14 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesReissueKeyParams,
+			unpackSiteEventSourcesListKeysParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEventSourcesReissueKey(ctx, params)
+				response, err = s.h.SiteEventSourcesListKeys(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteEventSourcesReissueKey(ctx, params)
+		response, err = s.h.SiteEventSourcesListKeys(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -28599,7 +28793,7 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		return
 	}
 
-	if err := encodeSiteEventSourcesReissueKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesListKeysResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -28608,256 +28802,27 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 	}
 }
 
-// handleSiteEventSourcesRenameInputRequest handles SiteEventSources_renameInput operation.
+// handleSiteEventSourcesRetireKeyRequest handles SiteEventSources_retireKey operation.
 //
-// Rename an input without changing its Keys, Visitor namespace or message history.
+// Retire one Key at once, such as the previous Key during a rotation's overlap.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
-func (s *Server) handleSiteEventSourcesRenameInputRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}
+func (s *Server) handleSiteEventSourcesRetireKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_renameInput"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRenameInputOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRenameInputOperation,
-			ID:   "SiteEventSources_renameInput",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRenameInputOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteEventSourcesRenameInputParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteEventSourcesRenameInputRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteEventSourceResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteEventSourcesRenameInputOperation,
-			OperationSummary: "",
-			OperationID:      "SiteEventSources_renameInput",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
-					Name: "inputId",
-					In:   "path",
-				}: params.InputId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteEventSourceInputName
-			Params   = SiteEventSourcesRenameInputParams
-			Response = *SiteEventSourceResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteEventSourcesRenameInputParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEventSourcesRenameInput(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteEventSourcesRenameInput(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteEventSourcesRenameInputResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteEventSourcesRetirePreviousKeyRequest handles SiteEventSources_retirePreviousKey operation.
-//
-// Retire the previous Key early, leaving the replacement in service.
-//
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
-func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_retirePreviousKey"),
+		otelogen.OperationID("SiteEventSources_retireKey"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRetirePreviousKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRetireKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -28912,15 +28877,15 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRetirePreviousKeyOperation,
-			ID:   "SiteEventSources_retirePreviousKey",
+			Name: SiteEventSourcesRetireKeyOperation,
+			ID:   "SiteEventSources_retireKey",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRetirePreviousKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRetireKeyOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -28962,7 +28927,7 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesRetirePreviousKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesRetireKeyParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -28976,13 +28941,13 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 
 	var rawBody []byte
 
-	var response *SiteEventSourcesRetirePreviousKeyNoContent
+	var response *SiteEventSourcesRetireKeyNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesRetirePreviousKeyOperation,
+			OperationName:    SiteEventSourcesRetireKeyOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_retirePreviousKey",
+			OperationID:      "SiteEventSources_retireKey",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -28991,13 +28956,13 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
+				{
+					Name: "keyId",
+					In:   "path",
+				}: params.KeyId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29005,8 +28970,8 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesRetirePreviousKeyParams
-			Response = *SiteEventSourcesRetirePreviousKeyNoContent
+			Params   = SiteEventSourcesRetireKeyParams
+			Response = *SiteEventSourcesRetireKeyNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -29015,14 +28980,14 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesRetirePreviousKeyParams,
+			unpackSiteEventSourcesRetireKeyParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteEventSourcesRetirePreviousKey(ctx, params)
+				err = s.h.SiteEventSourcesRetireKey(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteEventSourcesRetirePreviousKey(ctx, params)
+		err = s.h.SiteEventSourcesRetireKey(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -29041,7 +29006,7 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		return
 	}
 
-	if err := encodeSiteEventSourcesRetirePreviousKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesRetireKeyResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -29050,27 +29015,27 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 	}
 }
 
-// handleSiteEventSourcesRevokeKeyRequest handles SiteEventSources_revokeKey operation.
+// handleSiteEventSourcesRevokeKeysRequest handles SiteEventSources_revokeKeys operation.
 //
-// Revoke an input's Keys immediately while preserving its activity and Visitors.
+// Revoke all of an input's Keys immediately while preserving its activity and Visitors.
 //
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesRevokeKeysRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_revokeKey"),
+		otelogen.OperationID("SiteEventSources_revokeKeys"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRevokeKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRevokeKeysOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -29125,15 +29090,15 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRevokeKeyOperation,
-			ID:   "SiteEventSources_revokeKey",
+			Name: SiteEventSourcesRevokeKeysOperation,
+			ID:   "SiteEventSources_revokeKeys",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRevokeKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRevokeKeysOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -29175,7 +29140,7 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesRevokeKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesRevokeKeysParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -29189,13 +29154,13 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 
 	var rawBody []byte
 
-	var response *SiteEventSourcesRevokeKeyNoContent
+	var response *SiteEventSourcesRevokeKeysNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesRevokeKeyOperation,
+			OperationName:    SiteEventSourcesRevokeKeysOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_revokeKey",
+			OperationID:      "SiteEventSources_revokeKeys",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -29203,10 +29168,6 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",
@@ -29218,8 +29179,8 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesRevokeKeyParams
-			Response = *SiteEventSourcesRevokeKeyNoContent
+			Params   = SiteEventSourcesRevokeKeysParams
+			Response = *SiteEventSourcesRevokeKeysNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -29228,14 +29189,14 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesRevokeKeyParams,
+			unpackSiteEventSourcesRevokeKeysParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteEventSourcesRevokeKey(ctx, params)
+				err = s.h.SiteEventSourcesRevokeKeys(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteEventSourcesRevokeKey(ctx, params)
+		err = s.h.SiteEventSourcesRevokeKeys(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -29254,7 +29215,7 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		return
 	}
 
-	if err := encodeSiteEventSourcesRevokeKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesRevokeKeysResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -29268,17 +29229,17 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 // Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
 // overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
-func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
+func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_rotateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -29418,10 +29379,6 @@ func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -29481,17 +29438,17 @@ func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEsca
 //
 // Restore an archived input and its history. A fresh Key is required for intake.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
-func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive
+func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -29631,10 +29588,6 @@ func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -29692,20 +29645,20 @@ func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEsca
 
 // handleSiteEventSourcesUpdateRequest handles SiteEventSources_update operation.
 //
-// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
-// keeps access.
+// Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a
+// fresh one. Lowering trust keeps access.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
-func (s *Server) handleSiteEventSourcesUpdateRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /workspaces/{workspaceId}/event-source-inputs/{inputId}
+func (s *Server) handleSiteEventSourcesUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -29860,10 +29813,6 @@ func (s *Server) handleSiteEventSourcesUpdateRequest(args [3]string, argsEscaped
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",

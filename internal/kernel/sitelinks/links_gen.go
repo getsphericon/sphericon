@@ -302,6 +302,11 @@ func EventSourcesList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/event-sources").Link(workspaceId)
 }
 
+// EventSourcesListKeys is the link of GET /site/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys (SiteEventSources_listKeys).
+func EventSourcesListKeys(workspaceId, inputId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys").Link(workspaceId, inputId)
+}
+
 // EventsActions is the link of GET /site/workspaces/{workspaceId}/events/actions (SiteEvents_actions).
 func EventsActions(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/actions").Link(workspaceId)

@@ -104,8 +104,8 @@ func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
 		source := testhelper.Module[*eventsources.Module](env)
 		// test writes: lower the asserted authority before the in-flight Identify can use it.
-		_, err := source.SetServerOnly(ctx, env.DB.Scoped(fixtures.StarkID),
-			eventsources.SetServerOnlyInput{Platform: "rudderstack", InputID: fixtures.EventSourceStarkRudderStackDefaultID})
+		_, err := source.Update(ctx, env.DB.Scoped(fixtures.StarkID),
+			eventsources.UpdateInput{InputID: fixtures.EventSourceStarkRudderStackDefaultID, Name: "Default"})
 		return err
 	}}
 	env = setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(adapter))
@@ -126,7 +126,7 @@ func TestTrackRefusesAKeyRevokedDuringNormalization(t *testing.T) {
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
 		source := testhelper.Module[*eventsources.Module](env)
 		// test writes: revoke the Key before the in-flight Track can use it.
-		return source.RevokeKey(ctx, env.DB.Scoped(fixtures.StarkID), "segment", fixtures.EventSourceStarkSegmentDefaultID)
+		return source.RevokeKey(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
 	}}
 	env = setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(adapter))
 
