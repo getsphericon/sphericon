@@ -3,6 +3,7 @@ package external_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,39 +13,29 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func externalTelegramAccount(t *testing.T, c *externalapi.Client, token string) externalapi.EntityId {
-	t.Helper()
-	// test writes: authorize the bot whose sender setup is exercised through the API.
-	row, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: "Acme bot", ProviderId: "telegram",
-		Authorization: externalapi.ConnectionSettings{"token": token},
-	}, externalapi.ConnectionsCreateParams{})
-	require.NoError(t, err)
-	return row.Response.ID
-}
-
-func externalTelegramConfig(id externalapi.EntityId, username string) externalapi.CreateIntegrationConfigInput {
-	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
-		externalapi.GenericConfigInput{
-			ProviderId: "telegram", ConnectionId: externalapi.NewOptEntityId(id),
-			Channel: externalapi.IntegrationChannelTelegram, Values: externalapi.SenderValues{"username": username},
-		},
-	)}
-}
-
 func TestExternalTelegramConnectsABot(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	token := env.Telegram.AddBot(7000000002, "acme_api_bot")
 
-	id := externalTelegramAccount(t, c, token)
-	// test writes: verify the connected bot exposes the provider identity and callback registration.
-	res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "Bot", Config: externalTelegramConfig(id, "acme_api_bot"),
-	}, externalapi.IntegrationsCreateParams{})
+	// test writes: authorize the bot. The bot is the account's one sender, and its username is read from
+	// Telegram, so none is sent.
+	account, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
+		Name: "Acme bot", ProviderId: "telegram",
+		Authorization: externalapi.ConnectionSettings{"token": token},
+		Sender:        firstSenderOf("telegram", externalapi.IntegrationChannelTelegram, externalapi.SenderValues{}),
+	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
+	id := account.Response.ID
 
-	created := res
+	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
+	require.NoError(t, err)
+	bots := lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
+		cfg, ok := row.Config.OneOf.GetGenericConfig()
+		return ok && cfg.ConnectionId.Or("") == id
+	})
+	require.Equal(t, []string{"First sender"}, lo.Map(bots, func(row externalapi.IntegrationResource, _ int) string { return string(row.Name) }), "the account's first sender is saved with it")
+	created := externalapi.IntegrationResourceHeaders{Response: bots[0]}
 	cfg, ok := created.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.NewOptEntityId(id), cfg.ConnectionId)

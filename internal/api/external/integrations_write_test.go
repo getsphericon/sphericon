@@ -18,11 +18,25 @@ import (
 
 const smtpSecret = "hunter2-smtp-secret"
 
+// firstSenderOf is the first sender of the Provider on the Channel with the values.
+func firstSenderOf(provider string, channel externalapi.IntegrationChannel, values externalapi.SenderValues) externalapi.OptConnectionFirstSenderInput {
+	return externalapi.NewOptConnectionFirstSenderInput(externalapi.ConnectionFirstSenderInput{
+		Name: "First sender",
+		Config: externalapi.ConnectionFirstSenderConfigInput{OneOf: externalapi.NewConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum(
+			externalapi.ConnectionFirstSenderGenericConfig{
+				Kind: externalapi.ConnectionFirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values,
+			},
+		)},
+	})
+}
+
+// externalAccount saves an account of an email Provider with its first sender, as /api takes one.
 func externalAccount(t *testing.T, c *externalapi.Client, provider string, settings externalapi.ConnectionSettings) externalapi.EntityId {
 	t.Helper()
 	// test writes: create a Connection whose sender, dependency or identity is under test.
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name: externalapi.Name(provider), ProviderId: provider, Authorization: settings,
+		Sender: firstSenderOf(provider, externalapi.IntegrationChannelEmail, externalapi.SenderValues{"from": "first-sender@acme.test"}),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 	return res.Response.ID
@@ -236,6 +250,7 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
 			"endpoint": "https://ses.example.com",
 		},
+		Sender: firstSenderOf("ses", externalapi.IntegrationChannelEmail, externalapi.SenderValues{"from": "first-sender@acme.test"}),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 	// test writes: the API can create and read the same Connection-backed sender as the console.
@@ -297,6 +312,7 @@ func TestExternalConnectionCreateRequiresAProviderID(t *testing.T) {
 	_, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name: "No provider", ProviderId: "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

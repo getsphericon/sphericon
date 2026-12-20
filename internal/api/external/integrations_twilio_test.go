@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,27 +22,29 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	key := env.Twilio.AddAPIKey(account)
 	number := env.Twilio.AddNumber(account, twilioNumber)
 	ctx := t.Context()
-	// test writes: the Connection authorizes an account whose sender is registered through the API.
+	// test writes: the Connection authorizes an account and saves its first sender, which is registered through the API.
+	first := firstSenderOf("twilio", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"})
+	sender := first.Value
+	sender.Name, sender.MaxPerSecond = "SMS", externalapi.NewOptNilMaxPerSecond(10)
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
 		Name: "Twilio account", ProviderId: "twilio",
 		Authorization: externalapi.ConnectionSettings{
 			"accountSid": account.SID, "authToken": account.AuthToken,
 			"apiKeySid": key.SID, "apiKeySecret": key.Secret,
 		},
+		Sender: externalapi.NewOptConnectionFirstSenderInput(sender),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 
-	// test writes: a sender uses the Connection and exposes its webhook without account credentials.
-	row, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name: "SMS", Config: externalapi.CreateIntegrationConfigInput{
-			OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(externalapi.GenericConfigInput{
-				ProviderId: "twilio", ConnectionId: externalapi.NewOptEntityId(connection.Response.ID),
-				Channel: externalapi.IntegrationChannelSMS, Values: externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"},
-			}),
-		},
-		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
-	}, externalapi.IntegrationsCreateParams{})
+	// A sender uses the Connection and exposes its webhook without account credentials.
+	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
+	senders := lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
+		cfg, ok := row.Config.OneOf.GetGenericConfig()
+		return ok && cfg.ConnectionId.Or("") == connection.Response.ID
+	})
+	require.Equal(t, []string{"SMS"}, lo.Map(senders, func(row externalapi.IntegrationResource, _ int) string { return string(row.Name) }))
+	row := externalapi.IntegrationResourceHeaders{Response: senders[0]}
 	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Response.Channel)
 	assert.Equal(t, "twilio", row.Response.Provider)
 	assert.Equal(t, row.Response.HookUrl, env.Twilio.Webhooks(number).Inbound)

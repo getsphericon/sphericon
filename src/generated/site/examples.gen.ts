@@ -447,17 +447,6 @@ export function createAutomationInputExample() {
   };
 }
 
-export function createConnectionInputExample() {
-  return {
-    name: 'SMS account',
-    providerId: 'example-sms',
-    authorization: {
-      apiKey: 'example-key',
-      apiSecret: 'example-secret'
-    }
-  };
-}
-
 export function createContactInputExample() {
   return {
     email: 'ann@example.com',

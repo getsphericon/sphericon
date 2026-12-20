@@ -24,7 +24,7 @@ namespace Connections {
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op catalog(): RateLimited<ProviderCatalogList> | ApiProblem;
 
-  /** Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. */
+  /** Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender. */
   @post
   @route("/connections")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -231,4 +231,41 @@ namespace Connections {
     /** The failed order delivery ID. */
     @path eventId: EntityId,
   ): NoContentRateLimited | ApiProblem;
+}
+
+model ConnectionFirstSenderGenericConfig is OmitProperties<
+  GenericConfigInput,
+  "connectionId"
+>;
+
+/** A sender whose Connection is the one being created with it. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union ConnectionFirstSenderConfigInput {
+  generic: ConnectionFirstSenderGenericConfig,
+}
+
+/** The first sender of a new account: a sender whose Connection is the account the request creates. */
+model ConnectionFirstSenderInput {
+  ...OmitProperties<CreateIntegrationInput, "config" | "inbound">;
+  config: ConnectionFirstSenderConfigInput;
+}
+
+/** Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`. */
+@example(#{
+  name: "SMS account",
+  providerId: "example-sms",
+  authorization: #{ apiKey: "example-key", apiSecret: "example-secret" },
+  sender: #{
+    name: "Support",
+    config: #{
+      kind: "generic",
+      providerId: "example-sms",
+      channel: IntegrationChannel.sms,
+      values: #{ from: "+12025550123" },
+    },
+  },
+})
+model CreateConnectionInput {
+  ...AuthorizeConnectionInput;
+  sender?: ConnectionFirstSenderInput;
 }

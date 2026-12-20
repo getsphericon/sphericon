@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Authorize a Provider account without enabling a sender.
+    /// Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateConnectionInput : IBackedModel, IParsable
@@ -64,6 +64,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("providerId", value); }
         }
 #endif
+        /// <summary>The first sender of a new account: a sender whose Connection is the account the request creates.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ConnectionFirstSenderInput? Sender
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderInput?>("sender"); }
+            set { BackingStore?.Set("sender", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ConnectionFirstSenderInput Sender
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>("sender"); }
+            set { BackingStore?.Set("sender", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CreateConnectionInput"/> and sets the default values.
         /// </summary>
@@ -92,6 +108,7 @@ namespace Sphericon.Generated.Models
                 { "authorization", n => { Authorization = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>(global::Sphericon.Generated.Models.ConnectionSettings.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
+                { "sender", n => { Sender = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>(global::Sphericon.Generated.Models.ConnectionFirstSenderInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -104,6 +121,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>("authorization", Authorization);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("providerId", ProviderId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>("sender", Sender);
         }
     }
 }

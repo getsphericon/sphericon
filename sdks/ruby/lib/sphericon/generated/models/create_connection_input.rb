@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Authorize a Provider account without enabling a sender.
+      # Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
       class CreateConnectionInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -40,6 +40,15 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
+        # The first sender of a new account: a sender whose Connection is the account the request creates.
+        def sender
+          @backing_store.get("sender")
+        end
+
+        def sender=(value)
+          @backing_store.set("sender", value)
+        end
+
         # Instantiates a new CreateConnectionInput and sets the default values.
         # @return a void
         def initialize
@@ -61,7 +70,8 @@ module Sphericon
           {
             "authorization" => ->(n) { @backing_store.set("authorization", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionSettings.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) }
+            "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
+            "sender" => ->(n) { @backing_store.set("sender", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionFirstSenderInput.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -74,6 +84,7 @@ module Sphericon
           writer.write_object_value("authorization", @backing_store.get("authorization"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
+          writer.write_object_value("sender", @backing_store.get("sender"))
         end
       end
     end

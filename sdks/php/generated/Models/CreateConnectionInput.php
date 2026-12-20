@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Authorize a Provider account without enabling a sender.
+ * Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
 */
 class CreateConnectionInput implements BackedModel, Parsable 
 {
@@ -65,6 +65,7 @@ class CreateConnectionInput implements BackedModel, Parsable
             'authorization' => fn(ParseNode $n) => $o->setAuthorization($n->getObjectValue([ConnectionSettings::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
+            'sender' => fn(ParseNode $n) => $o->setSender($n->getObjectValue([ConnectionFirstSenderInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -93,6 +94,18 @@ class CreateConnectionInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
+     * @return ConnectionFirstSenderInput|null
+    */
+    public function getSender(): ?ConnectionFirstSenderInput {
+        $val = $this->getBackingStore()->get('sender');
+        if (is_null($val) || $val instanceof ConnectionFirstSenderInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sender'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -100,6 +113,7 @@ class CreateConnectionInput implements BackedModel, Parsable
         $writer->writeObjectValue('authorization', $this->getAuthorization());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('providerId', $this->getProviderId());
+        $writer->writeObjectValue('sender', $this->getSender());
     }
 
     /**
@@ -132,6 +146,14 @@ class CreateConnectionInput implements BackedModel, Parsable
     */
     public function setProviderId(?string $value): void {
         $this->getBackingStore()->set('providerId', $value);
+    }
+
+    /**
+     * Sets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
+     * @param ConnectionFirstSenderInput|null $value Value to set for the sender property.
+    */
+    public function setSender(?ConnectionFirstSenderInput $value): void {
+        $this->getBackingStore()->set('sender', $value);
     }
 
 }

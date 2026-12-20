@@ -3194,6 +3194,15 @@ export const zApplyTagInput = z.strictObject({
 });
 
 /**
+ * The account half of a new Connection: its name, Provider and authorization.
+ */
+export const zAuthorizeConnectionInput = z.object({
+  name: zName,
+  providerId: z.string(),
+  authorization: zConnectionSettings
+});
+
+/**
  * A sending route that still depends on the Connection.
  */
 export const zConnectionSender = z.object({
@@ -3293,15 +3302,6 @@ export const zContactImportMappingInput = z.strictObject({
   tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
-});
-
-/**
- * Authorize a Provider account without enabling a sender.
- */
-export const zCreateConnectionInput = z.object({
-  name: zName,
-  providerId: z.string(),
-  authorization: zConnectionSettings
 });
 
 /**
