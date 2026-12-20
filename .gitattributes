@@ -18,6 +18,7 @@ libs/email-editor/editor/src/generated/** linguist-generated=true
 src/routeTree.gen.ts                 linguist-generated=true
 packages/analytics/src/generated/**  linguist-generated=true
 packages/analytics/src/bounds.gen.ts linguist-generated=true
+packages/analytics/src/formBlockBounds.gen.ts linguist-generated=true
 packages/analytics/api.typedoc.json  linguist-generated=true
 packages/node/api.typedoc.json       linguist-generated=true
 packages/node/src/generated/**       linguist-generated=true

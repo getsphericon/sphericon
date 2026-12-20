@@ -1,3 +1,5 @@
+import { FormBlockUrlMaxLength } from './formBlockBounds.gen.ts'
+
 export { OnsiteFormObservationStep as FormStep } from './generated/collect/types.gen.ts'
 
 interface Leaf<Type extends string, Props> {
@@ -82,7 +84,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // A saved draft may still contain an unsafe URL. Validate before assigning any DOM URL.
 export function formBlockURL(value: string): URL | undefined {
   if (
-    value.length > 2048 ||
+    value.length > FormBlockUrlMaxLength ||
     !/^https?:\/\/[^/]/iu.test(value) ||
     /[\s\\<>{}]/u.test(value) ||
     /\p{Cc}/u.test(value) ||
