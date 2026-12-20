@@ -198,3 +198,18 @@ func TestDeletingTheAccountRemovesTheUsersConsentRecords(t *testing.T) {
 	answers := currentAnswers(t, env, fixtures.MemberMaryID)
 	assert.Empty(t, answers)
 }
+
+// A Sign-up through an actor records the actor's address: a harness client has one, httptest's
+// (the harness's proxy), as a client of a real Instance does.
+func TestARecordOfASignUpThroughAnActorKeepsTheActorsAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	signedUp := signUpAnswering(t, env, "grace@example.com", termsTicked)
+
+	require.NoError(t, signedUp)
+	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userByEmail(t, env, "grace@example.com").ID)
+	require.NoError(t, err)
+	terms, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.ServiceTermsKey })
+	require.True(t, ok)
+	assert.Equal(t, testhelper.ProxyAddr, terms.IP)
+}

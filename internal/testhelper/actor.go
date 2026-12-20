@@ -311,6 +311,13 @@ func (env *TestEnv) CollectAcme(t *testing.T) *collectapi.Client {
 	return env.CollectWithKey(t, fixtures.AcmeCollectKey)
 }
 
+// CollectAcmeFrom is CollectAcme for a client at addr (TransportFrom): a second client of the
+// same Workspace, for a test of a per-IP behavior.
+func (env *TestEnv) CollectAcmeFrom(t *testing.T, addr string) *collectapi.Client {
+	t.Helper()
+	return env.collectClient(t, fixtures.AcmeCollectKey, env.TransportFrom(addr, nil))
+}
+
 // CollectAnonymous returns a /collect client carrying no key.
 func (env *TestEnv) CollectAnonymous(t *testing.T) *collectapi.Client {
 	t.Helper()
