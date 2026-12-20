@@ -26,10 +26,10 @@ func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) stri
 	t.Helper()
 	// test writes: the invitation is the operation under test: every caller asserts that an address of any case or form accepts it
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleAdmin},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	created := res
+	created := res.Invitations[0]
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
 }
 

@@ -73,7 +73,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
@@ -267,8 +269,12 @@ type Client struct {
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
+	// InvitationIssue is the client for interacting with the InvitationIssue builders.
+	InvitationIssue *InvitationIssueClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
+	// JoinLink is the client for interacting with the JoinLink builders.
+	JoinLink *JoinLinkClient
 	// KnownHost is the client for interacting with the KnownHost builders.
 	KnownHost *KnownHostClient
 	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
@@ -474,7 +480,9 @@ func (c *Client) init() {
 	c.Integration = NewIntegrationClient(c.config)
 	c.IntegrationProviderState = NewIntegrationProviderStateClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
+	c.InvitationIssue = NewInvitationIssueClient(c.config)
 	c.JoinDomain = NewJoinDomainClient(c.config)
+	c.JoinLink = NewJoinLinkClient(c.config)
 	c.KnownHost = NewKnownHostClient(c.config)
 	c.LegalDocumentDraft = NewLegalDocumentDraftClient(c.config)
 	c.LegalDocumentVersion = NewLegalDocumentVersionClient(c.config)
@@ -693,7 +701,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
+		InvitationIssue:               NewInvitationIssueClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
+		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
@@ -839,7 +849,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
+		InvitationIssue:               NewInvitationIssueClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
+		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
@@ -952,15 +964,16 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormVersion, c.Order,
-		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
+		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -993,15 +1006,16 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormVersion, c.Order,
-		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
+		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -1134,8 +1148,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.IntegrationProviderState.mutate(ctx, m)
 	case *InvitationMutation:
 		return c.Invitation.mutate(ctx, m)
+	case *InvitationIssueMutation:
+		return c.InvitationIssue.mutate(ctx, m)
 	case *JoinDomainMutation:
 		return c.JoinDomain.mutate(ctx, m)
+	case *JoinLinkMutation:
+		return c.JoinLink.mutate(ctx, m)
 	case *KnownHostMutation:
 		return c.KnownHost.mutate(ctx, m)
 	case *LegalDocumentDraftMutation:
@@ -11429,6 +11447,155 @@ func (c *InvitationClient) mutate(ctx context.Context, m *InvitationMutation) (V
 	}
 }
 
+// InvitationIssueClient is a client for the InvitationIssue schema.
+type InvitationIssueClient struct {
+	config
+}
+
+// NewInvitationIssueClient returns a client for the InvitationIssue from the given config.
+func NewInvitationIssueClient(c config) *InvitationIssueClient {
+	return &InvitationIssueClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `invitationissue.Hooks(f(g(h())))`.
+func (c *InvitationIssueClient) Use(hooks ...Hook) {
+	c.hooks.InvitationIssue = append(c.hooks.InvitationIssue, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `invitationissue.Intercept(f(g(h())))`.
+func (c *InvitationIssueClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InvitationIssue = append(c.inters.InvitationIssue, interceptors...)
+}
+
+// Create returns a builder for creating a InvitationIssue entity.
+func (c *InvitationIssueClient) Create() *InvitationIssueCreate {
+	mutation := newInvitationIssueMutation(c.config, OpCreate)
+	return &InvitationIssueCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InvitationIssue entities.
+func (c *InvitationIssueClient) CreateBulk(builders ...*InvitationIssueCreate) *InvitationIssueCreateBulk {
+	return &InvitationIssueCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InvitationIssueClient) MapCreateBulk(slice any, setFunc func(*InvitationIssueCreate, int)) *InvitationIssueCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InvitationIssueCreateBulk{err: fmt.Errorf("calling to InvitationIssueClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InvitationIssueCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InvitationIssueCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InvitationIssue.
+func (c *InvitationIssueClient) Update() *InvitationIssueUpdate {
+	mutation := newInvitationIssueMutation(c.config, OpUpdate)
+	return &InvitationIssueUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InvitationIssueClient) UpdateOne(_m *InvitationIssue) *InvitationIssueUpdateOne {
+	mutation := newInvitationIssueMutation(c.config, OpUpdateOne, withInvitationIssue(_m))
+	return &InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InvitationIssueClient) UpdateOneID(id int64) *InvitationIssueUpdateOne {
+	mutation := newInvitationIssueMutation(c.config, OpUpdateOne, withInvitationIssueID(id))
+	return &InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InvitationIssue.
+func (c *InvitationIssueClient) Delete() *InvitationIssueDelete {
+	mutation := newInvitationIssueMutation(c.config, OpDelete)
+	return &InvitationIssueDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InvitationIssueClient) DeleteOne(_m *InvitationIssue) *InvitationIssueDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InvitationIssueClient) DeleteOneID(id int64) *InvitationIssueDeleteOne {
+	builder := c.Delete().Where(invitationissue.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &InvitationIssueDeleteOne{builder}
+}
+
+// Query returns a query builder for InvitationIssue.
+func (c *InvitationIssueClient) Query() *InvitationIssueQuery {
+	return &InvitationIssueQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInvitationIssue},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InvitationIssue entity by its id.
+func (c *InvitationIssueClient) Get(ctx context.Context, id int64) (*InvitationIssue, error) {
+	return c.Query().Where(invitationissue.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InvitationIssueClient) GetX(ctx context.Context, id int64) *InvitationIssue {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a InvitationIssue.
+func (c *InvitationIssueClient) QueryWorkspace(_m *InvitationIssue) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitationissue.Table, invitationissue.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitationissue.WorkspaceTable, invitationissue.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *InvitationIssueClient) Hooks() []Hook {
+	return c.hooks.InvitationIssue
+}
+
+// Interceptors returns the client interceptors.
+func (c *InvitationIssueClient) Interceptors() []Interceptor {
+	return c.inters.InvitationIssue
+}
+
+func (c *InvitationIssueClient) mutate(ctx context.Context, m *InvitationIssueMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InvitationIssueCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InvitationIssueUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InvitationIssueDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InvitationIssue mutation op: %q", m.Op())
+	}
+}
+
 // JoinDomainClient is a client for the JoinDomain schema.
 type JoinDomainClient struct {
 	config
@@ -11575,6 +11742,187 @@ func (c *JoinDomainClient) mutate(ctx context.Context, m *JoinDomainMutation) (V
 		return (&JoinDomainDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown JoinDomain mutation op: %q", m.Op())
+	}
+}
+
+// JoinLinkClient is a client for the JoinLink schema.
+type JoinLinkClient struct {
+	config
+}
+
+// NewJoinLinkClient returns a client for the JoinLink from the given config.
+func NewJoinLinkClient(c config) *JoinLinkClient {
+	return &JoinLinkClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `joinlink.Hooks(f(g(h())))`.
+func (c *JoinLinkClient) Use(hooks ...Hook) {
+	c.hooks.JoinLink = append(c.hooks.JoinLink, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `joinlink.Intercept(f(g(h())))`.
+func (c *JoinLinkClient) Intercept(interceptors ...Interceptor) {
+	c.inters.JoinLink = append(c.inters.JoinLink, interceptors...)
+}
+
+// Create returns a builder for creating a JoinLink entity.
+func (c *JoinLinkClient) Create() *JoinLinkCreate {
+	mutation := newJoinLinkMutation(c.config, OpCreate)
+	return &JoinLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of JoinLink entities.
+func (c *JoinLinkClient) CreateBulk(builders ...*JoinLinkCreate) *JoinLinkCreateBulk {
+	return &JoinLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *JoinLinkClient) MapCreateBulk(slice any, setFunc func(*JoinLinkCreate, int)) *JoinLinkCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &JoinLinkCreateBulk{err: fmt.Errorf("calling to JoinLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*JoinLinkCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &JoinLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for JoinLink.
+func (c *JoinLinkClient) Update() *JoinLinkUpdate {
+	mutation := newJoinLinkMutation(c.config, OpUpdate)
+	return &JoinLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *JoinLinkClient) UpdateOne(_m *JoinLink) *JoinLinkUpdateOne {
+	mutation := newJoinLinkMutation(c.config, OpUpdateOne, withJoinLink(_m))
+	return &JoinLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *JoinLinkClient) UpdateOneID(id int64) *JoinLinkUpdateOne {
+	mutation := newJoinLinkMutation(c.config, OpUpdateOne, withJoinLinkID(id))
+	return &JoinLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for JoinLink.
+func (c *JoinLinkClient) Delete() *JoinLinkDelete {
+	mutation := newJoinLinkMutation(c.config, OpDelete)
+	return &JoinLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *JoinLinkClient) DeleteOne(_m *JoinLink) *JoinLinkDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *JoinLinkClient) DeleteOneID(id int64) *JoinLinkDeleteOne {
+	builder := c.Delete().Where(joinlink.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &JoinLinkDeleteOne{builder}
+}
+
+// Query returns a query builder for JoinLink.
+func (c *JoinLinkClient) Query() *JoinLinkQuery {
+	return &JoinLinkQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeJoinLink},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a JoinLink entity by its id.
+func (c *JoinLinkClient) Get(ctx context.Context, id int64) (*JoinLink, error) {
+	return c.Query().Where(joinlink.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *JoinLinkClient) GetX(ctx context.Context, id int64) *JoinLink {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a JoinLink.
+func (c *JoinLinkClient) QueryWorkspace(_m *JoinLink) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(joinlink.Table, joinlink.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, joinlink.WorkspaceTable, joinlink.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCreator queries the creator edge of a JoinLink.
+func (c *JoinLinkClient) QueryCreator(_m *JoinLink) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(joinlink.Table, joinlink.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, joinlink.CreatorTable, joinlink.CreatorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPendingSignups queries the pending_signups edge of a JoinLink.
+func (c *JoinLinkClient) QueryPendingSignups(_m *JoinLink) *PendingSignupQuery {
+	query := (&PendingSignupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(joinlink.Table, joinlink.FieldID, id),
+			sqlgraph.To(pendingsignup.Table, pendingsignup.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, joinlink.PendingSignupsTable, joinlink.PendingSignupsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *JoinLinkClient) Hooks() []Hook {
+	return c.hooks.JoinLink
+}
+
+// Interceptors returns the client interceptors.
+func (c *JoinLinkClient) Interceptors() []Interceptor {
+	return c.inters.JoinLink
+}
+
+func (c *JoinLinkClient) mutate(ctx context.Context, m *JoinLinkMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&JoinLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&JoinLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&JoinLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&JoinLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown JoinLink mutation op: %q", m.Op())
 	}
 }
 
@@ -12206,6 +12554,22 @@ func (c *MembershipClient) QueryUser(_m *Membership) *UserQuery {
 			sqlgraph.From(membership.Table, membership.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, membership.UserTable, membership.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDeactivator queries the deactivator edge of a Membership.
+func (c *MembershipClient) QueryDeactivator(_m *Membership) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(membership.Table, membership.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, membership.DeactivatorTable, membership.DeactivatorColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -15102,6 +15466,22 @@ func (c *PendingSignupClient) QueryInvitation(_m *PendingSignup) *InvitationQuer
 			sqlgraph.From(pendingsignup.Table, pendingsignup.FieldID, id),
 			sqlgraph.To(invitation.Table, invitation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, pendingsignup.InvitationTable, pendingsignup.InvitationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryJoinLink queries the join_link edge of a PendingSignup.
+func (c *PendingSignupClient) QueryJoinLink(_m *PendingSignup) *JoinLinkQuery {
+	query := (&JoinLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pendingsignup.Table, pendingsignup.FieldID, id),
+			sqlgraph.To(joinlink.Table, joinlink.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, pendingsignup.JoinLinkTable, pendingsignup.JoinLinkColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -21645,6 +22025,22 @@ func (c *UserClient) QuerySentInvitations(_m *User) *InvitationQuery {
 	return query
 }
 
+// QueryCreatedJoinLinks queries the created_join_links edge of a User.
+func (c *UserClient) QueryCreatedJoinLinks(_m *User) *JoinLinkQuery {
+	query := (&JoinLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(joinlink.Table, joinlink.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.CreatedJoinLinksTable, user.CreatedJoinLinksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySecondFactor queries the second_factor edge of a User.
 func (c *UserClient) QuerySecondFactor(_m *User) *SecondFactorQuery {
 	query := (&SecondFactorClient{config: c.config}).Query()
@@ -23424,6 +23820,22 @@ func (c *WorkspaceClient) QueryJoinDomains(_m *Workspace) *JoinDomainQuery {
 	return query
 }
 
+// QueryDomainJoinOpener queries the domain_join_opener edge of a Workspace.
+func (c *WorkspaceClient) QueryDomainJoinOpener(_m *Workspace) *MembershipQuery {
+	query := (&MembershipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(membership.Table, membership.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, workspace.DomainJoinOpenerTable, workspace.DomainJoinOpenerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTrackingDomains queries the tracking_domains edge of a Workspace.
 func (c *WorkspaceClient) QueryTrackingDomains(_m *Workspace) *TrackingDomainQuery {
 	query := (&TrackingDomainClient{config: c.config}).Query()
@@ -23945,6 +24357,38 @@ func (c *WorkspaceClient) QueryIdentitySecrets(_m *Workspace) *IdentitySecretQue
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(identitysecret.Table, identitysecret.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IdentitySecretsTable, workspace.IdentitySecretsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryJoinLinks queries the join_links edge of a Workspace.
+func (c *WorkspaceClient) QueryJoinLinks(_m *Workspace) *JoinLinkQuery {
+	query := (&JoinLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(joinlink.Table, joinlink.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.JoinLinksTable, workspace.JoinLinksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInvitationIssues queries the invitation_issues edge of a Workspace.
+func (c *WorkspaceClient) QueryInvitationIssues(_m *Workspace) *InvitationIssueQuery {
+	query := (&InvitationIssueClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(invitationissue.Table, invitationissue.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationIssuesTable, workspace.InvitationIssuesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -24654,21 +25098,21 @@ type (
 		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, Notify, OAuthClient,
-		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
-		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
-		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		Integration, IntegrationProviderState, Invitation, InvitationIssue, JoinDomain,
+		JoinLink, KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership,
+		Notify, OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm,
+		OnsiteFormAuthor, OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt,
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -24684,21 +25128,22 @@ type (
 		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, Notify, OAuthClient,
-		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
-		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
-		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		Integration, IntegrationProviderState, Invitation, InvitationIssue, JoinDomain,
+		JoinLink, KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership,
+		Notify, OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm,
+		OnsiteFormAuthor, OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt,
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

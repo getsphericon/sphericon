@@ -1209,10 +1209,12 @@ type Handler interface {
 	SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate implements SiteInvitations_create operation.
 	//
-	// Invite an email address; the accept link is returned once.
+	// Invite email addresses with one role; each accept link is returned once. The Workspace may invite a
+	// limited number of addresses a day: a request that would pass it is refused whole (409) and says how
+	// many remain.
 	//
 	// POST /workspaces/{workspaceId}/invitations
-	SiteInvitationsCreate(ctx context.Context, req *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationResponse, error)
+	SiteInvitationsCreate(ctx context.Context, req *SiteCreateInvitationInput, params SiteInvitationsCreateParams) (*SiteCreateInvitationsResponse, error)
 	// SiteInvitationsDelete implements SiteInvitations_delete operation.
 	//
 	// Revoke a pending invitation.
@@ -1225,6 +1227,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/invitations
 	SiteInvitationsList(ctx context.Context, params SiteInvitationsListParams) ([]SiteInvitationResource, error)
+	// SiteInvitationsResend implements SiteInvitations_resend operation.
+	//
+	// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
+	// once. It counts against the daily limit as an invite does (409 past it).
+	//
+	// POST /workspaces/{workspaceId}/invitations/{id}/resend
+	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error)
 	// SiteJoinDomainsAdd implements SiteJoinDomains_add operation.
 	//
 	// Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
@@ -1254,6 +1263,26 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/join-domains/{id}/verify
 	SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (*SiteJoinDomainResource, error)
+	// SiteJoinLinkCreate implements SiteJoinLink_create operation.
+	//
+	// Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
+	// `join_link.create`.
+	//
+	// POST /workspaces/{workspaceId}/join-link
+	SiteJoinLinkCreate(ctx context.Context, req *SiteCreateJoinLinkInput, params SiteJoinLinkCreateParams) (*SiteJoinLinkResource, error)
+	// SiteJoinLinkGet implements SiteJoinLink_get operation.
+	//
+	// Read the Join link (Owner and Admin only).
+	//
+	// GET /workspaces/{workspaceId}/join-link
+	SiteJoinLinkGet(ctx context.Context, params SiteJoinLinkGetParams) (*SiteJoinLinkResource, error)
+	// SiteJoinLinkRevoke implements SiteJoinLink_revoke operation.
+	//
+	// Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
+	// `join_link.revoke`.
+	//
+	// DELETE /workspaces/{workspaceId}/join-link
+	SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) error
 	// SiteLegalDocumentsGet implements SiteLegalDocuments_get operation.
 	//
 	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
@@ -1274,9 +1303,20 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/live-events
 	SiteLiveEventsList(ctx context.Context, params SiteLiveEventsListParams) (*SiteLiveEventsListOK, error)
+	// SiteMembershipsDeactivate implements SiteMemberships_deactivate operation.
+	//
+	// Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent
+	// connections in the Workspace are revoked, and they stay listed as Deactivated until a Reactivation
+	// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
+	// (409). Takes no body. 409 when the member is already Deactivated.
+	//
+	// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+	SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsDelete implements SiteMemberships_delete operation.
 	//
-	// Remove a member (owner/admin only; the last owner cannot be removed).
+	// Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join
+	// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
+	// Deactivated.
 	//
 	// DELETE /workspaces/{workspaceId}/memberships/{id}
 	SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error
@@ -1286,6 +1326,14 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/memberships
 	SiteMembershipsList(ctx context.Context, params SiteMembershipsListParams) ([]SiteMembershipResource, error)
+	// SiteMembershipsReactivate implements SiteMemberships_reactivate operation.
+	//
+	// Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections
+	// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
+	// 409 when the member is not Deactivated.
+	//
+	// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+	SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsResetSecondFactor implements SiteMemberships_resetSecondFactor operation.
 	//
 	// Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
@@ -1565,6 +1613,22 @@ type Handler interface {
 	//
 	// GET /invitations/{token}
 	SitePublicInvitationsLookup(ctx context.Context, params SitePublicInvitationsLookupParams) (*SiteInvitationLookupResult, error)
+	// SitePublicJoinLinksAccept implements SitePublicJoinLinks_accept operation.
+	//
+	// Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing
+	// member joins nothing and gets the workspace. 401 without a session, 404 for a link that admits
+	// nobody, 403 for a Deactivated member ("Your access to this Workspace was removed. Ask an Owner or
+	// Admin.").
+	//
+	// POST /join-links/{token}/accept
+	SitePublicJoinLinksAccept(ctx context.Context, params SitePublicJoinLinksAcceptParams) (*SiteJoinedWorkspace, error)
+	// SitePublicJoinLinksLookup implements SitePublicJoinLinks_lookup operation.
+	//
+	// Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+	// replaced or ended, or whose workspace admits nobody.
+	//
+	// GET /join-links/{token}
+	SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (*SiteJoinLinkLookupResult, error)
 	// SitePublicPreferencesGrantTracking implements SitePublicPreferences_grantTracking operation.
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.

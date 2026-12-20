@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/memberdeactivation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -168,13 +169,14 @@ func TestARulesNotifyWhoseTextCannotBeRenderedWithTheContactsDataIsSkipped(t *te
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
-func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
+func TestANotifyWhoseMembersAreAllDeactivatedIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
-	// test writes: the Member leaves the Workspace after the Rule was saved; removing a Membership a Notify names works
-	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
+	// test writes: the Member is deactivated after the Rule was saved; a Notify naming a Deactivated member reaches nobody
+	_, err := testhelper.Module[*memberdeactivation.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
+	require.NoError(t, err)
 
 	f := fireNotify(t, env, contactID, "evt-1", nil)
 
@@ -182,14 +184,15 @@ func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
-func TestAMemberWhoLeavesBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
+func TestAMemberDeactivatedBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID, fixtures.AcmeOwnerMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	fireNotify(t, env, contactID, "evt-1", nil)
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
-	// test writes: the Member leaves between the Firing and the Notice's delivery
-	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
+	// test writes: the Member is deactivated between the Firing and the Notice's delivery
+	_, err := testhelper.Module[*memberdeactivation.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
+	require.NoError(t, err)
 
 	assert.Empty(t, env.SystemMail.To("mary@acme.test"))
 	assert.Equal(t, []string{ownerAddress}, recipients(env))

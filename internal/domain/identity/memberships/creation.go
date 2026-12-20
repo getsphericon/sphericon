@@ -16,7 +16,7 @@ import (
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("membership_user_id_workspace_id", "AddInvitedIn writes with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn runs only for a User the Join decision found without a Membership"),
+	db.Fault("membership_user_id_workspace_id", "AddInvitedIn writes with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn and AddByLinkIn run only for a User the Join decision found without a Membership"),
 )
 
 // ErrCreatorUnverified refuses a Workspace whose creator's email is not proven yet (ADR 0030), so
@@ -89,6 +89,16 @@ func (ms *Module) AddByDomainIn(ctx context.Context, ts *ent.Scoped, userID int6
 		SetUserID(userID).
 		SetRole(memberrole.Member).
 		SetSource(membershipsource.Domain).
+		Save(ctx)
+}
+
+// AddByLinkIn makes the User userID a `member` of the scoped Workspace, the source its Join link
+// (ADR 0317), inside the transaction ts is bound to.
+func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
+	return ts.Membership().Create().
+		SetUserID(userID).
+		SetRole(memberrole.Member).
+		SetSource(membershipsource.Link).
 		Save(ctx)
 }
 

@@ -1999,10 +1999,20 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionConnectionAuthorizationUpdate
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
+	case AuditActionMembershipDeactivate:
+		*s = AuditActionMembershipDeactivate
+	case AuditActionMembershipReactivate:
+		*s = AuditActionMembershipReactivate
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
 	case AuditActionMembershipDomainJoin:
 		*s = AuditActionMembershipDomainJoin
+	case AuditActionMembershipLinkJoin:
+		*s = AuditActionMembershipLinkJoin
+	case AuditActionJoinLinkCreate:
+		*s = AuditActionJoinLinkCreate
+	case AuditActionJoinLinkRevoke:
+		*s = AuditActionJoinLinkRevoke
 	case AuditActionInvitationCreate:
 		*s = AuditActionInvitationCreate
 	case AuditActionInvitationAccept:
@@ -119225,8 +119235,12 @@ func (s *SiteCreateInvitationInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteCreateInvitationInput) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("email")
-		e.Str(s.Email)
+		e.FieldStart("emails")
+		e.ArrStart()
+		for _, elem := range s.Emails {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
 	}
 	{
 		e.FieldStart("role")
@@ -119235,7 +119249,7 @@ func (s *SiteCreateInvitationInput) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfSiteCreateInvitationInput = [2]string{
-	0: "email",
+	0: "emails",
 	1: "role",
 }
 
@@ -119248,17 +119262,23 @@ func (s *SiteCreateInvitationInput) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "email":
+		case "emails":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Email = string(v)
-				if err != nil {
+				s.Emails = make([]SiteInvitationAddress, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteInvitationAddress
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Emails = append(s.Emails, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email\"")
+				return errors.Wrap(err, "decode field \"emails\"")
 			}
 		case "role":
 			requiredBitSet[0] |= 1 << 1
@@ -119327,66 +119347,88 @@ func (s *SiteCreateInvitationInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteCreateInvitationResponse) Encode(e *jx.Encoder) {
+func (s *SiteCreateInvitationsResponse) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *SiteCreateInvitationResponse) encodeFields(e *jx.Encoder) {
+func (s *SiteCreateInvitationsResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("inviteUrl")
-		e.Str(s.InviteUrl)
+		e.FieldStart("invitations")
+		e.ArrStart()
+		for _, elem := range s.Invitations {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
 	}
 	{
-		e.FieldStart("resource")
-		s.Resource.Encode(e)
+		e.FieldStart("skipped")
+		e.ArrStart()
+		for _, elem := range s.Skipped {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
 	}
 }
 
-var jsonFieldsNameOfSiteCreateInvitationResponse = [2]string{
-	0: "inviteUrl",
-	1: "resource",
+var jsonFieldsNameOfSiteCreateInvitationsResponse = [2]string{
+	0: "invitations",
+	1: "skipped",
 }
 
-// Decode decodes SiteCreateInvitationResponse from json.
-func (s *SiteCreateInvitationResponse) Decode(d *jx.Decoder) error {
+// Decode decodes SiteCreateInvitationsResponse from json.
+func (s *SiteCreateInvitationsResponse) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateInvitationResponse to nil")
+		return errors.New("invalid: unable to decode SiteCreateInvitationsResponse to nil")
 	}
 	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "inviteUrl":
+		case "invitations":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.InviteUrl = string(v)
-				if err != nil {
+				s.Invitations = make([]SiteIssuedInvitation, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteIssuedInvitation
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Invitations = append(s.Invitations, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"inviteUrl\"")
+				return errors.Wrap(err, "decode field \"invitations\"")
 			}
-		case "resource":
+		case "skipped":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Resource.Decode(d); err != nil {
+				s.Skipped = make([]SiteSkippedInvitation, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteSkippedInvitation
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Skipped = append(s.Skipped, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"resource\"")
+				return errors.Wrap(err, "decode field \"skipped\"")
 			}
 		default:
 			return d.Skip()
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateInvitationResponse")
+		return errors.Wrap(err, "decode SiteCreateInvitationsResponse")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -119403,8 +119445,8 @@ func (s *SiteCreateInvitationResponse) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteCreateInvitationResponse) {
-					name = jsonFieldsNameOfSiteCreateInvitationResponse[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfSiteCreateInvitationsResponse) {
+					name = jsonFieldsNameOfSiteCreateInvitationsResponse[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -119425,14 +119467,110 @@ func (s *SiteCreateInvitationResponse) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateInvitationResponse) MarshalJSON() ([]byte, error) {
+func (s *SiteCreateInvitationsResponse) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateInvitationResponse) UnmarshalJSON(data []byte) error {
+func (s *SiteCreateInvitationsResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteCreateJoinLinkInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteCreateJoinLinkInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("notifyMe")
+		e.Bool(s.NotifyMe)
+	}
+}
+
+var jsonFieldsNameOfSiteCreateJoinLinkInput = [1]string{
+	0: "notifyMe",
+}
+
+// Decode decodes SiteCreateJoinLinkInput from json.
+func (s *SiteCreateJoinLinkInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteCreateJoinLinkInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "notifyMe":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.NotifyMe = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notifyMe\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteCreateJoinLinkInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteCreateJoinLinkInput) {
+					name = jsonFieldsNameOfSiteCreateJoinLinkInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteCreateJoinLinkInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteCreateJoinLinkInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -121888,14 +122026,19 @@ func (s *SiteDomainJoinResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Enabled)
 	}
 	{
+		e.FieldStart("notifyMe")
+		e.Bool(s.NotifyMe)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteDomainJoinResource = [2]string{
+var jsonFieldsNameOfSiteDomainJoinResource = [3]string{
 	0: "enabled",
-	1: "revision",
+	1: "notifyMe",
+	2: "revision",
 }
 
 // Decode decodes SiteDomainJoinResource from json.
@@ -121919,8 +122062,20 @@ func (s *SiteDomainJoinResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
-		case "revision":
+		case "notifyMe":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.NotifyMe = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notifyMe\"")
+			}
+		case "revision":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -121939,7 +122094,7 @@ func (s *SiteDomainJoinResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -128676,6 +128831,46 @@ func (s *SiteInvitableRole) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteInvitationAddress as json.
+func (s SiteInvitationAddress) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes SiteInvitationAddress from json.
+func (s *SiteInvitationAddress) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteInvitationAddress to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = SiteInvitationAddress(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteInvitationAddress) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteInvitationAddress) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *SiteInvitationLookupResult) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -128956,6 +129151,157 @@ func (s *SiteInvitationResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteInvitationSkipReason as json.
+func (s SiteInvitationSkipReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteInvitationSkipReason from json.
+func (s *SiteInvitationSkipReason) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteInvitationSkipReason to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteInvitationSkipReason(v) {
+	case SiteInvitationSkipReasonAlreadyMember:
+		*s = SiteInvitationSkipReasonAlreadyMember
+	case SiteInvitationSkipReasonDeactivatedMember:
+		*s = SiteInvitationSkipReasonDeactivatedMember
+	default:
+		*s = SiteInvitationSkipReason(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteInvitationSkipReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteInvitationSkipReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteIssuedInvitation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteIssuedInvitation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("inviteUrl")
+		e.Str(s.InviteUrl)
+	}
+	{
+		e.FieldStart("resource")
+		s.Resource.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteIssuedInvitation = [2]string{
+	0: "inviteUrl",
+	1: "resource",
+}
+
+// Decode decodes SiteIssuedInvitation from json.
+func (s *SiteIssuedInvitation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteIssuedInvitation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "inviteUrl":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.InviteUrl = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inviteUrl\"")
+			}
+		case "resource":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Resource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"resource\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteIssuedInvitation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteIssuedInvitation) {
+					name = jsonFieldsNameOfSiteIssuedInvitation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteIssuedInvitation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteIssuedInvitation) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *SiteJoinDomainResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -129155,6 +129501,293 @@ func (s *SiteJoinDomainResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteJoinDomainResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteJoinLinkLookupResult) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteJoinLinkLookupResult) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("workspaceName")
+		e.Str(s.WorkspaceName)
+	}
+}
+
+var jsonFieldsNameOfSiteJoinLinkLookupResult = [1]string{
+	0: "workspaceName",
+}
+
+// Decode decodes SiteJoinLinkLookupResult from json.
+func (s *SiteJoinLinkLookupResult) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteJoinLinkLookupResult to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "workspaceName":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.WorkspaceName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"workspaceName\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteJoinLinkLookupResult")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteJoinLinkLookupResult) {
+					name = jsonFieldsNameOfSiteJoinLinkLookupResult[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteJoinLinkLookupResult) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteJoinLinkLookupResult) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteJoinLinkResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteJoinLinkResource) encodeFields(e *jx.Encoder) {
+	{
+		if s.URL.Set {
+			e.FieldStart("url")
+			s.URL.Encode(e)
+		}
+	}
+	{
+		if s.ExpiresAt.Set {
+			e.FieldStart("expiresAt")
+			s.ExpiresAt.Encode(e)
+		}
+	}
+	{
+		if s.NotifyMe.Set {
+			e.FieldStart("notifyMe")
+			s.NotifyMe.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteJoinLinkResource = [3]string{
+	0: "url",
+	1: "expiresAt",
+	2: "notifyMe",
+}
+
+// Decode decodes SiteJoinLinkResource from json.
+func (s *SiteJoinLinkResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteJoinLinkResource to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "url":
+			if err := func() error {
+				s.URL.Reset()
+				if err := s.URL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "expiresAt":
+			if err := func() error {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expiresAt\"")
+			}
+		case "notifyMe":
+			if err := func() error {
+				s.NotifyMe.Reset()
+				if err := s.NotifyMe.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notifyMe\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteJoinLinkResource")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteJoinLinkResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteJoinLinkResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteJoinedWorkspace) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteJoinedWorkspace) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("workspaceId")
+		s.WorkspaceId.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteJoinedWorkspace = [1]string{
+	0: "workspaceId",
+}
+
+// Decode decodes SiteJoinedWorkspace from json.
+func (s *SiteJoinedWorkspace) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteJoinedWorkspace to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "workspaceId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.WorkspaceId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"workspaceId\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteJoinedWorkspace")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteJoinedWorkspace) {
+					name = jsonFieldsNameOfSiteJoinedWorkspace[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteJoinedWorkspace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteJoinedWorkspace) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -130282,9 +130915,13 @@ func (s *SiteMembershipResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("deactivatedAt")
+		s.DeactivatedAt.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteMembershipResource = [7]string{
+var jsonFieldsNameOfSiteMembershipResource = [8]string{
 	0: "id",
 	1: "userId",
 	2: "email",
@@ -130292,6 +130929,7 @@ var jsonFieldsNameOfSiteMembershipResource = [7]string{
 	4: "role",
 	5: "source",
 	6: "createdAt",
+	7: "deactivatedAt",
 }
 
 // Decode decodes SiteMembershipResource from json.
@@ -130375,6 +131013,16 @@ func (s *SiteMembershipResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
+		case "deactivatedAt":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.DeactivatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deactivatedAt\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -130385,7 +131033,7 @@ func (s *SiteMembershipResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -130495,6 +131143,8 @@ func (s *SiteMembershipSource) Decode(d *jx.Decoder) error {
 		*s = SiteMembershipSourceInvitation
 	case SiteMembershipSourceDomain:
 		*s = SiteMembershipSourceDomain
+	case SiteMembershipSourceLink:
+		*s = SiteMembershipSourceLink
 	default:
 		*s = SiteMembershipSource(v)
 	}
@@ -150331,6 +150981,10 @@ func (s *SiteSetDomainJoinInput) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Enabled)
 	}
 	{
+		e.FieldStart("notifyMe")
+		e.Bool(s.NotifyMe)
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -150338,9 +150992,10 @@ func (s *SiteSetDomainJoinInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetDomainJoinInput = [2]string{
+var jsonFieldsNameOfSiteSetDomainJoinInput = [3]string{
 	0: "enabled",
-	1: "revision",
+	1: "notifyMe",
+	2: "revision",
 }
 
 // Decode decodes SiteSetDomainJoinInput from json.
@@ -150364,6 +151019,18 @@ func (s *SiteSetDomainJoinInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
+		case "notifyMe":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.NotifyMe = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notifyMe\"")
+			}
 		case "revision":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -150385,7 +151052,7 @@ func (s *SiteSetDomainJoinInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -153020,14 +153687,21 @@ func (s *SiteSignUpInput) encodeFields(e *jx.Encoder) {
 			s.TurnstileToken.Encode(e)
 		}
 	}
+	{
+		if s.JoinLink.Set {
+			e.FieldStart("joinLink")
+			s.JoinLink.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSignUpInput = [5]string{
+var jsonFieldsNameOfSiteSignUpInput = [6]string{
 	0: "name",
 	1: "email",
 	2: "password",
 	3: "signupItems",
 	4: "turnstileToken",
+	5: "joinLink",
 }
 
 // Decode decodes SiteSignUpInput from json.
@@ -153095,6 +153769,16 @@ func (s *SiteSignUpInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"turnstileToken\"")
+			}
+		case "joinLink":
+			if err := func() error {
+				s.JoinLink.Reset()
+				if err := s.JoinLink.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"joinLink\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -154473,6 +155157,115 @@ func (s *SiteSkippedEntriesListOK) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteSkippedEntriesListOK) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteSkippedInvitation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteSkippedInvitation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("email")
+		s.Email.Encode(e)
+	}
+	{
+		e.FieldStart("reason")
+		s.Reason.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteSkippedInvitation = [2]string{
+	0: "email",
+	1: "reason",
+}
+
+// Decode decodes SiteSkippedInvitation from json.
+func (s *SiteSkippedInvitation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteSkippedInvitation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "email":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Email.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "reason":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Reason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteSkippedInvitation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteSkippedInvitation) {
+					name = jsonFieldsNameOfSiteSkippedInvitation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteSkippedInvitation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteSkippedInvitation) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -162943,9 +163736,15 @@ func (s *SiteUpdateMembershipInput) encodeFields(e *jx.Encoder) {
 			e.Raw(s.CreatedAt)
 		}
 	}
+	{
+		if len(s.DeactivatedAt) != 0 {
+			e.FieldStart("deactivatedAt")
+			e.Raw(s.DeactivatedAt)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteUpdateMembershipInput = [7]string{
+var jsonFieldsNameOfSiteUpdateMembershipInput = [8]string{
 	0: "role",
 	1: "id",
 	2: "userId",
@@ -162953,6 +163752,7 @@ var jsonFieldsNameOfSiteUpdateMembershipInput = [7]string{
 	4: "name",
 	5: "source",
 	6: "createdAt",
+	7: "deactivatedAt",
 }
 
 // Decode decodes SiteUpdateMembershipInput from json.
@@ -163039,6 +163839,17 @@ func (s *SiteUpdateMembershipInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		case "deactivatedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.DeactivatedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deactivatedAt\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

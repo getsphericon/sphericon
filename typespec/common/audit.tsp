@@ -33,11 +33,26 @@ enum AuditAction {
   /** Changed a member's role */
   membershipUpdate: "membership.update",
 
-  /** Removed a member */
+  /** Deactivated a member */
+  membershipDeactivate: "membership.deactivate",
+
+  /** Reactivated a member */
+  membershipReactivate: "membership.reactivate",
+
+  /** Deleted a member for good, or a member left */
   membershipDelete: "membership.delete",
 
   /** Added a member through a join domain */
   membershipDomainJoin: "membership.domain_join",
+
+  /** Added a member through the join link */
+  membershipLinkJoin: "membership.link_join",
+
+  /** Made or replaced the join link */
+  joinLinkCreate: "join_link.create",
+
+  /** Revoked the join link */
+  joinLinkRevoke: "join_link.revoke",
 
   /** Invited a person */
   invitationCreate: "invitation.create",

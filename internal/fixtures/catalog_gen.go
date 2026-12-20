@@ -10387,6 +10387,16 @@ const (
 	InitechCollectKey = "omck_test_initech_collect_key"
 	// InitechID is from fixtures/workspaces.
 	InitechID = 3
+	// InitechLapsedLouEmail is from fixtures/users.
+	InitechLapsedLouEmail = "lou@initech.test"
+	// InitechLapsedLouID is from fixtures/users.
+	InitechLapsedLouID = 1310001
+	// InitechLapsedLouMembershipID is from fixtures/memberships.
+	InitechLapsedLouMembershipID = 1310001
+	// InitechLapsedLouName is from fixtures/users.
+	InitechLapsedLouName = "Lou"
+	// InitechLapsedLouPassword is from fixtures/users.
+	InitechLapsedLouPassword = "password"
 	// InitechMemberMaxEmail is from fixtures/users.
 	InitechMemberMaxEmail = "max@initech.test"
 	// InitechMemberMaxID is from fixtures/users.
@@ -12539,6 +12549,10 @@ const (
 	InvitationInvitedOscarMemberID = 995040
 	// InvitationInvitedOscarMemberToken is from fixtures/invitations.
 	InvitationInvitedOscarMemberToken = "inv_fixture_token_invited_oscar"
+	// InvitationIssueAcmeStaleID is from fixtures/invitation_issues.
+	InvitationIssueAcmeStaleID = 901
+	// InvitationIssueGlobexStaleID is from fixtures/invitation_issues.
+	InvitationIssueGlobexStaleID = 900
 	// InvitationSentByAliceEmail is from fixtures/invitations.
 	InvitationSentByAliceEmail = "invited-by-alice@acme.test"
 	// InvitationSentByAliceID is from fixtures/invitations.
@@ -12869,6 +12883,10 @@ const (
 	JoinDomainAcmeHeldDomain = "held.test"
 	// JoinDomainAcmeHeldID is from fixtures/join_domains.
 	JoinDomainAcmeHeldID = 7320
+	// JoinDomainDoomedDomain is from fixtures/join_domains.
+	JoinDomainDoomedDomain = "doomed.test"
+	// JoinDomainDoomedID is from fixtures/join_domains.
+	JoinDomainDoomedID = 902100
 	// JoinDomainGlobexDomain is from fixtures/join_domains.
 	JoinDomainGlobexDomain = "globex.test"
 	// JoinDomainGlobexHandedOverDomain is from fixtures/join_domains.
@@ -12905,6 +12923,30 @@ const (
 	JoinDomainVerifiedDomain = "acme.com"
 	// JoinDomainVerifiedID is from fixtures/join_domains.
 	JoinDomainVerifiedID = 1
+	// JoinLinkAcmeID is from fixtures/join_links.
+	JoinLinkAcmeID = 986001
+	// JoinLinkAcmeToken is from fixtures/join_links.
+	JoinLinkAcmeToken = "join_fixture_token_acme"
+	// JoinLinkDoomedID is from fixtures/join_links.
+	JoinLinkDoomedID = 986006
+	// JoinLinkDoomedToken is from fixtures/join_links.
+	JoinLinkDoomedToken = "join_fixture_token_doomed"
+	// JoinLinkFrozenID is from fixtures/join_links.
+	JoinLinkFrozenID = 986005
+	// JoinLinkFrozenToken is from fixtures/join_links.
+	JoinLinkFrozenToken = "join_fixture_token_frozen"
+	// JoinLinkGlobexID is from fixtures/join_links.
+	JoinLinkGlobexID = 986004
+	// JoinLinkGlobexToken is from fixtures/join_links.
+	JoinLinkGlobexToken = "join_fixture_token_globex"
+	// JoinLinkInitechID is from fixtures/join_links.
+	JoinLinkInitechID = 986002
+	// JoinLinkInitechToken is from fixtures/join_links.
+	JoinLinkInitechToken = "join_fixture_token_initech"
+	// JoinLinkSoylentEndedID is from fixtures/join_links.
+	JoinLinkSoylentEndedID = 986003
+	// JoinLinkSoylentEndedToken is from fixtures/join_links.
+	JoinLinkSoylentEndedToken = "join_fixture_token_soylent_ended"
 	// JournalEarlierTieEventID is from fixtures/event_journal_entries.
 	JournalEarlierTieEventID = "01JC2C40000000000000000003"
 	// JournalEarlierTieID is from fixtures/event_journal_entries.
@@ -13171,6 +13213,12 @@ const (
 	LedgerOwnerLenaName = "Lena"
 	// LedgerOwnerLenaPassword is from fixtures/users.
 	LedgerOwnerLenaPassword = "password"
+	// LinkedUnverifiedLenaEmail is from fixtures/users.
+	LinkedUnverifiedLenaEmail = "lena@unverified.test"
+	// LinkedUnverifiedLenaID is from fixtures/users.
+	LinkedUnverifiedLenaID = 1310002
+	// LinkedUnverifiedLenaName is from fixtures/users.
+	LinkedUnverifiedLenaName = "Lena"
 	// LumenCollectKey is from fixtures/workspaces.
 	LumenCollectKey = "omck_test_lumen_collect_key"
 	// LumenID is from fixtures/workspaces.

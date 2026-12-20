@@ -41,6 +41,7 @@ func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAut
 		return nil, err
 	}
 	flow.Invitation = params.Invitation.Or("")
+	flow.JoinLink = params.Join.Or("")
 	sealed, err := h.Signin.SealFlow(flow)
 	if err != nil {
 		return nil, err
@@ -128,6 +129,9 @@ func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 		// A refusal of a flow that began on an Invitation lands back on it, which tells the
 		// person which address it is for.
 		return pagelinks.InvitationsToken(flow.Invitation)
+	case refused && flow.JoinLink != "":
+		// The same for a flow that began on a Join link, which tells the person why they were not let in.
+		return pagelinks.JoinToken(flow.JoinLink)
 	case refused:
 		return pagelinks.Login()
 	}

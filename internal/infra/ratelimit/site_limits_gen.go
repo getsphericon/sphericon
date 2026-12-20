@@ -9,6 +9,7 @@ import "github.com/getsphericon/sphericon/internal/kernel/paths"
 var siteLimits = map[string]RouteLimit{
 	"GET " + paths.Site + "/confirmations/{token}":                      RouteLimitHuman,
 	"GET " + paths.Site + "/invitations/{token}":                        RouteLimitHuman,
+	"GET " + paths.Site + "/join-links/{token}":                         RouteLimitHuman,
 	"GET " + paths.Site + "/preferences/{token}":                        RouteLimitHuman,
 	"POST " + paths.Site + "/auth/forgot-password":                      RouteLimitForgotPassword,
 	"POST " + paths.Site + "/auth/login":                                RouteLimitLogin,
@@ -21,6 +22,7 @@ var siteLimits = map[string]RouteLimit{
 	"POST " + paths.Site + "/confirmations/{token}":                     RouteLimitHuman,
 	"POST " + paths.Site + "/confirmations/{token}/renewals":            RouteLimitHuman,
 	"POST " + paths.Site + "/invitations/{token}/accept":                RouteLimitHuman,
+	"POST " + paths.Site + "/join-links/{token}/accept":                 RouteLimitHuman,
 	"POST " + paths.Site + "/preferences/{token}/confirmation-requests": RouteLimitHuman,
 	"POST " + paths.Site + "/preferences/{token}/fresh-links":           RouteLimitHuman,
 	"POST " + paths.Site + "/preferences/{token}/opt-outs":              RouteLimitHuman,

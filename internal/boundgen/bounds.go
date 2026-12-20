@@ -69,7 +69,11 @@ var Bounds = []Bound{
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
 	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
 	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: email},
-	{Name: emailAddress, Spec: site, Schema: "SiteCreateInvitationInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: "SiteInvitationAddress"},
+	{
+		Name: "InvitationEmails", Doc: "is how many addresses one invite takes.",
+		Spec: site, Schema: "SiteCreateInvitationInput", Property: "emails", Owners: []string{"internal/domain/identity/invitations"},
+	},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},

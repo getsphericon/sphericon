@@ -2,11 +2,17 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteDomainJoinGet,
   handleSiteInvitationsCreate,
+  handleSiteJoinDomainsList,
+  handleSiteJoinLinkGet,
   handleSiteInvitationsDelete,
   handleSiteInvitationsList,
+  handleSiteInvitationsResend,
+  handleSiteMembershipsDeactivate,
   handleSiteMembershipsDelete,
   handleSiteMembershipsList,
+  handleSiteMembershipsReactivate,
   handleSiteMembershipsResetSecondFactor,
   handleSiteMembershipsUpdate,
   handleSiteUserGetMe,
@@ -21,9 +27,10 @@ import type {
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
 import { MembersSection } from './MembersSection.tsx'
@@ -47,6 +54,7 @@ const member: SiteMembershipResource = {
   role: 'member',
   source: 'invitation',
   createdAt: '2026-01-01T00:00:00Z',
+  deactivatedAt: null,
 }
 
 const invitation: SiteInvitationResource = {
@@ -70,7 +78,12 @@ const ME = {
   createdAt: '2026-01-01T00:00:00Z',
 }
 const me = () => handleSiteUserGetMe({ body: ME })
-const members = () => [me(), handleSiteMembershipsList({ body: [member] })]
+const members = () => [
+  me(),
+  handleSiteMembershipsList({ body: [member] }),
+  // The invite dialog shows the Join link, none made yet.
+  handleSiteJoinLinkGet({ body: {} }),
+]
 const invites = (items: SiteInvitationResource[]) => handleSiteInvitationsList({ body: items })
 
 test('switches between members and pending invitations on the team page', async () => {
@@ -91,6 +104,51 @@ test('switches between members and pending invitations on the team page', async 
   await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Members' }).click()
   await expect.element(screen.getByText(member.email)).toBeVisible()
+})
+
+test('shows the Join domains on the Access tab to who manages them', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspaceWith(['join_domains:manage'])] }),
+    ...members(),
+    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
+    handleSiteJoinDomainsList({ body: [] }),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('tab', { name: 'Access' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
+})
+
+test('opens the Access tab from a link to it', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspaceWith(['join_domains:manage'])] }),
+    ...members(),
+    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
+    handleSiteJoinDomainsList({ body: [] }),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    withSearch(routeMount(teamRoute, { workspaceId: workspace.id }), { tab: 'access' }),
+  )
+
+  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('tab', { name: 'Access' }))
+    .toHaveAttribute('aria-selected', 'true')
+})
+
+test('shows no Access tab to who manages neither members nor Join domains', async () => {
+  worker.use(handleSiteWorkspacesList({ body: [workspaceWith([])] }), ...members())
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    withSearch(routeMount(teamRoute, { workspaceId: workspace.id }), { tab: 'access' }),
+  )
+
+  await expect.element(screen.getByText(member.email)).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Access' })).not.toBeInTheDocument()
 })
 
 test('hides the invite action without permission to manage members', async () => {
@@ -120,13 +178,29 @@ test('labels how a member got in', async () => {
   await expect.element(screen.getByText('Joined by domain')).toBeInTheDocument()
 })
 
-test('invites a member and reveals the invite link', async () => {
+test('invites several addresses and reveals each invite link and the skipped addresses', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteInvitationsCreate(
-      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+      recording(
+        bodies,
+        {
+          invitations: [
+            { inviteUrl: 'https://app.test/invite/abc', resource: invitation },
+            {
+              inviteUrl: 'https://app.test/invite/def',
+              resource: { ...invitation, id: testId(6), email: 'other@example.com' },
+            },
+          ],
+          skipped: [
+            { email: 'ann@example.com', reason: 'already_member' },
+            { email: 'gone@example.com', reason: 'deactivated_member' },
+          ],
+        },
+        201,
+      ),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -136,30 +210,42 @@ test('invites a member and reveals the invite link', async () => {
 
   await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Email/).fill(' new@example.com ')
+  await dialog
+    .getByLabelText(/^Email addresses/)
+    .fill(' new@example.com, other@example.com\nann@example.com  new@example.com ')
   await dialog.getByRole('button', { name: 'Invite' }).click()
 
   await expect
-    .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
+    .element(screen.getByRole('textbox', { name: 'new@example.com' }))
     .toHaveValue('https://app.test/invite/abc')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'other@example.com' }))
+    .toHaveValue('https://app.test/invite/def')
+  await expect.element(screen.getByText('ann@example.com: already a member')).toBeVisible()
+  await expect
+    .element(screen.getByText('gone@example.com: Deactivated member, Reactivate instead'))
+    .toBeVisible()
   await expectAccessible()
-  expect(bodies).toEqual([{ email: 'new@example.com', role: 'member' }])
+  expect(bodies).toEqual([
+    {
+      emails: ['new@example.com', 'other@example.com', 'ann@example.com', 'new@example.com'],
+      role: 'member',
+    },
+  ])
 
-  // Closing the modal drops the link.
-  await screen.getByRole('button', { name: 'Copy' }).click()
+  // Closing the modal drops the links.
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect
-    .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
+    .element(screen.getByRole('textbox', { name: 'new@example.com' }))
     .not.toBeInTheDocument()
 })
 
-test('invites an address on an internationalized domain', async () => {
-  const bodies: unknown[] = []
+test('shows a refused address on the field', async () => {
   worker.use(
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(
-      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+    handleSiteInvitationsCreate(() =>
+      problem(400, { errors: { 'emails[1]': 'is not a valid email address' } }),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -169,14 +255,32 @@ test('invites an address on an internationalized domain', async () => {
 
   await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Email/).fill('new@пример.рф')
+  await dialog.getByLabelText(/^Email addresses/).fill('ok@example.com nope')
   await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect.element(dialog.getByText('is not a valid email address')).toBeVisible()
+})
+
+test('resends an invitation and shows its new link once', async () => {
+  worker.use(
+    ...members(),
+    invites([invitation]),
+    handleSiteInvitationsResend({
+      body: { inviteUrl: 'https://app.test/invite/new', resource: invitation },
+    }),
+  )
+  const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Resend' }).click()
 
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
-    .toHaveValue('https://app.test/invite/abc')
-  // The browser's email input holds the domain in its ASCII form; the server takes either.
-  expect(bodies).toEqual([{ email: 'new@xn--e1afmkfd.xn--p1ai', role: 'member' }])
+    .toHaveValue('https://app.test/invite/new')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
+    .not.toBeInTheDocument()
 })
 
 test('revokes an invitation after confirmation', async () => {
@@ -201,24 +305,67 @@ test('revokes an invitation after confirmation', async () => {
   await expect.element(screen.getByText('Invitation revoked')).toBeInTheDocument()
 })
 
-test('removes a member after confirmation', async () => {
-  let removed = false
+test('deactivates a member after confirmation', async () => {
+  let deactivated = false
   worker.use(
     ...members(),
     invites([]),
-    handleSiteMembershipsDelete(() => {
-      removed = true
-      return new HttpResponse(null, { status: 204 })
+    handleSiteMembershipsDeactivate(() => {
+      deactivated = true
+      return HttpResponse.json({ ...member, deactivatedAt: '2026-02-01T00:00:00Z' })
     }),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Remove' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
-  await expect.poll(() => removed).toBe(true)
-  await expect.element(screen.getByText('Member removed')).toBeInTheDocument()
+  await expect.poll(() => deactivated).toBe(true)
+  await expect.element(screen.getByText('Member deactivated')).toBeInTheDocument()
+})
+
+const deactivatedMember: SiteMembershipResource = {
+  ...member,
+  id: testId(2),
+  userId: testId(11),
+  email: 'dee@example.com',
+  name: 'Dee',
+  deactivatedAt: '2026-02-01T00:00:00Z',
+}
+
+test('lists a Deactivated member marked, with Reactivate and Delete for good', async () => {
+  let reactivated = false
+  let deleted = false
+  worker.use(
+    me(),
+    handleSiteMembershipsList({ body: [member, deactivatedMember] }),
+    handleSiteMembershipsReactivate(() => {
+      reactivated = true
+      return HttpResponse.json({ ...deactivatedMember, deactivatedAt: null })
+    }),
+    handleSiteMembershipsDelete(() => {
+      deleted = true
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+
+  const row = screen.getByRole('row', { name: /dee@example\.com/ })
+  await expect.element(row.getByText('Deactivated')).toBeVisible()
+  await expect.element(row.getByRole('combobox')).not.toBeInTheDocument()
+
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Reactivate' }).click()
+  await expect.poll(() => reactivated).toBe(true)
+  await expect.element(screen.getByText('Member reactivated')).toBeInTheDocument()
+
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete for good' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect.poll(() => deleted).toBe(true)
+  await expect.element(screen.getByText('Member deleted')).toBeInTheDocument()
 })
 
 test('changes a member role', async () => {
@@ -305,6 +452,6 @@ test('a member without second_factor:manage is not offered a Second factor reset
     .getByRole('row', { name: /sam@example\.com/ })
     .getByRole('button', { name: 'More actions' })
     .click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Remove' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Reset 2FA' })).not.toBeInTheDocument()
 })

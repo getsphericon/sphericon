@@ -2379,7 +2379,7 @@ func encodeSiteIntegrationsUpdateResponse(response *SiteIntegrationResource, w h
 	return nil
 }
 
-func encodeSiteInvitationsCreateResponse(response *SiteCreateInvitationResponse, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteInvitationsCreateResponse(response *SiteCreateInvitationsResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2408,6 +2408,19 @@ func encodeSiteInvitationsListResponse(response []SiteInvitationResource, w http
 		elem.Encode(e)
 	}
 	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteInvitationsResendResponse(response *SiteIssuedInvitation, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2464,6 +2477,38 @@ func encodeSiteJoinDomainsVerifyResponse(response *SiteJoinDomainResource, w htt
 	return nil
 }
 
+func encodeSiteJoinLinkCreateResponse(response *SiteJoinLinkResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteJoinLinkGetResponse(response *SiteJoinLinkResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteJoinLinkRevokeResponse(response *SiteJoinLinkRevokeNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteLegalDocumentsGetResponse(response *SiteLegalDocument, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -2503,6 +2548,19 @@ func encodeSiteLiveEventsListResponse(response *SiteLiveEventsListOK, w http.Res
 	return nil
 }
 
+func encodeSiteMembershipsDeactivateResponse(response *SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteMembershipsDeleteResponse(response *SiteMembershipsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -2519,6 +2577,19 @@ func encodeSiteMembershipsListResponse(response []SiteMembershipResource, w http
 		elem.Encode(e)
 	}
 	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteMembershipsReactivateResponse(response *SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3079,6 +3150,32 @@ func encodeSitePublicInvitationsAcceptResponse(response *SitePublicInvitationsAc
 }
 
 func encodeSitePublicInvitationsLookupResponse(response *SiteInvitationLookupResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSitePublicJoinLinksAcceptResponse(response *SiteJoinedWorkspace, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSitePublicJoinLinksLookupResponse(response *SiteJoinLinkLookupResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

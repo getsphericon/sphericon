@@ -112,6 +112,9 @@
       "name": "Site Join Domains"
     },
     {
+      "name": "Site Join Link"
+    },
+    {
       "name": "Site Automations"
     },
     {
@@ -1331,6 +1334,16 @@
               "type": "string"
             },
             "explode": false
+          },
+          {
+            "name": "join",
+            "in": "query",
+            "required": false,
+            "description": "The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a\nJoin link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the\nsign-in (`join_link_invalid`, `access_removed`).",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -1911,6 +1924,135 @@
           },
           {}
         ],
+        "x-rate-limit": "human"
+      }
+    },
+    "/join-links/{token}": {
+      "get": {
+        "operationId": "SitePublicJoinLinks_lookup",
+        "description": "Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,\nreplaced or ended, or whose workspace admits nobody.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteJoinLinkLookupResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Join Link"],
+        "security": [{}],
+        "x-rate-limit": "human"
+      }
+    },
+    "/join-links/{token}/accept": {
+      "post": {
+        "operationId": "SitePublicJoinLinks_accept",
+        "description": "Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing\nmember joins nothing and gets the workspace. 401 without a session, 404 for a link that admits\nnobody, 403 for a Deactivated member (\"Your access to this Workspace was removed. Ask an Owner\nor Admin.\").",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteJoinedWorkspace"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Join Link"],
         "x-rate-limit": "human"
       }
     },
@@ -16856,7 +16998,7 @@
       },
       "post": {
         "operationId": "SiteInvitations_create",
-        "description": "Invite an email address; the accept link is returned once",
+        "description": "Invite email addresses with one role; each accept link is returned once. The Workspace may\ninvite a limited number of addresses a day: a request that would pass it is refused whole (409)\nand says how many remain.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteInvitationResourceParentKey"
@@ -16868,7 +17010,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteCreateInvitationResponse"
+                  "$ref": "#/components/schemas/SiteCreateInvitationsResponse"
                 }
               }
             }
@@ -16937,6 +17079,68 @@
         "responses": {
           "204": {
             "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Invitations"],
+        "x-required-permissions": ["members:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/invitations/{id}/resend": {
+      "post": {
+        "operationId": "SiteInvitations_resend",
+        "description": "Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned\nonce. It counts against the daily limit as an invite does (409 past it).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteInvitationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteInvitationResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteIssuedInvitation"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -17251,6 +17455,197 @@
         },
         "tags": ["Site Join Domains"],
         "x-required-permissions": ["join_domains:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/join-link": {
+      "get": {
+        "operationId": "SiteJoinLink_get",
+        "description": "Read the Join link (Owner and Admin only).",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteJoinLinkResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Join Link"],
+        "x-required-permissions": ["members:manage"]
+      },
+      "post": {
+        "operationId": "SiteJoinLink_create",
+        "description": "Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as\n`join_link.create`.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteJoinLinkResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Join Link"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateJoinLinkInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["members:manage"]
+      },
+      "delete": {
+        "operationId": "SiteJoinLink_revoke",
+        "description": "Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as\n`join_link.revoke`.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Join Link"],
+        "x-required-permissions": ["members:manage"]
       }
     },
     "/workspaces/{workspaceId}/leave": {
@@ -17675,7 +18070,7 @@
       },
       "delete": {
         "operationId": "SiteMemberships_delete",
-        "description": "Remove a member (owner/admin only; the last owner cannot be removed)",
+        "description": "Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join again like\nanyone. Owner/admin only; owner-only for an owner. 409 when the member is not Deactivated.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
@@ -17687,6 +18082,130 @@
         "responses": {
           "204": {
             "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Memberships"],
+        "x-required-permissions": ["members:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/memberships/{id}/deactivate": {
+      "post": {
+        "operationId": "SiteMemberships_deactivate",
+        "description": "Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent connections in the\nWorkspace are revoked, and they stay listed as Deactivated until a Reactivation or Delete for good. Owner/admin\nonly; owner-only for an owner; the last owner cannot be deactivated (409). Takes no body. 409 when the member is\nalready Deactivated.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMembershipResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Memberships"],
+        "x-required-permissions": ["members:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/memberships/{id}/reactivate": {
+      "post": {
+        "operationId": "SiteMemberships_reactivate",
+        "description": "Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at\ndeactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body. 409 when the member is\nnot Deactivated.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMembershipResource"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -25874,8 +26393,13 @@
           "connection.order_event_retry",
           "connection.authorization_update",
           "membership.update",
+          "membership.deactivate",
+          "membership.reactivate",
           "membership.delete",
           "membership.domain_join",
+          "membership.link_join",
+          "join_link.create",
+          "join_link.revoke",
           "invitation.create",
           "invitation.accept",
           "invitation.revoke",
@@ -48793,32 +49317,54 @@
       },
       "SiteCreateInvitationInput": {
         "type": "object",
-        "required": ["email", "role"],
+        "required": ["emails", "role"],
         "properties": {
-          "email": {
-            "type": "string",
-            "maxLength": 320,
-            "description": "The address to invite, as typed. The schema checks no format: the server trims and lowercases\nit, and refuses it (400) unless it is a single plain address."
+          "emails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteInvitationAddress"
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "The addresses to invite, as typed. The schema checks no format: the server trims and lowercases\neach, and refuses the whole request (400) on the index of the first that is not a single plain\naddress (`emails[2]`). Addresses equal after normalization count once."
           },
           "role": {
             "$ref": "#/components/schemas/SiteInvitableRole"
           }
         },
-        "description": "Invite an email address to the workspace",
+        "description": "Invite email addresses to the workspace, all with one role",
         "additionalProperties": false
       },
-      "SiteCreateInvitationResponse": {
+      "SiteCreateInvitationsResponse": {
         "type": "object",
-        "required": ["inviteUrl", "resource"],
+        "required": ["invitations", "skipped"],
         "properties": {
-          "inviteUrl": {
-            "type": "string"
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteIssuedInvitation"
+            }
           },
-          "resource": {
-            "$ref": "#/components/schemas/SiteInvitationResource"
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSkippedInvitation"
+            }
           }
         },
-        "description": "Invite creation result. `inviteUrl` is the one-time accept link — shown so the\nUI can offer \"copy link\"; an email is also sent best-effort."
+        "description": "What an invite came to: each address invited with its link to copy, and the addresses skipped"
+      },
+      "SiteCreateJoinLinkInput": {
+        "type": "object",
+        "required": ["notifyMe"],
+        "properties": {
+          "notifyMe": {
+            "type": "boolean",
+            "description": "\"Tell me when someone joins\": whether the caller, who makes the link, is told of each person\nwho joins by it, while they are an active member. The workspace keeps it with the link."
+          }
+        },
+        "description": "Make the Join link",
+        "additionalProperties": false
       },
       "SiteCreatePersonalTokenInput": {
         "type": "object",
@@ -49270,11 +49816,15 @@
       },
       "SiteDomainJoinResource": {
         "type": "object",
-        "required": ["enabled", "revision"],
+        "required": ["enabled", "notifyMe", "revision"],
         "properties": {
           "enabled": {
             "type": "boolean",
             "description": "On: a User who proves an address on one of the Workspace's verified Join domains\nbecomes a member. Off by default."
+          },
+          "notifyMe": {
+            "type": "boolean",
+            "description": "Whether the member who turned it on last is told of each person who joins by domain\n(\"Tell me when someone joins\")."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -50792,6 +51342,11 @@
         "enum": ["admin", "member"],
         "description": "Roles that may be invited. owner is never invited — it is transferred."
       },
+      "SiteInvitationAddress": {
+        "type": "string",
+        "maxLength": 320,
+        "description": "An address to invite, as typed"
+      },
       "SiteInvitationLookupResult": {
         "type": "object",
         "required": ["workspaceName", "email"],
@@ -50844,6 +51399,25 @@
           }
         },
         "description": "A pending invitation of an email address to join the workspace"
+      },
+      "SiteInvitationSkipReason": {
+        "type": "string",
+        "enum": ["already_member", "deactivated_member"],
+        "description": "Why an address was not invited. More reasons may come, so a client shows an unknown one as it\nis."
+      },
+      "SiteIssuedInvitation": {
+        "type": "object",
+        "required": ["inviteUrl", "resource"],
+        "properties": {
+          "inviteUrl": {
+            "type": "string",
+            "description": "The one-time accept link, shown only now: an email is also sent best-effort."
+          },
+          "resource": {
+            "$ref": "#/components/schemas/SiteInvitationResource"
+          }
+        },
+        "description": "An Invitation created or renewed, with its one-time accept link"
       },
       "SiteJoinDomainResource": {
         "type": "object",
@@ -50906,6 +51480,45 @@
           }
         },
         "description": "A Join domain: a domain whose Users may join the Workspace once domain join\nis on, proven by a TXT record. `verified` is a live property: it holds while the record\nis published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified."
+      },
+      "SiteJoinLinkLookupResult": {
+        "type": "object",
+        "required": ["workspaceName"],
+        "properties": {
+          "workspaceName": {
+            "type": "string",
+            "description": "The workspace the person is joining"
+          }
+        },
+        "description": "What a Join link reveals before it is followed, for rendering the join page"
+      },
+      "SiteJoinLinkResource": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The link to share, shown again whenever asked"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the link ends: 30 days after it was made"
+          },
+          "notifyMe": {
+            "type": "boolean",
+            "description": "Whether the member who made the link is told of each person who joins by it"
+          }
+        },
+        "description": "The workspace's Join link (ADR 0317): one shared link that admits anyone who follows it as a\nmember, once their address is verified. A workspace has at most one; all fields are absent while\nit has none or its link has ended."
+      },
+      "SiteJoinedWorkspace": {
+        "type": "object",
+        "required": ["workspaceId"],
+        "properties": {
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "The workspace a Join link put the person in"
       },
       "SiteLegalDocument": {
         "type": "object",
@@ -51039,7 +51652,16 @@
       },
       "SiteMembershipResource": {
         "type": "object",
-        "required": ["id", "userId", "email", "name", "role", "source", "createdAt"],
+        "required": [
+          "id",
+          "userId",
+          "email",
+          "name",
+          "role",
+          "source",
+          "createdAt",
+          "deactivatedAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -51068,6 +51690,17 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the member joined"
+          },
+          "deactivatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an Owner or Admin deactivated the member (ADR 0318); null for a member with access"
           }
         },
         "description": "A Membership — the join granting a User access to the workspace with a Role"
@@ -51079,7 +51712,7 @@
       },
       "SiteMembershipSource": {
         "type": "string",
-        "enum": ["creator", "invitation", "domain"],
+        "enum": ["creator", "invitation", "domain", "link"],
         "description": "How a member got in"
       },
       "SiteMomentScheduleInput": {
@@ -54894,11 +55527,15 @@
       },
       "SiteSetDomainJoinInput": {
         "type": "object",
-        "required": ["enabled"],
+        "required": ["enabled", "notifyMe"],
         "properties": {
           "enabled": {
             "type": "boolean",
             "description": "Whether to admit Users by Join domain from now on"
+          },
+          "notifyMe": {
+            "type": "boolean",
+            "description": "Whether the caller is told of each person who joins by domain, while it stays on their\nswitch. The Workspace keeps it with who turned the switch on last; switching off keeps it."
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
@@ -55366,6 +56003,10 @@
           "turnstileToken": {
             "type": "string",
             "description": "The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a\nsite key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys\nare set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering\n503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request."
+          },
+          "joinLink": {
+            "type": "string",
+            "description": "The token of the Join link the form was opened from (ADR 0317). The Sign-up then opens even\non a closed Instance, behind the same bot check, and the person joins the link's Workspace as\na member once the address is verified (at once with verification off), making no Workspace of\ntheir own. A link that admits nobody answers 404."
           }
         },
         "description": "Sign up with a name, an email and a password. The User stays Unverified until the\naddress is proven (ADR 0030); the password is trusted only when the verification link\nis opened in the Sign-up browser.",
@@ -55383,7 +56024,9 @@
           "identity_in_use",
           "invitation_email_mismatch",
           "invitation_invalid",
-          "signup_closed"
+          "signup_closed",
+          "join_link_invalid",
+          "access_removed"
         ],
         "description": "Why a provider sign-in did not start a session. The callback redirects to `/login` with\none of these as the `error` query parameter, and the SPA renders it through i18n."
       },
@@ -55568,6 +56211,20 @@
         },
         "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).",
         "additionalProperties": false
+      },
+      "SiteSkippedInvitation": {
+        "type": "object",
+        "required": ["email", "reason"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The address, normalized"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SiteInvitationSkipReason"
+          }
+        },
+        "description": "An address of an invite that was not invited, and why"
       },
       "SiteSmsBroadcastContent": {
         "type": "object",
@@ -57415,9 +58072,12 @@
           },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "deactivatedAt": {
+            "description": "The resource's `deactivatedAt` as read: taken and ignored"
           }
         },
-        "description": "Change a member's role. Only an owner may grant/transfer the owner role.",
+        "description": "Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409).",
         "additionalProperties": false
       },
       "SiteUpdateRevenueSettingsInput": {

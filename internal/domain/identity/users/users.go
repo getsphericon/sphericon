@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
@@ -73,6 +74,8 @@ type Modules struct {
 	Memberships *memberships.Module
 	Invitations *invitations.Module
 	JoinDomains *joindomains.Module
+	// JoinLinks is the Join link a sign-up from it joins by and its lookup by token (ADR 0317).
+	JoinLinks *joinlinks.Module
 	// SignUp is the sign-up switch a provider sign-in reads, on the transaction it decides or
 	// creates in, when it would create a User (ADR 0237).
 	SignUp *signupswitch.Module
@@ -246,6 +249,7 @@ func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUs
 	err = constraints.Write(ctx, tx, func() error {
 		var err error
 		created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
+			SetNillablePendingJoinLinkID(n.JoinLinkID).
 			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, a.now())).Save(ctx)
 		return err
 	})
@@ -267,11 +271,15 @@ func (a *Module) ReplaceUnverifiedPassword(ctx context.Context, in ReplaceUnveri
 	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
-		saved, err = tx.User.UpdateOneID(in.UserID).
+		upd := tx.User.UpdateOneID(in.UserID).
 			Where(user.EmailVerifiedAtIsNil()).
 			SetPasswordHash(in.PasswordHash).
-			AddSessionEpoch(1).
-			Save(ctx)
+			AddSessionEpoch(1)
+		if in.JoinLinkID != nil {
+			// A repeated Sign-up from a Join link joins by it when the address is verified.
+			upd = upd.SetPendingJoinLinkID(*in.JoinLinkID)
+		}
+		saved, err = upd.Save(ctx)
 		if ent.IsNotFound(err) {
 			saved, err = tx.User.Get(ctx, in.UserID)
 			return err
@@ -290,6 +298,8 @@ type ReplaceUnverifiedPasswordInput struct {
 	UserID       int64
 	PasswordHash string
 	Consents     consentrecords.Consents
+	// JoinLinkID is the Join link the repeated Sign-up came from, nil for none.
+	JoinLinkID *int64
 }
 
 // CreateUserInput is a User the platform makes itself: its name, address and password hash.
@@ -436,6 +446,7 @@ func (a *Module) CreateVerifiedIn(ctx context.Context, tx *ent.Client, n NewUser
 			SetEmail(n.Email).
 			SetPasswordHash(n.PasswordHash).
 			SetEmailVerifiedAt(at).
+			SetNillablePendingJoinLinkID(n.JoinLinkID).
 			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, at)).
 			Save(ctx)
 		return err

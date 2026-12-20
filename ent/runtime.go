@@ -62,7 +62,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
@@ -1466,6 +1468,21 @@ func init() {
 	invitationDescTokenHash := invitationFields[3].Descriptor()
 	// invitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	invitation.TokenHashValidator = invitationDescTokenHash.Validators[0].(func(string) error)
+	invitationissueMixin := schema.InvitationIssue{}.Mixin()
+	invitationissueMixinFields0 := invitationissueMixin[0].Fields()
+	_ = invitationissueMixinFields0
+	invitationissueFields := schema.InvitationIssue{}.Fields()
+	_ = invitationissueFields
+	// invitationissueDescCreatedAt is the schema descriptor for created_at field.
+	invitationissueDescCreatedAt := invitationissueMixinFields0[0].Descriptor()
+	// invitationissue.DefaultCreatedAt holds the default value on creation for the created_at field.
+	invitationissue.DefaultCreatedAt = invitationissueDescCreatedAt.Default.(func() time.Time)
+	// invitationissueDescUpdatedAt is the schema descriptor for updated_at field.
+	invitationissueDescUpdatedAt := invitationissueMixinFields0[1].Descriptor()
+	// invitationissue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	invitationissue.DefaultUpdatedAt = invitationissueDescUpdatedAt.Default.(func() time.Time)
+	// invitationissue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	invitationissue.UpdateDefaultUpdatedAt = invitationissueDescUpdatedAt.UpdateDefault.(func() time.Time)
 	joindomainMixin := schema.JoinDomain{}.Mixin()
 	joindomainMixinFields0 := joindomainMixin[0].Fields()
 	_ = joindomainMixinFields0
@@ -1489,6 +1506,25 @@ func init() {
 	joindomainDescToken := joindomainFields[2].Descriptor()
 	// joindomain.TokenValidator is a validator for the "token" field. It is called by the builders before save.
 	joindomain.TokenValidator = joindomainDescToken.Validators[0].(func(string) error)
+	joinlinkMixin := schema.JoinLink{}.Mixin()
+	joinlinkMixinFields0 := joinlinkMixin[0].Fields()
+	_ = joinlinkMixinFields0
+	joinlinkFields := schema.JoinLink{}.Fields()
+	_ = joinlinkFields
+	// joinlinkDescCreatedAt is the schema descriptor for created_at field.
+	joinlinkDescCreatedAt := joinlinkMixinFields0[0].Descriptor()
+	// joinlink.DefaultCreatedAt holds the default value on creation for the created_at field.
+	joinlink.DefaultCreatedAt = joinlinkDescCreatedAt.Default.(func() time.Time)
+	// joinlinkDescUpdatedAt is the schema descriptor for updated_at field.
+	joinlinkDescUpdatedAt := joinlinkMixinFields0[1].Descriptor()
+	// joinlink.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	joinlink.DefaultUpdatedAt = joinlinkDescUpdatedAt.Default.(func() time.Time)
+	// joinlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	joinlink.UpdateDefaultUpdatedAt = joinlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// joinlinkDescTokenHash is the schema descriptor for token_hash field.
+	joinlinkDescTokenHash := joinlinkFields[2].Descriptor()
+	// joinlink.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	joinlink.TokenHashValidator = joinlinkDescTokenHash.Validators[0].(func(string) error)
 	knownhostMixin := schema.KnownHost{}.Mixin()
 	knownhostMixinFields0 := knownhostMixin[0].Fields()
 	_ = knownhostMixinFields0
@@ -3174,20 +3210,24 @@ func init() {
 	workspaceDescDomainJoinEnabled := workspaceFields[25].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
+	// workspaceDescDomainJoinNotify is the schema descriptor for domain_join_notify field.
+	workspaceDescDomainJoinNotify := workspaceFields[27].Descriptor()
+	// workspace.DefaultDomainJoinNotify holds the default value on creation for the domain_join_notify field.
+	workspace.DefaultDomainJoinNotify = workspaceDescDomainJoinNotify.Default.(bool)
 	// workspaceDescRequireTrackerConsent is the schema descriptor for require_tracker_consent field.
-	workspaceDescRequireTrackerConsent := workspaceFields[26].Descriptor()
+	workspaceDescRequireTrackerConsent := workspaceFields[28].Descriptor()
 	// workspace.DefaultRequireTrackerConsent holds the default value on creation for the require_tracker_consent field.
 	workspace.DefaultRequireTrackerConsent = workspaceDescRequireTrackerConsent.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[27].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[29].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[28].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[30].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[37].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[39].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()

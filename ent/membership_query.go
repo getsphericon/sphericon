@@ -32,6 +32,7 @@ type MembershipQuery struct {
 	predicates           []predicate.Membership
 	withWorkspace        *WorkspaceQuery
 	withUser             *UserQuery
+	withDeactivator      *UserQuery
 	withAgentConnections *ApiTokenQuery
 	withOauthCodes       *OAuthCodeQuery
 	withContactImports   *ContactImportQuery
@@ -110,6 +111,28 @@ func (_q *MembershipQuery) QueryUser() *UserQuery {
 			sqlgraph.From(membership.Table, membership.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, membership.UserTable, membership.UserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDeactivator chains the current query on the "deactivator" edge.
+func (_q *MembershipQuery) QueryDeactivator() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(membership.Table, membership.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, membership.DeactivatorTable, membership.DeactivatorColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -399,6 +422,7 @@ func (_q *MembershipQuery) Clone() *MembershipQuery {
 		predicates:           append([]predicate.Membership{}, _q.predicates...),
 		withWorkspace:        _q.withWorkspace.Clone(),
 		withUser:             _q.withUser.Clone(),
+		withDeactivator:      _q.withDeactivator.Clone(),
 		withAgentConnections: _q.withAgentConnections.Clone(),
 		withOauthCodes:       _q.withOauthCodes.Clone(),
 		withContactImports:   _q.withContactImports.Clone(),
@@ -429,6 +453,17 @@ func (_q *MembershipQuery) WithUser(opts ...func(*UserQuery)) *MembershipQuery {
 		opt(query)
 	}
 	_q.withUser = query
+	return _q
+}
+
+// WithDeactivator tells the query-builder to eager-load the nodes that are connected to
+// the "deactivator" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *MembershipQuery) WithDeactivator(opts ...func(*UserQuery)) *MembershipQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDeactivator = query
 	return _q
 }
 
@@ -554,9 +589,10 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 	var (
 		nodes       = []*Membership{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withWorkspace != nil,
 			_q.withUser != nil,
+			_q.withDeactivator != nil,
 			_q.withAgentConnections != nil,
 			_q.withOauthCodes != nil,
 			_q.withContactImports != nil,
@@ -593,6 +629,12 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 	if query := _q.withUser; query != nil {
 		if err := _q.loadUser(ctx, query, nodes, nil,
 			func(n *Membership, e *User) { n.Edges.User = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDeactivator; query != nil {
+		if err := _q.loadDeactivator(ctx, query, nodes, nil,
+			func(n *Membership, e *User) { n.Edges.Deactivator = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -678,6 +720,38 @@ func (_q *MembershipQuery) loadUser(ctx context.Context, query *UserQuery, nodes
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *MembershipQuery) loadDeactivator(ctx context.Context, query *UserQuery, nodes []*Membership, init func(*Membership), assign func(*Membership, *User)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Membership)
+	for i := range nodes {
+		if nodes[i].DeactivatedBy == nil {
+			continue
+		}
+		fk := *nodes[i].DeactivatedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "deactivated_by" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -848,6 +922,9 @@ func (_q *MembershipQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withUser != nil {
 			_spec.Node.AddColumnOnce(membership.FieldUserID)
+		}
+		if _q.withDeactivator != nil {
+			_spec.Node.AddColumnOnce(membership.FieldDeactivatedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

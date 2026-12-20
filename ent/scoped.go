@@ -64,7 +64,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/migrate"
@@ -59283,6 +59285,458 @@ const (
 	RoleOf_InvitationScopedUpdate_Exec   = RoleStep
 )
 
+// InvitationIssueScoped reaches InvitationIssue entities of one Workspace.
+type InvitationIssueScoped struct{ s *Scoped }
+
+// InvitationIssue returns the InvitationIssue entities of the Workspace.
+func (s *Scoped) InvitationIssue() *InvitationIssueScoped { return &InvitationIssueScoped{s: s} }
+
+const (
+	TypeOf_InvitationIssueScoped             = TypeWrapper
+	EntityOf_InvitationIssueScoped           = "InvitationIssue"
+	RoleOf_Scoped_InvitationIssue            = RoleNone
+	RoleOf_InvitationIssueScoped_Query       = RoleRead
+	RoleOf_InvitationIssueScoped_Get         = RoleRead
+	RoleOf_InvitationIssueScoped_DeleteOneID = RoleStart
+	RoleOf_InvitationIssueScoped_UpdateOneID = RoleStart
+	RoleOf_InvitationIssueScoped_Delete      = RoleStart
+	RoleOf_InvitationIssueScoped_Create      = RoleStart
+	RoleOf_InvitationIssueScoped_CreateBulk  = RoleStart
+	RoleOf_InvitationIssueScoped_Update      = RoleStart
+)
+
+// inInvitationIssue confines predicates of InvitationIssue rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inInvitationIssue(ps ...predicate.InvitationIssue) []predicate.InvitationIssue {
+	return append([]predicate.InvitationIssue{invitationissue.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a InvitationIssue query already confined to the Workspace.
+func (t *InvitationIssueScoped) Query() *InvitationIssueQuery {
+	return t.s.c.InvitationIssue.Query().Where(t.s.inInvitationIssue()...)
+}
+
+// Get returns the InvitationIssue with the id; a row of another Workspace is not found.
+func (t *InvitationIssueScoped) Get(ctx context.Context, id int64) (*InvitationIssue, error) {
+	return t.Query().Where(invitationissue.ID(id)).Only(ctx)
+}
+
+// writeInvitationIssue runs a write of InvitationIssue rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeInvitationIssue(ctx context.Context, verb string, where []predicate.InvitationIssue, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationIssue], error)) error {
+	return refusedReference(s.unrefusedWriteInvitationIssue(ctx, verb, where, unchanged, run), "InvitationIssue")
+}
+
+// refusedParentsInvitationIssue is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// InvitationIssue rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsInvitationIssue(ctx context.Context, err error, ms ...*InvitationIssueMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteInvitationIssue is writeInvitationIssue before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteInvitationIssue(ctx context.Context, verb string, where []predicate.InvitationIssue, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationIssue], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// InvitationIssueScopedDeleteOne deletes one InvitationIssue: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type InvitationIssueScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.InvitationIssue
+}
+
+// DeleteOneID deletes the InvitationIssue with the id; a row of another Workspace is not found.
+func (t *InvitationIssueScoped) DeleteOneID(id int64) *InvitationIssueScopedDeleteOne {
+	return &InvitationIssueScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *InvitationIssueScopedDeleteOne) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_InvitationIssueScopedDeleteOne       = TypeScopedDelete
+	EntityOf_InvitationIssueScopedDeleteOne     = "InvitationIssue"
+	RoleOf_InvitationIssueScopedDeleteOne_Where = RoleStep
+	RoleOf_InvitationIssueScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *InvitationIssueScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inInvitationIssue(x.where...)
+	return x.s.writeInvitationIssue(ctx, "delete", append([]predicate.InvitationIssue{invitationissue.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		return wrote[InvitationIssue]{gone: true}, s.c.InvitationIssue.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// InvitationIssueScopedDelete deletes the InvitationIssue rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type InvitationIssueScopedDelete struct {
+	s     *Scoped
+	where []predicate.InvitationIssue
+}
+
+// Delete deletes the InvitationIssue entities of the Workspace that match the predicates.
+func (t *InvitationIssueScoped) Delete() *InvitationIssueScopedDelete {
+	return &InvitationIssueScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *InvitationIssueScopedDelete) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_InvitationIssueScopedDelete       = TypeScopedDelete
+	EntityOf_InvitationIssueScopedDelete     = "InvitationIssue"
+	RoleOf_InvitationIssueScopedDelete_Where = RoleStep
+	RoleOf_InvitationIssueScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *InvitationIssueScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inInvitationIssue(x.where...)
+	var n int
+	err := x.s.writeInvitationIssue(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		var err error
+		n, err = s.c.InvitationIssue.Delete().Where(where...).Exec(ctx)
+		return wrote[InvitationIssue]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// InvitationIssueScopedCreate creates a InvitationIssue of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type InvitationIssueScopedCreate struct {
+	s   *Scoped
+	set []func(*InvitationIssueCreate)
+}
+
+// Create starts a InvitationIssue in the Workspace.
+func (t *InvitationIssueScoped) Create() *InvitationIssueScopedCreate {
+	return &InvitationIssueScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *InvitationIssueScopedCreate) raw(s *Scoped) *InvitationIssueCreate {
+	b := s.c.InvitationIssue.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *InvitationIssueScopedCreate) build(s *Scoped) *InvitationIssueCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *InvitationIssueScopedCreate) SetCreatedAt(v time.Time) *InvitationIssueScopedCreate {
+	x.set = append(x.set, func(b *InvitationIssueCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_InvitationIssueScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *InvitationIssueScopedCreate) SetNillableCreatedAt(v *time.Time) *InvitationIssueScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_InvitationIssueScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *InvitationIssueScopedCreate) SetUpdatedAt(v time.Time) *InvitationIssueScopedCreate {
+	x.set = append(x.set, func(b *InvitationIssueCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_InvitationIssueScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *InvitationIssueScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationIssueScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_InvitationIssueScopedCreate_SetNillableUpdatedAt = RoleStep
+
+const (
+	TypeOf_InvitationIssueScopedCreate      = TypeScopedCreate
+	EntityOf_InvitationIssueScopedCreate    = "InvitationIssue"
+	RoleOf_InvitationIssueScopedCreate_Save = RoleStep
+	RoleOf_InvitationIssueScopedCreate_Exec = RoleStep
+)
+
+// Save creates the InvitationIssue.
+func (x *InvitationIssueScopedCreate) Save(ctx context.Context) (*InvitationIssue, error) {
+	var created *InvitationIssue
+	err := x.s.writeInvitationIssue(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
+			return wrote[InvitationIssue]{}, err
+		}
+		return wrote[InvitationIssue]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *InvitationIssueScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// InvitationIssueScopedCreateBulk creates several InvitationIssue entities of one Workspace at once.
+type InvitationIssueScopedCreateBulk struct {
+	s  *Scoped
+	xs []*InvitationIssueScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *InvitationIssueScoped) CreateBulk(xs ...*InvitationIssueScopedCreate) *InvitationIssueScopedCreateBulk {
+	return &InvitationIssueScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *InvitationIssueScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("InvitationIssue: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *InvitationIssueScopedCreateBulk) build(s *Scoped) *InvitationIssueCreateBulk {
+	builders := make([]*InvitationIssueCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.InvitationIssue.CreateBulk(builders...)
+}
+
+// Save creates the InvitationIssue entities.
+func (b *InvitationIssueScopedCreateBulk) Save(ctx context.Context) ([]*InvitationIssue, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*InvitationIssue
+	err := b.s.writeInvitationIssue(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsInvitationIssue(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[InvitationIssue]{}, err
+		}
+		return wrote[InvitationIssue]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *InvitationIssueScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_InvitationIssueScopedCreateBulk      = TypeScopedCreate
+	EntityOf_InvitationIssueScopedCreateBulk    = "InvitationIssue"
+	RoleOf_InvitationIssueScopedCreateBulk_Save = RoleStep
+	RoleOf_InvitationIssueScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// InvitationIssueScopedUpdateOne updates one InvitationIssue. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type InvitationIssueScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.InvitationIssue
+	set   []func(*InvitationIssueUpdateOne)
+}
+
+// UpdateOneID updates the InvitationIssue with the id; a row of another Workspace is not found.
+func (t *InvitationIssueScoped) UpdateOneID(id int64) *InvitationIssueScopedUpdateOne {
+	return &InvitationIssueScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *InvitationIssueScopedUpdateOne) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *InvitationIssueScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationIssueScopedUpdateOne {
+	x.set = append(x.set, func(b *InvitationIssueUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_InvitationIssueScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the InvitationIssue.
+func (x *InvitationIssueScopedUpdateOne) Save(ctx context.Context) (*InvitationIssue, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *InvitationIssueScopedUpdateOne) build(s *Scoped) *InvitationIssueUpdateOne {
+	b := s.c.InvitationIssue.UpdateOneID(x.id).Where(s.inInvitationIssue(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *InvitationIssueScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*InvitationIssue, error) {
+	where := x.s.inInvitationIssue(x.where...)
+	var updated *InvitationIssue
+	err := x.s.writeInvitationIssue(ctx, verb, append([]predicate.InvitationIssue{invitationissue.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
+		return wrote[InvitationIssue]{rows: []*InvitationIssue{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *InvitationIssueScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_InvitationIssueScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_InvitationIssueScopedUpdateOne     = "InvitationIssue"
+	RoleOf_InvitationIssueScopedUpdateOne_Where = RoleStep
+	RoleOf_InvitationIssueScopedUpdateOne_Save  = RoleStep
+	RoleOf_InvitationIssueScopedUpdateOne_Exec  = RoleStep
+)
+
+// InvitationIssueScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type InvitationIssueScopedUpdate struct {
+	s     *Scoped
+	where []predicate.InvitationIssue
+	set   []func(*InvitationIssueUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the InvitationIssue entities of the Workspace that match the predicates.
+func (t *InvitationIssueScoped) Update() *InvitationIssueScopedUpdate {
+	return &InvitationIssueScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *InvitationIssueScopedUpdate) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *InvitationIssueScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *InvitationIssueScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(invitationissue.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *InvitationIssueUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *InvitationIssueScopedUpdate) SetUpdatedAt(v time.Time) *InvitationIssueScopedUpdate {
+	x.set = append(x.set, func(b *InvitationIssueUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_InvitationIssueScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *InvitationIssueScopedUpdate) build(s *Scoped) *InvitationIssueUpdate {
+	b := s.c.InvitationIssue.Update().Where(s.inInvitationIssue(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *InvitationIssueScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inInvitationIssue(x.where...)
+	var n int
+	err := x.s.writeInvitationIssue(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
+		return wrote[InvitationIssue]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *InvitationIssueScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_InvitationIssueScopedUpdate        = TypeScopedUpdate
+	EntityOf_InvitationIssueScopedUpdate      = "InvitationIssue"
+	RoleOf_InvitationIssueScopedUpdate_Where  = RoleStep
+	RoleOf_InvitationIssueScopedUpdate_Modify = RoleStep
+	RoleOf_InvitationIssueScopedUpdate_Save   = RoleStep
+	RoleOf_InvitationIssueScopedUpdate_Exec   = RoleStep
+)
+
 // JoinDomainScoped reaches JoinDomain entities of one Workspace.
 type JoinDomainScoped struct{ s *Scoped }
 
@@ -60033,6 +60487,666 @@ const (
 	RoleOf_JoinDomainScopedUpdate_Modify = RoleStep
 	RoleOf_JoinDomainScopedUpdate_Save   = RoleStep
 	RoleOf_JoinDomainScopedUpdate_Exec   = RoleStep
+)
+
+// JoinLinkScoped reaches JoinLink entities of one Workspace.
+type JoinLinkScoped struct{ s *Scoped }
+
+// JoinLink returns the JoinLink entities of the Workspace.
+func (s *Scoped) JoinLink() *JoinLinkScoped { return &JoinLinkScoped{s: s} }
+
+const (
+	TypeOf_JoinLinkScoped             = TypeWrapper
+	EntityOf_JoinLinkScoped           = "JoinLink"
+	RoleOf_Scoped_JoinLink            = RoleNone
+	RoleOf_JoinLinkScoped_Query       = RoleRead
+	RoleOf_JoinLinkScoped_Get         = RoleRead
+	RoleOf_JoinLinkScoped_DeleteOneID = RoleStart
+	RoleOf_JoinLinkScoped_UpdateOneID = RoleStart
+	RoleOf_JoinLinkScoped_Delete      = RoleStart
+	RoleOf_JoinLinkScoped_Create      = RoleStart
+	RoleOf_JoinLinkScoped_CreateBulk  = RoleStart
+	RoleOf_JoinLinkScoped_Update      = RoleStart
+)
+
+// inJoinLink confines predicates of JoinLink rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inJoinLink(ps ...predicate.JoinLink) []predicate.JoinLink {
+	return append([]predicate.JoinLink{joinlink.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a JoinLink query already confined to the Workspace.
+func (t *JoinLinkScoped) Query() *JoinLinkQuery {
+	return t.s.c.JoinLink.Query().Where(t.s.inJoinLink()...)
+}
+
+// Get returns the JoinLink with the id; a row of another Workspace is not found.
+func (t *JoinLinkScoped) Get(ctx context.Context, id int64) (*JoinLink, error) {
+	return t.Query().Where(joinlink.ID(id)).Only(ctx)
+}
+
+// writeJoinLink runs a write of JoinLink rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeJoinLink(ctx context.Context, verb string, where []predicate.JoinLink, unchanged unchangedRows, run func(s *Scoped) (wrote[JoinLink], error)) error {
+	return refusedReference(s.unrefusedWriteJoinLink(ctx, verb, where, unchanged, run), "JoinLink")
+}
+
+// refusedParentsJoinLink is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// JoinLink rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsJoinLink(ctx context.Context, err error, ms ...*JoinLinkMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteJoinLink is writeJoinLink before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteJoinLink(ctx context.Context, verb string, where []predicate.JoinLink, unchanged unchangedRows, run func(s *Scoped) (wrote[JoinLink], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// JoinLinkScopedDeleteOne deletes one JoinLink: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type JoinLinkScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.JoinLink
+}
+
+// DeleteOneID deletes the JoinLink with the id; a row of another Workspace is not found.
+func (t *JoinLinkScoped) DeleteOneID(id int64) *JoinLinkScopedDeleteOne {
+	return &JoinLinkScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *JoinLinkScopedDeleteOne) Where(ps ...predicate.JoinLink) *JoinLinkScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_JoinLinkScopedDeleteOne       = TypeScopedDelete
+	EntityOf_JoinLinkScopedDeleteOne     = "JoinLink"
+	RoleOf_JoinLinkScopedDeleteOne_Where = RoleStep
+	RoleOf_JoinLinkScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *JoinLinkScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inJoinLink(x.where...)
+	return x.s.writeJoinLink(ctx, "delete", append([]predicate.JoinLink{joinlink.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		return wrote[JoinLink]{gone: true}, s.c.JoinLink.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// JoinLinkScopedDelete deletes the JoinLink rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type JoinLinkScopedDelete struct {
+	s     *Scoped
+	where []predicate.JoinLink
+}
+
+// Delete deletes the JoinLink entities of the Workspace that match the predicates.
+func (t *JoinLinkScoped) Delete() *JoinLinkScopedDelete {
+	return &JoinLinkScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *JoinLinkScopedDelete) Where(ps ...predicate.JoinLink) *JoinLinkScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_JoinLinkScopedDelete       = TypeScopedDelete
+	EntityOf_JoinLinkScopedDelete     = "JoinLink"
+	RoleOf_JoinLinkScopedDelete_Where = RoleStep
+	RoleOf_JoinLinkScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *JoinLinkScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inJoinLink(x.where...)
+	var n int
+	err := x.s.writeJoinLink(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		var err error
+		n, err = s.c.JoinLink.Delete().Where(where...).Exec(ctx)
+		return wrote[JoinLink]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// JoinLinkScopedCreate creates a JoinLink of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type JoinLinkScopedCreate struct {
+	s   *Scoped
+	set []func(*JoinLinkCreate)
+}
+
+// Create starts a JoinLink in the Workspace.
+func (t *JoinLinkScoped) Create() *JoinLinkScopedCreate {
+	return &JoinLinkScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *JoinLinkScopedCreate) raw(s *Scoped) *JoinLinkCreate {
+	b := s.c.JoinLink.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *JoinLinkScopedCreate) build(s *Scoped) *JoinLinkCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *JoinLinkScopedCreate) SetCreatedAt(v time.Time) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *JoinLinkScopedCreate) SetNillableCreatedAt(v *time.Time) *JoinLinkScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *JoinLinkScopedCreate) SetUpdatedAt(v time.Time) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *JoinLinkScopedCreate) SetNillableUpdatedAt(v *time.Time) *JoinLinkScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetTokenEncrypted sets the "token_encrypted" field.
+func (x *JoinLinkScopedCreate) SetTokenEncrypted(v string) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetTokenEncrypted(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetTokenEncrypted = RoleStep
+
+// SetTokenHash sets the "token_hash" field.
+func (x *JoinLinkScopedCreate) SetTokenHash(v string) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetTokenHash(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetTokenHash = RoleStep
+
+// SetCreatedBy sets the "created_by" field.
+func (x *JoinLinkScopedCreate) SetCreatedBy(v int64) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetCreatedBy(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetCreatedBy = RoleStep
+
+// SetNillableCreatedBy sets the "created_by" field if the given value is not nil.
+func (x *JoinLinkScopedCreate) SetNillableCreatedBy(v *int64) *JoinLinkScopedCreate {
+	if v != nil {
+		x.SetCreatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetNillableCreatedBy = RoleStep
+
+// SetNotifyCreator sets the "notify_creator" field.
+func (x *JoinLinkScopedCreate) SetNotifyCreator(v bool) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetNotifyCreator(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetNotifyCreator = RoleStep
+
+// SetExpiresAt sets the "expires_at" field.
+func (x *JoinLinkScopedCreate) SetExpiresAt(v time.Time) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetExpiresAt(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetExpiresAt = RoleStep
+
+// SetCreatorID sets the "creator" edge to the User entity by ID.
+func (x *JoinLinkScopedCreate) SetCreatorID(id int64) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetCreatorID(id) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetCreatorID = RoleStep
+
+// SetNillableCreatorID sets the "creator" edge to the User entity by ID if the given value is not nil.
+func (x *JoinLinkScopedCreate) SetNillableCreatorID(id *int64) *JoinLinkScopedCreate {
+	if id != nil {
+		x.SetCreatorID(*id)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetNillableCreatorID = RoleStep
+
+// SetCreator sets the "creator" edge to the User entity.
+func (x *JoinLinkScopedCreate) SetCreator(v *User) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.SetCreator(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_SetCreator = RoleStep
+
+// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
+func (x *JoinLinkScopedCreate) AddPendingSignupIDs(ids ...int64) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.AddPendingSignupIDs(ids...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_AddPendingSignupIDs = RoleStep
+
+// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
+func (x *JoinLinkScopedCreate) AddPendingSignups(v ...*PendingSignup) *JoinLinkScopedCreate {
+	x.set = append(x.set, func(b *JoinLinkCreate) { b.AddPendingSignups(v...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedCreate_AddPendingSignups = RoleStep
+
+const (
+	TypeOf_JoinLinkScopedCreate      = TypeScopedCreate
+	EntityOf_JoinLinkScopedCreate    = "JoinLink"
+	RoleOf_JoinLinkScopedCreate_Save = RoleStep
+	RoleOf_JoinLinkScopedCreate_Exec = RoleStep
+)
+
+// Save creates the JoinLink.
+func (x *JoinLinkScopedCreate) Save(ctx context.Context) (*JoinLink, error) {
+	var created *JoinLink
+	err := x.s.writeJoinLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsJoinLink(ctx, err, b.Mutation())
+			return wrote[JoinLink]{}, err
+		}
+		return wrote[JoinLink]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *JoinLinkScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// JoinLinkScopedCreateBulk creates several JoinLink entities of one Workspace at once.
+type JoinLinkScopedCreateBulk struct {
+	s  *Scoped
+	xs []*JoinLinkScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *JoinLinkScoped) CreateBulk(xs ...*JoinLinkScopedCreate) *JoinLinkScopedCreateBulk {
+	return &JoinLinkScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *JoinLinkScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("JoinLink: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *JoinLinkScopedCreateBulk) build(s *Scoped) *JoinLinkCreateBulk {
+	builders := make([]*JoinLinkCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.JoinLink.CreateBulk(builders...)
+}
+
+// Save creates the JoinLink entities.
+func (b *JoinLinkScopedCreateBulk) Save(ctx context.Context) ([]*JoinLink, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*JoinLink
+	err := b.s.writeJoinLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsJoinLink(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[JoinLink]{}, err
+		}
+		return wrote[JoinLink]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *JoinLinkScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_JoinLinkScopedCreateBulk      = TypeScopedCreate
+	EntityOf_JoinLinkScopedCreateBulk    = "JoinLink"
+	RoleOf_JoinLinkScopedCreateBulk_Save = RoleStep
+	RoleOf_JoinLinkScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// JoinLinkScopedUpdateOne updates one JoinLink. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type JoinLinkScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.JoinLink
+	set   []func(*JoinLinkUpdateOne)
+}
+
+// UpdateOneID updates the JoinLink with the id; a row of another Workspace is not found.
+func (t *JoinLinkScoped) UpdateOneID(id int64) *JoinLinkScopedUpdateOne {
+	return &JoinLinkScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *JoinLinkScopedUpdateOne) Where(ps ...predicate.JoinLink) *JoinLinkScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *JoinLinkScopedUpdateOne) SetUpdatedAt(v time.Time) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetTokenEncrypted sets the "token_encrypted" field.
+func (x *JoinLinkScopedUpdateOne) SetTokenEncrypted(v string) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.SetTokenEncrypted(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_SetTokenEncrypted = RoleStep
+
+// SetNillableTokenEncrypted sets the "token_encrypted" field if the given value is not nil.
+func (x *JoinLinkScopedUpdateOne) SetNillableTokenEncrypted(v *string) *JoinLinkScopedUpdateOne {
+	if v != nil {
+		x.SetTokenEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_SetNillableTokenEncrypted = RoleStep
+
+// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
+func (x *JoinLinkScopedUpdateOne) AddPendingSignupIDs(ids ...int64) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.AddPendingSignupIDs(ids...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_AddPendingSignupIDs = RoleStep
+
+// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
+func (x *JoinLinkScopedUpdateOne) AddPendingSignups(v ...*PendingSignup) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.AddPendingSignups(v...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_AddPendingSignups = RoleStep
+
+// ClearPendingSignups clears the "pending_signups" edges to the PendingSignup entity.
+func (x *JoinLinkScopedUpdateOne) ClearPendingSignups() *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.ClearPendingSignups() })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_ClearPendingSignups = RoleStep
+
+// RemovePendingSignupIDs removes the "pending_signups" edge to PendingSignup entities by IDs.
+func (x *JoinLinkScopedUpdateOne) RemovePendingSignupIDs(ids ...int64) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.RemovePendingSignupIDs(ids...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_RemovePendingSignupIDs = RoleStep
+
+// RemovePendingSignups removes "pending_signups" edges to PendingSignup entities.
+func (x *JoinLinkScopedUpdateOne) RemovePendingSignups(v ...*PendingSignup) *JoinLinkScopedUpdateOne {
+	x.set = append(x.set, func(b *JoinLinkUpdateOne) { b.RemovePendingSignups(v...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdateOne_RemovePendingSignups = RoleStep
+
+// Save updates the JoinLink.
+func (x *JoinLinkScopedUpdateOne) Save(ctx context.Context) (*JoinLink, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *JoinLinkScopedUpdateOne) build(s *Scoped) *JoinLinkUpdateOne {
+	b := s.c.JoinLink.UpdateOneID(x.id).Where(s.inJoinLink(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *JoinLinkScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*JoinLink, error) {
+	where := x.s.inJoinLink(x.where...)
+	var updated *JoinLink
+	err := x.s.writeJoinLink(ctx, verb, append([]predicate.JoinLink{joinlink.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsJoinLink(ctx, err, b.Mutation())
+		return wrote[JoinLink]{rows: []*JoinLink{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *JoinLinkScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_JoinLinkScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_JoinLinkScopedUpdateOne     = "JoinLink"
+	RoleOf_JoinLinkScopedUpdateOne_Where = RoleStep
+	RoleOf_JoinLinkScopedUpdateOne_Save  = RoleStep
+	RoleOf_JoinLinkScopedUpdateOne_Exec  = RoleStep
+)
+
+// JoinLinkScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type JoinLinkScopedUpdate struct {
+	s     *Scoped
+	where []predicate.JoinLink
+	set   []func(*JoinLinkUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the JoinLink entities of the Workspace that match the predicates.
+func (t *JoinLinkScoped) Update() *JoinLinkScopedUpdate {
+	return &JoinLinkScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *JoinLinkScopedUpdate) Where(ps ...predicate.JoinLink) *JoinLinkScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *JoinLinkScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *JoinLinkScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(joinlink.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *JoinLinkUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *JoinLinkScopedUpdate) SetUpdatedAt(v time.Time) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetTokenEncrypted sets the "token_encrypted" field.
+func (x *JoinLinkScopedUpdate) SetTokenEncrypted(v string) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.SetTokenEncrypted(v) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_SetTokenEncrypted = RoleStep
+
+// SetNillableTokenEncrypted sets the "token_encrypted" field if the given value is not nil.
+func (x *JoinLinkScopedUpdate) SetNillableTokenEncrypted(v *string) *JoinLinkScopedUpdate {
+	if v != nil {
+		x.SetTokenEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_SetNillableTokenEncrypted = RoleStep
+
+// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
+func (x *JoinLinkScopedUpdate) AddPendingSignupIDs(ids ...int64) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.AddPendingSignupIDs(ids...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_AddPendingSignupIDs = RoleStep
+
+// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
+func (x *JoinLinkScopedUpdate) AddPendingSignups(v ...*PendingSignup) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.AddPendingSignups(v...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_AddPendingSignups = RoleStep
+
+// ClearPendingSignups clears the "pending_signups" edges to the PendingSignup entity.
+func (x *JoinLinkScopedUpdate) ClearPendingSignups() *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.ClearPendingSignups() })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_ClearPendingSignups = RoleStep
+
+// RemovePendingSignupIDs removes the "pending_signups" edge to PendingSignup entities by IDs.
+func (x *JoinLinkScopedUpdate) RemovePendingSignupIDs(ids ...int64) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.RemovePendingSignupIDs(ids...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_RemovePendingSignupIDs = RoleStep
+
+// RemovePendingSignups removes "pending_signups" edges to PendingSignup entities.
+func (x *JoinLinkScopedUpdate) RemovePendingSignups(v ...*PendingSignup) *JoinLinkScopedUpdate {
+	x.set = append(x.set, func(b *JoinLinkUpdate) { b.RemovePendingSignups(v...) })
+	return x
+}
+
+const RoleOf_JoinLinkScopedUpdate_RemovePendingSignups = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *JoinLinkScopedUpdate) build(s *Scoped) *JoinLinkUpdate {
+	b := s.c.JoinLink.Update().Where(s.inJoinLink(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *JoinLinkScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inJoinLink(x.where...)
+	var n int
+	err := x.s.writeJoinLink(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[JoinLink], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsJoinLink(ctx, err, b.Mutation())
+		return wrote[JoinLink]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *JoinLinkScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_JoinLinkScopedUpdate        = TypeScopedUpdate
+	EntityOf_JoinLinkScopedUpdate      = "JoinLink"
+	RoleOf_JoinLinkScopedUpdate_Where  = RoleStep
+	RoleOf_JoinLinkScopedUpdate_Modify = RoleStep
+	RoleOf_JoinLinkScopedUpdate_Save   = RoleStep
+	RoleOf_JoinLinkScopedUpdate_Exec   = RoleStep
 )
 
 // KnownHostScoped reaches KnownHost entities of one Workspace.
@@ -60995,6 +62109,42 @@ func (x *MembershipScopedCreate) SetSource(v membershipsource.Source) *Membershi
 
 const RoleOf_MembershipScopedCreate_SetSource = RoleStep
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (x *MembershipScopedCreate) SetDeactivatedAt(v time.Time) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.SetDeactivatedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetDeactivatedAt = RoleStep
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (x *MembershipScopedCreate) SetNillableDeactivatedAt(v *time.Time) *MembershipScopedCreate {
+	if v != nil {
+		x.SetDeactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetNillableDeactivatedAt = RoleStep
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (x *MembershipScopedCreate) SetDeactivatedBy(v int64) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.SetDeactivatedBy(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetDeactivatedBy = RoleStep
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (x *MembershipScopedCreate) SetNillableDeactivatedBy(v *int64) *MembershipScopedCreate {
+	if v != nil {
+		x.SetDeactivatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetNillableDeactivatedBy = RoleStep
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (x *MembershipScopedCreate) SetSecondFactorRemindedAt(v time.Time) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.SetSecondFactorRemindedAt(v) })
@@ -61020,6 +62170,32 @@ func (x *MembershipScopedCreate) SetUser(v *User) *MembershipScopedCreate {
 }
 
 const RoleOf_MembershipScopedCreate_SetUser = RoleStep
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (x *MembershipScopedCreate) SetDeactivatorID(id int64) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.SetDeactivatorID(id) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetDeactivatorID = RoleStep
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (x *MembershipScopedCreate) SetNillableDeactivatorID(id *int64) *MembershipScopedCreate {
+	if id != nil {
+		x.SetDeactivatorID(*id)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetNillableDeactivatorID = RoleStep
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (x *MembershipScopedCreate) SetDeactivator(v *User) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.SetDeactivator(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetDeactivator = RoleStep
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
 func (x *MembershipScopedCreate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedCreate {
@@ -61283,6 +62459,60 @@ func (u *MembershipScopedUpsert) UpdateSource() *MembershipScopedUpsert {
 }
 
 const RoleOf_MembershipScopedUpsert_UpdateSource = RoleStep
+
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (u *MembershipScopedUpsert) SetDeactivatedAt(v time.Time) *MembershipScopedUpsert {
+	u.u.Set(membership.FieldDeactivatedAt, v)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_SetDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpsert_SetDeactivatedAt = "DeactivatedAt"
+
+// UpdateDeactivatedAt sets the "deactivated_at" field to the value that was provided on create.
+func (u *MembershipScopedUpsert) UpdateDeactivatedAt() *MembershipScopedUpsert {
+	u.u.SetExcluded(membership.FieldDeactivatedAt)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_UpdateDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpsert_UpdateDeactivatedAt = "DeactivatedAt"
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (u *MembershipScopedUpsert) ClearDeactivatedAt() *MembershipScopedUpsert {
+	u.u.SetNull(membership.FieldDeactivatedAt)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_ClearDeactivatedAt = RoleStep
+
+const ClearsState_MembershipScopedUpsert_ClearDeactivatedAt = "DeactivatedAt"
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (u *MembershipScopedUpsert) SetDeactivatedBy(v int64) *MembershipScopedUpsert {
+	u.u.Set(membership.FieldDeactivatedBy, v)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_SetDeactivatedBy = RoleStep
+
+// UpdateDeactivatedBy sets the "deactivated_by" field to the value that was provided on create.
+func (u *MembershipScopedUpsert) UpdateDeactivatedBy() *MembershipScopedUpsert {
+	u.u.SetExcluded(membership.FieldDeactivatedBy)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_UpdateDeactivatedBy = RoleStep
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (u *MembershipScopedUpsert) ClearDeactivatedBy() *MembershipScopedUpsert {
+	u.u.SetNull(membership.FieldDeactivatedBy)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_ClearDeactivatedBy = RoleStep
 
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (u *MembershipScopedUpsert) SetSecondFactorRemindedAt(v time.Time) *MembershipScopedUpsert {
@@ -61577,6 +62807,64 @@ func (x *MembershipScopedUpdateOne) SetNillableSource(v *membershipsource.Source
 
 const RoleOf_MembershipScopedUpdateOne_SetNillableSource = RoleStep
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (x *MembershipScopedUpdateOne) SetDeactivatedAt(v time.Time) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetDeactivatedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpdateOne_SetDeactivatedAt = "DeactivatedAt"
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (x *MembershipScopedUpdateOne) SetNillableDeactivatedAt(v *time.Time) *MembershipScopedUpdateOne {
+	if v != nil {
+		x.SetDeactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetNillableDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpdateOne_SetNillableDeactivatedAt = "DeactivatedAt"
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (x *MembershipScopedUpdateOne) ClearDeactivatedAt() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearDeactivatedAt() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearDeactivatedAt = RoleStep
+
+const ClearsState_MembershipScopedUpdateOne_ClearDeactivatedAt = "DeactivatedAt"
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (x *MembershipScopedUpdateOne) SetDeactivatedBy(v int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetDeactivatedBy(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetDeactivatedBy = RoleStep
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (x *MembershipScopedUpdateOne) SetNillableDeactivatedBy(v *int64) *MembershipScopedUpdateOne {
+	if v != nil {
+		x.SetDeactivatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetNillableDeactivatedBy = RoleStep
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (x *MembershipScopedUpdateOne) ClearDeactivatedBy() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearDeactivatedBy() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearDeactivatedBy = RoleStep
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (x *MembershipScopedUpdateOne) SetSecondFactorRemindedAt(v time.Time) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetSecondFactorRemindedAt(v) })
@@ -61618,6 +62906,40 @@ func (x *MembershipScopedUpdateOne) ClearUser() *MembershipScopedUpdateOne {
 }
 
 const RoleOf_MembershipScopedUpdateOne_ClearUser = RoleStep
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (x *MembershipScopedUpdateOne) SetDeactivatorID(id int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetDeactivatorID(id) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetDeactivatorID = RoleStep
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (x *MembershipScopedUpdateOne) SetNillableDeactivatorID(id *int64) *MembershipScopedUpdateOne {
+	if id != nil {
+		x.SetDeactivatorID(*id)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetNillableDeactivatorID = RoleStep
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (x *MembershipScopedUpdateOne) SetDeactivator(v *User) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetDeactivator(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetDeactivator = RoleStep
+
+// ClearDeactivator clears the "deactivator" edge to the User entity.
+func (x *MembershipScopedUpdateOne) ClearDeactivator() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearDeactivator() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearDeactivator = RoleStep
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
 func (x *MembershipScopedUpdateOne) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
@@ -61955,6 +63277,64 @@ func (x *MembershipScopedUpdate) SetNillableSource(v *membershipsource.Source) *
 
 const RoleOf_MembershipScopedUpdate_SetNillableSource = RoleStep
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (x *MembershipScopedUpdate) SetDeactivatedAt(v time.Time) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.SetDeactivatedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpdate_SetDeactivatedAt = "DeactivatedAt"
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (x *MembershipScopedUpdate) SetNillableDeactivatedAt(v *time.Time) *MembershipScopedUpdate {
+	if v != nil {
+		x.SetDeactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetNillableDeactivatedAt = RoleStep
+
+const SetsState_MembershipScopedUpdate_SetNillableDeactivatedAt = "DeactivatedAt"
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (x *MembershipScopedUpdate) ClearDeactivatedAt() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearDeactivatedAt() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearDeactivatedAt = RoleStep
+
+const ClearsState_MembershipScopedUpdate_ClearDeactivatedAt = "DeactivatedAt"
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (x *MembershipScopedUpdate) SetDeactivatedBy(v int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.SetDeactivatedBy(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetDeactivatedBy = RoleStep
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (x *MembershipScopedUpdate) SetNillableDeactivatedBy(v *int64) *MembershipScopedUpdate {
+	if v != nil {
+		x.SetDeactivatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetNillableDeactivatedBy = RoleStep
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (x *MembershipScopedUpdate) ClearDeactivatedBy() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearDeactivatedBy() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearDeactivatedBy = RoleStep
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (x *MembershipScopedUpdate) SetSecondFactorRemindedAt(v time.Time) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.SetSecondFactorRemindedAt(v) })
@@ -61996,6 +63376,40 @@ func (x *MembershipScopedUpdate) ClearUser() *MembershipScopedUpdate {
 }
 
 const RoleOf_MembershipScopedUpdate_ClearUser = RoleStep
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (x *MembershipScopedUpdate) SetDeactivatorID(id int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.SetDeactivatorID(id) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetDeactivatorID = RoleStep
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (x *MembershipScopedUpdate) SetNillableDeactivatorID(id *int64) *MembershipScopedUpdate {
+	if id != nil {
+		x.SetDeactivatorID(*id)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetNillableDeactivatorID = RoleStep
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (x *MembershipScopedUpdate) SetDeactivator(v *User) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.SetDeactivator(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetDeactivator = RoleStep
+
+// ClearDeactivator clears the "deactivator" edge to the User entity.
+func (x *MembershipScopedUpdate) ClearDeactivator() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearDeactivator() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearDeactivator = RoleStep
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
 func (x *MembershipScopedUpdate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdate {

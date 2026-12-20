@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -49,6 +50,10 @@ type SignUpInput struct {
 	// BotToken is the token of the page's bot-check widget (ADR 0237), checked only while the
 	// Instance has the operator's keys.
 	BotToken string
+	// JoinLink is the raw token of the Join link the form was opened from (ADR 0317), "" for none.
+	// It opens a closed sign-up, behind the same bot check, and the person joins its Workspace when
+	// the address is verified (at once with verification off).
+	JoinLink string
 }
 
 // SignUpResult is the answer of a Sign-up that went through. With verification required, Browser
@@ -86,6 +91,8 @@ type SignUpConfig struct {
 	// BotCheck checks the token of the bot-check widget (ADR 0237); nil, or a Guard that is off,
 	// checks nothing.
 	BotCheck *botcheck.Guard
+	// JoinLinks finds the Join link a sign-up began from (ADR 0317).
+	JoinLinks *joinlinks.Module
 }
 
 // SignUp is a person creating a User for themself with a name, an email and a password (the
@@ -119,7 +126,17 @@ type SignUpConfig struct {
 //     Workspace.
 func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
-	if err := m.requireOpenFirst(ctx); err != nil {
+	// A Join link is an Owner's allowance that opens a closed sign-up (ADR 0317): it is read here
+	// and again in the transaction that creates the User. A link that admits nobody is refused
+	// whatever the switch says, before the form is read.
+	var joinLinkID *int64
+	if in.JoinLink != "" {
+		link, err := cfg.JoinLinks.Standing(ctx, in.JoinLink)
+		if err != nil {
+			return SignUpResult{}, err
+		}
+		joinLinkID = &link.ID
+	} else if err := m.requireOpenFirst(ctx); err != nil {
 		return SignUpResult{}, err
 	}
 	if err := cfg.BotCheck.Check(ctx, botcheck.ActionSignUp, in.BotToken); err != nil {
@@ -135,7 +152,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return SignUpResult{}, err
 	}
 	if !cfg.RequireVerification {
-		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
+		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID}, in.Password)
 	}
 
 	schedule, err := cfg.Budget.TakeVerification(ctx, email.String())
@@ -148,7 +165,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	if err != nil {
 		return SignUpResult{}, err
 	}
-	usr, err := m.signUpUser(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash, SurveyDue: m.surveyDue(), Consents: consents})
+	usr, err := m.signUpUser(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash, SurveyDue: m.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID})
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -187,6 +204,21 @@ func (m *Module) requireOpen(ctx context.Context, tx *ent.Client) error {
 		return ErrSignupClosed
 	}
 	return nil
+}
+
+// requireOpenOrLink is requireOpen, which a Join link the Sign-up came from overrides (ADR 0317): the
+// link was read before, and is read again in tx, so one that ended since is refused here with
+// joinlinks.ErrJoinLinkNotFound, as it would be at the start of the Sign-up.
+func (m *Module) requireOpenOrLink(ctx context.Context, tx *ent.Client, n users.NewUser) error {
+	if n.JoinLinkID == nil {
+		return m.requireOpen(ctx, tx)
+	}
+	unscoped, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = m.signUp.JoinLinks.StandingByID(ctx, unscoped, *n.JoinLinkID)
+	return err
 }
 
 // requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a
@@ -251,7 +283,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 			return nil, fmt.Errorf("signup: %q is taken but holds no User", email)
 		}
 	}
-	return m.users.ReplaceUnverifiedPassword(ctx, users.ReplaceUnverifiedPasswordInput{UserID: usr.ID, PasswordHash: n.PasswordHash, Consents: n.Consents})
+	return m.users.ReplaceUnverifiedPassword(ctx, users.ReplaceUnverifiedPasswordInput{UserID: usr.ID, PasswordHash: n.PasswordHash, Consents: n.Consents, JoinLinkID: n.JoinLinkID})
 }
 
 // createUnverified creates the Unverified User of a new address, asking the switch once more in
@@ -259,7 +291,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	var created *ent.User
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		if err := m.requireOpen(ctx, tx); err != nil {
+		if err := m.requireOpenOrLink(ctx, tx, n); err != nil {
 			return err
 		}
 		var err error

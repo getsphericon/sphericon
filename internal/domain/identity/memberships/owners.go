@@ -92,7 +92,7 @@ func (ms *Module) SoleOwnershipIn(ctx context.Context, unscoped *ent.Unscoped, u
 	}
 	sole := SoleOwnership{Held: held}
 	for _, m := range held {
-		if IsOwner(m.Role) && len(owners[m.WorkspaceID]) == 1 {
+		if countsAsOwner(m) && len(owners[m.WorkspaceID]) == 1 {
 			sole.SoleOwned = append(sole.SoleOwned, m.WorkspaceID)
 		}
 	}

@@ -53,6 +53,7 @@ type Mutation struct {
 	send_cap                                 *int
 	addsend_cap                              *int
 	domain_join_enabled                      *bool
+	domain_join_notify                       *bool
 	require_tracker_consent                  *bool
 	link_identity_enabled                    *bool
 	link_identity_hosts                      *[]string
@@ -163,6 +164,8 @@ type Mutation struct {
 	join_domains                             map[int64]struct{}
 	removedjoin_domains                      map[int64]struct{}
 	clearedjoin_domains                      bool
+	domain_join_opener                       *int64
+	cleareddomain_join_opener                bool
 	tracking_domains                         map[int64]struct{}
 	removedtracking_domains                  map[int64]struct{}
 	clearedtracking_domains                  bool
@@ -262,6 +265,12 @@ type Mutation struct {
 	identity_secrets                         map[int64]struct{}
 	removedidentity_secrets                  map[int64]struct{}
 	clearedidentity_secrets                  bool
+	join_links                               map[int64]struct{}
+	removedjoin_links                        map[int64]struct{}
+	clearedjoin_links                        bool
+	invitation_issues                        map[int64]struct{}
+	removedinvitation_issues                 map[int64]struct{}
+	clearedinvitation_issues                 bool
 	automations                              map[int64]struct{}
 	removedautomations                       map[int64]struct{}
 	clearedautomations                       bool
@@ -1280,6 +1289,57 @@ func (m *Mutation) DomainJoinEnabled() (r bool, exists bool) {
 // ResetDomainJoinEnabled resets all changes to the "domain_join_enabled" field.
 func (m *Mutation) ResetDomainJoinEnabled() {
 	m.domain_join_enabled = nil
+}
+
+// SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
+func (m *Mutation) SetDomainJoinOpenerID(i int64) {
+	m.domain_join_opener = &i
+}
+
+// DomainJoinOpenerID returns the value of the "domain_join_opener_id" field in the mutation.
+func (m *Mutation) DomainJoinOpenerID() (r int64, exists bool) {
+	v := m.domain_join_opener
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDomainJoinOpenerID clears the value of the "domain_join_opener_id" field.
+func (m *Mutation) ClearDomainJoinOpenerID() {
+	m.domain_join_opener = nil
+	m.clearedFields[FieldDomainJoinOpenerID] = struct{}{}
+}
+
+// DomainJoinOpenerIDCleared returns if the "domain_join_opener_id" field was cleared in this mutation.
+func (m *Mutation) DomainJoinOpenerIDCleared() bool {
+	_, ok := m.clearedFields[FieldDomainJoinOpenerID]
+	return ok
+}
+
+// ResetDomainJoinOpenerID resets all changes to the "domain_join_opener_id" field.
+func (m *Mutation) ResetDomainJoinOpenerID() {
+	m.domain_join_opener = nil
+	delete(m.clearedFields, FieldDomainJoinOpenerID)
+}
+
+// SetDomainJoinNotify sets the "domain_join_notify" field.
+func (m *Mutation) SetDomainJoinNotify(b bool) {
+	m.domain_join_notify = &b
+}
+
+// DomainJoinNotify returns the value of the "domain_join_notify" field in the mutation.
+func (m *Mutation) DomainJoinNotify() (r bool, exists bool) {
+	v := m.domain_join_notify
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDomainJoinNotify resets all changes to the "domain_join_notify" field.
+func (m *Mutation) ResetDomainJoinNotify() {
+	m.domain_join_notify = nil
 }
 
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
@@ -3357,6 +3417,33 @@ func (m *Mutation) ResetJoinDomains() {
 	m.removedjoin_domains = nil
 }
 
+// ClearDomainJoinOpener clears the "domain_join_opener" edge to the Membership entity.
+func (m *Mutation) ClearDomainJoinOpener() {
+	m.cleareddomain_join_opener = true
+	m.clearedFields[FieldDomainJoinOpenerID] = struct{}{}
+}
+
+// DomainJoinOpenerCleared reports if the "domain_join_opener" edge to the Membership entity was cleared.
+func (m *Mutation) DomainJoinOpenerCleared() bool {
+	return m.DomainJoinOpenerIDCleared() || m.cleareddomain_join_opener
+}
+
+// DomainJoinOpenerIDs returns the "domain_join_opener" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DomainJoinOpenerID instead. It exists only for internal usage by the builders.
+func (m *Mutation) DomainJoinOpenerIDs() (ids []int64) {
+	if id := m.domain_join_opener; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDomainJoinOpener resets all changes to the "domain_join_opener" edge.
+func (m *Mutation) ResetDomainJoinOpener() {
+	m.domain_join_opener = nil
+	m.cleareddomain_join_opener = false
+}
+
 // AddTrackingDomainIDs adds the "tracking_domains" edge to the TrackingDomain entity by ids.
 func (m *Mutation) AddTrackingDomainIDs(ids ...int64) {
 	if m.tracking_domains == nil {
@@ -5139,6 +5226,114 @@ func (m *Mutation) ResetIdentitySecrets() {
 	m.removedidentity_secrets = nil
 }
 
+// AddJoinLinkIDs adds the "join_links" edge to the JoinLink entity by ids.
+func (m *Mutation) AddJoinLinkIDs(ids ...int64) {
+	if m.join_links == nil {
+		m.join_links = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.join_links[ids[i]] = struct{}{}
+	}
+}
+
+// ClearJoinLinks clears the "join_links" edge to the JoinLink entity.
+func (m *Mutation) ClearJoinLinks() {
+	m.clearedjoin_links = true
+}
+
+// JoinLinksCleared reports if the "join_links" edge to the JoinLink entity was cleared.
+func (m *Mutation) JoinLinksCleared() bool {
+	return m.clearedjoin_links
+}
+
+// RemoveJoinLinkIDs removes the "join_links" edge to the JoinLink entity by IDs.
+func (m *Mutation) RemoveJoinLinkIDs(ids ...int64) {
+	if m.removedjoin_links == nil {
+		m.removedjoin_links = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.join_links, ids[i])
+		m.removedjoin_links[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedJoinLinks returns the removed IDs of the "join_links" edge to the JoinLink entity.
+func (m *Mutation) RemovedJoinLinksIDs() (ids []int64) {
+	for id := range m.removedjoin_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// JoinLinksIDs returns the "join_links" edge IDs in the mutation.
+func (m *Mutation) JoinLinksIDs() (ids []int64) {
+	for id := range m.join_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetJoinLinks resets all changes to the "join_links" edge.
+func (m *Mutation) ResetJoinLinks() {
+	m.join_links = nil
+	m.clearedjoin_links = false
+	m.removedjoin_links = nil
+}
+
+// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by ids.
+func (m *Mutation) AddInvitationIssueIDs(ids ...int64) {
+	if m.invitation_issues == nil {
+		m.invitation_issues = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.invitation_issues[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInvitationIssues clears the "invitation_issues" edge to the InvitationIssue entity.
+func (m *Mutation) ClearInvitationIssues() {
+	m.clearedinvitation_issues = true
+}
+
+// InvitationIssuesCleared reports if the "invitation_issues" edge to the InvitationIssue entity was cleared.
+func (m *Mutation) InvitationIssuesCleared() bool {
+	return m.clearedinvitation_issues
+}
+
+// RemoveInvitationIssueIDs removes the "invitation_issues" edge to the InvitationIssue entity by IDs.
+func (m *Mutation) RemoveInvitationIssueIDs(ids ...int64) {
+	if m.removedinvitation_issues == nil {
+		m.removedinvitation_issues = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.invitation_issues, ids[i])
+		m.removedinvitation_issues[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInvitationIssues returns the removed IDs of the "invitation_issues" edge to the InvitationIssue entity.
+func (m *Mutation) RemovedInvitationIssuesIDs() (ids []int64) {
+	for id := range m.removedinvitation_issues {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InvitationIssuesIDs returns the "invitation_issues" edge IDs in the mutation.
+func (m *Mutation) InvitationIssuesIDs() (ids []int64) {
+	for id := range m.invitation_issues {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInvitationIssues resets all changes to the "invitation_issues" edge.
+func (m *Mutation) ResetInvitationIssues() {
+	m.invitation_issues = nil
+	m.clearedinvitation_issues = false
+	m.removedinvitation_issues = nil
+}
+
 // AddAutomationIDs adds the "automations" edge to the Automation entity by ids.
 func (m *Mutation) AddAutomationIDs(ids ...int64) {
 	if m.automations == nil {
@@ -6872,7 +7067,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 41)
+	fields := make([]string, 0, 43)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -6959,6 +7154,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.domain_join_enabled != nil {
 		fields = append(fields, FieldDomainJoinEnabled)
+	}
+	if m.domain_join_opener != nil {
+		fields = append(fields, FieldDomainJoinOpenerID)
+	}
+	if m.domain_join_notify != nil {
+		fields = append(fields, FieldDomainJoinNotify)
 	}
 	if m.require_tracker_consent != nil {
 		fields = append(fields, FieldRequireTrackerConsent)
@@ -7062,6 +7263,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SendCap()
 	case FieldDomainJoinEnabled:
 		return m.DomainJoinEnabled()
+	case FieldDomainJoinOpenerID:
+		return m.DomainJoinOpenerID()
+	case FieldDomainJoinNotify:
+		return m.DomainJoinNotify()
 	case FieldRequireTrackerConsent:
 		return m.RequireTrackerConsent()
 	case FieldLinkIdentityEnabled:
@@ -7305,6 +7510,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDomainJoinEnabled(v)
 		return nil
+	case FieldDomainJoinOpenerID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomainJoinOpenerID(v)
+		return nil
+	case FieldDomainJoinNotify:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomainJoinNotify(v)
+		return nil
 	case FieldRequireTrackerConsent:
 		v, ok := value.(bool)
 		if !ok {
@@ -7530,6 +7749,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSendCap) {
 		fields = append(fields, FieldSendCap)
 	}
+	if m.FieldCleared(FieldDomainJoinOpenerID) {
+		fields = append(fields, FieldDomainJoinOpenerID)
+	}
 	if m.FieldCleared(FieldSecondFactorRequiredAt) {
 		fields = append(fields, FieldSecondFactorRequiredAt)
 	}
@@ -7627,6 +7849,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSendCap:
 		m.ClearSendCap()
+		return nil
+	case FieldDomainJoinOpenerID:
+		m.ClearDomainJoinOpenerID()
 		return nil
 	case FieldSecondFactorRequiredAt:
 		m.ClearSecondFactorRequiredAt()
@@ -7747,6 +7972,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDomainJoinEnabled:
 		m.ResetDomainJoinEnabled()
 		return nil
+	case FieldDomainJoinOpenerID:
+		m.ResetDomainJoinOpenerID()
+		return nil
+	case FieldDomainJoinNotify:
+		m.ResetDomainJoinNotify()
+		return nil
 	case FieldRequireTrackerConsent:
 		m.ResetRequireTrackerConsent()
 		return nil
@@ -7789,7 +8020,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 100)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7885,6 +8116,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.join_domains != nil {
 		edges = append(edges, EdgeJoinDomains)
+	}
+	if m.domain_join_opener != nil {
+		edges = append(edges, EdgeDomainJoinOpener)
 	}
 	if m.tracking_domains != nil {
 		edges = append(edges, EdgeTrackingDomains)
@@ -7984,6 +8218,12 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.identity_secrets != nil {
 		edges = append(edges, EdgeIdentitySecrets)
+	}
+	if m.join_links != nil {
+		edges = append(edges, EdgeJoinLinks)
+	}
+	if m.invitation_issues != nil {
+		edges = append(edges, EdgeInvitationIssues)
 	}
 	if m.automations != nil {
 		edges = append(edges, EdgeAutomations)
@@ -8280,6 +8520,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeDomainJoinOpener:
+		if id := m.domain_join_opener; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeTrackingDomains:
 		ids := make([]ent.Value, 0, len(m.tracking_domains))
 		for id := range m.tracking_domains {
@@ -8478,6 +8722,18 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeJoinLinks:
+		ids := make([]ent.Value, 0, len(m.join_links))
+		for id := range m.join_links {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeInvitationIssues:
+		ids := make([]ent.Value, 0, len(m.invitation_issues))
+		for id := range m.invitation_issues {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomations:
 		ids := make([]ent.Value, 0, len(m.automations))
 		for id := range m.automations {
@@ -8672,7 +8928,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 100)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8867,6 +9123,12 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedidentity_secrets != nil {
 		edges = append(edges, EdgeIdentitySecrets)
+	}
+	if m.removedjoin_links != nil {
+		edges = append(edges, EdgeJoinLinks)
+	}
+	if m.removedinvitation_issues != nil {
+		edges = append(edges, EdgeInvitationIssues)
 	}
 	if m.removedautomations != nil {
 		edges = append(edges, EdgeAutomations)
@@ -9355,6 +9617,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeJoinLinks:
+		ids := make([]ent.Value, 0, len(m.removedjoin_links))
+		for id := range m.removedjoin_links {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeInvitationIssues:
+		ids := make([]ent.Value, 0, len(m.removedinvitation_issues))
+		for id := range m.removedinvitation_issues {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomations:
 		ids := make([]ent.Value, 0, len(m.removedautomations))
 		for id := range m.removedautomations {
@@ -9541,7 +9815,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 100)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9637,6 +9911,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedjoin_domains {
 		edges = append(edges, EdgeJoinDomains)
+	}
+	if m.cleareddomain_join_opener {
+		edges = append(edges, EdgeDomainJoinOpener)
 	}
 	if m.clearedtracking_domains {
 		edges = append(edges, EdgeTrackingDomains)
@@ -9736,6 +10013,12 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedidentity_secrets {
 		edges = append(edges, EdgeIdentitySecrets)
+	}
+	if m.clearedjoin_links {
+		edges = append(edges, EdgeJoinLinks)
+	}
+	if m.clearedinvitation_issues {
+		edges = append(edges, EdgeInvitationIssues)
 	}
 	if m.clearedautomations {
 		edges = append(edges, EdgeAutomations)
@@ -9904,6 +10187,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsending_domains
 	case EdgeJoinDomains:
 		return m.clearedjoin_domains
+	case EdgeDomainJoinOpener:
+		return m.cleareddomain_join_opener
 	case EdgeTrackingDomains:
 		return m.clearedtracking_domains
 	case EdgeEventSources:
@@ -9970,6 +10255,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedbrand_kits
 	case EdgeIdentitySecrets:
 		return m.clearedidentity_secrets
+	case EdgeJoinLinks:
+		return m.clearedjoin_links
+	case EdgeInvitationIssues:
+		return m.clearedinvitation_issues
 	case EdgeAutomations:
 		return m.clearedautomations
 	case EdgeAutomationVersions:
@@ -10042,6 +10331,9 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
+	case EdgeDomainJoinOpener:
+		m.ClearDomainJoinOpener()
+		return nil
 	case EdgeStanding:
 		m.ClearStanding()
 		return nil
@@ -10152,6 +10444,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeJoinDomains:
 		m.ResetJoinDomains()
 		return nil
+	case EdgeDomainJoinOpener:
+		m.ResetDomainJoinOpener()
+		return nil
 	case EdgeTrackingDomains:
 		m.ResetTrackingDomains()
 		return nil
@@ -10250,6 +10545,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeIdentitySecrets:
 		m.ResetIdentitySecrets()
+		return nil
+	case EdgeJoinLinks:
+		m.ResetJoinLinks()
+		return nil
+	case EdgeInvitationIssues:
+		m.ResetInvitationIssues()
 		return nil
 	case EdgeAutomations:
 		m.ResetAutomations()

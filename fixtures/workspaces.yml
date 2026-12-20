@@ -1178,6 +1178,7 @@
 - id: 902100 # fixture: Doomed
   revision: 1
   name: Doomed
+  domain_join_enabled: true
   collect_key: omck_test_doomed_collect_key
   postal_country: US
   postal_line1: 100 Market Street

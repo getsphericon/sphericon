@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 )
@@ -27,7 +28,7 @@ const ReminderLead = 24 * time.Hour
 func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 	now := m.now()
 	members, err := u.Membership.Query().
-		Where(membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
+		Where(access.Active(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
 		WithWorkspace().
 		All(ctx)
 	if err != nil {

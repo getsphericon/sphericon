@@ -64,7 +64,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -155,6 +157,7 @@ type WorkspaceQuery struct {
 	withTestSendReceipts               *TestSendReceiptQuery
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
+	withDomainJoinOpener               *MembershipQuery
 	withTrackingDomains                *TrackingDomainQuery
 	withEventSources                   *EventSourceQuery
 	withEventSourceInputs              *EventSourceInputQuery
@@ -188,6 +191,8 @@ type WorkspaceQuery struct {
 	withEmailTemplateTransactionalUses *EmailTemplateTransactionalUseQuery
 	withBrandKits                      *BrandKitQuery
 	withIdentitySecrets                *IdentitySecretQuery
+	withJoinLinks                      *JoinLinkQuery
+	withInvitationIssues               *InvitationIssueQuery
 	withAutomations                    *AutomationQuery
 	withAutomationVersions             *AutomationVersionQuery
 	withAutomationRuns                 *AutomationRunQuery
@@ -983,6 +988,28 @@ func (_q *WorkspaceQuery) QueryJoinDomains() *JoinDomainQuery {
 	return query
 }
 
+// QueryDomainJoinOpener chains the current query on the "domain_join_opener" edge.
+func (_q *WorkspaceQuery) QueryDomainJoinOpener() *MembershipQuery {
+	query := (&MembershipClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(membership.Table, membership.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, workspace.DomainJoinOpenerTable, workspace.DomainJoinOpenerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryTrackingDomains chains the current query on the "tracking_domains" edge.
 func (_q *WorkspaceQuery) QueryTrackingDomains() *TrackingDomainQuery {
 	query := (&TrackingDomainClient{config: _q.config}).Query()
@@ -1702,6 +1729,50 @@ func (_q *WorkspaceQuery) QueryIdentitySecrets() *IdentitySecretQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(identitysecret.Table, identitysecret.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IdentitySecretsTable, workspace.IdentitySecretsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryJoinLinks chains the current query on the "join_links" edge.
+func (_q *WorkspaceQuery) QueryJoinLinks() *JoinLinkQuery {
+	query := (&JoinLinkClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(joinlink.Table, joinlink.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.JoinLinksTable, workspace.JoinLinksColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryInvitationIssues chains the current query on the "invitation_issues" edge.
+func (_q *WorkspaceQuery) QueryInvitationIssues() *InvitationIssueQuery {
+	query := (&InvitationIssueClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(invitationissue.Table, invitationissue.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationIssuesTable, workspace.InvitationIssuesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2638,6 +2709,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withTestSendReceipts:               _q.withTestSendReceipts.Clone(),
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
+		withDomainJoinOpener:               _q.withDomainJoinOpener.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
 		withEventSources:                   _q.withEventSources.Clone(),
 		withEventSourceInputs:              _q.withEventSourceInputs.Clone(),
@@ -2671,6 +2743,8 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEmailTemplateTransactionalUses: _q.withEmailTemplateTransactionalUses.Clone(),
 		withBrandKits:                      _q.withBrandKits.Clone(),
 		withIdentitySecrets:                _q.withIdentitySecrets.Clone(),
+		withJoinLinks:                      _q.withJoinLinks.Clone(),
+		withInvitationIssues:               _q.withInvitationIssues.Clone(),
 		withAutomations:                    _q.withAutomations.Clone(),
 		withAutomationVersions:             _q.withAutomationVersions.Clone(),
 		withAutomationRuns:                 _q.withAutomationRuns.Clone(),
@@ -3073,6 +3147,17 @@ func (_q *WorkspaceQuery) WithJoinDomains(opts ...func(*JoinDomainQuery)) *Works
 	return _q
 }
 
+// WithDomainJoinOpener tells the query-builder to eager-load the nodes that are connected to
+// the "domain_join_opener" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithDomainJoinOpener(opts ...func(*MembershipQuery)) *WorkspaceQuery {
+	query := (&MembershipClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDomainJoinOpener = query
+	return _q
+}
+
 // WithTrackingDomains tells the query-builder to eager-load the nodes that are connected to
 // the "tracking_domains" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithTrackingDomains(opts ...func(*TrackingDomainQuery)) *WorkspaceQuery {
@@ -3433,6 +3518,28 @@ func (_q *WorkspaceQuery) WithIdentitySecrets(opts ...func(*IdentitySecretQuery)
 		opt(query)
 	}
 	_q.withIdentitySecrets = query
+	return _q
+}
+
+// WithJoinLinks tells the query-builder to eager-load the nodes that are connected to
+// the "join_links" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithJoinLinks(opts ...func(*JoinLinkQuery)) *WorkspaceQuery {
+	query := (&JoinLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withJoinLinks = query
+	return _q
+}
+
+// WithInvitationIssues tells the query-builder to eager-load the nodes that are connected to
+// the "invitation_issues" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithInvitationIssues(opts ...func(*InvitationIssueQuery)) *WorkspaceQuery {
+	query := (&InvitationIssueClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withInvitationIssues = query
 	return _q
 }
 
@@ -3866,7 +3973,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [98]bool{
+		loadedTypes = [101]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3900,6 +4007,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withTestSendReceipts != nil,
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
+			_q.withDomainJoinOpener != nil,
 			_q.withTrackingDomains != nil,
 			_q.withEventSources != nil,
 			_q.withEventSourceInputs != nil,
@@ -3933,6 +4041,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEmailTemplateTransactionalUses != nil,
 			_q.withBrandKits != nil,
 			_q.withIdentitySecrets != nil,
+			_q.withJoinLinks != nil,
+			_q.withInvitationIssues != nil,
 			_q.withAutomations != nil,
 			_q.withAutomationVersions != nil,
 			_q.withAutomationRuns != nil,
@@ -4227,6 +4337,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withDomainJoinOpener; query != nil {
+		if err := _q.loadDomainJoinOpener(ctx, query, nodes, nil,
+			func(n *Workspace, e *Membership) { n.Edges.DomainJoinOpener = e }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTrackingDomains; query != nil {
 		if err := _q.loadTrackingDomains(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TrackingDomains = []*TrackingDomain{} },
@@ -4483,6 +4599,20 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadIdentitySecrets(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.IdentitySecrets = []*IdentitySecret{} },
 			func(n *Workspace, e *IdentitySecret) { n.Edges.IdentitySecrets = append(n.Edges.IdentitySecrets, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withJoinLinks; query != nil {
+		if err := _q.loadJoinLinks(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.JoinLinks = []*JoinLink{} },
+			func(n *Workspace, e *JoinLink) { n.Edges.JoinLinks = append(n.Edges.JoinLinks, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withInvitationIssues; query != nil {
+		if err := _q.loadInvitationIssues(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.InvitationIssues = []*InvitationIssue{} },
+			func(n *Workspace, e *InvitationIssue) { n.Edges.InvitationIssues = append(n.Edges.InvitationIssues, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -5724,6 +5854,38 @@ func (_q *WorkspaceQuery) loadJoinDomains(ctx context.Context, query *JoinDomain
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadDomainJoinOpener(ctx context.Context, query *MembershipQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Membership)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Workspace)
+	for i := range nodes {
+		if nodes[i].DomainJoinOpenerID == nil {
+			continue
+		}
+		fk := *nodes[i].DomainJoinOpenerID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(membership.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "domain_join_opener_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadTrackingDomains(ctx context.Context, query *TrackingDomainQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *TrackingDomain)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -6699,6 +6861,66 @@ func (_q *WorkspaceQuery) loadIdentitySecrets(ctx context.Context, query *Identi
 	}
 	query.Where(predicate.IdentitySecret(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.IdentitySecretsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadJoinLinks(ctx context.Context, query *JoinLinkQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *JoinLink)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(joinlink.FieldWorkspaceID)
+	}
+	query.Where(predicate.JoinLink(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.JoinLinksColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadInvitationIssues(ctx context.Context, query *InvitationIssueQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *InvitationIssue)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(invitationissue.FieldWorkspaceID)
+	}
+	query.Where(predicate.InvitationIssue(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.InvitationIssuesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -7701,6 +7923,9 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != workspace.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withDomainJoinOpener != nil {
+			_spec.Node.AddColumnOnce(workspace.FieldDomainJoinOpenerID)
 		}
 		if _q.withConsentStater != nil {
 			_spec.Node.AddColumnOnce(workspace.FieldConsentStatedBy)

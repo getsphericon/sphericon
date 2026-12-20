@@ -48,7 +48,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 	assert.True(t, exists)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "newuser@example.com", Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newuser@example.com"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	emails, err := env.Unscoped.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).
@@ -66,12 +66,12 @@ func TestAnInvitationTakesTheAddressAsTyped(t *testing.T) {
 	params := siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 
 	created, err := owner.SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "  NewUser@Example.com ", Role: siteapi.SiteInvitableRoleMember}, params)
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"  NewUser@Example.com "}, Role: siteapi.SiteInvitableRoleMember}, params)
 	require.NoError(t, err)
-	assert.Equal(t, "newuser@example.com", string(created.Resource.Email))
+	assert.Equal(t, "newuser@example.com", string(created.Invitations[0].Resource.Email))
 
 	_, err = owner.SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "  newuser ", Role: siteapi.SiteInvitableRoleMember}, params)
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"  newuser "}, Role: siteapi.SiteInvitableRoleMember}, params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/email")
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/emails/0")
 }

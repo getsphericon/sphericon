@@ -1,0 +1,502 @@
+package site_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	entmembership "github.com/getsphericon/sphericon/ent/membership"
+	entuser "github.com/getsphericon/sphericon/ent/user"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
+)
+
+var acmeID = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+
+// makeJoinLink has c create the Join link of the Workspace, ticking "Tell me when someone joins" as
+// asked, and returns it with its raw token. A test that only needs a standing link uses a fixture's
+// (fixtures.JoinLinkAcmeToken); this is for the tests whose subject is making a link.
+func makeJoinLink(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, notifyMe bool) (link *siteapi.SiteJoinLinkResource, token string) {
+	t.Helper()
+	// test writes: creating the link is the operation under test of every caller
+	link, err := c.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: notifyMe}, siteapi.SiteJoinLinkCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	linkURL, ok := link.URL.Get()
+	require.True(t, ok, "the created link carries its URL")
+	return link, linkURL[strings.LastIndex(linkURL, "/")+1:]
+}
+
+func ownerClient(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
+	t.Helper()
+	return env.SiteActor(t, fixtures.OwnerJohnEmail)
+}
+
+// joinSignUp signs a new person up from a Join link, from a browser that is not kept, and returns
+// the token of the verification mail, "" when none was sent.
+func joinSignUp(t *testing.T, env *testhelper.TestEnv, token, email string) error {
+	t.Helper()
+	// test writes: the sign-up from a link is the operation under test: every caller asserts who is a member afterwards
+	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+		Name: "Link Joiner", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(), JoinLink: siteapi.NewOptString(token),
+	})
+	return err
+}
+
+// verifyJoiner follows the last verification mail's link and returns the person's session.
+func verifyJoiner(t *testing.T, env *testhelper.TestEnv) signedUp {
+	t.Helper()
+	_, body := lastSystemEmail(t, env)
+	// test writes: the verify link is when the Membership of a join by link is made, the operation under test
+	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+	}, siteapi.SiteAuthVerifyEmailParams{})
+	require.NoError(t, err)
+	cookie, err := http.ParseSetCookie(ok.SetCookie)
+	require.NoError(t, err)
+	return signedUp{client: env.SiteWithToken(t, cookie.Value), landing: ok.Response.LandingWorkspaceId}
+}
+
+func linkJoiner(email string) memberFacts {
+	return memberFacts{Email: email, Role: siteapi.SiteMembershipRoleMember, Source: siteapi.SiteMembershipSourceLink}
+}
+
+func TestAWorkspaceHasNoJoinLinkUntilAManagerMakesOneAndANewOneEndsTheOld(t *testing.T) {
+	env := testhelper.Setup(t)
+	// Pied Piper is a fixture Workspace with no Join link.
+	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
+	piperID := testhelper.EID[siteapi.EntityId](fixtures.PiedPiperID)
+
+	none, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: piperID})
+	require.NoError(t, err)
+	assert.False(t, none.URL.IsSet())
+
+	first, firstToken := makeJoinLink(t, dora, piperID, true)
+	read, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: piperID})
+	require.NoError(t, err)
+	assert.Equal(t, first.URL, read.URL, "the link is shown again to copy")
+	assert.True(t, read.NotifyMe.Value)
+	expires := read.ExpiresAt.Value
+	assert.WithinDuration(t, time.Now().Add(30*24*time.Hour), time.Time(expires), time.Minute)
+
+	second, secondToken := makeJoinLink(t, dora, piperID, false)
+	assert.NotEqual(t, firstToken, secondToken)
+	assert.False(t, second.NotifyMe.Value)
+	_, err = env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: firstToken})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	found, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: secondToken})
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.PiedPiperName, found.WorkspaceName)
+
+	creates := entriesNamed(t, env, fixtures.SoleOwnerDoraEmail, piperID, events.ActionJoinLinkCreate)
+	assert.Equal(t, []string{events.ActionJoinLinkCreate, events.ActionJoinLinkCreate}, actionsOf(creates), "making and replacing the link are audited")
+}
+
+func TestRevokingTheJoinLinkEndsItAndIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerClient(t, env)
+	token := fixtures.JoinLinkAcmeToken
+
+	// test writes: revoking is the operation under test
+	require.NoError(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}))
+
+	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	testhelper.SiteRefusal(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}), http.StatusNotFound)
+	revokes := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
+	assert.Equal(t, []string{events.ActionJoinLinkRevoke}, actionsOf(revokes), "only the revoke that ended a link is audited")
+}
+
+func TestAMemberWithoutMembersManageCannotMakeReadOrRevokeTheJoinLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	_, err := mary.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: acmeID})
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	_, err = mary.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceId: acmeID})
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	testhelper.SiteRefusal(t, mary.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}), http.StatusForbidden)
+}
+
+func TestASignedInVerifiedUserJoinsAtOnceAsAMemberAndAnExistingMemberJoinsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := fixtures.JoinLinkAcmeToken
+	newbie := signUp(t, env, "newbie@example.com")
+
+	// test writes: following the link while signed in is the operation under test
+	joined, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
+	require.NoError(t, err)
+	assert.Equal(t, acmeID, joined.WorkspaceId)
+	again, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
+	require.NoError(t, err)
+	assert.Equal(t, acmeID, again.WorkspaceId)
+
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionMembershipLinkJoin)
+	require.Equal(t, []string{events.ActionMembershipLinkJoin}, actionsOf(got), "the second follow joins nobody and records nothing")
+	assert.Equal(t, "New Colleague", got[0].Actor.Name.Value, "the joiner is the actor")
+	assert.Equal(t, "user", string(got[0].Actor.Kind))
+	diff := jsonOf(t, got[0].Diff.Value)
+	assert.Contains(t, diff, fmt.Sprintf(`"created_by":{"to":%d}`, fixtures.AdminAliceID), "the link's creator is in the diff")
+}
+
+func TestFollowingTheJoinLinkNeedsASession(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := fixtures.JoinLinkAcmeToken
+
+	_, err := env.SiteAnonymous(t).SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
+
+	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+}
+
+func TestAPersonSignsUpFromTheLinkJoinsWhenTheAddressIsVerifiedAndMakesNoWorkspaceOfTheirOwn(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := fixtures.JoinLinkAcmeToken
+
+	signUpErr := joinSignUp(t, env, token, "newbie@example.com")
+	require.NoError(t, signUpErr)
+	before := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com")
+	assert.Empty(t, before, "nobody is a member before the address is verified")
+	joiner := verifyJoiner(t, env)
+
+	assert.Equal(t, acmeID, joiner.landing)
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{fixtures.AcmeName}, names, "no Workspace of their own")
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
+}
+
+func TestAPersonWhoSignsUpFromTheLinkOnAnInstanceWithVerificationOffJoinsAtSignUp(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(verificationOff))
+	token := fixtures.JoinLinkAcmeToken
+
+	signUpErr := joinSignUp(t, env, token, "newbie@example.com")
+	require.NoError(t, signUpErr)
+
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
+}
+
+func TestTheLinkOpensAClosedSignUpAndNothingElseDoes(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }))
+	token := fixtures.JoinLinkAcmeToken
+
+	err := joinSignUp(t, env, "", "stranger@example.com")
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	signUpErr := joinSignUp(t, env, token, "newbie@example.com")
+	require.NoError(t, signUpErr)
+
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
+}
+
+func TestAClosedSignUpFromTheLinkStillPassesTheBotCheck(t *testing.T) {
+	env, fake := guardedEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }))
+	token := fixtures.JoinLinkAcmeToken
+	signUpFromLink := func(botToken string) *httptest.ResponseRecorder {
+		body := map[string]any{"name": "Link Joiner", "email": "bot@example.com", "password": formPassword, "joinLink": token, "signupItems": testhelper.RequiredSignupAnswers()}
+		if botToken != "" {
+			body["turnstileToken"] = botToken
+		}
+		raw, err := json.Marshal(body)
+		require.NoError(t, err)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(string(raw)))
+		req.Header.Set("Content-Type", "application/json")
+		return env.Serve(req)
+	}
+
+	refused := signUpFromLink("")
+	require.Equal(t, http.StatusBadRequest, refused.Code, refused.Body.String())
+	nobodyHolds(t, env, "bot@example.com")
+	accepted := signUpFromLink(fake.Pass("sign_up"))
+	require.Less(t, accepted.Code, 300, accepted.Body.String())
+	botMembers := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "bot@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("bot@example.com")}, botMembers)
+}
+
+// endingsOfALink are the ways Acme's standing Join link ends before a person verifies the address
+// they signed up from it with: the operations whose effect on the pending verification is under test.
+func endingsOfALink() map[string]func(t *testing.T, env *testhelper.TestEnv) {
+	return map[string]func(t *testing.T, env *testhelper.TestEnv){
+		"revoked": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			// test writes: the revocation is what ends the link, the operation whose effect on the pending verification every caller asserts
+			revokeErr := ownerClient(t, env).SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID})
+			require.NoError(t, revokeErr)
+		},
+		"replaced": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			// test writes: the replacement is what ends the link, the operation whose effect on the pending verification every caller asserts
+			makeJoinLink(t, ownerClient(t, env), acmeID, false)
+		},
+	}
+}
+
+func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedAdmitsNobody(t *testing.T) {
+	for name, endIt := range endingsOfALink() {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			token := fixtures.JoinLinkAcmeToken
+			signUpErr := joinSignUp(t, env, token, "newbie@example.com")
+			require.NoError(t, signUpErr)
+			endIt(t, env)
+
+			joiner := verifyJoiner(t, env)
+
+			members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com")
+			assert.Empty(t, members)
+			names := joiner.workspaceNames(t)
+			assert.Equal(t, []string{"Personal"}, names, "the verification stands, with a Workspace of their own")
+		})
+	}
+}
+
+func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNoAccountItWouldHaveRefused(t *testing.T) {
+	for name, endIt := range endingsOfALink() {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = true }))
+			signUpErr := joinSignUp(t, env, fixtures.JoinLinkAcmeToken, "newbie@example.com")
+			require.NoError(t, signUpErr)
+			endIt(t, env)
+			_, body := lastSystemEmail(t, env)
+
+			// test writes: following the verify link is the operation under test
+			_, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+				Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+			}, siteapi.SiteAuthVerifyEmailParams{})
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			verified, err := env.Unscoped.User.Query().Where(entuser.Email("newbie@example.com"), entuser.EmailVerifiedAtNotNil()).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, verified, "the verification was refused: they are not a User of the Instance")
+			members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com")
+			assert.Empty(t, members)
+		})
+	}
+}
+
+// resendLena asks for a fresh verification mail for LinkedUnverifiedLena, who signed up from Soylent's
+// Join link, which ended before she verified.
+func resendLena(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	// test writes: the resend is how she gets a verification mail, whose link is the operation under test
+	_, err := env.SiteAnonymous(t).SiteAuthResendVerification(t.Context(),
+		&siteapi.SiteResendVerificationInput{Email: fixtures.LinkedUnverifiedLenaEmail}, siteapi.SiteAuthResendVerificationParams{})
+	require.NoError(t, err)
+}
+
+func TestALinkThatEndedBeforeTheAddressIsVerifiedAdmitsNobodyAndOnAnOpenInstanceTheVerificationStands(t *testing.T) {
+	env := testhelper.Setup(t)
+	resendLena(t, env)
+
+	joiner := verifyJoiner(t, env)
+
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names, "an ordinary new User, admitted to no Workspace by the ended link")
+}
+
+func TestALinkThatEndedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNoAccountItWouldHaveRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = true }))
+	resendLena(t, env)
+	_, body := lastSystemEmail(t, env)
+
+	// test writes: following the verify link is the operation under test
+	_, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+	}, siteapi.SiteAuthVerifyEmailParams{})
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	lena, err := env.Unscoped.User.Query().Where(entuser.ID(fixtures.LinkedUnverifiedLenaID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Nil(t, lena.EmailVerifiedAt, "the verification was refused: she is not a User of the Instance")
+	held := workspaceNamesOf(t, env, fixtures.LinkedUnverifiedLenaEmail)
+	assert.Empty(t, held, "and holds no Workspace, Soylent's or her own")
+}
+
+func TestASuspendedWorkspaceOrOneInItsDeletionWindowAdmitsNobodyByLink(t *testing.T) {
+	t.Run("suspended", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		token := fixtures.JoinLinkFrozenToken
+
+		_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
+
+		testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		testhelper.SiteRefusal(t, joinSignUp(t, env, token, "newbie@example.com"), http.StatusNotFound)
+	})
+	t.Run("in its deletion window", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		token := fixtures.JoinLinkDoomedToken
+
+		_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
+
+		testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		testhelper.SiteRefusal(t, joinSignUp(t, env, token, "newbie@example.com"), http.StatusNotFound)
+	})
+}
+
+func TestADeactivatedMemberFollowingTheLinkIsNotAdmittedAndToldWhy(t *testing.T) {
+	env := testhelper.Setup(t)
+	lou := env.SiteActor(t, fixtures.InitechLapsedLouEmail)
+
+	_, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
+
+	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	assert.Equal(t, "Your access to this Workspace was removed. Ask an Owner or Admin.", problem.Detail.Value)
+	ids := workspaceIDs(t, lou)
+	assert.NotContains(t, ids, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
+}
+
+func TestAJoinByLinkSendsTheNoticeToTheCreatorWhoTickedItAndNobodyElse(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := fixtures.JoinLinkAcmeToken
+	signUpErr := joinSignUp(t, env, token, "newbie@example.com")
+	require.NoError(t, signUpErr)
+	verifyJoiner(t, env)
+
+	notices := joinNotices(env, fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail)
+	assert.Equal(t, []string{"Link Joiner joined " + fixtures.AcmeName}, notices[fixtures.AdminAliceEmail])
+	assert.Empty(t, notices[fixtures.OwnerJohnEmail], "another manager is not told")
+	assert.Contains(t, env.SystemMail.To(fixtures.AdminAliceEmail)[0].Text, "the join link")
+	for _, m := range env.SystemMail.To("newbie@example.com") {
+		assert.NotContains(t, m.Text, "joined", "the joiner is told nothing of their own join")
+	}
+}
+
+func TestNobodyIsToldOfAJoinByLinkWhenTheBoxWasUnticked(t *testing.T) {
+	env := testhelper.Setup(t)
+	signUpErr := joinSignUp(t, env, fixtures.JoinLinkGlobexToken, "newbie@example.com")
+	require.NoError(t, signUpErr)
+	verifyJoiner(t, env)
+
+	assert.Empty(t, joinNotices(env, fixtures.OwnerJaneEmail))
+}
+
+func TestTheNoticeOfAJoinByLinkGoesToTheCreatorOfTheLinkTheyJoinedByNotOfTheCurrentOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	early := signUp(t, env, "early@example.com")
+	// test writes: following the link while signed in is the join the Notice is about
+	_, err := early.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkAcmeToken})
+	require.NoError(t, err)
+	// John replaces Alice's link before the Notice of that join is worked.
+	makeJoinLink(t, ownerClient(t, env), acmeID, true)
+
+	notices := joinNotices(env, fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail)
+
+	assert.Equal(t, []string{"New Colleague joined " + fixtures.AcmeName}, notices[fixtures.AdminAliceEmail], "Alice made the link they joined by")
+	assert.Empty(t, notices[fixtures.OwnerJohnEmail], "John made the link standing now, not the one they joined by")
+}
+
+func TestNobodyIsToldOfAJoinByLinkWhenItsCreatorHasLostAccess(t *testing.T) {
+	env := testhelper.Setup(t)
+	signUpErr := joinSignUp(t, env, fixtures.JoinLinkInitechToken, "newbie@example.com")
+	require.NoError(t, signUpErr)
+	verifyJoiner(t, env)
+
+	assert.Empty(t, joinNotices(env, fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenEmail, fixtures.InitechAdminAdaEmail, fixtures.InitechLapsedLouEmail))
+}
+
+// signInFromJoinLink is the round trip of a person who follows a Join link and chooses the provider
+// (`start` carries the link's token), answered by the callback itself.
+func signInFromJoinLink(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, token string) testhelper.Reply {
+	t.Helper()
+	resp := b.Get(t, signinStartPath+"?"+url.Values{"join": {token}}.Encode())
+	require.Equal(t, http.StatusFound, resp.StatusCode)
+	return b.AnswerPending(t, b.Get(t, fake.Authorize(t, resp.Header.Get("Location"), who)))
+}
+
+func TestANewPersonJoinsByLinkThroughASignInProviderOnAClosedInstanceAndMakesNoWorkspaceOfTheirOwn(t *testing.T) {
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	token := fixtures.JoinLinkAcmeToken
+	b := env.NewRedirectBrowser(t)
+
+	resp := signInFromJoinLink(t, fake, b, newcomer, token)
+
+	assert.Equal(t, "/", resp.Header.Get("Location"))
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), newcomer.Email))
+	assert.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, members)
+	names := workspaceNamesOf(t, env, newcomer.Email)
+	assert.Equal(t, []string{fixtures.AcmeName}, names, "only the Workspace they joined")
+}
+
+func TestAnExistingUserJoinsByLinkThroughASignInProvider(t *testing.T) {
+	env, fake := signinEnv(t)
+	token := fixtures.JoinLinkAcmeToken
+	b := env.NewRedirectBrowser(t)
+	signInWith(t, fake, b, newcomer, "")
+	before := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), newcomer.Email)
+	require.Empty(t, before)
+
+	signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)
+
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), newcomer.Email))
+	assert.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, members)
+}
+
+func TestAProviderSignInFromAnEndedLinkIsRefusedAndCreatesNothing(t *testing.T) {
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	token := fixtures.JoinLinkSoylentEndedToken
+
+	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)
+
+	code := refusalCode(t, resp, "/join/"+token)
+	assert.Equal(t, signinreason.JoinLinkInvalid, code)
+	exists := userExists(t, env, newcomer.Email)
+	assert.False(t, exists)
+}
+
+func TestAProviderSignInFromTheLinkOfADeactivatedMemberIsRefused(t *testing.T) {
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	owner := ownerClient(t, env)
+	token := fixtures.JoinLinkAcmeToken
+	signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)
+	joined := acmeMembersNamed(acmeMembers(t, owner), newcomer.Email)
+	require.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, membershipFacts(joined))
+	// test writes: the Deactivation is the state under test
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, ID: joined[0].ID})
+	require.NoError(t, err)
+
+	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)
+
+	code := refusalCode(t, resp, "/join/"+token)
+	assert.Equal(t, signinreason.AccessRemoved, code)
+}
+
+// actionsOf is the actions of Audit entries, in order.
+func actionsOf(entries []siteapi.AuditEntryResource) []string {
+	return lo.Map(entries, func(e siteapi.AuditEntryResource, _ int) string { return string(e.Action) })
+}
+
+// jsonOf is the JSON of an Audit entry's diff.
+func jsonOf(t *testing.T, v any) string {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	require.NoError(t, err)
+	return string(raw)
+}
+
+// workspaceNamesOf is the names of the Workspaces the person with the address holds a Membership in.
+func workspaceNamesOf(t *testing.T, env *testhelper.TestEnv, email string) []string {
+	t.Helper()
+	members, err := env.Unscoped.Membership.Query().
+		Where(entmembership.HasUserWith(entuser.Email(emailaddress.Address(email)))).
+		WithWorkspace().
+		All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(members, func(m *ent.Membership, _ int) string { return m.Edges.Workspace.Name })
+}

@@ -60,7 +60,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -483,6 +485,34 @@ func (_c *WorkspaceCreate) SetDomainJoinEnabled(v bool) *WorkspaceCreate {
 func (_c *WorkspaceCreate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceCreate {
 	if v != nil {
 		_c.SetDomainJoinEnabled(*v)
+	}
+	return _c
+}
+
+// SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
+func (_c *WorkspaceCreate) SetDomainJoinOpenerID(v int64) *WorkspaceCreate {
+	_c.mutation.SetDomainJoinOpenerID(v)
+	return _c
+}
+
+// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceCreate {
+	if v != nil {
+		_c.SetDomainJoinOpenerID(*v)
+	}
+	return _c
+}
+
+// SetDomainJoinNotify sets the "domain_join_notify" field.
+func (_c *WorkspaceCreate) SetDomainJoinNotify(v bool) *WorkspaceCreate {
+	_c.mutation.SetDomainJoinNotify(v)
+	return _c
+}
+
+// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableDomainJoinNotify(v *bool) *WorkspaceCreate {
+	if v != nil {
+		_c.SetDomainJoinNotify(*v)
 	}
 	return _c
 }
@@ -1133,6 +1163,11 @@ func (_c *WorkspaceCreate) AddJoinDomains(v ...*JoinDomain) *WorkspaceCreate {
 	return _c.AddJoinDomainIDs(ids...)
 }
 
+// SetDomainJoinOpener sets the "domain_join_opener" edge to the Membership entity.
+func (_c *WorkspaceCreate) SetDomainJoinOpener(v *Membership) *WorkspaceCreate {
+	return _c.SetDomainJoinOpenerID(v.ID)
+}
+
 // AddTrackingDomainIDs adds the "tracking_domains" edge to the TrackingDomain entity by IDs.
 func (_c *WorkspaceCreate) AddTrackingDomainIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddTrackingDomainIDs(ids...)
@@ -1626,6 +1661,36 @@ func (_c *WorkspaceCreate) AddIdentitySecrets(v ...*IdentitySecret) *WorkspaceCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddIdentitySecretIDs(ids...)
+}
+
+// AddJoinLinkIDs adds the "join_links" edge to the JoinLink entity by IDs.
+func (_c *WorkspaceCreate) AddJoinLinkIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddJoinLinkIDs(ids...)
+	return _c
+}
+
+// AddJoinLinks adds the "join_links" edges to the JoinLink entity.
+func (_c *WorkspaceCreate) AddJoinLinks(v ...*JoinLink) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddJoinLinkIDs(ids...)
+}
+
+// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by IDs.
+func (_c *WorkspaceCreate) AddInvitationIssueIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddInvitationIssueIDs(ids...)
+	return _c
+}
+
+// AddInvitationIssues adds the "invitation_issues" edges to the InvitationIssue entity.
+func (_c *WorkspaceCreate) AddInvitationIssues(v ...*InvitationIssue) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddInvitationIssueIDs(ids...)
 }
 
 // AddAutomationIDs adds the "automations" edge to the Automation entity by IDs.
@@ -2171,6 +2236,10 @@ func (_c *WorkspaceCreate) defaults() {
 		v := workspace.DefaultDomainJoinEnabled
 		_c.mutation.SetDomainJoinEnabled(v)
 	}
+	if _, ok := _c.mutation.DomainJoinNotify(); !ok {
+		v := workspace.DefaultDomainJoinNotify
+		_c.mutation.SetDomainJoinNotify(v)
+	}
 	if _, ok := _c.mutation.RequireTrackerConsent(); !ok {
 		v := workspace.DefaultRequireTrackerConsent
 		_c.mutation.SetRequireTrackerConsent(v)
@@ -2317,6 +2386,9 @@ func (_c *WorkspaceCreate) check() error {
 	}
 	if _, ok := _c.mutation.DomainJoinEnabled(); !ok {
 		return &ValidationError{Name: "domain_join_enabled", err: errors.New(`ent: missing required field "Workspace.domain_join_enabled"`)}
+	}
+	if _, ok := _c.mutation.DomainJoinNotify(); !ok {
+		return &ValidationError{Name: "domain_join_notify", err: errors.New(`ent: missing required field "Workspace.domain_join_notify"`)}
 	}
 	if _, ok := _c.mutation.RequireTrackerConsent(); !ok {
 		return &ValidationError{Name: "require_tracker_consent", err: errors.New(`ent: missing required field "Workspace.require_tracker_consent"`)}
@@ -2478,6 +2550,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
 		_node.DomainJoinEnabled = value
+	}
+	if value, ok := _c.mutation.DomainJoinNotify(); ok {
+		_spec.SetField(workspace.FieldDomainJoinNotify, field.TypeBool, value)
+		_node.DomainJoinNotify = value
 	}
 	if value, ok := _c.mutation.RequireTrackerConsent(); ok {
 		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
@@ -3039,6 +3115,23 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.DomainJoinOpenerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.DomainJoinOpenerTable,
+			Columns: []string{workspace.DomainJoinOpenerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.DomainJoinOpenerID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.TrackingDomainsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -3560,6 +3653,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(identitysecret.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.JoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.JoinLinksTable,
+			Columns: []string{workspace.JoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.InvitationIssuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.InvitationIssuesTable,
+			Columns: []string{workspace.InvitationIssuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationissue.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -147,9 +148,10 @@ func Permissions(role memberrole.Role) []Permission {
 
 // HoldersOf is the Memberships whose Role holds the Permission p: the query form of Allows, for an
 // operation that finds its Workspace through the caller's Membership rather than by a workspaceId
-// (restoring a deleted Workspace). A Permission outside the table has no row and so no Roles,
+// (restoring a deleted Workspace), of the members with access: a Deactivated member holds nothing
+// (ADR 0318). A Permission outside the table has no row and so no Roles,
 // which ent renders as a false predicate: no Membership holds it.
 func HoldersOf(p Permission) predicate.Membership {
 	g, _ := grantOf(p)
-	return membership.RoleIn(g.roles...)
+	return membership.And(membership.RoleIn(g.roles...), access.Active())
 }

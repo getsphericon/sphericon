@@ -146,6 +146,16 @@ func (Workspace) Fields() []ent.Field {
 		field.Bool("domain_join_enabled").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// The Membership that turned Domain join on last (ADR 0317), and whether it asked to be told
+		// of each person who joins by domain ("Tell me when someone joins", ticked by default). Both
+		// are written with the switch, so a Workspace that never had it on holds false. The Membership is cleared when that member leaves, so nobody
+		// is told after that.
+		field.Int64("domain_join_opener_id").
+			Optional().
+			Nillable(),
+		field.Bool("domain_join_notify").
+			Annotations(Attribute(reasonSetting)).
+			Default(false),
 		// Require a site grant before tracking when the site has reported no choice (ADR 0296).
 		field.Bool("require_tracker_consent").
 			Annotations(Attribute(reasonSetting)).
@@ -249,6 +259,10 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("test_send_receipts", TestSendReceipt.Type),
 		edge.To("sending_domains", SendingDomain.Type),
 		edge.To("join_domains", JoinDomain.Type),
+		edge.To("domain_join_opener", Membership.Type).
+			Field("domain_join_opener_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("tracking_domains", TrackingDomain.Type),
 		edge.To("event_sources", EventSource.Type),
 		edge.To("event_source_inputs", EventSourceInput.Type),
@@ -283,6 +297,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("email_template_transactional_uses", EmailTemplateTransactionalUse.Type),
 		edge.To("brand_kits", BrandKit.Type),
 		edge.To("identity_secrets", IdentitySecret.Type),
+		edge.To("join_links", JoinLink.Type),
+		edge.To("invitation_issues", InvitationIssue.Type),
 		edge.To("automations", Automation.Type),
 		edge.To("automation_versions", AutomationVersion.Type),
 		edge.To("automation_runs", AutomationRun.Type),
@@ -326,5 +342,7 @@ func (Workspace) Indexes() []ent.Index {
 	return []ent.Index{
 		// Backs the key to the User who stated the Consent statement.
 		index.Fields("consent_stated_by"),
+		// Backs the key to the Membership that turned Domain join on (ADR 0317).
+		index.Fields("domain_join_opener_id"),
 	}
 }

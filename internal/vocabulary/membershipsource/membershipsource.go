@@ -13,6 +13,7 @@ const (
 	Creator    Source = "creator"
 	Invitation Source = "invitation"
 	Domain     Source = "domain"
+	Link       Source = "link"
 )
 
 // sourceOrder is every Source, in the order of the closed list.
@@ -20,6 +21,7 @@ var sourceOrder = closedset.Order[Source]{
 	Creator:    0,
 	Invitation: 1,
 	Domain:     2,
+	Link:       3,
 }
 
 // Values is every Source as a string, for the ent enum columns typed with it.

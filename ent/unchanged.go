@@ -433,6 +433,7 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
+		case "domain_join_opener":
 		case "consent_stater":
 		default:
 			return nil, false

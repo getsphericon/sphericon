@@ -1,5 +1,5 @@
-import { EmptyState, Menu, Select } from '@mantine/core'
-import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
+import { Badge, Group, EmptyState, Menu, Select } from '@mantine/core'
+import { IconShieldOff, IconTrash, IconUserCheck, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -8,8 +8,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
+  siteMembershipsDeactivateMutation,
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
+  siteMembershipsReactivateMutation,
   siteMembershipsResetSecondFactorMutation,
   siteMembershipsUpdateMutation,
   siteUserGetMeOptions,
@@ -25,7 +27,7 @@ const MEMBER_ROLES = zSiteMembershipRole.options
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const confirmRemove = useConfirmation()
+  const confirm = useConfirmation()
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
 
@@ -35,13 +37,34 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     errorTitle: t(($) => $.settings.members.roleUpdateError),
   })
 
-  const onRemove = useDeleteResource({
+  // Deactivation keeps the Membership and takes the access away; the member comes back by a
+  // Reactivation, so it takes the simple confirmation (ADR 0318).
+  const deactivateMutation = useResourceMutation({
+    mutation: siteMembershipsDeactivateMutation(),
+    successMessage: t(($) => $.settings.members.deactivated),
+    errorTitle: t(($) => $.settings.members.deactivateError),
+  })
+  const onDeactivate = (id: string) =>
+    confirm({
+      title: t(($) => $.settings.members.deactivateConfirmTitle),
+      description: t(($) => $.settings.members.deactivateConfirmDescription),
+      confirmLabel: t(($) => $.settings.members.deactivate),
+      onConfirm: () => deactivateMutation.mutate({ path: { workspaceId, id } }),
+    })
+
+  const onDeleteForGood = useDeleteResource({
     mutation: siteMembershipsDeleteMutation(),
     workspaceId,
-    successMessage: t(($) => $.settings.members.removed),
-    errorTitle: t(($) => $.settings.members.removeError),
-    title: t(($) => $.settings.members.removeConfirmTitle),
-    consequence: t(($) => $.settings.members.removeConfirmDescription),
+    successMessage: t(($) => $.settings.members.deletedForGood),
+    errorTitle: t(($) => $.settings.members.deleteForGoodError),
+    title: t(($) => $.settings.members.deleteForGoodConfirmTitle),
+    consequence: t(($) => $.settings.members.deleteForGoodConfirmDescription),
+  })
+
+  const reactivateMutation = useResourceMutation({
+    mutation: siteMembershipsReactivateMutation(),
+    successMessage: t(($) => $.settings.members.reactivated),
+    errorTitle: t(($) => $.settings.members.reactivateError),
   })
 
   const resetMutation = useResourceMutation({
@@ -51,7 +74,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
   })
 
   const onResetSecondFactor = (id: string) =>
-    confirmRemove({
+    confirm({
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
@@ -73,7 +96,9 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
           roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
         }
         onResetSecondFactor={onResetSecondFactor}
-        onRemove={onRemove}
+        onDeactivate={onDeactivate}
+        onReactivate={(id) => reactivateMutation.mutate({ path: { workspaceId, id } })}
+        onDeleteForGood={onDeleteForGood}
       />
     </QueryBoundary>
   )
@@ -85,7 +110,9 @@ function MembersTable({
   roleChange,
   onChangeRole,
   onResetSecondFactor,
-  onRemove,
+  onDeactivate,
+  onReactivate,
+  onDeleteForGood,
 }: {
   workspaceId: string
   canManage: boolean
@@ -94,7 +121,9 @@ function MembersTable({
   roleChange: { id: string; role: SiteMembershipRole } | null
   onChangeRole: (id: string, role: SiteMembershipRole) => void
   onResetSecondFactor: (id: string) => void
-  onRemove: (id: string) => void
+  onDeactivate: (id: string) => void
+  onReactivate: (id: string) => void
+  onDeleteForGood: (id: string) => void
 }) {
   const { t } = useTranslation()
   const listOptions = siteMembershipsListOptions({ path: { workspaceId } })
@@ -112,6 +141,17 @@ function MembersTable({
         {
           accessorKey: 'name',
           header: t(($) => $.settings.members.nameHeader),
+          cell: ({ row: { original: record } }) =>
+            record.deactivatedAt === null ? (
+              record.name
+            ) : (
+              <Group gap="xs">
+                {record.name}
+                <Badge color="gray" variant="light">
+                  {t(($) => $.settings.members.deactivatedBadge)}
+                </Badge>
+              </Group>
+            ),
         },
         {
           accessorKey: 'email',
@@ -121,7 +161,8 @@ function MembersTable({
           accessorKey: 'role',
           header: t(($) => $.settings.members.roleLabel),
           cell: ({ row: { original: record } }) => {
-            if (!canManage) {
+            // A Deactivated member's Role cannot be changed.
+            if (!canManage || record.deactivatedAt !== null) {
               return record.role
             }
             // While the change is saved the row shows the chosen Role, locked, with a loader.
@@ -156,6 +197,25 @@ function MembersTable({
           header: '',
           meta: { type: 'actions' },
           cell: ({ row: { original: record } }) => {
+            if (record.deactivatedAt !== null) {
+              return canManage ? (
+                <RowActionsMenu>
+                  <Menu.Item
+                    leftSection={<IconUserCheck size={16} />}
+                    onClick={() => onReactivate(record.id)}
+                  >
+                    {t(($) => $.settings.members.reactivate)}
+                  </Menu.Item>
+                  <Menu.Divider />
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    onClick={() => onDeleteForGood(record.id)}
+                  >
+                    {t(($) => $.settings.members.deleteForGood)}
+                  </Menu.Item>
+                </RowActionsMenu>
+              ) : null
+            }
             const canReset = canResetSecondFactor && record.userId !== me.id
             return canManage || canReset ? (
               <RowActionsMenu>
@@ -171,9 +231,9 @@ function MembersTable({
                 {canManage ? (
                   <Menu.Item
                     leftSection={<IconUserMinus size={16} />}
-                    onClick={() => onRemove(record.id)}
+                    onClick={() => onDeactivate(record.id)}
                   >
-                    {t(($) => $.settings.members.remove)}
+                    {t(($) => $.settings.members.deactivate)}
                   </Menu.Item>
                 ) : null}
               </RowActionsMenu>

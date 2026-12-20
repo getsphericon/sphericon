@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
@@ -28,6 +29,8 @@ type SignInConfig struct {
 	Providers *signinprovider.Providers
 	// Invitations finds the pending Invitation a flow began from.
 	Invitations *invitations.Module
+	// JoinLinks finds the Join link a flow began from (ADR 0317).
+	JoinLinks *joinlinks.Module
 	// SignupItems says whether the Instance asks Sign-up items (ADR 0062).
 	SignupItems *signupitems.Module
 }
@@ -125,6 +128,16 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 			return nil, err
 		}
 	}
+	var link *ent.JoinLink
+	if flow.JoinLink != "" {
+		link, err = cfg.JoinLinks.Standing(ctx, flow.JoinLink)
+		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
+			return nil, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	asked, err := cfg.SignupItems.Asked(ctx)
 	if err != nil {
 		return nil, err
@@ -136,6 +149,7 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 		Name:                profile.Name,
 		TrustFailure:        cfg.Providers.Trust(flow.Provider, profile),
 		Invitation:          invite,
+		JoinLink:            link,
 		SurveyDue:           m.surveyDue(),
 		SignupItemsInEffect: asked,
 	})
@@ -232,6 +246,9 @@ func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, ses
 // one who controls it. An Unverified User's address is taken over: the provider's proof
 // wins, the User becomes Verified, the pending password goes, a pending Invitation stays.
 func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
+	if in.JoinLink != nil {
+		return m.signInByJoinLink(ctx, in)
+	}
 	if in.Invitation == nil {
 		return m.signIn(ctx, in)
 	}
@@ -258,6 +275,34 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 	// The provider's proof of the address is the session proof AcceptInvitation asks of a
 	// Verified User.
 	if err := m.users.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: signedIn.User.Email}); err != nil {
+		return nil, err
+	}
+	return signedIn, nil
+}
+
+// signInByJoinLink is a sign-in that began from a Join link (ADR 0317): the link opens a closed
+// sign-up, a User the sign-in creates or takes over joins the Workspace in the transaction that
+// proves their address (the link is carried to it as the User's pending Join link), and a User it
+// signs in joins it now, the provider's proof of the address being the session proof a Verified
+// User's follow needs. A Deactivated member is not admitted (users.ErrAccessRemoved), and a link
+// that admits nobody by now refuses the sign-in.
+func (m *Module) signInByJoinLink(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
+	in.SurveyDue = false
+	signedIn, err := m.signIn(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	if signedIn.Pending != nil {
+		// The pending sign-up keeps the Join link, which its completion joins by.
+		return signedIn, nil
+	}
+	_, err = m.users.JoinByLinkID(ctx, signedIn.User, in.JoinLink.ID)
+	switch {
+	case errors.Is(err, joinlinks.ErrJoinLinkNotFound):
+		return nil, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
+	case errors.Is(err, users.ErrAccessRemoved):
+		return nil, &users.SigninRefusedError{Reason: signinreason.AccessRemoved}
+	case err != nil:
 		return nil, err
 	}
 	return signedIn, nil
@@ -372,7 +417,7 @@ func lostRace(err error) bool {
 // Sign-up does when its link is followed (ADR 0030). The User has no password: the
 // provider proved the address, so no mail is sent. Its email is proven now.
 func (m *Module) createFromProvider(ctx context.Context, in users.ProviderLogin) (*ent.User, error) {
-	created, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+	created, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		usr, err := m.users.CreateProviderUserIn(ctx, tx, in)
 		return m.provedIn(ctx, tx, usr, err)
 	})
@@ -385,7 +430,7 @@ func (m *Module) createFromProvider(ctx context.Context, in users.ProviderLogin)
 // give it. A pending Invitation to the address is not touched. users.ErrAlreadyVerified when the
 // User is no longer Unverified.
 func (m *Module) takeOver(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
-	taken, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+	taken, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		usr, err := m.users.TakeOverIn(ctx, tx, holderID, in)
 		return m.provedIn(ctx, tx, usr, err)
 	})
@@ -419,7 +464,7 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 	}
 	in := users.CompletePendingSignupInput{ID: id, Consents: consents, SurveyDue: m.surveyDue()}
 	var taken *ent.PendingSignup
-	completed, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+	completed, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		// The decision, the switch included, is taken again in the transaction that creates the
 		// User: a sign-up closed while the person answered the items is respected (ADR 0237).
 		done, err := m.users.CompletePendingSignupIn(ctx, tx, in)

@@ -1375,8 +1375,13 @@ const (
 	AuditActionConnectionOrderEventRetry     AuditAction = "connection.order_event_retry"
 	AuditActionConnectionAuthorizationUpdate AuditAction = "connection.authorization_update"
 	AuditActionMembershipUpdate              AuditAction = "membership.update"
+	AuditActionMembershipDeactivate          AuditAction = "membership.deactivate"
+	AuditActionMembershipReactivate          AuditAction = "membership.reactivate"
 	AuditActionMembershipDelete              AuditAction = "membership.delete"
 	AuditActionMembershipDomainJoin          AuditAction = "membership.domain_join"
+	AuditActionMembershipLinkJoin            AuditAction = "membership.link_join"
+	AuditActionJoinLinkCreate                AuditAction = "join_link.create"
+	AuditActionJoinLinkRevoke                AuditAction = "join_link.revoke"
 	AuditActionInvitationCreate              AuditAction = "invitation.create"
 	AuditActionInvitationAccept              AuditAction = "invitation.accept"
 	AuditActionInvitationRevoke              AuditAction = "invitation.revoke"
@@ -1509,8 +1514,13 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionOrderEventRetry,
 		AuditActionConnectionAuthorizationUpdate,
 		AuditActionMembershipUpdate,
+		AuditActionMembershipDeactivate,
+		AuditActionMembershipReactivate,
 		AuditActionMembershipDelete,
 		AuditActionMembershipDomainJoin,
+		AuditActionMembershipLinkJoin,
+		AuditActionJoinLinkCreate,
+		AuditActionJoinLinkRevoke,
 		AuditActionInvitationCreate,
 		AuditActionInvitationAccept,
 		AuditActionInvitationRevoke,
@@ -1649,9 +1659,19 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionMembershipUpdate:
 		return []byte(s), nil
+	case AuditActionMembershipDeactivate:
+		return []byte(s), nil
+	case AuditActionMembershipReactivate:
+		return []byte(s), nil
 	case AuditActionMembershipDelete:
 		return []byte(s), nil
 	case AuditActionMembershipDomainJoin:
+		return []byte(s), nil
+	case AuditActionMembershipLinkJoin:
+		return []byte(s), nil
+	case AuditActionJoinLinkCreate:
+		return []byte(s), nil
+	case AuditActionJoinLinkRevoke:
 		return []byte(s), nil
 	case AuditActionInvitationCreate:
 		return []byte(s), nil
@@ -1920,11 +1940,26 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
 		return nil
+	case AuditActionMembershipDeactivate:
+		*s = AuditActionMembershipDeactivate
+		return nil
+	case AuditActionMembershipReactivate:
+		*s = AuditActionMembershipReactivate
+		return nil
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
 		return nil
 	case AuditActionMembershipDomainJoin:
 		*s = AuditActionMembershipDomainJoin
+		return nil
+	case AuditActionMembershipLinkJoin:
+		*s = AuditActionMembershipLinkJoin
+		return nil
+	case AuditActionJoinLinkCreate:
+		*s = AuditActionJoinLinkCreate
+		return nil
+	case AuditActionJoinLinkRevoke:
+		*s = AuditActionJoinLinkRevoke
 		return nil
 	case AuditActionInvitationCreate:
 		*s = AuditActionInvitationCreate
@@ -75555,18 +75590,19 @@ func (s *SiteCreateIntegrationInput) SetInbound(val OptNilSiteInboundInput) {
 	s.Inbound = val
 }
 
-// Invite an email address to the workspace.
+// Invite email addresses to the workspace, all with one role.
 // Ref: #/components/schemas/SiteCreateInvitationInput
 type SiteCreateInvitationInput struct {
-	// The address to invite, as typed. The schema checks no format: the server trims and lowercases it,
-	// and refuses it (400) unless it is a single plain address.
-	Email string            `json:"email"`
-	Role  SiteInvitableRole `json:"role"`
+	// The addresses to invite, as typed. The schema checks no format: the server trims and lowercases
+	// each, and refuses the whole request (400) on the index of the first that is not a single plain
+	// address (`emails[2]`). Addresses equal after normalization count once.
+	Emails []SiteInvitationAddress `json:"emails"`
+	Role   SiteInvitableRole       `json:"role"`
 }
 
-// GetEmail returns the value of Email.
-func (s *SiteCreateInvitationInput) GetEmail() string {
-	return s.Email
+// GetEmails returns the value of Emails.
+func (s *SiteCreateInvitationInput) GetEmails() []SiteInvitationAddress {
+	return s.Emails
 }
 
 // GetRole returns the value of Role.
@@ -75574,9 +75610,9 @@ func (s *SiteCreateInvitationInput) GetRole() SiteInvitableRole {
 	return s.Role
 }
 
-// SetEmail sets the value of Email.
-func (s *SiteCreateInvitationInput) SetEmail(val string) {
-	s.Email = val
+// SetEmails sets the value of Emails.
+func (s *SiteCreateInvitationInput) SetEmails(val []SiteInvitationAddress) {
+	s.Emails = val
 }
 
 // SetRole sets the value of Role.
@@ -75584,32 +75620,49 @@ func (s *SiteCreateInvitationInput) SetRole(val SiteInvitableRole) {
 	s.Role = val
 }
 
-// Invite creation result. `inviteUrl` is the one-time accept link — shown so the UI can offer "copy
-// link"; an email is also sent best-effort.
-// Ref: #/components/schemas/SiteCreateInvitationResponse
-type SiteCreateInvitationResponse struct {
-	InviteUrl string                 `json:"inviteUrl"`
-	Resource  SiteInvitationResource `json:"resource"`
+// What an invite came to: each address invited with its link to copy, and the addresses skipped.
+// Ref: #/components/schemas/SiteCreateInvitationsResponse
+type SiteCreateInvitationsResponse struct {
+	Invitations []SiteIssuedInvitation  `json:"invitations"`
+	Skipped     []SiteSkippedInvitation `json:"skipped"`
 }
 
-// GetInviteUrl returns the value of InviteUrl.
-func (s *SiteCreateInvitationResponse) GetInviteUrl() string {
-	return s.InviteUrl
+// GetInvitations returns the value of Invitations.
+func (s *SiteCreateInvitationsResponse) GetInvitations() []SiteIssuedInvitation {
+	return s.Invitations
 }
 
-// GetResource returns the value of Resource.
-func (s *SiteCreateInvitationResponse) GetResource() SiteInvitationResource {
-	return s.Resource
+// GetSkipped returns the value of Skipped.
+func (s *SiteCreateInvitationsResponse) GetSkipped() []SiteSkippedInvitation {
+	return s.Skipped
 }
 
-// SetInviteUrl sets the value of InviteUrl.
-func (s *SiteCreateInvitationResponse) SetInviteUrl(val string) {
-	s.InviteUrl = val
+// SetInvitations sets the value of Invitations.
+func (s *SiteCreateInvitationsResponse) SetInvitations(val []SiteIssuedInvitation) {
+	s.Invitations = val
 }
 
-// SetResource sets the value of Resource.
-func (s *SiteCreateInvitationResponse) SetResource(val SiteInvitationResource) {
-	s.Resource = val
+// SetSkipped sets the value of Skipped.
+func (s *SiteCreateInvitationsResponse) SetSkipped(val []SiteSkippedInvitation) {
+	s.Skipped = val
+}
+
+// Make the Join link.
+// Ref: #/components/schemas/SiteCreateJoinLinkInput
+type SiteCreateJoinLinkInput struct {
+	// "Tell me when someone joins": whether the caller, who makes the link, is told of each person who
+	// joins by it, while they are an active member. The workspace keeps it with the link.
+	NotifyMe bool `json:"notifyMe"`
+}
+
+// GetNotifyMe returns the value of NotifyMe.
+func (s *SiteCreateJoinLinkInput) GetNotifyMe() bool {
+	return s.NotifyMe
+}
+
+// SetNotifyMe sets the value of NotifyMe.
+func (s *SiteCreateJoinLinkInput) SetNotifyMe(val bool) {
+	s.NotifyMe = val
 }
 
 // Mint a Personal token of the caller's own.
@@ -76496,6 +76549,9 @@ type SiteDomainJoinResource struct {
 	// On: a User who proves an address on one of the Workspace's verified Join domains becomes a member.
 	// Off by default.
 	Enabled bool `json:"enabled"`
+	// Whether the member who turned it on last is told of each person who joins by domain ("Tell me when
+	// someone joins").
+	NotifyMe bool `json:"notifyMe"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it
 	// is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -76506,6 +76562,11 @@ func (s *SiteDomainJoinResource) GetEnabled() bool {
 	return s.Enabled
 }
 
+// GetNotifyMe returns the value of NotifyMe.
+func (s *SiteDomainJoinResource) GetNotifyMe() bool {
+	return s.NotifyMe
+}
+
 // GetRevision returns the value of Revision.
 func (s *SiteDomainJoinResource) GetRevision() Revision {
 	return s.Revision
@@ -76514,6 +76575,11 @@ func (s *SiteDomainJoinResource) GetRevision() Revision {
 // SetEnabled sets the value of Enabled.
 func (s *SiteDomainJoinResource) SetEnabled(val bool) {
 	s.Enabled = val
+}
+
+// SetNotifyMe sets the value of NotifyMe.
+func (s *SiteDomainJoinResource) SetNotifyMe(val bool) {
+	s.NotifyMe = val
 }
 
 // SetRevision sets the value of Revision.
@@ -79785,6 +79851,8 @@ func (s *SiteInvitableRole) UnmarshalText(data []byte) error {
 	}
 }
 
+type SiteInvitationAddress string
+
 // What an invite link reveals before acceptance, for rendering the accept page.
 // Ref: #/components/schemas/SiteInvitationLookupResult
 type SiteInvitationLookupResult struct {
@@ -79891,8 +79959,79 @@ func (s *SiteInvitationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// Why an address was not invited. More reasons may come, so a client shows an unknown one as it is.
+// Ref: #/components/schemas/SiteInvitationSkipReason
+type SiteInvitationSkipReason string
+
+const (
+	SiteInvitationSkipReasonAlreadyMember     SiteInvitationSkipReason = "already_member"
+	SiteInvitationSkipReasonDeactivatedMember SiteInvitationSkipReason = "deactivated_member"
+)
+
+// AllValues returns all SiteInvitationSkipReason values.
+func (SiteInvitationSkipReason) AllValues() []SiteInvitationSkipReason {
+	return []SiteInvitationSkipReason{
+		SiteInvitationSkipReasonAlreadyMember,
+		SiteInvitationSkipReasonDeactivatedMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteInvitationSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteInvitationSkipReasonAlreadyMember:
+		return []byte(s), nil
+	case SiteInvitationSkipReasonDeactivatedMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteInvitationSkipReason) UnmarshalText(data []byte) error {
+	switch SiteInvitationSkipReason(data) {
+	case SiteInvitationSkipReasonAlreadyMember:
+		*s = SiteInvitationSkipReasonAlreadyMember
+		return nil
+	case SiteInvitationSkipReasonDeactivatedMember:
+		*s = SiteInvitationSkipReasonDeactivatedMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // SiteInvitationsDeleteNoContent is response for SiteInvitationsDelete operation.
 type SiteInvitationsDeleteNoContent struct{}
+
+// An Invitation created or renewed, with its one-time accept link.
+// Ref: #/components/schemas/SiteIssuedInvitation
+type SiteIssuedInvitation struct {
+	// The one-time accept link, shown only now: an email is also sent best-effort.
+	InviteUrl string                 `json:"inviteUrl"`
+	Resource  SiteInvitationResource `json:"resource"`
+}
+
+// GetInviteUrl returns the value of InviteUrl.
+func (s *SiteIssuedInvitation) GetInviteUrl() string {
+	return s.InviteUrl
+}
+
+// GetResource returns the value of Resource.
+func (s *SiteIssuedInvitation) GetResource() SiteInvitationResource {
+	return s.Resource
+}
+
+// SetInviteUrl sets the value of InviteUrl.
+func (s *SiteIssuedInvitation) SetInviteUrl(val string) {
+	s.InviteUrl = val
+}
+
+// SetResource sets the value of Resource.
+func (s *SiteIssuedInvitation) SetResource(val SiteInvitationResource) {
+	s.Resource = val
+}
 
 // A Join domain: a domain whose Users may join the Workspace once domain join is on, proven by a TXT
 // record. `verified` is a live property: it holds while the record is published, and `verifiedAt` is
@@ -80001,6 +80140,85 @@ func (s *SiteJoinDomainResource) SetUpdatedAt(val Timestamp) {
 
 // SiteJoinDomainsRemoveNoContent is response for SiteJoinDomainsRemove operation.
 type SiteJoinDomainsRemoveNoContent struct{}
+
+// What a Join link reveals before it is followed, for rendering the join page.
+// Ref: #/components/schemas/SiteJoinLinkLookupResult
+type SiteJoinLinkLookupResult struct {
+	// The workspace the person is joining.
+	WorkspaceName string `json:"workspaceName"`
+}
+
+// GetWorkspaceName returns the value of WorkspaceName.
+func (s *SiteJoinLinkLookupResult) GetWorkspaceName() string {
+	return s.WorkspaceName
+}
+
+// SetWorkspaceName sets the value of WorkspaceName.
+func (s *SiteJoinLinkLookupResult) SetWorkspaceName(val string) {
+	s.WorkspaceName = val
+}
+
+// The workspace's Join link (ADR 0317): one shared link that admits anyone who follows it as a member,
+// once their address is verified. A workspace has at most one; all fields are absent while it has none
+// or its link has ended.
+// Ref: #/components/schemas/SiteJoinLinkResource
+type SiteJoinLinkResource struct {
+	// The link to share, shown again whenever asked.
+	URL OptString `json:"url"`
+	// When the link ends: 30 days after it was made.
+	ExpiresAt OptTimestamp `json:"expiresAt"`
+	// Whether the member who made the link is told of each person who joins by it.
+	NotifyMe OptBool `json:"notifyMe"`
+}
+
+// GetURL returns the value of URL.
+func (s *SiteJoinLinkResource) GetURL() OptString {
+	return s.URL
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteJoinLinkResource) GetExpiresAt() OptTimestamp {
+	return s.ExpiresAt
+}
+
+// GetNotifyMe returns the value of NotifyMe.
+func (s *SiteJoinLinkResource) GetNotifyMe() OptBool {
+	return s.NotifyMe
+}
+
+// SetURL sets the value of URL.
+func (s *SiteJoinLinkResource) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteJoinLinkResource) SetExpiresAt(val OptTimestamp) {
+	s.ExpiresAt = val
+}
+
+// SetNotifyMe sets the value of NotifyMe.
+func (s *SiteJoinLinkResource) SetNotifyMe(val OptBool) {
+	s.NotifyMe = val
+}
+
+// SiteJoinLinkRevokeNoContent is response for SiteJoinLinkRevoke operation.
+type SiteJoinLinkRevokeNoContent struct{}
+
+// The workspace a Join link put the person in.
+// Ref: #/components/schemas/SiteJoinedWorkspace
+type SiteJoinedWorkspace struct {
+	WorkspaceId EntityId `json:"workspaceId"`
+}
+
+// GetWorkspaceId returns the value of WorkspaceId.
+func (s *SiteJoinedWorkspace) GetWorkspaceId() EntityId {
+	return s.WorkspaceId
+}
+
+// SetWorkspaceId sets the value of WorkspaceId.
+func (s *SiteJoinedWorkspace) SetWorkspaceId(val EntityId) {
+	s.WorkspaceId = val
+}
 
 // The current version of a Sign-up item's Legal document.
 // Ref: #/components/schemas/SiteLegalDocument
@@ -80415,6 +80633,8 @@ type SiteMembershipResource struct {
 	Source SiteMembershipSource `json:"source"`
 	// When the member joined.
 	CreatedAt Timestamp `json:"createdAt"`
+	// When an Owner or Admin deactivated the member (ADR 0318); null for a member with access.
+	DeactivatedAt NilTimestamp `json:"deactivatedAt"`
 }
 
 // GetID returns the value of ID.
@@ -80452,6 +80672,11 @@ func (s *SiteMembershipResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetDeactivatedAt returns the value of DeactivatedAt.
+func (s *SiteMembershipResource) GetDeactivatedAt() NilTimestamp {
+	return s.DeactivatedAt
+}
+
 // SetID sets the value of ID.
 func (s *SiteMembershipResource) SetID(val EntityId) {
 	s.ID = val
@@ -80485,6 +80710,11 @@ func (s *SiteMembershipResource) SetSource(val SiteMembershipSource) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteMembershipResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetDeactivatedAt sets the value of DeactivatedAt.
+func (s *SiteMembershipResource) SetDeactivatedAt(val NilTimestamp) {
+	s.DeactivatedAt = val
 }
 
 // A User's permission level in a Workspace.
@@ -80545,6 +80775,7 @@ const (
 	SiteMembershipSourceCreator    SiteMembershipSource = "creator"
 	SiteMembershipSourceInvitation SiteMembershipSource = "invitation"
 	SiteMembershipSourceDomain     SiteMembershipSource = "domain"
+	SiteMembershipSourceLink       SiteMembershipSource = "link"
 )
 
 // AllValues returns all SiteMembershipSource values.
@@ -80553,6 +80784,7 @@ func (SiteMembershipSource) AllValues() []SiteMembershipSource {
 		SiteMembershipSourceCreator,
 		SiteMembershipSourceInvitation,
 		SiteMembershipSourceDomain,
+		SiteMembershipSourceLink,
 	}
 }
 
@@ -80564,6 +80796,8 @@ func (s SiteMembershipSource) MarshalText() ([]byte, error) {
 	case SiteMembershipSourceInvitation:
 		return []byte(s), nil
 	case SiteMembershipSourceDomain:
+		return []byte(s), nil
+	case SiteMembershipSourceLink:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -80581,6 +80815,9 @@ func (s *SiteMembershipSource) UnmarshalText(data []byte) error {
 		return nil
 	case SiteMembershipSourceDomain:
 		*s = SiteMembershipSourceDomain
+		return nil
+	case SiteMembershipSourceLink:
+		*s = SiteMembershipSourceLink
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -89692,6 +89929,9 @@ func (s *SiteSetConfirmedOptInInput) SetRevision(val jx.Raw) {
 type SiteSetDomainJoinInput struct {
 	// Whether to admit Users by Join domain from now on.
 	Enabled bool `json:"enabled"`
+	// Whether the caller is told of each person who joins by domain, while it stays on their switch. The
+	// Workspace keeps it with who turned the switch on last; switching off keeps it.
+	NotifyMe bool `json:"notifyMe"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -89699,6 +89939,11 @@ type SiteSetDomainJoinInput struct {
 // GetEnabled returns the value of Enabled.
 func (s *SiteSetDomainJoinInput) GetEnabled() bool {
 	return s.Enabled
+}
+
+// GetNotifyMe returns the value of NotifyMe.
+func (s *SiteSetDomainJoinInput) GetNotifyMe() bool {
+	return s.NotifyMe
 }
 
 // GetRevision returns the value of Revision.
@@ -89709,6 +89954,11 @@ func (s *SiteSetDomainJoinInput) GetRevision() jx.Raw {
 // SetEnabled sets the value of Enabled.
 func (s *SiteSetDomainJoinInput) SetEnabled(val bool) {
 	s.Enabled = val
+}
+
+// SetNotifyMe sets the value of NotifyMe.
+func (s *SiteSetDomainJoinInput) SetNotifyMe(val bool) {
+	s.NotifyMe = val
 }
 
 // SetRevision sets the value of Revision.
@@ -91225,6 +91475,11 @@ type SiteSignUpInput struct {
 	// a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering 503
 	// `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
 	TurnstileToken OptString `json:"turnstileToken"`
+	// The token of the Join link the form was opened from (ADR 0317). The Sign-up then opens even on a
+	// closed Instance, behind the same bot check, and the person joins the link's Workspace as a member
+	// once the address is verified (at once with verification off), making no Workspace of their own. A
+	// link that admits nobody answers 404.
+	JoinLink OptString `json:"joinLink"`
 }
 
 // GetName returns the value of Name.
@@ -91252,6 +91507,11 @@ func (s *SiteSignUpInput) GetTurnstileToken() OptString {
 	return s.TurnstileToken
 }
 
+// GetJoinLink returns the value of JoinLink.
+func (s *SiteSignUpInput) GetJoinLink() OptString {
+	return s.JoinLink
+}
+
 // SetName sets the value of Name.
 func (s *SiteSignUpInput) SetName(val UserName) {
 	s.Name = val
@@ -91275,6 +91535,11 @@ func (s *SiteSignUpInput) SetSignupItems(val []SiteSignupItemAnswer) {
 // SetTurnstileToken sets the value of TurnstileToken.
 func (s *SiteSignUpInput) SetTurnstileToken(val OptString) {
 	s.TurnstileToken = val
+}
+
+// SetJoinLink sets the value of JoinLink.
+func (s *SiteSignUpInput) SetJoinLink(val OptString) {
+	s.JoinLink = val
 }
 
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
@@ -91691,6 +91956,34 @@ func (s *SiteSkippedEntriesListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteSkippedEntriesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// An address of an invite that was not invited, and why.
+// Ref: #/components/schemas/SiteSkippedInvitation
+type SiteSkippedInvitation struct {
+	// The address, normalized.
+	Email  EmailAddress             `json:"email"`
+	Reason SiteInvitationSkipReason `json:"reason"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteSkippedInvitation) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetReason returns the value of Reason.
+func (s *SiteSkippedInvitation) GetReason() SiteInvitationSkipReason {
+	return s.Reason
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteSkippedInvitation) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SiteSkippedInvitation) SetReason(val SiteInvitationSkipReason) {
+	s.Reason = val
 }
 
 // SMS's content of a broadcast as its editor holds it (ADR 0203).
@@ -96024,7 +96317,8 @@ func (s *SiteUpdateMeInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
 }
 
-// Change a member's role. Only an owner may grant/transfer the owner role.
+// Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role
+// cannot be changed (409).
 // Ref: #/components/schemas/SiteUpdateMembershipInput
 type SiteUpdateMembershipInput struct {
 	Role SiteMembershipRole `json:"role"`
@@ -96040,6 +96334,8 @@ type SiteUpdateMembershipInput struct {
 	Source jx.Raw `json:"source"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `deactivatedAt` as read: taken and ignored.
+	DeactivatedAt jx.Raw `json:"deactivatedAt"`
 }
 
 // GetRole returns the value of Role.
@@ -96077,6 +96373,11 @@ func (s *SiteUpdateMembershipInput) GetCreatedAt() jx.Raw {
 	return s.CreatedAt
 }
 
+// GetDeactivatedAt returns the value of DeactivatedAt.
+func (s *SiteUpdateMembershipInput) GetDeactivatedAt() jx.Raw {
+	return s.DeactivatedAt
+}
+
 // SetRole sets the value of Role.
 func (s *SiteUpdateMembershipInput) SetRole(val SiteMembershipRole) {
 	s.Role = val
@@ -96110,6 +96411,11 @@ func (s *SiteUpdateMembershipInput) SetSource(val jx.Raw) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteUpdateMembershipInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
+}
+
+// SetDeactivatedAt sets the value of DeactivatedAt.
+func (s *SiteUpdateMembershipInput) SetDeactivatedAt(val jx.Raw) {
+	s.DeactivatedAt = val
 }
 
 // Change the revenue settings; a field left out stays as it is.

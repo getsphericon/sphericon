@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/memberdeactivation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
@@ -98,6 +99,8 @@ type Shared struct {
 	TopicReading *topicreading.UseCase
 	Tags         *tags.Module
 	TagDeletion  *tagdeletion.UseCase
+	// MemberDeactivation deactivates a member and revokes the credentials they held (a use case, ADR 0318).
+	MemberDeactivation *memberdeactivation.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).

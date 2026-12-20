@@ -87,6 +87,15 @@ func (User) Fields() []ent.Field {
 		// by internal/userfeed.
 		field.Int64("feed_position").
 			Default(0),
+		// The id of the Join link an Unverified User signed up from (ADR 0317), nil for none. It names
+		// no row by a key: a snapshot, kept after the link is revoked or replaced, so that the step that
+		// verifies the address knows the person came by a link that has ended and admits nobody
+		// (joinlinks.ErrJoinLinkNotFound) instead of reading them as having come by none. It is cleared
+		// when the address is verified.
+		field.Int64("pending_join_link_id").
+			Annotations(NoKey{Reason: "a snapshot: it outlives the link it names, whose revocation or replacement is what the verification step must see"}).
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -105,6 +114,7 @@ func (User) Edges() []ent.Edge {
 		edge.To("internal_contacts", Contact.Type).
 			Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("sent_invitations", Invitation.Type),
+		edge.To("created_join_links", JoinLink.Type),
 		// The User's Second factor and Recovery codes go with the User (ADR 0020).
 		edge.To("second_factor", SecondFactor.Type).
 			Unique().

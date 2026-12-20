@@ -1,0 +1,75 @@
+# InRazedAll: its join link row (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_inrazedall" }}'
+  token_hash: '{{ secretHash "join_fixture_token_inrazedall" }}'
+  created_by: 1
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 985000
+# Acme's Join link, made by Alice, who asked to be told when someone joins (ADR 0317): the standing
+# link of the Join link tests. Acme's Owner John is not the creator, so a Notice to Alice is not one
+# to every manager.
+- id: 986001 # fixture: JoinLinkAcme
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_acme" }}'
+  token_hash: '{{ secretHash "join_fixture_token_acme" }}'
+  created_by: 19
+  notify_creator: true
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 1
+# Initech's Join link, made by InitechLapsedLou, who asked to be told but has lost access since: the
+# Notice of a join by it goes to nobody, and Lou following it is refused.
+- id: 986002 # fixture: JoinLinkInitech
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_initech" }}'
+  token_hash: '{{ secretHash "join_fixture_token_initech" }}'
+  created_by: 1310001
+  notify_creator: true
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 3
+# Soylent's Join link, which ended a day ago: a person signed up from it (LinkedUnverifiedLena) and
+# has not verified the address, so the link admits nobody (ADR 0317).
+- id: 986003 # fixture: JoinLinkSoylentEnded
+  created_at: '{{daysAgo 31}}'
+  updated_at: '{{daysAgo 31}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_soylent_ended" }}'
+  token_hash: '{{ secretHash "join_fixture_token_soylent_ended" }}'
+  created_by: 2
+  notify_creator: false
+  expires_at: '{{daysAgo 1}}'
+  workspace_id: 6
+# Globex's Join link, made by Jane: the second tenant of the isolation tests. A test that starts from
+# a Workspace with no link revokes it first.
+- id: 986004 # fixture: JoinLinkGlobex
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_globex" }}'
+  token_hash: '{{ secretHash "join_fixture_token_globex" }}'
+  created_by: 2
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 2
+# Frozen's Join link, live and unexpired: a suspended Workspace admits nobody by it (ADR 0317).
+- id: 986005 # fixture: JoinLinkFrozen
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_frozen" }}'
+  token_hash: '{{ secretHash "join_fixture_token_frozen" }}'
+  created_by: 1
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 902000
+# Doomed's Join link, live and unexpired: a Workspace in its deletion window admits nobody by it.
+- id: 986006 # fixture: JoinLinkDoomed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_doomed" }}'
+  token_hash: '{{ secretHash "join_fixture_token_doomed" }}'
+  created_by: 1
+  notify_creator: false
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 902100

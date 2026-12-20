@@ -185,10 +185,10 @@ func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: "newcomer@example", Role: siteapi.SiteInvitableRoleAdmin},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newcomer@example"}, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/email")
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/emails/0")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

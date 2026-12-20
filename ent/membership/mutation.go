@@ -23,12 +23,15 @@ type Mutation struct {
 	setup_dismissed_at        *time.Time
 	role                      *memberrole.Role
 	source                    *membershipsource.Source
+	deactivated_at            *time.Time
 	second_factor_reminded_at *time.Time
 	clearedFields             map[string]struct{}
 	workspace                 *int64
 	clearedworkspace          bool
 	user                      *int64
 	cleareduser               bool
+	deactivator               *int64
+	cleareddeactivator        bool
 	agent_connections         map[int64]struct{}
 	removedagent_connections  map[int64]struct{}
 	clearedagent_connections  bool
@@ -204,6 +207,70 @@ func (m *Mutation) ResetSource() {
 	m.source = nil
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (m *Mutation) SetDeactivatedAt(t time.Time) {
+	m.deactivated_at = &t
+}
+
+// DeactivatedAt returns the value of the "deactivated_at" field in the mutation.
+func (m *Mutation) DeactivatedAt() (r time.Time, exists bool) {
+	v := m.deactivated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (m *Mutation) ClearDeactivatedAt() {
+	m.deactivated_at = nil
+	m.clearedFields[FieldDeactivatedAt] = struct{}{}
+}
+
+// DeactivatedAtCleared returns if the "deactivated_at" field was cleared in this mutation.
+func (m *Mutation) DeactivatedAtCleared() bool {
+	_, ok := m.clearedFields[FieldDeactivatedAt]
+	return ok
+}
+
+// ResetDeactivatedAt resets all changes to the "deactivated_at" field.
+func (m *Mutation) ResetDeactivatedAt() {
+	m.deactivated_at = nil
+	delete(m.clearedFields, FieldDeactivatedAt)
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (m *Mutation) SetDeactivatedBy(i int64) {
+	m.deactivator = &i
+}
+
+// DeactivatedBy returns the value of the "deactivated_by" field in the mutation.
+func (m *Mutation) DeactivatedBy() (r int64, exists bool) {
+	v := m.deactivator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (m *Mutation) ClearDeactivatedBy() {
+	m.deactivator = nil
+	m.clearedFields[FieldDeactivatedBy] = struct{}{}
+}
+
+// DeactivatedByCleared returns if the "deactivated_by" field was cleared in this mutation.
+func (m *Mutation) DeactivatedByCleared() bool {
+	_, ok := m.clearedFields[FieldDeactivatedBy]
+	return ok
+}
+
+// ResetDeactivatedBy resets all changes to the "deactivated_by" field.
+func (m *Mutation) ResetDeactivatedBy() {
+	m.deactivator = nil
+	delete(m.clearedFields, FieldDeactivatedBy)
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (m *Mutation) SetSecondFactorRemindedAt(t time.Time) {
 	m.second_factor_reminded_at = &t
@@ -288,6 +355,46 @@ func (m *Mutation) UserIDs() (ids []int64) {
 func (m *Mutation) ResetUser() {
 	m.user = nil
 	m.cleareduser = false
+}
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by id.
+func (m *Mutation) SetDeactivatorID(id int64) {
+	m.deactivator = &id
+}
+
+// ClearDeactivator clears the "deactivator" edge to the User entity.
+func (m *Mutation) ClearDeactivator() {
+	m.cleareddeactivator = true
+	m.clearedFields[FieldDeactivatedBy] = struct{}{}
+}
+
+// DeactivatorCleared reports if the "deactivator" edge to the User entity was cleared.
+func (m *Mutation) DeactivatorCleared() bool {
+	return m.DeactivatedByCleared() || m.cleareddeactivator
+}
+
+// DeactivatorID returns the "deactivator" edge ID in the mutation.
+func (m *Mutation) DeactivatorID() (id int64, exists bool) {
+	if m.deactivator != nil {
+		return *m.deactivator, true
+	}
+	return
+}
+
+// DeactivatorIDs returns the "deactivator" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DeactivatorID instead. It exists only for internal usage by the builders.
+func (m *Mutation) DeactivatorIDs() (ids []int64) {
+	if id := m.deactivator; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDeactivator resets all changes to the "deactivator" edge.
+func (m *Mutation) ResetDeactivator() {
+	m.deactivator = nil
+	m.cleareddeactivator = false
 }
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by ids.
@@ -540,7 +647,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -561,6 +668,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, FieldSource)
+	}
+	if m.deactivated_at != nil {
+		fields = append(fields, FieldDeactivatedAt)
+	}
+	if m.deactivator != nil {
+		fields = append(fields, FieldDeactivatedBy)
 	}
 	if m.second_factor_reminded_at != nil {
 		fields = append(fields, FieldSecondFactorRemindedAt)
@@ -587,6 +700,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Role()
 	case FieldSource:
 		return m.Source()
+	case FieldDeactivatedAt:
+		return m.DeactivatedAt()
+	case FieldDeactivatedBy:
+		return m.DeactivatedBy()
 	case FieldSecondFactorRemindedAt:
 		return m.SecondFactorRemindedAt()
 	}
@@ -654,6 +771,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSource(v)
 		return nil
+	case FieldDeactivatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeactivatedAt(v)
+		return nil
+	case FieldDeactivatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeactivatedBy(v)
+		return nil
 	case FieldSecondFactorRemindedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -697,6 +828,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSetupDismissedAt) {
 		fields = append(fields, FieldSetupDismissedAt)
 	}
+	if m.FieldCleared(FieldDeactivatedAt) {
+		fields = append(fields, FieldDeactivatedAt)
+	}
+	if m.FieldCleared(FieldDeactivatedBy) {
+		fields = append(fields, FieldDeactivatedBy)
+	}
 	if m.FieldCleared(FieldSecondFactorRemindedAt) {
 		fields = append(fields, FieldSecondFactorRemindedAt)
 	}
@@ -716,6 +853,12 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldSetupDismissedAt:
 		m.ClearSetupDismissedAt()
+		return nil
+	case FieldDeactivatedAt:
+		m.ClearDeactivatedAt()
+		return nil
+	case FieldDeactivatedBy:
+		m.ClearDeactivatedBy()
 		return nil
 	case FieldSecondFactorRemindedAt:
 		m.ClearSecondFactorRemindedAt()
@@ -749,6 +892,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSource:
 		m.ResetSource()
 		return nil
+	case FieldDeactivatedAt:
+		m.ResetDeactivatedAt()
+		return nil
+	case FieldDeactivatedBy:
+		m.ResetDeactivatedBy()
+		return nil
 	case FieldSecondFactorRemindedAt:
 		m.ResetSecondFactorRemindedAt()
 		return nil
@@ -758,12 +907,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.user != nil {
 		edges = append(edges, EdgeUser)
+	}
+	if m.deactivator != nil {
+		edges = append(edges, EdgeDeactivator)
 	}
 	if m.agent_connections != nil {
 		edges = append(edges, EdgeAgentConnections)
@@ -790,6 +942,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		}
 	case EdgeUser:
 		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeDeactivator:
+		if id := m.deactivator; id != nil {
 			return []ent.Value{*id}
 		}
 	case EdgeAgentConnections:
@@ -822,7 +978,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedagent_connections != nil {
 		edges = append(edges, EdgeAgentConnections)
 	}
@@ -872,12 +1028,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.cleareduser {
 		edges = append(edges, EdgeUser)
+	}
+	if m.cleareddeactivator {
+		edges = append(edges, EdgeDeactivator)
 	}
 	if m.clearedagent_connections {
 		edges = append(edges, EdgeAgentConnections)
@@ -902,6 +1061,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeUser:
 		return m.cleareduser
+	case EdgeDeactivator:
+		return m.cleareddeactivator
 	case EdgeAgentConnections:
 		return m.clearedagent_connections
 	case EdgeOauthCodes:
@@ -924,6 +1085,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeUser:
 		m.ClearUser()
 		return nil
+	case EdgeDeactivator:
+		m.ClearDeactivator()
+		return nil
 	}
 	return fmt.Errorf("unknown Membership unique edge %s", name)
 }
@@ -937,6 +1101,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeUser:
 		m.ResetUser()
+		return nil
+	case EdgeDeactivator:
+		m.ResetDeactivator()
 		return nil
 	case EdgeAgentConnections:
 		m.ResetAgentConnections()

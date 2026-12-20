@@ -104,6 +104,46 @@ func (_u *MembershipUpdate) SetNillableSource(v *membershipsource.Source) *Membe
 	return _u
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (_u *MembershipUpdate) SetDeactivatedAt(v time.Time) *MembershipUpdate {
+	_u.mutation.SetDeactivatedAt(v)
+	return _u
+}
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdate {
+	if v != nil {
+		_u.SetDeactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (_u *MembershipUpdate) ClearDeactivatedAt() *MembershipUpdate {
+	_u.mutation.ClearDeactivatedAt()
+	return _u
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (_u *MembershipUpdate) SetDeactivatedBy(v int64) *MembershipUpdate {
+	_u.mutation.SetDeactivatedBy(v)
+	return _u
+}
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableDeactivatedBy(v *int64) *MembershipUpdate {
+	if v != nil {
+		_u.SetDeactivatedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (_u *MembershipUpdate) ClearDeactivatedBy() *MembershipUpdate {
+	_u.mutation.ClearDeactivatedBy()
+	return _u
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdate) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdate {
 	_u.mutation.SetSecondFactorRemindedAt(v)
@@ -127,6 +167,25 @@ func (_u *MembershipUpdate) ClearSecondFactorRemindedAt() *MembershipUpdate {
 // SetUser sets the "user" edge to the User entity.
 func (_u *MembershipUpdate) SetUser(v *User) *MembershipUpdate {
 	return _u.SetUserID(v.ID)
+}
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (_u *MembershipUpdate) SetDeactivatorID(id int64) *MembershipUpdate {
+	_u.mutation.SetDeactivatorID(id)
+	return _u
+}
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableDeactivatorID(id *int64) *MembershipUpdate {
+	if id != nil {
+		_u = _u.SetDeactivatorID(*id)
+	}
+	return _u
+}
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (_u *MembershipUpdate) SetDeactivator(v *User) *MembershipUpdate {
+	return _u.SetDeactivatorID(v.ID)
 }
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
@@ -197,6 +256,12 @@ func (_u *MembershipUpdate) Mutation() *MembershipMutation {
 // ClearUser clears the "user" edge to the User entity.
 func (_u *MembershipUpdate) ClearUser() *MembershipUpdate {
 	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearDeactivator clears the "deactivator" edge to the User entity.
+func (_u *MembershipUpdate) ClearDeactivator() *MembershipUpdate {
+	_u.mutation.ClearDeactivator()
 	return _u
 }
 
@@ -374,6 +439,12 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(membership.FieldSource, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.DeactivatedAt(); ok {
+		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeactivatedAtCleared() {
+		_spec.ClearField(membership.FieldDeactivatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)
 	}
@@ -399,6 +470,35 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Inverse: true,
 			Table:   membership.UserTable,
 			Columns: []string{membership.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DeactivatorCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   membership.DeactivatorTable,
+			Columns: []string{membership.DeactivatorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeactivatorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   membership.DeactivatorTable,
+			Columns: []string{membership.DeactivatorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
@@ -679,6 +779,46 @@ func (_u *MembershipUpdateOne) SetNillableSource(v *membershipsource.Source) *Me
 	return _u
 }
 
+// SetDeactivatedAt sets the "deactivated_at" field.
+func (_u *MembershipUpdateOne) SetDeactivatedAt(v time.Time) *MembershipUpdateOne {
+	_u.mutation.SetDeactivatedAt(v)
+	return _u
+}
+
+// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdateOne {
+	if v != nil {
+		_u.SetDeactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedAt clears the value of the "deactivated_at" field.
+func (_u *MembershipUpdateOne) ClearDeactivatedAt() *MembershipUpdateOne {
+	_u.mutation.ClearDeactivatedAt()
+	return _u
+}
+
+// SetDeactivatedBy sets the "deactivated_by" field.
+func (_u *MembershipUpdateOne) SetDeactivatedBy(v int64) *MembershipUpdateOne {
+	_u.mutation.SetDeactivatedBy(v)
+	return _u
+}
+
+// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableDeactivatedBy(v *int64) *MembershipUpdateOne {
+	if v != nil {
+		_u.SetDeactivatedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeactivatedBy clears the value of the "deactivated_by" field.
+func (_u *MembershipUpdateOne) ClearDeactivatedBy() *MembershipUpdateOne {
+	_u.mutation.ClearDeactivatedBy()
+	return _u
+}
+
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdateOne) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdateOne {
 	_u.mutation.SetSecondFactorRemindedAt(v)
@@ -702,6 +842,25 @@ func (_u *MembershipUpdateOne) ClearSecondFactorRemindedAt() *MembershipUpdateOn
 // SetUser sets the "user" edge to the User entity.
 func (_u *MembershipUpdateOne) SetUser(v *User) *MembershipUpdateOne {
 	return _u.SetUserID(v.ID)
+}
+
+// SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
+func (_u *MembershipUpdateOne) SetDeactivatorID(id int64) *MembershipUpdateOne {
+	_u.mutation.SetDeactivatorID(id)
+	return _u
+}
+
+// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableDeactivatorID(id *int64) *MembershipUpdateOne {
+	if id != nil {
+		_u = _u.SetDeactivatorID(*id)
+	}
+	return _u
+}
+
+// SetDeactivator sets the "deactivator" edge to the User entity.
+func (_u *MembershipUpdateOne) SetDeactivator(v *User) *MembershipUpdateOne {
+	return _u.SetDeactivatorID(v.ID)
 }
 
 // AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
@@ -772,6 +931,12 @@ func (_u *MembershipUpdateOne) Mutation() *MembershipMutation {
 // ClearUser clears the "user" edge to the User entity.
 func (_u *MembershipUpdateOne) ClearUser() *MembershipUpdateOne {
 	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearDeactivator clears the "deactivator" edge to the User entity.
+func (_u *MembershipUpdateOne) ClearDeactivator() *MembershipUpdateOne {
+	_u.mutation.ClearDeactivator()
 	return _u
 }
 
@@ -979,6 +1144,12 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(membership.FieldSource, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.DeactivatedAt(); ok {
+		_spec.SetField(membership.FieldDeactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeactivatedAtCleared() {
+		_spec.ClearField(membership.FieldDeactivatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.SecondFactorRemindedAt(); ok {
 		_spec.SetField(membership.FieldSecondFactorRemindedAt, field.TypeTime, value)
 	}
@@ -1004,6 +1175,35 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 			Inverse: true,
 			Table:   membership.UserTable,
 			Columns: []string{membership.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DeactivatorCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   membership.DeactivatorTable,
+			Columns: []string{membership.DeactivatorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeactivatorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   membership.DeactivatorTable,
+			Columns: []string{membership.DeactivatorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),

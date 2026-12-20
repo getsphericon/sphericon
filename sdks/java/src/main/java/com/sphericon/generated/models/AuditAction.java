@@ -13,8 +13,13 @@ public enum AuditAction implements ValuedEnum {
     ConnectionOrder_event_retry("connection.order_event_retry"),
     ConnectionAuthorization_update("connection.authorization_update"),
     MembershipUpdate("membership.update"),
+    MembershipDeactivate("membership.deactivate"),
+    MembershipReactivate("membership.reactivate"),
     MembershipDelete("membership.delete"),
     MembershipDomain_join("membership.domain_join"),
+    MembershipLink_join("membership.link_join"),
+    Join_linkCreate("join_link.create"),
+    Join_linkRevoke("join_link.revoke"),
     InvitationCreate("invitation.create"),
     InvitationAccept("invitation.accept"),
     InvitationRevoke("invitation.revoke"),
@@ -152,8 +157,13 @@ public enum AuditAction implements ValuedEnum {
             case "connection.order_event_retry": return ConnectionOrder_event_retry;
             case "connection.authorization_update": return ConnectionAuthorization_update;
             case "membership.update": return MembershipUpdate;
+            case "membership.deactivate": return MembershipDeactivate;
+            case "membership.reactivate": return MembershipReactivate;
             case "membership.delete": return MembershipDelete;
             case "membership.domain_join": return MembershipDomain_join;
+            case "membership.link_join": return MembershipLink_join;
+            case "join_link.create": return Join_linkCreate;
+            case "join_link.revoke": return Join_linkRevoke;
             case "invitation.create": return InvitationCreate;
             case "invitation.accept": return InvitationAccept;
             case "invitation.revoke": return InvitationRevoke;

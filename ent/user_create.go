@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -183,6 +184,20 @@ func (_c *UserCreate) SetNillableFeedPosition(v *int64) *UserCreate {
 	return _c
 }
 
+// SetPendingJoinLinkID sets the "pending_join_link_id" field.
+func (_c *UserCreate) SetPendingJoinLinkID(v int64) *UserCreate {
+	_c.mutation.SetPendingJoinLinkID(v)
+	return _c
+}
+
+// SetNillablePendingJoinLinkID sets the "pending_join_link_id" field if the given value is not nil.
+func (_c *UserCreate) SetNillablePendingJoinLinkID(v *int64) *UserCreate {
+	if v != nil {
+		_c.SetPendingJoinLinkID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *UserCreate) SetID(v int64) *UserCreate {
 	_c.mutation.SetID(v)
@@ -232,6 +247,21 @@ func (_c *UserCreate) AddSentInvitations(v ...*Invitation) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddSentInvitationIDs(ids...)
+}
+
+// AddCreatedJoinLinkIDs adds the "created_join_links" edge to the JoinLink entity by IDs.
+func (_c *UserCreate) AddCreatedJoinLinkIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddCreatedJoinLinkIDs(ids...)
+	return _c
+}
+
+// AddCreatedJoinLinks adds the "created_join_links" edges to the JoinLink entity.
+func (_c *UserCreate) AddCreatedJoinLinks(v ...*JoinLink) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCreatedJoinLinkIDs(ids...)
 }
 
 // SetSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID.
@@ -520,6 +550,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldFeedPosition, field.TypeInt64, value)
 		_node.FeedPosition = value
 	}
+	if value, ok := _c.mutation.PendingJoinLinkID(); ok {
+		_spec.SetField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+		_node.PendingJoinLinkID = &value
+	}
 	if nodes := _c.mutation.MembershipsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -561,6 +595,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CreatedJoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

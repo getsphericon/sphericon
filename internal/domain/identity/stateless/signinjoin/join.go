@@ -15,6 +15,8 @@ type JoinFacts struct {
 	InDeletion bool
 	// HasMembership: the User already has a Membership in that Workspace, of any Role.
 	HasMembership bool
+	// Deactivated: that Membership is deactivated (ADR 0318); only a Reactivation brings it back.
+	Deactivated bool
 }
 
 // JoinOutcome is what the proof of an address does about domain join.
@@ -34,6 +36,8 @@ const (
 	JoinReasonSwitchOff       JoinReason = "switch_off"
 	JoinReasonWorkspaceFrozen JoinReason = "workspace_frozen"
 	JoinReasonAlreadyMember   JoinReason = "already_member"
+	// JoinReasonDeactivated: the User's Membership is deactivated, which a Domain join never undoes (ADR 0318).
+	JoinReasonDeactivated JoinReason = "deactivated"
 )
 
 // JoinDecision is an outcome with the Reason of a refusal.
@@ -44,13 +48,16 @@ type JoinDecision struct {
 
 // DecideJoin is the one domain-join decision about the Workspace holding the domain of an
 // address proven now: the User joins only while its switch is on and it is neither suspended nor
-// in its deletion window, and only without a Membership already.
+// in its deletion window, and only without a Membership already; a Deactivated member never joins
+// again by their address (ADR 0318).
 func DecideJoin(f JoinFacts) JoinDecision {
 	switch {
 	case !f.SwitchOn:
 		return JoinDecision{Reason: JoinReasonSwitchOff}
 	case f.Suspended || f.InDeletion:
 		return JoinDecision{Reason: JoinReasonWorkspaceFrozen}
+	case f.HasMembership && f.Deactivated:
+		return JoinDecision{Reason: JoinReasonDeactivated}
 	case f.HasMembership:
 		return JoinDecision{Reason: JoinReasonAlreadyMember}
 	default:

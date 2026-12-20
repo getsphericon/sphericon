@@ -194,6 +194,16 @@ func DomainJoinEnabled(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinEnabled, v))
 }
 
+// DomainJoinOpenerID applies equality check predicate on the "domain_join_opener_id" field. It's identical to DomainJoinOpenerIDEQ.
+func DomainJoinOpenerID(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinOpenerID, v))
+}
+
+// DomainJoinNotify applies equality check predicate on the "domain_join_notify" field. It's identical to DomainJoinNotifyEQ.
+func DomainJoinNotify(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinNotify, v))
+}
+
 // RequireTrackerConsent applies equality check predicate on the "require_tracker_consent" field. It's identical to RequireTrackerConsentEQ.
 func RequireTrackerConsent(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldRequireTrackerConsent, v))
@@ -1893,6 +1903,46 @@ func DomainJoinEnabledNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldDomainJoinEnabled, v))
 }
 
+// DomainJoinOpenerIDEQ applies the EQ predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinOpenerID, v))
+}
+
+// DomainJoinOpenerIDNEQ applies the NEQ predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDNEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldDomainJoinOpenerID, v))
+}
+
+// DomainJoinOpenerIDIn applies the In predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldDomainJoinOpenerID, vs...))
+}
+
+// DomainJoinOpenerIDNotIn applies the NotIn predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDNotIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldDomainJoinOpenerID, vs...))
+}
+
+// DomainJoinOpenerIDIsNil applies the IsNil predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldDomainJoinOpenerID))
+}
+
+// DomainJoinOpenerIDNotNil applies the NotNil predicate on the "domain_join_opener_id" field.
+func DomainJoinOpenerIDNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldDomainJoinOpenerID))
+}
+
+// DomainJoinNotifyEQ applies the EQ predicate on the "domain_join_notify" field.
+func DomainJoinNotifyEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinNotify, v))
+}
+
+// DomainJoinNotifyNEQ applies the NEQ predicate on the "domain_join_notify" field.
+func DomainJoinNotifyNEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldDomainJoinNotify, v))
+}
+
 // RequireTrackerConsentEQ applies the EQ predicate on the "require_tracker_consent" field.
 func RequireTrackerConsentEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldRequireTrackerConsent, v))
@@ -3122,6 +3172,29 @@ func HasJoinDomainsWith(preds ...predicate.JoinDomain) predicate.Workspace {
 	})
 }
 
+// HasDomainJoinOpener applies the HasEdge predicate on the "domain_join_opener" edge.
+func HasDomainJoinOpener() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, DomainJoinOpenerTable, DomainJoinOpenerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDomainJoinOpenerWith applies the HasEdge predicate on the "domain_join_opener" edge with a given conditions (other predicates).
+func HasDomainJoinOpenerWith(preds ...predicate.Membership) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newDomainJoinOpenerStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasTrackingDomains applies the HasEdge predicate on the "tracking_domains" edge.
 func HasTrackingDomains() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -3873,6 +3946,52 @@ func HasIdentitySecrets() predicate.Workspace {
 func HasIdentitySecretsWith(preds ...predicate.IdentitySecret) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newIdentitySecretsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasJoinLinks applies the HasEdge predicate on the "join_links" edge.
+func HasJoinLinks() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, JoinLinksTable, JoinLinksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasJoinLinksWith applies the HasEdge predicate on the "join_links" edge with a given conditions (other predicates).
+func HasJoinLinksWith(preds ...predicate.JoinLink) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newJoinLinksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasInvitationIssues applies the HasEdge predicate on the "invitation_issues" edge.
+func HasInvitationIssues() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InvitationIssuesTable, InvitationIssuesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInvitationIssuesWith applies the HasEdge predicate on the "invitation_issues" edge with a given conditions (other predicates).
+func HasInvitationIssuesWith(preds ...predicate.InvitationIssue) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newInvitationIssuesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

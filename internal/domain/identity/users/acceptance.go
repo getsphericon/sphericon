@@ -139,6 +139,9 @@ func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *en
 	if err != nil {
 		return err
 	}
+	if err := a.mods.Invitations.AcceptableOver(existing); err != nil {
+		return err
+	}
 	if existing != nil && memberships.IsMember(existing.Role) && memberships.IsAdmin(role) {
 		// An explicit Invitation raises a member to admin; it never lowers a Role.
 		if err := a.raiseToAdmin(ctx, ts, inv, actor, u, existing); err != nil {

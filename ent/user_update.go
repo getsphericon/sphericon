@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -236,6 +237,33 @@ func (_u *UserUpdate) AddFeedPosition(v int64) *UserUpdate {
 	return _u
 }
 
+// SetPendingJoinLinkID sets the "pending_join_link_id" field.
+func (_u *UserUpdate) SetPendingJoinLinkID(v int64) *UserUpdate {
+	_u.mutation.ResetPendingJoinLinkID()
+	_u.mutation.SetPendingJoinLinkID(v)
+	return _u
+}
+
+// SetNillablePendingJoinLinkID sets the "pending_join_link_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillablePendingJoinLinkID(v *int64) *UserUpdate {
+	if v != nil {
+		_u.SetPendingJoinLinkID(*v)
+	}
+	return _u
+}
+
+// AddPendingJoinLinkID adds value to the "pending_join_link_id" field.
+func (_u *UserUpdate) AddPendingJoinLinkID(v int64) *UserUpdate {
+	_u.mutation.AddPendingJoinLinkID(v)
+	return _u
+}
+
+// ClearPendingJoinLinkID clears the value of the "pending_join_link_id" field.
+func (_u *UserUpdate) ClearPendingJoinLinkID() *UserUpdate {
+	_u.mutation.ClearPendingJoinLinkID()
+	return _u
+}
+
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by IDs.
 func (_u *UserUpdate) AddMembershipIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddMembershipIDs(ids...)
@@ -279,6 +307,21 @@ func (_u *UserUpdate) AddSentInvitations(v ...*Invitation) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddSentInvitationIDs(ids...)
+}
+
+// AddCreatedJoinLinkIDs adds the "created_join_links" edge to the JoinLink entity by IDs.
+func (_u *UserUpdate) AddCreatedJoinLinkIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddCreatedJoinLinkIDs(ids...)
+	return _u
+}
+
+// AddCreatedJoinLinks adds the "created_join_links" edges to the JoinLink entity.
+func (_u *UserUpdate) AddCreatedJoinLinks(v ...*JoinLink) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCreatedJoinLinkIDs(ids...)
 }
 
 // SetSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID.
@@ -460,6 +503,27 @@ func (_u *UserUpdate) RemoveSentInvitations(v ...*Invitation) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSentInvitationIDs(ids...)
+}
+
+// ClearCreatedJoinLinks clears all "created_join_links" edges to the JoinLink entity.
+func (_u *UserUpdate) ClearCreatedJoinLinks() *UserUpdate {
+	_u.mutation.ClearCreatedJoinLinks()
+	return _u
+}
+
+// RemoveCreatedJoinLinkIDs removes the "created_join_links" edge to JoinLink entities by IDs.
+func (_u *UserUpdate) RemoveCreatedJoinLinkIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveCreatedJoinLinkIDs(ids...)
+	return _u
+}
+
+// RemoveCreatedJoinLinks removes "created_join_links" edges to JoinLink entities.
+func (_u *UserUpdate) RemoveCreatedJoinLinks(v ...*JoinLink) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCreatedJoinLinkIDs(ids...)
 }
 
 // ClearSecondFactor clears the "second_factor" edge to the SecondFactor entity.
@@ -715,6 +779,15 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedFeedPosition(); ok {
 		_spec.AddField(user.FieldFeedPosition, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.PendingJoinLinkID(); ok {
+		_spec.SetField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedPendingJoinLinkID(); ok {
+		_spec.AddField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+	}
+	if _u.mutation.PendingJoinLinkIDCleared() {
+		_spec.ClearField(user.FieldPendingJoinLinkID, field.TypeInt64)
+	}
 	if _u.mutation.MembershipsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -843,6 +916,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CreatedJoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCreatedJoinLinksIDs(); len(nodes) > 0 && !_u.mutation.CreatedJoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreatedJoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1351,6 +1469,33 @@ func (_u *UserUpdateOne) AddFeedPosition(v int64) *UserUpdateOne {
 	return _u
 }
 
+// SetPendingJoinLinkID sets the "pending_join_link_id" field.
+func (_u *UserUpdateOne) SetPendingJoinLinkID(v int64) *UserUpdateOne {
+	_u.mutation.ResetPendingJoinLinkID()
+	_u.mutation.SetPendingJoinLinkID(v)
+	return _u
+}
+
+// SetNillablePendingJoinLinkID sets the "pending_join_link_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillablePendingJoinLinkID(v *int64) *UserUpdateOne {
+	if v != nil {
+		_u.SetPendingJoinLinkID(*v)
+	}
+	return _u
+}
+
+// AddPendingJoinLinkID adds value to the "pending_join_link_id" field.
+func (_u *UserUpdateOne) AddPendingJoinLinkID(v int64) *UserUpdateOne {
+	_u.mutation.AddPendingJoinLinkID(v)
+	return _u
+}
+
+// ClearPendingJoinLinkID clears the value of the "pending_join_link_id" field.
+func (_u *UserUpdateOne) ClearPendingJoinLinkID() *UserUpdateOne {
+	_u.mutation.ClearPendingJoinLinkID()
+	return _u
+}
+
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by IDs.
 func (_u *UserUpdateOne) AddMembershipIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddMembershipIDs(ids...)
@@ -1394,6 +1539,21 @@ func (_u *UserUpdateOne) AddSentInvitations(v ...*Invitation) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddSentInvitationIDs(ids...)
+}
+
+// AddCreatedJoinLinkIDs adds the "created_join_links" edge to the JoinLink entity by IDs.
+func (_u *UserUpdateOne) AddCreatedJoinLinkIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddCreatedJoinLinkIDs(ids...)
+	return _u
+}
+
+// AddCreatedJoinLinks adds the "created_join_links" edges to the JoinLink entity.
+func (_u *UserUpdateOne) AddCreatedJoinLinks(v ...*JoinLink) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCreatedJoinLinkIDs(ids...)
 }
 
 // SetSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID.
@@ -1575,6 +1735,27 @@ func (_u *UserUpdateOne) RemoveSentInvitations(v ...*Invitation) *UserUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSentInvitationIDs(ids...)
+}
+
+// ClearCreatedJoinLinks clears all "created_join_links" edges to the JoinLink entity.
+func (_u *UserUpdateOne) ClearCreatedJoinLinks() *UserUpdateOne {
+	_u.mutation.ClearCreatedJoinLinks()
+	return _u
+}
+
+// RemoveCreatedJoinLinkIDs removes the "created_join_links" edge to JoinLink entities by IDs.
+func (_u *UserUpdateOne) RemoveCreatedJoinLinkIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveCreatedJoinLinkIDs(ids...)
+	return _u
+}
+
+// RemoveCreatedJoinLinks removes "created_join_links" edges to JoinLink entities.
+func (_u *UserUpdateOne) RemoveCreatedJoinLinks(v ...*JoinLink) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCreatedJoinLinkIDs(ids...)
 }
 
 // ClearSecondFactor clears the "second_factor" edge to the SecondFactor entity.
@@ -1860,6 +2041,15 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	if value, ok := _u.mutation.AddedFeedPosition(); ok {
 		_spec.AddField(user.FieldFeedPosition, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.PendingJoinLinkID(); ok {
+		_spec.SetField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedPendingJoinLinkID(); ok {
+		_spec.AddField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
+	}
+	if _u.mutation.PendingJoinLinkIDCleared() {
+		_spec.ClearField(user.FieldPendingJoinLinkID, field.TypeInt64)
+	}
 	if _u.mutation.MembershipsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1988,6 +2178,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CreatedJoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCreatedJoinLinksIDs(); len(nodes) > 0 && !_u.mutation.CreatedJoinLinksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreatedJoinLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.CreatedJoinLinksTable,
+			Columns: []string{user.CreatedJoinLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(joinlink.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

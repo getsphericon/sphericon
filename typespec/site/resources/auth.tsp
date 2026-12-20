@@ -26,6 +26,12 @@ model SiteSignUpInput {
    * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
    * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request. */
   turnstileToken?: string;
+
+  /** The token of the Join link the form was opened from (ADR 0317). The Sign-up then opens even
+   * on a closed Instance, behind the same bot check, and the person joins the link's Workspace as
+   * a member once the address is verified (at once with verification off), making no Workspace of
+   * their own. A link that admits nobody answers 404. */
+  joinLink?: string;
 }
 
 /** Sign in with an email and password. The email is a plain string: a malformed
@@ -208,6 +214,12 @@ enum SiteSigninError {
 
   /** The Instance's sign-up is closed and the address is on no Join domain that admits it (ADR 0237) */
   signupClosed: "signup_closed",
+
+  /** Following a Join link: it admits nobody (unknown, revoked, replaced or expired) */
+  joinLinkInvalid: "join_link_invalid",
+
+  /** Following a Join link: the person's access to its Workspace was removed */
+  accessRemoved: "access_removed",
 }
 
 /** The accepted verification mail request (ADR 0223). */
@@ -327,6 +339,11 @@ namespace SiteAuth {
      * provider's trusted email is the invited address, and an Invitation opens a closed
      * Sign-up for that address (ADR 0042). A mismatch creates nothing. */
     @query invitation?: string,
+
+    /** The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a
+     * Join link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the
+     * sign-in (`join_link_invalid`, `access_removed`). */
+    @query join?: string,
   ):
     | {
         @statusCode statusCode: 302;

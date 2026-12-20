@@ -35,6 +35,10 @@ type Membership struct {
 	Role memberrole.Role `json:"role,omitempty"`
 	// Source holds the value of the "source" field.
 	Source membershipsource.Source `json:"source,omitempty"`
+	// DeactivatedAt holds the value of the "deactivated_at" field.
+	DeactivatedAt *time.Time `json:"deactivated_at,omitempty"`
+	// DeactivatedBy holds the value of the "deactivated_by" field.
+	DeactivatedBy *int64 `json:"deactivated_by,omitempty"`
 	// SecondFactorRemindedAt holds the value of the "second_factor_reminded_at" field.
 	SecondFactorRemindedAt *time.Time `json:"second_factor_reminded_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -49,6 +53,8 @@ type MembershipEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
+	// Deactivator holds the value of the deactivator edge.
+	Deactivator *User `json:"deactivator,omitempty"`
 	// AgentConnections holds the value of the agent_connections edge.
 	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
 	// OauthCodes holds the value of the oauth_codes edge.
@@ -59,7 +65,7 @@ type MembershipEdges struct {
 	Images []*Image `json:"images,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -84,10 +90,21 @@ func (e MembershipEdges) UserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "user"}
 }
 
+// DeactivatorOrErr returns the Deactivator value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e MembershipEdges) DeactivatorOrErr() (*User, error) {
+	if e.Deactivator != nil {
+		return e.Deactivator, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "deactivator"}
+}
+
 // AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.AgentConnections, nil
 	}
 	return nil, &NotLoadedError{edge: "agent_connections"}
@@ -96,7 +113,7 @@ func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
 // OauthCodesOrErr returns the OauthCodes value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) OauthCodesOrErr() ([]*OAuthCode, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.OauthCodes, nil
 	}
 	return nil, &NotLoadedError{edge: "oauth_codes"}
@@ -105,7 +122,7 @@ func (e MembershipEdges) OauthCodesOrErr() ([]*OAuthCode, error) {
 // ContactImportsOrErr returns the ContactImports value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) ContactImportsOrErr() ([]*ContactImport, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.ContactImports, nil
 	}
 	return nil, &NotLoadedError{edge: "contact_imports"}
@@ -114,7 +131,7 @@ func (e MembershipEdges) ContactImportsOrErr() ([]*ContactImport, error) {
 // ImagesOrErr returns the Images value or an error if the edge
 // was not loaded in eager-loading.
 func (e MembershipEdges) ImagesOrErr() ([]*Image, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Images, nil
 	}
 	return nil, &NotLoadedError{edge: "images"}
@@ -125,11 +142,11 @@ func (*Membership) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case membership.FieldID, membership.FieldWorkspaceID, membership.FieldUserID:
+		case membership.FieldID, membership.FieldWorkspaceID, membership.FieldUserID, membership.FieldDeactivatedBy:
 			values[i] = new(sql.NullInt64)
 		case membership.FieldRole, membership.FieldSource:
 			values[i] = new(sql.NullString)
-		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSetupDismissedAt, membership.FieldSecondFactorRemindedAt:
+		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSetupDismissedAt, membership.FieldDeactivatedAt, membership.FieldSecondFactorRemindedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -195,6 +212,20 @@ func (_m *Membership) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Source = membershipsource.Source(value.String)
 			}
+		case membership.FieldDeactivatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deactivated_at", values[i])
+			} else if value.Valid {
+				_m.DeactivatedAt = new(time.Time)
+				*_m.DeactivatedAt = value.Time
+			}
+		case membership.FieldDeactivatedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field deactivated_by", values[i])
+			} else if value.Valid {
+				_m.DeactivatedBy = new(int64)
+				*_m.DeactivatedBy = value.Int64
+			}
 		case membership.FieldSecondFactorRemindedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field second_factor_reminded_at", values[i])
@@ -223,6 +254,11 @@ func (_m *Membership) QueryWorkspace() *WorkspaceQuery {
 // QueryUser queries the "user" edge of the Membership entity.
 func (_m *Membership) QueryUser() *UserQuery {
 	return NewMembershipClient(_m.config).QueryUser(_m)
+}
+
+// QueryDeactivator queries the "deactivator" edge of the Membership entity.
+func (_m *Membership) QueryDeactivator() *UserQuery {
+	return NewMembershipClient(_m.config).QueryDeactivator(_m)
 }
 
 // QueryAgentConnections queries the "agent_connections" edge of the Membership entity.
@@ -290,6 +326,16 @@ func (_m *Membership) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	if v := _m.DeactivatedAt; v != nil {
+		builder.WriteString("deactivated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DeactivatedBy; v != nil {
+		builder.WriteString("deactivated_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.SecondFactorRemindedAt; v != nil {
 		builder.WriteString("second_factor_reminded_at=")

@@ -1,10 +1,24 @@
-import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
+import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../components/DnsRecordFields.tsx'
+import { InlineHint } from '../../components/InlineHint.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -153,6 +167,12 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const confirmDelete = useConfirmation()
   const joinQuery = useQuery(siteDomainJoinGetOptions({ path: { workspaceId } }))
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
+  // "Tell me when someone joins" is asked when the switch is turned on, ticked by default (ADR
+  // 0317). Once it is on, the box shows the choice the Workspace kept with the switch.
+  const [asked, setAsked] = useState(true)
+  const notifyLockedId = useId()
+  const enabled = joinQuery.data?.enabled ?? false
+  const notifyMe = enabled ? (joinQuery.data?.notifyMe ?? asked) : asked
 
   // The switch writes what it is turned to, and the last write wins (ADR 0205).
   const joinMutation = useResourceMutation({
@@ -188,17 +208,28 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
         <Switch
           label={t(($) => $.joinDomains.switchLabel)}
           description={t(($) => $.joinDomains.switchDescription)}
-          checked={joinQuery.data?.enabled ?? false}
+          checked={enabled}
           disabled={!joinQuery.isSuccess || joinMutation.isPending}
           onChange={(event) => {
             if (joinQuery.data) {
               joinMutation.mutate({
                 path: { workspaceId },
-                body: { enabled: event.currentTarget.checked },
+                body: { enabled: event.currentTarget.checked, notifyMe },
               })
             }
           }}
         />
+        <Checkbox
+          label={t(($) => $.joinDomains.notifyMe)}
+          description={t(($) => $.joinDomains.notifyMeDescription)}
+          checked={notifyMe}
+          disabled={enabled || !joinQuery.isSuccess}
+          aria-describedby={enabled ? notifyLockedId : undefined}
+          onChange={(event) => setAsked(event.currentTarget.checked)}
+        />
+        {enabled ? (
+          <InlineHint id={notifyLockedId}>{t(($) => $.joinDomains.notifyMeLocked)}</InlineHint>
+        ) : null}
 
         <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.joinDomains.loadError)}>
           <JoinDomainsList

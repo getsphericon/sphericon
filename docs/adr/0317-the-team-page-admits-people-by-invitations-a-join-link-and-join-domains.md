@@ -37,8 +37,8 @@ Brevo and Linear for the bulk invite.
   which renews it (a fresh link that ends the old one), mails it, shows the new link once to copy and
   counts against the daily limit below. Zulip, Slack, Mattermost, Mautic and Notifuse offer resend
   and revoke only; Discourse and PostHog alone copy the link again.
-- **A Workspace invites at most a daily number of addresses.** Invitations created or renewed in the
-  last 24 hours count against `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY`, 100 by default (Zulip's
+- **A Workspace invites at most a daily number of addresses.** Every issue of an Invitation (a create, a renewal and a Resend) in the
+  last 24 hours counts, whatever became of the Invitation after, against `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY`, 100 by default (Zulip's
   number). A request that would pass it is refused whole, saying how many remain. Every Invitation
   mails a stranger from the System sender, so the limit is the Instance's and the Workspace cannot
   raise it. Zulip, Mattermost, Discourse, PostHog, GitHub and Mailchimp all cap invitations.
@@ -54,7 +54,10 @@ Brevo and Linear for the bulk invite.
   once. A new person signs up or signs in from the link, and the Membership is made when the
   address is verified (the verify link, or a Sign-in provider's proof), as Zulip and Discourse do;
   on an Instance with verification off it is made at sign-up. The link is checked again then: one
-  revoked, replaced or expired in between admits nobody. Like an accepted Invitation, a join by link
+  revoked, replaced or expired in between admits nobody, and what is left of the sign-up is what the
+  Instance's sign-up switch says of one without a link: on an open Instance the person verifies as an
+  ordinary new User with a Workspace of their own, and on a closed one the verification is refused, the
+  link having been all that let them in, and the Unverified User is left for the prune of stale ones. Like an accepted Invitation, a join by link
   makes no first Workspace of the person's own. It proves no address beyond what the sign-up proved,
   so it is no Domain join step (ADR 0158). A suspended Workspace or one in its deletion window admits
   nobody.

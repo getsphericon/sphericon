@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/getsphericon/sphericon/internal/infra/db"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -20,14 +20,19 @@ import (
 // The Owner invariant of a Role (GLOSSARY "Role"): a Workspace always keeps at least one owner,
 // refused with ErrDemoteLastOwner or ErrRemoveLastOwner (409: the Workspace's state refuses it).
 // Granting the owner Role and changing or removing an owner's Membership need the Permission
-// owners:manage (ADR 0061), refused as Require refuses it (403).
+// owners:manage (ADR 0061), refused as Require refuses it (403). A Deactivated member counts as
+// no Owner (ADR 0318).
 var (
 	// ErrDemoteLastOwner refuses giving the last owner another Role, on the role field.
 	ErrDemoteLastOwner = validation.ConflictField(fieldname.Role, "memberships: cannot demote the last owner", i18n.ErrorsKeepOneOwner)
-	// ErrRemoveLastOwner refuses removing the last owner's Membership, on the member it names.
+	// ErrRemoveLastOwner refuses deactivating or deleting the last owner's Membership, on the member it names.
 	ErrRemoveLastOwner = validation.ConflictField(FieldMember, "memberships: cannot remove the last owner", i18n.ErrorsKeepOneOwner)
 	// ErrMemberNotFound means no Membership of that id is in the Workspace.
 	ErrMemberNotFound = validation.NotFound("memberships: member not found", i18n.ErrorsMemberNotFound)
+	// ErrMemberDeactivated refuses deactivating a Deactivated member, or changing their Role (ADR 0318).
+	ErrMemberDeactivated = validation.ConflictField(FieldMember, "memberships: the member is deactivated", i18n.ErrorsMemberDeactivated)
+	// ErrMemberNotDeactivated refuses reactivating or deleting for good a member who has access (ADR 0318).
+	ErrMemberNotDeactivated = validation.ConflictField(FieldMember, "memberships: the member is not deactivated", i18n.ErrorsMemberNotDeactivated)
 )
 
 // ChangeRoleInput is a Role change: the Membership changed and the Role it gets.
@@ -50,6 +55,9 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
+		if access.IsDeactivated(target) {
+			return ErrMemberDeactivated
+		}
 		if err := checkOwnerChange(caller.Role(), target, owners, in.Role); err != nil {
 			return err
 		}
@@ -64,14 +72,79 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 	return updated, err
 }
 
-// Remove removes the Membership targetID from the Workspace s on behalf of caller, under the same
-// owner rules and locking as ChangeRole, and records `membership.delete` with the caller's actor as
-// an Audit entry in the same transaction. A target outside the Workspace is ErrMemberNotFound.
-func (ms *Module) Remove(ctx context.Context, s *ent.Scoped, caller Caller, targetID int64) error {
+// DeactivateIn deactivates the Membership targetID of the Workspace ts on behalf of caller (ADR
+// 0318), inside the bus transaction ts is bound to, under the same Owner rules and locking as
+// ChangeRole: owners:manage for an Owner's, and the last Owner stays one. It records
+// `membership.deactivate` in that transaction. The Personal tokens and Agent connections the
+// Membership held are the use case's to revoke in the same transaction (memberdeactivation): this
+// module sits below apitokens. A target outside the Workspace is ErrMemberNotFound, one already
+// deactivated ErrMemberDeactivated. The returned Membership carries its User.
+func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+	target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrMemberNotFound)
+	}
+	// Deactivation takes access from the Owner the way a demotion to no Role would.
+	if err := checkOwnerChange(caller.Role(), target, owners, ""); err != nil {
+		return nil, err
+	}
+	// The table refuses a member already deactivated (ErrMemberDeactivated).
+	if err := moveAccess(ctx, ts, target, deactivation(ms.now(), caller.Membership.UserID)); err != nil {
+		return nil, err
+	}
+	m, err := ts.Membership().Query().Where(membership.ID(target.ID)).Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	m.Edges.User = target.Edges.User
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), caller.Actor, events.ActionMembershipDeactivate, target, nil)); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// Reactivate gives the Deactivated Membership targetID of the Workspace s its access back with the
+// Role it had (ADR 0318), under the Owner rules of ChangeRole (owners:manage for an Owner's), and
+// records `membership.reactivate`. Nothing revoked at the deactivation comes back. A target outside
+// the Workspace is ErrMemberNotFound, one with access ErrMemberNotDeactivated. The returned
+// Membership carries its User.
+func (ms *Module) Reactivate(ctx context.Context, s *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+	var reactivated *ent.Membership
+	err := ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
+		if err != nil {
+			return db.NotFoundAs(err, ErrMemberNotFound)
+		}
+		if err := checkOwnerChange(caller.Role(), target, owners, target.Role); err != nil {
+			return err
+		}
+		// The table refuses a member who has access (ErrMemberNotDeactivated).
+		if err := moveAccess(ctx, ts, target, reactivation); err != nil {
+			return err
+		}
+		m, err := ts.Membership().Query().Where(membership.ID(target.ID)).Only(ctx)
+		if err != nil {
+			return err
+		}
+		m.Edges.User = target.Edges.User
+		reactivated = m
+		return events.RecordAudit(ctx, pub, membershipAudit(s.WorkspaceID(), caller.Actor, events.ActionMembershipReactivate, target, string(target.Role)))
+	})
+	return reactivated, err
+}
+
+// DeleteForGood deletes the Deactivated Membership targetID from the Workspace s on behalf of
+// caller (ADR 0318), under the same Owner rules and locking as ChangeRole, and records
+// `membership.delete`. The person may join again like anyone. A target outside the Workspace is
+// ErrMemberNotFound, one with access ErrMemberNotDeactivated: only a Deactivation takes a member out.
+func (ms *Module) DeleteForGood(ctx context.Context, s *ent.Scoped, caller Caller, targetID int64) error {
 	return ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
+		}
+		if err := moveAccess(ctx, ts, target, removal); err != nil {
+			return err
 		}
 		return ms.removeLocked(ctx, ts, caller.Actor, caller.Role(), target, owners)
 	})
@@ -192,7 +265,7 @@ func checkOwnerChange(callerRole memberrole.Role, target *ent.Membership, owners
 			return err
 		}
 	}
-	if IsOwner(target.Role) && !IsOwner(desired) && owners <= 1 {
+	if countsAsOwner(target) && !IsOwner(desired) && owners <= 1 {
 		if desired == "" {
 			return ErrRemoveLastOwner
 		}

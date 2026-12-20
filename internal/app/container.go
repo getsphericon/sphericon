@@ -74,6 +74,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
@@ -166,6 +167,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
+	"github.com/getsphericon/sphericon/internal/usecase/memberdeactivation"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -256,6 +258,7 @@ func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 	return slices.Concat(
 		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
 		secondfactors.SecretSweeps(client), staffmembers.SecretSweeps(client), automations.SecretSweeps(u), rules.SecretSweeps(u),
+		joinlinks.SecretSweeps(u),
 	)
 }
 
@@ -779,6 +782,7 @@ var identityPackage = do.Package(
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
 				JoinDomains: do.MustInvoke[*joindomains.Module](i), SignUp: do.MustInvoke[*signupswitch.Module](i),
+				JoinLinks: do.MustInvoke[*joinlinks.Module](i),
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -812,10 +816,12 @@ var identityPackage = do.Package(
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
 				Switch:              do.MustInvoke[*signupswitch.Module](i),
 				BotCheck:            do.MustInvoke[*botcheck.Guard](i),
+				JoinLinks:           do.MustInvoke[*joinlinks.Module](i),
 			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
 				Invitations: do.MustInvoke[*invitations.Module](i),
+				JoinLinks:   do.MustInvoke[*joinlinks.Module](i),
 				SignupItems: do.MustInvoke[*signupitems.Module](i),
 			},
 			do.MustInvoke[Clock](i)), nil
@@ -839,9 +845,14 @@ var identityPackage = do.Package(
 		enabled := signupsurveyresponses.Enabled(cfg.SignupSurvey, do.MustInvoke[*ee.Edition](i).StaffLicensed(), slog.Default())
 		return signupsurveyresponses.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), enabled), nil
 	}),
+	// The Join link (ADR 0317): its lookup by token takes the Unscoped, its token the cipher.
+	do.Lazy(func(i do.Injector) (*joinlinks.Module, error) {
+		return joinlinks.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
+	}),
 	// The Invitations (ADR 0102): their lookup by token takes the Unscoped.
 	do.Lazy(func(i do.Injector) (*invitations.Module, error) {
-		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i),
+			do.MustInvoke[*config.Config](i).InvitationsPerWorkspacePerDay), nil
 	}),
 	do.Lazy(func(i do.Injector) (*secondfactors.Module, error) {
 		return secondfactors.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*users.Module](i),
@@ -1420,6 +1431,9 @@ var usecasePackage = do.Package(
 		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.EventSourceNormalizer)
 		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*memberdeactivation.UseCase, error) {
+		return memberdeactivation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
 	}),
@@ -1675,6 +1689,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
+		MemberDeactivation:   do.MustInvoke[*memberdeactivation.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
 		Unsubscribe:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Suppressions:         do.MustInvoke[*suppressions.Module](i),
@@ -1742,6 +1757,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin(), Form: cfg.FormOrigin()},
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
+		JoinLinks:       do.MustInvoke[*joinlinks.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
 		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),

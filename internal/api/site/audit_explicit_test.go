@@ -52,10 +52,10 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := owner.SiteInvitationsCreate(ctx,
-		&siteapi.SiteCreateInvitationInput{Email: "newbie@acme.test", Role: siteapi.SiteInvitableRoleAdmin},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newbie@acme.test"}, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	created := res
+	created := res.Invitations[0]
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationCreate)
 	gotTargets := auditTargetIDs(got)
@@ -244,6 +244,38 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	assert.Equal(t, siteapi.AuditActorKindSystem, entries[0].Actor.Kind)
 }
 
+// walkJoinLink walks the explicit audit paths of a Join link: its creation, a person's join by it
+// and its revocation.
+func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
+	t.Helper()
+	_, linkToken := makeJoinLink(t, owner, acmeID, true)
+	signUpErr := joinSignUp(t, env, linkToken, "linker@example.com")
+	require.NoError(t, signUpErr)
+	verifyJoiner(t, env)
+	// test writes: the revocation is one of the explicit audit paths the test walks
+	err := owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	require.NoError(t, err)
+}
+
+// deactivateReactivateAndDeleteAcmeAdmin walks the three explicit audit paths of a Membership that
+// the Owner moves: Deactivation, Reactivation, and the deletion a Deactivated one allows.
+func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client) {
+	t.Helper()
+	ctx := t.Context()
+	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)}
+	// test writes: the Deactivation is one of the explicit audit paths the test walks
+	_, err := owner.SiteMembershipsDeactivate(ctx, admin)
+	require.NoError(t, err)
+	// test writes: the Reactivation is one of the explicit audit paths the test walks
+	_, err = owner.SiteMembershipsReactivate(ctx, siteapi.SiteMembershipsReactivateParams(admin))
+	require.NoError(t, err)
+	// test writes: a Deactivated member is what the deletion takes
+	_, err = owner.SiteMembershipsDeactivate(ctx, admin)
+	require.NoError(t, err)
+	// test writes: the deletion is one of the explicit audit paths the test walks
+	require.NoError(t, owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams(admin)))
+}
+
 // Every explicit path is driven here and the actions that reached the log are compared
 // with events.ExplicitAuditActions, so a new explicit path cannot be forgotten: either
 // it is added to the list (and driven below) or this test fails. An explicit entry is
@@ -255,16 +287,14 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	promoteMary(t, env)                                                          // membership.update
-	err := owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{ // membership.delete
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)})
-	require.NoError(t, err)
+	promoteMary(t, env)                              // membership.update
+	deactivateReactivateAndDeleteAcmeAdmin(t, owner) // membership.deactivate, membership.reactivate, membership.delete
 	created, err := owner.SiteInvitationsCreate(ctx, // invitation.create
-		&siteapi.SiteCreateInvitationInput{Email: "x@acme.test", Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"x@acme.test"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{ // invitation.revoke
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Invitations[0].Resource.ID})
 	require.NoError(t, err)
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(ctx, // invitation.accept
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
@@ -273,6 +303,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")  // user.email_verify
 	enableAcmeJoin(t, env)                                                            // workspace.update (the domain join switch)
 	signUpAndVerify(t, env, "Joiner", "joiner@acme.com", "joiner-password-1")         // membership.domain_join
+	walkJoinLink(t, env, owner)                                                       // join_link.create, membership.link_join, join_link.revoke
 	login := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword) // user.login
 	require.Equal(t, 200, login)
 	_, err = owner.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{ // user.password_change
@@ -405,7 +436,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	assert.Equal(t, want, seen)
 
 	callSites := recordAuditCallSites(t)
-	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/callbackinterpretation/order_events.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/connections/connections.go", "internal/domain/sending/connections/oauth.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/callbackinterpretation/order_events.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/connections/connections.go", "internal/domain/sending/connections/oauth.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

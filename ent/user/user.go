@@ -38,12 +38,16 @@ const (
 	FieldRegionalFormat = "regional_format"
 	// FieldFeedPosition holds the string denoting the feed_position field in the database.
 	FieldFeedPosition = "feed_position"
+	// FieldPendingJoinLinkID holds the string denoting the pending_join_link_id field in the database.
+	FieldPendingJoinLinkID = "pending_join_link_id"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
 	EdgeMemberships = "memberships"
 	// EdgeInternalContacts holds the string denoting the internal_contacts edge name in mutations.
 	EdgeInternalContacts = "internal_contacts"
 	// EdgeSentInvitations holds the string denoting the sent_invitations edge name in mutations.
 	EdgeSentInvitations = "sent_invitations"
+	// EdgeCreatedJoinLinks holds the string denoting the created_join_links edge name in mutations.
+	EdgeCreatedJoinLinks = "created_join_links"
 	// EdgeSecondFactor holds the string denoting the second_factor edge name in mutations.
 	EdgeSecondFactor = "second_factor"
 	// EdgeEmailChangeRecoveries holds the string denoting the email_change_recoveries edge name in mutations.
@@ -81,6 +85,13 @@ const (
 	SentInvitationsInverseTable = "invitations"
 	// SentInvitationsColumn is the table column denoting the sent_invitations relation/edge.
 	SentInvitationsColumn = "invited_by"
+	// CreatedJoinLinksTable is the table that holds the created_join_links relation/edge.
+	CreatedJoinLinksTable = "join_links"
+	// CreatedJoinLinksInverseTable is the table name for the JoinLink entity.
+	// It exists in this package in order to avoid circular dependency with the "joinlink" package.
+	CreatedJoinLinksInverseTable = "join_links"
+	// CreatedJoinLinksColumn is the table column denoting the created_join_links relation/edge.
+	CreatedJoinLinksColumn = "created_by"
 	// SecondFactorTable is the table that holds the second_factor relation/edge.
 	SecondFactorTable = "second_factors"
 	// SecondFactorInverseTable is the table name for the SecondFactor entity.
@@ -147,6 +158,7 @@ var Columns = []string{
 	FieldTimezone,
 	FieldRegionalFormat,
 	FieldFeedPosition,
+	FieldPendingJoinLinkID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -248,6 +260,11 @@ func ByFeedPosition(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFeedPosition, opts...).ToFunc()
 }
 
+// ByPendingJoinLinkID orders the results by the pending_join_link_id field.
+func ByPendingJoinLinkID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPendingJoinLinkID, opts...).ToFunc()
+}
+
 // ByMembershipsCount orders the results by memberships count.
 func ByMembershipsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -287,6 +304,20 @@ func BySentInvitationsCount(opts ...sql.OrderTermOption) OrderOption {
 func BySentInvitations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSentInvitationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByCreatedJoinLinksCount orders the results by created_join_links count.
+func ByCreatedJoinLinksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newCreatedJoinLinksStep(), opts...)
+	}
+}
+
+// ByCreatedJoinLinks orders the results by created_join_links terms.
+func ByCreatedJoinLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCreatedJoinLinksStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -394,6 +425,13 @@ func newSentInvitationsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SentInvitationsTable, SentInvitationsColumn),
 	)
 }
+func newCreatedJoinLinksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CreatedJoinLinksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CreatedJoinLinksTable, CreatedJoinLinksColumn),
+	)
+}
 func newSecondFactorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -459,6 +497,10 @@ const (
 	ReadsOf_HasSentInvitationsWith       = "Invitation"
 	ReadsOf_BySentInvitationsCount       = "Invitation"
 	ReadsOf_BySentInvitations            = "Invitation"
+	ReadsOf_HasCreatedJoinLinks          = "JoinLink"
+	ReadsOf_HasCreatedJoinLinksWith      = "JoinLink"
+	ReadsOf_ByCreatedJoinLinksCount      = "JoinLink"
+	ReadsOf_ByCreatedJoinLinks           = "JoinLink"
 	ReadsOf_HasSecondFactor              = "SecondFactor"
 	ReadsOf_HasSecondFactorWith          = "SecondFactor"
 	ReadsOf_BySecondFactorField          = "SecondFactor"

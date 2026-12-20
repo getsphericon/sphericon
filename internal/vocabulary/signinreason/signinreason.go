@@ -24,6 +24,11 @@ const (
 	// SignupClosed: the Instance's sign-up is closed and the address is on no Join domain
 	// that admits it (ADR 0237).
 	SignupClosed Reason = "signup_closed"
+	// JoinLinkInvalid: the Join link a sign-in began from admits nobody (unknown, revoked, replaced or
+	// expired, or of a Workspace that admits nobody). AccessRemoved: the person is a Deactivated
+	// member of its Workspace (ADR 0317, ADR 0318).
+	JoinLinkInvalid Reason = "join_link_invalid"
+	AccessRemoved   Reason = "access_removed"
 )
 
 // Reasons lists every Reason, for the test that keeps them equal to the contract's enum.
@@ -31,6 +36,6 @@ func Reasons() []Reason {
 	return []Reason{
 		Denied, ProviderError, InvalidState, ProviderUnavailable,
 		EmailUnverified, EmailNotTrusted, IdentityInUse,
-		InvitationEmailMismatch, InvitationInvalid, SignupClosed,
+		InvitationEmailMismatch, InvitationInvalid, SignupClosed, JoinLinkInvalid, AccessRemoved,
 	}
 }

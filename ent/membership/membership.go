@@ -31,12 +31,18 @@ const (
 	FieldRole = "role"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldDeactivatedAt holds the string denoting the deactivated_at field in the database.
+	FieldDeactivatedAt = "deactivated_at"
+	// FieldDeactivatedBy holds the string denoting the deactivated_by field in the database.
+	FieldDeactivatedBy = "deactivated_by"
 	// FieldSecondFactorRemindedAt holds the string denoting the second_factor_reminded_at field in the database.
 	FieldSecondFactorRemindedAt = "second_factor_reminded_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
+	// EdgeDeactivator holds the string denoting the deactivator edge name in mutations.
+	EdgeDeactivator = "deactivator"
 	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
 	EdgeAgentConnections = "agent_connections"
 	// EdgeOauthCodes holds the string denoting the oauth_codes edge name in mutations.
@@ -61,6 +67,13 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_id"
+	// DeactivatorTable is the table that holds the deactivator relation/edge.
+	DeactivatorTable = "memberships"
+	// DeactivatorInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	DeactivatorInverseTable = "users"
+	// DeactivatorColumn is the table column denoting the deactivator relation/edge.
+	DeactivatorColumn = "deactivated_by"
 	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
 	AgentConnectionsTable = "api_tokens"
 	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
@@ -101,6 +114,8 @@ var Columns = []string{
 	FieldSetupDismissedAt,
 	FieldRole,
 	FieldSource,
+	FieldDeactivatedAt,
+	FieldDeactivatedBy,
 	FieldSecondFactorRemindedAt,
 }
 
@@ -136,7 +151,7 @@ func RoleValidator(r memberrole.Role) error {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s membershipsource.Source) error {
 	switch s {
-	case "creator", "invitation", "domain":
+	case "creator", "invitation", "domain", "link":
 		return nil
 	default:
 		return fmt.Errorf("membership: invalid enum value for source field: %q", s)
@@ -186,6 +201,16 @@ func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
 }
 
+// ByDeactivatedAt orders the results by the deactivated_at field.
+func ByDeactivatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeactivatedAt, opts...).ToFunc()
+}
+
+// ByDeactivatedBy orders the results by the deactivated_by field.
+func ByDeactivatedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeactivatedBy, opts...).ToFunc()
+}
+
 // BySecondFactorRemindedAt orders the results by the second_factor_reminded_at field.
 func BySecondFactorRemindedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecondFactorRemindedAt, opts...).ToFunc()
@@ -202,6 +227,13 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByDeactivatorField orders the results by deactivator field.
+func ByDeactivatorField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDeactivatorStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -274,6 +306,13 @@ func newUserStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 	)
 }
+func newDeactivatorStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DeactivatorInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, DeactivatorTable, DeactivatorColumn),
+	)
+}
 func newAgentConnectionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -312,6 +351,9 @@ const (
 	ReadsOf_HasUser                 = ""
 	ReadsOf_HasUserWith             = "User"
 	ReadsOf_ByUserField             = "User"
+	ReadsOf_HasDeactivator          = ""
+	ReadsOf_HasDeactivatorWith      = "User"
+	ReadsOf_ByDeactivatorField      = "User"
 	ReadsOf_HasAgentConnections     = "ApiToken"
 	ReadsOf_HasAgentConnectionsWith = "ApiToken"
 	ReadsOf_ByAgentConnectionsCount = "ApiToken"

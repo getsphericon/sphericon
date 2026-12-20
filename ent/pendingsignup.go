@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -33,6 +34,8 @@ type PendingSignup struct {
 	Name string `json:"name,omitempty"`
 	// InvitationID holds the value of the "invitation_id" field.
 	InvitationID *int64 `json:"invitation_id,omitempty"`
+	// JoinLinkID holds the value of the "join_link_id" field.
+	JoinLinkID *int64 `json:"join_link_id,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -45,9 +48,11 @@ type PendingSignup struct {
 type PendingSignupEdges struct {
 	// Invitation holds the value of the invitation edge.
 	Invitation *Invitation `json:"invitation,omitempty"`
+	// JoinLink holds the value of the join_link edge.
+	JoinLink *JoinLink `json:"join_link,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // InvitationOrErr returns the Invitation value or an error if the edge
@@ -61,12 +66,23 @@ func (e PendingSignupEdges) InvitationOrErr() (*Invitation, error) {
 	return nil, &NotLoadedError{edge: "invitation"}
 }
 
+// JoinLinkOrErr returns the JoinLink value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PendingSignupEdges) JoinLinkOrErr() (*JoinLink, error) {
+	if e.JoinLink != nil {
+		return e.JoinLink, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: joinlink.Label}
+	}
+	return nil, &NotLoadedError{edge: "join_link"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*PendingSignup) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case pendingsignup.FieldID, pendingsignup.FieldInvitationID:
+		case pendingsignup.FieldID, pendingsignup.FieldInvitationID, pendingsignup.FieldJoinLinkID:
 			values[i] = new(sql.NullInt64)
 		case pendingsignup.FieldProvider, pendingsignup.FieldSubject, pendingsignup.FieldEmail, pendingsignup.FieldName:
 			values[i] = new(sql.NullString)
@@ -136,6 +152,13 @@ func (_m *PendingSignup) assignValues(columns []string, values []any) error {
 				_m.InvitationID = new(int64)
 				*_m.InvitationID = value.Int64
 			}
+		case pendingsignup.FieldJoinLinkID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field join_link_id", values[i])
+			} else if value.Valid {
+				_m.JoinLinkID = new(int64)
+				*_m.JoinLinkID = value.Int64
+			}
 		case pendingsignup.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field expires_at", values[i])
@@ -158,6 +181,11 @@ func (_m *PendingSignup) Value(name string) (ent.Value, error) {
 // QueryInvitation queries the "invitation" edge of the PendingSignup entity.
 func (_m *PendingSignup) QueryInvitation() *InvitationQuery {
 	return NewPendingSignupClient(_m.config).QueryInvitation(_m)
+}
+
+// QueryJoinLink queries the "join_link" edge of the PendingSignup entity.
+func (_m *PendingSignup) QueryJoinLink() *JoinLinkQuery {
+	return NewPendingSignupClient(_m.config).QueryJoinLink(_m)
 }
 
 // Update returns a builder for updating this PendingSignup.
@@ -202,6 +230,11 @@ func (_m *PendingSignup) String() string {
 	builder.WriteString(", ")
 	if v := _m.InvitationID; v != nil {
 		builder.WriteString("invitation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.JoinLinkID; v != nil {
+		builder.WriteString("join_link_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

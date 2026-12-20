@@ -21,6 +21,7 @@ import (
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	joinlinks "github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	passkeys "github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -863,6 +864,15 @@ func (c *InputsImpl) DateTriggerIn(source site.DateTriggerInput) datetrigger.Dat
 	datetriggerDate.LocalTime = string(source.LocalTime)
 	return datetriggerDate
 }
+func (c *InputsImpl) DomainJoinSet(source *site.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput {
+	var workspacesSetDomainJoinInput workspaces.SetDomainJoinInput
+	if source != nil {
+		workspacesSetDomainJoinInput.Enabled = (*source).Enabled
+		// workspacesSetDomainJoinInput.Opener: ignore
+		workspacesSetDomainJoinInput.NotifyMe = (*source).NotifyMe
+	}
+	return workspacesSetDomainJoinInput
+}
 func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentInput) broadcasts.EmailContentInput {
 	var broadcastsEmailContentInput broadcasts.EmailContentInput
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
@@ -1199,11 +1209,24 @@ func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) memberrole.Inv
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
 	if source != nil {
-		invitationsInviteInput.Email = (*source).Email
+		if (*source).Emails != nil {
+			invitationsInviteInput.Emails = make([]string, len((*source).Emails))
+			for i := 0; i < len((*source).Emails); i++ {
+				invitationsInviteInput.Emails[i] = string((*source).Emails[i])
+			}
+		}
 		invitationsInviteInput.Role = c.InvitableRole((*source).Role)
 		// invitationsInviteInput.InvitedBy: ignore
 	}
 	return invitationsInviteInput
+}
+func (c *InputsImpl) JoinLinkCreate(source *site.SiteCreateJoinLinkInput) joinlinks.CreateInput {
+	var joinlinksCreateInput joinlinks.CreateInput
+	if source != nil {
+		// joinlinksCreateInput.CreatorID: ignore
+		joinlinksCreateInput.Notify = (*source).NotifyMe
+	}
+	return joinlinksCreateInput
 }
 func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput {
 	var workspaceviewSetLinkIdentityInput workspaceview.SetLinkIdentityInput
@@ -1977,6 +2000,7 @@ func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 		signupSignUpInput.Password = stringIn((*source).Password)
 		signupSignUpInput.SignupItems = c.SignupAnswers((*source).SignupItems)
 		signupSignUpInput.BotToken = stringIn((*source).TurnstileToken)
+		signupSignUpInput.JoinLink = stringIn((*source).JoinLink)
 	}
 	return signupSignUpInput
 }

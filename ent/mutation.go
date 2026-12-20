@@ -69,7 +69,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
@@ -275,7 +277,9 @@ const (
 	TypeIntegration                   = "Integration"
 	TypeIntegrationProviderState      = "IntegrationProviderState"
 	TypeInvitation                    = "Invitation"
+	TypeInvitationIssue               = "InvitationIssue"
 	TypeJoinDomain                    = "JoinDomain"
+	TypeJoinLink                      = "JoinLink"
 	TypeKnownHost                     = "KnownHost"
 	TypeLegalDocumentDraft            = "LegalDocumentDraft"
 	TypeLegalDocumentVersion          = "LegalDocumentVersion"
@@ -19758,6 +19762,183 @@ func (m *InvitationMutation) OldField(ctx context.Context, name string) (ent.Val
 	return nil, fmt.Errorf("unknown Invitation field %s", name)
 }
 
+// InvitationIssueMutation represents an operation that mutates the InvitationIssue nodes in the graph.
+type InvitationIssueMutation struct {
+	invitationissue.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*InvitationIssue, error)
+}
+
+var _ ent.Mutation = (*InvitationIssueMutation)(nil)
+
+// invitationissueOption allows management of the mutation configuration using functional options.
+type invitationissueOption func(*InvitationIssueMutation)
+
+// newInvitationIssueMutation creates new mutation for the InvitationIssue entity.
+func newInvitationIssueMutation(c config, op Op, opts ...invitationissueOption) *InvitationIssueMutation {
+	m := &InvitationIssueMutation{
+		Mutation: *invitationissue.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InvitationIssue entities.
+func (m *InvitationIssueMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InvitationIssueMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withInvitationIssueID sets the ID field of the mutation.
+func withInvitationIssueID(id int64) invitationissueOption {
+	return func(m *InvitationIssueMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InvitationIssue
+		)
+		m.oldValue = func(ctx context.Context) (*InvitationIssue, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InvitationIssue.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInvitationIssue sets the old InvitationIssue of the mutation.
+func withInvitationIssue(node *InvitationIssue) invitationissueOption {
+	return func(m *InvitationIssueMutation) {
+		m.oldValue = func(context.Context) (*InvitationIssue, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InvitationIssueMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InvitationIssueMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InvitationIssueMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().InvitationIssue.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InvitationIssue entity.
+// If the InvitationIssue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InvitationIssueMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InvitationIssue entity.
+// If the InvitationIssue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InvitationIssueMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the InvitationIssue entity.
+// If the InvitationIssue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InvitationIssueMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InvitationIssueMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case invitationissue.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case invitationissue.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case invitationissue.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	}
+	return nil, fmt.Errorf("unknown InvitationIssue field %s", name)
+}
+
 // JoinDomainMutation represents an operation that mutates the JoinDomain nodes in the graph.
 type JoinDomainMutation struct {
 	joindomain.Mutation
@@ -20009,6 +20190,278 @@ func (m *JoinDomainMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldLastCheckedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown JoinDomain field %s", name)
+}
+
+// JoinLinkMutation represents an operation that mutates the JoinLink nodes in the graph.
+type JoinLinkMutation struct {
+	joinlink.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*JoinLink, error)
+}
+
+var _ ent.Mutation = (*JoinLinkMutation)(nil)
+
+// joinlinkOption allows management of the mutation configuration using functional options.
+type joinlinkOption func(*JoinLinkMutation)
+
+// newJoinLinkMutation creates new mutation for the JoinLink entity.
+func newJoinLinkMutation(c config, op Op, opts ...joinlinkOption) *JoinLinkMutation {
+	m := &JoinLinkMutation{
+		Mutation: *joinlink.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of JoinLink entities.
+func (m *JoinLinkMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *JoinLinkMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withJoinLinkID sets the ID field of the mutation.
+func withJoinLinkID(id int64) joinlinkOption {
+	return func(m *JoinLinkMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *JoinLink
+		)
+		m.oldValue = func(ctx context.Context) (*JoinLink, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().JoinLink.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withJoinLink sets the old JoinLink of the mutation.
+func withJoinLink(node *JoinLink) joinlinkOption {
+	return func(m *JoinLinkMutation) {
+		m.oldValue = func(context.Context) (*JoinLink, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m JoinLinkMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m JoinLinkMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *JoinLinkMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().JoinLink.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldTokenEncrypted returns the old "token_encrypted" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldTokenEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenEncrypted: %w", err)
+	}
+	return oldValue.TokenEncrypted, nil
+}
+
+// OldTokenHash returns the old "token_hash" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldTokenHash(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+	}
+	return oldValue.TokenHash, nil
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldCreatedBy(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// OldNotifyCreator returns the old "notify_creator" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldNotifyCreator(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNotifyCreator is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNotifyCreator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotifyCreator: %w", err)
+	}
+	return oldValue.NotifyCreator, nil
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the JoinLink entity.
+// If the JoinLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JoinLinkMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *JoinLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case joinlink.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case joinlink.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case joinlink.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case joinlink.FieldTokenEncrypted:
+		return m.OldTokenEncrypted(ctx)
+	case joinlink.FieldTokenHash:
+		return m.OldTokenHash(ctx)
+	case joinlink.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case joinlink.FieldNotifyCreator:
+		return m.OldNotifyCreator(ctx)
+	case joinlink.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown JoinLink field %s", name)
 }
 
 // KnownHostMutation represents an operation that mutates the KnownHost nodes in the graph.
@@ -20905,6 +21358,40 @@ func (m *MembershipMutation) OldSource(ctx context.Context) (v membershipsource.
 	return oldValue.Source, nil
 }
 
+// OldDeactivatedAt returns the old "deactivated_at" field's value of the Membership entity.
+// If the Membership object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MembershipMutation) OldDeactivatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDeactivatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDeactivatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeactivatedAt: %w", err)
+	}
+	return oldValue.DeactivatedAt, nil
+}
+
+// OldDeactivatedBy returns the old "deactivated_by" field's value of the Membership entity.
+// If the Membership object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MembershipMutation) OldDeactivatedBy(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDeactivatedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDeactivatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeactivatedBy: %w", err)
+	}
+	return oldValue.DeactivatedBy, nil
+}
+
 // OldSecondFactorRemindedAt returns the old "second_factor_reminded_at" field's value of the Membership entity.
 // If the Membership object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -20941,6 +21428,10 @@ func (m *MembershipMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldRole(ctx)
 	case membership.FieldSource:
 		return m.OldSource(ctx)
+	case membership.FieldDeactivatedAt:
+		return m.OldDeactivatedAt(ctx)
+	case membership.FieldDeactivatedBy:
+		return m.OldDeactivatedBy(ctx)
 	case membership.FieldSecondFactorRemindedAt:
 		return m.OldSecondFactorRemindedAt(ctx)
 	}
@@ -26625,6 +27116,23 @@ func (m *PendingSignupMutation) OldInvitationID(ctx context.Context) (v *int64, 
 	return oldValue.InvitationID, nil
 }
 
+// OldJoinLinkID returns the old "join_link_id" field's value of the PendingSignup entity.
+// If the PendingSignup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingSignupMutation) OldJoinLinkID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldJoinLinkID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldJoinLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJoinLinkID: %w", err)
+	}
+	return oldValue.JoinLinkID, nil
+}
+
 // OldExpiresAt returns the old "expires_at" field's value of the PendingSignup entity.
 // If the PendingSignup object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -26661,6 +27169,8 @@ func (m *PendingSignupMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldName(ctx)
 	case pendingsignup.FieldInvitationID:
 		return m.OldInvitationID(ctx)
+	case pendingsignup.FieldJoinLinkID:
+		return m.OldJoinLinkID(ctx)
 	case pendingsignup.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	}
@@ -38217,6 +38727,23 @@ func (m *UserMutation) OldFeedPosition(ctx context.Context) (v int64, err error)
 	return oldValue.FeedPosition, nil
 }
 
+// OldPendingJoinLinkID returns the old "pending_join_link_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldPendingJoinLinkID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPendingJoinLinkID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPendingJoinLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPendingJoinLinkID: %w", err)
+	}
+	return oldValue.PendingJoinLinkID, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -38246,6 +38773,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldRegionalFormat(ctx)
 	case user.FieldFeedPosition:
 		return m.OldFeedPosition(ctx)
+	case user.FieldPendingJoinLinkID:
+		return m.OldPendingJoinLinkID(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -40410,6 +40939,40 @@ func (m *WorkspaceMutation) OldDomainJoinEnabled(ctx context.Context) (v bool, e
 	return oldValue.DomainJoinEnabled, nil
 }
 
+// OldDomainJoinOpenerID returns the old "domain_join_opener_id" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldDomainJoinOpenerID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDomainJoinOpenerID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDomainJoinOpenerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomainJoinOpenerID: %w", err)
+	}
+	return oldValue.DomainJoinOpenerID, nil
+}
+
+// OldDomainJoinNotify returns the old "domain_join_notify" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldDomainJoinNotify(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDomainJoinNotify is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDomainJoinNotify requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomainJoinNotify: %w", err)
+	}
+	return oldValue.DomainJoinNotify, nil
+}
+
 // OldRequireTrackerConsent returns the old "require_tracker_consent" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -40677,6 +41240,10 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSendCap(ctx)
 	case workspace.FieldDomainJoinEnabled:
 		return m.OldDomainJoinEnabled(ctx)
+	case workspace.FieldDomainJoinOpenerID:
+		return m.OldDomainJoinOpenerID(ctx)
+	case workspace.FieldDomainJoinNotify:
+		return m.OldDomainJoinNotify(ctx)
 	case workspace.FieldRequireTrackerConsent:
 		return m.OldRequireTrackerConsent(ctx)
 	case workspace.FieldLinkIdentityEnabled:

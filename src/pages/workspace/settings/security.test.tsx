@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteDomainJoinGet,
-  handleSiteJoinDomainsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { handleSiteWorkspacesList } from '../../../generated/site/msw.gen.ts'
 import type { Permission } from '../../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../../routes/workspaces/$workspaceId/settings/security.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -30,23 +26,8 @@ function withPermissions(permissions: Permission[]) {
   )
 }
 
-test('shows the Two-factor requirement and the Join domains to who manages them', async () => {
+test('shows the Two-factor requirement and not the Join domains', async () => {
   withPermissions(['second_factor:manage', 'join_domains:manage'])
-  worker.use(
-    handleSiteDomainJoinGet({ body: { enabled: false, revision: 1 } }),
-    handleSiteJoinDomainsList({ body: [] }),
-  )
-  const { screen } = await renderWithRouter(<SecurityPage />, SECURITY_ROUTE)
-
-  await expect
-    .element(screen.getByRole('heading', { name: 'Two-factor requirement' }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('shows a Member the Two-factor requirement but not the Join domains', async () => {
-  withPermissions([])
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY_ROUTE)
 
   await expect
@@ -55,4 +36,5 @@ test('shows a Member the Two-factor requirement but not the Join domains', async
   await expect
     .element(screen.getByRole('heading', { name: 'Domain access' }))
     .not.toBeInTheDocument()
+  await expectAccessible()
 })

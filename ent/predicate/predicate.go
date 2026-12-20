@@ -180,8 +180,14 @@ type IntegrationProviderState func(*sql.Selector)
 // Invitation is the predicate function for invitation builders.
 type Invitation func(*sql.Selector)
 
+// InvitationIssue is the predicate function for invitationissue builders.
+type InvitationIssue func(*sql.Selector)
+
 // JoinDomain is the predicate function for joindomain builders.
 type JoinDomain func(*sql.Selector)
+
+// JoinLink is the predicate function for joinlink builders.
+type JoinLink func(*sql.Selector)
 
 // KnownHost is the predicate function for knownhost builders.
 type KnownHost func(*sql.Selector)

@@ -9,27 +9,30 @@ package invitations
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-
-	"github.com/samber/lo"
-
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/invitationsbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -50,6 +53,12 @@ var (
 	ErrInvitationLinkNotFound = validation.NotFound("invitations: invitation not found or expired", i18n.ErrorsInvitationLinkNotFound)
 	// ErrAlreadyMember means the invited address already has a Membership in the Workspace.
 	ErrAlreadyMember = validation.Conflict("invitations: invited email is already a member", i18n.ErrorsAlreadyMember)
+	// ErrInvitationLimit means the request would pass the Workspace's invitations of the last 24
+	// hours (SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY); its message says how many remain.
+	ErrInvitationLimit = validation.Conflict("invitations: the daily number of invitations is reached", i18n.ErrorsInvitationLimit)
+	// ErrDeactivatedMember means the invited address belongs to a Deactivated member of the
+	// Workspace: only a Reactivation brings them back (ADR 0318).
+	ErrDeactivatedMember = validation.Conflict("invitations: invited email is a deactivated member", i18n.ErrorsDeactivatedMember)
 )
 
 // Module reads and writes Invitations.
@@ -57,12 +66,25 @@ type Module struct {
 	unscoped *ent.Unscoped
 	bus      *events.Bus
 	now      func() time.Time
+	// perDay is how many Invitations a Workspace may create or renew in 24 hours.
+	perDay int
 }
 
 // New builds the module over the ent client; the bus opens the transactions of an issue and a
-// revocation, which record their Audit entries. now is the Instance clock a link expires by.
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{unscoped: unscoped, bus: bus, now: now}
+// revocation, which record their Audit entries. now is the Instance clock a link expires by, and
+// perDay the number of Invitations a Workspace may create or renew in 24 hours.
+func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, perDay int) *Module {
+	return &Module{unscoped: unscoped, bus: bus, now: now, perDay: perDay}
+}
+
+// AcceptableOver refuses with ErrDeactivatedMember an acceptance over the Membership existing, when
+// that is a Deactivated one: an Invitation sent before the Deactivation does not undo it (ADR 0318).
+// A nil existing is no Membership and is accepted.
+func (m *Module) AcceptableOver(existing *ent.Membership) error {
+	if access.IsDeactivated(existing) {
+		return ErrDeactivatedMember
+	}
+	return nil
 }
 
 // PendingInvitations lists the unaccepted Invitations of the Workspace s with their inviters,
@@ -109,10 +131,11 @@ func (m *Module) MarkAcceptedIn(ctx context.Context, ts *ent.Scoped, id int64) e
 	})
 }
 
-// InviteInput is a new (or reissued) Invitation request. The token, its hash and
-// the expiry are the Invite operation's to decide, not the caller's.
+// InviteInput is a batch of new (or reissued) Invitations: the addresses as typed and the one Role
+// they all get. The token, its hash and the expiry are the Invite operation's to decide, not the
+// caller's.
 type InviteInput struct {
-	Email     string
+	Emails    []string
 	Role      memberrole.Invited
 	InvitedBy int64
 }
@@ -123,68 +146,196 @@ type Issued struct {
 	Token      string
 }
 
-// Invite creates the Invitation for an email, or reissues the pending one (token,
-// expiry, role), and records `invitation.create` in
-// the same transaction. It generates the one-time token, stores only its hash, sets
-// the expiry InviteTokenTTL ahead and returns it with the raw token for the caller's link;
-// the token itself is never logged. It publishes identityevents.InvitationCreated in the same
-// transaction, which mails the invitee their link (ADR 0105). A bad address is refused by the
-// account email rule (validation.AccountEmail); ErrAlreadyMember when the address already has a
-// Membership in the Workspace.
+// SkipReason is why an address of a batch was not invited. It is a value that grows with the
+// reasons an Owner or Admin needs to be told.
+type SkipReason string
+
+const (
+	// SkipAlreadyMember is an address that already has a Membership in the Workspace.
+	SkipAlreadyMember SkipReason = "already_member"
+	// SkipDeactivatedMember is an address of a Deactivated member: reactivate them instead.
+	SkipDeactivatedMember SkipReason = "deactivated_member"
+)
+
+// Skipped is an address of a batch that was not invited, in its normalized form, and why.
+type Skipped struct {
+	Email  emailaddress.Address
+	Reason SkipReason
+}
+
+// Invited is what a batch came to: the Invitations created or renewed, in the order the addresses
+// were typed, and the addresses skipped.
+type Invited struct {
+	Issued  []Issued
+	Skipped []Skipped
+}
+
+// Invite creates an Invitation for each address, or reissues its pending one (token, expiry,
+// role), and records `invitation.create` for each in the same transaction. It generates each
+// one-time token, stores only its hash, sets the expiry InviteTokenTTL ahead and returns it with the
+// raw token for the caller's link; the token itself is never logged. It publishes
+// identityevents.InvitationCreated for each in the same transaction, which mails the invitee their
+// link (ADR 0105).
+//
+// Every address is checked first: one that is not a single plain address (validation.AccountEmail)
+// refuses the whole batch on `emails[i]`, the index it was typed at. Addresses equal after
+// normalization count once. An address that already has a Membership is skipped, not refused. A
+// batch that would pass the Workspace's daily number of invitations (ErrInvitationLimit) is
+// refused whole: nothing is invited. An address of a Deactivated member is skipped too, for only a
+// Reactivation brings them back (ADR 0318).
 // An accepted Invitation stays accepted: inviting its address again creates a new row.
-func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, in InviteInput) (Issued, error) {
-	email, err := validation.AccountEmail(fieldname.Email, in.Email)
+func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, in InviteInput) (Invited, error) {
+	emails, err := normalizeEmails(in.Emails)
+	if err != nil {
+		return Invited{}, err
+	}
+	var out Invited
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
+		members, err := ts.Membership().Query().
+			Where(membership.HasUserWith(user.EmailIn(emails...))).
+			WithUser().
+			All(ctx)
+		if err != nil {
+			return err
+		}
+		skipReasons := make(map[emailaddress.Address]SkipReason, len(members))
+		for _, mem := range members {
+			skipReasons[mem.Edges.User.Email] = SkipAlreadyMember
+			if access.IsDeactivated(mem) {
+				skipReasons[mem.Edges.User.Email] = SkipDeactivatedMember
+			}
+		}
+		var invitable []emailaddress.Address
+		for _, email := range emails {
+			if reason, skip := skipReasons[email]; skip {
+				out.Skipped = append(out.Skipped, Skipped{Email: email, Reason: reason})
+				continue
+			}
+			invitable = append(invitable, email)
+		}
+		if err := m.requireRoom(ctx, ts, len(invitable)); err != nil {
+			return err
+		}
+		for _, email := range invitable {
+			issued, err := m.issue(ctx, ts, pub, actor, email, in.Role, in.InvitedBy)
+			if err != nil {
+				return err
+			}
+			out.Issued = append(out.Issued, issued)
+		}
+		return nil
+	})
+	if err != nil {
+		return Invited{}, err
+	}
+	return out, nil
+}
+
+// Resend renews the pending Invitation id of the scoped Workspace as an invite of its address
+// does: a fresh link that ends the old one, a fresh expiry, the same Role and inviter, recorded as
+// `invitation.create` and mailed. It counts against the Workspace's daily number of invitations
+// (ErrInvitationLimit). ErrInvitationNotFound when the Invitation is not pending in the Workspace.
+func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) (Issued, error) {
+	var out Issued
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
+		inv, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, ErrInvitationNotFound)
+		}
+		if err := m.requireRoom(ctx, ts, 1); err != nil {
+			return err
+		}
+		out, err = m.issue(ctx, ts, pub, actor, lo.FromPtr(inv.Email), inv.Role, lo.FromPtr(inv.InvitedBy))
+		return err
+	})
 	if err != nil {
 		return Issued{}, err
 	}
+	return out, nil
+}
+
+// normalizeEmails puts each address in its account email case, refusing the first that is none on
+// `emails[i]`, and drops the repeats of an address already seen.
+func normalizeEmails(raw []string) ([]emailaddress.Address, error) {
+	if err := validation.Items(fieldname.Emails, len(raw), invitationsbounds.InvitationEmailsMinItems, invitationsbounds.InvitationEmailsMaxItems); err != nil {
+		return nil, err
+	}
+	seen := make(map[emailaddress.Address]bool, len(raw))
+	emails := make([]emailaddress.Address, 0, len(raw))
+	for i, r := range raw {
+		email, err := validation.AccountEmail(fmt.Sprintf("%s[%d]", fieldname.Emails, i), r)
+		if err != nil {
+			return nil, err
+		}
+		if !seen[email] {
+			seen[email] = true
+			emails = append(emails, email)
+		}
+	}
+	return emails, nil
+}
+
+// requireRoom refuses a request for n more invitations when the Workspace has fewer left today.
+// Every issue counts for the 24 hours after it was made, a renewal and a Resend included, and
+// whatever became of its Invitation: the count is the Workspace's InvitationIssue rows, which
+// outlive a revocation. A row is a fact, so none is deleted by age (rule 9.3, ADR 0215): the count
+// reads the last 24 hours by the (workspace, created_at) index, and a check deletes nothing. The
+// caller holds the Workspace's lock, so the count and the issues it admits are one step.
+func (m *Module) requireRoom(ctx context.Context, ts *ent.Scoped, n int) error {
+	since := m.now().Add(-24 * time.Hour)
+	used, err := ts.InvitationIssue().Query().Where(invitationissue.CreatedAtGT(since)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	remaining := max(m.perDay-used, 0)
+	if n > remaining {
+		return ErrInvitationLimit.Args(map[string]any{"Limit": m.perDay, "Remaining": remaining})
+	}
+	return nil
+}
+
+// issue writes the Invitation of one address: the pending one renewed (a fresh link, the new
+// role), or a new one, with its Audit entry and the event that mails it.
+func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, actor events.Actor, email emailaddress.Address, role memberrole.Invited, invitedBy int64) (Issued, error) {
 	// The raw token travels in the invite link and is never stored.
 	token := credentials.GenerateTokenSecret()
-	tokenHash := credentials.HashSecret(token)
-	expiresAt := m.now().Add(InviteTokenTTL)
-
-	var inv *ent.Invitation
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		member, err := ts.Membership().Query().
-			Where(membership.HasUserWith(user.Email(email))).
-			Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if member {
-			return ErrAlreadyMember
-		}
-		// One pending Invitation per address: a second invite renews it (a fresh link, the new role).
-		// An accepted Invitation is outside the pending key, so inviting its address again inserts a
-		// new one and the acceptance stays as it was (ADR 0109).
-		id, err := ts.Invitation().Create().
-			SetEmail(email).SetRole(in.Role).SetTokenHash(tokenHash).
-			SetExpiresAt(expiresAt).SetInvitedBy(in.InvitedBy).
-			OnConflictColumnsWhere(entsql.IsNull(invitation.FieldAcceptedAt), invitation.FieldWorkspaceID, invitation.FieldEmail).
-			Update(func(u *ent.InvitationScopedUpsert) {
-				u.UpdateRole().UpdateTokenHash().UpdateExpiresAt().UpdateInvitedBy().UpdateUpdatedAt()
-			}).
-			ID(ctx)
-		if err != nil {
-			return err
-		}
-		if inv, err = ts.Invitation().Get(ctx, id); err != nil {
-			return err
-		}
-		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: s.WorkspaceID(),
-			Actor:       actor,
-			Action:      events.ActionInvitationCreate,
-			TargetType:  invitation.Label,
-			TargetID:    strconv.FormatInt(inv.ID, 10),
-			Diff:        map[string]any{invitation.FieldRole: events.Became(string(inv.Role))},
-		}); err != nil {
-			return err
-		}
-		return pub.Publish(ctx, &identityevents.InvitationCreated{
-			WorkspaceID: s.WorkspaceID(), InvitationID: inv.ID, Email: lo.FromPtr(inv.Email).String(), Token: token, InvitedBy: in.InvitedBy,
-		})
-	})
+	// One pending Invitation per address: a second invite renews it (a fresh link, the new role).
+	// An accepted Invitation is outside the pending key, so inviting its address again inserts a
+	// new one and the acceptance stays as it was (ADR 0109).
+	id, err := ts.Invitation().Create().
+		SetEmail(email).SetRole(role).SetTokenHash(credentials.HashSecret(token)).
+		SetExpiresAt(m.now().Add(InviteTokenTTL)).SetInvitedBy(invitedBy).
+		OnConflictColumnsWhere(entsql.IsNull(invitation.FieldAcceptedAt), invitation.FieldWorkspaceID, invitation.FieldEmail).
+		Update(func(u *ent.InvitationScopedUpsert) {
+			u.UpdateRole().UpdateTokenHash().UpdateExpiresAt().UpdateInvitedBy().UpdateUpdatedAt()
+		}).
+		ID(ctx)
 	if err != nil {
+		return Issued{}, err
+	}
+	inv, err := ts.Invitation().Get(ctx, id)
+	if err != nil {
+		return Issued{}, err
+	}
+	// The issue is what the daily limit counts (requireRoom).
+	if err := ts.InvitationIssue().Create().SetCreatedAt(m.now()).Exec(ctx); err != nil {
+		return Issued{}, err
+	}
+	if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
+		WorkspaceID: ts.WorkspaceID(),
+		Actor:       actor,
+		Action:      events.ActionInvitationCreate,
+		TargetType:  invitation.Label,
+		TargetID:    strconv.FormatInt(inv.ID, 10),
+		Diff:        map[string]any{invitation.FieldRole: events.Became(string(inv.Role))},
+	}); err != nil {
+		return Issued{}, err
+	}
+	if err := pub.Publish(ctx, &identityevents.InvitationCreated{
+		WorkspaceID: ts.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: invitedBy,
+	}); err != nil {
 		return Issued{}, err
 	}
 	return Issued{Invitation: inv, Token: token}, nil

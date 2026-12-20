@@ -19,10 +19,10 @@ func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	// test writes: the invitation is the operation under test: the caller asserts that its address is stored lower-cased
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
+	return created.Invitations[0].InviteUrl[strings.LastIndex(created.Invitations[0].InviteUrl, "/")+1:]
 }
 
 func TestAnInvitationToAnUnverifiedAddressIsLikeOneToANewAddress(t *testing.T) {

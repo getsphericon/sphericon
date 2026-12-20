@@ -17,6 +17,7 @@ enum SiteMembershipSource {
   creator,
   invitation,
   domain,
+  link,
 }
 
 /** A Membership — the join granting a User access to the workspace with a Role */
@@ -45,16 +46,19 @@ model SiteMembershipResource {
 
   /** When the member joined */
   createdAt: Timestamp;
+
+  /** When an Owner or Admin deactivated the member (ADR 0318); null for a member with access */
+  deactivatedAt: Timestamp | null;
 }
 
-/** Change a member's role. Only an owner may grant/transfer the owner role. */
+/** Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409). */
 @takesTheRead(SiteMembershipResource)
 model SiteUpdateMembershipInput {
   role: SiteMembershipRole;
 }
 
 // Bespoke (not WorkspaceCrud): members are created by accepting an Invitation,
-// never via POST; only role change (PUT) and removal (DELETE) are exposed.
+// never via POST; only role change (PUT), Deactivation, Reactivation and Delete for good are exposed.
 @tag("Site Memberships")
 namespace SiteMemberships {
   /** List the workspace's members */
@@ -79,7 +83,29 @@ namespace SiteMemberships {
     @body body: SiteUpdateMembershipInput,
   ): SiteMembershipResource | Problem;
 
-  /** Remove a member (owner/admin only; the last owner cannot be removed) */
+  /** Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent connections in the
+   * Workspace are revoked, and they stay listed as Deactivated until a Reactivation or Delete for good. Owner/admin
+   * only; owner-only for an owner; the last owner cannot be deactivated (409). Takes no body. 409 when the member is
+   * already Deactivated. */
+  @action("deactivate")
+  @autoRoute
+  @requiresPermissions(#[Permission.membersManage])
+  op deactivate(...ResourceParameters<SiteMembershipResource>):
+    | SiteMembershipResource
+    | Problem;
+
+  /** Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at
+   * deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body. 409 when the member is
+   * not Deactivated. */
+  @action("reactivate")
+  @autoRoute
+  @requiresPermissions(#[Permission.membersManage])
+  op reactivate(...ResourceParameters<SiteMembershipResource>):
+    | SiteMembershipResource
+    | Problem;
+
+  /** Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join again like
+   * anyone. Owner/admin only; owner-only for an owner. 409 when the member is not Deactivated. */
   @deletesResource(SiteMembershipResource)
   @delete
   @autoRoute

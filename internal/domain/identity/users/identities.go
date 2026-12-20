@@ -34,6 +34,9 @@ type ProviderLogin struct {
 	// Invitation is the pending Invitation the sign-in is to accept, nil for a plain sign-in.
 	// It needs the provider's trusted email to be the invited address.
 	Invitation *ent.Invitation
+	// JoinLink is the Join link the sign-in began from, nil for none (ADR 0317). It opens a closed
+	// sign-up, and a User the sign-in creates or takes over joins its Workspace with the proof.
+	JoinLink *ent.JoinLink
 	// SurveyDue marks a User this sign-in creates as owing the Sign-up survey (the Instance asks
 	// it). An Invitation sign-in never marks it, nor does a sign-in that creates nobody.
 	SurveyDue bool
@@ -126,7 +129,7 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 // Otherwise the switch decides, and the Join domain is read only while sign-up is closed, the one
 // case it weighs in.
 func (a *Module) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLogin) (open, joinDomainAdmits bool, err error) {
-	if in.Invitation != nil {
+	if in.Invitation != nil || in.JoinLink != nil {
 		return true, false, nil
 	}
 	open, err = a.mods.SignUp.OpenIn(ctx, c)
@@ -196,6 +199,14 @@ func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in Pr
 	return createProviderUserIn(ctx, tx, in, a.now())
 }
 
+// linkID is the id of the Join link the sign-in began from, nil for none.
+func linkID(in ProviderLogin) *int64 {
+	if in.JoinLink == nil {
+		return nil
+	}
+	return &in.JoinLink.ID
+}
+
 // createProviderUserIn is CreateProviderUserIn at now.
 func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin, now time.Time) (*ent.User, error) {
 	email, err := emailaddress.Parse(in.Email.String())
@@ -214,6 +225,7 @@ func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin,
 			SetEmail(email).
 			SetEmailVerifiedAt(now).
 			SetEmailProvenAt(now).
+			SetNillablePendingJoinLinkID(linkID(in)).
 			SetNillableSignupSurveyDueAt(surveyDueAt(in.SurveyDue, now)).
 			Save(ctx)
 		if err != nil {
@@ -431,6 +443,9 @@ func takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in Provider
 			AddSessionEpoch(1)
 		if name := providerName(in); name != "" {
 			upd = upd.SetName(name)
+		}
+		if id := linkID(in); id != nil {
+			upd = upd.SetPendingJoinLinkID(*id)
 		}
 		n, err := upd.Save(ctx)
 		return n > 0, err

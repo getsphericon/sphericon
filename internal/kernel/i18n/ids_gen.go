@@ -81,6 +81,10 @@ var (
 	EmailMarketingEmailArmedBody                          = ID{key: "email.marketing_email_armed.body"}
 	EmailMarketingEmailArmedSubject                       = ID{key: "email.marketing_email_armed.subject"}
 	EmailMarketingEmailPriorArmingBody                    = ID{key: "email.marketing_email_prior_arming.body"}
+	EmailMemberJoinedBody                                 = ID{key: "email.member_joined.body"}
+	EmailMemberJoinedSubject                              = ID{key: "email.member_joined.subject"}
+	EmailMemberJoinedWayDomain                            = ID{key: "email.member_joined.way_domain"}
+	EmailMemberJoinedWayLink                              = ID{key: "email.member_joined.way_link"}
 	EmailNotifyAutomationBody                             = ID{key: "email.notify_automation.body"}
 	EmailNotifyAutomationSubject                          = ID{key: "email.notify_automation.subject"}
 	EmailNotifyRuleBody                                   = ID{key: "email.notify_rule.body"}
@@ -265,6 +269,7 @@ var (
 	ErrorsCustomFieldTypeMismatch                         = ID{key: "errors.custom_field_type_mismatch"}
 	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
 	ErrorsCustomerImportDisabled                          = ID{key: "errors.customer_import_disabled"}
+	ErrorsDeactivatedMember                               = ID{key: "errors.deactivated_member"}
 	ErrorsDeleteUserEmailMismatch                         = ID{key: "errors.delete_user_email_mismatch"}
 	ErrorsDeleteUserOnlyOwner                             = ID{key: "errors.delete_user_only_owner"}
 	ErrorsDeleteUserProofStale                            = ID{key: "errors.delete_user_proof_stale"}
@@ -340,6 +345,7 @@ var (
 	ErrorsIntegrationTelegramUnreachable                  = ID{key: "errors.integration_telegram_unreachable"}
 	ErrorsIntegrationTelegramWebhookRefused               = ID{key: "errors.integration_telegram_webhook_refused"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
+	ErrorsInvitationLimit                                 = ID{key: "errors.invitation_limit"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}
 	ErrorsInvitationNotFound                              = ID{key: "errors.invitation_not_found"}
 	ErrorsInvitationOtherAccount                          = ID{key: "errors.invitation_other_account"}
@@ -349,11 +355,14 @@ var (
 	ErrorsJobQueueNotFound                                = ID{key: "errors.job_queue_not_found"}
 	ErrorsJobRunning                                      = ID{key: "errors.job_running"}
 	ErrorsJobStateInvalid                                 = ID{key: "errors.job_state_invalid"}
+	ErrorsJoinAccessRemoved                               = ID{key: "errors.join_access_removed"}
 	ErrorsJoinDomainExists                                = ID{key: "errors.join_domain_exists"}
 	ErrorsJoinDomainHeld                                  = ID{key: "errors.join_domain_held"}
 	ErrorsJoinDomainInvalid                               = ID{key: "errors.join_domain_invalid"}
 	ErrorsJoinDomainNotFound                              = ID{key: "errors.join_domain_not_found"}
 	ErrorsJoinDomainRecordMissing                         = ID{key: "errors.join_domain_record_missing"}
+	ErrorsJoinLinkNone                                    = ID{key: "errors.join_link_none"}
+	ErrorsJoinLinkNotFound                                = ID{key: "errors.join_link_not_found"}
 	ErrorsKeepOneOwner                                    = ID{key: "errors.keep_one_owner"}
 	ErrorsLeaveOnlyOwner                                  = ID{key: "errors.leave_only_owner"}
 	ErrorsLegalDocumentLabelTaken                         = ID{key: "errors.legal_document_label_taken"}
@@ -365,6 +374,8 @@ var (
 	ErrorsLinkedIdentityNotFound                          = ID{key: "errors.linked_identity_not_found"}
 	ErrorsListCursorInvalid                               = ID{key: "errors.list_cursor_invalid"}
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
+	ErrorsMemberDeactivated                               = ID{key: "errors.member_deactivated"}
+	ErrorsMemberNotDeactivated                            = ID{key: "errors.member_not_deactivated"}
 	ErrorsMemberNotFound                                  = ID{key: "errors.member_not_found"}
 	ErrorsMessageNotFound                                 = ID{key: "errors.message_not_found"}
 	ErrorsMigrationsNotOffered                            = ID{key: "errors.migrations_not_offered"}

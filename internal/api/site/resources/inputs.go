@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -167,6 +168,13 @@ type Inputs interface {
 
 	// goverter:ignore Platform InputID
 	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+
+	// goverter:map NotifyMe Notify
+	// goverter:ignore CreatorID
+	JoinLinkCreate(source *siteapi.SiteCreateJoinLinkInput) joinlinks.CreateInput
+
+	// goverter:ignore Opener
+	DomainJoinSet(source *siteapi.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput
 
 	// goverter:ignore Page
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput

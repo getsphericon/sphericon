@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
@@ -1377,6 +1378,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	DeletedWorkspacesToResources(source []memberships.DeletedWorkspace) []siteapi.SiteDeletedWorkspaceResource
 	// goverter:map DomainJoinEnabled Enabled
+	// goverter:map DomainJoinNotify NotifyMe
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
 	// The Workspace a User who just proved the address lands in.
 	// goverter:map ID LandingWorkspaceId
@@ -1834,6 +1836,17 @@ type Converter interface {
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
 	WebhookTestResultToResource(source webhookendpoints.TestResult) siteapi.WebhookTestResult
+	// What the public join page shows of a standing Join link: the Workspace it joins is the loaded edge.
+	// goverter:map Edges.Workspace.Name WorkspaceName
+	JoinLinkToLookupResult(source *ent.JoinLink) *siteapi.SiteJoinLinkLookupResult
+	// The Workspace a followed Join link put the person in.
+	// goverter:map ID WorkspaceId
+	WorkspaceToJoined(source *ent.Workspace) *siteapi.SiteJoinedWorkspace
+	// The Join link as its managers read it; every field is absent while the Workspace has none.
+	// goverter:map URL | optNonEmpty
+	// goverter:map ExpiresAt | optTimestamp
+	// goverter:map NotifyMe | optBoolPtr
+	JoinLinkToResource(source JoinLink) siteapi.SiteJoinLinkResource
 	// The Identity secret a regenerate answers, shown once.
 	// goverter:map Secret | optNonEmpty
 	IdentitySecretToResource(source IdentitySecret) siteapi.SiteIdentitySecretResource
@@ -1843,7 +1856,15 @@ type Converter interface {
 	// An Invitation with the one-time accept link.
 	// goverter:map Invitation Resource
 	// goverter:map URL InviteUrl
-	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteCreateInvitationResponse
+	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteIssuedInvitation
+	// What an invite came to: each Invitation with its link, and the addresses skipped.
+	// goverter:map Issued Invitations
+	// goverter:useEmptyOnNil:slice
+	InvitationsIssuedToResponse(source InvitationsIssued) siteapi.SiteCreateInvitationsResponse
+	// An address an invite skipped and its reason, a value that grows with the reasons.
+	InvitationSkippedToResource(source invitations.Skipped) siteapi.SiteSkippedInvitation
+	// goverter:enum:transform value
+	InvitationSkipReasonToResource(source invitations.SkipReason) siteapi.SiteInvitationSkipReason
 	// An update of the Workspace answers it as the list does, with the warning about its postal code.
 	// goverter:context instance
 	// goverter:map View Workspace
@@ -2635,6 +2656,8 @@ func eventFilter(filter *conditiontree.EventFilter) (siteapi.OptEventFilter, err
 	}
 	return siteapi.NewOptEventFilter(f), nil
 }
+
+func optBoolPtr(v *bool) siteapi.OptBool { return siteapi.NewOptBoolFromPtr(v) }
 
 func optTrue(value bool) siteapi.OptBool {
 	if value {
@@ -3552,6 +3575,14 @@ type PasskeyList struct {
 	Standing  Standing
 }
 
+// JoinLink is what a Workspace's manager reads of its Join link: the link to share, when it ends and
+// whether its creator is told of each join. The zero value is no link.
+type JoinLink struct {
+	URL       string
+	ExpiresAt *time.Time
+	NotifyMe  *bool
+}
+
 // IdentitySecret is a Workspace's Identity secret, shown once when it is generated.
 type IdentitySecret struct{ Secret string }
 
@@ -3567,6 +3598,13 @@ type SigninProviders struct {
 type InvitationIssued struct {
 	Invitation *ent.Invitation
 	URL        string
+}
+
+// InvitationsIssued is the Invitations an invite created or renewed, each with the one-time link
+// that accepts it, and the addresses it skipped.
+type InvitationsIssued struct {
+	Issued  []InvitationIssued
+	Skipped []invitations.Skipped
 }
 
 // EmailPreview is the rendered body of an email's unsaved content.

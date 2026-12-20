@@ -22,8 +22,13 @@ const joinerPassword = "joiner-password-1"
 
 // setDomainJoin switches Acme's domain join as c and returns the answer.
 func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinResource, error) {
+	return setDomainJoinAsking(c, enabled, false)
+}
+
+// setDomainJoinAsking switches Acme's domain join as c, with c's answer to "Tell me when someone joins".
+func setDomainJoinAsking(c *siteapi.Client, enabled, notifyMe bool) (*siteapi.SiteDomainJoinResource, error) {
 	// test writes: the domain join switch is the operation under test of the switch tests (its answer, its audit diff, that switching off removes nobody); enableAcmeJoin hands it to the sign-up tests because Acme holds the verified acme.com their fixtures and members are bound to, and a fixture switch on Acme would admit every @acme.com sign-up in the suite
-	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Enabled: enabled},
+	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Enabled: enabled, NotifyMe: notifyMe},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
@@ -244,13 +249,8 @@ func TestASuspendedWorkspaceAdmitsNobodyEvenWithTheSwitchOnAndTheDomainVerified(
 
 func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	enableAcmeJoin(t, env)
-	_, err := owner.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.AcmeName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
 
-	joiner := signUp(t, env, "newbie@acme.com")
+	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainDoomedDomain)
 
 	names := joiner.workspaceNames(t)
 	assert.Equal(t, []string{"Personal"}, names)
@@ -308,7 +308,7 @@ func TestSwitchingDomainJoinIsAuditedAsAWorkspaceUpdate(t *testing.T) {
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	diff, err := json.Marshal(got[0].Diff.Value)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}}`, string(diff))
+	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}, "domain_join_opener_id": {"from": null, "to": 1}}`, string(diff))
 }
 
 func TestAnAdminReadsAndSwitchesDomainJoin(t *testing.T) {

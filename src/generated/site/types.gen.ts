@@ -330,8 +330,13 @@ export const AuditAction = {
   CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
   CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
+  MEMBERSHIP_DEACTIVATE: 'membership.deactivate',
+  MEMBERSHIP_REACTIVATE: 'membership.reactivate',
   MEMBERSHIP_DELETE: 'membership.delete',
   MEMBERSHIP_DOMAIN_JOIN: 'membership.domain_join',
+  MEMBERSHIP_LINK_JOIN: 'membership.link_join',
+  JOIN_LINK_CREATE: 'join_link.create',
+  JOIN_LINK_REVOKE: 'join_link.revoke',
   INVITATION_CREATE: 'invitation.create',
   INVITATION_ACCEPT: 'invitation.accept',
   INVITATION_REVOKE: 'invitation.revoke',
@@ -15321,24 +15326,35 @@ export type SiteCreateIntegrationInput = {
 };
 
 /**
- * Invite an email address to the workspace
+ * Invite email addresses to the workspace, all with one role
  */
 export type SiteCreateInvitationInput = {
   /**
-   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
-   * it, and refuses it (400) unless it is a single plain address.
+   * The addresses to invite, as typed. The schema checks no format: the server trims and lowercases
+   * each, and refuses the whole request (400) on the index of the first that is not a single plain
+   * address (`emails[2]`). Addresses equal after normalization count once.
    */
-  email: string;
+  emails: Array<SiteInvitationAddress>;
   role: SiteInvitableRole;
 };
 
 /**
- * Invite creation result. `inviteUrl` is the one-time accept link — shown so the
- * UI can offer "copy link"; an email is also sent best-effort.
+ * What an invite came to: each address invited with its link to copy, and the addresses skipped
  */
-export type SiteCreateInvitationResponse = {
-  inviteUrl: string;
-  resource: SiteInvitationResource;
+export type SiteCreateInvitationsResponse = {
+  invitations: Array<SiteIssuedInvitation>;
+  skipped: Array<SiteSkippedInvitation>;
+};
+
+/**
+ * Make the Join link
+ */
+export type SiteCreateJoinLinkInput = {
+  /**
+   * "Tell me when someone joins": whether the caller, who makes the link, is told of each person
+   * who joins by it, while they are an active member. The workspace keeps it with the link.
+   */
+  notifyMe: boolean;
 };
 
 /**
@@ -15652,6 +15668,11 @@ export type SiteDomainJoinResource = {
    * becomes a member. Off by default.
    */
   enabled: boolean;
+  /**
+   * Whether the member who turned it on last is told of each person who joins by domain
+   * ("Tell me when someone joins").
+   */
+  notifyMe: boolean;
   /**
    * The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205)
    */
@@ -16627,6 +16648,11 @@ export const SiteInvitableRole = { ADMIN: 'admin', MEMBER: 'member' } as const;
 export type SiteInvitableRole = typeof SiteInvitableRole[keyof typeof SiteInvitableRole];
 
 /**
+ * An address to invite, as typed
+ */
+export type SiteInvitationAddress = string;
+
+/**
  * What an invite link reveals before acceptance, for rendering the accept page
  */
 export type SiteInvitationLookupResult = {
@@ -16671,6 +16697,29 @@ export type SiteInvitationResource = {
 };
 
 /**
+ * Why an address was not invited. More reasons may come, so a client shows an unknown one as it
+ * is.
+ */
+export const SiteInvitationSkipReason = { ALREADY_MEMBER: 'already_member', DEACTIVATED_MEMBER: 'deactivated_member' } as const;
+
+/**
+ * Why an address was not invited. More reasons may come, so a client shows an unknown one as it
+ * is.
+ */
+export type SiteInvitationSkipReason = typeof SiteInvitationSkipReason[keyof typeof SiteInvitationSkipReason];
+
+/**
+ * An Invitation created or renewed, with its one-time accept link
+ */
+export type SiteIssuedInvitation = {
+  /**
+   * The one-time accept link, shown only now: an email is also sent best-effort.
+   */
+  inviteUrl: string;
+  resource: SiteInvitationResource;
+};
+
+/**
  * A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
  * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
@@ -16708,6 +16757,43 @@ export type SiteJoinDomainResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * What a Join link reveals before it is followed, for rendering the join page
+ */
+export type SiteJoinLinkLookupResult = {
+  /**
+   * The workspace the person is joining
+   */
+  workspaceName: string;
+};
+
+/**
+ * The workspace's Join link (ADR 0317): one shared link that admits anyone who follows it as a
+ * member, once their address is verified. A workspace has at most one; all fields are absent while
+ * it has none or its link has ended.
+ */
+export type SiteJoinLinkResource = {
+  /**
+   * The link to share, shown again whenever asked
+   */
+  url?: string;
+  /**
+   * When the link ends: 30 days after it was made
+   */
+  expiresAt?: Timestamp;
+  /**
+   * Whether the member who made the link is told of each person who joins by it
+   */
+  notifyMe?: boolean;
+};
+
+/**
+ * The workspace a Join link put the person in
+ */
+export type SiteJoinedWorkspace = {
+  workspaceId: EntityId;
 };
 
 /**
@@ -16857,6 +16943,10 @@ export type SiteMembershipResource = {
    * When the member joined
    */
   createdAt: Timestamp;
+  /**
+   * When an Owner or Admin deactivated the member (ADR 0318); null for a member with access
+   */
+  deactivatedAt: Timestamp | null;
 };
 
 /**
@@ -16879,7 +16969,8 @@ export type SiteMembershipRole = typeof SiteMembershipRole[keyof typeof SiteMemb
 export const SiteMembershipSource = {
   CREATOR: 'creator',
   INVITATION: 'invitation',
-  DOMAIN: 'domain'
+  DOMAIN: 'domain',
+  LINK: 'link'
 } as const;
 
 /**
@@ -19717,6 +19808,11 @@ export type SiteSetDomainJoinInput = {
    */
   enabled: boolean;
   /**
+   * Whether the caller is told of each person who joins by domain, while it stays on their
+   * switch. The Workspace keeps it with who turned the switch on last; switching off keeps it.
+   */
+  notifyMe: boolean;
+  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -20250,6 +20346,13 @@ export type SiteSignUpInput = {
    * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
    */
   turnstileToken?: string;
+  /**
+   * The token of the Join link the form was opened from (ADR 0317). The Sign-up then opens even
+   * on a closed Instance, behind the same bot check, and the person joins the link's Workspace as
+   * a member once the address is verified (at once with verification off), making no Workspace of
+   * their own. A link that admits nobody answers 404.
+   */
+  joinLink?: string;
 };
 
 /**
@@ -20266,7 +20369,9 @@ export const SiteSigninError = {
   IDENTITY_IN_USE: 'identity_in_use',
   INVITATION_EMAIL_MISMATCH: 'invitation_email_mismatch',
   INVITATION_INVALID: 'invitation_invalid',
-  SIGNUP_CLOSED: 'signup_closed'
+  SIGNUP_CLOSED: 'signup_closed',
+  JOIN_LINK_INVALID: 'join_link_invalid',
+  ACCESS_REMOVED: 'access_removed'
 } as const;
 
 /**
@@ -20420,6 +20525,17 @@ export type SiteSignupSurveyInput = {
    * How the User first heard about the product, when `heardFrom` is `other`
    */
   heardFromOther?: string;
+};
+
+/**
+ * An address of an invite that was not invited, and why
+ */
+export type SiteSkippedInvitation = {
+  /**
+   * The address, normalized
+   */
+  email: EmailAddress;
+  reason: SiteInvitationSkipReason;
 };
 
 /**
@@ -21716,7 +21832,7 @@ export type SiteUpdateMeInput = {
 };
 
 /**
- * Change a member's role. Only an owner may grant/transfer the owner role.
+ * Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409).
  */
 export type SiteUpdateMembershipInput = {
   role: SiteMembershipRole;
@@ -21744,6 +21860,10 @@ export type SiteUpdateMembershipInput = {
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
+  /**
+   * The resource's `deactivatedAt` as read: taken and ignored
+   */
+  deactivatedAt?: unknown;
 };
 
 /**
@@ -26419,6 +26539,12 @@ export type SiteAuthSigninStartData = {
      * Sign-up for that address (ADR 0042). A mismatch creates nothing.
      */
     invitation?: string;
+    /**
+     * The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a
+     * Join link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the
+     * sign-in (`join_link_invalid`, `access_removed`).
+     */
+    join?: string;
   };
   url: '/auth/signin/{provider}/start';
 };
@@ -26696,6 +26822,70 @@ export type SitePublicInvitationsAcceptResponses = {
    */
   200: unknown;
 };
+
+export type SitePublicJoinLinksLookupData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/join-links/{token}';
+};
+
+export type SitePublicJoinLinksLookupErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicJoinLinksLookupError = SitePublicJoinLinksLookupErrors[keyof SitePublicJoinLinksLookupErrors];
+
+export type SitePublicJoinLinksLookupResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteJoinLinkLookupResult;
+};
+
+export type SitePublicJoinLinksLookupResponse = SitePublicJoinLinksLookupResponses[keyof SitePublicJoinLinksLookupResponses];
+
+export type SitePublicJoinLinksAcceptData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/join-links/{token}/accept';
+};
+
+export type SitePublicJoinLinksAcceptErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicJoinLinksAcceptError = SitePublicJoinLinksAcceptErrors[keyof SitePublicJoinLinksAcceptErrors];
+
+export type SitePublicJoinLinksAcceptResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteJoinedWorkspace;
+};
+
+export type SitePublicJoinLinksAcceptResponse = SitePublicJoinLinksAcceptResponses[keyof SitePublicJoinLinksAcceptResponses];
 
 export type SiteLegalDocumentsGetData = {
   body?: never;
@@ -34474,7 +34664,7 @@ export type SiteInvitationsCreateResponses = {
   /**
    * The request has succeeded and a new resource has been created as a result.
    */
-  201: SiteCreateInvitationResponse;
+  201: SiteCreateInvitationsResponse;
 };
 
 export type SiteInvitationsCreateResponse = SiteInvitationsCreateResponses[keyof SiteInvitationsCreateResponses];
@@ -34518,6 +34708,46 @@ export type SiteInvitationsDeleteResponses = {
 };
 
 export type SiteInvitationsDeleteResponse = SiteInvitationsDeleteResponses[keyof SiteInvitationsDeleteResponses];
+
+export type SiteInvitationsResendData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/invitations/{id}/resend';
+};
+
+export type SiteInvitationsResendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteInvitationsResendError = SiteInvitationsResendErrors[keyof SiteInvitationsResendErrors];
+
+export type SiteInvitationsResendResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteIssuedInvitation;
+};
+
+export type SiteInvitationsResendResponse = SiteInvitationsResendResponses[keyof SiteInvitationsResendResponses];
 
 export type SiteJoinDomainsListData = {
   body?: never;
@@ -34648,6 +34878,102 @@ export type SiteJoinDomainsVerifyResponses = {
 };
 
 export type SiteJoinDomainsVerifyResponse = SiteJoinDomainsVerifyResponses[keyof SiteJoinDomainsVerifyResponses];
+
+export type SiteJoinLinkRevokeData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/join-link';
+};
+
+export type SiteJoinLinkRevokeErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteJoinLinkRevokeError = SiteJoinLinkRevokeErrors[keyof SiteJoinLinkRevokeErrors];
+
+export type SiteJoinLinkRevokeResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteJoinLinkRevokeResponse = SiteJoinLinkRevokeResponses[keyof SiteJoinLinkRevokeResponses];
+
+export type SiteJoinLinkGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/join-link';
+};
+
+export type SiteJoinLinkGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteJoinLinkGetError = SiteJoinLinkGetErrors[keyof SiteJoinLinkGetErrors];
+
+export type SiteJoinLinkGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteJoinLinkResource;
+};
+
+export type SiteJoinLinkGetResponse = SiteJoinLinkGetResponses[keyof SiteJoinLinkGetResponses];
+
+export type SiteJoinLinkCreateData = {
+  body: SiteCreateJoinLinkInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/join-link';
+};
+
+export type SiteJoinLinkCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteJoinLinkCreateError = SiteJoinLinkCreateErrors[keyof SiteJoinLinkCreateErrors];
+
+export type SiteJoinLinkCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteJoinLinkResource;
+};
+
+export type SiteJoinLinkCreateResponse = SiteJoinLinkCreateResponses[keyof SiteJoinLinkCreateResponses];
 
 export type SiteWorkspacesLeaveData = {
   body?: never;
@@ -34899,6 +35225,86 @@ export type SiteMembershipsUpdateResponses = {
 };
 
 export type SiteMembershipsUpdateResponse = SiteMembershipsUpdateResponses[keyof SiteMembershipsUpdateResponses];
+
+export type SiteMembershipsDeactivateData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/memberships/{id}/deactivate';
+};
+
+export type SiteMembershipsDeactivateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteMembershipsDeactivateError = SiteMembershipsDeactivateErrors[keyof SiteMembershipsDeactivateErrors];
+
+export type SiteMembershipsDeactivateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteMembershipResource;
+};
+
+export type SiteMembershipsDeactivateResponse = SiteMembershipsDeactivateResponses[keyof SiteMembershipsDeactivateResponses];
+
+export type SiteMembershipsReactivateData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/memberships/{id}/reactivate';
+};
+
+export type SiteMembershipsReactivateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteMembershipsReactivateError = SiteMembershipsReactivateErrors[keyof SiteMembershipsReactivateErrors];
+
+export type SiteMembershipsReactivateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteMembershipResource;
+};
+
+export type SiteMembershipsReactivateResponse = SiteMembershipsReactivateResponses[keyof SiteMembershipsReactivateResponses];
 
 export type SiteMembershipsResetSecondFactorData = {
   body?: never;

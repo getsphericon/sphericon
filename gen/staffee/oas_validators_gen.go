@@ -66,9 +66,19 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "membership.update":
 		return nil
+	case "membership.deactivate":
+		return nil
+	case "membership.reactivate":
+		return nil
 	case "membership.delete":
 		return nil
 	case "membership.domain_join":
+		return nil
+	case "membership.link_join":
+		return nil
+	case "join_link.create":
+		return nil
+	case "join_link.revoke":
 		return nil
 	case "invitation.create":
 		return nil

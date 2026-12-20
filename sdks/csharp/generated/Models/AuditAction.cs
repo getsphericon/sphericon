@@ -27,6 +27,14 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         MembershipUpdate,
         #pragma warning restore CS1591
+        [EnumMember(Value = "membership.deactivate")]
+        #pragma warning disable CS1591
+        MembershipDeactivate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "membership.reactivate")]
+        #pragma warning disable CS1591
+        MembershipReactivate,
+        #pragma warning restore CS1591
         [EnumMember(Value = "membership.delete")]
         #pragma warning disable CS1591
         MembershipDelete,
@@ -34,6 +42,18 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "membership.domain_join")]
         #pragma warning disable CS1591
         MembershipDomain_join,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "membership.link_join")]
+        #pragma warning disable CS1591
+        MembershipLink_join,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "join_link.create")]
+        #pragma warning disable CS1591
+        Join_linkCreate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "join_link.revoke")]
+        #pragma warning disable CS1591
+        Join_linkRevoke,
         #pragma warning restore CS1591
         [EnumMember(Value = "invitation.create")]
         #pragma warning disable CS1591

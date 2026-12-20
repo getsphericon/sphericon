@@ -2,13 +2,11 @@ import { Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { Route as securityRoute } from '../../../routes/workspaces/$workspaceId/settings/security.tsx'
-import { can } from '../../../utils/permissions.ts'
-import { JoinDomainsSection } from '../JoinDomainsSection.tsx'
 import { SecondFactorRequirementSection } from '../SecondFactorRequirementSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
-// SecurityPage holds the Workspace's access policies: the Two-factor requirement every member
-// sees (an Owner or Admin can change it), and the Join domains, shown only to who manages them.
+// SecurityPage holds the Two-factor requirement every member sees (an Owner or Admin can change
+// it). The Join domains are on the Team page's Access tab (ADR 0317).
 export function SecurityPage() {
   const { t } = useTranslation()
   const { workspaceId } = securityRoute.useParams()
@@ -18,9 +16,6 @@ export function SecurityPage() {
       {(workspace) => (
         <Stack gap="xl">
           <SecondFactorRequirementSection workspace={workspace} />
-          {can(workspace, 'join_domains:manage') ? (
-            <JoinDomainsSection workspaceId={workspace.id} />
-          ) : null}
         </Stack>
       )}
     </SettingsFrame>

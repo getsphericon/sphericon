@@ -77,6 +77,10 @@ model SiteDomainJoinResource {
    * becomes a member. Off by default. */
   enabled: boolean;
 
+  /** Whether the member who turned it on last is told of each person who joins by domain
+   * ("Tell me when someone joins"). */
+  notifyMe: boolean;
+
   /** The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
@@ -86,6 +90,10 @@ model SiteDomainJoinResource {
 model SiteSetDomainJoinInput {
   /** Whether to admit Users by Join domain from now on */
   enabled: boolean;
+
+  /** Whether the caller is told of each person who joins by domain, while it stays on their
+   * switch. The Workspace keeps it with who turned the switch on last; switching off keeps it. */
+  notifyMe: boolean;
 }
 
 @route("/workspaces/{workspaceId}/domain-join")

@@ -3677,6 +3677,58 @@ const (
 	RoleOf_InvitationCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for InvitationIssue.
+const (
+	TypeOf_InvitationIssue             = TypeEntity
+	TypeOf_InvitationIssues            = TypeOther
+	TypeOf_InvitationIssueEdges        = TypeOther
+	EntityOf_InvitationIssueEdges      = "InvitationIssue"
+	TypeOf_InvitationIssueMutation     = TypeOther
+	TypeOf_InvitationIssueClient       = TypeClient
+	TypeOf_InvitationIssueQuery        = TypeQuery
+	TypeOf_InvitationIssueSelect       = TypeQuery
+	TypeOf_InvitationIssueGroupBy      = TypeQuery
+	TypeOf_InvitationIssueCreate       = TypeCreate
+	TypeOf_InvitationIssueCreateBulk   = TypeCreate
+	TypeOf_InvitationIssueUpdate       = TypeUpdate
+	TypeOf_InvitationIssueUpdateOne    = TypeUpdate
+	TypeOf_InvitationIssueDelete       = TypeDelete
+	TypeOf_InvitationIssueDeleteOne    = TypeDelete
+	EntityOf_InvitationIssues          = "InvitationIssue"
+	EntityOf_InvitationIssue           = "InvitationIssue"
+	EntityOf_InvitationIssueMutation   = "InvitationIssue"
+	EntityOf_InvitationIssueClient     = "InvitationIssue"
+	EntityOf_InvitationIssueQuery      = "InvitationIssue"
+	EntityOf_InvitationIssueSelect     = "InvitationIssue"
+	EntityOf_InvitationIssueGroupBy    = "InvitationIssue"
+	EntityOf_InvitationIssueCreate     = "InvitationIssue"
+	EntityOf_InvitationIssueCreateBulk = "InvitationIssue"
+	EntityOf_InvitationIssueUpdate     = "InvitationIssue"
+	EntityOf_InvitationIssueUpdateOne  = "InvitationIssue"
+	EntityOf_InvitationIssueDelete     = "InvitationIssue"
+	EntityOf_InvitationIssueDeleteOne  = "InvitationIssue"
+)
+
+// The reads and the writes ent's methods for InvitationIssue start.
+const (
+	RoleOf_InvitationIssueClient_Create         = RoleStart
+	RoleOf_InvitationIssueClient_CreateBulk     = RoleStart
+	RoleOf_InvitationIssueClient_MapCreateBulk  = RoleStart
+	RoleOf_InvitationIssueClient_Update         = RoleStart
+	RoleOf_InvitationIssueClient_UpdateOne      = RoleStart
+	RoleOf_InvitationIssueClient_Delete         = RoleStart
+	RoleOf_InvitationIssueClient_Query          = RoleRead
+	RoleOf_InvitationIssueClient_UpdateOneID    = RoleStart
+	RoleOf_InvitationIssueClient_DeleteOne      = RoleStart
+	RoleOf_InvitationIssueClient_DeleteOneID    = RoleStart
+	RoleOf_InvitationIssueClient_Get            = RoleRead
+	RoleOf_InvitationIssueClient_GetX           = RoleRead
+	RoleOf_InvitationIssueClient_QueryWorkspace = RoleRead
+	RoleOf_InvitationIssue_QueryWorkspace       = RoleRead
+	RoleOf_InvitationIssueQuery_QueryWorkspace  = RoleRead
+	RoleOf_InvitationIssue_Update               = RoleStart
+)
+
 // The types ent generates for JoinDomain.
 const (
 	TypeOf_JoinDomain             = TypeEntity
@@ -3727,6 +3779,64 @@ const (
 	RoleOf_JoinDomain_QueryWorkspace       = RoleRead
 	RoleOf_JoinDomainQuery_QueryWorkspace  = RoleRead
 	RoleOf_JoinDomain_Update               = RoleStart
+)
+
+// The types ent generates for JoinLink.
+const (
+	TypeOf_JoinLink             = TypeEntity
+	TypeOf_JoinLinks            = TypeOther
+	TypeOf_JoinLinkEdges        = TypeOther
+	EntityOf_JoinLinkEdges      = "JoinLink"
+	TypeOf_JoinLinkMutation     = TypeOther
+	TypeOf_JoinLinkClient       = TypeClient
+	TypeOf_JoinLinkQuery        = TypeQuery
+	TypeOf_JoinLinkSelect       = TypeQuery
+	TypeOf_JoinLinkGroupBy      = TypeQuery
+	TypeOf_JoinLinkCreate       = TypeCreate
+	TypeOf_JoinLinkCreateBulk   = TypeCreate
+	TypeOf_JoinLinkUpdate       = TypeUpdate
+	TypeOf_JoinLinkUpdateOne    = TypeUpdate
+	TypeOf_JoinLinkDelete       = TypeDelete
+	TypeOf_JoinLinkDeleteOne    = TypeDelete
+	EntityOf_JoinLinks          = "JoinLink"
+	EntityOf_JoinLink           = "JoinLink"
+	EntityOf_JoinLinkMutation   = "JoinLink"
+	EntityOf_JoinLinkClient     = "JoinLink"
+	EntityOf_JoinLinkQuery      = "JoinLink"
+	EntityOf_JoinLinkSelect     = "JoinLink"
+	EntityOf_JoinLinkGroupBy    = "JoinLink"
+	EntityOf_JoinLinkCreate     = "JoinLink"
+	EntityOf_JoinLinkCreateBulk = "JoinLink"
+	EntityOf_JoinLinkUpdate     = "JoinLink"
+	EntityOf_JoinLinkUpdateOne  = "JoinLink"
+	EntityOf_JoinLinkDelete     = "JoinLink"
+	EntityOf_JoinLinkDeleteOne  = "JoinLink"
+)
+
+// The reads and the writes ent's methods for JoinLink start.
+const (
+	RoleOf_JoinLinkClient_Create              = RoleStart
+	RoleOf_JoinLinkClient_CreateBulk          = RoleStart
+	RoleOf_JoinLinkClient_MapCreateBulk       = RoleStart
+	RoleOf_JoinLinkClient_Update              = RoleStart
+	RoleOf_JoinLinkClient_UpdateOne           = RoleStart
+	RoleOf_JoinLinkClient_Delete              = RoleStart
+	RoleOf_JoinLinkClient_Query               = RoleRead
+	RoleOf_JoinLinkClient_UpdateOneID         = RoleStart
+	RoleOf_JoinLinkClient_DeleteOne           = RoleStart
+	RoleOf_JoinLinkClient_DeleteOneID         = RoleStart
+	RoleOf_JoinLinkClient_Get                 = RoleRead
+	RoleOf_JoinLinkClient_GetX                = RoleRead
+	RoleOf_JoinLinkClient_QueryWorkspace      = RoleRead
+	RoleOf_JoinLink_QueryWorkspace            = RoleRead
+	RoleOf_JoinLinkQuery_QueryWorkspace       = RoleRead
+	RoleOf_JoinLinkClient_QueryCreator        = RoleRead
+	RoleOf_JoinLink_QueryCreator              = RoleRead
+	RoleOf_JoinLinkQuery_QueryCreator         = RoleRead
+	RoleOf_JoinLinkClient_QueryPendingSignups = RoleRead
+	RoleOf_JoinLink_QueryPendingSignups       = RoleRead
+	RoleOf_JoinLinkQuery_QueryPendingSignups  = RoleRead
+	RoleOf_JoinLink_Update                    = RoleStart
 )
 
 // The types ent generates for KnownHost.
@@ -3972,6 +4082,9 @@ const (
 	RoleOf_MembershipClient_QueryUser             = RoleRead
 	RoleOf_Membership_QueryUser                   = RoleRead
 	RoleOf_MembershipQuery_QueryUser              = RoleRead
+	RoleOf_MembershipClient_QueryDeactivator      = RoleRead
+	RoleOf_Membership_QueryDeactivator            = RoleRead
+	RoleOf_MembershipQuery_QueryDeactivator       = RoleRead
 	RoleOf_MembershipClient_QueryAgentConnections = RoleRead
 	RoleOf_Membership_QueryAgentConnections       = RoleRead
 	RoleOf_MembershipQuery_QueryAgentConnections  = RoleRead
@@ -4978,6 +5091,9 @@ const (
 	RoleOf_PendingSignupClient_QueryInvitation       = RoleRead
 	RoleOf_PendingSignup_QueryInvitation             = RoleRead
 	RoleOf_PendingSignupQuery_QueryInvitation        = RoleRead
+	RoleOf_PendingSignupClient_QueryJoinLink         = RoleRead
+	RoleOf_PendingSignup_QueryJoinLink               = RoleRead
+	RoleOf_PendingSignupQuery_QueryJoinLink          = RoleRead
 	RoleOf_PendingSignup_Update                      = RoleStart
 	RoleOf_PendingSignupCreate_OnConflict            = RoleStart
 	RoleOf_PendingSignupCreate_OnConflictColumns     = RoleStart
@@ -7304,6 +7420,9 @@ const (
 	RoleOf_UserClient_QuerySentInvitations       = RoleRead
 	RoleOf_User_QuerySentInvitations             = RoleRead
 	RoleOf_UserQuery_QuerySentInvitations        = RoleRead
+	RoleOf_UserClient_QueryCreatedJoinLinks      = RoleRead
+	RoleOf_User_QueryCreatedJoinLinks            = RoleRead
+	RoleOf_UserQuery_QueryCreatedJoinLinks       = RoleRead
 	RoleOf_UserClient_QuerySecondFactor          = RoleRead
 	RoleOf_User_QuerySecondFactor                = RoleRead
 	RoleOf_UserQuery_QuerySecondFactor           = RoleRead
@@ -7824,6 +7943,9 @@ const (
 	RoleOf_WorkspaceClient_QueryJoinDomains                    = RoleRead
 	RoleOf_Workspace_QueryJoinDomains                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryJoinDomains                     = RoleRead
+	RoleOf_WorkspaceClient_QueryDomainJoinOpener               = RoleRead
+	RoleOf_Workspace_QueryDomainJoinOpener                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryDomainJoinOpener                = RoleRead
 	RoleOf_WorkspaceClient_QueryTrackingDomains                = RoleRead
 	RoleOf_Workspace_QueryTrackingDomains                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackingDomains                 = RoleRead
@@ -7923,6 +8045,12 @@ const (
 	RoleOf_WorkspaceClient_QueryIdentitySecrets                = RoleRead
 	RoleOf_Workspace_QueryIdentitySecrets                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryIdentitySecrets                 = RoleRead
+	RoleOf_WorkspaceClient_QueryJoinLinks                      = RoleRead
+	RoleOf_Workspace_QueryJoinLinks                            = RoleRead
+	RoleOf_WorkspaceQuery_QueryJoinLinks                       = RoleRead
+	RoleOf_WorkspaceClient_QueryInvitationIssues               = RoleRead
+	RoleOf_Workspace_QueryInvitationIssues                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryInvitationIssues                = RoleRead
 	RoleOf_WorkspaceClient_QueryAutomations                    = RoleRead
 	RoleOf_Workspace_QueryAutomations                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomations                     = RoleRead

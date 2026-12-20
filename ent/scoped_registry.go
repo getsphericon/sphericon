@@ -56,7 +56,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
@@ -4165,6 +4167,55 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["InvitationIssue"],
+			Name:           "InvitationIssue",
+			Wrapper:        reflect.TypeFor[*InvitationIssueScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationIssueUpdate](), reflect.TypeFor[*InvitationIssueUpdateOne](), reflect.TypeFor[*InvitationIssueScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.InvitationIssue.Query().Where(invitationissue.WorkspaceID(ws)).Order(Asc(invitationissue.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.InvitationIssue().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.InvitationIssue().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.InvitationIssue().Update().Where(invitationissue.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.InvitationIssue().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.InvitationIssue().Delete().Where(invitationissue.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				_, err := s.c.InvitationIssue.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.InvitationIssue().Create()
+				switch via {
+				case ReplantBulk:
+					created, err := s.InvitationIssue().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["JoinDomain"],
 			Name:           "JoinDomain",
 			Wrapper:        reflect.TypeFor[*JoinDomainScoped](),
@@ -4206,6 +4257,62 @@ func ScopedEntities() []*ScopedEntity {
 				switch via {
 				case ReplantBulk:
 					created, err := s.JoinDomain().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["JoinLink"],
+			Name:           "JoinLink",
+			Wrapper:        reflect.TypeFor[*JoinLinkScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*JoinLinkUpdate](), reflect.TypeFor[*JoinLinkUpdateOne](), reflect.TypeFor[*JoinLinkScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.JoinLink.Query().Where(joinlink.WorkspaceID(ws)).Order(Asc(joinlink.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.JoinLink().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.JoinLink().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.JoinLink().Update().Where(joinlink.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.JoinLink().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.JoinLink().Delete().Where(joinlink.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.JoinLink.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.JoinLink().Create()
+				b.SetTokenEncrypted(src.TokenEncrypted)
+				b.SetTokenHash(src.TokenHash + "-replanted")
+				if src.CreatedBy != nil {
+					b.SetCreatedBy(*src.CreatedBy)
+				}
+				b.SetNotifyCreator(src.NotifyCreator)
+				b.SetExpiresAt(src.ExpiresAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.JoinLink().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}
@@ -4315,6 +4422,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRole(src.Role)
 				b.SetSource(src.Source)
+				if src.DeactivatedAt != nil {
+					b.SetDeactivatedAt(*src.DeactivatedAt)
+				}
+				if src.DeactivatedBy != nil {
+					b.SetDeactivatedBy(*src.DeactivatedBy)
+				}
 				if src.SecondFactorRemindedAt != nil {
 					b.SetSecondFactorRemindedAt(*src.SecondFactorRemindedAt)
 				}

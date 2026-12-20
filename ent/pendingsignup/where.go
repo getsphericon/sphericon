@@ -92,6 +92,11 @@ func InvitationID(v int64) predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldEQ(FieldInvitationID, v))
 }
 
+// JoinLinkID applies equality check predicate on the "join_link_id" field. It's identical to JoinLinkIDEQ.
+func JoinLinkID(v int64) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldEQ(FieldJoinLinkID, v))
+}
+
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
 func ExpiresAt(v time.Time) predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldEQ(FieldExpiresAt, v))
@@ -486,6 +491,36 @@ func InvitationIDNotNil() predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldNotNull(FieldInvitationID))
 }
 
+// JoinLinkIDEQ applies the EQ predicate on the "join_link_id" field.
+func JoinLinkIDEQ(v int64) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldEQ(FieldJoinLinkID, v))
+}
+
+// JoinLinkIDNEQ applies the NEQ predicate on the "join_link_id" field.
+func JoinLinkIDNEQ(v int64) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldNEQ(FieldJoinLinkID, v))
+}
+
+// JoinLinkIDIn applies the In predicate on the "join_link_id" field.
+func JoinLinkIDIn(vs ...int64) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldIn(FieldJoinLinkID, vs...))
+}
+
+// JoinLinkIDNotIn applies the NotIn predicate on the "join_link_id" field.
+func JoinLinkIDNotIn(vs ...int64) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldNotIn(FieldJoinLinkID, vs...))
+}
+
+// JoinLinkIDIsNil applies the IsNil predicate on the "join_link_id" field.
+func JoinLinkIDIsNil() predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldIsNull(FieldJoinLinkID))
+}
+
+// JoinLinkIDNotNil applies the NotNil predicate on the "join_link_id" field.
+func JoinLinkIDNotNil() predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldNotNull(FieldJoinLinkID))
+}
+
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.
 func ExpiresAtEQ(v time.Time) predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldEQ(FieldExpiresAt, v))
@@ -541,6 +576,29 @@ func HasInvitation() predicate.PendingSignup {
 func HasInvitationWith(preds ...predicate.Invitation) predicate.PendingSignup {
 	return predicate.PendingSignup(func(s *sql.Selector) {
 		step := newInvitationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasJoinLink applies the HasEdge predicate on the "join_link" edge.
+func HasJoinLink() predicate.PendingSignup {
+	return predicate.PendingSignup(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, JoinLinkTable, JoinLinkColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasJoinLinkWith applies the HasEdge predicate on the "join_link" edge with a given conditions (other predicates).
+func HasJoinLinkWith(preds ...predicate.JoinLink) predicate.PendingSignup {
+	return predicate.PendingSignup(func(s *sql.Selector) {
+		step := newJoinLinkStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

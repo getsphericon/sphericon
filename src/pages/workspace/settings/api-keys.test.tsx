@@ -48,6 +48,7 @@ test('shows the API tokens of the workspace and the personal tokens, each saying
           name: 'Ann',
           role: 'owner',
           source: 'creator',
+          deactivatedAt: null,
           createdAt: '2026-01-01T00:00:00Z',
         },
       ],
