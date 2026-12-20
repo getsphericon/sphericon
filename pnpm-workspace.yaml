@@ -126,6 +126,7 @@ minimumReleaseAgeExclude:
   - '@tiptap/extension-floating-menu@3.35.3'
   - '@tiptap/extension-link@3.35.3'
   - '@tiptap/react@3.35.3'
+  - react-i18next@18.0.4
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:

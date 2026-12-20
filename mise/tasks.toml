@@ -604,8 +604,10 @@ depends = ["update:npm", "update:go"]
 # BlockNote upgrades separately (ADR 0218). The editor and the Go renderer share its document format.
 # openapi-ts stays on its pinned next channel: stable still needs the TypeScript package, which breaks under TS7.
 # Upgrade Playwright together with both pinned CI images (check:playwright-image).
+# TanStack Query stays on 5.108.8: the useInfiniteQuery overloads 5.108.9 added (TanStack/query#12843) leave
+# TQueryFnData unresolved where a call spreads the generated *InfiniteOptions, and tsc fails.
 # --workspaces --root takes the packages/* and demo/* manifests along with the root one.
-run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,@hey-api/openapi-ts,playwright' && pnpm update -r"
+run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,@hey-api/openapi-ts,playwright,@tanstack/react-query,@tanstack/react-query-devtools,@tanstack/eslint-plugin-query' && pnpm update -r"
 
 ["update:go"]
 # Both modules: the root and tools/analyzers, which has a go.mod of its own. Only the modules go.mod
