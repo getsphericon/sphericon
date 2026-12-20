@@ -106,7 +106,7 @@ func TestAChainThroughAWaitIsStillSkippedAsACycle(t *testing.T) {
 	env.PerformEnqueuedJobs(t)
 	enrollmentOf(t, env, a, fixtures.ContactJcRingWaitUmaID, "Uma waits in A")
 
-	ran := env.RunNextStep(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	ran := env.RunNextStep(t, stepperOf(env, resolvingTo(acceptingSender())))
 	env.PerformEnqueuedJobs(t)
 
 	require.True(t, ran, "the wait was queued")

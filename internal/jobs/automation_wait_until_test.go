@@ -61,8 +61,8 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
 	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
-	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+	fs := newMailbox()
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 	// test writes: the entry is the operation under test: the Wait until computes its due moment, records it and queues its job as the Enrollment reaches it.
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 
@@ -86,7 +86,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	require.True(t, ran)
 
 	restarted := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Empty(t, fs.sent, "the email after the Wait until is not sent early")
+	assert.Empty(t, fs.sent(), "the email after the Wait until is not sent early")
 	assert.Equal(t, waitStep, lo.FromPtr(restarted.CurrentStepID), "the Enrollment stays on the Wait until")
 	assert.Equal(t, reached.ResumeAt, restarted.ResumeAt, "the due moment is not computed again")
 	requeued := queuedSteps(t, env)
@@ -125,8 +125,8 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
-	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+	fs := newMailbox()
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
 	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
 

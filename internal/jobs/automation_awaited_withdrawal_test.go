@@ -70,8 +70,8 @@ func keptBy(t *testing.T, env *testhelper.TestEnv, runID int64, wait automations
 }
 
 // thanksSent are the thanks messages sent.
-func thanksSent(fs *fakeSender) []messaging.EmailMessage {
-	return lo.Filter(fs.sent, func(m messaging.EmailMessage, _ int) bool { return m.Subject == "Thanks" })
+func thanksSent(fs *mailbox) []messaging.EmailMessage {
+	return lo.Filter(fs.sent(), func(m messaging.EmailMessage, _ int) bool { return m.Subject == "Thanks" })
 }
 
 // Alice and Bob each click their welcome email, and a Wait for event keeps each click; Alice also
@@ -83,8 +83,8 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.JcTrackID)
-	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+	fs := newMailbox()
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 	welcome := definitionOf(t, env, fixtures.AutomationJbAwaitClickThanksID).Steps[0]
 	clicks := awaitedIn(t, env, fixtures.AutomationJbAwaitClickThanksID, 1)
 	purchases := awaitedIn(t, env, fixtures.AutomationJbAwaitPurchaseID, 0)

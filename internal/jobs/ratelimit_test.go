@@ -86,7 +86,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
 		ctx := e.workCtx()
 		now := time.Now()
-		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastPacedTwoID)
 		require.NoError(t, err)
 		audience := recipientContacts(t, e.TestEnv, ids)
@@ -118,7 +118,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
 		ctx := e.workCtx()
 		now := time.Now()
-		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
+		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
 
 		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastPacedPlainID)
 		require.NoError(t, err)
@@ -160,8 +160,8 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 	synctest.Test(t, func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithoutLicense())
 		ctx := t.Context()
-		fs := &fakeSender{}
-		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+		fs := newMailbox()
+		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 		runID := standingOn(t, env, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 
 		for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
@@ -207,8 +207,8 @@ func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithoutLicense())
 		ctx := t.Context()
-		fs := &fakeSender{}
-		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
+		fs := newMailbox()
+		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
 		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
 		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 
@@ -225,7 +225,7 @@ func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
 		emailStep := env.StepIDAt(t, runID, 0)
 		assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 		assert.Equal(t, emailStep, lo.FromPtr(run.CurrentStepID), "the enrollment keeps its place")
-		assert.Empty(t, fs.sent, "the step has not sent")
+		assert.Empty(t, fs.sent(), "the step has not sent")
 	})
 }
 
@@ -237,8 +237,8 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithoutLicense())
 		ctx := t.Context()
-		fs := &fakeSender{}
-		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
+		fs := newMailbox()
+		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
 		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
 		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 		step := stepperWith(env, mod)
@@ -263,7 +263,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		assert.Equal(t, deferralcause.SendCap, lo.FromPtr(again.DeferralCause))
 		require.NotNil(t, again.ResumeAt)
 		assert.True(t, again.ResumeAt.After(firstRetry), "and waits until its own retry")
-		assert.Empty(t, fs.sent, "the step has not sent")
+		assert.Empty(t, fs.sent(), "the step has not sent")
 
 		// test writes: a token coming back to the Send cap's bucket while the step waits is the change under test: the step's next retry
 		// finds it and sends, and the Enrollment's wait is cleared.
@@ -288,8 +288,8 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 func TestAnAutomationSendThatNeverWaitedRecordsNoWait(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	ctx := t.Context()
-	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	fs := newMailbox()
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), env.Tracker, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	runID := standingOn(t, env, fixtures.AutomationHoldDemoEnrolledID, fixtures.ContactHoldDemoID)
 
 	ran := env.RunNextStep(t, stepperWith(env, mod))
@@ -306,7 +306,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
 		ctx := e.workCtx()
-		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender.sender), e.Tracker, testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 		runID := standingOn(t, e.TestEnv, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 		ran := e.RunNextStep(t, stepperWith(e.TestEnv, mod))
 		require.True(t, ran)

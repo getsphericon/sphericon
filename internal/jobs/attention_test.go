@@ -110,7 +110,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(true)})
 	require.NoError(t, err)
 	// test writes: the held Broadcast going out once the relay is enabled is the transition under test: its hold item resolves with the send
-	err = env.SendBroadcastThrough(t, newMod(env, resolvingTo(&fakeSender{})), fixtures.BroadcastJtAttnHeldID)
+	err = env.SendBroadcastThrough(t, newMod(env, resolvingTo(acceptingSender())), fixtures.BroadcastJtAttnHeldID)
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	check(orchestrationevents.NameAttentionResolved, new(clock.Now()))

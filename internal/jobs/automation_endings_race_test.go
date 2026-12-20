@@ -101,8 +101,8 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err)
-	fs := &fakeSender{}
-	stepper := e.stepper(t, fs)
+	fs := newMailbox()
+	stepper := e.stepper(t, fs.sender)
 	firstStep := e.env.StepIDAt(t, run.ID, 0)
 	// test writes: the first step runs after the goal ended the Enrollment: the test asserts it sends nothing
 	require.NoError(t, stepper.Step(ctx, e.scoped, run.ID, firstStep))
@@ -110,5 +110,5 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, runstate.ProgressStateGoalReached, after.ProgressState)
-	assert.Empty(t, fs.sent, "the first step sends no recovery mail to a payer")
+	assert.Empty(t, fs.sent(), "the first step sends no recovery mail to a payer")
 }

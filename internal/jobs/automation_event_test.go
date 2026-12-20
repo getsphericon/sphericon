@@ -18,13 +18,13 @@ func TestAnAutomationEmailRendersTheTriggeringEventsProperties(t *testing.T) {
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunPgRecoveryEventDanaID)
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	subjects := subjectsOf(fs)
 	require.Equal(t, []string{"Your payment did not go through", "Last reminder"}, subjects)
-	assert.Contains(t, fs.sent[0].Text, `Your payment of €49 for <b>Pro</b> "annual" did not go through. Please update your card.`)
-	assert.NotContains(t, fs.sent[0].HTML, "<b>Pro</b>", "the value is escaped, not markup")
+	assert.Contains(t, fs.sent()[0].Text, `Your payment of €49 for <b>Pro</b> "annual" did not go through. Please update your card.`)
+	assert.NotContains(t, fs.sent()[0].HTML, "<b>Pro</b>", "the value is escaped, not markup")
 }
 
 // An Enrollment no Event began (a Rule's whose Event is no longer stored) renders every `event` tag
@@ -33,10 +33,10 @@ func TestAnAutomationEmailOfAnEnrollmentNoEventBeganRendersTheEventEmpty(t *test
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunPgRecoveryNoEventDoraID)
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	subjects := subjectsOf(fs)
 	require.Equal(t, []string{"Your payment did not go through", "Last reminder"}, subjects)
-	assert.Contains(t, fs.sent[0].Text, "Your payment of for did not go through. Please update your card.", "the text part collapses the spaces")
+	assert.Contains(t, fs.sent()[0].Text, "Your payment of for did not go through. Please update your card.", "the text part collapses the spaces")
 }

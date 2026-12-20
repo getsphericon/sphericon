@@ -55,8 +55,8 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 		})
 		return fence(ctx, s, runID, effect)
 	}
-	sender := &fakeSender{}
-	stepper := e.stepper(t, sender)
+	sender := newMailbox()
+	stepper := e.stepper(t, sender.sender)
 	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
 
 	// test writes: the step execution is the send under test; it runs again as its requeue would
@@ -66,7 +66,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 	again := stepper.Step(ctx, e.scoped, runID, e.env.CurrentStepID(t, runID))
 	require.NoError(t, again)
 
-	assert.Empty(t, sender.sent, "Leo left the Topic the Automation is in: nothing is mailed to him")
+	assert.Empty(t, sender.sent(), "Leo left the Topic the Automation is in: nothing is mailed to him")
 	for _, msg := range e.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(ctx) {
 		assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 		assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
@@ -98,8 +98,8 @@ func TestATopicChangeThatMeetsAClaimInFlightWaitsForItAndIsRefused(t *testing.T)
 			return next.Mutate(ctx, m)
 		})
 	})
-	sender := &fakeSender{}
-	stepper := e.stepper(t, sender)
+	sender := newMailbox()
+	stepper := e.stepper(t, sender.sender)
 	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
 	stepDone := make(chan error, 1)
 	stepID := e.env.CurrentStepID(t, runID)
@@ -117,7 +117,7 @@ func TestATopicChangeThatMeetsAClaimInFlightWaitsForItAndIsRefused(t *testing.T)
 	require.NoError(t, stepped)
 	require.ErrorIs(t, errs["change"], automations.ErrTopicFixed, "the change waited for the claim and saw it")
 	assert.Equal(t, int64(fixtures.TopicPromotionsID), *e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationJobsWelcomeLeoID).TopicID)
-	require.NotEmpty(t, sender.sent)
+	require.NotEmpty(t, sender.sent())
 	for _, msg := range e.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(ctx) {
 		assert.Equal(t, int64(fixtures.TopicPromotionsID), *msg.TopicID, "the message went out under the Topic the Automation keeps")
 	}

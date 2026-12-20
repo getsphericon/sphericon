@@ -57,7 +57,7 @@ func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastR
 
 func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
-	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
 	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
 }
 

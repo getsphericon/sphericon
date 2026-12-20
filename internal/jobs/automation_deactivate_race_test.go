@@ -83,11 +83,11 @@ func TestAStepJobOfAnEnrollmentDeactivateEndedSendsNothing(t *testing.T) {
 	// test writes: the Deactivate is the operation under test: the queued step job must find the Enrollment ended
 	_, err := testhelper.Module[*automations.Module](env).Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationJeGreetingDraftedID)
 	require.NoError(t, err)
-	fs := &fakeSender{}
+	fs := newMailbox()
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent, "nothing is sent after Deactivate")
+	assert.Empty(t, fs.sent(), "nothing is sent after Deactivate")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)

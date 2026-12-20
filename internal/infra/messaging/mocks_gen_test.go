@@ -6,6 +6,7 @@ package messaging_test
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"sync"
 )
 
@@ -68,6 +69,224 @@ func (mock *EmailSenderMock) Send(ctx context.Context, msg messaging.EmailMessag
 //
 //	len(mockedEmailSender.SendCalls())
 func (mock *EmailSenderMock) SendCalls() []struct {
+	Ctx context.Context
+	Msg messaging.EmailMessage
+} {
+	var calls []struct {
+		Ctx context.Context
+		Msg messaging.EmailMessage
+	}
+	mock.lockSend.RLock()
+	calls = mock.calls.Send
+	mock.lockSend.RUnlock()
+	return calls
+}
+
+// Ensure, that DefaultFromSenderMock does implement messaging.DefaultFromSender.
+// If this is not the case, regenerate this file with moq.
+var _ messaging.DefaultFromSender = &DefaultFromSenderMock{}
+
+// DefaultFromSenderMock is a mock implementation of messaging.DefaultFromSender.
+//
+//	func TestSomethingThatUsesDefaultFromSender(t *testing.T) {
+//
+//		// make and configure a mocked messaging.DefaultFromSender
+//		mockedDefaultFromSender := &DefaultFromSenderMock{
+//			DefaultFromFunc: func() (emailaddress.Address, string) {
+//				panic("mock out the DefaultFrom method")
+//			},
+//			SendFunc: func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+//				panic("mock out the Send method")
+//			},
+//		}
+//
+//		// use mockedDefaultFromSender in code that requires messaging.DefaultFromSender
+//		// and then make assertions.
+//
+//	}
+type DefaultFromSenderMock struct {
+	// DefaultFromFunc mocks the DefaultFrom method.
+	DefaultFromFunc func() (emailaddress.Address, string)
+
+	// SendFunc mocks the Send method.
+	SendFunc func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error)
+
+	// calls tracks calls to the methods.
+	calls struct {
+		// DefaultFrom holds details about calls to the DefaultFrom method.
+		DefaultFrom []struct {
+		}
+		// Send holds details about calls to the Send method.
+		Send []struct {
+			// Ctx is the ctx argument value.
+			Ctx context.Context
+			// Msg is the msg argument value.
+			Msg messaging.EmailMessage
+		}
+	}
+	lockDefaultFrom sync.RWMutex
+	lockSend        sync.RWMutex
+}
+
+// DefaultFrom calls DefaultFromFunc.
+func (mock *DefaultFromSenderMock) DefaultFrom() (emailaddress.Address, string) {
+	if mock.DefaultFromFunc == nil {
+		panic("DefaultFromSenderMock.DefaultFromFunc: method is nil but DefaultFromSender.DefaultFrom was just called")
+	}
+	callInfo := struct {
+	}{}
+	mock.lockDefaultFrom.Lock()
+	mock.calls.DefaultFrom = append(mock.calls.DefaultFrom, callInfo)
+	mock.lockDefaultFrom.Unlock()
+	return mock.DefaultFromFunc()
+}
+
+// DefaultFromCalls gets all the calls that were made to DefaultFrom.
+// Check the length with:
+//
+//	len(mockedDefaultFromSender.DefaultFromCalls())
+func (mock *DefaultFromSenderMock) DefaultFromCalls() []struct {
+} {
+	var calls []struct {
+	}
+	mock.lockDefaultFrom.RLock()
+	calls = mock.calls.DefaultFrom
+	mock.lockDefaultFrom.RUnlock()
+	return calls
+}
+
+// Send calls SendFunc.
+func (mock *DefaultFromSenderMock) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+	if mock.SendFunc == nil {
+		panic("DefaultFromSenderMock.SendFunc: method is nil but DefaultFromSender.Send was just called")
+	}
+	callInfo := struct {
+		Ctx context.Context
+		Msg messaging.EmailMessage
+	}{
+		Ctx: ctx,
+		Msg: msg,
+	}
+	mock.lockSend.Lock()
+	mock.calls.Send = append(mock.calls.Send, callInfo)
+	mock.lockSend.Unlock()
+	return mock.SendFunc(ctx, msg)
+}
+
+// SendCalls gets all the calls that were made to Send.
+// Check the length with:
+//
+//	len(mockedDefaultFromSender.SendCalls())
+func (mock *DefaultFromSenderMock) SendCalls() []struct {
+	Ctx context.Context
+	Msg messaging.EmailMessage
+} {
+	var calls []struct {
+		Ctx context.Context
+		Msg messaging.EmailMessage
+	}
+	mock.lockSend.RLock()
+	calls = mock.calls.Send
+	mock.lockSend.RUnlock()
+	return calls
+}
+
+// Ensure, that OutsideDeliveringSenderMock does implement messaging.OutsideDeliveringSender.
+// If this is not the case, regenerate this file with moq.
+var _ messaging.OutsideDeliveringSender = &OutsideDeliveringSenderMock{}
+
+// OutsideDeliveringSenderMock is a mock implementation of messaging.OutsideDeliveringSender.
+//
+//	func TestSomethingThatUsesOutsideDeliveringSender(t *testing.T) {
+//
+//		// make and configure a mocked messaging.OutsideDeliveringSender
+//		mockedOutsideDeliveringSender := &OutsideDeliveringSenderMock{
+//			DeliversOutsideFunc: func() bool {
+//				panic("mock out the DeliversOutside method")
+//			},
+//			SendFunc: func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+//				panic("mock out the Send method")
+//			},
+//		}
+//
+//		// use mockedOutsideDeliveringSender in code that requires messaging.OutsideDeliveringSender
+//		// and then make assertions.
+//
+//	}
+type OutsideDeliveringSenderMock struct {
+	// DeliversOutsideFunc mocks the DeliversOutside method.
+	DeliversOutsideFunc func() bool
+
+	// SendFunc mocks the Send method.
+	SendFunc func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error)
+
+	// calls tracks calls to the methods.
+	calls struct {
+		// DeliversOutside holds details about calls to the DeliversOutside method.
+		DeliversOutside []struct {
+		}
+		// Send holds details about calls to the Send method.
+		Send []struct {
+			// Ctx is the ctx argument value.
+			Ctx context.Context
+			// Msg is the msg argument value.
+			Msg messaging.EmailMessage
+		}
+	}
+	lockDeliversOutside sync.RWMutex
+	lockSend            sync.RWMutex
+}
+
+// DeliversOutside calls DeliversOutsideFunc.
+func (mock *OutsideDeliveringSenderMock) DeliversOutside() bool {
+	if mock.DeliversOutsideFunc == nil {
+		panic("OutsideDeliveringSenderMock.DeliversOutsideFunc: method is nil but OutsideDeliveringSender.DeliversOutside was just called")
+	}
+	callInfo := struct {
+	}{}
+	mock.lockDeliversOutside.Lock()
+	mock.calls.DeliversOutside = append(mock.calls.DeliversOutside, callInfo)
+	mock.lockDeliversOutside.Unlock()
+	return mock.DeliversOutsideFunc()
+}
+
+// DeliversOutsideCalls gets all the calls that were made to DeliversOutside.
+// Check the length with:
+//
+//	len(mockedOutsideDeliveringSender.DeliversOutsideCalls())
+func (mock *OutsideDeliveringSenderMock) DeliversOutsideCalls() []struct {
+} {
+	var calls []struct {
+	}
+	mock.lockDeliversOutside.RLock()
+	calls = mock.calls.DeliversOutside
+	mock.lockDeliversOutside.RUnlock()
+	return calls
+}
+
+// Send calls SendFunc.
+func (mock *OutsideDeliveringSenderMock) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+	if mock.SendFunc == nil {
+		panic("OutsideDeliveringSenderMock.SendFunc: method is nil but OutsideDeliveringSender.Send was just called")
+	}
+	callInfo := struct {
+		Ctx context.Context
+		Msg messaging.EmailMessage
+	}{
+		Ctx: ctx,
+		Msg: msg,
+	}
+	mock.lockSend.Lock()
+	mock.calls.Send = append(mock.calls.Send, callInfo)
+	mock.lockSend.Unlock()
+	return mock.SendFunc(ctx, msg)
+}
+
+// SendCalls gets all the calls that were made to Send.
+// Check the length with:
+//
+//	len(mockedOutsideDeliveringSender.SendCalls())
+func (mock *OutsideDeliveringSenderMock) SendCalls() []struct {
 	Ctx context.Context
 	Msg messaging.EmailMessage
 } {

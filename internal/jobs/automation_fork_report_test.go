@@ -35,7 +35,7 @@ func TestTheReportCountsEachBranchPathsEnrollmentsAndGoals(t *testing.T) {
 	// and reached the goal at that call.
 	standingOn(t, env, automationID, fixtures.ContactJcTrackBobID)
 	standingOn(t, env, automationID, fixtures.ContactJcTrackForkSecondID)
-	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
+	stepper := stepperOf(env, resolvingTo(acceptingSender()))
 	env.RunQueuedSteps(t, stepper)
 
 	paths := pathFigures(t, env, automationID)
