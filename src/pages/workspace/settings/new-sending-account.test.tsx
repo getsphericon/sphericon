@@ -43,7 +43,7 @@ const madeUp = siteProvider({
   providerId: 'fixture-sender',
   displayName: 'Fixture Sender',
   description: 'A made-up Provider.',
-  setup: 'guideOnly',
+  setup: 'accountSchema',
   categories: ['email'],
   capabilities: ['emailSend'],
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
@@ -139,7 +139,9 @@ test('walks the two steps of an account of any Provider, goes back to the access
   await screen.getByRole('button', { name: 'Connect' }).click()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/${workspace.id}/settings/sending-providers/accounts/${created.id}`)
+    .toBe(
+      `/workspaces/${workspace.id}/settings/sending-providers/fixture-sender/accounts/${created.id}`,
+    )
   expect(bodies.at(-1)).toMatchObject({ authorization: { apiKey: 'right-key' } })
 })
 
@@ -216,7 +218,7 @@ test('looks the sender choices up with the access of the first step and saves no
 test('links to the setup guide of the Provider the account is for', async () => {
   worker.use(
     handleSiteConnectionsCatalog({
-      body: [{ ...madeUp, providerId: 'ses', displayName: 'Amazon SES', setup: 'ses' }],
+      body: [{ ...madeUp, providerId: 'ses', displayName: 'Amazon SES', setup: 'accountSchema' }],
     }),
   )
   const { screen } = await render('ses')
