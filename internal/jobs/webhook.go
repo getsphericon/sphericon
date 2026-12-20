@@ -10,8 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 )
 
 // DeliverWebhookArgs is one delivery attempt of an event to one endpoint. river
@@ -75,29 +75,21 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
-// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
-// client of the job it runs in.
-func NewWebhookDispatcher() events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
+// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the send
+// use case, which holds the transaction they are queued in (eventsending.UseCase.QueueWebhooks).
+func NewWebhookDispatcher(sending *eventsending.UseCase) events.WebhookDispatcher {
+	return webhookDispatcher{sending: sending}
 }
 
 type webhookDispatcher struct {
-	subscriptions *webhookendpoints.Subscriptions
+	sending *eventsending.UseCase
 }
 
-// Dispatch fans a domain event out to every endpoint of the workspace that receives it
-// (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
+// Dispatch fans a domain event out to every endpoint of the workspace that receives it, queueing one
+// delivery job each in one transaction, and none for an event whose Contact is gone. The scope
 // comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	endpoints, err := d.subscriptions.Subscribed(ctx, s, delivery)
-	if err != nil || len(endpoints) == 0 {
-		return err
-	}
-	body, err := delivery.Body(ctx)
-	if err != nil {
-		return err
-	}
-	return jobextension.QueueEach(ctx, endpoints, func(e *ent.WebhookEndpoint) river.JobArgs {
+	return d.sending.QueueWebhooks(ctx, s, delivery, func(e *ent.WebhookEndpoint, body []byte) river.JobArgs {
 		return DeliverWebhookArgs{
 			WorkspaceID: e.WorkspaceID,
 			EndpointID:  e.ID,

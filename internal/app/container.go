@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -162,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -583,7 +585,7 @@ var infraPackage = do.Package(
 			PreferenceRequests:    do.MustInvoke[*preferencerequests.Module](i),
 			Images:                do.MustInvoke[*images.Module](i),
 			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:               do.MustInvoke[*noticedelivery.Module](i),
+			EventSending:          do.MustInvoke[*eventsending.UseCase](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
@@ -1368,6 +1370,9 @@ var instancePackage = do.Package(
 var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*eventsending.UseCase, error) {
+		return eventsending.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*noticedelivery.Module](i), contactlock.New(), webhookendpoints.NewSubscriptions()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil

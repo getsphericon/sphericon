@@ -10,11 +10,12 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 )
 
 // The Notices (ADR 0105): every mail sphericon sends on its own behalf, through the System sender,
@@ -42,15 +43,18 @@ func callsForNotices(p events.Published) bool {
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
-	notices  *noticedelivery.Module
+	ent      *ent.Client
+	sending  *eventsending.UseCase
 	sender   messaging.EmailSender
 	registry *events.Registry
 }
 
-// NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
-// sender (nil on an Instance with no outbound mail).
-func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
-	return &NoticeEventWorker{notices: notices, sender: sender, registry: registry}
+// NewNoticeEventWorker is the Notices' consumer's worker over the send use case, which issues and
+// queues the Notices, and the System sender (nil on an Instance with no outbound mail). It holds the
+// raw client, which scopes a Workspace's event: an account's event names no Workspace and is queued
+// with no scope.
+func NewNoticeEventWorker(client *ent.Client, bus *events.Bus, sending *eventsending.UseCase, sender messaging.EmailSender) *NoticeEventWorker {
+	return &NoticeEventWorker{ent: client, sending: sending, sender: sender, registry: bus.Registry()}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -63,26 +67,30 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	notices, err := w.notices.Issue(ctx, ev)
-	if err != nil {
-		return err
+	send := func(n noticedelivery.Notice) river.JobArgs { return noticeJob(env, n) }
+	if _, ok := ev.(events.WorkspaceEvent); ok {
+		err = w.sending.QueueNotices(ctx, w.ent.Scoped(env.WorkspaceID), ev, send)
+	} else {
+		err = w.sending.QueueAccountNotices(ctx, ev, send)
 	}
-	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		switch n.Delivery {
-		case noticedelivery.DeliveryAboutContact:
-			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
-			// Contact, so an Erasure finds it.
-			return SendNotifyNoticeArgs{
-				WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
-			}
-		case noticedelivery.DeliveryPlain:
-		}
-		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
-	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
 	}
 	return nil
+}
+
+// noticeJob is the send job of one Notice of the event env.
+func noticeJob(env events.Envelope, n noticedelivery.Notice) river.JobArgs {
+	switch n.Delivery {
+	case noticedelivery.DeliveryAboutContact:
+		// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
+		// Contact, so an Erasure finds it.
+		return SendNotifyNoticeArgs{
+			WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
+		}
+	case noticedelivery.DeliveryPlain:
+	}
+	return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 }
 
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and
