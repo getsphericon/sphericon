@@ -174,6 +174,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
+	"github.com/getsphericon/sphericon/internal/usecase/sendersetup"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
@@ -1416,6 +1417,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*sendersetup.UseCase, error) {
+		return sendersetup.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
 		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
@@ -1719,6 +1723,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 
 		Integrations:          do.MustInvoke[*integrations.Module](i),
 		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
+		SenderSetup:           do.MustInvoke[*sendersetup.UseCase](i),
 		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
