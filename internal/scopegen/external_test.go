@@ -10,7 +10,7 @@ import (
 
 const externalSpec = `{"paths":{
  "/contacts":{"get":{"operationId":"Contacts_list","x-required-scopes":["contacts:read"]}},
- "/automations/dry-run-http-step":{"post":{"operationId":"Automations_dryRunHttpStep","x-required-scopes":["automations:write","contacts:read"]}},
+ "/http-step-previews":{"post":{"operationId":"Automations_previewHttpStep","x-required-scopes":["automations:write","contacts:read"]}},
  "/auth/me":{"get":{"operationId":"Auth_meGet","x-required-scopes":[]}}},
  "components":{"schemas":{"ApiTokenScope":{"type":"string","enum":["contacts:read","automations:write"]},
   "Status":{"type":"integer","enum":[1,2]}}}}`
@@ -23,7 +23,7 @@ func TestGenerateExternalEmitsOneRowPerOperationWithItsScopes(t *testing.T) {
 	require.Contains(t, out, "Code generated")
 	require.Contains(t, out, "package auth")
 	require.Regexp(t, `ContactsListOperation:\s+\{apitokens.ScopeContactsRead\},`, out)
-	require.Regexp(t, `AutomationsDryRunHttpStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
+	require.Regexp(t, `AutomationsPreviewHttpStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
 	require.Regexp(t, `AuthMeGetOperation:\s+nil,`, out)
 }
 

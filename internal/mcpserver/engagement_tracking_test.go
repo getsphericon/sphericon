@@ -16,12 +16,10 @@ import (
 func TestMCPRecordsARefusalOfTrackingAndRefusesAGrantOverIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead))
-	observation := func(state string) map[string]any {
-		return map[string]any{"channel": "email", "destination": fixtures.ContactAliceEmail, "state": state}
-	}
+	observation := map[string]any{"channel": "email", "destination": fixtures.ContactAliceEmail}
 
-	denied := call(t, s, "engagement_tracking_create", observation("denied"))
-	granted := call(t, s, "engagement_tracking_create", observation("granted"))
+	denied := call(t, s, "engagement_tracking_refusals_create", observation)
+	granted := call(t, s, "engagement_tracking_grants_create", observation)
 	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
 
 	require.False(t, denied.IsError, denied.Text)
@@ -37,8 +35,8 @@ func TestMCPRecordingTrackingConsentNeedsContactsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
 
-	res := call(t, s, "engagement_tracking_create", map[string]any{
-		"channel": "email", "destination": fixtures.ContactAliceEmail, "state": "denied",
+	res := call(t, s, "engagement_tracking_refusals_create", map[string]any{
+		"channel": "email", "destination": fixtures.ContactAliceEmail,
 	})
 	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
 
@@ -52,17 +50,13 @@ func TestMCPRecordingTrackingConsentNeedsContactsWrite(t *testing.T) {
 func TestMCPRecordsARefusalOfTrackingOfAPhoneAndAChat(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead))
-	onSMS := func(state string) map[string]any {
-		return map[string]any{"channel": "sms", "destination": fixtures.ContactTexterPhone, "state": state}
-	}
-	onTelegram := func(state string) map[string]any {
-		return map[string]any{"channel": "telegram", "destination": fixtures.BindingLiamDestination, "state": state}
-	}
+	onSMS := map[string]any{"channel": "sms", "destination": fixtures.ContactTexterPhone}
+	onTelegram := map[string]any{"channel": "telegram", "destination": fixtures.BindingLiamDestination}
 
-	smsDenied := call(t, s, "engagement_tracking_create", onSMS("denied"))
-	chatDenied := call(t, s, "engagement_tracking_create", onTelegram("denied"))
-	smsGranted := call(t, s, "engagement_tracking_create", onSMS("granted"))
-	chatGranted := call(t, s, "engagement_tracking_create", onTelegram("granted"))
+	smsDenied := call(t, s, "engagement_tracking_refusals_create", onSMS)
+	chatDenied := call(t, s, "engagement_tracking_refusals_create", onTelegram)
+	smsGranted := call(t, s, "engagement_tracking_grants_create", onSMS)
+	chatGranted := call(t, s, "engagement_tracking_grants_create", onTelegram)
 	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactTexterID)})
 
 	require.False(t, smsDenied.IsError, smsDenied.Text)

@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Connections\Item\OrderEvents\Item\WithOrderEventItemRequestBuilder;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\StoreOrderEventHistory;
 
@@ -17,17 +16,6 @@ use Sphericon\Generated\Models\StoreOrderEventHistory;
 */
 class OrderEventsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * Gets an item from the Sphericon/Generated.connections.item.orderEvents.item collection
-     * @param string $orderEventId The failed order delivery ID.
-     * @return WithOrderEventItemRequestBuilder
-    */
-    public function byOrderEventId(string $orderEventId): WithOrderEventItemRequestBuilder {
-        $urlTplParams = $this->pathParameters;
-        $urlTplParams['orderEventId'] = $orderEventId;
-        return new WithOrderEventItemRequestBuilder($urlTplParams, $this->requestAdapter);
-    }
-
     /**
      * Instantiates a new OrderEventsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.

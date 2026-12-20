@@ -20,11 +20,17 @@ using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
 using Sphericon.Generated.Destinations;
 using Sphericon.Generated.EmailBroadcasts;
+using Sphericon.Generated.EmailLintReports;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
+using Sphericon.Generated.EngagementTrackingGrants;
+using Sphericon.Generated.EngagementTrackingRefusals;
+using Sphericon.Generated.Enrollments;
 using Sphericon.Generated.Events;
+using Sphericon.Generated.HttpStepPreviews;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
+using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
 using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
@@ -117,6 +123,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.EmailBroadcasts.EmailBroadcastsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The emailLintReports property</summary>
+        public global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder EmailLintReports
+        {
+            get => new global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The emails property</summary>
         public global::Sphericon.Generated.Emails.EmailsRequestBuilder Emails
         {
@@ -127,10 +138,30 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The engagementTrackingGrants property</summary>
+        public global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder EngagementTrackingGrants
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The engagementTrackingRefusals property</summary>
+        public global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder EngagementTrackingRefusals
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The enrollments property</summary>
+        public global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder Enrollments
+        {
+            get => new global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The events property</summary>
         public global::Sphericon.Generated.Events.EventsRequestBuilder Events
         {
             get => new global::Sphericon.Generated.Events.EventsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The httpStepPreviews property</summary>
+        public global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder HttpStepPreviews
+        {
+            get => new global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The integrations property</summary>
         public global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder Integrations
@@ -141,6 +172,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
         {
             get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The orderEvents property</summary>
+        public global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder OrderEvents
+        {
+            get => new global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The preferenceLinks property</summary>
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks

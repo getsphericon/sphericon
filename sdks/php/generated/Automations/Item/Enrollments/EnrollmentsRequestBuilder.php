@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Automations\Item\Enrollments\Item\WithEnrollmentItemRequestBuilder;
 use Sphericon\Generated\Models\EnrollmentList;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -17,17 +16,6 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class EnrollmentsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * Gets an item from the Sphericon/Generated.automations.item.enrollments.item collection
-     * @param string $enrollmentId The id of the Enrollment to read
-     * @return WithEnrollmentItemRequestBuilder
-    */
-    public function byEnrollmentId(string $enrollmentId): WithEnrollmentItemRequestBuilder {
-        $urlTplParams = $this->pathParameters;
-        $urlTplParams['enrollmentId'] = $enrollmentId;
-        return new WithEnrollmentItemRequestBuilder($urlTplParams, $this->requestAdapter);
-    }
-
     /**
      * Instantiates a new EnrollmentsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.

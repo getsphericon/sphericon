@@ -21,7 +21,7 @@ func TestMCPEnrollmentsMarkTheKeptResponseUntrusted(t *testing.T) {
 	runID := int64(fixtures.AutomationRunEnrollingCouponInjectedID)
 	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 
-	res := call(t, session, "enrollments_get", map[string]any{"automationId": testhelper.ID(fixtures.AutomationEnrollingCouponInjectedID), "enrollmentId": testhelper.ID(runID)})
+	res := call(t, session, "enrollments_get", map[string]any{"enrollmentId": testhelper.ID(runID)})
 
 	require.False(t, res.IsError, res.Text)
 	enrollment := decode(t, res.Text)

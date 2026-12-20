@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./lint/lint_request_builder"
 require_relative "./schema/schema_request_builder"
 
 module Sphericon
@@ -10,11 +9,6 @@ module Sphericon
     module Emails
       # Builds and executes requests for operations under #emails
       class EmailsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-        # The lint property
-        def lint
-          Sphericon::Generated::Emails::Lint::LintRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
         # The schema property
         def schema
           Sphericon::Generated::Emails::Schema::SchemaRequestBuilder.new(@path_parameters, @request_adapter)

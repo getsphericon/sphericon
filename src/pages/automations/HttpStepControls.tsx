@@ -10,11 +10,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAutomationsDryRunHttpStepMutation,
+  siteAutomationsPreviewHttpStepMutation,
   siteContactsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
-  zSiteAutomationsDryRunHttpStepBody,
+  zSiteAutomationsPreviewHttpStepBody,
   zSiteContactsListQuery,
 } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -24,8 +24,8 @@ import { contactIdentifier } from '../../utils/contactName.ts'
 
 // The dry run's own small form (ADR 0203): the Contact, none chosen until the person picks one.
 // The body is the step's, which its own form edits.
-const dryRunSchema = zSiteAutomationsDryRunHttpStepBody.pick({ contactId: true }).extend({
-  contactId: chosen(zSiteAutomationsDryRunHttpStepBody.shape.contactId),
+const dryRunSchema = zSiteAutomationsPreviewHttpStepBody.pick({ contactId: true }).extend({
+  contactId: chosen(zSiteAutomationsPreviewHttpStepBody.shape.contactId),
 })
 type DryRunValues = z.input<typeof dryRunSchema>
 
@@ -53,7 +53,7 @@ export function HttpDryRun({ body }: { body: string }) {
     }),
   )
   const dryRun = useResourceMutation({
-    mutation: siteAutomationsDryRunHttpStepMutation(),
+    mutation: siteAutomationsPreviewHttpStepMutation(),
     invalidate: false,
     errorTitle: t(($) => $.automations.httpDryRunError),
     form,

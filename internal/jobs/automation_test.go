@@ -99,7 +99,7 @@ func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(run.WorkspaceID), run.AutomationID, runID)
+	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(run.WorkspaceID), runID)
 	require.NoError(t, err)
 	return read.Edges.StepRecords
 }

@@ -24,12 +24,12 @@ module Sphericon
         attr_accessor :backing_store
 
         # Whether a confirmation email is on its way or the address is confirmed already
-        def status
-          @backing_store.get("status")
+        def outcome
+          @backing_store.get("outcome")
         end
 
-        def status=(value)
-          @backing_store.set("status", value)
+        def outcome=(value)
+          @backing_store.set("outcome", value)
         end
 
         # Instantiates a new ConfirmationRequestResult and sets the default values.
@@ -52,7 +52,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::ConfirmationRequestStatus)) }
+            "outcome" => ->(n) { @backing_store.set("outcome", n.get_enum_value(Sphericon::Generated::Models::ConfirmationRequestOutcome)) }
           }
         end
 
@@ -62,7 +62,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_enum_value("status", @backing_store.get("status"))
+          writer.write_enum_value("outcome", @backing_store.get("outcome"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

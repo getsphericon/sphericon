@@ -29,7 +29,9 @@ function Enrollment() {
   const { formatDateTime } = useFormat()
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
-  const { data: enrollment } = useSuspenseQuery(siteEnrollmentsGetOptions({ path }))
+  const { data: enrollment } = useSuspenseQuery(
+    siteEnrollmentsGetOptions({ path: { workspaceId, enrollmentId: path.enrollmentId } }),
+  )
   const { exitReason, failure, decidingAction } = enrollment
   return (
     <Stack>

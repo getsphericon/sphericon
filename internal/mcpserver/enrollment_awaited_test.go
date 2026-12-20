@@ -20,7 +20,7 @@ func TestMCPEnrollmentsMarkTheKeptEventUntrusted(t *testing.T) {
 	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, session, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationEnrollingPurchaseArrivedID), "enrollmentId": testhelper.ID(fixtures.AutomationRunEnrollingPurchaseArrivedID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunEnrollingPurchaseArrivedID),
 	})
 
 	require.False(t, res.IsError, res.Text)

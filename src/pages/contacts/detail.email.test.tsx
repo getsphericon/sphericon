@@ -279,7 +279,7 @@ test('the section sends a confirmation request after confirming, and the address
     emailConsent({ state: 'needs_confirmation' }),
     handleSiteConfirmationRequestsCreate(({ params }) => {
       asked.push(params.contactId)
-      return HttpResponse.json({ status: 'accepted' }, { status: 202 })
+      return HttpResponse.json({ outcome: 'sent' })
     }),
   )
 

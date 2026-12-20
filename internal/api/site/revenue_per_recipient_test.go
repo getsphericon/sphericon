@@ -57,9 +57,9 @@ func refuseTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ph
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the refusal of tracking is the write whose reach-back the callers assert: its texts count on neither side of the figure
-	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone,
+	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 }

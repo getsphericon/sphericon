@@ -330,7 +330,7 @@ func (s *Server) decodeAutomationsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeAutomationsDryRunHttpStepRequest(r *http.Request) (
+func (s *Server) decodeAutomationsPreviewHttpStepRequest(r *http.Request) (
 	req *DryRunHttpStepInput,
 	rawBody []byte,
 	close func() error,
@@ -804,7 +804,7 @@ func (s *Server) decodeConnectionsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeConnectionsPreviewCustomerImportRequest(r *http.Request) (
+func (s *Server) decodeConnectionsCreateCustomerImportPreviewRequest(r *http.Request) (
 	req *CustomerImportPageInput,
 	rawBody []byte,
 	close func() error,
@@ -1025,8 +1025,8 @@ func (s *Server) decodeConnectionsSenderOptionsRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeConnectionsSetCustomerImportRequest(r *http.Request) (
-	req *SetCustomerImportInput,
+func (s *Server) decodeConnectionsUpdateRequest(r *http.Request) (
+	req *UpdateConnectionInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1051,7 +1051,7 @@ func (s *Server) decodeConnectionsSetCustomerImportRequest(r *http.Request) (
 		return req, rawBody, close, errors.Wrap(err, "parse media type")
 	}
 	switch {
-	case ct == "application/json":
+	case ct == "application/merge-patch+json":
 		if r.ContentLength == 0 {
 			return req, rawBody, close, validate.ErrBodyRequired
 		}
@@ -1073,7 +1073,7 @@ func (s *Server) decodeConnectionsSetCustomerImportRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SetCustomerImportInput
+		var request UpdateConnectionInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1104,8 +1104,8 @@ func (s *Server) decodeConnectionsSetCustomerImportRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeConnectionsSetOrderSubscriptionRequest(r *http.Request) (
-	req *SetOrderSubscriptionInput,
+func (s *Server) decodeConnectionsUpdateCustomerImportRequest(r *http.Request) (
+	req *SetCustomerImportInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1130,7 +1130,7 @@ func (s *Server) decodeConnectionsSetOrderSubscriptionRequest(r *http.Request) (
 		return req, rawBody, close, errors.Wrap(err, "parse media type")
 	}
 	switch {
-	case ct == "application/json":
+	case ct == "application/merge-patch+json":
 		if r.ContentLength == 0 {
 			return req, rawBody, close, validate.ErrBodyRequired
 		}
@@ -1152,149 +1152,7 @@ func (s *Server) decodeConnectionsSetOrderSubscriptionRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SetOrderSubscriptionInput
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
-func (s *Server) decodeConnectionsSetPauseRequest(r *http.Request) (
-	req *SetConnectionPauseInput,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request SetConnectionPauseInput
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
-func (s *Server) decodeConnectionsUpdateRequest(r *http.Request) (
-	req *UpdateConnectionInput,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request UpdateConnectionInput
+		var request SetCustomerImportInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -2273,7 +2131,86 @@ func (s *Server) decodeEmailsSendRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeEngagementTrackingCreateRequest(r *http.Request) (
+func (s *Server) decodeEngagementTrackingGrantsCreateRequest(r *http.Request) (
+	req *RecordEngagementTrackingInput,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request RecordEngagementTrackingInput
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeEngagementTrackingRefusalsCreateRequest(r *http.Request) (
 	req *RecordEngagementTrackingInput,
 	rawBody []byte,
 	close func() error,
@@ -2747,7 +2684,7 @@ func (s *Server) decodeRulesCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeRulesDryRunRequest(r *http.Request) (
+func (s *Server) decodeRulesPreviewFiringRequest(r *http.Request) (
 	req *DryRunRuleInput,
 	rawBody []byte,
 	close func() error,

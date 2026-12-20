@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// /emails/lint reads a From typed in Unicode as the address it is: its ASCII form, whose local
+// /email-lint-reports reads a From typed in Unicode as the address it is: its ASCII form, whose local
 // part the no-reply check reads (ADR 0244).
 // The domain is a verified Sending domain of the Workspace, and the address is read as on it.
 func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {

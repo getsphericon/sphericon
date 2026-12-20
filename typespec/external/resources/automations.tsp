@@ -139,14 +139,13 @@ interface Automations
   ): ETagged<AutomationResource> | ApiProblem;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-  @collectionAction(AutomationResource, "dry-run-http-step")
-  @autoRoute
+  @route("/http-step-previews")
+  @post
   @requiresScopes(#[ApiTokenScope.automationsWrite, ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  dryRunHttpStep(
-    ...ResourceCollectionParameters<AutomationResource>,
-    @body body: DryRunHttpStepInput,
-  ): RateLimited<DryRunHttpStepResult> | ApiProblem;
+  previewHttpStep(@body body: DryRunHttpStepInput):
+    | RateLimited<DryRunHttpStepResult>
+    | ApiProblem;
 }
 
 @@doc(

@@ -577,7 +577,7 @@ func (c *InputsImpl) EngagementTracking(source *external.RecordEngagementTrackin
 	if source != nil {
 		engagementtrackingRecordInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingRecordInput.Destination = (*source).Destination
-		engagementtrackingRecordInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingRecordInput.State: ignore
 		// engagementtrackingRecordInput.Provenance: ignore
 		engagementtrackingRecordInput.OccurredAt = timestampIn((*source).OccurredAt)
 	}
@@ -802,14 +802,6 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 		// unsubscriberecordingOptOutInput.Via: ignore
 	}
 	return unsubscriberecordingOptOutInput, nil
-}
-func (c *InputsImpl) OrderSubscription(source *external.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
-	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
-	if source != nil {
-		connectionsOrderSubscriptionInput.Active = (*source).Active
-		// connectionsOrderSubscriptionInput.Origin: ignore
-	}
-	return connectionsOrderSubscriptionInput
 }
 func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum

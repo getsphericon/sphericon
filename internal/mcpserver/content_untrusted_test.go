@@ -165,7 +165,7 @@ func TestMCPWrapsTheExcerptAnHTTPStepKeptOfAFailure(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationNotifySlackID), "enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),
 	})
 
 	require.False(t, res.IsError, res.Text)

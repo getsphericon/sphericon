@@ -7,13 +7,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .engagement_tracking_channel import EngagementTrackingChannel
-    from .engagement_tracking_state import EngagementTrackingState
     from .timestamp import Timestamp
 
 @dataclass
 class RecordEngagementTrackingInput(BackedModel, Parsable):
     """
-    An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+    An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -24,8 +23,6 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
     destination: Optional[str] = None
     # When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
     occurred_at: Optional[Timestamp] = None
-    # Whether the person agreed to have their opens and clicks tracked, or refused
-    state: Optional[EngagementTrackingState] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RecordEngagementTrackingInput:
@@ -44,18 +41,15 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .engagement_tracking_channel import EngagementTrackingChannel
-        from .engagement_tracking_state import EngagementTrackingState
         from .timestamp import Timestamp
 
         from .engagement_tracking_channel import EngagementTrackingChannel
-        from .engagement_tracking_state import EngagementTrackingState
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EngagementTrackingChannel)),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
-            "state": lambda n : setattr(self, 'state', n.get_enum_value(EngagementTrackingState)),
         }
         return fields
     
@@ -70,6 +64,5 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("destination", self.destination)
         writer.write_object_value("occurredAt", self.occurred_at)
-        writer.write_enum_value("state", self.state)
     
 

@@ -15,7 +15,7 @@ model SitePreviewTelegramResult {
   text: string;
 }
 
-@route("/workspaces/{workspaceId}/telegram-preview")
+@route("/workspaces/{workspaceId}/telegram-previews")
 @tag("Site Telegram Preview")
 namespace SiteTelegramPreview {
   /**

@@ -112,9 +112,19 @@ func ConnectionsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}").Link(connectionId)
 }
 
+// ConnectionsGetCustomerImport is the link of GET /api/connections/{connectionId}/customer-import (Connections_getCustomerImport).
+func ConnectionsGetCustomerImport(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/customer-import").Link(connectionId)
+}
+
 // ConnectionsGetOrderImport is the link of GET /api/connections/{connectionId}/order-import (Connections_getOrderImport).
 func ConnectionsGetOrderImport(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-import").Link(connectionId)
+}
+
+// ConnectionsGetOrderSubscription is the link of GET /api/connections/{connectionId}/order-subscription (Connections_getOrderSubscription).
+func ConnectionsGetOrderSubscription(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-subscription").Link(connectionId)
 }
 
 // ConnectionsList is the link of GET /api/connections (Connections_list).
@@ -177,9 +187,9 @@ func EngagementTrackingList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/engagement-tracking-consents").Link()
 }
 
-// EnrollmentsGet is the link of GET /api/automations/{automationId}/enrollments/{enrollmentId} (Enrollments_get).
-func EnrollmentsGet(automationId, enrollmentId string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/automations/{automationId}/enrollments/{enrollmentId}").Link(automationId, enrollmentId)
+// EnrollmentsGet is the link of GET /api/enrollments/{enrollmentId} (Enrollments_get).
+func EnrollmentsGet(enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/enrollments/{enrollmentId}").Link(enrollmentId)
 }
 
 // EnrollmentsList is the link of GET /api/automations/{automationId}/enrollments (Enrollments_list).
@@ -187,9 +197,9 @@ func EnrollmentsList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/enrollments").Link(automationId)
 }
 
-// EnrollmentsTimeline is the link of GET /api/automations/{automationId}/enrollments/{enrollmentId}/timeline (Enrollments_timeline).
-func EnrollmentsTimeline(automationId, enrollmentId string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/automations/{automationId}/enrollments/{enrollmentId}/timeline").Link(automationId, enrollmentId)
+// EnrollmentsTimeline is the link of GET /api/enrollments/{enrollmentId}/timeline (Enrollments_timeline).
+func EnrollmentsTimeline(enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/enrollments/{enrollmentId}/timeline").Link(enrollmentId)
 }
 
 // EventActionsList is the link of GET /api/events/actions (EventActions_list).
