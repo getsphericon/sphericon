@@ -26,11 +26,14 @@ use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
 use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
+use Sphericon\Generated\EmailLintReports\EmailLintReportsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingGrants\EngagementTrackingGrantsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingRefusals\EngagementTrackingRefusalsRequestBuilder;
+use Sphericon\Generated\Enrollments\EnrollmentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
+use Sphericon\Generated\HttpStepPreviews\HttpStepPreviewsRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
@@ -138,6 +141,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The emailLintReports property
+    */
+    public function emailLintReports(): EmailLintReportsRequestBuilder {
+        return new EmailLintReportsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The emails property
     */
     public function emails(): EmailsRequestBuilder {
@@ -166,10 +176,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The enrollments property
+    */
+    public function enrollments(): EnrollmentsRequestBuilder {
+        return new EnrollmentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The events property
     */
     public function events(): EventsRequestBuilder {
         return new EventsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The httpStepPreviews property
+    */
+    public function httpStepPreviews(): HttpStepPreviewsRequestBuilder {
+        return new HttpStepPreviewsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

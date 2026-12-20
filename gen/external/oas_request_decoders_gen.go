@@ -330,7 +330,7 @@ func (s *Server) decodeAutomationsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeAutomationsDryRunHttpStepRequest(r *http.Request) (
+func (s *Server) decodeAutomationsPreviewHttpStepRequest(r *http.Request) (
 	req *DryRunHttpStepInput,
 	rawBody []byte,
 	close func() error,
@@ -2684,7 +2684,7 @@ func (s *Server) decodeRulesCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeRulesDryRunRequest(r *http.Request) (
+func (s *Server) decodeRulesPreviewFiringRequest(r *http.Request) (
 	req *DryRunRuleInput,
 	rawBody []byte,
 	close func() error,

@@ -5,7 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
 using Sphericon.Generated.Rules.Item.Deactivate;
-using Sphericon.Generated.Rules.Item.DryRun;
+using Sphericon.Generated.Rules.Item.FiringPreviews;
 using Sphericon.Generated.Rules.Item.Firings;
 using Sphericon.Generated.Rules.Item.Publish;
 using Sphericon.Generated.Rules.Item.Revert;
@@ -28,10 +28,10 @@ namespace Sphericon.Generated.Rules.Item
         {
             get => new global::Sphericon.Generated.Rules.Item.Deactivate.DeactivateRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The dryRun property</summary>
-        public global::Sphericon.Generated.Rules.Item.DryRun.DryRunRequestBuilder DryRun
+        /// <summary>The firingPreviews property</summary>
+        public global::Sphericon.Generated.Rules.Item.FiringPreviews.FiringPreviewsRequestBuilder FiringPreviews
         {
-            get => new global::Sphericon.Generated.Rules.Item.DryRun.DryRunRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Rules.Item.FiringPreviews.FiringPreviewsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The firings property</summary>
         public global::Sphericon.Generated.Rules.Item.Firings.FiringsRequestBuilder Firings

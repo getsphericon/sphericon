@@ -9742,20 +9742,11 @@ func decodeEngagementTrackingRefusalsCreateParams(args [0]string, argsEscaped bo
 
 // EnrollmentsGetParams is parameters of Enrollments_get operation.
 type EnrollmentsGetParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
 	// The id of the Enrollment to read.
 	EnrollmentId EntityId
 }
 
 func unpackEnrollmentsGetParams(packed middleware.Parameters) (params EnrollmentsGetParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "automationId",
-			In:   "path",
-		}
-		params.AutomationId = packed[key].(EntityId)
-	}
 	{
 		key := middleware.ParameterKey{
 			Name: "enrollmentId",
@@ -9766,72 +9757,12 @@ func unpackEnrollmentsGetParams(packed middleware.Parameters) (params Enrollment
 	return params
 }
 
-func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params EnrollmentsGetParams, _ error) {
-	// Decode path: automationId.
+func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params EnrollmentsGetParams, _ error) {
+	// Decode path: enrollmentId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "automationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotAutomationIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotAutomationIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: enrollmentId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -10175,20 +10106,11 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // EnrollmentsTimelineParams is parameters of Enrollments_timeline operation.
 type EnrollmentsTimelineParams struct {
-	// The id of the Automation the Enrollment belongs to.
-	AutomationId EntityId
 	// The id of the Enrollment whose timeline to read.
 	EnrollmentId EntityId
 }
 
 func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params EnrollmentsTimelineParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "automationId",
-			In:   "path",
-		}
-		params.AutomationId = packed[key].(EntityId)
-	}
 	{
 		key := middleware.ParameterKey{
 			Name: "enrollmentId",
@@ -10199,72 +10121,12 @@ func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params Enrol
 	return params
 }
 
-func decodeEnrollmentsTimelineParams(args [2]string, argsEscaped bool, r *http.Request) (params EnrollmentsTimelineParams, _ error) {
-	// Decode path: automationId.
+func decodeEnrollmentsTimelineParams(args [1]string, argsEscaped bool, r *http.Request) (params EnrollmentsTimelineParams, _ error) {
+	// Decode path: enrollmentId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "automationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotAutomationIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotAutomationIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "automationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: enrollmentId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -11962,87 +11824,6 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// RulesDryRunParams is parameters of Rules_dryRun operation.
-type RulesDryRunParams struct {
-	// Unique identifier.
-	RuleId EntityId
-}
-
-func unpackRulesDryRunParams(packed middleware.Parameters) (params RulesDryRunParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "ruleId",
-			In:   "path",
-		}
-		params.RuleId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeRulesDryRunParams(args [1]string, argsEscaped bool, r *http.Request) (params RulesDryRunParams, _ error) {
-	// Decode path: ruleId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "ruleId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotRuleIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotRuleIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ruleId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // RulesGetParams is parameters of Rules_get operation.
 type RulesGetParams struct {
 	// Unique identifier.
@@ -12265,6 +12046,87 @@ func decodeRulesListParams(args [0]string, argsEscaped bool, r *http.Request) (p
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RulesPreviewFiringParams is parameters of Rules_previewFiring operation.
+type RulesPreviewFiringParams struct {
+	// The id of the Rule to dry-run.
+	RuleId EntityId
+}
+
+func unpackRulesPreviewFiringParams(packed middleware.Parameters) (params RulesPreviewFiringParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "ruleId",
+			In:   "path",
+		}
+		params.RuleId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeRulesPreviewFiringParams(args [1]string, argsEscaped bool, r *http.Request) (params RulesPreviewFiringParams, _ error) {
+	// Decode path: ruleId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "ruleId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotRuleIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRuleIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.RuleId = EntityId(paramsDotRuleIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.RuleId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ruleId",
+			In:   "path",
 			Err:  err,
 		}
 	}

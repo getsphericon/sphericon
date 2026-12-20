@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Automations\DryRunHttpStep\DryRunHttpStepRequestBuilder;
 use Sphericon\Generated\Automations\Item\WithAutomationItemRequestBuilder;
 use Sphericon\Generated\Models\AutomationList;
 use Sphericon\Generated\Models\AutomationResource;
@@ -20,13 +19,6 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class AutomationsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * The dryRunHttpStep property
-    */
-    public function dryRunHttpStep(): DryRunHttpStepRequestBuilder {
-        return new DryRunHttpStepRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
     /**
      * Gets an item from the Sphericon/Generated.automations.item collection
      * @param string $automationId Unique identifier

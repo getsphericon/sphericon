@@ -129,15 +129,6 @@ func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params Au
 	return r, ht.ErrNotImplemented
 }
 
-// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /automations/dry-run-http-step
-func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // AutomationsGet implements Automations_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -153,6 +144,15 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /http-step-previews
+func (UnimplementedHandler) AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -872,7 +872,7 @@ func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupD
 // its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 // result.
 //
-// POST /emails/lint
+// POST /email-lint-reports
 func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -958,9 +958,9 @@ func (UnimplementedHandler) EngagementTrackingRefusalsCreate(ctx context.Context
 
 // EnrollmentsGet implements Enrollments_get operation.
 //
-// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}
+// GET /enrollments/{enrollmentId}
 func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -978,7 +978,7 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 //
 // Read an Enrollment's recorded path. Needs the automations:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+// GET /enrollments/{enrollmentId}/timeline
 func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (r *EnrollmentTimeline, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1124,16 +1124,6 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 	return ht.ErrNotImplemented
 }
 
-// RulesDryRun implements Rules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing. Needs the automations:read scope.
-//
-// POST /rules/{ruleId}/dry-run
-func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RulesGet implements Rules_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -1149,6 +1139,16 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RulesPreviewFiring implements Rules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing. Needs the automations:read scope.
+//
+// POST /rules/{ruleId}/firing-previews
+func (UnimplementedHandler) RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

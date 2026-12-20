@@ -109,12 +109,6 @@ type Invoker interface {
 	//
 	// POST /automations/{automationId}/deactivate
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
-	// AutomationsDryRunHttpStep invokes Automations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error)
 	// AutomationsGet invokes Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -127,6 +121,12 @@ type Invoker interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationListHeaders, error)
+	// AutomationsPreviewHttpStep invokes Automations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /http-step-previews
+	AutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error)
 	// AutomationsPublish invokes Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -648,7 +648,7 @@ type Invoker interface {
 	// its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 	// result.
 	//
-	// POST /emails/lint
+	// POST /email-lint-reports
 	EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResultHeaders, error)
 	// EmailSchemaGet invokes EmailSchema_get operation.
 	//
@@ -713,9 +713,9 @@ type Invoker interface {
 	EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet invokes Enrollments_get operation.
 	//
-	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}
+	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResourceHeaders, error)
 	// EnrollmentsList invokes Enrollments_list operation.
 	//
@@ -727,7 +727,7 @@ type Invoker interface {
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimelineHeaders, error)
 	// EventActionsList invokes EventActions_list operation.
 	//
@@ -828,13 +828,6 @@ type Invoker interface {
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams) (*RulesDeleteNoContent, error)
-	// RulesDryRun invokes Rules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing. Needs the automations:read scope.
-	//
-	// POST /rules/{ruleId}/dry-run
-	RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResourceHeaders, error)
 	// RulesGet invokes Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -847,6 +840,13 @@ type Invoker interface {
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleListHeaders, error)
+	// RulesPreviewFiring invokes Rules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing. Needs the automations:read scope.
+	//
+	// POST /rules/{ruleId}/firing-previews
+	RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResourceHeaders, error)
 	// RulesPublish invokes Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -3101,122 +3101,6 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 	return result, nil
 }
 
-// AutomationsDryRunHttpStep invokes Automations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /automations/dry-run-http-step
-func (c *Client) AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error) {
-	res, err := c.sendAutomationsDryRunHttpStep(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendAutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (res *DryRunHttpStepResultHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Automations_dryRunHttpStep"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/automations/dry-run-http-step"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, AutomationsDryRunHttpStepOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/automations/dry-run-http-step"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeAutomationsDryRunHttpStepRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, AutomationsDryRunHttpStepOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeAutomationsDryRunHttpStepResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // AutomationsGet invokes Automations_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -3512,6 +3396,122 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AutomationsPreviewHttpStep invokes Automations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /http-step-previews
+func (c *Client) AutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error) {
+	res, err := c.sendAutomationsPreviewHttpStep(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (res *DryRunHttpStepResultHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Automations_previewHttpStep"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/http-step-previews"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AutomationsPreviewHttpStepOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/http-step-previews"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAutomationsPreviewHttpStepRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AutomationsPreviewHttpStepOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeAutomationsPreviewHttpStepResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -12927,7 +12927,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 // its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 // result.
 //
-// POST /emails/lint
+// POST /email-lint-reports
 func (c *Client) EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResultHeaders, error) {
 	res, err := c.sendEmailLintLint(ctx, request)
 	return res, err
@@ -12937,7 +12937,7 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailLint_lint"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/emails/lint"),
+		semconv.URLTemplateKey.String("/email-lint-reports"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12971,7 +12971,7 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/emails/lint"
+	pathParts[0] = "/email-lint-reports"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -13863,9 +13863,9 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 
 // EnrollmentsGet invokes Enrollments_get operation.
 //
-// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}
+// GET /enrollments/{enrollmentId}
 func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResourceHeaders, error) {
 	res, err := c.sendEnrollmentsGet(ctx, params)
 	return res, err
@@ -13875,7 +13875,7 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/automations/{automationId}/enrollments/{enrollmentId}"),
+		semconv.URLTemplateKey.String("/enrollments/{enrollmentId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -13908,30 +13908,8 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [4]string
-	pathParts[0] = "/automations/"
-	{
-		// Encode "automationId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "automationId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/enrollments/"
+	var pathParts [2]string
+	pathParts[0] = "/enrollments/"
 	{
 		// Encode "enrollmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -13951,7 +13929,7 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 		if err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
-		pathParts[3] = encoded
+		pathParts[1] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
 
@@ -14211,7 +14189,7 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 //
 // Read an Enrollment's recorded path. Needs the automations:read scope.
 //
-// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+// GET /enrollments/{enrollmentId}/timeline
 func (c *Client) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimelineHeaders, error) {
 	res, err := c.sendEnrollmentsTimeline(ctx, params)
 	return res, err
@@ -14221,7 +14199,7 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_timeline"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/automations/{automationId}/enrollments/{enrollmentId}/timeline"),
+		semconv.URLTemplateKey.String("/enrollments/{enrollmentId}/timeline"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14254,30 +14232,8 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/automations/"
-	{
-		// Encode "automationId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "automationId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/enrollments/"
+	var pathParts [3]string
+	pathParts[0] = "/enrollments/"
 	{
 		// Encode "enrollmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -14297,9 +14253,9 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 		if err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
-		pathParts[3] = encoded
+		pathParts[1] = encoded
 	}
-	pathParts[4] = "/timeline"
+	pathParts[2] = "/timeline"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -16377,145 +16333,6 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 	return result, nil
 }
 
-// RulesDryRun invokes Rules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing. Needs the automations:read scope.
-//
-// POST /rules/{ruleId}/dry-run
-func (c *Client) RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResourceHeaders, error) {
-	res, err := c.sendRulesDryRun(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendRulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (res *RuleDryRunResourceHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Rules_dryRun"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/rules/{ruleId}/dry-run"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, RulesDryRunOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/rules/"
-	{
-		// Encode "ruleId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "ruleId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/dry-run"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeRulesDryRunRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, RulesDryRunOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeRulesDryRunResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // RulesGet invokes Rules_get operation.
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
@@ -16794,6 +16611,145 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RulesPreviewFiring invokes Rules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing. Needs the automations:read scope.
+//
+// POST /rules/{ruleId}/firing-previews
+func (c *Client) RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResourceHeaders, error) {
+	res, err := c.sendRulesPreviewFiring(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (res *RuleDryRunResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Rules_previewFiring"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/rules/{ruleId}/firing-previews"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, RulesPreviewFiringOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/rules/"
+	{
+		// Encode "ruleId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "ruleId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.RuleId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/firing-previews"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeRulesPreviewFiringRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, RulesPreviewFiringOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeRulesPreviewFiringResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -11,7 +11,7 @@ import {
   handleSiteEventsActions,
   handleSiteEventsList,
   handleSiteMembershipsList,
-  handleSiteRulesDryRun,
+  handleSiteRulesPreviewFiring,
   handleSiteRulesCreate,
   handleSiteRulesGet,
   handleSiteRulesPublish,
@@ -524,7 +524,7 @@ test('trying the rule on a recorded event shows whether it would fire and which 
     handleSiteEventsList({
       body: page([RECORDED_EVENT]),
     }),
-    handleSiteRulesDryRun(
+    handleSiteRulesPreviewFiring(
       recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
@@ -554,7 +554,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
     handleSiteRulesGet({ body: STORED }),
     handleSiteRulesUpdate(recording(saved, STORED)),
     handleSiteEventsList({ body: page([RECORDED_EVENT]) }),
-    handleSiteRulesDryRun(async ({ request }) => {
+    handleSiteRulesPreviewFiring(async ({ request }) => {
       tried.push(await request.json())
       return answer
     }),

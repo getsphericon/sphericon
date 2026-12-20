@@ -8,7 +8,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.emails.lint.LintRequestBuilder;
 import com.sphericon.generated.emails.schema.SchemaRequestBuilder;
 import com.sphericon.generated.models.MessageResource;
 import com.sphericon.generated.models.ProblemDetails;
@@ -22,14 +21,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EmailsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * The lint property
-     * @return a {@link LintRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public LintRequestBuilder lint() {
-        return new LintRequestBuilder(pathParameters, requestAdapter);
-    }
     /**
      * The schema property
      * @return a {@link SchemaRequestBuilder}

@@ -30,7 +30,6 @@ func TestMCPEnrollmentTimelineUsesAutomationsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 	res := call(t, session, "enrollments_timeline", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationWelcomeSeriesID),
 		"enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeWaitingID),
 	})
 

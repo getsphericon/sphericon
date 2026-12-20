@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Automations.Item.Enrollments.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,18 +17,6 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EnrollmentsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Sphericon.Generated.automations.item.enrollments.item collection</summary>
-        /// <param name="position">The id of the Enrollment to read</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("enrollmentId", position);
-                return new global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder"/> and sets the default values.
         /// </summary>

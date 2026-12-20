@@ -157,7 +157,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	require.NoError(t, err)
 	run, found := lo.Find(runs.Items, func(run externalapi.EnrollmentResource) bool { return run.ContactId == entityIDString(contact) })
 	require.True(t, found)
-	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{AutomationId: id, EnrollmentId: run.ID})
+	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentId: run.ID})
 	require.NoError(t, err)
 	timeline := record.Timeline
 	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })

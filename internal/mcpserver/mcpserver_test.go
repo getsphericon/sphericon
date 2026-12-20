@@ -84,7 +84,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
+		"automations_preview_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_preview_firing", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",

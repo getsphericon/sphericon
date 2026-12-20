@@ -7,12 +7,12 @@ namespace Sphericon;
 @example(#{ items: #[enrollmentExample], nextCursor: null })
 model EnrollmentList is CursorPage<EnrollmentResource>;
 
-@route("/automations/{automationId}/enrollments")
 @tag("Enrollments")
 namespace Enrollments {
   /** List an Automation's Enrollments, newest first. Needs the enrollments:read scope. */
   @list
   @get
+  @route("/automations/{automationId}/enrollments")
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op list(
     /** The id of the Automation whose Enrollments are listed */
@@ -24,26 +24,20 @@ namespace Enrollments {
     @query progressState?: EnrollmentProgressState,
   ): RateLimited<EnrollmentList> | ApiProblem;
 
-  /** Get one Enrollment of an Automation. Needs the enrollments:read scope. */
+  /** Get one Enrollment. Needs the enrollments:read scope. */
   @get
-  @route("/{enrollmentId}")
+  @route("/enrollments/{enrollmentId}")
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op get(
-    /** The id of the Automation the Enrollment belongs to */
-    @path automationId: EntityId,
-
     /** The id of the Enrollment to read */
     @path enrollmentId: EntityId,
   ): RateLimited<EnrollmentResource> | ApiProblem;
 
   /** Read an Enrollment's recorded path. Needs the automations:read scope. */
   @get
-  @route("/{enrollmentId}/timeline")
+  @route("/enrollments/{enrollmentId}/timeline")
   @requiresScopes(#[ApiTokenScope.automationsRead])
   op timeline(
-    /** The id of the Automation the Enrollment belongs to */
-    @path automationId: EntityId,
-
     /** The id of the Enrollment whose timeline to read */
     @path enrollmentId: EntityId,
   ): RateLimited<EnrollmentTimeline> | ApiProblem;

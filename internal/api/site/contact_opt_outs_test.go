@@ -95,8 +95,7 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageKeepsTheEnrollmentActive(t *te
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 	enrollment := siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId: acme(), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID),
-		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunWelcomeWaitingLaterID),
+		WorkspaceId: acme(), EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunWelcomeWaitingLaterID),
 	}
 	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
 	require.NoError(t, err)

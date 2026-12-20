@@ -9,7 +9,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.automations.dryrunhttpstep.DryRunHttpStepRequestBuilder;
 import com.sphericon.generated.automations.item.WithAutomationItemRequestBuilder;
 import com.sphericon.generated.models.AutomationList;
 import com.sphericon.generated.models.AutomationResource;
@@ -24,14 +23,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class AutomationsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * The dryRunHttpStep property
-     * @return a {@link DryRunHttpStepRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public DryRunHttpStepRequestBuilder dryRunHttpStep() {
-        return new DryRunHttpStepRequestBuilder(pathParameters, requestAdapter);
-    }
     /**
      * Gets an item from the com.sphericon.generated.automations.item collection
      * @param automationId Unique identifier
