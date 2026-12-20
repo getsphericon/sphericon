@@ -13206,10 +13206,7 @@ export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof Pr
 export const ProviderSetup = {
   OAUTH: 'oauth',
   OAUTH_NOT_CONFIGURED: 'oauthNotConfigured',
-  TELEGRAM: 'telegram',
-  SMTP: 'smtp',
-  SES: 'ses',
-  SMS: 'sms',
+  ACCOUNT_SCHEMA: 'accountSchema',
   EVENT_SOURCE: 'eventSource',
   GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',

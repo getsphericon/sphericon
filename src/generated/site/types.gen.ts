@@ -10727,10 +10727,7 @@ export type ProviderSendersPerAccount = typeof ProviderSendersPerAccount[keyof t
 export const ProviderSetup = {
   OAUTH: 'oauth',
   OAUTH_NOT_CONFIGURED: 'oauthNotConfigured',
-  TELEGRAM: 'telegram',
-  SMTP: 'smtp',
-  SES: 'ses',
-  SMS: 'sms',
+  ACCOUNT_SCHEMA: 'accountSchema',
   EVENT_SOURCE: 'eventSource',
   GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
@@ -10765,6 +10762,20 @@ export const ProviderSetupKind = {
  * How an account of a Provider is set up, whatever the Provider is.
  */
 export type ProviderSetupKind = typeof ProviderSetupKind[keyof typeof ProviderSetupKind];
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export const ProviderSetupStep = {
+  SENDING_DOMAIN: 'sendingDomain',
+  DELIVERY_NOTIFICATIONS: 'deliveryNotifications',
+  BUSINESS_DETAILS: 'businessDetails'
+} as const;
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export type ProviderSetupStep = typeof ProviderSetupStep[keyof typeof ProviderSetupStep];
 
 /**
  * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
@@ -18352,6 +18363,10 @@ export type SiteProviderCatalogEntry = {
    * How an account is set up, in place of the per-Provider `setup`.
    */
   setupKind: ProviderSetupKind;
+  /**
+   * The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id.
+   */
+  setupSteps: Array<ProviderSetupStep>;
   /**
    * SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
    */

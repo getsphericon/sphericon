@@ -45,7 +45,7 @@ const madeUp = siteProvider({
   documentationUrl: '',
   categories: ['email'],
   capabilities: zProviderCapability.options.filter((capability) => capability in useSchemas),
-  setup: 'sms',
+  setup: 'accountSchema',
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
   smsSendSchema: object(['from'], { from: { type: 'string', title: 'From number' } }),
   useSchemas,

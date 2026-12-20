@@ -55,7 +55,7 @@ func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
 	require.NoError(t, err)
 	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
 	require.True(t, found)
-	require.Equal(t, providercatalog.SetupSMS, entry.Setup)
+	require.Equal(t, providercatalog.SetupAccountSchema, entry.Setup)
 	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	for from, valid := range map[string]bool{
@@ -81,7 +81,7 @@ func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 			return entry
 		}
 		before := read()
-		require.Equal(t, providercatalog.SetupSMS, before.Setup)
+		require.Equal(t, providercatalog.SetupAccountSchema, before.Setup)
 		remote.stalled = true
 		after := read()
 		require.Equal(t, providercatalog.SetupExecutorUnavailable, after.Setup)

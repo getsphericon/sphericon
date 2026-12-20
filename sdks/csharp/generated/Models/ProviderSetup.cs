@@ -15,21 +15,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         OauthNotConfigured,
         #pragma warning restore CS1591
-        [EnumMember(Value = "telegram")]
+        [EnumMember(Value = "accountSchema")]
         #pragma warning disable CS1591
-        Telegram,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "smtp")]
-        #pragma warning disable CS1591
-        Smtp,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "ses")]
-        #pragma warning disable CS1591
-        Ses,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms")]
-        #pragma warning disable CS1591
-        Sms,
+        AccountSchema,
         #pragma warning restore CS1591
         [EnumMember(Value = "eventSource")]
         #pragma warning disable CS1591

@@ -7,10 +7,7 @@ use Microsoft\Kiota\Abstractions\Enum;
 class ProviderSetup extends Enum {
     public const OAUTH = "oauth";
     public const OAUTH_NOT_CONFIGURED = "oauthNotConfigured";
-    public const TELEGRAM = "telegram";
-    public const SMTP = "smtp";
-    public const SES = "ses";
-    public const SMS = "sms";
+    public const ACCOUNT_SCHEMA = "accountSchema";
     public const EVENT_SOURCE = "eventSource";
     public const GUIDE_ONLY = "guideOnly";
     public const UNSUPPORTED_PROVIDER = "unsupportedProvider";

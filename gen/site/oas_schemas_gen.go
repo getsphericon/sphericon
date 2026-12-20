@@ -61459,10 +61459,7 @@ type ProviderSetup string
 const (
 	ProviderSetupOAuth                 ProviderSetup = "oauth"
 	ProviderSetupOauthNotConfigured    ProviderSetup = "oauthNotConfigured"
-	ProviderSetupTelegram              ProviderSetup = "telegram"
-	ProviderSetupSMTP                  ProviderSetup = "smtp"
-	ProviderSetupSes                   ProviderSetup = "ses"
-	ProviderSetupSMS                   ProviderSetup = "sms"
+	ProviderSetupAccountSchema         ProviderSetup = "accountSchema"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
 	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
@@ -61481,10 +61478,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 	return []ProviderSetup{
 		ProviderSetupOAuth,
 		ProviderSetupOauthNotConfigured,
-		ProviderSetupTelegram,
-		ProviderSetupSMTP,
-		ProviderSetupSes,
-		ProviderSetupSMS,
+		ProviderSetupAccountSchema,
 		ProviderSetupEventSource,
 		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
@@ -61506,13 +61500,7 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderSetupOauthNotConfigured:
 		return []byte(s), nil
-	case ProviderSetupTelegram:
-		return []byte(s), nil
-	case ProviderSetupSMTP:
-		return []byte(s), nil
-	case ProviderSetupSes:
-		return []byte(s), nil
-	case ProviderSetupSMS:
+	case ProviderSetupAccountSchema:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
 		return []byte(s), nil
@@ -61550,17 +61538,8 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 	case ProviderSetupOauthNotConfigured:
 		*s = ProviderSetupOauthNotConfigured
 		return nil
-	case ProviderSetupTelegram:
-		*s = ProviderSetupTelegram
-		return nil
-	case ProviderSetupSMTP:
-		*s = ProviderSetupSMTP
-		return nil
-	case ProviderSetupSes:
-		*s = ProviderSetupSes
-		return nil
-	case ProviderSetupSMS:
-		*s = ProviderSetupSMS
+	case ProviderSetupAccountSchema:
+		*s = ProviderSetupAccountSchema
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
@@ -61665,6 +61644,56 @@ func (s *ProviderSetupKind) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupKindUnavailable:
 		*s = ProviderSetupKindUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A part of an account's setup that comes after its credentials.
+// Ref: #/components/schemas/ProviderSetupStep
+type ProviderSetupStep string
+
+const (
+	ProviderSetupStepSendingDomain         ProviderSetupStep = "sendingDomain"
+	ProviderSetupStepDeliveryNotifications ProviderSetupStep = "deliveryNotifications"
+	ProviderSetupStepBusinessDetails       ProviderSetupStep = "businessDetails"
+)
+
+// AllValues returns all ProviderSetupStep values.
+func (ProviderSetupStep) AllValues() []ProviderSetupStep {
+	return []ProviderSetupStep{
+		ProviderSetupStepSendingDomain,
+		ProviderSetupStepDeliveryNotifications,
+		ProviderSetupStepBusinessDetails,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderSetupStep) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderSetupStepSendingDomain:
+		return []byte(s), nil
+	case ProviderSetupStepDeliveryNotifications:
+		return []byte(s), nil
+	case ProviderSetupStepBusinessDetails:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderSetupStep) UnmarshalText(data []byte) error {
+	switch ProviderSetupStep(data) {
+	case ProviderSetupStepSendingDomain:
+		*s = ProviderSetupStepSendingDomain
+		return nil
+	case ProviderSetupStepDeliveryNotifications:
+		*s = ProviderSetupStepDeliveryNotifications
+		return nil
+	case ProviderSetupStepBusinessDetails:
+		*s = ProviderSetupStepBusinessDetails
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -87578,6 +87607,9 @@ type SiteProviderCatalogEntry struct {
 	InboundAdapters []SiteProviderInboundAdapter `json:"inboundAdapters"`
 	// How an account is set up, in place of the per-Provider `setup`.
 	SetupKind ProviderSetupKind `json:"setupKind"`
+	// The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound
+	// adapters of the Provider and never from its id.
+	SetupSteps []ProviderSetupStep `json:"setupSteps"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
@@ -87700,6 +87732,11 @@ func (s *SiteProviderCatalogEntry) GetInboundAdapters() []SiteProviderInboundAda
 // GetSetupKind returns the value of SetupKind.
 func (s *SiteProviderCatalogEntry) GetSetupKind() ProviderSetupKind {
 	return s.SetupKind
+}
+
+// GetSetupSteps returns the value of SetupSteps.
+func (s *SiteProviderCatalogEntry) GetSetupSteps() []ProviderSetupStep {
+	return s.SetupSteps
 }
 
 // GetLogoHash returns the value of LogoHash.
@@ -87845,6 +87882,11 @@ func (s *SiteProviderCatalogEntry) SetInboundAdapters(val []SiteProviderInboundA
 // SetSetupKind sets the value of SetupKind.
 func (s *SiteProviderCatalogEntry) SetSetupKind(val ProviderSetupKind) {
 	s.SetupKind = val
+}
+
+// SetSetupSteps sets the value of SetupSteps.
+func (s *SiteProviderCatalogEntry) SetSetupSteps(val []ProviderSetupStep) {
+	s.SetupSteps = val
 }
 
 // SetLogoHash sets the value of LogoHash.

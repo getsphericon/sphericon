@@ -82151,14 +82151,8 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupOAuth
 	case ProviderSetupOauthNotConfigured:
 		*s = ProviderSetupOauthNotConfigured
-	case ProviderSetupTelegram:
-		*s = ProviderSetupTelegram
-	case ProviderSetupSMTP:
-		*s = ProviderSetupSMTP
-	case ProviderSetupSes:
-		*s = ProviderSetupSes
-	case ProviderSetupSMS:
-		*s = ProviderSetupSMS
+	case ProviderSetupAccountSchema:
+		*s = ProviderSetupAccountSchema
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
 	case ProviderSetupGuideOnly:

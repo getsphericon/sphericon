@@ -119,7 +119,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if status != "" {
 		return status
 	}
-	if check.setup.ValidateAccount(account) != nil || (check.kind == providercatalog.SetupSES && !sharedses.ValidEndpoint(account["endpoint"])) {
+	if check.setup.ValidateAccount(account) != nil || (usesRoute(row, providers.SES) && !sharedses.ValidEndpoint(account["endpoint"])) {
 		return providerexecutor.AuthorizationRequired
 	}
 	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
@@ -153,12 +153,12 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 		return c.checkSMSUse(ctx, scope, check, from, use)
 	case providers.SES, providers.SMTP:
 		// Email routes store their settings in fixed app-owned formats.
-		if routeSetup(use.Provider) != check.kind || from != check.setup.Version ||
+		if !check.sends(v1.Capability_CAPABILITY_EMAIL_SEND) || from != check.setup.Version ||
 			(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
 			return providerexecutor.SettingsIncompatible
 		}
 	case providers.Telegram:
-		if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
+		if !check.sends(v1.Capability_CAPABILITY_TELEGRAM_BOT) || from != check.setup.Version {
 			return providerexecutor.SettingsIncompatible
 		}
 	case providers.Generic:
@@ -167,20 +167,15 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 	return ""
 }
 
-// routeSetup is the setup flow whose fixed-format settings an email or bot route of the provider
-// stores, empty for any other: an SMS route is checked against its use schema (checkSMSUse).
-func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
-	switch provider {
-	case providers.SES:
-		return providercatalog.SetupSES
-	case providers.SMTP:
-		return providercatalog.SetupSMTP
-	case providers.Telegram:
-		return providercatalog.SetupTelegram
-	case providers.SMS, providers.Generic:
-		return ""
-	}
-	return ""
+// sends is whether the candidate offers the Capability a typed route needs: the route's Channel
+// is what it must fit, not the Provider that offers it.
+func (c candidateSettings) sends(capability v1.Capability) bool {
+	return slices.Contains(c.manifest.GetCapabilities(), capability)
+}
+
+// usesRoute is whether one of the Connection's senders sends through the typed route.
+func usesRoute(row *ent.Connection, provider providers.Provider) bool {
+	return slices.ContainsFunc(row.Edges.Integrations, func(use *ent.Integration) bool { return use.Provider == provider })
 }
 
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {

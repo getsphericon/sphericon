@@ -52355,10 +52355,7 @@ type ProviderSetup string
 const (
 	ProviderSetupOAuth                 ProviderSetup = "oauth"
 	ProviderSetupOauthNotConfigured    ProviderSetup = "oauthNotConfigured"
-	ProviderSetupTelegram              ProviderSetup = "telegram"
-	ProviderSetupSMTP                  ProviderSetup = "smtp"
-	ProviderSetupSes                   ProviderSetup = "ses"
-	ProviderSetupSMS                   ProviderSetup = "sms"
+	ProviderSetupAccountSchema         ProviderSetup = "accountSchema"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
 	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
@@ -52377,10 +52374,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 	return []ProviderSetup{
 		ProviderSetupOAuth,
 		ProviderSetupOauthNotConfigured,
-		ProviderSetupTelegram,
-		ProviderSetupSMTP,
-		ProviderSetupSes,
-		ProviderSetupSMS,
+		ProviderSetupAccountSchema,
 		ProviderSetupEventSource,
 		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
@@ -52402,13 +52396,7 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderSetupOauthNotConfigured:
 		return []byte(s), nil
-	case ProviderSetupTelegram:
-		return []byte(s), nil
-	case ProviderSetupSMTP:
-		return []byte(s), nil
-	case ProviderSetupSes:
-		return []byte(s), nil
-	case ProviderSetupSMS:
+	case ProviderSetupAccountSchema:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
 		return []byte(s), nil
@@ -52446,17 +52434,8 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 	case ProviderSetupOauthNotConfigured:
 		*s = ProviderSetupOauthNotConfigured
 		return nil
-	case ProviderSetupTelegram:
-		*s = ProviderSetupTelegram
-		return nil
-	case ProviderSetupSMTP:
-		*s = ProviderSetupSMTP
-		return nil
-	case ProviderSetupSes:
-		*s = ProviderSetupSes
-		return nil
-	case ProviderSetupSMS:
-		*s = ProviderSetupSMS
+	case ProviderSetupAccountSchema:
+		*s = ProviderSetupAccountSchema
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource

@@ -37,6 +37,7 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
+import { ProviderSetupStep } from '../generated/site/types.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 import { automationStartSelection } from '../pages/automations/eventSelection.ts'
@@ -392,6 +393,9 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
 }
 
 // A catalog entry as the API returns it: the fields every entry carries, with the defaults of a
+// The steps an email Provider with an Inbound adapter takes.
+export const ALL_SETUP_STEPS = Object.values(ProviderSetupStep)
+
 // plain account-schema Provider; a test names only what it asserts on.
 export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProviderCatalogEntry {
   return {
@@ -401,7 +405,7 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     documentationUrl: '',
     categories: [],
     capabilities: [],
-    setup: 'smtp',
+    setup: 'accountSchema',
     accountSchema: '',
     smsSendSchema: '',
     useSchemas: {},
@@ -410,6 +414,7 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     accountNounPlural: 'accounts',
     builtIn: false,
     inboundAdapters: [],
+    setupSteps: [],
     setupKind: 'accountSchema',
     logoHash: '',
     ...entry,
@@ -423,7 +428,8 @@ export const SMTP_SETUP_PROVIDER = siteProvider({
   documentationUrl: '',
   categories: ['email'],
   capabilities: ['emailSend'],
-  setup: 'smtp',
+  setupSteps: ALL_SETUP_STEPS,
+  setup: 'accountSchema',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['host'],

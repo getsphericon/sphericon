@@ -44,6 +44,7 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
     siteIntegrationsGetOptions({ path: { workspaceId, id } }),
   )
   const { config } = sender
+  const provider = useProviderEntry(workspaceId, sender.provider)
   const openRecord = !sender.discardedAt
 
   return (
@@ -87,7 +88,11 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
               sender.channel === 'email' &&
               !('connectionId' in config) &&
               !isBuiltInConfig(config) && (
-                <SenderSetupSections workspace={workspace} senders={[sender]} />
+                <SenderSetupSections
+                  workspace={workspace}
+                  senders={[sender]}
+                  steps={provider?.setupSteps ?? []}
+                />
               )}
           </Stack>
         )

@@ -101,6 +101,12 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 	}
 }
 
+// FixtureSendingManifest is the made-up sending Provider's manifest, for a test that registers a
+// variation of it (another id, no Inbound adapter) in a catalog of its own.
+func FixtureSendingManifest() *integrationv1.ProviderManifest {
+	return fixtureSendingProvider{}.Manifest()
+}
+
 type fixtureBuiltInProvider struct{}
 
 func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {

@@ -90703,14 +90703,8 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupOAuth
 	case ProviderSetupOauthNotConfigured:
 		*s = ProviderSetupOauthNotConfigured
-	case ProviderSetupTelegram:
-		*s = ProviderSetupTelegram
-	case ProviderSetupSMTP:
-		*s = ProviderSetupSMTP
-	case ProviderSetupSes:
-		*s = ProviderSetupSes
-	case ProviderSetupSMS:
-		*s = ProviderSetupSMS
+	case ProviderSetupAccountSchema:
+		*s = ProviderSetupAccountSchema
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
 	case ProviderSetupGuideOnly:
@@ -90797,6 +90791,48 @@ func (s ProviderSetupKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderSetupKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderSetupStep as json.
+func (s ProviderSetupStep) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderSetupStep from json.
+func (s *ProviderSetupStep) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSetupStep to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderSetupStep(v) {
+	case ProviderSetupStepSendingDomain:
+		*s = ProviderSetupStepSendingDomain
+	case ProviderSetupStepDeliveryNotifications:
+		*s = ProviderSetupStepDeliveryNotifications
+	case ProviderSetupStepBusinessDetails:
+		*s = ProviderSetupStepBusinessDetails
+	default:
+		*s = ProviderSetupStep(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSetupStep) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSetupStep) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -145028,6 +145064,14 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		s.SetupKind.Encode(e)
 	}
 	{
+		e.FieldStart("setupSteps")
+		e.ArrStart()
+		for _, elem := range s.SetupSteps {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("logoHash")
 		e.Str(s.LogoHash)
 	}
@@ -145073,7 +145117,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [30]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -145096,13 +145140,14 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
 	19: "builtIn",
 	20: "inboundAdapters",
 	21: "setupKind",
-	22: "logoHash",
-	23: "eventSourcePaths",
-	24: "eventSourceSetup",
-	25: "storeProvider",
-	26: "canAddEventSourceInput",
-	27: "canAuthorizeAccount",
-	28: "setupSections",
+	22: "setupSteps",
+	23: "logoHash",
+	24: "eventSourcePaths",
+	25: "eventSourceSetup",
+	26: "storeProvider",
+	27: "canAddEventSourceInput",
+	28: "canAuthorizeAccount",
+	29: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -145376,8 +145421,26 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"setupKind\"")
 			}
-		case "logoHash":
+		case "setupSteps":
 			requiredBitSet[2] |= 1 << 6
+			if err := func() error {
+				s.SetupSteps = make([]ProviderSetupStep, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ProviderSetupStep
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SetupSteps = append(s.SetupSteps, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setupSteps\"")
+			}
+		case "logoHash":
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.LogoHash = string(v)
@@ -145467,7 +145530,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	for i, mask := range [4]uint8{
 		0b01111000,
 		0b10110111,
-		0b01111111,
+		0b11111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {

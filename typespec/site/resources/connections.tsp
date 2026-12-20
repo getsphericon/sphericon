@@ -196,6 +196,18 @@ enum ProviderSetupKind {
   unavailable,
 }
 
+/** A part of an account's setup that comes after its credentials. */
+enum ProviderSetupStep {
+  /** The Sending domain of each sender's address, with its DNS records. */
+  sendingDomain,
+
+  /** Where the Provider reports bounces and complaints back. */
+  deliveryNotifications,
+
+  /** The postal address and consent statement marketing email needs. */
+  businessDetails,
+}
+
 /** An inbound callback adapter a Provider accepts. */
 model SiteProviderInboundAdapter {
   name: string;
@@ -226,6 +238,9 @@ model SiteProviderCatalogEntry {
 
   /** How an account is set up, in place of the per-Provider `setup`. */
   setupKind: ProviderSetupKind;
+
+  /** The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id. */
+  setupSteps: ProviderSetupStep[];
 
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;
