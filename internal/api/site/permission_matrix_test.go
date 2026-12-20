@@ -63,15 +63,15 @@ var permissionMatrix = []guarded{
 	{siteapi.PermissionSuppressionsManage, http.MethodDelete, acmePath("/suppressions/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
 	{siteapi.PermissionSecondFactorManage, http.MethodPost, acmePath("/memberships/" + testhelper.ID(999999) + "/reset-second-factor"), "", noRecord, noRecord, refused},
 	{siteapi.PermissionWorkspaceUpdate, http.MethodPut, acmePath(""), `{"revision":1,"name":"   "}`, rejected, rejected, refused},
-	{siteapi.PermissionWorkspaceTimezone, http.MethodPut, acmePath("/timezone"), `{"revision":1,"timezone":"Mars/Olympus_Mons"}`, rejected, rejected, refused},
+	{siteapi.PermissionWorkspaceTimezone, http.MethodPut, acmePath(""), `{"revision":1,"name":"Acme","timezone":"Mars/Olympus_Mons"}`, rejected, rejected, refused},
 	{siteapi.PermissionRevenueConfigure, http.MethodPut, acmePath("/revenue-settings"), `{"revision":1,"reportingCurrency":"XXQ"}`, rejected, rejected, refused},
 	{siteapi.PermissionBrandKitManage, http.MethodPost, acmePath("/brand-kit/starter-templates"), "", created, created, refused},
 	{siteapi.PermissionJoinDomainsManage, http.MethodGet, acmePath("/join-domains"), "", ok, ok, refused},
 	{siteapi.PermissionTrackingDomainsManage, http.MethodPost, acmePath("/tracking-domains"), `{"host":"acme.com"}`, rejected, rejected, refused},
 	{siteapi.PermissionOnsiteFormsPublish, http.MethodPost, acmePath("/onsite-forms/" + testhelper.ID(999999) + "/publish"), `{"revision":1}`, noRecord, noRecord, refused},
 	{siteapi.PermissionEventSourcesManage, http.MethodDelete, acmePath("/event-sources/segment/inputs/" + testhelper.ID(999999) + "/key"), "", noRecord, noRecord, refused},
-	{siteapi.PermissionAccountLinkOpen, http.MethodPost, acmePath("/account-link"), "", ok, refused, refused},
-	{siteapi.PermissionWorkspaceDelete, http.MethodPost, acmePath("/delete"), `{"name":"not the name"}`, rejected, refused, refused},
+	{siteapi.PermissionAccountLinkOpen, http.MethodPost, acmePath("/account-link-tokens"), "", ok, refused, refused},
+	{siteapi.PermissionWorkspaceDelete, http.MethodDelete, acmePath(""), "", ok, refused, refused},
 	// owners:manage is asked by the operation for an owner's Membership (John, Acme's owner, stays
 	// one); a member is refused earlier, by the members:manage the operation declares.
 	{siteapi.PermissionOwnersManage, http.MethodPut, acmePath("/memberships/" + testhelper.ID(fixtures.AcmeOwnerMembershipID)), `{"role":"owner"}`, ok, refused, refused},

@@ -162,7 +162,6 @@
   "errors.too_few": "{{.Field}} needs at least {{.Min}} items",
   "errors.pattern_mismatch": "{{.Field}} has characters or a form it may not have",
   "errors.workspace_not_restorable": "the workspace can no longer be restored",
-  "errors.workspace_name_mismatch": "the typed name does not match the workspace name",
   "errors.sending_domain_invalid": "not a valid domain name",
   "errors.dkim_selector_invalid": "not a valid DKIM selector",
   "errors.join_domain_invalid": "not a valid domain name",

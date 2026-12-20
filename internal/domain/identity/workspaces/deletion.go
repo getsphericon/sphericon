@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -149,9 +148,6 @@ func DeletionCycle(ws *ent.Workspace, now time.Time, storage lifecycle.Storage[D
 		Ignore(TriggerDelete)
 	return sm
 }
-
-// ErrNameMismatch refuses deleting a Workspace whose typed name differs from the stored one.
-var ErrNameMismatch = validation.RefuseField(fieldname.Name, "workspaces: the typed name does not match the workspace name", i18n.ErrorsWorkspaceNameMismatch)
 
 // Erased reports whether the Workspace id is erased: its row is a tombstone, or there is none. A
 // job of such a Workspace has nothing left to work on and must write nothing into it.

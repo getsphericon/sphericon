@@ -1891,15 +1891,14 @@ func (c *ConverterImpl) ConditionTruthToResource(source conditiontree.Truth) sit
 	}
 	return siteapiConditionTruth
 }
-func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
-	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
-	siteapiSiteConfirmationEmailResource.FromEmail = addressText(source.FromEmail)
-	siteapiSiteConfirmationEmailResource.FromName = textOf(source.FromName)
-	siteapiSiteConfirmationEmailResource.Subject = textOf(source.Subject)
-	siteapiSiteConfirmationEmailResource.Intro = textOf(source.Intro)
-	siteapiSiteConfirmationEmailResource.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
-	siteapiSiteConfirmationEmailResource.Revision = revision(source.Revision)
-	return siteapiSiteConfirmationEmailResource
+func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmail {
+	var siteapiSiteConfirmationEmail site.SiteConfirmationEmail
+	siteapiSiteConfirmationEmail.FromEmail = addressText(source.FromEmail)
+	siteapiSiteConfirmationEmail.FromName = textOf(source.FromName)
+	siteapiSiteConfirmationEmail.Subject = textOf(source.Subject)
+	siteapiSiteConfirmationEmail.Intro = textOf(source.Intro)
+	siteapiSiteConfirmationEmail.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
+	return siteapiSiteConfirmationEmail
 }
 func (c *ConverterImpl) ConfirmationPageToResource(source confirmationrequests.Page) site.SiteConfirmationPage {
 	var siteapiSiteConfirmationPage site.SiteConfirmationPage
@@ -1951,6 +1950,26 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 		siteapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportConfirmation
+}
+func (c *ConverterImpl) ConfirmedOptInToResource(source workspaceview.Summary) site.SiteConfirmedOptInResource {
+	var siteapiSiteConfirmedOptInResource site.SiteConfirmedOptInResource
+	var pBool *bool
+	if source.Workspace != nil {
+		pBool = &source.Workspace.RequireConfirmedOptIn
+	}
+	if pBool != nil {
+		siteapiSiteConfirmedOptInResource.Enabled = *pBool
+	}
+	siteapiSiteConfirmedOptInResource.ConsentStatementRequiredWithoutConfirmedOptIn = source.ConsentStatementRequiredWithoutConfirmedOptIn
+	siteapiSiteConfirmedOptInResource.ConfirmationEmail = confirmationEmailOf(c, source.Workspace)
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.Revision
+	}
+	if pInt64 != nil {
+		siteapiSiteConfirmedOptInResource.Revision = revision(*pInt64)
+	}
+	return siteapiSiteConfirmedOptInResource
 }
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) site.ConnectionCheckIssue {
 	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
@@ -3466,6 +3485,24 @@ func (c *ConverterImpl) EngagementTrackingDecisionToResource(source trackingdeci
 	}
 	return siteapiEngagementTrackingDecision
 }
+func (c *ConverterImpl) EngagementTrackingDefaultToResource(source workspaceview.View) site.SiteEngagementTrackingDefaultResource {
+	var siteapiSiteEngagementTrackingDefaultResource site.SiteEngagementTrackingDefaultResource
+	var pTrackingdecisionDecision *trackingdecision.Decision
+	if source.Summary.Workspace != nil {
+		pTrackingdecisionDecision = &source.Summary.Workspace.EngagementTrackingDefault
+	}
+	if pTrackingdecisionDecision != nil {
+		siteapiSiteEngagementTrackingDefaultResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pTrackingdecisionDecision)
+	}
+	var pInt64 *int64
+	if source.Summary.Workspace != nil {
+		pInt64 = &source.Summary.Workspace.Revision
+	}
+	if pInt64 != nil {
+		siteapiSiteEngagementTrackingDefaultResource.Revision = revision(*pInt64)
+	}
+	return siteapiSiteEngagementTrackingDefaultResource
+}
 func (c *ConverterImpl) EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) site.EngagementTrackingOutcome {
 	var siteapiEngagementTrackingOutcome site.EngagementTrackingOutcome
 	switch source {
@@ -4412,6 +4449,34 @@ func (c *ConverterImpl) LinkClicksToResource(source []linkclick.Clicks) []site.L
 		}
 	}
 	return siteapiLinkClicksList
+}
+func (c *ConverterImpl) LinkIdentityToResource(source workspaceview.View) site.SiteLinkIdentityResource {
+	var siteapiSiteLinkIdentityResource site.SiteLinkIdentityResource
+	var pBool *bool
+	if source.Summary.Workspace != nil {
+		pBool = &source.Summary.Workspace.LinkIdentityEnabled
+	}
+	if pBool != nil {
+		siteapiSiteLinkIdentityResource.LinkIdentityEnabled = *pBool
+	}
+	var pStringList *[]string
+	if source.Summary.Workspace != nil {
+		pStringList = &source.Summary.Workspace.LinkIdentityHosts
+	}
+	if pStringList != nil {
+		siteapiSiteLinkIdentityResource.LinkIdentityHosts = make([]string, len((*pStringList)))
+		for i := 0; i < len((*pStringList)); i++ {
+			siteapiSiteLinkIdentityResource.LinkIdentityHosts[i] = (*pStringList)[i]
+		}
+	}
+	var pInt64 *int64
+	if source.Summary.Workspace != nil {
+		pInt64 = &source.Summary.Workspace.Revision
+	}
+	if pInt64 != nil {
+		siteapiSiteLinkIdentityResource.Revision = revision(*pInt64)
+	}
+	return siteapiSiteLinkIdentityResource
 }
 func (c *ConverterImpl) LinkedIdentitiesToResource(source LinkedIdentities) site.SiteLinkedIdentities {
 	var siteapiSiteLinkedIdentities site.SiteLinkedIdentities
@@ -6528,6 +6593,28 @@ func (c *ConverterImpl) SecondFactorEnrollmentToResource(source *secondfactors.E
 	}
 	return siteapiSiteSecondFactorEnrollment
 }
+func (c *ConverterImpl) SecondFactorRequirementToResource(source workspaceview.View) site.SiteSecondFactorRequirementResource {
+	var siteapiSiteSecondFactorRequirementResource site.SiteSecondFactorRequirementResource
+	var pTimeTime *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime = source.Summary.Workspace.SecondFactorRequiredAt
+	}
+	siteapiSiteSecondFactorRequirementResource.SecondFactorRequiredAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime2 = source.Summary.Workspace.MarketingEmailArmedAt
+	}
+	siteapiSiteSecondFactorRequirementResource.MarketingEmailArmedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteSecondFactorRequirementResource.SecondFactorRequirementGraceEndsAt = nilTimestamp(source.Summary.SecondFactorRequirementGraceEndsAt)
+	var pInt64 *int64
+	if source.Summary.Workspace != nil {
+		pInt64 = &source.Summary.Workspace.Revision
+	}
+	if pInt64 != nil {
+		siteapiSiteSecondFactorRequirementResource.Revision = revision(*pInt64)
+	}
+	return siteapiSiteSecondFactorRequirementResource
+}
 func (c *ConverterImpl) SecondFactorStatusToResource(source SecondFactorState) site.SiteSecondFactorStatus {
 	var siteapiSiteSecondFactorStatus site.SiteSecondFactorStatus
 	siteapiSiteSecondFactorStatus.Enabled = source.Status.Enabled
@@ -8099,6 +8186,24 @@ func (c *ConverterImpl) TopicsListPage(source pagination.Page[topicreading.Liste
 	siteapiSiteTopicsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteTopicsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteTopicsListOK
+}
+func (c *ConverterImpl) TrackerConsentToResource(source workspaceview.View) site.SiteTrackerConsentResource {
+	var siteapiSiteTrackerConsentResource site.SiteTrackerConsentResource
+	var pBool *bool
+	if source.Summary.Workspace != nil {
+		pBool = &source.Summary.Workspace.RequireTrackerConsent
+	}
+	if pBool != nil {
+		siteapiSiteTrackerConsentResource.RequireTrackerConsent = *pBool
+	}
+	var pInt64 *int64
+	if source.Summary.Workspace != nil {
+		pInt64 = &source.Summary.Workspace.Revision
+	}
+	if pInt64 != nil {
+		siteapiSiteTrackerConsentResource.Revision = revision(*pInt64)
+	}
+	return siteapiSiteTrackerConsentResource
 }
 func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTrackingAttempt {
 	var siteapiSiteTrackingAttempt site.SiteTrackingAttempt

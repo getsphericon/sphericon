@@ -618,7 +618,6 @@ var (
 	ErrorsWebhookNotFound                                 = ID{key: "errors.webhook_not_found"}
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
-	ErrorsWorkspaceNameMismatch                           = ID{key: "errors.workspace_name_mismatch"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}
 	ErrorsWorkspaceRevisionChanged                        = ID{key: "errors.workspace_revision_changed"}

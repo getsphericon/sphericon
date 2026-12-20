@@ -477,7 +477,25 @@ type Converter interface {
 	// goverter:map FromName | textOf
 	// goverter:map Subject | textOf
 	// goverter:map Intro | textOf
-	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmailResource
+	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmail
+	// The confirmed opt-in singleton (ADR 0013): the policy, what turning it off asks and the
+	// confirmation email, with the Workspace's revision.
+	// goverter:map Workspace.RequireConfirmedOptIn Enabled
+	// goverter:map Workspace ConfirmationEmail | confirmationEmailOf
+	// goverter:map Workspace.Revision Revision
+	ConfirmedOptInToResource(source workspaceview.Summary) siteapi.SiteConfirmedOptInResource
+	// The singletons of the Workspace's settings (ADR 0330): each form's own fields of the
+	// Workspace the View reads, with its revision.
+	// goverter:autoMap Summary.Workspace
+	EngagementTrackingDefaultToResource(source workspaceview.View) siteapi.SiteEngagementTrackingDefaultResource
+	// goverter:autoMap Summary.Workspace
+	TrackerConsentToResource(source workspaceview.View) siteapi.SiteTrackerConsentResource
+	// goverter:autoMap Summary.Workspace
+	// goverter:useEmptyOnNil:slice
+	LinkIdentityToResource(source workspaceview.View) siteapi.SiteLinkIdentityResource
+	// goverter:autoMap Summary
+	// goverter:autoMap Summary.Workspace
+	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
 	// goverter:useEmptyOnNil:slice
@@ -3155,6 +3173,11 @@ func versionNumber(v int64) siteapi.VersionNumber {
 // nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
 func nilVersionNumber(v *int64) siteapi.NilVersionNumber {
 	return convert.NilVia[siteapi.NilVersionNumber](v, versionNumber)
+}
+
+// confirmationEmailOf is the confirmation email of the Workspace as its form holds it.
+func confirmationEmailOf(c Converter, ws *ent.Workspace) siteapi.SiteConfirmationEmail {
+	return c.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(ws))
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.

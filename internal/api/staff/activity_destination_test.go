@@ -244,7 +244,7 @@ func TestSelectedActivityWorkspaceIsDeletedLikeAnyOtherAndStopsCollection(t *tes
 	c := h.console(t)
 	owner := h.env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 
-	require.NoError(t, deleteWorkspaceOf(t.Context(), owner, fixtures.ActivityDestinationID, fixtures.ActivityDestinationName))
+	require.NoError(t, deleteWorkspaceOf(t.Context(), owner, fixtures.ActivityDestinationID))
 
 	assertActivityDestinationCleared(t, c)
 	selected := strconv.FormatInt(fixtures.ActivityDestinationID, 10)
@@ -319,12 +319,12 @@ func holdActivityWorkspace(t *testing.T, env *testhelper.TestEnv) func() {
 }
 
 func deleteActivityWorkspace(ctx context.Context, owner *siteapi.Client) error {
-	return deleteWorkspaceOf(ctx, owner, fixtures.InitechID, fixtures.InitechName)
+	return deleteWorkspaceOf(ctx, owner, fixtures.InitechID)
 }
 
-func deleteWorkspaceOf(ctx context.Context, owner *siteapi.Client, id int64, name string) error {
+func deleteWorkspaceOf(ctx context.Context, owner *siteapi.Client, id int64) error {
 	// test writes: deleting the Workspace is the operation whose effect on the Instance activity destination the callers assert
-	_, err := owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: name},
+	_, err := owner.SiteWorkspacesDelete(ctx,
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	return err
 }

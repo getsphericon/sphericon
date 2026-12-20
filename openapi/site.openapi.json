@@ -4504,6 +4504,127 @@
         "x-rate-limit": "human"
       }
     },
+    "/workspace-deletions": {
+      "get": {
+        "operationId": "SiteWorkspaceDeletions_list",
+        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteDeletedWorkspaceResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"]
+      }
+    },
+    "/workspace-deletions/{workspaceId}": {
+      "delete": {
+        "operationId": "SiteWorkspaceDeletions_restore",
+        "description": "Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only\nthe pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted\nWorkspace is not exposed to anyone but its Owners, so a caller who is not an Owner\ngets 404 as for an unknown one. A Workspace past its window, or already being\nerased, answers 409; an erased one has no Owner left to ask, so it answers 404.\nRecorded as an Audit entry. The Workspace's own paths answer 404 until then, and the\ncaller holds no live Membership of it, so what the caller may do is decided by owning it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-of-deleted-workspace": true
+      }
+    },
     "/workspaces": {
       "get": {
         "operationId": "SiteWorkspaces_list",
@@ -4623,70 +4744,13 @@
         }
       }
     },
-    "/workspaces/deleted": {
-      "get": {
-        "operationId": "SiteWorkspaces_listDeleted",
-        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SiteDeletedWorkspaceResource"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"]
-      }
-    },
-    "/workspaces/deleted/{deletedWorkspaceId}/restore": {
-      "post": {
-        "operationId": "SiteWorkspaces_restore",
-        "description": "Restore a Workspace in its deletion window (Owner only). It removes only the\npending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted\nWorkspace is not exposed to anyone but its Owners, so a caller who is not an Owner\ngets 404 as for an unknown one. A Workspace past its window, or already being\nerased, answers 409; an erased one has no Owner left to ask, so it answers 404.\nRecorded as an Audit entry.",
+    "/workspaces/{workspaceId}": {
+      "delete": {
+        "operationId": "SiteWorkspaces_delete",
+        "description": "Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on\nits paths and leaves every Member's list; an Owner restores it within 30 days. The name an\nOwner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "deletedWorkspaceId",
+            "name": "workspaceId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4700,7 +4764,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteDeletedWorkspaceResource"
                 }
               }
             }
@@ -4740,10 +4804,9 @@
             }
           }
         },
-        "tags": ["Site Workspaces"]
-      }
-    },
-    "/workspaces/{workspaceId}": {
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": ["workspace:delete"]
+      },
       "get": {
         "operationId": "SiteWorkspaces_get",
         "description": "Read one Workspace the caller is a member of, as the list shows it: what its settings pages\nedit, with its revision (ADR 0119).",
@@ -4808,7 +4871,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_update",
-        "description": "Rename a workspace or change its postal address (Owner and Admin only). The id\nnever changes.",
+        "description": "Rename a workspace, change its postal address or its time zone (Owner and Admin only; the\ntime zone, the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`,\nwhich they hold too). The id never changes. A name the zone database does not know is\nrefused with 400. A change of the zone is recorded as an Audit entry and applies to all\nhistory at once.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -4879,10 +4942,10 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
-    "/workspaces/{workspaceId}/account-link": {
+    "/workspaces/{workspaceId}/account-link-tokens": {
       "post": {
-        "operationId": "SiteWorkspaces_accountLink",
-        "description": "Mint an Account link token (Owner only). Answers 404 when the installation has no\nAccount link configured.",
+        "operationId": "SiteWorkspaces_mintAccountLinkToken",
+        "description": "Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when\nthe installation has no Account link configured.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8943,10 +9006,10 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/confirmation-email": {
+    "/workspaces/{workspaceId}/confirmed-opt-in": {
       "get": {
-        "operationId": "SiteWorkspaces_getConfirmationEmail",
-        "description": "Read the confirmation email's settings (Owner and Admin, ADR 0013)",
+        "operationId": "SiteWorkspaces_getConfirmedOptIn",
+        "description": "Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the\nconfirmation email.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8963,7 +9026,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteConfirmationEmailResource"
+                  "$ref": "#/components/schemas/SiteConfirmedOptInResource"
                 }
               }
             }
@@ -9007,82 +9070,8 @@
         "x-required-permissions": ["workspace:update"]
       },
       "put": {
-        "operationId": "SiteWorkspaces_updateConfirmationEmail",
-        "description": "Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified\nSending domain of the Workspace (400 otherwise), its name, the subject and the introductory\nparagraph. A change is recorded as an Audit entry.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteConfirmationEmailResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteUpdateConfirmationEmailInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["workspace:update"]
-      }
-    },
-    "/workspaces/{workspaceId}/confirmed-opt-in": {
-      "put": {
         "operationId": "SiteWorkspaces_setConfirmedOptIn",
-        "description": "Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:\nneither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
+        "description": "Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up\nthe confirmation email, its From an address on a verified Sending domain of the Workspace\n(400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it\non or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -9099,7 +9088,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteConfirmedOptInResource"
                 }
               }
             }
@@ -10562,10 +10551,10 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/consent-statement": {
-      "put": {
+    "/workspaces/{workspaceId}/consent-statements": {
+      "post": {
         "operationId": "SiteWorkspaces_stateConsent",
-        "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing and keeps the\nfirst record. The first statement is recorded as an Audit entry. It records no Confirmation\nand changes no Contact.",
+        "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the\nfirst record and answers it. The first statement is recorded as an Audit entry. It records no\nConfirmation and changes no Contact.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10582,7 +10571,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteConsentStatement"
                 }
               }
             }
@@ -13446,80 +13435,6 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/delete": {
-      "post": {
-        "operationId": "SiteWorkspaces_delete",
-        "description": "Delete a Workspace (Owner only). The typed name must equal the Workspace's name,\nelse 400. The Workspace is frozen at once and hidden: it answers 404 on its paths\nand leaves every Member's list; an Owner restores it within 30 days. Recorded as an\nAudit entry.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteDeletedWorkspaceResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteDeleteWorkspaceInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["workspace:delete"]
-      }
-    },
     "/workspaces/{workspaceId}/domain-join": {
       "get": {
         "operationId": "SiteDomainJoin_get",
@@ -14004,6 +13919,68 @@
       }
     },
     "/workspaces/{workspaceId}/engagement-tracking-default": {
+      "get": {
+        "operationId": "SiteWorkspaces_getEngagementTrackingDefault",
+        "description": "Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement\ntracking consent recorded is tracked. Open to every member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEngagementTrackingDefaultResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
       "put": {
         "operationId": "SiteWorkspaces_setEngagementTrackingDefault",
         "description": "Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no\nEngagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`\nnor MCP does. It decides every message rendered from then on and every open or click recorded\nfrom then on. Setting the value it has changes nothing. A change is recorded as an Audit entry.",
@@ -14023,7 +14000,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteEngagementTrackingDefaultResource"
                 }
               }
             }
@@ -16847,10 +16824,10 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/leave": {
-      "post": {
-        "operationId": "SiteWorkspaces_leave",
-        "description": "Leave a Workspace (any Role): the caller's own Membership is removed at once, with no\nOwner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another\nMember must become Owner, or the Workspace be deleted, first. Recorded as an Audit\nentry with the caller as actor.",
+    "/workspaces/{workspaceId}/link-identity": {
+      "get": {
+        "operationId": "SiteWorkspaces_getLinkIdentity",
+        "description": "Read the Link identity token settings (ADR 0160). Open to every member.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -16862,8 +16839,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteLinkIdentityResource"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -16902,9 +16886,7 @@
         },
         "tags": ["Site Workspaces"],
         "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/link-identity": {
+      },
       "put": {
         "operationId": "SiteWorkspaces_setLinkIdentity",
         "description": "Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the\nhostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP\ndoes. Turning it on with no host is refused with 400. A change is recorded as an Audit entry.",
@@ -16924,7 +16906,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteLinkIdentityResource"
                 }
               }
             }
@@ -17131,6 +17113,63 @@
           }
         },
         "tags": ["Live Events"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/membership": {
+      "delete": {
+        "operationId": "SiteWorkspaces_leave",
+        "description": "Leave a Workspace (any Role): the caller's own Membership is removed at once, with no\nOwner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another\nMember must become Owner, or the Workspace be deleted, first. Recorded as an Audit\nentry with the caller as actor.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
         "x-required-permissions": []
       }
     },
@@ -19944,6 +19983,68 @@
       }
     },
     "/workspaces/{workspaceId}/second-factor-requirement": {
+      "get": {
+        "operationId": "SiteWorkspaces_getSecondFactorRequirement",
+        "description": "Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing\nemail locked it. Open to every member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSecondFactorRequirementResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
       "put": {
         "operationId": "SiteWorkspaces_requireSecondFactor",
         "description": "Switch the Two-factor requirement on (owner and admin only): every User with a\nMembership must then have a Second factor. Switching it on while it is already on keeps\nthe original start, so no one's grace restarts. A change is recorded as an Audit entry.",
@@ -19963,7 +20064,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteSecondFactorRequirementResource"
                 }
               }
             }
@@ -20035,7 +20136,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteSecondFactorRequirementResource"
                 }
               }
             }
@@ -21494,9 +21595,9 @@
         "tags": ["Site Sending Domains"],
         "x-required-permissions": []
       },
-      "patch": {
+      "put": {
         "operationId": "SiteSendingDomains_update",
-        "description": "Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only.",
+        "description": "Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
@@ -23373,80 +23474,6 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/timezone": {
-      "put": {
-        "operationId": "SiteWorkspaces_setTimezone",
-        "description": "Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for\na name the zone database does not know. A change is recorded as an Audit entry and applies\nto all history at once.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteWorkspaceTimezoneInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["workspace:timezone"]
-      }
-    },
     "/workspaces/{workspaceId}/tokens": {
       "get": {
         "operationId": "SiteTokens_list",
@@ -24127,6 +24154,68 @@
       }
     },
     "/workspaces/{workspaceId}/tracker-consent": {
+      "get": {
+        "operationId": "SiteWorkspaces_getTrackerConsent",
+        "description": "Read whether the browser tracker requires consent (ADR 0296). Open to every member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTrackerConsentResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
       "put": {
         "operationId": "SiteWorkspaces_setTrackerConsent",
         "description": "Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).",
@@ -24146,7 +24235,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteTrackerConsentResource"
                 }
               }
             }
@@ -48057,28 +48146,9 @@
         "description": "Confirm a requested email change using the token sent to the new address",
         "additionalProperties": false
       },
-      "SiteConfirmationEmailDefaults": {
+      "SiteConfirmationEmail": {
         "type": "object",
-        "required": ["fromName", "subject", "intro"],
-        "properties": {
-          "fromName": {
-            "type": "string",
-            "description": "The From name: the Workspace's name"
-          },
-          "subject": {
-            "type": "string",
-            "description": "The subject"
-          },
-          "intro": {
-            "type": "string",
-            "description": "The introductory paragraph"
-          }
-        },
-        "description": "The texts the confirmation email goes out with while the Workspace sets none of its own: the\nInstance's defaults naming the Workspace"
-      },
-      "SiteConfirmationEmailResource": {
-        "type": "object",
-        "required": ["fromEmail", "fromName", "subject", "intro", "defaults", "revision"],
+        "required": ["fromEmail", "fromName", "subject", "intro", "defaults"],
         "properties": {
           "fromEmail": {
             "type": "string",
@@ -48099,13 +48169,28 @@
           "defaults": {
             "$ref": "#/components/schemas/SiteConfirmationEmailDefaults",
             "description": "What a blank name, subject or intro goes out as"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision",
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject and introductory paragraph; the Confirm button, the line that nothing happens if the\nperson did not ask, and the postal address when there is one are fixed."
+      },
+      "SiteConfirmationEmailDefaults": {
+        "type": "object",
+        "required": ["fromName", "subject", "intro"],
+        "properties": {
+          "fromName": {
+            "type": "string",
+            "description": "The From name: the Workspace's name"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The subject"
+          },
+          "intro": {
+            "type": "string",
+            "description": "The introductory paragraph"
+          }
+        },
+        "description": "The texts the confirmation email goes out with while the Workspace sets none of its own: the\nInstance's defaults naming the Workspace"
       },
       "SiteConfirmationPage": {
         "type": "object",
@@ -48125,6 +48210,34 @@
           }
         },
         "description": "What the confirmation page of a link shows"
+      },
+      "SiteConfirmedOptInResource": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "consentStatementRequiredWithoutConfirmedOptIn",
+          "confirmationEmail",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether email reaches an address only once it holds a Confirmation. Off until an Owner or\nAdmin turns it on, which needs the confirmation email set up."
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "type": "boolean",
+            "description": "Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the update)."
+          },
+          "confirmationEmail": {
+            "$ref": "#/components/schemas/SiteConfirmationEmail",
+            "description": "The confirmation email"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is\non and the confirmation email it needs"
       },
       "SiteConnectionDependencies": {
         "type": "object",
@@ -49762,18 +49875,6 @@
         "description": "The request for the one-time deletion link of a User with no password (ADR 0050)",
         "additionalProperties": false
       },
-      "SiteDeleteWorkspaceInput": {
-        "type": "object",
-        "required": ["name"],
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "The Workspace's name, typed to confirm the deletion"
-          }
-        },
-        "description": "Delete a Workspace (ADR 0043): the typed name must equal the stored name.",
-        "additionalProperties": false
-      },
       "SiteDeletedWorkspaceResource": {
         "type": "object",
         "required": ["id", "name", "discardedAt", "eraseAt", "onlyOwner"],
@@ -50424,6 +50525,21 @@
           }
         },
         "description": "Reusable email template used by the site UI"
+      },
+      "SiteEngagementTrackingDefaultResource": {
+        "type": "object",
+        "required": ["engagementTrackingDefault", "revision"],
+        "properties": {
+          "engagementTrackingDefault": {
+            "$ref": "#/components/schemas/EngagementTrackingDecision",
+            "description": "`track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only\nonce it grants its consent. `track` until an Owner or Admin changes it."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The Workspace's Engagement tracking default (ADR 0120)"
       },
       "SiteEventActionsResult": {
         "type": "object",
@@ -51580,6 +51696,28 @@
           }
         },
         "description": "The current version of a Sign-up item's Legal document"
+      },
+      "SiteLinkIdentityResource": {
+        "type": "object",
+        "required": ["linkIdentityEnabled", "linkIdentityHosts", "revision"],
+        "properties": {
+          "linkIdentityEnabled": {
+            "type": "boolean",
+            "description": "Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's\ncontact. Off until an Owner or Admin turns it on."
+          },
+          "linkIdentityHosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The Workspace's Link identity token settings (ADR 0160)"
       },
       "SiteLinkedIdentities": {
         "type": "object",
@@ -53805,113 +53943,20 @@
       "SiteRequireSecondFactorInput": {
         "type": "object",
         "properties": {
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "engagementTrackingDefault": {
-            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
-          },
-          "requireTrackerConsent": {
-            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
-          },
-          "linkIdentityEnabled": {
-            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
-          },
-          "linkIdentityHosts": {
-            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
           "marketingEmailArmedAt": {
             "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
           },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
           "secondFactorRequirementGraceEndsAt": {
             "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           }
         },
-        "description": "Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)",
+        "description": "Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206)",
         "additionalProperties": false
       },
       "SiteResendVerificationInput": {
@@ -55016,6 +55061,55 @@
         },
         "description": "A pending enrollment: the TOTP secret to add to an authenticator app"
       },
+      "SiteSecondFactorRequirementResource": {
+        "type": "object",
+        "required": [
+          "secondFactorRequiredAt",
+          "marketingEmailArmedAt",
+          "secondFactorRequirementGraceEndsAt",
+          "revision"
+        ],
+        "properties": {
+          "secondFactorRequiredAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an Owner or Admin switched it on; null while every member may work without a Second factor"
+          },
+          "marketingEmailArmedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the requirement off."
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the grace of the members the Workspace had when it was switched on ends: 7 days after\n`secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a requirement."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The Workspace's Two-factor requirement (ADR 0020)"
+      },
       "SiteSecondFactorStartInput": {
         "type": "object",
         "properties": {
@@ -55511,113 +55605,18 @@
             "type": "boolean",
             "description": "Turning it off: state, in the same request, that the people the Workspace mails agreed to\nreceive its marketing (ADR 0268). The policy and the statement are written together, and a\nrefused request changes neither. Ignored when nothing is asked: the policy goes on, a statement\nexists, or the Instance asks for none."
           },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
+          "confirmationEmail": {
+            "$ref": "#/components/schemas/SiteUpdateConfirmationEmailInput",
+            "description": "Set up the confirmation email"
           },
           "consentStatementRequiredWithoutConfirmedOptIn": {
             "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "engagementTrackingDefault": {
-            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
-          },
-          "requireTrackerConsent": {
-            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
-          },
-          "linkIdentityEnabled": {
-            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
-          },
-          "linkIdentityHosts": {
-            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
-          "secondFactorRequiredAt": {
-            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
-          },
-          "marketingEmailArmedAt": {
-            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
-          },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
-          "secondFactorRequirementGraceEndsAt": {
-            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           }
         },
-        "description": "Turn confirmed opt-in on or off (ADR 0013)",
+        "description": "Change the confirmed opt-in settings, as the resource was read. The confirmation email, when\nsent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.",
         "additionalProperties": false
       },
       "SiteSetDomainJoinInput": {
@@ -55647,105 +55646,6 @@
             "$ref": "#/components/schemas/EngagementTrackingDecision",
             "description": "`track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only\nonce it grants its consent. It decides every message rendered from then on, and every open or\nclick recorded from then on."
           },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireTrackerConsent": {
-            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
-          },
-          "linkIdentityEnabled": {
-            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
-          },
-          "linkIdentityHosts": {
-            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
-          "secondFactorRequiredAt": {
-            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
-          },
-          "marketingEmailArmedAt": {
-            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
-          },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
-          "secondFactorRequirementGraceEndsAt": {
-            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           }
@@ -55769,102 +55669,6 @@
             "maxItems": 25,
             "description": "The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 400. The list replaces the one stored."
           },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "engagementTrackingDefault": {
-            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
-          },
-          "requireTrackerConsent": {
-            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
-          "secondFactorRequiredAt": {
-            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
-          },
-          "marketingEmailArmedAt": {
-            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
-          },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
-          "secondFactorRequirementGraceEndsAt": {
-            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           }
@@ -55878,105 +55682,6 @@
         "properties": {
           "requireTrackerConsent": {
             "type": "boolean"
-          },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "engagementTrackingDefault": {
-            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
-          },
-          "linkIdentityEnabled": {
-            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
-          },
-          "linkIdentityHosts": {
-            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
-          "secondFactorRequiredAt": {
-            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
-          },
-          "marketingEmailArmedAt": {
-            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
-          },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
-          "secondFactorRequirementGraceEndsAt": {
-            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
@@ -57376,6 +57081,21 @@
         },
         "description": "Topic resource used by the site UI (ADR 0276)"
       },
+      "SiteTrackerConsentResource": {
+        "type": "object",
+        "required": ["requireTrackerConsent", "revision"],
+        "properties": {
+          "requireTrackerConsent": {
+            "type": "boolean",
+            "description": "Require an explicit site grant before browser tracking"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "Whether the browser tracker requires consent (ADR 0296)"
+      },
       "SiteTrackingAttempt": {
         "type": "object",
         "required": [
@@ -57676,9 +57396,6 @@
           },
           "defaults": {
             "description": "The resource's `defaults` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set up the confirmation email",
@@ -58664,14 +58381,15 @@
             ],
             "description": "Omit or send the address as read to keep it, send null to clear it, or replace its fields.\nClearing an address while marketing email is armed is refused (ADR 0156)."
           },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZoneName",
+            "description": "An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is\nvalid, and omitted or as read keeps it. Another zone than the stored one needs the Permission\n`workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it."
+          },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
           "collectKey": {
             "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "timezone": {
-            "description": "The resource's `timezone` as read: taken and ignored"
           },
           "consentStatement": {
             "description": "The resource's `consentStatement` as read: taken and ignored"
@@ -59260,120 +58978,6 @@
           }
         },
         "description": "Workspace the current user belongs to"
-      },
-      "SiteWorkspaceTimezoneInput": {
-        "type": "object",
-        "required": ["timezone"],
-        "properties": {
-          "timezone": {
-            "$ref": "#/components/schemas/TimeZoneName",
-            "description": "An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid"
-          },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "collectKey": {
-            "description": "The resource's `collectKey` as read: taken and ignored"
-          },
-          "postalAddress": {
-            "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
-          },
-          "engagementTrackingDefault": {
-            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
-          },
-          "requireTrackerConsent": {
-            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
-          },
-          "linkIdentityEnabled": {
-            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
-          },
-          "linkIdentityHosts": {
-            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
-          },
-          "role": {
-            "description": "The resource's `role` as read: taken and ignored"
-          },
-          "permissions": {
-            "description": "The resource's `permissions` as read: taken and ignored"
-          },
-          "suspendedAt": {
-            "description": "The resource's `suspendedAt` as read: taken and ignored"
-          },
-          "suspensionReason": {
-            "description": "The resource's `suspensionReason` as read: taken and ignored"
-          },
-          "supportEmail": {
-            "description": "The resource's `supportEmail` as read: taken and ignored"
-          },
-          "mcpUrl": {
-            "description": "The resource's `mcpUrl` as read: taken and ignored"
-          },
-          "trackerUrl": {
-            "description": "The resource's `trackerUrl` as read: taken and ignored"
-          },
-          "formUrl": {
-            "description": "The resource's `formUrl` as read: taken and ignored"
-          },
-          "trackingTarget": {
-            "description": "The resource's `trackingTarget` as read: taken and ignored"
-          },
-          "shortLinkLength": {
-            "description": "The resource's `shortLinkLength` as read: taken and ignored"
-          },
-          "smsMaxLength": {
-            "description": "The resource's `smsMaxLength` as read: taken and ignored"
-          },
-          "holds": {
-            "description": "The resource's `holds` as read: taken and ignored"
-          },
-          "secondFactorRequiredAt": {
-            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
-          },
-          "marketingEmailArmedAt": {
-            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
-          },
-          "secondFactorGraceEndsAt": {
-            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
-          },
-          "secondFactorWithheld": {
-            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
-          },
-          "secondFactorRequirementGraceEndsAt": {
-            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
-          },
-          "sendCap": {
-            "description": "The resource's `sendCap` as read: taken and ignored"
-          },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
-          "imageUploadAvailable": {
-            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
-          }
-        },
-        "description": "Set the Workspace time zone",
-        "additionalProperties": false
       },
       "SiteWorkspaceUpdateResult": {
         "type": "object",

@@ -31,12 +31,15 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	read := acmeRevision(t, env)
-	_, err := c.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"}, params)
+	_, err := testhelper.SetTimezone(t, c, acme, "Europe/Berlin")
 	require.NoError(t, err)
 
-	_, err = c.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Revision: asRead(read), Timezone: "Asia/Tokyo"}, params)
+	body := testhelper.WorkspaceAsRead(t, c, acme)
+	body.Revision = asRead(read)
+	body.Timezone = siteapi.NewOptTimeZoneName("Asia/Tokyo")
+	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: acme})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)

@@ -642,14 +642,19 @@ func WebhooksList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/webhooks").Link(workspaceId)
 }
 
+// WorkspaceDeletionsList is the link of GET /site/workspace-deletions (SiteWorkspaceDeletions_list).
+func WorkspaceDeletionsList() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspace-deletions").Link()
+}
+
 // WorkspacesGet is the link of GET /site/workspaces/{workspaceId} (SiteWorkspaces_get).
 func WorkspacesGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}").Link(workspaceId)
 }
 
-// WorkspacesGetConfirmationEmail is the link of GET /site/workspaces/{workspaceId}/confirmation-email (SiteWorkspaces_getConfirmationEmail).
-func WorkspacesGetConfirmationEmail(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/confirmation-email").Link(workspaceId)
+// WorkspacesGetConfirmedOptIn is the link of GET /site/workspaces/{workspaceId}/confirmed-opt-in (SiteWorkspaces_getConfirmedOptIn).
+func WorkspacesGetConfirmedOptIn(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/confirmed-opt-in").Link(workspaceId)
 }
 
 // WorkspacesGetControlGroup is the link of GET /site/workspaces/{workspaceId}/control-group (SiteWorkspaces_getControlGroup).
@@ -662,9 +667,24 @@ func WorkspacesGetControlGroupReport(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/control-group/report").Link(workspaceId)
 }
 
+// WorkspacesGetEngagementTrackingDefault is the link of GET /site/workspaces/{workspaceId}/engagement-tracking-default (SiteWorkspaces_getEngagementTrackingDefault).
+func WorkspacesGetEngagementTrackingDefault(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/engagement-tracking-default").Link(workspaceId)
+}
+
+// WorkspacesGetLinkIdentity is the link of GET /site/workspaces/{workspaceId}/link-identity (SiteWorkspaces_getLinkIdentity).
+func WorkspacesGetLinkIdentity(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/link-identity").Link(workspaceId)
+}
+
 // WorkspacesGetRevenueSettings is the link of GET /site/workspaces/{workspaceId}/revenue-settings (SiteWorkspaces_getRevenueSettings).
 func WorkspacesGetRevenueSettings(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/revenue-settings").Link(workspaceId)
+}
+
+// WorkspacesGetSecondFactorRequirement is the link of GET /site/workspaces/{workspaceId}/second-factor-requirement (SiteWorkspaces_getSecondFactorRequirement).
+func WorkspacesGetSecondFactorRequirement(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/second-factor-requirement").Link(workspaceId)
 }
 
 // WorkspacesGetSendingRules is the link of GET /site/workspaces/{workspaceId}/sending-rules (SiteWorkspaces_getSendingRules).
@@ -672,12 +692,12 @@ func WorkspacesGetSendingRules(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/sending-rules").Link(workspaceId)
 }
 
+// WorkspacesGetTrackerConsent is the link of GET /site/workspaces/{workspaceId}/tracker-consent (SiteWorkspaces_getTrackerConsent).
+func WorkspacesGetTrackerConsent(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tracker-consent").Link(workspaceId)
+}
+
 // WorkspacesList is the link of GET /site/workspaces (SiteWorkspaces_list).
 func WorkspacesList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces").Link()
-}
-
-// WorkspacesListDeleted is the link of GET /site/workspaces/deleted (SiteWorkspaces_listDeleted).
-func WorkspacesListDeleted() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/deleted").Link()
 }

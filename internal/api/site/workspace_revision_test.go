@@ -25,9 +25,10 @@ func TestSiteWorkspaceSettingsOnAnOldRevisionAreWritten(t *testing.T) {
 			return err
 		},
 		"time zone": func(c *siteapi.Client, revision jx.Raw, first bool) error {
-			_, err := c.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{
-				Revision: revision, Timezone: siteapi.TimeZoneName(map[bool]string{true: "Europe/Berlin", false: "Asia/Tokyo"}[first]),
-			}, siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: ws})
+			body := testhelper.WorkspaceAsRead(t, c, ws)
+			body.Revision = revision
+			body.Timezone = siteapi.NewOptTimeZoneName(siteapi.TimeZoneName(map[bool]string{true: "Europe/Berlin", false: "Asia/Tokyo"}[first]))
+			_, err := c.SiteWorkspacesUpdate(t.Context(), &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: ws})
 			return err
 		},
 		"revenue settings": func(c *siteapi.Client, revision jx.Raw, first bool) error {
@@ -100,7 +101,6 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	assert.Equal(t, before.UpdatedAt, after.UpdatedAt, "the Workspace's row is left as it was")
 	assert.Equal(t, before.Revision, after.Revision)
 	// test writes: a settings write after the standing writes still saves: the Workspace row was left as it was
-	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err = testhelper.SetTimezone(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Europe/Berlin")
 	require.NoError(t, err)
 }

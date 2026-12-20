@@ -7,7 +7,7 @@ import {
   handleSiteUserGetMe,
   handleSiteUserSignOutEverywhere,
   handleSiteUserUpdateMe,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -65,7 +65,7 @@ function serveProfile(
         identityProofFresh: false,
       },
     }),
-    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteUserUpdateMe(async ({ request }) => serve('update', json)(request)),
     handleSiteUserEmailChange(async ({ request }) => serve('emailChange', noContent)(request)),
     handleSiteUserSignOutEverywhere(async ({ request }) =>

@@ -53695,6 +53695,71 @@ func (o OptSiteTrackingOutcome) Ptr() *SiteTrackingOutcome {
 	return &v
 }
 
+// NewOptSiteUpdateConfirmationEmailInput returns new OptSiteUpdateConfirmationEmailInput with value set to v.
+func NewOptSiteUpdateConfirmationEmailInput(v SiteUpdateConfirmationEmailInput) OptSiteUpdateConfirmationEmailInput {
+	return OptSiteUpdateConfirmationEmailInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteUpdateConfirmationEmailInput is optional SiteUpdateConfirmationEmailInput.
+type OptSiteUpdateConfirmationEmailInput struct {
+	Value SiteUpdateConfirmationEmailInput
+	Set   bool
+}
+
+// IsSet returns true if OptSiteUpdateConfirmationEmailInput was set.
+func (o OptSiteUpdateConfirmationEmailInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteUpdateConfirmationEmailInput) Reset() {
+	var v SiteUpdateConfirmationEmailInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteUpdateConfirmationEmailInput) SetTo(v SiteUpdateConfirmationEmailInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteUpdateConfirmationEmailInput) Get() (v SiteUpdateConfirmationEmailInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteUpdateConfirmationEmailInput) Or(d SiteUpdateConfirmationEmailInput) SiteUpdateConfirmationEmailInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteUpdateConfirmationEmailInputFromPtr returns new OptSiteUpdateConfirmationEmailInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteUpdateConfirmationEmailInputFromPtr(v *SiteUpdateConfirmationEmailInput) OptSiteUpdateConfirmationEmailInput {
+	if v == nil {
+		return OptSiteUpdateConfirmationEmailInput{}
+	}
+	return NewOptSiteUpdateConfirmationEmailInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteUpdateConfirmationEmailInput) Ptr() *SiteUpdateConfirmationEmailInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSkippedReason returns new OptSkippedReason with value set to v.
 func NewOptSkippedReason(v SkippedReason) OptSkippedReason {
 	return OptSkippedReason{
@@ -54403,6 +54468,71 @@ func NewOptTelegramBroadcastContentInputFromPtr(v *TelegramBroadcastContentInput
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptTelegramBroadcastContentInput) Ptr() *TelegramBroadcastContentInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptTimeZoneName returns new OptTimeZoneName with value set to v.
+func NewOptTimeZoneName(v TimeZoneName) OptTimeZoneName {
+	return OptTimeZoneName{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTimeZoneName is optional TimeZoneName.
+type OptTimeZoneName struct {
+	Value TimeZoneName
+	Set   bool
+}
+
+// IsSet returns true if OptTimeZoneName was set.
+func (o OptTimeZoneName) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTimeZoneName) Reset() {
+	var v TimeZoneName
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTimeZoneName) SetTo(v TimeZoneName) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTimeZoneName) Get() (v TimeZoneName, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTimeZoneName) Or(d TimeZoneName) TimeZoneName {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTimeZoneNameFromPtr returns new OptTimeZoneName with value set to *v.
+//
+// A nil v is not set.
+func NewOptTimeZoneNameFromPtr(v *TimeZoneName) OptTimeZoneName {
+	if v == nil {
+		return OptTimeZoneName{}
+	}
+	return NewOptTimeZoneName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTimeZoneName) Ptr() *TimeZoneName {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -72618,6 +72748,75 @@ func (s *SiteConfirmEmailChangeInput) SetToken(val string) {
 	s.Token = val
 }
 
+// The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends, whose
+// link records a Confirmation when the person presses Confirm. The Workspace sets its From, subject
+// and introductory paragraph; the Confirm button, the line that nothing happens if the person did not
+// ask, and the postal address when there is one are fixed.
+// Ref: #/components/schemas/SiteConfirmationEmail
+type SiteConfirmationEmail struct {
+	// The From address, on a verified Sending domain when it was saved; `''` until the email is set up,
+	// and confirmed opt-in cannot be turned on before.
+	FromEmail string `json:"fromEmail"`
+	// The From name; `''` while it is the default.
+	FromName string `json:"fromName"`
+	// The subject; `''` while it is the default.
+	Subject string `json:"subject"`
+	// The introductory paragraph; `''` while it is the default.
+	Intro string `json:"intro"`
+	// What a blank name, subject or intro goes out as.
+	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
+}
+
+// GetFromEmail returns the value of FromEmail.
+func (s *SiteConfirmationEmail) GetFromEmail() string {
+	return s.FromEmail
+}
+
+// GetFromName returns the value of FromName.
+func (s *SiteConfirmationEmail) GetFromName() string {
+	return s.FromName
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteConfirmationEmail) GetSubject() string {
+	return s.Subject
+}
+
+// GetIntro returns the value of Intro.
+func (s *SiteConfirmationEmail) GetIntro() string {
+	return s.Intro
+}
+
+// GetDefaults returns the value of Defaults.
+func (s *SiteConfirmationEmail) GetDefaults() SiteConfirmationEmailDefaults {
+	return s.Defaults
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *SiteConfirmationEmail) SetFromEmail(val string) {
+	s.FromEmail = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SiteConfirmationEmail) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteConfirmationEmail) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetIntro sets the value of Intro.
+func (s *SiteConfirmationEmail) SetIntro(val string) {
+	s.Intro = val
+}
+
+// SetDefaults sets the value of Defaults.
+func (s *SiteConfirmationEmail) SetDefaults(val SiteConfirmationEmailDefaults) {
+	s.Defaults = val
+}
+
 // The texts the confirmation email goes out with while the Workspace sets none of its own: the
 // Instance's defaults naming the Workspace.
 // Ref: #/components/schemas/SiteConfirmationEmailDefaults
@@ -72660,88 +72859,6 @@ func (s *SiteConfirmationEmailDefaults) SetIntro(val string) {
 	s.Intro = val
 }
 
-// The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends, whose
-// link records a Confirmation when the person presses Confirm. The Workspace sets its From, subject
-// and introductory paragraph; the Confirm button, the line that nothing happens if the person did not
-// ask, and the postal address when there is one are fixed.
-// Ref: #/components/schemas/SiteConfirmationEmailResource
-type SiteConfirmationEmailResource struct {
-	// The From address, on a verified Sending domain when it was saved; `''` until the email is set up,
-	// and confirmed opt-in cannot be turned on before.
-	FromEmail string `json:"fromEmail"`
-	// The From name; `''` while it is the default.
-	FromName string `json:"fromName"`
-	// The subject; `''` while it is the default.
-	Subject string `json:"subject"`
-	// The introductory paragraph; `''` while it is the default.
-	Intro string `json:"intro"`
-	// What a blank name, subject or intro goes out as.
-	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry
-	// it, and it is ignored (ADR 0205).
-	Revision Revision `json:"revision"`
-}
-
-// GetFromEmail returns the value of FromEmail.
-func (s *SiteConfirmationEmailResource) GetFromEmail() string {
-	return s.FromEmail
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteConfirmationEmailResource) GetFromName() string {
-	return s.FromName
-}
-
-// GetSubject returns the value of Subject.
-func (s *SiteConfirmationEmailResource) GetSubject() string {
-	return s.Subject
-}
-
-// GetIntro returns the value of Intro.
-func (s *SiteConfirmationEmailResource) GetIntro() string {
-	return s.Intro
-}
-
-// GetDefaults returns the value of Defaults.
-func (s *SiteConfirmationEmailResource) GetDefaults() SiteConfirmationEmailDefaults {
-	return s.Defaults
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteConfirmationEmailResource) GetRevision() Revision {
-	return s.Revision
-}
-
-// SetFromEmail sets the value of FromEmail.
-func (s *SiteConfirmationEmailResource) SetFromEmail(val string) {
-	s.FromEmail = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteConfirmationEmailResource) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *SiteConfirmationEmailResource) SetSubject(val string) {
-	s.Subject = val
-}
-
-// SetIntro sets the value of Intro.
-func (s *SiteConfirmationEmailResource) SetIntro(val string) {
-	s.Intro = val
-}
-
-// SetDefaults sets the value of Defaults.
-func (s *SiteConfirmationEmailResource) SetDefaults(val SiteConfirmationEmailDefaults) {
-	s.Defaults = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteConfirmationEmailResource) SetRevision(val Revision) {
-	s.Revision = val
-}
-
 // What the confirmation page of a link shows.
 // Ref: #/components/schemas/SiteConfirmationPage
 type SiteConfirmationPage struct {
@@ -72781,6 +72898,64 @@ func (s *SiteConfirmationPage) SetWorkspaceName(val string) {
 // SetBrand sets the value of Brand.
 func (s *SiteConfirmationPage) SetBrand(val SitePublicBrand) {
 	s.Brand = val
+}
+
+// The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is on
+// and the confirmation email it needs.
+// Ref: #/components/schemas/SiteConfirmedOptInResource
+type SiteConfirmedOptInResource struct {
+	// Whether email reaches an address only once it holds a Confirmation. Off until an Owner or Admin
+	// turns it on, which needs the confirmation email set up.
+	Enabled bool `json:"enabled"`
+	// Whether turning confirmed opt-in off would make the Consent statement required: the Instance asks
+	// for it and none is stated. The switch then states it in the same request (`statesConsent` of the
+	// update).
+	ConsentStatementRequiredWithoutConfirmedOptIn bool `json:"consentStatementRequiredWithoutConfirmedOptIn"`
+	// The confirmation email.
+	ConfirmationEmail SiteConfirmationEmail `json:"confirmationEmail"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may
+	// carry it, and it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteConfirmedOptInResource) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteConfirmedOptInResource) GetConsentStatementRequiredWithoutConfirmedOptIn() bool {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
+}
+
+// GetConfirmationEmail returns the value of ConfirmationEmail.
+func (s *SiteConfirmedOptInResource) GetConfirmationEmail() SiteConfirmationEmail {
+	return s.ConfirmationEmail
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteConfirmedOptInResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteConfirmedOptInResource) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteConfirmedOptInResource) SetConsentStatementRequiredWithoutConfirmedOptIn(val bool) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
+}
+
+// SetConfirmationEmail sets the value of ConfirmationEmail.
+func (s *SiteConfirmedOptInResource) SetConfirmationEmail(val SiteConfirmationEmail) {
+	s.ConfirmationEmail = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteConfirmedOptInResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // Ref: #/components/schemas/SiteConnectionDependencies
@@ -75521,23 +75696,6 @@ func (s *SiteDeleteUserLinkInput) SetEmail(val EmailAddress) {
 	s.Email = val
 }
 
-// Delete a Workspace (ADR 0043): the typed name must equal the stored name.
-// Ref: #/components/schemas/SiteDeleteWorkspaceInput
-type SiteDeleteWorkspaceInput struct {
-	// The Workspace's name, typed to confirm the deletion.
-	Name string `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *SiteDeleteWorkspaceInput) GetName() string {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *SiteDeleteWorkspaceInput) SetName(val string) {
-	s.Name = val
-}
-
 // A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and hidden,
 // restorable until its data is erased.
 // Ref: #/components/schemas/SiteDeletedWorkspaceResource
@@ -76766,6 +76924,37 @@ func (s *SiteEmailTemplateResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteEmailTemplateResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// The Workspace's Engagement tracking default (ADR 0120).
+// Ref: #/components/schemas/SiteEngagementTrackingDefaultResource
+type SiteEngagementTrackingDefaultResource struct {
+	// `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only once it
+	// grants its consent. `track` until an Owner or Admin changes it.
+	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it
+	// is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteEngagementTrackingDefaultResource) GetEngagementTrackingDefault() EngagementTrackingDecision {
+	return s.EngagementTrackingDefault
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteEngagementTrackingDefaultResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteEngagementTrackingDefaultResource) SetEngagementTrackingDefault(val EngagementTrackingDecision) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteEngagementTrackingDefaultResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // Paginated response.
@@ -79306,6 +79495,51 @@ func (s *SiteLegalDocument) SetMarkdown(val LegalDocumentMarkdown) {
 // SetPublishedAt sets the value of PublishedAt.
 func (s *SiteLegalDocument) SetPublishedAt(val Timestamp) {
 	s.PublishedAt = val
+}
+
+// The Workspace's Link identity token settings (ADR 0160).
+// Ref: #/components/schemas/SiteLinkIdentityResource
+type SiteLinkIdentityResource struct {
+	// Whether the click of a tracked link adds a Link identity token to a destination on one of
+	// `linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's contact.
+	// Off until an Owner or Admin turns it on.
+	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
+	// The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to one of
+	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own.
+	LinkIdentityHosts []string `json:"linkIdentityHosts"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it
+	// is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteLinkIdentityResource) GetLinkIdentityEnabled() bool {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteLinkIdentityResource) GetLinkIdentityHosts() []string {
+	return s.LinkIdentityHosts
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteLinkIdentityResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteLinkIdentityResource) SetLinkIdentityEnabled(val bool) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteLinkIdentityResource) SetLinkIdentityHosts(val []string) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteLinkIdentityResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // The Linked identities of the authenticated User, and what proves the User for a link.
@@ -85183,205 +85417,18 @@ func (s *SiteReplaceSendingRulesInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is
+// Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is
 // read (ADR 0206).
 // Ref: #/components/schemas/SiteRequireSecondFactorInput
 type SiteRequireSecondFactorInput struct {
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `engagementTrackingDefault` as read: taken and ignored.
-	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
-	// The resource's `requireTrackerConsent` as read: taken and ignored.
-	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
-	// The resource's `linkIdentityEnabled` as read: taken and ignored.
-	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
-	// The resource's `linkIdentityHosts` as read: taken and ignored.
-	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
 	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
 	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
 	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
 	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteRequireSecondFactorInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteRequireSecondFactorInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteRequireSecondFactorInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteRequireSecondFactorInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteRequireSecondFactorInput) GetTimezone() jx.Raw {
-	return s.Timezone
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteRequireSecondFactorInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteRequireSecondFactorInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteRequireSecondFactorInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteRequireSecondFactorInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
-func (s *SiteRequireSecondFactorInput) GetEngagementTrackingDefault() jx.Raw {
-	return s.EngagementTrackingDefault
-}
-
-// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
-func (s *SiteRequireSecondFactorInput) GetRequireTrackerConsent() jx.Raw {
-	return s.RequireTrackerConsent
-}
-
-// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
-func (s *SiteRequireSecondFactorInput) GetLinkIdentityEnabled() jx.Raw {
-	return s.LinkIdentityEnabled
-}
-
-// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteRequireSecondFactorInput) GetLinkIdentityHosts() jx.Raw {
-	return s.LinkIdentityHosts
-}
-
-// GetRole returns the value of Role.
-func (s *SiteRequireSecondFactorInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteRequireSecondFactorInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteRequireSecondFactorInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteRequireSecondFactorInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteRequireSecondFactorInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteRequireSecondFactorInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteRequireSecondFactorInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteRequireSecondFactorInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteRequireSecondFactorInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteRequireSecondFactorInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteRequireSecondFactorInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteRequireSecondFactorInput) GetHolds() jx.Raw {
-	return s.Holds
 }
 
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
@@ -85394,169 +85441,14 @@ func (s *SiteRequireSecondFactorInput) GetMarketingEmailArmedAt() jx.Raw {
 	return s.MarketingEmailArmedAt
 }
 
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteRequireSecondFactorInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteRequireSecondFactorInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
 // GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
 func (s *SiteRequireSecondFactorInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
 	return s.SecondFactorRequirementGraceEndsAt
 }
 
-// GetSendCap returns the value of SendCap.
-func (s *SiteRequireSecondFactorInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteRequireSecondFactorInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteRequireSecondFactorInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteRequireSecondFactorInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
-}
-
 // GetRevision returns the value of Revision.
 func (s *SiteRequireSecondFactorInput) GetRevision() jx.Raw {
 	return s.Revision
-}
-
-// SetID sets the value of ID.
-func (s *SiteRequireSecondFactorInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteRequireSecondFactorInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteRequireSecondFactorInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteRequireSecondFactorInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteRequireSecondFactorInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteRequireSecondFactorInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteRequireSecondFactorInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteRequireSecondFactorInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteRequireSecondFactorInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
-func (s *SiteRequireSecondFactorInput) SetEngagementTrackingDefault(val jx.Raw) {
-	s.EngagementTrackingDefault = val
-}
-
-// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
-func (s *SiteRequireSecondFactorInput) SetRequireTrackerConsent(val jx.Raw) {
-	s.RequireTrackerConsent = val
-}
-
-// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
-func (s *SiteRequireSecondFactorInput) SetLinkIdentityEnabled(val jx.Raw) {
-	s.LinkIdentityEnabled = val
-}
-
-// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteRequireSecondFactorInput) SetLinkIdentityHosts(val jx.Raw) {
-	s.LinkIdentityHosts = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteRequireSecondFactorInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteRequireSecondFactorInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteRequireSecondFactorInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteRequireSecondFactorInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteRequireSecondFactorInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteRequireSecondFactorInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteRequireSecondFactorInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteRequireSecondFactorInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteRequireSecondFactorInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteRequireSecondFactorInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteRequireSecondFactorInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteRequireSecondFactorInput) SetHolds(val jx.Raw) {
-	s.Holds = val
 }
 
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
@@ -85569,39 +85461,9 @@ func (s *SiteRequireSecondFactorInput) SetMarketingEmailArmedAt(val jx.Raw) {
 	s.MarketingEmailArmedAt = val
 }
 
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteRequireSecondFactorInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteRequireSecondFactorInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
 // SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
 func (s *SiteRequireSecondFactorInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
 	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteRequireSecondFactorInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteRequireSecondFactorInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteRequireSecondFactorInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteRequireSecondFactorInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -87490,6 +87352,63 @@ func (s *SiteSecondFactorEnrollment) SetOtpauthUri(val string) {
 	s.OtpauthUri = val
 }
 
+// The Workspace's Two-factor requirement (ADR 0020).
+// Ref: #/components/schemas/SiteSecondFactorRequirementResource
+type SiteSecondFactorRequirementResource struct {
+	// When an Owner or Admin switched it on; null while every member may work without a Second factor.
+	SecondFactorRequiredAt NilTimestamp `json:"secondFactorRequiredAt"`
+	// When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the
+	// requirement off.
+	MarketingEmailArmedAt NilTimestamp `json:"marketingEmailArmedAt"`
+	// When the grace of the members the Workspace had when it was switched on ends: 7 days after
+	// `secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a
+	// requirement.
+	SecondFactorRequirementGraceEndsAt NilTimestamp `json:"secondFactorRequirementGraceEndsAt"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and
+	// it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteSecondFactorRequirementResource) GetSecondFactorRequiredAt() NilTimestamp {
+	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteSecondFactorRequirementResource) GetMarketingEmailArmedAt() NilTimestamp {
+	return s.MarketingEmailArmedAt
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSecondFactorRequirementResource) GetSecondFactorRequirementGraceEndsAt() NilTimestamp {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSecondFactorRequirementResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteSecondFactorRequirementResource) SetSecondFactorRequiredAt(val NilTimestamp) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteSecondFactorRequirementResource) SetMarketingEmailArmedAt(val NilTimestamp) {
+	s.MarketingEmailArmedAt = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSecondFactorRequirementResource) SetSecondFactorRequirementGraceEndsAt(val NilTimestamp) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSecondFactorRequirementResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 // Proof of the User's password (or a fresh provider login or Passkey check), for starting an
 // enrollment.
 // Ref: #/components/schemas/SiteSecondFactorStartInput
@@ -88585,7 +88504,8 @@ func (s *SiteSendingWindowForecastInput) SetSchedule(val OptSiteBroadcastSchedul
 	s.Schedule = val
 }
 
-// Turn confirmed opt-in on or off (ADR 0013).
+// Change the confirmed opt-in settings, as the resource was read. The confirmation email, when sent,
+// is saved before the switch, so one request may set it up and turn confirmed opt-in on.
 // Ref: #/components/schemas/SiteSetConfirmedOptInInput
 type SiteSetConfirmedOptInInput struct {
 	// On: email reaches an address only once it holds a Confirmation. Turning it on affirms that the
@@ -88600,74 +88520,10 @@ type SiteSetConfirmedOptInInput struct {
 	// changes neither. Ignored when nothing is asked: the policy goes on, a statement exists, or the
 	// Instance asks for none.
 	StatesConsent OptBool `json:"statesConsent"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// Set up the confirmation email.
+	ConfirmationEmail OptSiteUpdateConfirmationEmailInput `json:"confirmationEmail"`
 	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
 	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `engagementTrackingDefault` as read: taken and ignored.
-	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
-	// The resource's `requireTrackerConsent` as read: taken and ignored.
-	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
-	// The resource's `linkIdentityEnabled` as read: taken and ignored.
-	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
-	// The resource's `linkIdentityHosts` as read: taken and ignored.
-	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
-	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
-	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
-	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
-	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
-	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
-	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -88682,174 +88538,14 @@ func (s *SiteSetConfirmedOptInInput) GetStatesConsent() OptBool {
 	return s.StatesConsent
 }
 
-// GetID returns the value of ID.
-func (s *SiteSetConfirmedOptInInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteSetConfirmedOptInInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteSetConfirmedOptInInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteSetConfirmedOptInInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteSetConfirmedOptInInput) GetTimezone() jx.Raw {
-	return s.Timezone
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteSetConfirmedOptInInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
+// GetConfirmationEmail returns the value of ConfirmationEmail.
+func (s *SiteSetConfirmedOptInInput) GetConfirmationEmail() OptSiteUpdateConfirmationEmailInput {
+	return s.ConfirmationEmail
 }
 
 // GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
 func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
 	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteSetConfirmedOptInInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
-func (s *SiteSetConfirmedOptInInput) GetEngagementTrackingDefault() jx.Raw {
-	return s.EngagementTrackingDefault
-}
-
-// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
-func (s *SiteSetConfirmedOptInInput) GetRequireTrackerConsent() jx.Raw {
-	return s.RequireTrackerConsent
-}
-
-// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
-func (s *SiteSetConfirmedOptInInput) GetLinkIdentityEnabled() jx.Raw {
-	return s.LinkIdentityEnabled
-}
-
-// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteSetConfirmedOptInInput) GetLinkIdentityHosts() jx.Raw {
-	return s.LinkIdentityHosts
-}
-
-// GetRole returns the value of Role.
-func (s *SiteSetConfirmedOptInInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteSetConfirmedOptInInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteSetConfirmedOptInInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteSetConfirmedOptInInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteSetConfirmedOptInInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteSetConfirmedOptInInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteSetConfirmedOptInInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteSetConfirmedOptInInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteSetConfirmedOptInInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteSetConfirmedOptInInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteSetConfirmedOptInInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteSetConfirmedOptInInput) GetHolds() jx.Raw {
-	return s.Holds
-}
-
-// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteSetConfirmedOptInInput) GetSecondFactorRequiredAt() jx.Raw {
-	return s.SecondFactorRequiredAt
-}
-
-// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
-func (s *SiteSetConfirmedOptInInput) GetMarketingEmailArmedAt() jx.Raw {
-	return s.MarketingEmailArmedAt
-}
-
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteSetConfirmedOptInInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteSetConfirmedOptInInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
-// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetConfirmedOptInInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
-	return s.SecondFactorRequirementGraceEndsAt
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *SiteSetConfirmedOptInInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteSetConfirmedOptInInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteSetConfirmedOptInInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteSetConfirmedOptInInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
 }
 
 // GetRevision returns the value of Revision.
@@ -88867,174 +88563,14 @@ func (s *SiteSetConfirmedOptInInput) SetStatesConsent(val OptBool) {
 	s.StatesConsent = val
 }
 
-// SetID sets the value of ID.
-func (s *SiteSetConfirmedOptInInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteSetConfirmedOptInInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteSetConfirmedOptInInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteSetConfirmedOptInInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteSetConfirmedOptInInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteSetConfirmedOptInInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
+// SetConfirmationEmail sets the value of ConfirmationEmail.
+func (s *SiteSetConfirmedOptInInput) SetConfirmationEmail(val OptSiteUpdateConfirmationEmailInput) {
+	s.ConfirmationEmail = val
 }
 
 // SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
 func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
 	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteSetConfirmedOptInInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
-func (s *SiteSetConfirmedOptInInput) SetEngagementTrackingDefault(val jx.Raw) {
-	s.EngagementTrackingDefault = val
-}
-
-// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
-func (s *SiteSetConfirmedOptInInput) SetRequireTrackerConsent(val jx.Raw) {
-	s.RequireTrackerConsent = val
-}
-
-// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
-func (s *SiteSetConfirmedOptInInput) SetLinkIdentityEnabled(val jx.Raw) {
-	s.LinkIdentityEnabled = val
-}
-
-// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteSetConfirmedOptInInput) SetLinkIdentityHosts(val jx.Raw) {
-	s.LinkIdentityHosts = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteSetConfirmedOptInInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteSetConfirmedOptInInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteSetConfirmedOptInInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteSetConfirmedOptInInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteSetConfirmedOptInInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteSetConfirmedOptInInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteSetConfirmedOptInInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteSetConfirmedOptInInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteSetConfirmedOptInInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteSetConfirmedOptInInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteSetConfirmedOptInInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteSetConfirmedOptInInput) SetHolds(val jx.Raw) {
-	s.Holds = val
-}
-
-// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteSetConfirmedOptInInput) SetSecondFactorRequiredAt(val jx.Raw) {
-	s.SecondFactorRequiredAt = val
-}
-
-// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
-func (s *SiteSetConfirmedOptInInput) SetMarketingEmailArmedAt(val jx.Raw) {
-	s.MarketingEmailArmedAt = val
-}
-
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteSetConfirmedOptInInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteSetConfirmedOptInInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
-// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetConfirmedOptInInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
-	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteSetConfirmedOptInInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteSetConfirmedOptInInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteSetConfirmedOptInInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteSetConfirmedOptInInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -89091,72 +88627,6 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	// grants its consent. It decides every message rendered from then on, and every open or click recorded
 	// from then on.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `requireTrackerConsent` as read: taken and ignored.
-	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
-	// The resource's `linkIdentityEnabled` as read: taken and ignored.
-	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
-	// The resource's `linkIdentityHosts` as read: taken and ignored.
-	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
-	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
-	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
-	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
-	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
-	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
-	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -89164,171 +88634,6 @@ type SiteSetEngagementTrackingDefaultInput struct {
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
 func (s *SiteSetEngagementTrackingDefaultInput) GetEngagementTrackingDefault() EngagementTrackingDecision {
 	return s.EngagementTrackingDefault
-}
-
-// GetID returns the value of ID.
-func (s *SiteSetEngagementTrackingDefaultInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteSetEngagementTrackingDefaultInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteSetEngagementTrackingDefaultInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteSetEngagementTrackingDefaultInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteSetEngagementTrackingDefaultInput) GetTimezone() jx.Raw {
-	return s.Timezone
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteSetEngagementTrackingDefaultInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
-func (s *SiteSetEngagementTrackingDefaultInput) GetRequireTrackerConsent() jx.Raw {
-	return s.RequireTrackerConsent
-}
-
-// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
-func (s *SiteSetEngagementTrackingDefaultInput) GetLinkIdentityEnabled() jx.Raw {
-	return s.LinkIdentityEnabled
-}
-
-// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteSetEngagementTrackingDefaultInput) GetLinkIdentityHosts() jx.Raw {
-	return s.LinkIdentityHosts
-}
-
-// GetRole returns the value of Role.
-func (s *SiteSetEngagementTrackingDefaultInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteSetEngagementTrackingDefaultInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteSetEngagementTrackingDefaultInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteSetEngagementTrackingDefaultInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteSetEngagementTrackingDefaultInput) GetHolds() jx.Raw {
-	return s.Holds
-}
-
-// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorRequiredAt() jx.Raw {
-	return s.SecondFactorRequiredAt
-}
-
-// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetMarketingEmailArmedAt() jx.Raw {
-	return s.MarketingEmailArmedAt
-}
-
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
-// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
-	return s.SecondFactorRequirementGraceEndsAt
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *SiteSetEngagementTrackingDefaultInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteSetEngagementTrackingDefaultInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteSetEngagementTrackingDefaultInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
 }
 
 // GetRevision returns the value of Revision.
@@ -89339,171 +88644,6 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetRevision() jx.Raw {
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
 func (s *SiteSetEngagementTrackingDefaultInput) SetEngagementTrackingDefault(val EngagementTrackingDecision) {
 	s.EngagementTrackingDefault = val
-}
-
-// SetID sets the value of ID.
-func (s *SiteSetEngagementTrackingDefaultInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteSetEngagementTrackingDefaultInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteSetEngagementTrackingDefaultInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteSetEngagementTrackingDefaultInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteSetEngagementTrackingDefaultInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteSetEngagementTrackingDefaultInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
-func (s *SiteSetEngagementTrackingDefaultInput) SetRequireTrackerConsent(val jx.Raw) {
-	s.RequireTrackerConsent = val
-}
-
-// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
-func (s *SiteSetEngagementTrackingDefaultInput) SetLinkIdentityEnabled(val jx.Raw) {
-	s.LinkIdentityEnabled = val
-}
-
-// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteSetEngagementTrackingDefaultInput) SetLinkIdentityHosts(val jx.Raw) {
-	s.LinkIdentityHosts = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteSetEngagementTrackingDefaultInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteSetEngagementTrackingDefaultInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteSetEngagementTrackingDefaultInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteSetEngagementTrackingDefaultInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteSetEngagementTrackingDefaultInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteSetEngagementTrackingDefaultInput) SetHolds(val jx.Raw) {
-	s.Holds = val
-}
-
-// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorRequiredAt(val jx.Raw) {
-	s.SecondFactorRequiredAt = val
-}
-
-// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetMarketingEmailArmedAt(val jx.Raw) {
-	s.MarketingEmailArmedAt = val
-}
-
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
-// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
-	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteSetEngagementTrackingDefaultInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteSetEngagementTrackingDefaultInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteSetEngagementTrackingDefaultInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteSetEngagementTrackingDefaultInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -89521,70 +88661,6 @@ type SiteSetLinkIdentityInput struct {
 	// Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a domain name
 	// is refused with 400. The list replaces the one stored.
 	LinkIdentityHosts []LinkIdentityHost `json:"linkIdentityHosts"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `engagementTrackingDefault` as read: taken and ignored.
-	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
-	// The resource's `requireTrackerConsent` as read: taken and ignored.
-	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
-	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
-	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
-	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
-	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
-	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
-	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -89597,166 +88673,6 @@ func (s *SiteSetLinkIdentityInput) GetLinkIdentityEnabled() bool {
 // GetLinkIdentityHosts returns the value of LinkIdentityHosts.
 func (s *SiteSetLinkIdentityInput) GetLinkIdentityHosts() []LinkIdentityHost {
 	return s.LinkIdentityHosts
-}
-
-// GetID returns the value of ID.
-func (s *SiteSetLinkIdentityInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteSetLinkIdentityInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteSetLinkIdentityInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteSetLinkIdentityInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteSetLinkIdentityInput) GetTimezone() jx.Raw {
-	return s.Timezone
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteSetLinkIdentityInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteSetLinkIdentityInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetLinkIdentityInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteSetLinkIdentityInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
-func (s *SiteSetLinkIdentityInput) GetEngagementTrackingDefault() jx.Raw {
-	return s.EngagementTrackingDefault
-}
-
-// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
-func (s *SiteSetLinkIdentityInput) GetRequireTrackerConsent() jx.Raw {
-	return s.RequireTrackerConsent
-}
-
-// GetRole returns the value of Role.
-func (s *SiteSetLinkIdentityInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteSetLinkIdentityInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteSetLinkIdentityInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteSetLinkIdentityInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteSetLinkIdentityInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteSetLinkIdentityInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteSetLinkIdentityInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteSetLinkIdentityInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteSetLinkIdentityInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteSetLinkIdentityInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteSetLinkIdentityInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteSetLinkIdentityInput) GetHolds() jx.Raw {
-	return s.Holds
-}
-
-// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteSetLinkIdentityInput) GetSecondFactorRequiredAt() jx.Raw {
-	return s.SecondFactorRequiredAt
-}
-
-// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
-func (s *SiteSetLinkIdentityInput) GetMarketingEmailArmedAt() jx.Raw {
-	return s.MarketingEmailArmedAt
-}
-
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteSetLinkIdentityInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteSetLinkIdentityInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
-// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetLinkIdentityInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
-	return s.SecondFactorRequirementGraceEndsAt
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *SiteSetLinkIdentityInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteSetLinkIdentityInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteSetLinkIdentityInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteSetLinkIdentityInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
 }
 
 // GetRevision returns the value of Revision.
@@ -89774,166 +88690,6 @@ func (s *SiteSetLinkIdentityInput) SetLinkIdentityHosts(val []LinkIdentityHost) 
 	s.LinkIdentityHosts = val
 }
 
-// SetID sets the value of ID.
-func (s *SiteSetLinkIdentityInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteSetLinkIdentityInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteSetLinkIdentityInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteSetLinkIdentityInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteSetLinkIdentityInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteSetLinkIdentityInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteSetLinkIdentityInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetLinkIdentityInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteSetLinkIdentityInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
-func (s *SiteSetLinkIdentityInput) SetEngagementTrackingDefault(val jx.Raw) {
-	s.EngagementTrackingDefault = val
-}
-
-// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
-func (s *SiteSetLinkIdentityInput) SetRequireTrackerConsent(val jx.Raw) {
-	s.RequireTrackerConsent = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteSetLinkIdentityInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteSetLinkIdentityInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteSetLinkIdentityInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteSetLinkIdentityInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteSetLinkIdentityInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteSetLinkIdentityInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteSetLinkIdentityInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteSetLinkIdentityInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteSetLinkIdentityInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteSetLinkIdentityInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteSetLinkIdentityInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteSetLinkIdentityInput) SetHolds(val jx.Raw) {
-	s.Holds = val
-}
-
-// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteSetLinkIdentityInput) SetSecondFactorRequiredAt(val jx.Raw) {
-	s.SecondFactorRequiredAt = val
-}
-
-// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
-func (s *SiteSetLinkIdentityInput) SetMarketingEmailArmedAt(val jx.Raw) {
-	s.MarketingEmailArmedAt = val
-}
-
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteSetLinkIdentityInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteSetLinkIdentityInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
-// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetLinkIdentityInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
-	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteSetLinkIdentityInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteSetLinkIdentityInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteSetLinkIdentityInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteSetLinkIdentityInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
-}
-
 // SetRevision sets the value of Revision.
 func (s *SiteSetLinkIdentityInput) SetRevision(val jx.Raw) {
 	s.Revision = val
@@ -89943,72 +88699,6 @@ func (s *SiteSetLinkIdentityInput) SetRevision(val jx.Raw) {
 // Ref: #/components/schemas/SiteSetTrackerConsentInput
 type SiteSetTrackerConsentInput struct {
 	RequireTrackerConsent bool `json:"requireTrackerConsent"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `engagementTrackingDefault` as read: taken and ignored.
-	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
-	// The resource's `linkIdentityEnabled` as read: taken and ignored.
-	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
-	// The resource's `linkIdentityHosts` as read: taken and ignored.
-	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
-	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
-	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
-	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
-	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
-	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
-	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -90016,171 +88706,6 @@ type SiteSetTrackerConsentInput struct {
 // GetRequireTrackerConsent returns the value of RequireTrackerConsent.
 func (s *SiteSetTrackerConsentInput) GetRequireTrackerConsent() bool {
 	return s.RequireTrackerConsent
-}
-
-// GetID returns the value of ID.
-func (s *SiteSetTrackerConsentInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteSetTrackerConsentInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteSetTrackerConsentInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteSetTrackerConsentInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteSetTrackerConsentInput) GetTimezone() jx.Raw {
-	return s.Timezone
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteSetTrackerConsentInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteSetTrackerConsentInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetTrackerConsentInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteSetTrackerConsentInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
-func (s *SiteSetTrackerConsentInput) GetEngagementTrackingDefault() jx.Raw {
-	return s.EngagementTrackingDefault
-}
-
-// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
-func (s *SiteSetTrackerConsentInput) GetLinkIdentityEnabled() jx.Raw {
-	return s.LinkIdentityEnabled
-}
-
-// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteSetTrackerConsentInput) GetLinkIdentityHosts() jx.Raw {
-	return s.LinkIdentityHosts
-}
-
-// GetRole returns the value of Role.
-func (s *SiteSetTrackerConsentInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteSetTrackerConsentInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteSetTrackerConsentInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteSetTrackerConsentInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteSetTrackerConsentInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteSetTrackerConsentInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteSetTrackerConsentInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteSetTrackerConsentInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteSetTrackerConsentInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteSetTrackerConsentInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteSetTrackerConsentInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteSetTrackerConsentInput) GetHolds() jx.Raw {
-	return s.Holds
-}
-
-// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteSetTrackerConsentInput) GetSecondFactorRequiredAt() jx.Raw {
-	return s.SecondFactorRequiredAt
-}
-
-// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
-func (s *SiteSetTrackerConsentInput) GetMarketingEmailArmedAt() jx.Raw {
-	return s.MarketingEmailArmedAt
-}
-
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteSetTrackerConsentInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteSetTrackerConsentInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
-// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetTrackerConsentInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
-	return s.SecondFactorRequirementGraceEndsAt
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *SiteSetTrackerConsentInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteSetTrackerConsentInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteSetTrackerConsentInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteSetTrackerConsentInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
 }
 
 // GetRevision returns the value of Revision.
@@ -90191,171 +88716,6 @@ func (s *SiteSetTrackerConsentInput) GetRevision() jx.Raw {
 // SetRequireTrackerConsent sets the value of RequireTrackerConsent.
 func (s *SiteSetTrackerConsentInput) SetRequireTrackerConsent(val bool) {
 	s.RequireTrackerConsent = val
-}
-
-// SetID sets the value of ID.
-func (s *SiteSetTrackerConsentInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteSetTrackerConsentInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteSetTrackerConsentInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteSetTrackerConsentInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteSetTrackerConsentInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteSetTrackerConsentInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteSetTrackerConsentInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetTrackerConsentInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteSetTrackerConsentInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
-func (s *SiteSetTrackerConsentInput) SetEngagementTrackingDefault(val jx.Raw) {
-	s.EngagementTrackingDefault = val
-}
-
-// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
-func (s *SiteSetTrackerConsentInput) SetLinkIdentityEnabled(val jx.Raw) {
-	s.LinkIdentityEnabled = val
-}
-
-// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteSetTrackerConsentInput) SetLinkIdentityHosts(val jx.Raw) {
-	s.LinkIdentityHosts = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteSetTrackerConsentInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteSetTrackerConsentInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteSetTrackerConsentInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteSetTrackerConsentInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteSetTrackerConsentInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteSetTrackerConsentInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteSetTrackerConsentInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteSetTrackerConsentInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteSetTrackerConsentInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteSetTrackerConsentInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteSetTrackerConsentInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteSetTrackerConsentInput) SetHolds(val jx.Raw) {
-	s.Holds = val
-}
-
-// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteSetTrackerConsentInput) SetSecondFactorRequiredAt(val jx.Raw) {
-	s.SecondFactorRequiredAt = val
-}
-
-// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
-func (s *SiteSetTrackerConsentInput) SetMarketingEmailArmedAt(val jx.Raw) {
-	s.MarketingEmailArmedAt = val
-}
-
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteSetTrackerConsentInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteSetTrackerConsentInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
-// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteSetTrackerConsentInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
-	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteSetTrackerConsentInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteSetTrackerConsentInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteSetTrackerConsentInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteSetTrackerConsentInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -93377,6 +91737,36 @@ func (s *SiteTopicsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// Whether the browser tracker requires consent (ADR 0296).
+// Ref: #/components/schemas/SiteTrackerConsentResource
+type SiteTrackerConsentResource struct {
+	// Require an explicit site grant before browser tracking.
+	RequireTrackerConsent bool `json:"requireTrackerConsent"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it
+	// is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteTrackerConsentResource) GetRequireTrackerConsent() bool {
+	return s.RequireTrackerConsent
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteTrackerConsentResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteTrackerConsentResource) SetRequireTrackerConsent(val bool) {
+	s.RequireTrackerConsent = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteTrackerConsentResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 // A tracking item as received, including unsuccessful submissions (ADR 0199).
 // Ref: #/components/schemas/SiteTrackingAttempt
 type SiteTrackingAttempt struct {
@@ -94231,8 +92621,6 @@ type SiteUpdateConfirmationEmailInput struct {
 	Intro OptString `json:"intro"`
 	// The resource's `defaults` as read: taken and ignored.
 	Defaults jx.Raw `json:"defaults"`
-	// The resource's `revision` as read: taken and ignored.
-	Revision jx.Raw `json:"revision"`
 }
 
 // GetFromEmail returns the value of FromEmail.
@@ -94260,11 +92648,6 @@ func (s *SiteUpdateConfirmationEmailInput) GetDefaults() jx.Raw {
 	return s.Defaults
 }
 
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) GetRevision() jx.Raw {
-	return s.Revision
-}
-
 // SetFromEmail sets the value of FromEmail.
 func (s *SiteUpdateConfirmationEmailInput) SetFromEmail(val EmailAddress) {
 	s.FromEmail = val
@@ -94288,11 +92671,6 @@ func (s *SiteUpdateConfirmationEmailInput) SetIntro(val OptString) {
 // SetDefaults sets the value of Defaults.
 func (s *SiteUpdateConfirmationEmailInput) SetDefaults(val jx.Raw) {
 	s.Defaults = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) SetRevision(val jx.Raw) {
-	s.Revision = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
@@ -96841,12 +95219,14 @@ type SiteUpdateWorkspaceInput struct {
 	// Omit or send the address as read to keep it, send null to clear it, or replace its fields. Clearing
 	// an address while marketing email is armed is refused (ADR 0156).
 	PostalAddress OptNilPostalAddressInput `json:"postalAddress"`
+	// An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is valid,
+	// and omitted or as read keeps it. Another zone than the stored one needs the Permission
+	// `workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it.
+	Timezone OptTimeZoneName `json:"timezone"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `collectKey` as read: taken and ignored.
 	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `timezone` as read: taken and ignored.
-	Timezone jx.Raw `json:"timezone"`
 	// The resource's `consentStatement` as read: taken and ignored.
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
@@ -96919,6 +95299,11 @@ func (s *SiteUpdateWorkspaceInput) GetPostalAddress() OptNilPostalAddressInput {
 	return s.PostalAddress
 }
 
+// GetTimezone returns the value of Timezone.
+func (s *SiteUpdateWorkspaceInput) GetTimezone() OptTimeZoneName {
+	return s.Timezone
+}
+
 // GetID returns the value of ID.
 func (s *SiteUpdateWorkspaceInput) GetID() jx.Raw {
 	return s.ID
@@ -96927,11 +95312,6 @@ func (s *SiteUpdateWorkspaceInput) GetID() jx.Raw {
 // GetCollectKey returns the value of CollectKey.
 func (s *SiteUpdateWorkspaceInput) GetCollectKey() jx.Raw {
 	return s.CollectKey
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteUpdateWorkspaceInput) GetTimezone() jx.Raw {
-	return s.Timezone
 }
 
 // GetConsentStatement returns the value of ConsentStatement.
@@ -97094,6 +95474,11 @@ func (s *SiteUpdateWorkspaceInput) SetPostalAddress(val OptNilPostalAddressInput
 	s.PostalAddress = val
 }
 
+// SetTimezone sets the value of Timezone.
+func (s *SiteUpdateWorkspaceInput) SetTimezone(val OptTimeZoneName) {
+	s.Timezone = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteUpdateWorkspaceInput) SetID(val jx.Raw) {
 	s.ID = val
@@ -97102,11 +95487,6 @@ func (s *SiteUpdateWorkspaceInput) SetID(val jx.Raw) {
 // SetCollectKey sets the value of CollectKey.
 func (s *SiteUpdateWorkspaceInput) SetCollectKey(val jx.Raw) {
 	s.CollectKey = val
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteUpdateWorkspaceInput) SetTimezone(val jx.Raw) {
-	s.Timezone = val
 }
 
 // SetConsentStatement sets the value of ConsentStatement.
@@ -98380,431 +96760,6 @@ func (s *SiteWorkspaceResource) SetCreatedAt(val Timestamp) {
 
 // SetRevision sets the value of Revision.
 func (s *SiteWorkspaceResource) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// Set the Workspace time zone.
-// Ref: #/components/schemas/SiteWorkspaceTimezoneInput
-type SiteWorkspaceTimezoneInput struct {
-	// An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid.
-	Timezone TimeZoneName `json:"timezone"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `name` as read: taken and ignored.
-	Name jx.Raw `json:"name"`
-	// The resource's `collectKey` as read: taken and ignored.
-	CollectKey jx.Raw `json:"collectKey"`
-	// The resource's `postalAddress` as read: taken and ignored.
-	PostalAddress jx.Raw `json:"postalAddress"`
-	// The resource's `consentStatement` as read: taken and ignored.
-	ConsentStatement jx.Raw `json:"consentStatement"`
-	// The resource's `consentStatementRequired` as read: taken and ignored.
-	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
-	// The resource's `engagementTrackingDefault` as read: taken and ignored.
-	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
-	// The resource's `requireTrackerConsent` as read: taken and ignored.
-	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
-	// The resource's `linkIdentityEnabled` as read: taken and ignored.
-	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
-	// The resource's `linkIdentityHosts` as read: taken and ignored.
-	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
-	// The resource's `role` as read: taken and ignored.
-	Role jx.Raw `json:"role"`
-	// The resource's `permissions` as read: taken and ignored.
-	Permissions jx.Raw `json:"permissions"`
-	// The resource's `suspendedAt` as read: taken and ignored.
-	SuspendedAt jx.Raw `json:"suspendedAt"`
-	// The resource's `suspensionReason` as read: taken and ignored.
-	SuspensionReason jx.Raw `json:"suspensionReason"`
-	// The resource's `supportEmail` as read: taken and ignored.
-	SupportEmail jx.Raw `json:"supportEmail"`
-	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
-	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
-	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
-	// The resource's `trackingTarget` as read: taken and ignored.
-	TrackingTarget jx.Raw `json:"trackingTarget"`
-	// The resource's `shortLinkLength` as read: taken and ignored.
-	ShortLinkLength jx.Raw `json:"shortLinkLength"`
-	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
-	// The resource's `holds` as read: taken and ignored.
-	Holds jx.Raw `json:"holds"`
-	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
-	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
-	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
-	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
-	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
-	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
-	// The resource's `secondFactorWithheld` as read: taken and ignored.
-	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
-	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
-	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
-	// The resource's `sendCap` as read: taken and ignored.
-	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
-	// The resource's `imageUploadAvailable` as read: taken and ignored.
-	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
-	// The resource's `revision` as read: taken and ignored.
-	Revision jx.Raw `json:"revision"`
-}
-
-// GetTimezone returns the value of Timezone.
-func (s *SiteWorkspaceTimezoneInput) GetTimezone() TimeZoneName {
-	return s.Timezone
-}
-
-// GetID returns the value of ID.
-func (s *SiteWorkspaceTimezoneInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteWorkspaceTimezoneInput) GetName() jx.Raw {
-	return s.Name
-}
-
-// GetCollectKey returns the value of CollectKey.
-func (s *SiteWorkspaceTimezoneInput) GetCollectKey() jx.Raw {
-	return s.CollectKey
-}
-
-// GetPostalAddress returns the value of PostalAddress.
-func (s *SiteWorkspaceTimezoneInput) GetPostalAddress() jx.Raw {
-	return s.PostalAddress
-}
-
-// GetConsentStatement returns the value of ConsentStatement.
-func (s *SiteWorkspaceTimezoneInput) GetConsentStatement() jx.Raw {
-	return s.ConsentStatement
-}
-
-// GetConsentStatementRequired returns the value of ConsentStatementRequired.
-func (s *SiteWorkspaceTimezoneInput) GetConsentStatementRequired() jx.Raw {
-	return s.ConsentStatementRequired
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteWorkspaceTimezoneInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteWorkspaceTimezoneInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
-}
-
-// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
-func (s *SiteWorkspaceTimezoneInput) GetEngagementTrackingDefault() jx.Raw {
-	return s.EngagementTrackingDefault
-}
-
-// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
-func (s *SiteWorkspaceTimezoneInput) GetRequireTrackerConsent() jx.Raw {
-	return s.RequireTrackerConsent
-}
-
-// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
-func (s *SiteWorkspaceTimezoneInput) GetLinkIdentityEnabled() jx.Raw {
-	return s.LinkIdentityEnabled
-}
-
-// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteWorkspaceTimezoneInput) GetLinkIdentityHosts() jx.Raw {
-	return s.LinkIdentityHosts
-}
-
-// GetRole returns the value of Role.
-func (s *SiteWorkspaceTimezoneInput) GetRole() jx.Raw {
-	return s.Role
-}
-
-// GetPermissions returns the value of Permissions.
-func (s *SiteWorkspaceTimezoneInput) GetPermissions() jx.Raw {
-	return s.Permissions
-}
-
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteWorkspaceTimezoneInput) GetSuspendedAt() jx.Raw {
-	return s.SuspendedAt
-}
-
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteWorkspaceTimezoneInput) GetSuspensionReason() jx.Raw {
-	return s.SuspensionReason
-}
-
-// GetSupportEmail returns the value of SupportEmail.
-func (s *SiteWorkspaceTimezoneInput) GetSupportEmail() jx.Raw {
-	return s.SupportEmail
-}
-
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteWorkspaceTimezoneInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
-}
-
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteWorkspaceTimezoneInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
-}
-
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteWorkspaceTimezoneInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
-}
-
-// GetTrackingTarget returns the value of TrackingTarget.
-func (s *SiteWorkspaceTimezoneInput) GetTrackingTarget() jx.Raw {
-	return s.TrackingTarget
-}
-
-// GetShortLinkLength returns the value of ShortLinkLength.
-func (s *SiteWorkspaceTimezoneInput) GetShortLinkLength() jx.Raw {
-	return s.ShortLinkLength
-}
-
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteWorkspaceTimezoneInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
-}
-
-// GetHolds returns the value of Holds.
-func (s *SiteWorkspaceTimezoneInput) GetHolds() jx.Raw {
-	return s.Holds
-}
-
-// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteWorkspaceTimezoneInput) GetSecondFactorRequiredAt() jx.Raw {
-	return s.SecondFactorRequiredAt
-}
-
-// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
-func (s *SiteWorkspaceTimezoneInput) GetMarketingEmailArmedAt() jx.Raw {
-	return s.MarketingEmailArmedAt
-}
-
-// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteWorkspaceTimezoneInput) GetSecondFactorGraceEndsAt() jx.Raw {
-	return s.SecondFactorGraceEndsAt
-}
-
-// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
-func (s *SiteWorkspaceTimezoneInput) GetSecondFactorWithheld() jx.Raw {
-	return s.SecondFactorWithheld
-}
-
-// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteWorkspaceTimezoneInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
-	return s.SecondFactorRequirementGraceEndsAt
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *SiteWorkspaceTimezoneInput) GetSendCap() jx.Raw {
-	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteWorkspaceTimezoneInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
-}
-
-// GetImageUploadAvailable returns the value of ImageUploadAvailable.
-func (s *SiteWorkspaceTimezoneInput) GetImageUploadAvailable() jx.Raw {
-	return s.ImageUploadAvailable
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteWorkspaceTimezoneInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) GetRevision() jx.Raw {
-	return s.Revision
-}
-
-// SetTimezone sets the value of Timezone.
-func (s *SiteWorkspaceTimezoneInput) SetTimezone(val TimeZoneName) {
-	s.Timezone = val
-}
-
-// SetID sets the value of ID.
-func (s *SiteWorkspaceTimezoneInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteWorkspaceTimezoneInput) SetName(val jx.Raw) {
-	s.Name = val
-}
-
-// SetCollectKey sets the value of CollectKey.
-func (s *SiteWorkspaceTimezoneInput) SetCollectKey(val jx.Raw) {
-	s.CollectKey = val
-}
-
-// SetPostalAddress sets the value of PostalAddress.
-func (s *SiteWorkspaceTimezoneInput) SetPostalAddress(val jx.Raw) {
-	s.PostalAddress = val
-}
-
-// SetConsentStatement sets the value of ConsentStatement.
-func (s *SiteWorkspaceTimezoneInput) SetConsentStatement(val jx.Raw) {
-	s.ConsentStatement = val
-}
-
-// SetConsentStatementRequired sets the value of ConsentStatementRequired.
-func (s *SiteWorkspaceTimezoneInput) SetConsentStatementRequired(val jx.Raw) {
-	s.ConsentStatementRequired = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteWorkspaceTimezoneInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteWorkspaceTimezoneInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
-}
-
-// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
-func (s *SiteWorkspaceTimezoneInput) SetEngagementTrackingDefault(val jx.Raw) {
-	s.EngagementTrackingDefault = val
-}
-
-// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
-func (s *SiteWorkspaceTimezoneInput) SetRequireTrackerConsent(val jx.Raw) {
-	s.RequireTrackerConsent = val
-}
-
-// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
-func (s *SiteWorkspaceTimezoneInput) SetLinkIdentityEnabled(val jx.Raw) {
-	s.LinkIdentityEnabled = val
-}
-
-// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteWorkspaceTimezoneInput) SetLinkIdentityHosts(val jx.Raw) {
-	s.LinkIdentityHosts = val
-}
-
-// SetRole sets the value of Role.
-func (s *SiteWorkspaceTimezoneInput) SetRole(val jx.Raw) {
-	s.Role = val
-}
-
-// SetPermissions sets the value of Permissions.
-func (s *SiteWorkspaceTimezoneInput) SetPermissions(val jx.Raw) {
-	s.Permissions = val
-}
-
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteWorkspaceTimezoneInput) SetSuspendedAt(val jx.Raw) {
-	s.SuspendedAt = val
-}
-
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteWorkspaceTimezoneInput) SetSuspensionReason(val jx.Raw) {
-	s.SuspensionReason = val
-}
-
-// SetSupportEmail sets the value of SupportEmail.
-func (s *SiteWorkspaceTimezoneInput) SetSupportEmail(val jx.Raw) {
-	s.SupportEmail = val
-}
-
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteWorkspaceTimezoneInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
-}
-
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteWorkspaceTimezoneInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
-}
-
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteWorkspaceTimezoneInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
-}
-
-// SetTrackingTarget sets the value of TrackingTarget.
-func (s *SiteWorkspaceTimezoneInput) SetTrackingTarget(val jx.Raw) {
-	s.TrackingTarget = val
-}
-
-// SetShortLinkLength sets the value of ShortLinkLength.
-func (s *SiteWorkspaceTimezoneInput) SetShortLinkLength(val jx.Raw) {
-	s.ShortLinkLength = val
-}
-
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteWorkspaceTimezoneInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
-}
-
-// SetHolds sets the value of Holds.
-func (s *SiteWorkspaceTimezoneInput) SetHolds(val jx.Raw) {
-	s.Holds = val
-}
-
-// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteWorkspaceTimezoneInput) SetSecondFactorRequiredAt(val jx.Raw) {
-	s.SecondFactorRequiredAt = val
-}
-
-// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
-func (s *SiteWorkspaceTimezoneInput) SetMarketingEmailArmedAt(val jx.Raw) {
-	s.MarketingEmailArmedAt = val
-}
-
-// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteWorkspaceTimezoneInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
-	s.SecondFactorGraceEndsAt = val
-}
-
-// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
-func (s *SiteWorkspaceTimezoneInput) SetSecondFactorWithheld(val jx.Raw) {
-	s.SecondFactorWithheld = val
-}
-
-// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteWorkspaceTimezoneInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
-	s.SecondFactorRequirementGraceEndsAt = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *SiteWorkspaceTimezoneInput) SetSendCap(val jx.Raw) {
-	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteWorkspaceTimezoneInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
-}
-
-// SetImageUploadAvailable sets the value of ImageUploadAvailable.
-func (s *SiteWorkspaceTimezoneInput) SetImageUploadAvailable(val jx.Raw) {
-	s.ImageUploadAvailable = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteWorkspaceTimezoneInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 

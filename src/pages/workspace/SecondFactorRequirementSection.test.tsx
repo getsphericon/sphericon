@@ -6,7 +6,10 @@ import {
   handleSiteWorkspacesList,
   handleSiteWorkspacesRequireSecondFactor,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type {
+  SiteSecondFactorRequirementResource,
+  SiteWorkspaceResource,
+} from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -26,6 +29,15 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
     ...over,
   })
 
+// The Two-factor requirement as its operations answer it.
+const requirement = (over: Partial<SiteSecondFactorRequirementResource> = {}) => ({
+  secondFactorRequiredAt: null,
+  marketingEmailArmedAt: null,
+  secondFactorRequirementGraceEndsAt: null,
+  revision: 1,
+  ...over,
+})
+
 const listRoute = handleSiteWorkspacesList({ body: [workspace()] })
 
 test('a member holding second_factor:manage switches the requirement on', async () => {
@@ -34,7 +46,7 @@ test('a member holding second_factor:manage switches the requirement on', async 
     listRoute,
     handleSiteWorkspacesRequireSecondFactor(({ params }) => {
       required.push(params.workspaceId)
-      return HttpResponse.json(workspace({ secondFactorRequiredAt: '2026-03-01T00:00:00Z' }))
+      return HttpResponse.json(requirement({ secondFactorRequiredAt: '2026-03-01T00:00:00Z' }))
     }),
   )
   const { screen } = await renderWithRouter(
@@ -56,7 +68,7 @@ test('switching the requirement off asks first, then lifts it', async () => {
     listRoute,
     handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
       lifted.push(params.workspaceId)
-      return HttpResponse.json(workspace())
+      return HttpResponse.json(requirement())
     }),
   )
   const { screen } = await renderWithRouter(

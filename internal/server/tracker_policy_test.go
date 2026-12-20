@@ -21,7 +21,7 @@ func TestTrackerConsentSettingChangesOnlyTheOwnersWorkspace(t *testing.T) {
 	acmeConfig := "/forms/config?key=" + fixtures.AcmeCollectKey
 	globexConfig := "/forms/config?key=" + fixtures.GlobexCollectKey
 
-	view, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: acme})
+	view, err := owner.SiteWorkspacesGetTrackerConsent(t.Context(), siteapi.SiteWorkspacesGetTrackerConsentParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	assert.False(t, view.RequireTrackerConsent)
 

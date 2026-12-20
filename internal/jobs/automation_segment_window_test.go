@@ -39,8 +39,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 
 	ctx := t.Context()
 	// test writes: the Workspace zone fixes the rolling boundary that the test crosses.
-	_, err := actor.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: ws})
+	_, err := testhelper.SetTimezone(t, actor, ws, "America/New_York")
 	require.NoError(t, err)
 	recordSegmentPurchase(t, env, fixtures.ContactAliceEmail, purchasedAt, false)
 	recordSegmentPurchase(t, env, fixtures.ContactAliceEmail, purchasedAt.Add(-30*time.Minute), true)

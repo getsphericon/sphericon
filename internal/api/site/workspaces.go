@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -53,10 +52,10 @@ func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCr
 	return new(h.workspaceResource(v)), nil
 }
 
-// SiteWorkspacesAccountLink mints the Owner's Account link token (Permission
+// SiteWorkspacesMintAccountLinkToken mints the Owner's Account link token (Permission
 // account_link:open, which Access checks first). Without the installation's
 // configuration it answers 404.
-func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.SiteWorkspacesAccountLinkParams) (*siteapi.SiteAccountLinkResource, error) {
+func (h *Handlers) SiteWorkspacesMintAccountLinkToken(ctx context.Context, _ siteapi.SiteWorkspacesMintAccountLinkTokenParams) (*siteapi.SiteAccountLinkResource, error) {
 	s, m := workspaceScope(ctx), callerMembership(ctx)
 	token, expires, err := h.AccountLink.Token(accountlink.Subject{UserID: m.UserID, WorkspaceID: s.WorkspaceID(), Role: m.Role}, h.Clock())
 	if err != nil {
@@ -65,42 +64,50 @@ func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.Site
 	return new(mapper.AccountLinkToResource(resources.AccountLink{URL: h.AccountLink.Address(), Token: token, ExpiresAt: expires})), nil
 }
 
-// SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
-// second_factor:manage).
-func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.SiteRequireSecondFactorInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteWorkspaceResource, error) {
-	in := inputs.SecondFactorRequire(req)
-	in.Required = true
-	r, err := h.switchSecondFactorRequirement(ctx, in)
+// SiteWorkspacesGetSecondFactorRequirement reads the Workspace's Two-factor requirement (every
+// member, ADR 0020).
+func (h *Handlers) SiteWorkspacesGetSecondFactorRequirement(ctx context.Context, _ siteapi.SiteWorkspacesGetSecondFactorRequirementParams) (*siteapi.SiteSecondFactorRequirementResource, error) {
+	v, err := h.callerView(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &r, nil
+	return new(mapper.SecondFactorRequirementToResource(v)), nil
+}
+
+// SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
+// second_factor:manage).
+func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.SiteRequireSecondFactorInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteSecondFactorRequirementResource, error) {
+	in := inputs.SecondFactorRequire(req)
+	in.Required = true
+	return h.switchSecondFactorRequirement(ctx, in)
 }
 
 // SiteWorkspacesLiftSecondFactorRequirement switches the Workspace's Two-factor requirement off
 // (Permission second_factor:manage). It is the one operation a User withheld by the requirement
 // may still perform in the Workspace, as the contract declares, so an Owner or Admin without a
 // Second factor is never locked out of lifting it.
-func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, _ siteapi.SiteWorkspacesLiftSecondFactorRequirementParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, _ siteapi.SiteWorkspacesLiftSecondFactorRequirementParams) (*siteapi.SiteSecondFactorRequirementResource, error) {
 	// Lifting it takes nothing from a request and names no revision: the zero input.
 	var lift workspaceview.SetSecondFactorRequirementInput
-	r, err := h.switchSecondFactorRequirement(ctx, lift)
-	if err != nil {
-		return nil, err
-	}
-	return &r, nil
+	return h.switchSecondFactorRequirement(ctx, lift)
 }
 
 // switchSecondFactorRequirement switches the requirement of the Workspace the operation addresses
-// on or off and answers its Workspace as the caller now sees it. Switching it on tells the Users
+// on or off and answers it as it now reads. Switching it on tells the Users
 // without a Second factor (workspaces.Module.SetSecondFactorRequirement publishes it). Neither names
 // a revision (ADR 0205).
-func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaceview.SetSecondFactorRequirementInput) (siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaceview.SetSecondFactorRequirementInput) (*siteapi.SiteSecondFactorRequirementResource, error) {
 	v, err := h.WorkspaceView.SetSecondFactorRequirement(ctx, workspaceScope(ctx), callerOf(ctx), in)
 	if err != nil {
-		return siteapi.SiteWorkspaceResource{}, err
+		return nil, err
 	}
-	return h.workspaceResource(v), nil
+	return new(mapper.SecondFactorRequirementToResource(v)), nil
+}
+
+// callerView is the View of the Workspace the operation addresses for the caller, which the
+// singletons of its settings read their fields from.
+func (h *Handlers) callerView(ctx context.Context) (workspaceview.View, error) {
+	return h.WorkspaceView.One(ctx, workspaceScope(ctx), callerOf(ctx))
 }
 
 // SiteWorkspacesGet answers one Workspace of the caller's, as the list answers each.
@@ -121,47 +128,68 @@ func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUp
 	return new(mapper.WorkspaceUpdatedToResource(v, h.instanceValues())), nil
 }
 
-// SiteWorkspacesSetTimezone sets the Workspace time zone (Permission workspace:timezone, ADR 0057).
-func (h *Handlers) SiteWorkspacesSetTimezone(ctx context.Context, req *siteapi.SiteWorkspaceTimezoneInput, _ siteapi.SiteWorkspacesSetTimezoneParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.WorkspaceView.SetTimezone(ctx, workspaceScope(ctx), callerOf(ctx), inputs.TimezoneSet(req))
+// SiteWorkspacesGetEngagementTrackingDefault reads the Workspace's Engagement tracking default
+// (every member, ADR 0120).
+func (h *Handlers) SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, _ siteapi.SiteWorkspacesGetEngagementTrackingDefaultParams) (*siteapi.SiteEngagementTrackingDefaultResource, error) {
+	v, err := h.callerView(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
+	return new(mapper.EngagementTrackingDefaultToResource(v)), nil
 }
 
 // SiteWorkspacesSetEngagementTrackingDefault sets the Workspace's Engagement tracking default
 // (Permission workspace:update, ADR 0120).
-func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *siteapi.SiteSetEngagementTrackingDefaultInput, _ siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *siteapi.SiteSetEngagementTrackingDefaultInput, _ siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams) (*siteapi.SiteEngagementTrackingDefaultResource, error) {
 	v, err := h.WorkspaceView.SetEngagementTrackingDefault(ctx, workspaceScope(ctx), callerOf(ctx), inputs.EngagementTrackingDefaultSet(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
+	return new(mapper.EngagementTrackingDefaultToResource(v)), nil
+}
+
+// SiteWorkspacesGetTrackerConsent reads the Workspace's browser tracking policy (every member,
+// ADR 0296).
+func (h *Handlers) SiteWorkspacesGetTrackerConsent(ctx context.Context, _ siteapi.SiteWorkspacesGetTrackerConsentParams) (*siteapi.SiteTrackerConsentResource, error) {
+	v, err := h.callerView(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.TrackerConsentToResource(v)), nil
 }
 
 // SiteWorkspacesSetTrackerConsent changes the Workspace's browser tracking policy (ADR 0296).
-func (h *Handlers) SiteWorkspacesSetTrackerConsent(ctx context.Context, req *siteapi.SiteSetTrackerConsentInput, _ siteapi.SiteWorkspacesSetTrackerConsentParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesSetTrackerConsent(ctx context.Context, req *siteapi.SiteSetTrackerConsentInput, _ siteapi.SiteWorkspacesSetTrackerConsentParams) (*siteapi.SiteTrackerConsentResource, error) {
 	v, err := h.WorkspaceView.SetTrackerConsent(ctx, workspaceScope(ctx), callerOf(ctx), inputs.TrackerConsentSet(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
+	return new(mapper.TrackerConsentToResource(v)), nil
+}
+
+// SiteWorkspacesGetLinkIdentity reads the Workspace's Link identity token settings (every member,
+// ADR 0160).
+func (h *Handlers) SiteWorkspacesGetLinkIdentity(ctx context.Context, _ siteapi.SiteWorkspacesGetLinkIdentityParams) (*siteapi.SiteLinkIdentityResource, error) {
+	v, err := h.callerView(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.LinkIdentityToResource(v)), nil
 }
 
 // SiteWorkspacesSetLinkIdentity sets the Workspace's Link identity token settings (Permission
 // workspace:update, ADR 0160).
-func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *siteapi.SiteSetLinkIdentityInput, _ siteapi.SiteWorkspacesSetLinkIdentityParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *siteapi.SiteSetLinkIdentityInput, _ siteapi.SiteWorkspacesSetLinkIdentityParams) (*siteapi.SiteLinkIdentityResource, error) {
 	v, err := h.WorkspaceView.SetLinkIdentity(ctx, workspaceScope(ctx), callerOf(ctx), inputs.LinkIdentitySet(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
+	return new(mapper.LinkIdentityToResource(v)), nil
 }
 
-// SiteWorkspacesListDeleted lists the Workspaces in their deletion window where the caller's Role
+// SiteWorkspaceDeletionsList lists the Workspaces in their deletion window where the caller's Role
 // holds workspace:delete.
-func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspaceDeletionsList(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
 	items, err := h.Memberships.Deleted(ctx, a.User.ID)
 	if err != nil {
@@ -170,9 +198,10 @@ func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.Sit
 	return mapper.DeletedWorkspacesToResources(items), nil
 }
 
-// SiteWorkspacesDelete deletes a Workspace (Owner only) after the typed name matches.
-func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDeleteWorkspaceInput, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
-	d, err := h.WorkspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
+// SiteWorkspacesDelete deletes a Workspace (Owner only). The typed name that confirms it is the
+// console's dialog alone (ADR 0330).
+func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
+	d, err := h.WorkspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -187,10 +216,11 @@ func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorksp
 	return h.Memberships.Leave(ctx, s, userID)
 }
 
-// SiteWorkspacesRestore restores a Workspace in its deletion window. Its path names no workspaceId
-// (a deleted Workspace has no live Membership for Access to load): the module restores it only for
-// one of its Owners, the holders of workspace:delete, and answers 404 to anyone else.
-func (h *Handlers) SiteWorkspacesRestore(ctx context.Context, params siteapi.SiteWorkspacesRestoreParams) (*siteapi.SiteWorkspaceResource, error) {
+// SiteWorkspaceDeletionsRestore restores a Workspace in its deletion window. The operation is
+// marked `@ofDeletedWorkspace`, so Access loads no Membership of the Workspace its path names (a
+// deleted Workspace has none that is live): the module restores it only for one of its Owners, the
+// holders of workspace:delete, and answers 404 to anyone else.
+func (h *Handlers) SiteWorkspaceDeletionsRestore(ctx context.Context, params siteapi.SiteWorkspaceDeletionsRestoreParams) (*siteapi.SiteWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
 	in := inputs.WorkspaceRestore(params)
 	in.UserID, in.Actor, in.StrongSession = a.User.ID, h.actor(ctx), a.Method.Strong()
@@ -246,44 +276,49 @@ func (h *Handlers) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *s
 	return new(mapper.SendingRulesToResource(rules)), nil
 }
 
-// SiteWorkspacesSetConfirmedOptIn turns confirmed opt-in on or off (Permission workspace:update,
-// ADR 0013); turning it on grandfathers the addresses mailable now.
-func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *siteapi.SiteSetConfirmedOptInInput, _ siteapi.SiteWorkspacesSetConfirmedOptInParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), callerOf(ctx), inputs.ConfirmedOptInSet(req))
+// SiteWorkspacesGetConfirmedOptIn reads the confirmed opt-in settings: whether the policy is on and
+// the confirmation email (Permission workspace:update, ADR 0013).
+func (h *Handlers) SiteWorkspacesGetConfirmedOptIn(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmedOptInParams) (*siteapi.SiteConfirmedOptInResource, error) {
+	v, err := h.callerView(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
+	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
+}
+
+// SiteWorkspacesSetConfirmedOptIn sets up the confirmation email and turns confirmed opt-in on or
+// off (Permission workspace:update, ADR 0013), the email first, so one request may do both. Turning
+// it on grandfathers the addresses mailable now; its From must be on a verified Sending domain.
+func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *siteapi.SiteSetConfirmedOptInInput, _ siteapi.SiteWorkspacesSetConfirmedOptInParams) (*siteapi.SiteConfirmedOptInResource, error) {
+	if email, ok := req.ConfirmationEmail.Get(); ok {
+		if _, err := h.ConfirmationEmailSaving.Save(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(&email)); err != nil {
+			return nil, err
+		}
+	}
+	v, err := h.callerView(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// The write takes the read, so it always names the switch: only a change of it is a turn on or off.
+	if req.Enabled != v.Summary.Workspace.RequireConfirmedOptIn {
+		in := workspaceview.SetConfirmedOptInInput{On: req.Enabled, StatesConsent: req.StatesConsent.Or(false)}
+		if v, err = h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), callerOf(ctx), in); err != nil {
+			return nil, err
+		}
+	}
+	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
 }
 
 // SiteWorkspacesStateConsent records that the Workspace's list agreed to receive its marketing
-// (Permission workspace:update, ADR 0268): stated once by the caller, never withdrawn.
-func (h *Handlers) SiteWorkspacesStateConsent(ctx context.Context, _ siteapi.SiteWorkspacesStateConsentParams) (*siteapi.SiteWorkspaceResource, error) {
+// (Permission workspace:update, ADR 0268): stated once by the caller, never withdrawn, and answered
+// as the first statement keeps it.
+func (h *Handlers) SiteWorkspacesStateConsent(ctx context.Context, _ siteapi.SiteWorkspacesStateConsentParams) (*siteapi.SiteConsentStatement, error) {
 	v, err := h.WorkspaceView.StateConsent(ctx, workspaceScope(ctx), callerOf(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return new(h.workspaceResource(v)), nil
-}
-
-// SiteWorkspacesGetConfirmationEmail reads the confirmation email's settings (Permission
-// workspace:update, ADR 0013).
-func (h *Handlers) SiteWorkspacesGetConfirmationEmail(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmationEmailParams) (*siteapi.SiteConfirmationEmailResource, error) {
-	w, err := callerWorkspace(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(w))), nil
-}
-
-// SiteWorkspacesUpdateConfirmationEmail sets up the confirmation email (Permission
-// workspace:update, ADR 0013): its From must be on a verified Sending domain.
-func (h *Handlers) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *siteapi.SiteUpdateConfirmationEmailInput, _ siteapi.SiteWorkspacesUpdateConfirmationEmailParams) (*siteapi.SiteConfirmationEmailResource, error) {
-	w, err := h.ConfirmationEmailSaving.Save(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(req))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(w))), nil
+	statement, _ := h.workspaceResource(v).ConsentStatement.Get()
+	return &statement, nil
 }
 
 // SiteWorkspacesGetControlGroup reads the Control group (every member, ADR 0163).

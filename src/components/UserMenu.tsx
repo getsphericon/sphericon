@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 import {
   siteUserGetMeOptions,
-  siteWorkspacesAccountLinkMutation,
+  siteWorkspacesMintAccountLinkTokenMutation,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import { useLogout } from '../hooks/useLogout.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
@@ -27,7 +27,7 @@ function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const accountLink = useResourceMutation({
-    mutation: siteWorkspacesAccountLinkMutation(),
+    mutation: siteWorkspacesMintAccountLinkTokenMutation(),
     // Opening the page changes nothing the app holds.
     invalidate: false,
     errorTitle: t(($) => $.userMenu.accountErrorTitle),

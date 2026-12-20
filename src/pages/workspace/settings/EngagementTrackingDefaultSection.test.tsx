@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteWorkspacesGetEngagementTrackingDefault,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetEngagementTrackingDefault,
 } from '../../../generated/site/msw.gen.ts'
 import type {
+  SiteEngagementTrackingDefaultResource,
   SiteSetEngagementTrackingDefaultInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
@@ -24,13 +26,17 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
     ...over,
   })
 
+// The singleton the section reads and saves.
+const tracking = (
+  engagementTrackingDefault: SiteEngagementTrackingDefaultResource['engagementTrackingDefault'],
+): SiteEngagementTrackingDefaultResource => ({ engagementTrackingDefault, revision: 3 })
+
 test('turning the tracking default to dont_track says what it withdraws, then sends it', async () => {
   const sent: SiteSetEngagementTrackingDefaultInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesSetEngagementTrackingDefault(
-      recording(sent, workspace({ engagementTrackingDefault: 'dont_track' })),
-    ),
+    handleSiteWorkspacesGetEngagementTrackingDefault({ body: tracking('track') }),
+    handleSiteWorkspacesSetEngagementTrackingDefault(recording(sent, tracking('dont_track'))),
   )
 
   const { screen } = await renderWithRouter(
@@ -60,7 +66,10 @@ test('a member sees the tracking default and cannot change it', async () => {
     role: 'member',
     engagementTrackingDefault: 'dont_track',
   })
-  worker.use(handleSiteWorkspacesList({ body: [member] }))
+  worker.use(
+    handleSiteWorkspacesList({ body: [member] }),
+    handleSiteWorkspacesGetEngagementTrackingDefault({ body: tracking('dont_track') }),
+  )
 
   const { screen } = await renderWithRouter(<EngagementTrackingDefaultSection workspace={member} />)
 

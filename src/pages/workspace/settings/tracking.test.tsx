@@ -15,6 +15,7 @@ import {
   handleSiteLiveEventsList,
   handleSiteTrackingDomainsList,
   handleSiteWorkspacesGet,
+  handleSiteWorkspacesGetTrackerConsent,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -43,6 +44,9 @@ function serveWorkspace(served: SiteWorkspaceResource = workspace) {
   worker.use(
     handleSiteWorkspacesList({ body: [served] }),
     handleSiteWorkspacesGet({ body: served }),
+    handleSiteWorkspacesGetTrackerConsent({
+      body: { requireTrackerConsent: served.requireTrackerConsent, revision: served.revision },
+    }),
     handleSiteLiveEventsList(({ request }) => {
       const query = new URL(request.url).searchParams
       expect(query.get('source')).toBe('browser')

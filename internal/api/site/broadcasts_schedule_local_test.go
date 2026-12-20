@@ -19,9 +19,7 @@ import (
 func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	_, err := john.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := testhelper.SetTimezone(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "America/New_York")
 	require.NoError(t, err)
 
 	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")

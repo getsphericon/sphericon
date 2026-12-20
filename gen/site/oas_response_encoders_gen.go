@@ -4556,7 +4556,24 @@ func encodeSiteWebhooksUpdateResponse(response *SiteWebhookEndpointResource, w h
 	return nil
 }
 
-func encodeSiteWorkspacesAccountLinkResponse(response *SiteAccountLinkResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspaceDeletionsListResponse(response []SiteDeletedWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspaceDeletionsRestoreResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4608,7 +4625,7 @@ func encodeSiteWorkspacesGetResponse(response *SiteWorkspaceResource, w http.Res
 	return nil
 }
 
-func encodeSiteWorkspacesGetConfirmationEmailResponse(response *SiteConfirmationEmailResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesGetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4647,7 +4664,46 @@ func encodeSiteWorkspacesGetControlGroupReportResponse(response *ControlGroupRep
 	return nil
 }
 
+func encodeSiteWorkspacesGetEngagementTrackingDefaultResponse(response *SiteEngagementTrackingDefaultResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspacesGetLinkIdentityResponse(response *SiteLinkIdentityResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteWorkspacesGetRevenueSettingsResponse(response *SiteRevenueSettingsResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspacesGetSecondFactorRequirementResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4673,13 +4729,26 @@ func encodeSiteWorkspacesGetSendingRulesResponse(response *SiteSendingRulesResou
 	return nil
 }
 
+func encodeSiteWorkspacesGetTrackerConsentResponse(response *SiteTrackerConsentResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteWorkspacesLeaveResponse(response *SiteWorkspacesLeaveNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteWorkspacesLiftSecondFactorRequirementResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesLiftSecondFactorRequirementResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4709,16 +4778,12 @@ func encodeSiteWorkspacesListResponse(response []SiteWorkspaceResource, w http.R
 	return nil
 }
 
-func encodeSiteWorkspacesListDeletedResponse(response []SiteDeletedWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesMintAccountLinkTokenResponse(response *SiteAccountLinkResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	e.ArrStart()
-	for _, elem := range response {
-		elem.Encode(e)
-	}
-	e.ArrEnd()
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4739,7 +4804,7 @@ func encodeSiteWorkspacesReplaceSendingRulesResponse(response *SiteSendingRulesR
 	return nil
 }
 
-func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4752,7 +4817,7 @@ func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteWorkspaceReso
 	return nil
 }
 
-func encodeSiteWorkspacesRestoreResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4765,7 +4830,7 @@ func encodeSiteWorkspacesRestoreResponse(response *SiteWorkspaceResource, w http
 	return nil
 }
 
-func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesSetEngagementTrackingDefaultResponse(response *SiteEngagementTrackingDefaultResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4778,7 +4843,7 @@ func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteWorkspaceResour
 	return nil
 }
 
-func encodeSiteWorkspacesSetEngagementTrackingDefaultResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteLinkIdentityResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4791,7 +4856,7 @@ func encodeSiteWorkspacesSetEngagementTrackingDefaultResponse(response *SiteWork
 	return nil
 }
 
-func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesSetTrackerConsentResponse(response *SiteTrackerConsentResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4804,33 +4869,7 @@ func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteWorkspaceResource
 	return nil
 }
 
-func encodeSiteWorkspacesSetTimezoneResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteWorkspacesSetTrackerConsentResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteWorkspacesStateConsentResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesStateConsentResponse(response *SiteConsentStatement, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4844,19 +4883,6 @@ func encodeSiteWorkspacesStateConsentResponse(response *SiteWorkspaceResource, w
 }
 
 func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceUpdateResult, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteWorkspacesUpdateConfirmationEmailResponse(response *SiteConfirmationEmailResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

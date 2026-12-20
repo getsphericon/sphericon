@@ -14404,31 +14404,12 @@ export type SiteConfirmEmailChangeInput = {
 };
 
 /**
- * The texts the confirmation email goes out with while the Workspace sets none of its own: the
- * Instance's defaults naming the Workspace
- */
-export type SiteConfirmationEmailDefaults = {
-  /**
-   * The From name: the Workspace's name
-   */
-  fromName: string;
-  /**
-   * The subject
-   */
-  subject: string;
-  /**
-   * The introductory paragraph
-   */
-  intro: string;
-};
-
-/**
  * The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
  * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed.
  */
-export type SiteConfirmationEmailResource = {
+export type SiteConfirmationEmail = {
   /**
    * The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before
@@ -14450,10 +14431,25 @@ export type SiteConfirmationEmailResource = {
    * What a blank name, subject or intro goes out as
    */
   defaults: SiteConfirmationEmailDefaults;
+};
+
+/**
+ * The texts the confirmation email goes out with while the Workspace sets none of its own: the
+ * Instance's defaults naming the Workspace
+ */
+export type SiteConfirmationEmailDefaults = {
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)
+   * The From name: the Workspace's name
    */
-  revision: Revision;
+  fromName: string;
+  /**
+   * The subject
+   */
+  subject: string;
+  /**
+   * The introductory paragraph
+   */
+  intro: string;
 };
 
 /**
@@ -14472,6 +14468,32 @@ export type SiteConfirmationPage = {
    * The Workspace's Brand kit, read now
    */
   brand: SitePublicBrand;
+};
+
+/**
+ * The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
+ * on and the confirmation email it needs
+ */
+export type SiteConfirmedOptInResource = {
+  /**
+   * Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
+   * Admin turns it on, which needs the confirmation email set up.
+   */
+  enabled: boolean;
+  /**
+   * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the update).
+   */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /**
+   * The confirmation email
+   */
+  confirmationEmail: SiteConfirmationEmail;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
 };
 
 export type SiteConnectionDependencies = {
@@ -15430,16 +15452,6 @@ export type SiteDeleteUserLinkInput = {
 };
 
 /**
- * Delete a Workspace (ADR 0043): the typed name must equal the stored name.
- */
-export type SiteDeleteWorkspaceInput = {
-  /**
-   * The Workspace's name, typed to confirm the deletion
-   */
-  name: string;
-};
-
-/**
  * A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and
  * hidden, restorable until its data is erased.
  */
@@ -15853,6 +15865,21 @@ export type SiteEmailTemplateResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * The Workspace's Engagement tracking default (ADR 0120)
+ */
+export type SiteEngagementTrackingDefaultResource = {
+  /**
+   * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
+   * once it grants its consent. `track` until an Owner or Admin changes it.
+   */
+  engagementTrackingDefault: EngagementTrackingDecision;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
 };
 
 /**
@@ -16660,6 +16687,28 @@ export type SiteLegalDocument = {
    * When the version was published, and took effect
    */
   publishedAt: Timestamp;
+};
+
+/**
+ * The Workspace's Link identity token settings (ADR 0160)
+ */
+export type SiteLinkIdentityResource = {
+  /**
+   * Whether the click of a tracked link adds a Link identity token to a destination on one of
+   * `linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's
+   * contact. Off until an Owner or Admin turns it on.
+   */
+  linkIdentityEnabled: boolean;
+  /**
+   * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
+   * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
+   * own.
+   */
+  linkIdentityHosts: Array<string>;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
 };
 
 /**
@@ -18282,109 +18331,9 @@ export type SiteReportPeriod = {
 };
 
 /**
- * Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)
+ * Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206)
  */
 export type SiteRequireSecondFactorInput = {
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
   /**
    * The resource's `secondFactorRequiredAt` as read: taken and ignored
    */
@@ -18394,33 +18343,9 @@ export type SiteRequireSecondFactorInput = {
    */
   marketingEmailArmedAt?: unknown;
   /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
    * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
    */
   secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -19195,6 +19120,29 @@ export type SiteSecondFactorEnrollment = {
 };
 
 /**
+ * The Workspace's Two-factor requirement (ADR 0020)
+ */
+export type SiteSecondFactorRequirementResource = {
+  /**
+   * When an Owner or Admin switched it on; null while every member may work without a Second factor
+   */
+  secondFactorRequiredAt: Timestamp | null;
+  /**
+   * When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the requirement off.
+   */
+  marketingEmailArmedAt: Timestamp | null;
+  /**
+   * When the grace of the members the Workspace had when it was switched on ends: 7 days after
+   * `secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a requirement.
+   */
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+};
+
+/**
  * Proof of the User's password (or a fresh provider login or Passkey check), for starting an enrollment
  */
 export type SiteSecondFactorStartInput = {
@@ -19528,7 +19476,8 @@ export type SiteSendingWindowForecastInput = {
 };
 
 /**
- * Turn confirmed opt-in on or off (ADR 0013)
+ * Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
+ * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.
  */
 export type SiteSetConfirmedOptInInput = {
   /**
@@ -19548,141 +19497,13 @@ export type SiteSetConfirmedOptInInput = {
    */
   statesConsent?: boolean;
   /**
-   * The resource's `id` as read: taken and ignored
+   * Set up the confirmation email
    */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
+  confirmationEmail?: SiteUpdateConfirmationEmailInput;
   /**
    * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
    */
   consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -19719,138 +19540,6 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   engagementTrackingDefault: EngagementTrackingDecision;
   /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -19872,134 +19561,6 @@ export type SiteSetLinkIdentityInput = {
    */
   linkIdentityHosts: Array<LinkIdentityHost>;
   /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -20010,138 +19571,6 @@ export type SiteSetLinkIdentityInput = {
  */
 export type SiteSetTrackerConsentInput = {
   requireTrackerConsent: boolean;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -21079,6 +20508,20 @@ export type SiteTopicResource = {
 };
 
 /**
+ * Whether the browser tracker requires consent (ADR 0296)
+ */
+export type SiteTrackerConsentResource = {
+  /**
+   * Require an explicit site grant before browser tracking
+   */
+  requireTrackerConsent: boolean;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+};
+
+/**
  * A tracking item as received, including unsuccessful submissions (ADR 0199).
  */
 export type SiteTrackingAttempt = {
@@ -21318,10 +20761,6 @@ export type SiteUpdateConfirmationEmailInput = {
    * The resource's `defaults` as read: taken and ignored
    */
   defaults?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
 };
 
 /**
@@ -22245,6 +21684,12 @@ export type SiteUpdateWorkspaceInput = {
    */
   postalAddress?: PostalAddressInput | null;
   /**
+   * An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is
+   * valid, and omitted or as read keeps it. Another zone than the stored one needs the Permission
+   * `workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it.
+   */
+  timezone?: TimeZoneName;
+  /**
    * The resource's `id` as read: taken and ignored
    */
   id?: unknown;
@@ -22252,10 +21697,6 @@ export type SiteUpdateWorkspaceInput = {
    * The resource's `collectKey` as read: taken and ignored
    */
   collectKey?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
   /**
    * The resource's `consentStatement` as read: taken and ignored
    */
@@ -22744,152 +22185,6 @@ export type SiteWorkspaceResource = {
    * The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it
    */
   revision: Revision;
-};
-
-/**
- * Set the Workspace time zone
- */
-export type SiteWorkspaceTimezoneInput = {
-  /**
-   * An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid
-   */
-  timezone: TimeZoneName;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
 };
 
 /**
@@ -28026,6 +27321,68 @@ export type SiteAuthVerificationEmailsCreateResponses = {
 
 export type SiteAuthVerificationEmailsCreateResponse = SiteAuthVerificationEmailsCreateResponses[keyof SiteAuthVerificationEmailsCreateResponses];
 
+export type SiteWorkspaceDeletionsListData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/workspace-deletions';
+};
+
+export type SiteWorkspaceDeletionsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspaceDeletionsListError = SiteWorkspaceDeletionsListErrors[keyof SiteWorkspaceDeletionsListErrors];
+
+export type SiteWorkspaceDeletionsListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteDeletedWorkspaceResource>;
+};
+
+export type SiteWorkspaceDeletionsListResponse = SiteWorkspaceDeletionsListResponses[keyof SiteWorkspaceDeletionsListResponses];
+
+export type SiteWorkspaceDeletionsRestoreData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspace-deletions/{workspaceId}';
+};
+
+export type SiteWorkspaceDeletionsRestoreErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspaceDeletionsRestoreError = SiteWorkspaceDeletionsRestoreErrors[keyof SiteWorkspaceDeletionsRestoreErrors];
+
+export type SiteWorkspaceDeletionsRestoreResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteWorkspaceResource;
+};
+
+export type SiteWorkspaceDeletionsRestoreResponse = SiteWorkspaceDeletionsRestoreResponses[keyof SiteWorkspaceDeletionsRestoreResponses];
+
 export type SiteWorkspacesListData = {
   body?: never;
   path?: never;
@@ -28086,46 +27443,16 @@ export type SiteWorkspacesCreateResponses = {
 
 export type SiteWorkspacesCreateResponse = SiteWorkspacesCreateResponses[keyof SiteWorkspacesCreateResponses];
 
-export type SiteWorkspacesListDeletedData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/workspaces/deleted';
-};
-
-export type SiteWorkspacesListDeletedErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesListDeletedError = SiteWorkspacesListDeletedErrors[keyof SiteWorkspacesListDeletedErrors];
-
-export type SiteWorkspacesListDeletedResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: Array<SiteDeletedWorkspaceResource>;
-};
-
-export type SiteWorkspacesListDeletedResponse = SiteWorkspacesListDeletedResponses[keyof SiteWorkspacesListDeletedResponses];
-
-export type SiteWorkspacesRestoreData = {
+export type SiteWorkspacesDeleteData = {
   body?: never;
   path: {
-    deletedWorkspaceId: EntityId;
+    workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/deleted/{deletedWorkspaceId}/restore';
+  url: '/workspaces/{workspaceId}';
 };
 
-export type SiteWorkspacesRestoreErrors = {
+export type SiteWorkspacesDeleteErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -28137,16 +27464,16 @@ export type SiteWorkspacesRestoreErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesRestoreError = SiteWorkspacesRestoreErrors[keyof SiteWorkspacesRestoreErrors];
+export type SiteWorkspacesDeleteError = SiteWorkspacesDeleteErrors[keyof SiteWorkspacesDeleteErrors];
 
-export type SiteWorkspacesRestoreResponses = {
+export type SiteWorkspacesDeleteResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteDeletedWorkspaceResource;
 };
 
-export type SiteWorkspacesRestoreResponse = SiteWorkspacesRestoreResponses[keyof SiteWorkspacesRestoreResponses];
+export type SiteWorkspacesDeleteResponse = SiteWorkspacesDeleteResponses[keyof SiteWorkspacesDeleteResponses];
 
 export type SiteWorkspacesGetData = {
   body?: never;
@@ -28212,16 +27539,16 @@ export type SiteWorkspacesUpdateResponses = {
 
 export type SiteWorkspacesUpdateResponse = SiteWorkspacesUpdateResponses[keyof SiteWorkspacesUpdateResponses];
 
-export type SiteWorkspacesAccountLinkData = {
+export type SiteWorkspacesMintAccountLinkTokenData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/account-link';
+  url: '/workspaces/{workspaceId}/account-link-tokens';
 };
 
-export type SiteWorkspacesAccountLinkErrors = {
+export type SiteWorkspacesMintAccountLinkTokenErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -28233,16 +27560,16 @@ export type SiteWorkspacesAccountLinkErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesAccountLinkError = SiteWorkspacesAccountLinkErrors[keyof SiteWorkspacesAccountLinkErrors];
+export type SiteWorkspacesMintAccountLinkTokenError = SiteWorkspacesMintAccountLinkTokenErrors[keyof SiteWorkspacesMintAccountLinkTokenErrors];
 
-export type SiteWorkspacesAccountLinkResponses = {
+export type SiteWorkspacesMintAccountLinkTokenResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteAccountLinkResource;
 };
 
-export type SiteWorkspacesAccountLinkResponse = SiteWorkspacesAccountLinkResponses[keyof SiteWorkspacesAccountLinkResponses];
+export type SiteWorkspacesMintAccountLinkTokenResponse = SiteWorkspacesMintAccountLinkTokenResponses[keyof SiteWorkspacesMintAccountLinkTokenResponses];
 
 export type SiteAgentConnectionsListData = {
   body?: never;
@@ -30518,16 +29845,16 @@ export type SiteCapturedMessagesGetResponses = {
 
 export type SiteCapturedMessagesGetResponse = SiteCapturedMessagesGetResponses[keyof SiteCapturedMessagesGetResponses];
 
-export type SiteWorkspacesGetConfirmationEmailData = {
+export type SiteWorkspacesGetConfirmedOptInData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/confirmation-email';
+  url: '/workspaces/{workspaceId}/confirmed-opt-in';
 };
 
-export type SiteWorkspacesGetConfirmationEmailErrors = {
+export type SiteWorkspacesGetConfirmedOptInErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -30539,48 +29866,16 @@ export type SiteWorkspacesGetConfirmationEmailErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesGetConfirmationEmailError = SiteWorkspacesGetConfirmationEmailErrors[keyof SiteWorkspacesGetConfirmationEmailErrors];
+export type SiteWorkspacesGetConfirmedOptInError = SiteWorkspacesGetConfirmedOptInErrors[keyof SiteWorkspacesGetConfirmedOptInErrors];
 
-export type SiteWorkspacesGetConfirmationEmailResponses = {
+export type SiteWorkspacesGetConfirmedOptInResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteConfirmationEmailResource;
+  200: SiteConfirmedOptInResource;
 };
 
-export type SiteWorkspacesGetConfirmationEmailResponse = SiteWorkspacesGetConfirmationEmailResponses[keyof SiteWorkspacesGetConfirmationEmailResponses];
-
-export type SiteWorkspacesUpdateConfirmationEmailData = {
-  body: SiteUpdateConfirmationEmailInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/confirmation-email';
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailError = SiteWorkspacesUpdateConfirmationEmailErrors[keyof SiteWorkspacesUpdateConfirmationEmailErrors];
-
-export type SiteWorkspacesUpdateConfirmationEmailResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteConfirmationEmailResource;
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailResponse = SiteWorkspacesUpdateConfirmationEmailResponses[keyof SiteWorkspacesUpdateConfirmationEmailResponses];
+export type SiteWorkspacesGetConfirmedOptInResponse = SiteWorkspacesGetConfirmedOptInResponses[keyof SiteWorkspacesGetConfirmedOptInResponses];
 
 export type SiteWorkspacesSetConfirmedOptInData = {
   body: SiteSetConfirmedOptInInput;
@@ -30609,7 +29904,7 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteConfirmedOptInResource;
 };
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
@@ -31429,7 +30724,7 @@ export type SiteWorkspacesStateConsentData = {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/consent-statement';
+  url: '/workspaces/{workspaceId}/consent-statements';
 };
 
 export type SiteWorkspacesStateConsentErrors = {
@@ -31450,7 +30745,7 @@ export type SiteWorkspacesStateConsentResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteConsentStatement;
 };
 
 export type SiteWorkspacesStateConsentResponse = SiteWorkspacesStateConsentResponses[keyof SiteWorkspacesStateConsentResponses];
@@ -32901,38 +32196,6 @@ export type SiteDataSourcesListResponses = {
 
 export type SiteDataSourcesListResponse = SiteDataSourcesListResponses[keyof SiteDataSourcesListResponses];
 
-export type SiteWorkspacesDeleteData = {
-  body: SiteDeleteWorkspaceInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/delete';
-};
-
-export type SiteWorkspacesDeleteErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesDeleteError = SiteWorkspacesDeleteErrors[keyof SiteWorkspacesDeleteErrors];
-
-export type SiteWorkspacesDeleteResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteDeletedWorkspaceResource;
-};
-
-export type SiteWorkspacesDeleteResponse = SiteWorkspacesDeleteResponses[keyof SiteWorkspacesDeleteResponses];
-
 export type SiteDomainJoinGetData = {
   body?: never;
   path: {
@@ -33185,6 +32448,38 @@ export type SiteEmailPreviewRenderResponses = {
 
 export type SiteEmailPreviewRenderResponse = SiteEmailPreviewRenderResponses[keyof SiteEmailPreviewRenderResponses];
 
+export type SiteWorkspacesGetEngagementTrackingDefaultData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/engagement-tracking-default';
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultError = SiteWorkspacesGetEngagementTrackingDefaultErrors[keyof SiteWorkspacesGetEngagementTrackingDefaultErrors];
+
+export type SiteWorkspacesGetEngagementTrackingDefaultResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEngagementTrackingDefaultResource;
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultResponse = SiteWorkspacesGetEngagementTrackingDefaultResponses[keyof SiteWorkspacesGetEngagementTrackingDefaultResponses];
+
 export type SiteWorkspacesSetEngagementTrackingDefaultData = {
   body: SiteSetEngagementTrackingDefaultInput;
   path: {
@@ -33212,7 +32507,7 @@ export type SiteWorkspacesSetEngagementTrackingDefaultResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteEngagementTrackingDefaultResource;
 };
 
 export type SiteWorkspacesSetEngagementTrackingDefaultResponse = SiteWorkspacesSetEngagementTrackingDefaultResponses[keyof SiteWorkspacesSetEngagementTrackingDefaultResponses];
@@ -34806,16 +34101,16 @@ export type SiteJoinLinkCreateResponses = {
 
 export type SiteJoinLinkCreateResponse = SiteJoinLinkCreateResponses[keyof SiteJoinLinkCreateResponses];
 
-export type SiteWorkspacesLeaveData = {
+export type SiteWorkspacesGetLinkIdentityData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/leave';
+  url: '/workspaces/{workspaceId}/link-identity';
 };
 
-export type SiteWorkspacesLeaveErrors = {
+export type SiteWorkspacesGetLinkIdentityErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -34827,16 +34122,16 @@ export type SiteWorkspacesLeaveErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesLeaveError = SiteWorkspacesLeaveErrors[keyof SiteWorkspacesLeaveErrors];
+export type SiteWorkspacesGetLinkIdentityError = SiteWorkspacesGetLinkIdentityErrors[keyof SiteWorkspacesGetLinkIdentityErrors];
 
-export type SiteWorkspacesLeaveResponses = {
+export type SiteWorkspacesGetLinkIdentityResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * The request has succeeded.
    */
-  204: void;
+  200: SiteLinkIdentityResource;
 };
 
-export type SiteWorkspacesLeaveResponse = SiteWorkspacesLeaveResponses[keyof SiteWorkspacesLeaveResponses];
+export type SiteWorkspacesGetLinkIdentityResponse = SiteWorkspacesGetLinkIdentityResponses[keyof SiteWorkspacesGetLinkIdentityResponses];
 
 export type SiteWorkspacesSetLinkIdentityData = {
   body: SiteSetLinkIdentityInput;
@@ -34865,7 +34160,7 @@ export type SiteWorkspacesSetLinkIdentityResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteLinkIdentityResource;
 };
 
 export type SiteWorkspacesSetLinkIdentityResponse = SiteWorkspacesSetLinkIdentityResponses[keyof SiteWorkspacesSetLinkIdentityResponses];
@@ -34940,6 +34235,38 @@ export type SiteLiveEventsListResponses = {
 };
 
 export type SiteLiveEventsListResponse = SiteLiveEventsListResponses[keyof SiteLiveEventsListResponses];
+
+export type SiteWorkspacesLeaveData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/membership';
+};
+
+export type SiteWorkspacesLeaveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesLeaveError = SiteWorkspacesLeaveErrors[keyof SiteWorkspacesLeaveErrors];
+
+export type SiteWorkspacesLeaveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteWorkspacesLeaveResponse = SiteWorkspacesLeaveResponses[keyof SiteWorkspacesLeaveResponses];
 
 export type SiteMembershipsListData = {
   body?: never;
@@ -36555,10 +35882,42 @@ export type SiteWorkspacesLiftSecondFactorRequirementResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteSecondFactorRequirementResource;
 };
 
 export type SiteWorkspacesLiftSecondFactorRequirementResponse = SiteWorkspacesLiftSecondFactorRequirementResponses[keyof SiteWorkspacesLiftSecondFactorRequirementResponses];
+
+export type SiteWorkspacesGetSecondFactorRequirementData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/second-factor-requirement';
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementError = SiteWorkspacesGetSecondFactorRequirementErrors[keyof SiteWorkspacesGetSecondFactorRequirementErrors];
+
+export type SiteWorkspacesGetSecondFactorRequirementResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSecondFactorRequirementResource;
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementResponse = SiteWorkspacesGetSecondFactorRequirementResponses[keyof SiteWorkspacesGetSecondFactorRequirementResponses];
 
 export type SiteWorkspacesRequireSecondFactorData = {
   body: SiteRequireSecondFactorInput;
@@ -36587,7 +35946,7 @@ export type SiteWorkspacesRequireSecondFactorResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteSecondFactorRequirementResource;
 };
 
 export type SiteWorkspacesRequireSecondFactorResponse = SiteWorkspacesRequireSecondFactorResponses[keyof SiteWorkspacesRequireSecondFactorResponses];
@@ -38458,38 +37817,6 @@ export type SiteTemplatesUpdateResponses = {
 
 export type SiteTemplatesUpdateResponse = SiteTemplatesUpdateResponses[keyof SiteTemplatesUpdateResponses];
 
-export type SiteWorkspacesSetTimezoneData = {
-  body: SiteWorkspaceTimezoneInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/timezone';
-};
-
-export type SiteWorkspacesSetTimezoneErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesSetTimezoneError = SiteWorkspacesSetTimezoneErrors[keyof SiteWorkspacesSetTimezoneErrors];
-
-export type SiteWorkspacesSetTimezoneResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteWorkspaceResource;
-};
-
-export type SiteWorkspacesSetTimezoneResponse = SiteWorkspacesSetTimezoneResponses[keyof SiteWorkspacesSetTimezoneResponses];
-
 export type SiteTokensListData = {
   body?: never;
   path: {
@@ -38912,6 +38239,38 @@ export type SiteTopicsUnarchiveResponses = {
 
 export type SiteTopicsUnarchiveResponse = SiteTopicsUnarchiveResponses[keyof SiteTopicsUnarchiveResponses];
 
+export type SiteWorkspacesGetTrackerConsentData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/tracker-consent';
+};
+
+export type SiteWorkspacesGetTrackerConsentErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetTrackerConsentError = SiteWorkspacesGetTrackerConsentErrors[keyof SiteWorkspacesGetTrackerConsentErrors];
+
+export type SiteWorkspacesGetTrackerConsentResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTrackerConsentResource;
+};
+
+export type SiteWorkspacesGetTrackerConsentResponse = SiteWorkspacesGetTrackerConsentResponses[keyof SiteWorkspacesGetTrackerConsentResponses];
+
 export type SiteWorkspacesSetTrackerConsentData = {
   body: SiteSetTrackerConsentInput;
   path: {
@@ -38939,7 +38298,7 @@ export type SiteWorkspacesSetTrackerConsentResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteTrackerConsentResource;
 };
 
 export type SiteWorkspacesSetTrackerConsentResponse = SiteWorkspacesSetTrackerConsentResponses[keyof SiteWorkspacesSetTrackerConsentResponses];
