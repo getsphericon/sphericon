@@ -140,19 +140,6 @@ func (m *Module) takes(ctx context.Context, provider providers.ID) ([]providerca
 	return all[provider], nil
 }
 
-// adapterFits refuses an adapter the Provider's manifest does not list, on the adapter field.
-func (m *Module) adapterFits(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) error {
-	takes, err := m.takes(ctx, provider)
-	if err != nil {
-		return err
-	}
-	if !slices.ContainsFunc(takes, func(a providercatalog.InboundAdapter) bool { return a.Name == string(adapter) }) {
-		return refuse(validation.Nested(fieldname.Inbound, adapterSetting), i18n.ErrorsInboundAdapterNotTaken,
-			map[string]any{"Adapter": string(adapter)})
-	}
-	return nil
-}
-
 // adapterSetting is the name of the field that holds the adapter in a refusal.
 const adapterSetting = "adapter"
 

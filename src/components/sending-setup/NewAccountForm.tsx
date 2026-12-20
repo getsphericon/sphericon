@@ -107,9 +107,7 @@ export function NewAccountForm({
   const defaultValues: NewAccountValues = {
     name: accountNameFor(provider.displayName, accountNames),
     authorization: schemaDefaults(accountSchema),
-    sender: channel
-      ? blankSenderOn(provider, tile, channel)
-      : blankFirstSender('connectedSmtp', ''),
+    sender: channel ? blankSenderOn(provider, tile, channel) : blankFirstSender('connectedSms', ''),
   }
   const form = useAppForm({
     defaultValues,

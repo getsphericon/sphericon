@@ -3773,8 +3773,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "addSes": "Connect an SES account",
-        "addSmtp": "Connect an SMTP, Mailgun or Postmark account",
         "addTelegram": "Connect a Telegram bot",
         "addVonage": "Connect an SMS account",
         "back": "Back",
@@ -4103,13 +4101,7 @@ export default interface Resources {
           "skip": "Skip delivery notifications"
         },
         "fields": {
-          "configurationSet": "Configuration set",
-          "configurationSetHint": "Optional: up to 64 letters, digits, hyphens and underscores. The SES configuration set every message names, to send through your dedicated IP pool; empty sends through the account’s default pool.",
           "connection": "Connection",
-          "from": "From address",
-          "fromHint": "The address people see as the sender. Use one on a domain your provider has verified.",
-          "fromName": "From name",
-          "fromNameHint": "The name shown beside the address, such as your company or product.",
           "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
@@ -4152,7 +4144,6 @@ export default interface Resources {
           },
           "cancel": "Cancel",
           "description": "Set the limits of your provider account, so a large send does not trip them. Leave a field blank for no limit.",
-          "descriptionRequired": "Set the limits of your provider account, so a large send does not trip them. An SES-compatible service cannot report them, so both are required.",
           "edit": "Provider limit",
           "editTitle": "Provider limit: {{name}}",
           "hint": "Blank means no limit",

@@ -34,8 +34,6 @@ export function SenderConnections({
     )
     .map((connection) => ({ value: connection.id, label: connection.name }))
   const connectLabels: Record<ConnectTile, string> = {
-    connectedSes: t(($) => $.settings.connections.addSes),
-    connectedSmtp: t(($) => $.settings.connections.addSmtp),
     connectedSms: t(($) => $.settings.connections.addVonage),
     connectedTelegram: t(($) => $.settings.connections.addTelegram),
   }

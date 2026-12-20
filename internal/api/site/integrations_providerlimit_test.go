@@ -1,9 +1,7 @@
 package site_test
 
 import (
-	"maps"
 	"net/http"
-	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -123,91 +121,14 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaSesID)])
 }
 
-// refusedFields is the fields a 400 names.
-func refusedFields(t *testing.T, err error) []string {
-	t.Helper()
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	return slices.Sorted(maps.Keys(testhelper.FieldDetails(problem.Errors)))
-}
-
-// An SES-compatible service needs both Provider limit values (ADR 0067): a create without
-// either is refused and names the missing one.
-func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-
-	for name, tc := range map[string]struct {
-		in      siteapi.SiteCreateIntegrationInput
-		missing []string
-	}{
-		"neither": {siteapi.SiteCreateIntegrationInput{}, []string{"/maxPerDay", "/maxPerSecond"}},
-		"no daily": {siteapi.SiteCreateIntegrationInput{
-			MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		}, []string{"/maxPerDay"}},
-		"null per second": {siteapi.SiteCreateIntegrationInput{
-			MaxPerSecond: siteapi.OptNilMaxPerSecond{Set: true, Null: true},
-			MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-		}, []string{"/maxPerSecond"}},
-	} {
-		t.Run(name, func(t *testing.T) {
-			in := tc.in
-			in.Name, in.Config = siteapi.NewOptName("Custom SES"), sesInput(t, c, "https://email.example.com")
-			_, err := c.SiteIntegrationsCreate(t.Context(), &in, params)
-			fields := refusedFields(t, err)
-			assert.Equal(t, tc.missing, fields)
-		})
-	}
-
-	_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, params)
-	require.NoError(t, err, "both values: saved")
-}
-
-// An edit is judged by what it leaves: an SES-compatible service cannot lose either value, and
-// another edit passes.
-func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
-	}, params)
-	dayMissing := refusedFields(t, err)
-	assert.Equal(t, []string{"/maxPerDay"}, dayMissing)
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		MaxPerSecond: siteapi.OptNilMaxPerSecond{Set: true, Null: true},
-	}, params)
-	secondMissing := refusedFields(t, err)
-	assert.Equal(t, []string{"/maxPerSecond"}, secondMissing)
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES (prod)"),
-	}, params)
-	require.NoError(t, err, "the stored values still apply")
-}
-
-// The create form sends no adapter for an SES-compatible service: it is saved with none, to be
+// The create form sends no adapter for an SES sender: it is saved with none, to be
 // chosen when the Integration is edited (ADR 0232).
-func TestSiteIntegrationsSesCompatibleSavesWithoutAnAdapter(t *testing.T) {
+func TestSiteIntegrationsSESSavesWithoutAnAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
+		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, ""),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

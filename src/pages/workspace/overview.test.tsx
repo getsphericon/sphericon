@@ -29,6 +29,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  genericEmailConfig,
   attentionItem,
   broadcastSummary,
   emailIntegration,
@@ -196,12 +197,7 @@ const pending = { completedAt: null, dismissed: false, senders: [pendingSender] 
 
 test('Continue setup on Overview opens the account page of a pending sender', async () => {
   const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: testId(10),
-      from: 'news@acme.com',
-      fromName: '',
-    },
+    config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
@@ -235,12 +231,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
 
 test('Continue setup links to the account page from its first render', async () => {
   const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: testId(10),
-      from: 'news@acme.com',
-      fromName: '',
-    },
+    config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
@@ -265,7 +256,9 @@ test('Continue setup links to the account page from its first render', async () 
 })
 
 test('a sender with no Connection has no account page: Continue setup opens the Provider page', async () => {
-  const bare = emailIntegration(pendingSender.id, pendingSender.name)
+  const bare = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: genericEmailConfig(undefined, 'news@acme.com'),
+  })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
     handleSiteWorkspacesList({

@@ -1289,15 +1289,6 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.ConnectedSesConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
-		}}, nil
-	case externalapi.ConnectedSmtpConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
 	case externalapi.GenericConfigInputIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	case externalapi.ConnectedTelegramConfigInputIntegrationConfigInputSum:
@@ -1313,15 +1304,6 @@ func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigI
 	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
 		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), Settings: cfg.Settings}}, nil
-	case externalapi.ConnectedSesConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
-			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
-		}}, nil
-	case externalapi.ConnectedSmtpConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.ConnectedSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
 	case externalapi.GenericConfigInputCreateIntegrationConfigInputSum:
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
 	case externalapi.ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:

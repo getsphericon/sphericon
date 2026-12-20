@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // An Integration is read with its config and Inbound adapter without a secret, the hook URL its provider
@@ -25,9 +26,10 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.IntegrationAcmeSesID), v.Row.ID)
-	assert.Equal(t, &integrations.RedactedSES{
-		Region: "eu-west-1", From: "hello@codebasics.dev", AccessKeyIDLast4: "MPLE",
-	}, v.Config.SES, "the access key id shows its last four characters, the secret key nothing")
+	require.NotNil(t, v.Config.Generic)
+	assert.Equal(t, providers.SES.ID(), v.Config.Generic.ProviderID)
+	assert.Equal(t, map[string]string{"from": "hello@codebasics.dev"}, v.Config.Generic.Values, "the sender shows its settings, the credentials stay with the Connection")
+	assert.Equal(t, "hello@codebasics.dev", v.Config.Generic.Address, "a sender is shown by the field its use schema names")
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmeses", v.HookURL)
 	require.NotNil(t, v.Inbound, "the SES Integration reads its callbacks with an SES adapter")
 	assert.Equal(t, inbound.Settings{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
@@ -57,7 +59,7 @@ func TestListAndAllShowEveryIntegrationAsItsView(t *testing.T) {
 	byID := lo.KeyBy(all, func(v integrations.View) int64 { return v.Row.ID })
 	require.Contains(t, byID, int64(fixtures.IntegrationAcmeDefaultID))
 	smtp := byID[fixtures.IntegrationAcmeDefaultID]
-	assert.Equal(t, "127.0.0.1", smtp.Config.SMTP.Host)
+	assert.Equal(t, "hello@codebasics.dev", smtp.Config.Generic.Address)
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmedefault", smtp.HookURL)
 	assert.Equal(t, 2, smtp.ProviderLimit.Sent24h, "the usage of each Integration, read once for the list")
 	assert.Equal(t, 1, byID[fixtures.IntegrationAcmeSesID].ProviderLimit.Sent24h)

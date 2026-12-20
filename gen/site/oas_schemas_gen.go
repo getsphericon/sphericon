@@ -25085,8 +25085,6 @@ type EditableSenderConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                           EditableSenderConfigSumType
 	EditableGenericSenderSettings  EditableGenericSenderSettings
-	EditableSmtpSenderSettings     EditableSmtpSenderSettings
-	EditableSesSenderSettings      EditableSesSenderSettings
 	EditableSmsSenderSettings      EditableSmsSenderSettings
 	EditableTelegramSenderSettings EditableTelegramSenderSettings
 }
@@ -25097,8 +25095,6 @@ type EditableSenderConfigSumType string
 // Possible values for EditableSenderConfigSumType.
 const (
 	EditableGenericSenderSettingsEditableSenderConfigSum  EditableSenderConfigSumType = "generic"
-	EditableSmtpSenderSettingsEditableSenderConfigSum     EditableSenderConfigSumType = "connectedSmtp"
-	EditableSesSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSes"
 	EditableSmsSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSms"
 	EditableTelegramSenderSettingsEditableSenderConfigSum EditableSenderConfigSumType = "connectedTelegram"
 )
@@ -25106,16 +25102,6 @@ const (
 // IsEditableGenericSenderSettings reports whether EditableSenderConfigSum is EditableGenericSenderSettings.
 func (s EditableSenderConfigSum) IsEditableGenericSenderSettings() bool {
 	return s.Type == EditableGenericSenderSettingsEditableSenderConfigSum
-}
-
-// IsEditableSmtpSenderSettings reports whether EditableSenderConfigSum is EditableSmtpSenderSettings.
-func (s EditableSenderConfigSum) IsEditableSmtpSenderSettings() bool {
-	return s.Type == EditableSmtpSenderSettingsEditableSenderConfigSum
-}
-
-// IsEditableSesSenderSettings reports whether EditableSenderConfigSum is EditableSesSenderSettings.
-func (s EditableSenderConfigSum) IsEditableSesSenderSettings() bool {
-	return s.Type == EditableSesSenderSettingsEditableSenderConfigSum
 }
 
 // IsEditableSmsSenderSettings reports whether EditableSenderConfigSum is EditableSmsSenderSettings.
@@ -25146,48 +25132,6 @@ func (s EditableSenderConfigSum) GetEditableGenericSenderSettings() (v EditableG
 func NewEditableGenericSenderSettingsEditableSenderConfigSum(v EditableGenericSenderSettings) EditableSenderConfigSum {
 	var s EditableSenderConfigSum
 	s.SetEditableGenericSenderSettings(v)
-	return s
-}
-
-// SetEditableSmtpSenderSettings sets EditableSenderConfigSum to EditableSmtpSenderSettings.
-func (s *EditableSenderConfigSum) SetEditableSmtpSenderSettings(v EditableSmtpSenderSettings) {
-	s.Type = EditableSmtpSenderSettingsEditableSenderConfigSum
-	s.EditableSmtpSenderSettings = v
-}
-
-// GetEditableSmtpSenderSettings returns EditableSmtpSenderSettings and true boolean if EditableSenderConfigSum is EditableSmtpSenderSettings.
-func (s EditableSenderConfigSum) GetEditableSmtpSenderSettings() (v EditableSmtpSenderSettings, ok bool) {
-	if !s.IsEditableSmtpSenderSettings() {
-		return v, false
-	}
-	return s.EditableSmtpSenderSettings, true
-}
-
-// NewEditableSmtpSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableSmtpSenderSettings.
-func NewEditableSmtpSenderSettingsEditableSenderConfigSum(v EditableSmtpSenderSettings) EditableSenderConfigSum {
-	var s EditableSenderConfigSum
-	s.SetEditableSmtpSenderSettings(v)
-	return s
-}
-
-// SetEditableSesSenderSettings sets EditableSenderConfigSum to EditableSesSenderSettings.
-func (s *EditableSenderConfigSum) SetEditableSesSenderSettings(v EditableSesSenderSettings) {
-	s.Type = EditableSesSenderSettingsEditableSenderConfigSum
-	s.EditableSesSenderSettings = v
-}
-
-// GetEditableSesSenderSettings returns EditableSesSenderSettings and true boolean if EditableSenderConfigSum is EditableSesSenderSettings.
-func (s EditableSenderConfigSum) GetEditableSesSenderSettings() (v EditableSesSenderSettings, ok bool) {
-	if !s.IsEditableSesSenderSettings() {
-		return v, false
-	}
-	return s.EditableSesSenderSettings, true
-}
-
-// NewEditableSesSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableSesSenderSettings.
-func NewEditableSesSenderSettingsEditableSenderConfigSum(v EditableSesSenderSettings) EditableSenderConfigSum {
-	var s EditableSenderConfigSum
-	s.SetEditableSesSenderSettings(v)
 	return s
 }
 
@@ -25246,99 +25190,6 @@ func (s *EditableSenderSettings) GetConfig() EditableSenderConfig {
 // SetConfig sets the value of Config.
 func (s *EditableSenderSettings) SetConfig(val EditableSenderConfig) {
 	s.Config = val
-}
-
-// Ref: #/components/schemas/EditableSesSenderSettings
-type EditableSesSenderSettings struct {
-	Kind             EditableSesSenderSettingsKind `json:"kind"`
-	ConnectionId     EntityId                      `json:"connectionId"`
-	From             EmailAddress                  `json:"from"`
-	FromName         string                        `json:"fromName"`
-	ConfigurationSet SiteSesConfigurationSet       `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *EditableSesSenderSettings) GetKind() EditableSesSenderSettingsKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *EditableSesSenderSettings) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *EditableSesSenderSettings) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *EditableSesSenderSettings) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *EditableSesSenderSettings) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *EditableSesSenderSettings) SetKind(val EditableSesSenderSettingsKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *EditableSesSenderSettings) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *EditableSesSenderSettings) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *EditableSesSenderSettings) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *EditableSesSenderSettings) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type EditableSesSenderSettingsKind string
-
-const (
-	EditableSesSenderSettingsKindConnectedSes EditableSesSenderSettingsKind = "connectedSes"
-)
-
-// AllValues returns all EditableSesSenderSettingsKind values.
-func (EditableSesSenderSettingsKind) AllValues() []EditableSesSenderSettingsKind {
-	return []EditableSesSenderSettingsKind{
-		EditableSesSenderSettingsKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EditableSesSenderSettingsKind) MarshalText() ([]byte, error) {
-	switch s {
-	case EditableSesSenderSettingsKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EditableSesSenderSettingsKind) UnmarshalText(data []byte) error {
-	switch EditableSesSenderSettingsKind(data) {
-	case EditableSesSenderSettingsKindConnectedSes:
-		*s = EditableSesSenderSettingsKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/EditableSmsSenderSettings
@@ -25406,88 +25257,6 @@ func (s *EditableSmsSenderSettingsKind) UnmarshalText(data []byte) error {
 	switch EditableSmsSenderSettingsKind(data) {
 	case EditableSmsSenderSettingsKindConnectedSms:
 		*s = EditableSmsSenderSettingsKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/EditableSmtpSenderSettings
-type EditableSmtpSenderSettings struct {
-	Kind         EditableSmtpSenderSettingsKind `json:"kind"`
-	ConnectionId EntityId                       `json:"connectionId"`
-	From         EmailAddress                   `json:"from"`
-	FromName     string                         `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *EditableSmtpSenderSettings) GetKind() EditableSmtpSenderSettingsKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *EditableSmtpSenderSettings) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *EditableSmtpSenderSettings) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *EditableSmtpSenderSettings) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *EditableSmtpSenderSettings) SetKind(val EditableSmtpSenderSettingsKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *EditableSmtpSenderSettings) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *EditableSmtpSenderSettings) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *EditableSmtpSenderSettings) SetFromName(val string) {
-	s.FromName = val
-}
-
-type EditableSmtpSenderSettingsKind string
-
-const (
-	EditableSmtpSenderSettingsKindConnectedSmtp EditableSmtpSenderSettingsKind = "connectedSmtp"
-)
-
-// AllValues returns all EditableSmtpSenderSettingsKind values.
-func (EditableSmtpSenderSettingsKind) AllValues() []EditableSmtpSenderSettingsKind {
-	return []EditableSmtpSenderSettingsKind{
-		EditableSmtpSenderSettingsKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EditableSmtpSenderSettingsKind) MarshalText() ([]byte, error) {
-	switch s {
-	case EditableSmtpSenderSettingsKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EditableSmtpSenderSettingsKind) UnmarshalText(data []byte) error {
-	switch EditableSmtpSenderSettingsKind(data) {
-	case EditableSmtpSenderSettingsKindConnectedSmtp:
-		*s = EditableSmtpSenderSettingsKindConnectedSmtp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -32538,8 +32307,6 @@ func (s *FirstSenderConfigInput) SetOneOf(val FirstSenderConfigInputSum) {
 type FirstSenderConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                      FirstSenderConfigInputSumType
-	FirstSenderSmtpConfig     FirstSenderSmtpConfig
-	FirstSenderSesConfig      FirstSenderSesConfig
 	FirstSenderSmsConfig      FirstSenderSmsConfig
 	FirstSenderTelegramConfig FirstSenderTelegramConfig
 	FirstSenderGenericConfig  FirstSenderGenericConfig
@@ -32550,22 +32317,10 @@ type FirstSenderConfigInputSumType string
 
 // Possible values for FirstSenderConfigInputSumType.
 const (
-	FirstSenderSmtpConfigFirstSenderConfigInputSum     FirstSenderConfigInputSumType = "connectedSmtp"
-	FirstSenderSesConfigFirstSenderConfigInputSum      FirstSenderConfigInputSumType = "connectedSes"
 	FirstSenderSmsConfigFirstSenderConfigInputSum      FirstSenderConfigInputSumType = "connectedSms"
 	FirstSenderTelegramConfigFirstSenderConfigInputSum FirstSenderConfigInputSumType = "connectedTelegram"
 	FirstSenderGenericConfigFirstSenderConfigInputSum  FirstSenderConfigInputSumType = "generic"
 )
-
-// IsFirstSenderSmtpConfig reports whether FirstSenderConfigInputSum is FirstSenderSmtpConfig.
-func (s FirstSenderConfigInputSum) IsFirstSenderSmtpConfig() bool {
-	return s.Type == FirstSenderSmtpConfigFirstSenderConfigInputSum
-}
-
-// IsFirstSenderSesConfig reports whether FirstSenderConfigInputSum is FirstSenderSesConfig.
-func (s FirstSenderConfigInputSum) IsFirstSenderSesConfig() bool {
-	return s.Type == FirstSenderSesConfigFirstSenderConfigInputSum
-}
 
 // IsFirstSenderSmsConfig reports whether FirstSenderConfigInputSum is FirstSenderSmsConfig.
 func (s FirstSenderConfigInputSum) IsFirstSenderSmsConfig() bool {
@@ -32580,48 +32335,6 @@ func (s FirstSenderConfigInputSum) IsFirstSenderTelegramConfig() bool {
 // IsFirstSenderGenericConfig reports whether FirstSenderConfigInputSum is FirstSenderGenericConfig.
 func (s FirstSenderConfigInputSum) IsFirstSenderGenericConfig() bool {
 	return s.Type == FirstSenderGenericConfigFirstSenderConfigInputSum
-}
-
-// SetFirstSenderSmtpConfig sets FirstSenderConfigInputSum to FirstSenderSmtpConfig.
-func (s *FirstSenderConfigInputSum) SetFirstSenderSmtpConfig(v FirstSenderSmtpConfig) {
-	s.Type = FirstSenderSmtpConfigFirstSenderConfigInputSum
-	s.FirstSenderSmtpConfig = v
-}
-
-// GetFirstSenderSmtpConfig returns FirstSenderSmtpConfig and true boolean if FirstSenderConfigInputSum is FirstSenderSmtpConfig.
-func (s FirstSenderConfigInputSum) GetFirstSenderSmtpConfig() (v FirstSenderSmtpConfig, ok bool) {
-	if !s.IsFirstSenderSmtpConfig() {
-		return v, false
-	}
-	return s.FirstSenderSmtpConfig, true
-}
-
-// NewFirstSenderSmtpConfigFirstSenderConfigInputSum returns new FirstSenderConfigInputSum from FirstSenderSmtpConfig.
-func NewFirstSenderSmtpConfigFirstSenderConfigInputSum(v FirstSenderSmtpConfig) FirstSenderConfigInputSum {
-	var s FirstSenderConfigInputSum
-	s.SetFirstSenderSmtpConfig(v)
-	return s
-}
-
-// SetFirstSenderSesConfig sets FirstSenderConfigInputSum to FirstSenderSesConfig.
-func (s *FirstSenderConfigInputSum) SetFirstSenderSesConfig(v FirstSenderSesConfig) {
-	s.Type = FirstSenderSesConfigFirstSenderConfigInputSum
-	s.FirstSenderSesConfig = v
-}
-
-// GetFirstSenderSesConfig returns FirstSenderSesConfig and true boolean if FirstSenderConfigInputSum is FirstSenderSesConfig.
-func (s FirstSenderConfigInputSum) GetFirstSenderSesConfig() (v FirstSenderSesConfig, ok bool) {
-	if !s.IsFirstSenderSesConfig() {
-		return v, false
-	}
-	return s.FirstSenderSesConfig, true
-}
-
-// NewFirstSenderSesConfigFirstSenderConfigInputSum returns new FirstSenderConfigInputSum from FirstSenderSesConfig.
-func NewFirstSenderSesConfigFirstSenderConfigInputSum(v FirstSenderSesConfig) FirstSenderConfigInputSum {
-	var s FirstSenderConfigInputSum
-	s.SetFirstSenderSesConfig(v)
-	return s
 }
 
 // SetFirstSenderSmsConfig sets FirstSenderConfigInputSum to FirstSenderSmsConfig.
@@ -32784,11 +32497,9 @@ type FirstSenderInput struct {
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Test inbox.
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
-	// SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
-	// except on an SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
 	MaxPerDay OptNilMaxPerDay        `json:"maxPerDay"`
 	Config    FirstSenderConfigInput `json:"config"`
 }
@@ -32854,89 +32565,6 @@ func (s *FirstSenderInput) SetConfig(val FirstSenderConfigInput) {
 }
 
 // The template for omitting properties.
-// Ref: #/components/schemas/FirstSenderSesConfig
-type FirstSenderSesConfig struct {
-	Kind             FirstSenderSesConfigKind `json:"kind"`
-	From             EmailAddress             `json:"from"`
-	FromName         string                   `json:"fromName"`
-	ConfigurationSet SiteSesConfigurationSet  `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *FirstSenderSesConfig) GetKind() FirstSenderSesConfigKind {
-	return s.Kind
-}
-
-// GetFrom returns the value of From.
-func (s *FirstSenderSesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *FirstSenderSesConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *FirstSenderSesConfig) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *FirstSenderSesConfig) SetKind(val FirstSenderSesConfigKind) {
-	s.Kind = val
-}
-
-// SetFrom sets the value of From.
-func (s *FirstSenderSesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *FirstSenderSesConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *FirstSenderSesConfig) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type FirstSenderSesConfigKind string
-
-const (
-	FirstSenderSesConfigKindConnectedSes FirstSenderSesConfigKind = "connectedSes"
-)
-
-// AllValues returns all FirstSenderSesConfigKind values.
-func (FirstSenderSesConfigKind) AllValues() []FirstSenderSesConfigKind {
-	return []FirstSenderSesConfigKind{
-		FirstSenderSesConfigKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FirstSenderSesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case FirstSenderSesConfigKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FirstSenderSesConfigKind) UnmarshalText(data []byte) error {
-	switch FirstSenderSesConfigKind(data) {
-	case FirstSenderSesConfigKindConnectedSes:
-		*s = FirstSenderSesConfigKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The template for omitting properties.
 // Ref: #/components/schemas/FirstSenderSmsConfig
 type FirstSenderSmsConfig struct {
 	Kind     FirstSenderSmsConfigKind `json:"kind"`
@@ -32991,78 +32619,6 @@ func (s *FirstSenderSmsConfigKind) UnmarshalText(data []byte) error {
 	switch FirstSenderSmsConfigKind(data) {
 	case FirstSenderSmsConfigKindConnectedSms:
 		*s = FirstSenderSmsConfigKindConnectedSms
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The template for omitting properties.
-// Ref: #/components/schemas/FirstSenderSmtpConfig
-type FirstSenderSmtpConfig struct {
-	Kind     FirstSenderSmtpConfigKind `json:"kind"`
-	From     EmailAddress              `json:"from"`
-	FromName string                    `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *FirstSenderSmtpConfig) GetKind() FirstSenderSmtpConfigKind {
-	return s.Kind
-}
-
-// GetFrom returns the value of From.
-func (s *FirstSenderSmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *FirstSenderSmtpConfig) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *FirstSenderSmtpConfig) SetKind(val FirstSenderSmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetFrom sets the value of From.
-func (s *FirstSenderSmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *FirstSenderSmtpConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-type FirstSenderSmtpConfigKind string
-
-const (
-	FirstSenderSmtpConfigKindConnectedSmtp FirstSenderSmtpConfigKind = "connectedSmtp"
-)
-
-// AllValues returns all FirstSenderSmtpConfigKind values.
-func (FirstSenderSmtpConfigKind) AllValues() []FirstSenderSmtpConfigKind {
-	return []FirstSenderSmtpConfigKind{
-		FirstSenderSmtpConfigKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FirstSenderSmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case FirstSenderSmtpConfigKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FirstSenderSmtpConfigKind) UnmarshalText(data []byte) error {
-	switch FirstSenderSmtpConfigKind(data) {
-	case FirstSenderSmtpConfigKindConnectedSmtp:
-		*s = FirstSenderSmtpConfigKindConnectedSmtp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -33414,6 +32970,92 @@ func (s *FrequencyCapInput) SetPeriodMinutes(val NilFrequencyCapPeriodMinutes) {
 type FrequencyCapMaxMessages int32
 
 type FrequencyCapPeriodMinutes int32
+
+// Ref: #/components/schemas/GenericAttachmentSettings
+type GenericAttachmentSettings struct {
+	Kind GenericAttachmentSettingsKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SiteSenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *GenericAttachmentSettings) GetKind() GenericAttachmentSettingsKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *GenericAttachmentSettings) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetChannel returns the value of Channel.
+func (s *GenericAttachmentSettings) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *GenericAttachmentSettings) GetValues() SiteSenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *GenericAttachmentSettings) SetKind(val GenericAttachmentSettingsKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *GenericAttachmentSettings) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *GenericAttachmentSettings) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *GenericAttachmentSettings) SetValues(val SiteSenderValues) {
+	s.Values = val
+}
+
+type GenericAttachmentSettingsKind string
+
+const (
+	GenericAttachmentSettingsKindGeneric GenericAttachmentSettingsKind = "generic"
+)
+
+// AllValues returns all GenericAttachmentSettingsKind values.
+func (GenericAttachmentSettingsKind) AllValues() []GenericAttachmentSettingsKind {
+	return []GenericAttachmentSettingsKind{
+		GenericAttachmentSettingsKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericAttachmentSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericAttachmentSettingsKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericAttachmentSettingsKind) UnmarshalText(data []byte) error {
+	switch GenericAttachmentSettingsKind(data) {
+	case GenericAttachmentSettingsKindGeneric:
+		*s = GenericAttachmentSettingsKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Scopes an OAuth client may be granted without any extra opt-in: the external API's read/write
 // vocabulary. Token management scopes are deliberately absent, so a connector can never mint further
@@ -65840,8 +65482,7 @@ func (s *SenderAttachmentSettings) SetOneOf(val SenderAttachmentSettingsSum) {
 type SenderAttachmentSettingsSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                       SenderAttachmentSettingsSumType
-	SmtpAttachmentSettings     SmtpAttachmentSettings
-	SesAttachmentSettings      SesAttachmentSettings
+	GenericAttachmentSettings  GenericAttachmentSettings
 	TelegramAttachmentSettings TelegramAttachmentSettings
 }
 
@@ -65850,19 +65491,13 @@ type SenderAttachmentSettingsSumType string
 
 // Possible values for SenderAttachmentSettingsSumType.
 const (
-	SmtpAttachmentSettingsSenderAttachmentSettingsSum     SenderAttachmentSettingsSumType = "connectedSmtp"
-	SesAttachmentSettingsSenderAttachmentSettingsSum      SenderAttachmentSettingsSumType = "connectedSes"
+	GenericAttachmentSettingsSenderAttachmentSettingsSum  SenderAttachmentSettingsSumType = "generic"
 	TelegramAttachmentSettingsSenderAttachmentSettingsSum SenderAttachmentSettingsSumType = "connectedTelegram"
 )
 
-// IsSmtpAttachmentSettings reports whether SenderAttachmentSettingsSum is SmtpAttachmentSettings.
-func (s SenderAttachmentSettingsSum) IsSmtpAttachmentSettings() bool {
-	return s.Type == SmtpAttachmentSettingsSenderAttachmentSettingsSum
-}
-
-// IsSesAttachmentSettings reports whether SenderAttachmentSettingsSum is SesAttachmentSettings.
-func (s SenderAttachmentSettingsSum) IsSesAttachmentSettings() bool {
-	return s.Type == SesAttachmentSettingsSenderAttachmentSettingsSum
+// IsGenericAttachmentSettings reports whether SenderAttachmentSettingsSum is GenericAttachmentSettings.
+func (s SenderAttachmentSettingsSum) IsGenericAttachmentSettings() bool {
+	return s.Type == GenericAttachmentSettingsSenderAttachmentSettingsSum
 }
 
 // IsTelegramAttachmentSettings reports whether SenderAttachmentSettingsSum is TelegramAttachmentSettings.
@@ -65870,45 +65505,24 @@ func (s SenderAttachmentSettingsSum) IsTelegramAttachmentSettings() bool {
 	return s.Type == TelegramAttachmentSettingsSenderAttachmentSettingsSum
 }
 
-// SetSmtpAttachmentSettings sets SenderAttachmentSettingsSum to SmtpAttachmentSettings.
-func (s *SenderAttachmentSettingsSum) SetSmtpAttachmentSettings(v SmtpAttachmentSettings) {
-	s.Type = SmtpAttachmentSettingsSenderAttachmentSettingsSum
-	s.SmtpAttachmentSettings = v
+// SetGenericAttachmentSettings sets SenderAttachmentSettingsSum to GenericAttachmentSettings.
+func (s *SenderAttachmentSettingsSum) SetGenericAttachmentSettings(v GenericAttachmentSettings) {
+	s.Type = GenericAttachmentSettingsSenderAttachmentSettingsSum
+	s.GenericAttachmentSettings = v
 }
 
-// GetSmtpAttachmentSettings returns SmtpAttachmentSettings and true boolean if SenderAttachmentSettingsSum is SmtpAttachmentSettings.
-func (s SenderAttachmentSettingsSum) GetSmtpAttachmentSettings() (v SmtpAttachmentSettings, ok bool) {
-	if !s.IsSmtpAttachmentSettings() {
+// GetGenericAttachmentSettings returns GenericAttachmentSettings and true boolean if SenderAttachmentSettingsSum is GenericAttachmentSettings.
+func (s SenderAttachmentSettingsSum) GetGenericAttachmentSettings() (v GenericAttachmentSettings, ok bool) {
+	if !s.IsGenericAttachmentSettings() {
 		return v, false
 	}
-	return s.SmtpAttachmentSettings, true
+	return s.GenericAttachmentSettings, true
 }
 
-// NewSmtpAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from SmtpAttachmentSettings.
-func NewSmtpAttachmentSettingsSenderAttachmentSettingsSum(v SmtpAttachmentSettings) SenderAttachmentSettingsSum {
+// NewGenericAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from GenericAttachmentSettings.
+func NewGenericAttachmentSettingsSenderAttachmentSettingsSum(v GenericAttachmentSettings) SenderAttachmentSettingsSum {
 	var s SenderAttachmentSettingsSum
-	s.SetSmtpAttachmentSettings(v)
-	return s
-}
-
-// SetSesAttachmentSettings sets SenderAttachmentSettingsSum to SesAttachmentSettings.
-func (s *SenderAttachmentSettingsSum) SetSesAttachmentSettings(v SesAttachmentSettings) {
-	s.Type = SesAttachmentSettingsSenderAttachmentSettingsSum
-	s.SesAttachmentSettings = v
-}
-
-// GetSesAttachmentSettings returns SesAttachmentSettings and true boolean if SenderAttachmentSettingsSum is SesAttachmentSettings.
-func (s SenderAttachmentSettingsSum) GetSesAttachmentSettings() (v SesAttachmentSettings, ok bool) {
-	if !s.IsSesAttachmentSettings() {
-		return v, false
-	}
-	return s.SesAttachmentSettings, true
-}
-
-// NewSesAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from SesAttachmentSettings.
-func NewSesAttachmentSettingsSenderAttachmentSettingsSum(v SesAttachmentSettings) SenderAttachmentSettingsSum {
-	var s SenderAttachmentSettingsSum
-	s.SetSesAttachmentSettings(v)
+	s.SetGenericAttachmentSettings(v)
 	return s
 }
 
@@ -67069,88 +66683,6 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	switch SentByLeafKind(data) {
 	case SentByLeafKindSentBy:
 		*s = SentByLeafKindSentBy
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/SesAttachmentSettings
-type SesAttachmentSettings struct {
-	Kind             SesAttachmentSettingsKind `json:"kind"`
-	From             EmailAddress              `json:"from"`
-	FromName         string                    `json:"fromName"`
-	ConfigurationSet SiteSesConfigurationSet   `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SesAttachmentSettings) GetKind() SesAttachmentSettingsKind {
-	return s.Kind
-}
-
-// GetFrom returns the value of From.
-func (s *SesAttachmentSettings) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SesAttachmentSettings) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesAttachmentSettings) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SesAttachmentSettings) SetKind(val SesAttachmentSettingsKind) {
-	s.Kind = val
-}
-
-// SetFrom sets the value of From.
-func (s *SesAttachmentSettings) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SesAttachmentSettings) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesAttachmentSettings) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type SesAttachmentSettingsKind string
-
-const (
-	SesAttachmentSettingsKindConnectedSes SesAttachmentSettingsKind = "connectedSes"
-)
-
-// AllValues returns all SesAttachmentSettingsKind values.
-func (SesAttachmentSettingsKind) AllValues() []SesAttachmentSettingsKind {
-	return []SesAttachmentSettingsKind{
-		SesAttachmentSettingsKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SesAttachmentSettingsKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SesAttachmentSettingsKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SesAttachmentSettingsKind) UnmarshalText(data []byte) error {
-	switch SesAttachmentSettingsKind(data) {
-	case SesAttachmentSettingsKindConnectedSes:
-		*s = SesAttachmentSettingsKindConnectedSes
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -74098,370 +73630,6 @@ type SiteConfirmationRequestsCreateOK ConfirmationRequestResult
 
 func (*SiteConfirmationRequestsCreateOK) siteConfirmationRequestsCreateRes() {}
 
-// Ref: #/components/schemas/SiteConnectedSesConfig
-type SiteConnectedSesConfig struct {
-	Kind             SiteConnectedSesConfigKind `json:"kind"`
-	ConnectionId     EntityId                   `json:"connectionId"`
-	From             EmailAddress               `json:"from"`
-	FromName         string                     `json:"fromName"`
-	ConfigurationSet SiteSesConfigurationSet    `json:"configurationSet"`
-	Compatible       bool                       `json:"compatible"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteConnectedSesConfig) GetKind() SiteConnectedSesConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteConnectedSesConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *SiteConnectedSesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteConnectedSesConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SiteConnectedSesConfig) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// GetCompatible returns the value of Compatible.
-func (s *SiteConnectedSesConfig) GetCompatible() bool {
-	return s.Compatible
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteConnectedSesConfig) SetKind(val SiteConnectedSesConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteConnectedSesConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteConnectedSesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteConnectedSesConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SiteConnectedSesConfig) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-// SetCompatible sets the value of Compatible.
-func (s *SiteConnectedSesConfig) SetCompatible(val bool) {
-	s.Compatible = val
-}
-
-// The app-owned settings of a sender using an SES Connection.
-// Ref: #/components/schemas/SiteConnectedSesConfigInput
-type SiteConnectedSesConfigInput struct {
-	Kind             SiteConnectedSesConfigInputKind `json:"kind"`
-	ConnectionId     EntityId                        `json:"connectionId"`
-	From             EmailAddress                    `json:"from"`
-	FromName         string                          `json:"fromName"`
-	ConfigurationSet SiteSesConfigurationSet         `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteConnectedSesConfigInput) GetKind() SiteConnectedSesConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteConnectedSesConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *SiteConnectedSesConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteConnectedSesConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SiteConnectedSesConfigInput) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteConnectedSesConfigInput) SetKind(val SiteConnectedSesConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteConnectedSesConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteConnectedSesConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteConnectedSesConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SiteConnectedSesConfigInput) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type SiteConnectedSesConfigInputKind string
-
-const (
-	SiteConnectedSesConfigInputKindConnectedSes SiteConnectedSesConfigInputKind = "connectedSes"
-)
-
-// AllValues returns all SiteConnectedSesConfigInputKind values.
-func (SiteConnectedSesConfigInputKind) AllValues() []SiteConnectedSesConfigInputKind {
-	return []SiteConnectedSesConfigInputKind{
-		SiteConnectedSesConfigInputKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteConnectedSesConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteConnectedSesConfigInputKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteConnectedSesConfigInputKind) UnmarshalText(data []byte) error {
-	switch SiteConnectedSesConfigInputKind(data) {
-	case SiteConnectedSesConfigInputKindConnectedSes:
-		*s = SiteConnectedSesConfigInputKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SiteConnectedSesConfigKind string
-
-const (
-	SiteConnectedSesConfigKindConnectedSes SiteConnectedSesConfigKind = "connectedSes"
-)
-
-// AllValues returns all SiteConnectedSesConfigKind values.
-func (SiteConnectedSesConfigKind) AllValues() []SiteConnectedSesConfigKind {
-	return []SiteConnectedSesConfigKind{
-		SiteConnectedSesConfigKindConnectedSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteConnectedSesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteConnectedSesConfigKindConnectedSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteConnectedSesConfigKind) UnmarshalText(data []byte) error {
-	switch SiteConnectedSesConfigKind(data) {
-	case SiteConnectedSesConfigKindConnectedSes:
-		*s = SiteConnectedSesConfigKindConnectedSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/SiteConnectedSmtpConfig
-type SiteConnectedSmtpConfig struct {
-	Kind         SiteConnectedSmtpConfigKind `json:"kind"`
-	ConnectionId EntityId                    `json:"connectionId"`
-	From         EmailAddress                `json:"from"`
-	FromName     string                      `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteConnectedSmtpConfig) GetKind() SiteConnectedSmtpConfigKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteConnectedSmtpConfig) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *SiteConnectedSmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteConnectedSmtpConfig) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteConnectedSmtpConfig) SetKind(val SiteConnectedSmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteConnectedSmtpConfig) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteConnectedSmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteConnectedSmtpConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// The sender settings of an SMTP, Mailgun or Postmark Connection.
-// Ref: #/components/schemas/SiteConnectedSmtpConfigInput
-type SiteConnectedSmtpConfigInput struct {
-	Kind         SiteConnectedSmtpConfigInputKind `json:"kind"`
-	ConnectionId EntityId                         `json:"connectionId"`
-	From         EmailAddress                     `json:"from"`
-	FromName     string                           `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteConnectedSmtpConfigInput) GetKind() SiteConnectedSmtpConfigInputKind {
-	return s.Kind
-}
-
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteConnectedSmtpConfigInput) GetConnectionId() EntityId {
-	return s.ConnectionId
-}
-
-// GetFrom returns the value of From.
-func (s *SiteConnectedSmtpConfigInput) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteConnectedSmtpConfigInput) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteConnectedSmtpConfigInput) SetKind(val SiteConnectedSmtpConfigInputKind) {
-	s.Kind = val
-}
-
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteConnectedSmtpConfigInput) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteConnectedSmtpConfigInput) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteConnectedSmtpConfigInput) SetFromName(val string) {
-	s.FromName = val
-}
-
-type SiteConnectedSmtpConfigInputKind string
-
-const (
-	SiteConnectedSmtpConfigInputKindConnectedSmtp SiteConnectedSmtpConfigInputKind = "connectedSmtp"
-)
-
-// AllValues returns all SiteConnectedSmtpConfigInputKind values.
-func (SiteConnectedSmtpConfigInputKind) AllValues() []SiteConnectedSmtpConfigInputKind {
-	return []SiteConnectedSmtpConfigInputKind{
-		SiteConnectedSmtpConfigInputKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteConnectedSmtpConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteConnectedSmtpConfigInputKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteConnectedSmtpConfigInputKind) UnmarshalText(data []byte) error {
-	switch SiteConnectedSmtpConfigInputKind(data) {
-	case SiteConnectedSmtpConfigInputKindConnectedSmtp:
-		*s = SiteConnectedSmtpConfigInputKindConnectedSmtp
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SiteConnectedSmtpConfigKind string
-
-const (
-	SiteConnectedSmtpConfigKindConnectedSmtp SiteConnectedSmtpConfigKind = "connectedSmtp"
-)
-
-// AllValues returns all SiteConnectedSmtpConfigKind values.
-func (SiteConnectedSmtpConfigKind) AllValues() []SiteConnectedSmtpConfigKind {
-	return []SiteConnectedSmtpConfigKind{
-		SiteConnectedSmtpConfigKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteConnectedSmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteConnectedSmtpConfigKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteConnectedSmtpConfigKind) UnmarshalText(data []byte) error {
-	switch SiteConnectedSmtpConfigKind(data) {
-	case SiteConnectedSmtpConfigKindConnectedSmtp:
-		*s = SiteConnectedSmtpConfigKindConnectedSmtp
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/SiteConnectionDependencies
 type SiteConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
@@ -76201,10 +75369,8 @@ func (s *SiteCreateIntegrationConfigInput) SetOneOf(val SiteCreateIntegrationCon
 type SiteCreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         SiteCreateIntegrationConfigInputSumType
-	SiteConnectedSmtpConfigInput SiteConnectedSmtpConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
-	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
 	SiteGenericConfigInput       SiteGenericConfigInput
 }
 
@@ -76213,17 +75379,10 @@ type SiteCreateIntegrationConfigInputSumType string
 
 // Possible values for SiteCreateIntegrationConfigInputSumType.
 const (
-	SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "connectedSmtp"
 	ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum      SiteCreateIntegrationConfigInputSumType = "connectedSms"
-	SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum  SiteCreateIntegrationConfigInputSumType = "connectedSes"
 	SiteGenericConfigInputSiteCreateIntegrationConfigInputSum       SiteCreateIntegrationConfigInputSumType = "generic"
 )
-
-// IsSiteConnectedSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) IsSiteConnectedSmtpConfigInput() bool {
-	return s.Type == SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum
-}
 
 // IsConnectedTelegramConfigInput reports whether SiteCreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
 func (s SiteCreateIntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
@@ -76235,35 +75394,9 @@ func (s SiteCreateIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum
 }
 
-// IsSiteConnectedSesConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteConnectedSesConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) IsSiteConnectedSesConfigInput() bool {
-	return s.Type == SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum
-}
-
 // IsSiteGenericConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteGenericConfigInput.
 func (s SiteCreateIntegrationConfigInputSum) IsSiteGenericConfigInput() bool {
 	return s.Type == SiteGenericConfigInputSiteCreateIntegrationConfigInputSum
-}
-
-// SetSiteConnectedSmtpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteConnectedSmtpConfigInput.
-func (s *SiteCreateIntegrationConfigInputSum) SetSiteConnectedSmtpConfigInput(v SiteConnectedSmtpConfigInput) {
-	s.Type = SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum
-	s.SiteConnectedSmtpConfigInput = v
-}
-
-// GetSiteConnectedSmtpConfigInput returns SiteConnectedSmtpConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) GetSiteConnectedSmtpConfigInput() (v SiteConnectedSmtpConfigInput, ok bool) {
-	if !s.IsSiteConnectedSmtpConfigInput() {
-		return v, false
-	}
-	return s.SiteConnectedSmtpConfigInput, true
-}
-
-// NewSiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteConnectedSmtpConfigInput.
-func NewSiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum(v SiteConnectedSmtpConfigInput) SiteCreateIntegrationConfigInputSum {
-	var s SiteCreateIntegrationConfigInputSum
-	s.SetSiteConnectedSmtpConfigInput(v)
-	return s
 }
 
 // SetConnectedTelegramConfigInput sets SiteCreateIntegrationConfigInputSum to ConnectedTelegramConfigInput.
@@ -76308,27 +75441,6 @@ func NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(v ConnectedSm
 	return s
 }
 
-// SetSiteConnectedSesConfigInput sets SiteCreateIntegrationConfigInputSum to SiteConnectedSesConfigInput.
-func (s *SiteCreateIntegrationConfigInputSum) SetSiteConnectedSesConfigInput(v SiteConnectedSesConfigInput) {
-	s.Type = SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum
-	s.SiteConnectedSesConfigInput = v
-}
-
-// GetSiteConnectedSesConfigInput returns SiteConnectedSesConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteConnectedSesConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) GetSiteConnectedSesConfigInput() (v SiteConnectedSesConfigInput, ok bool) {
-	if !s.IsSiteConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.SiteConnectedSesConfigInput, true
-}
-
-// NewSiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteConnectedSesConfigInput.
-func NewSiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum(v SiteConnectedSesConfigInput) SiteCreateIntegrationConfigInputSum {
-	var s SiteCreateIntegrationConfigInputSum
-	s.SetSiteConnectedSesConfigInput(v)
-	return s
-}
-
 // SetSiteGenericConfigInput sets SiteCreateIntegrationConfigInputSum to SiteGenericConfigInput.
 func (s *SiteCreateIntegrationConfigInputSum) SetSiteGenericConfigInput(v SiteGenericConfigInput) {
 	s.Type = SiteGenericConfigInputSiteCreateIntegrationConfigInputSum
@@ -76364,11 +75476,9 @@ type SiteCreateIntegrationInput struct {
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Test inbox.
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
-	// SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
-	// except on an SES-compatible service (`sesCompatible`), which requires it.
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
 	MaxPerDay OptNilMaxPerDay                  `json:"maxPerDay"`
 	Config    SiteCreateIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with, and its settings.
@@ -80131,10 +79241,8 @@ func (s *SiteIntegrationConfigInput) SetOneOf(val SiteIntegrationConfigInputSum)
 type SiteIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         SiteIntegrationConfigInputSumType
-	SiteConnectedSmtpConfigInput SiteConnectedSmtpConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
-	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
 	SiteGenericConfigInput       SiteGenericConfigInput
 }
 
@@ -80143,17 +79251,10 @@ type SiteIntegrationConfigInputSumType string
 
 // Possible values for SiteIntegrationConfigInputSumType.
 const (
-	SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "connectedSmtp"
 	ConnectedTelegramConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteIntegrationConfigInputSum      SiteIntegrationConfigInputSumType = "connectedSms"
-	SiteConnectedSesConfigInputSiteIntegrationConfigInputSum  SiteIntegrationConfigInputSumType = "connectedSes"
 	SiteGenericConfigInputSiteIntegrationConfigInputSum       SiteIntegrationConfigInputSumType = "generic"
 )
-
-// IsSiteConnectedSmtpConfigInput reports whether SiteIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
-func (s SiteIntegrationConfigInputSum) IsSiteConnectedSmtpConfigInput() bool {
-	return s.Type == SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum
-}
 
 // IsConnectedTelegramConfigInput reports whether SiteIntegrationConfigInputSum is ConnectedTelegramConfigInput.
 func (s SiteIntegrationConfigInputSum) IsConnectedTelegramConfigInput() bool {
@@ -80165,35 +79266,9 @@ func (s SiteIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 	return s.Type == ConnectedSmsConfigInputSiteIntegrationConfigInputSum
 }
 
-// IsSiteConnectedSesConfigInput reports whether SiteIntegrationConfigInputSum is SiteConnectedSesConfigInput.
-func (s SiteIntegrationConfigInputSum) IsSiteConnectedSesConfigInput() bool {
-	return s.Type == SiteConnectedSesConfigInputSiteIntegrationConfigInputSum
-}
-
 // IsSiteGenericConfigInput reports whether SiteIntegrationConfigInputSum is SiteGenericConfigInput.
 func (s SiteIntegrationConfigInputSum) IsSiteGenericConfigInput() bool {
 	return s.Type == SiteGenericConfigInputSiteIntegrationConfigInputSum
-}
-
-// SetSiteConnectedSmtpConfigInput sets SiteIntegrationConfigInputSum to SiteConnectedSmtpConfigInput.
-func (s *SiteIntegrationConfigInputSum) SetSiteConnectedSmtpConfigInput(v SiteConnectedSmtpConfigInput) {
-	s.Type = SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum
-	s.SiteConnectedSmtpConfigInput = v
-}
-
-// GetSiteConnectedSmtpConfigInput returns SiteConnectedSmtpConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
-func (s SiteIntegrationConfigInputSum) GetSiteConnectedSmtpConfigInput() (v SiteConnectedSmtpConfigInput, ok bool) {
-	if !s.IsSiteConnectedSmtpConfigInput() {
-		return v, false
-	}
-	return s.SiteConnectedSmtpConfigInput, true
-}
-
-// NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteConnectedSmtpConfigInput.
-func NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(v SiteConnectedSmtpConfigInput) SiteIntegrationConfigInputSum {
-	var s SiteIntegrationConfigInputSum
-	s.SetSiteConnectedSmtpConfigInput(v)
-	return s
 }
 
 // SetConnectedTelegramConfigInput sets SiteIntegrationConfigInputSum to ConnectedTelegramConfigInput.
@@ -80238,27 +79313,6 @@ func NewConnectedSmsConfigInputSiteIntegrationConfigInputSum(v ConnectedSmsConfi
 	return s
 }
 
-// SetSiteConnectedSesConfigInput sets SiteIntegrationConfigInputSum to SiteConnectedSesConfigInput.
-func (s *SiteIntegrationConfigInputSum) SetSiteConnectedSesConfigInput(v SiteConnectedSesConfigInput) {
-	s.Type = SiteConnectedSesConfigInputSiteIntegrationConfigInputSum
-	s.SiteConnectedSesConfigInput = v
-}
-
-// GetSiteConnectedSesConfigInput returns SiteConnectedSesConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteConnectedSesConfigInput.
-func (s SiteIntegrationConfigInputSum) GetSiteConnectedSesConfigInput() (v SiteConnectedSesConfigInput, ok bool) {
-	if !s.IsSiteConnectedSesConfigInput() {
-		return v, false
-	}
-	return s.SiteConnectedSesConfigInput, true
-}
-
-// NewSiteConnectedSesConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteConnectedSesConfigInput.
-func NewSiteConnectedSesConfigInputSiteIntegrationConfigInputSum(v SiteConnectedSesConfigInput) SiteIntegrationConfigInputSum {
-	var s SiteIntegrationConfigInputSum
-	s.SetSiteConnectedSesConfigInput(v)
-	return s
-}
-
 // SetSiteGenericConfigInput sets SiteIntegrationConfigInputSum to SiteGenericConfigInput.
 func (s *SiteIntegrationConfigInputSum) SetSiteGenericConfigInput(v SiteGenericConfigInput) {
 	s.Type = SiteGenericConfigInputSiteIntegrationConfigInputSum
@@ -80284,14 +79338,9 @@ func NewSiteGenericConfigInputSiteIntegrationConfigInputSum(v SiteGenericConfigI
 type SiteIntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                    SiteIntegrationConfigSumType
-	SiteConnectedSmtpConfig SiteConnectedSmtpConfig
-	SiteSmtpConfig          SiteSmtpConfig
-	SiteSesConfig           SiteSesConfig
-	SiteSesCompatibleConfig SiteSesCompatibleConfig
 	SiteTelegramConfig      SiteTelegramConfig
 	ConnectedTelegramConfig ConnectedTelegramConfig
 	ConnectedSmsConfig      ConnectedSmsConfig
-	SiteConnectedSesConfig  SiteConnectedSesConfig
 	SiteGenericConfig       SiteGenericConfig
 }
 
@@ -80300,36 +79349,11 @@ type SiteIntegrationConfigSumType string
 
 // Possible values for SiteIntegrationConfigSumType.
 const (
-	SiteConnectedSmtpConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "connectedSmtp"
-	SiteSmtpConfigSiteIntegrationConfigSum          SiteIntegrationConfigSumType = "smtp"
-	SiteSesConfigSiteIntegrationConfigSum           SiteIntegrationConfigSumType = "ses"
-	SiteSesCompatibleConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "sesCompatible"
 	SiteTelegramConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "telegram"
 	ConnectedTelegramConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "connectedSms"
-	SiteConnectedSesConfigSiteIntegrationConfigSum  SiteIntegrationConfigSumType = "connectedSes"
 	SiteGenericConfigSiteIntegrationConfigSum       SiteIntegrationConfigSumType = "generic"
 )
-
-// IsSiteConnectedSmtpConfig reports whether SiteIntegrationConfigSum is SiteConnectedSmtpConfig.
-func (s SiteIntegrationConfigSum) IsSiteConnectedSmtpConfig() bool {
-	return s.Type == SiteConnectedSmtpConfigSiteIntegrationConfigSum
-}
-
-// IsSiteSmtpConfig reports whether SiteIntegrationConfigSum is SiteSmtpConfig.
-func (s SiteIntegrationConfigSum) IsSiteSmtpConfig() bool {
-	return s.Type == SiteSmtpConfigSiteIntegrationConfigSum
-}
-
-// IsSiteSesConfig reports whether SiteIntegrationConfigSum is SiteSesConfig.
-func (s SiteIntegrationConfigSum) IsSiteSesConfig() bool {
-	return s.Type == SiteSesConfigSiteIntegrationConfigSum
-}
-
-// IsSiteSesCompatibleConfig reports whether SiteIntegrationConfigSum is SiteSesCompatibleConfig.
-func (s SiteIntegrationConfigSum) IsSiteSesCompatibleConfig() bool {
-	return s.Type == SiteSesCompatibleConfigSiteIntegrationConfigSum
-}
 
 // IsSiteTelegramConfig reports whether SiteIntegrationConfigSum is SiteTelegramConfig.
 func (s SiteIntegrationConfigSum) IsSiteTelegramConfig() bool {
@@ -80346,98 +79370,9 @@ func (s SiteIntegrationConfigSum) IsConnectedSmsConfig() bool {
 	return s.Type == ConnectedSmsConfigSiteIntegrationConfigSum
 }
 
-// IsSiteConnectedSesConfig reports whether SiteIntegrationConfigSum is SiteConnectedSesConfig.
-func (s SiteIntegrationConfigSum) IsSiteConnectedSesConfig() bool {
-	return s.Type == SiteConnectedSesConfigSiteIntegrationConfigSum
-}
-
 // IsSiteGenericConfig reports whether SiteIntegrationConfigSum is SiteGenericConfig.
 func (s SiteIntegrationConfigSum) IsSiteGenericConfig() bool {
 	return s.Type == SiteGenericConfigSiteIntegrationConfigSum
-}
-
-// SetSiteConnectedSmtpConfig sets SiteIntegrationConfigSum to SiteConnectedSmtpConfig.
-func (s *SiteIntegrationConfigSum) SetSiteConnectedSmtpConfig(v SiteConnectedSmtpConfig) {
-	s.Type = SiteConnectedSmtpConfigSiteIntegrationConfigSum
-	s.SiteConnectedSmtpConfig = v
-}
-
-// GetSiteConnectedSmtpConfig returns SiteConnectedSmtpConfig and true boolean if SiteIntegrationConfigSum is SiteConnectedSmtpConfig.
-func (s SiteIntegrationConfigSum) GetSiteConnectedSmtpConfig() (v SiteConnectedSmtpConfig, ok bool) {
-	if !s.IsSiteConnectedSmtpConfig() {
-		return v, false
-	}
-	return s.SiteConnectedSmtpConfig, true
-}
-
-// NewSiteConnectedSmtpConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteConnectedSmtpConfig.
-func NewSiteConnectedSmtpConfigSiteIntegrationConfigSum(v SiteConnectedSmtpConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetSiteConnectedSmtpConfig(v)
-	return s
-}
-
-// SetSiteSmtpConfig sets SiteIntegrationConfigSum to SiteSmtpConfig.
-func (s *SiteIntegrationConfigSum) SetSiteSmtpConfig(v SiteSmtpConfig) {
-	s.Type = SiteSmtpConfigSiteIntegrationConfigSum
-	s.SiteSmtpConfig = v
-}
-
-// GetSiteSmtpConfig returns SiteSmtpConfig and true boolean if SiteIntegrationConfigSum is SiteSmtpConfig.
-func (s SiteIntegrationConfigSum) GetSiteSmtpConfig() (v SiteSmtpConfig, ok bool) {
-	if !s.IsSiteSmtpConfig() {
-		return v, false
-	}
-	return s.SiteSmtpConfig, true
-}
-
-// NewSiteSmtpConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteSmtpConfig.
-func NewSiteSmtpConfigSiteIntegrationConfigSum(v SiteSmtpConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetSiteSmtpConfig(v)
-	return s
-}
-
-// SetSiteSesConfig sets SiteIntegrationConfigSum to SiteSesConfig.
-func (s *SiteIntegrationConfigSum) SetSiteSesConfig(v SiteSesConfig) {
-	s.Type = SiteSesConfigSiteIntegrationConfigSum
-	s.SiteSesConfig = v
-}
-
-// GetSiteSesConfig returns SiteSesConfig and true boolean if SiteIntegrationConfigSum is SiteSesConfig.
-func (s SiteIntegrationConfigSum) GetSiteSesConfig() (v SiteSesConfig, ok bool) {
-	if !s.IsSiteSesConfig() {
-		return v, false
-	}
-	return s.SiteSesConfig, true
-}
-
-// NewSiteSesConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteSesConfig.
-func NewSiteSesConfigSiteIntegrationConfigSum(v SiteSesConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetSiteSesConfig(v)
-	return s
-}
-
-// SetSiteSesCompatibleConfig sets SiteIntegrationConfigSum to SiteSesCompatibleConfig.
-func (s *SiteIntegrationConfigSum) SetSiteSesCompatibleConfig(v SiteSesCompatibleConfig) {
-	s.Type = SiteSesCompatibleConfigSiteIntegrationConfigSum
-	s.SiteSesCompatibleConfig = v
-}
-
-// GetSiteSesCompatibleConfig returns SiteSesCompatibleConfig and true boolean if SiteIntegrationConfigSum is SiteSesCompatibleConfig.
-func (s SiteIntegrationConfigSum) GetSiteSesCompatibleConfig() (v SiteSesCompatibleConfig, ok bool) {
-	if !s.IsSiteSesCompatibleConfig() {
-		return v, false
-	}
-	return s.SiteSesCompatibleConfig, true
-}
-
-// NewSiteSesCompatibleConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteSesCompatibleConfig.
-func NewSiteSesCompatibleConfigSiteIntegrationConfigSum(v SiteSesCompatibleConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetSiteSesCompatibleConfig(v)
-	return s
 }
 
 // SetSiteTelegramConfig sets SiteIntegrationConfigSum to SiteTelegramConfig.
@@ -80500,27 +79435,6 @@ func (s SiteIntegrationConfigSum) GetConnectedSmsConfig() (v ConnectedSmsConfig,
 func NewConnectedSmsConfigSiteIntegrationConfigSum(v ConnectedSmsConfig) SiteIntegrationConfigSum {
 	var s SiteIntegrationConfigSum
 	s.SetConnectedSmsConfig(v)
-	return s
-}
-
-// SetSiteConnectedSesConfig sets SiteIntegrationConfigSum to SiteConnectedSesConfig.
-func (s *SiteIntegrationConfigSum) SetSiteConnectedSesConfig(v SiteConnectedSesConfig) {
-	s.Type = SiteConnectedSesConfigSiteIntegrationConfigSum
-	s.SiteConnectedSesConfig = v
-}
-
-// GetSiteConnectedSesConfig returns SiteConnectedSesConfig and true boolean if SiteIntegrationConfigSum is SiteConnectedSesConfig.
-func (s SiteIntegrationConfigSum) GetSiteConnectedSesConfig() (v SiteConnectedSesConfig, ok bool) {
-	if !s.IsSiteConnectedSesConfig() {
-		return v, false
-	}
-	return s.SiteConnectedSesConfig, true
-}
-
-// NewSiteConnectedSesConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteConnectedSesConfig.
-func NewSiteConnectedSesConfigSiteIntegrationConfigSum(v SiteConnectedSesConfig) SiteIntegrationConfigSum {
-	var s SiteIntegrationConfigSum
-	s.SetSiteConnectedSesConfig(v)
 	return s
 }
 
@@ -90316,288 +89230,6 @@ func (s *SiteSendingWindow) SetDays(val SendingWindowWeek) {
 	s.Days = val
 }
 
-// An SES-compatible service's settings, at its own endpoint.
-// Ref: #/components/schemas/SiteSesCompatibleConfig
-type SiteSesCompatibleConfig struct {
-	Kind SiteSesCompatibleConfigKind `json:"kind"`
-	// The service's API endpoint, an https URL.
-	Endpoint string `json:"endpoint"`
-	// The region it sends from.
-	Region string `json:"region"`
-	// Never read back: always `''`; `accessKeyIdLast4` names the stored one.
-	AccessKeyId string `json:"accessKeyId"`
-	// Never read back: always `''`.
-	SecretAccessKey string `json:"secretAccessKey"`
-	// The last 4 characters of the stored access key ID, for recognition.
-	AccessKeyIdLast4 string `json:"accessKeyIdLast4"`
-	// The From address.
-	From EmailAddress `json:"from"`
-	// The From name; `''` while none is set.
-	FromName string `json:"fromName"`
-	// The SES configuration set every send names; `''` when sends go through the account's default pool.
-	ConfigurationSet SiteSesConfigurationSet `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteSesCompatibleConfig) GetKind() SiteSesCompatibleConfigKind {
-	return s.Kind
-}
-
-// GetEndpoint returns the value of Endpoint.
-func (s *SiteSesCompatibleConfig) GetEndpoint() string {
-	return s.Endpoint
-}
-
-// GetRegion returns the value of Region.
-func (s *SiteSesCompatibleConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetAccessKeyId returns the value of AccessKeyId.
-func (s *SiteSesCompatibleConfig) GetAccessKeyId() string {
-	return s.AccessKeyId
-}
-
-// GetSecretAccessKey returns the value of SecretAccessKey.
-func (s *SiteSesCompatibleConfig) GetSecretAccessKey() string {
-	return s.SecretAccessKey
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SiteSesCompatibleConfig) GetAccessKeyIdLast4() string {
-	return s.AccessKeyIdLast4
-}
-
-// GetFrom returns the value of From.
-func (s *SiteSesCompatibleConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteSesCompatibleConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SiteSesCompatibleConfig) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteSesCompatibleConfig) SetKind(val SiteSesCompatibleConfigKind) {
-	s.Kind = val
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *SiteSesCompatibleConfig) SetEndpoint(val string) {
-	s.Endpoint = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SiteSesCompatibleConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetAccessKeyId sets the value of AccessKeyId.
-func (s *SiteSesCompatibleConfig) SetAccessKeyId(val string) {
-	s.AccessKeyId = val
-}
-
-// SetSecretAccessKey sets the value of SecretAccessKey.
-func (s *SiteSesCompatibleConfig) SetSecretAccessKey(val string) {
-	s.SecretAccessKey = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SiteSesCompatibleConfig) SetAccessKeyIdLast4(val string) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteSesCompatibleConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteSesCompatibleConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SiteSesCompatibleConfig) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type SiteSesCompatibleConfigKind string
-
-const (
-	SiteSesCompatibleConfigKindSesCompatible SiteSesCompatibleConfigKind = "sesCompatible"
-)
-
-// AllValues returns all SiteSesCompatibleConfigKind values.
-func (SiteSesCompatibleConfigKind) AllValues() []SiteSesCompatibleConfigKind {
-	return []SiteSesCompatibleConfigKind{
-		SiteSesCompatibleConfigKindSesCompatible,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSesCompatibleConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSesCompatibleConfigKindSesCompatible:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSesCompatibleConfigKind) UnmarshalText(data []byte) error {
-	switch SiteSesCompatibleConfigKind(data) {
-	case SiteSesCompatibleConfigKindSesCompatible:
-		*s = SiteSesCompatibleConfigKindSesCompatible
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// An Amazon SES account's settings.
-// Ref: #/components/schemas/SiteSesConfig
-type SiteSesConfig struct {
-	Kind SiteSesConfigKind `json:"kind"`
-	// The region it sends from.
-	Region string `json:"region"`
-	// Never read back: always `''`; `accessKeyIdLast4` names the stored one.
-	AccessKeyId string `json:"accessKeyId"`
-	// Never read back: always `''`.
-	SecretAccessKey string `json:"secretAccessKey"`
-	// The last 4 characters of the stored access key ID, for recognition.
-	AccessKeyIdLast4 string `json:"accessKeyIdLast4"`
-	// The From address.
-	From EmailAddress `json:"from"`
-	// The From name; `''` while none is set.
-	FromName string `json:"fromName"`
-	// The SES configuration set every send names; `''` when sends go through the account's default pool.
-	ConfigurationSet SiteSesConfigurationSet `json:"configurationSet"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteSesConfig) GetKind() SiteSesConfigKind {
-	return s.Kind
-}
-
-// GetRegion returns the value of Region.
-func (s *SiteSesConfig) GetRegion() string {
-	return s.Region
-}
-
-// GetAccessKeyId returns the value of AccessKeyId.
-func (s *SiteSesConfig) GetAccessKeyId() string {
-	return s.AccessKeyId
-}
-
-// GetSecretAccessKey returns the value of SecretAccessKey.
-func (s *SiteSesConfig) GetSecretAccessKey() string {
-	return s.SecretAccessKey
-}
-
-// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SiteSesConfig) GetAccessKeyIdLast4() string {
-	return s.AccessKeyIdLast4
-}
-
-// GetFrom returns the value of From.
-func (s *SiteSesConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteSesConfig) GetFromName() string {
-	return s.FromName
-}
-
-// GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SiteSesConfig) GetConfigurationSet() SiteSesConfigurationSet {
-	return s.ConfigurationSet
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteSesConfig) SetKind(val SiteSesConfigKind) {
-	s.Kind = val
-}
-
-// SetRegion sets the value of Region.
-func (s *SiteSesConfig) SetRegion(val string) {
-	s.Region = val
-}
-
-// SetAccessKeyId sets the value of AccessKeyId.
-func (s *SiteSesConfig) SetAccessKeyId(val string) {
-	s.AccessKeyId = val
-}
-
-// SetSecretAccessKey sets the value of SecretAccessKey.
-func (s *SiteSesConfig) SetSecretAccessKey(val string) {
-	s.SecretAccessKey = val
-}
-
-// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SiteSesConfig) SetAccessKeyIdLast4(val string) {
-	s.AccessKeyIdLast4 = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteSesConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteSesConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-// SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SiteSesConfig) SetConfigurationSet(val SiteSesConfigurationSet) {
-	s.ConfigurationSet = val
-}
-
-type SiteSesConfigKind string
-
-const (
-	SiteSesConfigKindSes SiteSesConfigKind = "ses"
-)
-
-// AllValues returns all SiteSesConfigKind values.
-func (SiteSesConfigKind) AllValues() []SiteSesConfigKind {
-	return []SiteSesConfigKind{
-		SiteSesConfigKindSes,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSesConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSesConfigKindSes:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSesConfigKind) UnmarshalText(data []byte) error {
-	switch SiteSesConfigKind(data) {
-	case SiteSesConfigKindSes:
-		*s = SiteSesConfigKindSes
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SiteSesConfigurationSet string
-
 // Turn confirmed opt-in on or off (ADR 0013).
 // Ref: #/components/schemas/SiteSetConfirmedOptInInput
 type SiteSetConfirmedOptInInput struct {
@@ -93812,128 +92444,6 @@ func (s *SiteSmsLengthLimit) SetUcs2(val int32) {
 	s.Ucs2 = val
 }
 
-// An SMTP server's settings.
-// Ref: #/components/schemas/SiteSmtpConfig
-type SiteSmtpConfig struct {
-	Kind SiteSmtpConfigKind `json:"kind"`
-	// The server's host name.
-	Host string `json:"host"`
-	// The server's port.
-	Port int32 `json:"port"`
-	// The user name it signs in with; `''` for a server that takes none.
-	Username string `json:"username"`
-	// Never read back: always `''`.
-	Password string `json:"password"`
-	// The From address.
-	From EmailAddress `json:"from"`
-	// The From name; `''` while none is set.
-	FromName string `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SiteSmtpConfig) GetKind() SiteSmtpConfigKind {
-	return s.Kind
-}
-
-// GetHost returns the value of Host.
-func (s *SiteSmtpConfig) GetHost() string {
-	return s.Host
-}
-
-// GetPort returns the value of Port.
-func (s *SiteSmtpConfig) GetPort() int32 {
-	return s.Port
-}
-
-// GetUsername returns the value of Username.
-func (s *SiteSmtpConfig) GetUsername() string {
-	return s.Username
-}
-
-// GetPassword returns the value of Password.
-func (s *SiteSmtpConfig) GetPassword() string {
-	return s.Password
-}
-
-// GetFrom returns the value of From.
-func (s *SiteSmtpConfig) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SiteSmtpConfig) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SiteSmtpConfig) SetKind(val SiteSmtpConfigKind) {
-	s.Kind = val
-}
-
-// SetHost sets the value of Host.
-func (s *SiteSmtpConfig) SetHost(val string) {
-	s.Host = val
-}
-
-// SetPort sets the value of Port.
-func (s *SiteSmtpConfig) SetPort(val int32) {
-	s.Port = val
-}
-
-// SetUsername sets the value of Username.
-func (s *SiteSmtpConfig) SetUsername(val string) {
-	s.Username = val
-}
-
-// SetPassword sets the value of Password.
-func (s *SiteSmtpConfig) SetPassword(val string) {
-	s.Password = val
-}
-
-// SetFrom sets the value of From.
-func (s *SiteSmtpConfig) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SiteSmtpConfig) SetFromName(val string) {
-	s.FromName = val
-}
-
-type SiteSmtpConfigKind string
-
-const (
-	SiteSmtpConfigKindSMTP SiteSmtpConfigKind = "smtp"
-)
-
-// AllValues returns all SiteSmtpConfigKind values.
-func (SiteSmtpConfigKind) AllValues() []SiteSmtpConfigKind {
-	return []SiteSmtpConfigKind{
-		SiteSmtpConfigKindSMTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSmtpConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSmtpConfigKindSMTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSmtpConfigKind) UnmarshalText(data []byte) error {
-	switch SiteSmtpConfigKind(data) {
-	case SiteSmtpConfigKindSMTP:
-		*s = SiteSmtpConfigKindSMTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Start a new Provider authorization or reauthorize a Connection.
 // Ref: #/components/schemas/SiteStartConnectionOAuthInput
 type SiteStartConnectionOAuthInput struct {
@@ -97111,11 +95621,10 @@ type SiteUpdateIntegrationInput struct {
 	Name      OptName `json:"name"`
 	Enabled   OptBool `json:"enabled"`
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An
-	// SES-compatible service (`sesCompatible`) cannot be left without it.
+	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep. An SES-compatible service (`sesCompatible`) cannot be left without it.
+	// to keep.
 	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
 	// Stop accepting the retiring value of every rotating secret.
 	RetireSecrets OptBool `json:"retireSecrets"`
@@ -102409,77 +100918,6 @@ func (s *SmsUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
 	switch SmsUnsubscribedHistoryEventChannel(data) {
 	case SmsUnsubscribedHistoryEventChannelSMS:
 		*s = SmsUnsubscribedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/SmtpAttachmentSettings
-type SmtpAttachmentSettings struct {
-	Kind     SmtpAttachmentSettingsKind `json:"kind"`
-	From     EmailAddress               `json:"from"`
-	FromName string                     `json:"fromName"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmtpAttachmentSettings) GetKind() SmtpAttachmentSettingsKind {
-	return s.Kind
-}
-
-// GetFrom returns the value of From.
-func (s *SmtpAttachmentSettings) GetFrom() EmailAddress {
-	return s.From
-}
-
-// GetFromName returns the value of FromName.
-func (s *SmtpAttachmentSettings) GetFromName() string {
-	return s.FromName
-}
-
-// SetKind sets the value of Kind.
-func (s *SmtpAttachmentSettings) SetKind(val SmtpAttachmentSettingsKind) {
-	s.Kind = val
-}
-
-// SetFrom sets the value of From.
-func (s *SmtpAttachmentSettings) SetFrom(val EmailAddress) {
-	s.From = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *SmtpAttachmentSettings) SetFromName(val string) {
-	s.FromName = val
-}
-
-type SmtpAttachmentSettingsKind string
-
-const (
-	SmtpAttachmentSettingsKindConnectedSmtp SmtpAttachmentSettingsKind = "connectedSmtp"
-)
-
-// AllValues returns all SmtpAttachmentSettingsKind values.
-func (SmtpAttachmentSettingsKind) AllValues() []SmtpAttachmentSettingsKind {
-	return []SmtpAttachmentSettingsKind{
-		SmtpAttachmentSettingsKindConnectedSmtp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmtpAttachmentSettingsKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmtpAttachmentSettingsKindConnectedSmtp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmtpAttachmentSettingsKind) UnmarshalText(data []byte) error {
-	switch SmtpAttachmentSettingsKind(data) {
-	case SmtpAttachmentSettingsKindConnectedSmtp:
-		*s = SmtpAttachmentSettingsKindConnectedSmtp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

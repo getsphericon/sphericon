@@ -111,7 +111,7 @@ func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
 
 	sender, err := admin.SiteIntegrationsGet(ctx, params)
 	require.NoError(t, err)
-	require.True(t, sender.AttachmentSettings.IsSet())
+	require.True(t, sender.EditableSettings.IsSet())
 
 	_, err = owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
@@ -120,7 +120,6 @@ func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
 
 	sender, err = admin.SiteIntegrationsGet(ctx, params)
 	require.NoError(t, err)
-	assert.False(t, sender.AttachmentSettings.IsSet())
 	assert.False(t, sender.EditableSettings.IsSet())
 	_, err = admin.SiteIntegrationsSaveCredentials(ctx,
 		&siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(idStr(99999), "sender@example.com")},

@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider&apos;s use schema for the Channel&apos;s Capability. A refused value is reported at `config.values.&lt;property&gt;`.
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider&apos;s use schema for the Channel&apos;s Capability (ADR 0319).
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class GenericConfigInput implements BackedModel, Parsable {
@@ -52,7 +52,7 @@ public class GenericConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("channel");
     }
     /**
-     * Gets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Gets the connectionId property value. The Connection the sender sends through.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -90,7 +90,7 @@ public class GenericConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("providerId");
     }
     /**
-     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them.
+     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
      * @return a {@link SenderValues}
      */
     @jakarta.annotation.Nullable
@@ -125,7 +125,7 @@ public class GenericConfigInput implements BackedModel, Parsable {
         this.backingStore.set("channel", value);
     }
     /**
-     * Sets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Sets the connectionId property value. The Connection the sender sends through.
      * @param value Value to set for the connectionId property.
      */
     public void setConnectionId(@jakarta.annotation.Nullable final String value) {
@@ -146,7 +146,7 @@ public class GenericConfigInput implements BackedModel, Parsable {
         this.backingStore.set("providerId", value);
     }
     /**
-     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them.
+     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
      * @param value Value to set for the values property.
      */
     public void setValues(@jakarta.annotation.Nullable final SenderValues value) {

@@ -1019,31 +1019,6 @@ type Converter interface {
 	IntegrationToResource(source integrations.View, canManage bool) (siteapi.SiteIntegrationResource, error)
 	// goverter:context canManage
 	IntegrationsToResources(source []integrations.View, canManage bool) ([]siteapi.SiteIntegrationResource, error)
-	// The redacted provider configs: the handler only wraps the one that is set in the
-	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
-	// as a write that keeps it sends it (ADR 0206).
-	// goverter:map . Kind | connectedSMTPConfigKind
-	// goverter:map ConnectionID ConnectionId
-	ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfig
-	// goverter:map . Kind | smtpConfigKind
-	// goverter:map Password | blank
-	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteSmtpConfig
-	// goverter:map . Kind | sesConfigKind
-	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map AccessKeyId | blank
-	// goverter:map SecretAccessKey | blank
-	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
-	// goverter:map . Kind | connectedSesConfigKind
-	// goverter:map ConnectionID ConnectionId
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	ConnectedSesConfigToResource(source integrations.RedactedSES) siteapi.SiteConnectedSesConfig
-	// goverter:map . Kind | sesCompatibleConfigKind
-	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
-	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map AccessKeyId | blank
-	// goverter:map SecretAccessKey | blank
-	SesCompatibleConfigToResource(source integrations.RedactedSES) siteapi.SiteSesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	// goverter:map Token | blank
@@ -1977,6 +1952,10 @@ func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
 	return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeKnown)
 }
 
+func genericConfigKind(integrations.RedactedGeneric) siteapi.SiteGenericConfigKind {
+	return siteapi.SiteGenericConfigKindGeneric
+}
+
 // textOf is a text a form edits: ” for one not set (ADR 0206).
 func textOf(v *string) string { return lo.FromPtr(v) }
 
@@ -2908,35 +2887,6 @@ func omitEmpty(s string) siteapi.NilString {
 	return convert.NilNonZero[siteapi.NilString](s)
 }
 
-func connectedSMTPConfigKind(integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfigKind {
-	return siteapi.SiteConnectedSmtpConfigKindConnectedSmtp
-}
-
-func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
-	return siteapi.SiteSmtpConfigKindSMTP
-}
-
-func connectedSesConfigKind(integrations.RedactedSES) siteapi.SiteConnectedSesConfigKind {
-	return siteapi.SiteConnectedSesConfigKindConnectedSes
-}
-
-func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
-	return siteapi.SiteSesConfigKindSes
-}
-
-func sesCompatibleConfigKind(integrations.RedactedSES) siteapi.SiteSesCompatibleConfigKind {
-	return siteapi.SiteSesCompatibleConfigKindSesCompatible
-}
-
-// siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.
-func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
-	return siteapi.SiteSesConfigurationSet(s)
-}
-
-func genericConfigKind(integrations.RedactedGeneric) siteapi.SiteGenericConfigKind {
-	return siteapi.SiteGenericConfigKindGeneric
-}
-
 func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
@@ -3468,19 +3418,7 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
-	if cfg.SES != nil && cfg.SES.ConnectionID != 0 {
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSesConfigSiteIntegrationConfigSum(c.ConnectedSesConfigToResource(*cfg.SES))}, nil
-	}
 	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		if cfg.SMTP.ConnectionID != 0 {
-			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSmtpConfigSiteIntegrationConfigSum(c.ConnectedSmtpConfigToResource(*cfg.SMTP))}, nil
-		}
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
-	case integrations.KindSESCompatible:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
-	case integrations.KindSES:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil

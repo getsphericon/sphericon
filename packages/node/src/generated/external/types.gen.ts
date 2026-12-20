@@ -4368,26 +4368,6 @@ export type ConfirmationResource = {
   createdAt: Timestamp;
 };
 
-export type ConnectedSesConfig = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SesConfigurationSetName | null;
-  compatible: boolean;
-};
-
-/**
- * Sender settings for an Amazon SES or SES-compatible Connection.
- */
-export type ConnectedSesConfigInput = {
-  kind: 'connectedSes';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet?: SesConfigurationSetName | null;
-};
-
 /**
  * The settings and callback setup outcome for a Connection-backed SMS sender.
  */
@@ -4405,26 +4385,6 @@ export type ConnectedSmsConfigInput = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type ConnectedSmtpConfig = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * The sender settings of an SMTP, Mailgun or Postmark Connection.
- */
-export type ConnectedSmtpConfigInput = {
-  kind: 'connectedSmtp';
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
 };
 
 /**
@@ -6431,10 +6391,6 @@ export type CreateEmailBroadcastInput = {
  * Sender settings submitted on creation, discriminated by `kind`.
  */
 export type CreateIntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfigInput) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfigInput) | ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
@@ -6458,11 +6414,11 @@ export type CreateIntegrationInput = {
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
    */
   maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
@@ -9877,7 +9833,7 @@ export type GenericConfig = {
    */
   providerId: string;
   /**
-   * The Connection the sender sends through; omitted for a Built-in provider.
+   * The Connection the sender sends through.
    */
   connectionId?: EntityId;
   /**
@@ -9885,7 +9841,7 @@ export type GenericConfig = {
    */
   channel: IntegrationChannel;
   /**
-   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
    */
   values: SenderValues;
   /**
@@ -9895,7 +9851,7 @@ export type GenericConfig = {
 };
 
 /**
- * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
  */
 export type GenericConfigInput = {
   kind: 'generic';
@@ -9904,7 +9860,7 @@ export type GenericConfigInput = {
    */
   providerId: string;
   /**
-   * The Connection the sender sends through; omitted for a Built-in provider.
+   * The Connection the sender sends through.
    */
   connectionId?: EntityId;
   /**
@@ -9912,7 +9868,7 @@ export type GenericConfigInput = {
    */
   channel: IntegrationChannel;
   /**
-   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
    */
   values: SenderValues;
 };
@@ -10332,16 +10288,6 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
 export type IntegrationConfig = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfig) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfig) | ({
-  kind: 'smtp';
-} & SmtpConfig) | ({
-  kind: 'ses';
-} & SesConfig) | ({
-  kind: 'sesCompatible';
-} & SesCompatibleConfig) | ({
   kind: 'generic';
 } & GenericConfig) | ({
   kind: 'telegram';
@@ -10355,10 +10301,6 @@ export type IntegrationConfig = ({
  * Provider config submitted by the caller, discriminated by `kind`.
  */
 export type IntegrationConfigInput = ({
-  kind: 'connectedSmtp';
-} & ConnectedSmtpConfigInput) | ({
-  kind: 'connectedSes';
-} & ConnectedSesConfigInput) | ({
   kind: 'generic';
 } & GenericConfigInput) | ({
   kind: 'connectedTelegram';
@@ -14889,56 +14831,6 @@ export type SentByLeafInput = {
 };
 
 /**
- * An SES-compatible service's config without the secret access key
- */
-export type SesCompatibleConfig = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint
-   */
-  endpoint: string;
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-  /**
-   * Last 4 chars of the access key id, for recognition
-   */
-  accessKeyIdLast4: string | null;
-  /**
-   * The SES configuration set every send names; empty when sends go through the account's default pool
-   */
-  configurationSet: SesConfigurationSetName | null;
-};
-
-/**
- * Amazon SES config without the secret access key
- */
-export type SesConfig = {
-  kind: 'ses';
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-  /**
-   * Last 4 chars of the access key id, for recognition
-   */
-  accessKeyIdLast4: string | null;
-  /**
-   * The SES configuration set every send names; empty when sends go through the account's default pool
-   */
-  configurationSet: SesConfigurationSetName | null;
-};
-
-/**
- * The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores
- */
-export type SesConfigurationSetName = string;
-
-/**
- * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
- */
-export type SesEndpoint = string;
-
-/**
  * Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
  */
 export type SetBroadcastSegmentInput = {
@@ -15825,18 +15717,6 @@ export type SmsUnsubscribedWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: SmsUnsubscribedWebhookData;
-};
-
-/**
- * SMTP config without the password
- */
-export type SmtpConfig = {
-  kind: 'smtp';
-  host: string;
-  port: number;
-  username: string | null;
-  from: EmailAddress;
-  fromName: string | null;
 };
 
 /**
@@ -17916,11 +17796,11 @@ export type UpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
    */
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;

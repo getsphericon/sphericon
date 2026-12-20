@@ -76,6 +76,21 @@ func (s *Schema) Address(values map[string]string) string {
 	return ""
 }
 
+// CheckedSettings are the values of the properties the schema names as checked against the account
+// (x-checked) that the sender sets, none when it sets none.
+func (s *Schema) CheckedSettings(values map[string]string) map[string]string {
+	var checked map[string]string
+	for _, name := range s.Checked {
+		if value := strings.TrimSpace(values[name]); value != "" {
+			if checked == nil {
+				checked = map[string]string{}
+			}
+			checked[name] = value
+		}
+	}
+	return checked
+}
+
 // InboundAdapters are the Inbound adapters each Provider's manifest lists, by Provider (ADR 0319);
 // a Provider that is not installed, or lists none, has no entry.
 func (m *Module) InboundAdapters(ctx context.Context) (map[providers.ID][]InboundAdapter, error) {

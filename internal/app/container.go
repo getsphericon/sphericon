@@ -447,7 +447,7 @@ var infraPackage = do.Package(
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		accounts := do.MustInvoke[*connections.Module](i)
 		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.SMSAuthorization, error) {
-			auth, err := accounts.AuthorizeSMS(ctx, s, id, true)
+			auth, err := accounts.Authorize(ctx, s, id, true)
 			if errors.Is(err, connections.ErrNotFound) {
 				return messaging.SMSAuthorization{}, messaging.ErrNoProvider
 			}
@@ -462,7 +462,7 @@ var infraPackage = do.Package(
 		}
 		senders := do.MustInvoke[*integrations.Module](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			messaging.WithCapturers(captured.Capturer), messaging.WithEmailAuthorization(senders.AuthorizeEmail),
+			messaging.WithCapturers(captured.Capturer),
 			messaging.WithTelegramAuthorization(senders.Bot), messaging.WithProviderExecutor(executor, authorize)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {

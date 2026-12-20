@@ -10440,7 +10440,7 @@ const (
 	// IntegrationAcmeArchivedName is from fixtures/integrations.
 	IntegrationAcmeArchivedName = "Old relay (archived)"
 	// IntegrationAcmeArchivedProvider is from fixtures/integrations.
-	IntegrationAcmeArchivedProvider = "smtp"
+	IntegrationAcmeArchivedProvider = "generic"
 	// IntegrationAcmeDefaultID is from fixtures/integrations.
 	IntegrationAcmeDefaultID = 1
 	// IntegrationAcmeDefaultIngestKey is from fixtures/integrations.
@@ -10448,7 +10448,7 @@ const (
 	// IntegrationAcmeDefaultName is from fixtures/integrations.
 	IntegrationAcmeDefaultName = "Mailpit (dev SMTP)"
 	// IntegrationAcmeDefaultProvider is from fixtures/integrations.
-	IntegrationAcmeDefaultProvider = "smtp"
+	IntegrationAcmeDefaultProvider = "generic"
 	// IntegrationAcmeGenericAID is from fixtures/integrations.
 	IntegrationAcmeGenericAID = 3
 	// IntegrationAcmeGenericAIngestKey is from fixtures/integrations.
@@ -10456,7 +10456,7 @@ const (
 	// IntegrationAcmeGenericAName is from fixtures/integrations.
 	IntegrationAcmeGenericAName = "Relay A (SES feedback)"
 	// IntegrationAcmeGenericAProvider is from fixtures/integrations.
-	IntegrationAcmeGenericAProvider = "smtp"
+	IntegrationAcmeGenericAProvider = "generic"
 	// IntegrationAcmeGenericBID is from fixtures/integrations.
 	IntegrationAcmeGenericBID = 4
 	// IntegrationAcmeGenericBIngestKey is from fixtures/integrations.
@@ -10464,7 +10464,7 @@ const (
 	// IntegrationAcmeGenericBName is from fixtures/integrations.
 	IntegrationAcmeGenericBName = "Relay B (SES feedback)"
 	// IntegrationAcmeGenericBProvider is from fixtures/integrations.
-	IntegrationAcmeGenericBProvider = "smtp"
+	IntegrationAcmeGenericBProvider = "generic"
 	// IntegrationAcmeInboxArchivedID is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedID = 7
 	// IntegrationAcmeInboxArchivedIngestKey is from fixtures/integrations.
@@ -10480,7 +10480,7 @@ const (
 	// IntegrationAcmeLimitD2Name is from fixtures/integrations.
 	IntegrationAcmeLimitD2Name = "Limited relay D2"
 	// IntegrationAcmeLimitD2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitD2Provider = "smtp"
+	IntegrationAcmeLimitD2Provider = "generic"
 	// IntegrationAcmeLimitS10ID is from fixtures/integrations.
 	IntegrationAcmeLimitS10ID = 950074
 	// IntegrationAcmeLimitS10IngestKey is from fixtures/integrations.
@@ -10488,7 +10488,7 @@ const (
 	// IntegrationAcmeLimitS10Name is from fixtures/integrations.
 	IntegrationAcmeLimitS10Name = "Limited relay S10"
 	// IntegrationAcmeLimitS10Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS10Provider = "smtp"
+	IntegrationAcmeLimitS10Provider = "generic"
 	// IntegrationAcmeLimitS1D2ID is from fixtures/integrations.
 	IntegrationAcmeLimitS1D2ID = 950073
 	// IntegrationAcmeLimitS1D2IngestKey is from fixtures/integrations.
@@ -10496,7 +10496,7 @@ const (
 	// IntegrationAcmeLimitS1D2Name is from fixtures/integrations.
 	IntegrationAcmeLimitS1D2Name = "Limited relay S1D2"
 	// IntegrationAcmeLimitS1D2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS1D2Provider = "smtp"
+	IntegrationAcmeLimitS1D2Provider = "generic"
 	// IntegrationAcmeLimitS1ID is from fixtures/integrations.
 	IntegrationAcmeLimitS1ID = 950071
 	// IntegrationAcmeLimitS1IngestKey is from fixtures/integrations.
@@ -10504,7 +10504,7 @@ const (
 	// IntegrationAcmeLimitS1Name is from fixtures/integrations.
 	IntegrationAcmeLimitS1Name = "Limited relay S1"
 	// IntegrationAcmeLimitS1Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS1Provider = "smtp"
+	IntegrationAcmeLimitS1Provider = "generic"
 	// IntegrationAcmeLimitS2ID is from fixtures/integrations.
 	IntegrationAcmeLimitS2ID = 950070
 	// IntegrationAcmeLimitS2IngestKey is from fixtures/integrations.
@@ -10512,7 +10512,7 @@ const (
 	// IntegrationAcmeLimitS2Name is from fixtures/integrations.
 	IntegrationAcmeLimitS2Name = "Limited relay S2"
 	// IntegrationAcmeLimitS2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS2Provider = "smtp"
+	IntegrationAcmeLimitS2Provider = "generic"
 	// IntegrationAcmeMailgunID is from fixtures/integrations.
 	IntegrationAcmeMailgunID = 21
 	// IntegrationAcmeMailgunIngestKey is from fixtures/integrations.
@@ -10520,7 +10520,7 @@ const (
 	// IntegrationAcmeMailgunName is from fixtures/integrations.
 	IntegrationAcmeMailgunName = "Mailgun relay"
 	// IntegrationAcmeMailgunProvider is from fixtures/integrations.
-	IntegrationAcmeMailgunProvider = "smtp"
+	IntegrationAcmeMailgunProvider = "generic"
 	// IntegrationAcmePostmarkID is from fixtures/integrations.
 	IntegrationAcmePostmarkID = 20
 	// IntegrationAcmePostmarkIngestKey is from fixtures/integrations.
@@ -10528,7 +10528,7 @@ const (
 	// IntegrationAcmePostmarkName is from fixtures/integrations.
 	IntegrationAcmePostmarkName = "Postmark relay"
 	// IntegrationAcmePostmarkProvider is from fixtures/integrations.
-	IntegrationAcmePostmarkProvider = "smtp"
+	IntegrationAcmePostmarkProvider = "generic"
 	// IntegrationAcmeSecondTelegramID is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramID = 7806
 	// IntegrationAcmeSecondTelegramIngestKey is from fixtures/integrations.
@@ -10544,7 +10544,7 @@ const (
 	// IntegrationAcmeSesEventPublishingName is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingName = "Amazon SES (event publishing)"
 	// IntegrationAcmeSesEventPublishingProvider is from fixtures/integrations.
-	IntegrationAcmeSesEventPublishingProvider = "ses"
+	IntegrationAcmeSesEventPublishingProvider = "generic"
 	// IntegrationAcmeSesEventPublishingRotatingID is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingRotatingID = 946611
 	// IntegrationAcmeSesEventPublishingRotatingIngestKey is from fixtures/integrations.
@@ -10552,7 +10552,7 @@ const (
 	// IntegrationAcmeSesEventPublishingRotatingName is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingRotatingName = "Amazon SES (event publishing, rotating)"
 	// IntegrationAcmeSesEventPublishingRotatingProvider is from fixtures/integrations.
-	IntegrationAcmeSesEventPublishingRotatingProvider = "ses"
+	IntegrationAcmeSesEventPublishingRotatingProvider = "generic"
 	// IntegrationAcmeSesID is from fixtures/integrations.
 	IntegrationAcmeSesID = 2
 	// IntegrationAcmeSesIngestKey is from fixtures/integrations.
@@ -10564,7 +10564,7 @@ const (
 	// IntegrationAcmeSesLiveName is from fixtures/integrations.
 	IntegrationAcmeSesLiveName = "Amazon SES (live)"
 	// IntegrationAcmeSesLiveProvider is from fixtures/integrations.
-	IntegrationAcmeSesLiveProvider = "ses"
+	IntegrationAcmeSesLiveProvider = "generic"
 	// IntegrationAcmeSesName is from fixtures/integrations.
 	IntegrationAcmeSesName = "Amazon SES (disabled)"
 	// IntegrationAcmeSesNoAdapterID is from fixtures/integrations.
@@ -10574,9 +10574,9 @@ const (
 	// IntegrationAcmeSesNoAdapterName is from fixtures/integrations.
 	IntegrationAcmeSesNoAdapterName = "Amazon SES (names no Inbound adapter)"
 	// IntegrationAcmeSesNoAdapterProvider is from fixtures/integrations.
-	IntegrationAcmeSesNoAdapterProvider = "ses"
+	IntegrationAcmeSesNoAdapterProvider = "generic"
 	// IntegrationAcmeSesProvider is from fixtures/integrations.
-	IntegrationAcmeSesProvider = "ses"
+	IntegrationAcmeSesProvider = "generic"
 	// IntegrationAcmeSmsID is from fixtures/integrations.
 	IntegrationAcmeSmsID = 8
 	// IntegrationAcmeSmsIngestKey is from fixtures/integrations.
@@ -10592,7 +10592,7 @@ const (
 	// IntegrationAcmeSmtpLoginName is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginName = "Relay with a login"
 	// IntegrationAcmeSmtpLoginProvider is from fixtures/integrations.
-	IntegrationAcmeSmtpLoginProvider = "smtp"
+	IntegrationAcmeSmtpLoginProvider = "generic"
 	// IntegrationAcmeTelegramID is from fixtures/integrations.
 	IntegrationAcmeTelegramID = 9
 	// IntegrationAcmeTelegramIngestKey is from fixtures/integrations.
@@ -10608,7 +10608,7 @@ const (
 	// IntegrationAllowanceDefaultName is from fixtures/integrations.
 	IntegrationAllowanceDefaultName = "Allowance SMTP"
 	// IntegrationAllowanceDefaultProvider is from fixtures/integrations.
-	IntegrationAllowanceDefaultProvider = "smtp"
+	IntegrationAllowanceDefaultProvider = "generic"
 	// IntegrationAllowanceSesID is from fixtures/integrations.
 	IntegrationAllowanceSesID = 946402
 	// IntegrationAllowanceSesIngestKey is from fixtures/integrations.
@@ -10616,7 +10616,7 @@ const (
 	// IntegrationAllowanceSesName is from fixtures/integrations.
 	IntegrationAllowanceSesName = "Allowance SES"
 	// IntegrationAllowanceSesProvider is from fixtures/integrations.
-	IntegrationAllowanceSesProvider = "ses"
+	IntegrationAllowanceSesProvider = "generic"
 	// IntegrationArchivingDefaultID is from fixtures/integrations.
 	IntegrationArchivingDefaultID = 947951
 	// IntegrationArchivingDefaultIngestKey is from fixtures/integrations.
@@ -10624,7 +10624,7 @@ const (
 	// IntegrationArchivingDefaultName is from fixtures/integrations.
 	IntegrationArchivingDefaultName = "Archiving SMTP"
 	// IntegrationArchivingDefaultProvider is from fixtures/integrations.
-	IntegrationArchivingDefaultProvider = "smtp"
+	IntegrationArchivingDefaultProvider = "generic"
 	// IntegrationBcCap100DefaultID is from fixtures/integrations.
 	IntegrationBcCap100DefaultID = 920480
 	// IntegrationBcCap100DefaultIngestKey is from fixtures/integrations.
@@ -10632,7 +10632,7 @@ const (
 	// IntegrationBcCap100DefaultName is from fixtures/integrations.
 	IntegrationBcCap100DefaultName = "BcCap100 SMTP"
 	// IntegrationBcCap100DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap100DefaultProvider = "smtp"
+	IntegrationBcCap100DefaultProvider = "generic"
 	// IntegrationBcCap100Slow1ID is from fixtures/integrations.
 	IntegrationBcCap100Slow1ID = 920481
 	// IntegrationBcCap100Slow1IngestKey is from fixtures/integrations.
@@ -10640,7 +10640,7 @@ const (
 	// IntegrationBcCap100Slow1Name is from fixtures/integrations.
 	IntegrationBcCap100Slow1Name = "BcCap100 1 per second"
 	// IntegrationBcCap100Slow1Provider is from fixtures/integrations.
-	IntegrationBcCap100Slow1Provider = "smtp"
+	IntegrationBcCap100Slow1Provider = "generic"
 	// IntegrationBcCap1DefaultID is from fixtures/integrations.
 	IntegrationBcCap1DefaultID = 920400
 	// IntegrationBcCap1DefaultIngestKey is from fixtures/integrations.
@@ -10648,7 +10648,7 @@ const (
 	// IntegrationBcCap1DefaultName is from fixtures/integrations.
 	IntegrationBcCap1DefaultName = "BcCap1 SMTP"
 	// IntegrationBcCap1DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap1DefaultProvider = "smtp"
+	IntegrationBcCap1DefaultProvider = "generic"
 	// IntegrationBcCap2DefaultID is from fixtures/integrations.
 	IntegrationBcCap2DefaultID = 920420
 	// IntegrationBcCap2DefaultIngestKey is from fixtures/integrations.
@@ -10656,7 +10656,7 @@ const (
 	// IntegrationBcCap2DefaultName is from fixtures/integrations.
 	IntegrationBcCap2DefaultName = "BcCap2 SMTP"
 	// IntegrationBcCap2DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap2DefaultProvider = "smtp"
+	IntegrationBcCap2DefaultProvider = "generic"
 	// IntegrationBcCap2Slow1ID is from fixtures/integrations.
 	IntegrationBcCap2Slow1ID = 920421
 	// IntegrationBcCap2Slow1IngestKey is from fixtures/integrations.
@@ -10664,7 +10664,7 @@ const (
 	// IntegrationBcCap2Slow1Name is from fixtures/integrations.
 	IntegrationBcCap2Slow1Name = "BcCap2 1 per second"
 	// IntegrationBcCap2Slow1Provider is from fixtures/integrations.
-	IntegrationBcCap2Slow1Provider = "smtp"
+	IntegrationBcCap2Slow1Provider = "generic"
 	// IntegrationBcCap2SpentDefaultID is from fixtures/integrations.
 	IntegrationBcCap2SpentDefaultID = 920440
 	// IntegrationBcCap2SpentDefaultIngestKey is from fixtures/integrations.
@@ -10672,7 +10672,7 @@ const (
 	// IntegrationBcCap2SpentDefaultName is from fixtures/integrations.
 	IntegrationBcCap2SpentDefaultName = "BcCap2Spent SMTP"
 	// IntegrationBcCap2SpentDefaultProvider is from fixtures/integrations.
-	IntegrationBcCap2SpentDefaultProvider = "smtp"
+	IntegrationBcCap2SpentDefaultProvider = "generic"
 	// IntegrationBcCap3DefaultID is from fixtures/integrations.
 	IntegrationBcCap3DefaultID = 920460
 	// IntegrationBcCap3DefaultIngestKey is from fixtures/integrations.
@@ -10680,7 +10680,7 @@ const (
 	// IntegrationBcCap3DefaultName is from fixtures/integrations.
 	IntegrationBcCap3DefaultName = "BcCap3 SMTP"
 	// IntegrationBcCap3DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap3DefaultProvider = "smtp"
+	IntegrationBcCap3DefaultProvider = "generic"
 	// IntegrationBcPacerDefaultID is from fixtures/integrations.
 	IntegrationBcPacerDefaultID = 920300
 	// IntegrationBcPacerDefaultIngestKey is from fixtures/integrations.
@@ -10688,7 +10688,7 @@ const (
 	// IntegrationBcPacerDefaultName is from fixtures/integrations.
 	IntegrationBcPacerDefaultName = "BcPacer SMTP"
 	// IntegrationBcPacerDefaultProvider is from fixtures/integrations.
-	IntegrationBcPacerDefaultProvider = "smtp"
+	IntegrationBcPacerDefaultProvider = "generic"
 	// IntegrationBcRelayCeilBothID is from fixtures/integrations.
 	IntegrationBcRelayCeilBothID = 920009
 	// IntegrationBcRelayCeilBothIngestKey is from fixtures/integrations.
@@ -10696,7 +10696,7 @@ const (
 	// IntegrationBcRelayCeilBothName is from fixtures/integrations.
 	IntegrationBcRelayCeilBothName = "BcRelay 10 per second, 1 by the provider"
 	// IntegrationBcRelayCeilBothProvider is from fixtures/integrations.
-	IntegrationBcRelayCeilBothProvider = "smtp"
+	IntegrationBcRelayCeilBothProvider = "generic"
 	// IntegrationBcRelayCeilProviderID is from fixtures/integrations.
 	IntegrationBcRelayCeilProviderID = 920008
 	// IntegrationBcRelayCeilProviderIngestKey is from fixtures/integrations.
@@ -10704,7 +10704,7 @@ const (
 	// IntegrationBcRelayCeilProviderName is from fixtures/integrations.
 	IntegrationBcRelayCeilProviderName = "BcRelay provider ceiling 4"
 	// IntegrationBcRelayCeilProviderProvider is from fixtures/integrations.
-	IntegrationBcRelayCeilProviderProvider = "smtp"
+	IntegrationBcRelayCeilProviderProvider = "generic"
 	// IntegrationBcRelayDailyID is from fixtures/integrations.
 	IntegrationBcRelayDailyID = 920006
 	// IntegrationBcRelayDailyIngestKey is from fixtures/integrations.
@@ -10712,7 +10712,7 @@ const (
 	// IntegrationBcRelayDailyName is from fixtures/integrations.
 	IntegrationBcRelayDailyName = "BcRelay 86400 per day"
 	// IntegrationBcRelayDailyProvider is from fixtures/integrations.
-	IntegrationBcRelayDailyProvider = "smtp"
+	IntegrationBcRelayDailyProvider = "generic"
 	// IntegrationBcRelayDefaultID is from fixtures/integrations.
 	IntegrationBcRelayDefaultID = 920000
 	// IntegrationBcRelayDefaultIngestKey is from fixtures/integrations.
@@ -10720,7 +10720,7 @@ const (
 	// IntegrationBcRelayDefaultName is from fixtures/integrations.
 	IntegrationBcRelayDefaultName = "BcRelay SMTP"
 	// IntegrationBcRelayDefaultProvider is from fixtures/integrations.
-	IntegrationBcRelayDefaultProvider = "smtp"
+	IntegrationBcRelayDefaultProvider = "generic"
 	// IntegrationBcRelayFastID is from fixtures/integrations.
 	IntegrationBcRelayFastID = 920007
 	// IntegrationBcRelayFastIngestKey is from fixtures/integrations.
@@ -10728,7 +10728,7 @@ const (
 	// IntegrationBcRelayFastName is from fixtures/integrations.
 	IntegrationBcRelayFastName = "BcRelay 100 per second, 4 by the provider"
 	// IntegrationBcRelayFastProvider is from fixtures/integrations.
-	IntegrationBcRelayFastProvider = "smtp"
+	IntegrationBcRelayFastProvider = "generic"
 	// IntegrationBcRelayLoweredID is from fixtures/integrations.
 	IntegrationBcRelayLoweredID = 1100000
 	// IntegrationBcRelayLoweredIngestKey is from fixtures/integrations.
@@ -10736,7 +10736,7 @@ const (
 	// IntegrationBcRelayLoweredName is from fixtures/integrations.
 	IntegrationBcRelayLoweredName = "BcRelay lowered to 1 per second"
 	// IntegrationBcRelayLoweredProvider is from fixtures/integrations.
-	IntegrationBcRelayLoweredProvider = "smtp"
+	IntegrationBcRelayLoweredProvider = "generic"
 	// IntegrationBcRelayMailgunID is from fixtures/integrations.
 	IntegrationBcRelayMailgunID = 920001
 	// IntegrationBcRelayMailgunIngestKey is from fixtures/integrations.
@@ -10744,7 +10744,7 @@ const (
 	// IntegrationBcRelayMailgunName is from fixtures/integrations.
 	IntegrationBcRelayMailgunName = "Mailgun bcrelay"
 	// IntegrationBcRelayMailgunProvider is from fixtures/integrations.
-	IntegrationBcRelayMailgunProvider = "smtp"
+	IntegrationBcRelayMailgunProvider = "generic"
 	// IntegrationBcRelayOffID is from fixtures/integrations.
 	IntegrationBcRelayOffID = 920002
 	// IntegrationBcRelayOffIngestKey is from fixtures/integrations.
@@ -10752,7 +10752,7 @@ const (
 	// IntegrationBcRelayOffName is from fixtures/integrations.
 	IntegrationBcRelayOffName = "Stopped bcrelay"
 	// IntegrationBcRelayOffProvider is from fixtures/integrations.
-	IntegrationBcRelayOffProvider = "smtp"
+	IntegrationBcRelayOffProvider = "generic"
 	// IntegrationBcRelayRate1000ID is from fixtures/integrations.
 	IntegrationBcRelayRate1000ID = 938103
 	// IntegrationBcRelayRate1000IngestKey is from fixtures/integrations.
@@ -10760,7 +10760,7 @@ const (
 	// IntegrationBcRelayRate1000Name is from fixtures/integrations.
 	IntegrationBcRelayRate1000Name = "BcRelay 1000 per second"
 	// IntegrationBcRelayRate1000Provider is from fixtures/integrations.
-	IntegrationBcRelayRate1000Provider = "smtp"
+	IntegrationBcRelayRate1000Provider = "generic"
 	// IntegrationBcRelayRate13ID is from fixtures/integrations.
 	IntegrationBcRelayRate13ID = 933561
 	// IntegrationBcRelayRate13IngestKey is from fixtures/integrations.
@@ -10768,7 +10768,7 @@ const (
 	// IntegrationBcRelayRate13Name is from fixtures/integrations.
 	IntegrationBcRelayRate13Name = "BcRelay 13 per second"
 	// IntegrationBcRelayRate13Provider is from fixtures/integrations.
-	IntegrationBcRelayRate13Provider = "smtp"
+	IntegrationBcRelayRate13Provider = "generic"
 	// IntegrationBcRelayRate250ID is from fixtures/integrations.
 	IntegrationBcRelayRate250ID = 933563
 	// IntegrationBcRelayRate250IngestKey is from fixtures/integrations.
@@ -10776,7 +10776,7 @@ const (
 	// IntegrationBcRelayRate250Name is from fixtures/integrations.
 	IntegrationBcRelayRate250Name = "BcRelay 250 per second"
 	// IntegrationBcRelayRate250Provider is from fixtures/integrations.
-	IntegrationBcRelayRate250Provider = "smtp"
+	IntegrationBcRelayRate250Provider = "generic"
 	// IntegrationBcRelayRate3ID is from fixtures/integrations.
 	IntegrationBcRelayRate3ID = 938101
 	// IntegrationBcRelayRate3IngestKey is from fixtures/integrations.
@@ -10784,7 +10784,7 @@ const (
 	// IntegrationBcRelayRate3Name is from fixtures/integrations.
 	IntegrationBcRelayRate3Name = "BcRelay 3 per second"
 	// IntegrationBcRelayRate3Provider is from fixtures/integrations.
-	IntegrationBcRelayRate3Provider = "smtp"
+	IntegrationBcRelayRate3Provider = "generic"
 	// IntegrationBcRelayRate6ID is from fixtures/integrations.
 	IntegrationBcRelayRate6ID = 933560
 	// IntegrationBcRelayRate6IngestKey is from fixtures/integrations.
@@ -10792,7 +10792,7 @@ const (
 	// IntegrationBcRelayRate6Name is from fixtures/integrations.
 	IntegrationBcRelayRate6Name = "BcRelay 6 per second"
 	// IntegrationBcRelayRate6Provider is from fixtures/integrations.
-	IntegrationBcRelayRate6Provider = "smtp"
+	IntegrationBcRelayRate6Provider = "generic"
 	// IntegrationBcRelayRate7ID is from fixtures/integrations.
 	IntegrationBcRelayRate7ID = 938102
 	// IntegrationBcRelayRate7IngestKey is from fixtures/integrations.
@@ -10800,7 +10800,7 @@ const (
 	// IntegrationBcRelayRate7Name is from fixtures/integrations.
 	IntegrationBcRelayRate7Name = "BcRelay 7 per second"
 	// IntegrationBcRelayRate7Provider is from fixtures/integrations.
-	IntegrationBcRelayRate7Provider = "smtp"
+	IntegrationBcRelayRate7Provider = "generic"
 	// IntegrationBcRelayRate999ID is from fixtures/integrations.
 	IntegrationBcRelayRate999ID = 933564
 	// IntegrationBcRelayRate999IngestKey is from fixtures/integrations.
@@ -10808,7 +10808,7 @@ const (
 	// IntegrationBcRelayRate999Name is from fixtures/integrations.
 	IntegrationBcRelayRate999Name = "BcRelay 999 per second"
 	// IntegrationBcRelayRate999Provider is from fixtures/integrations.
-	IntegrationBcRelayRate999Provider = "smtp"
+	IntegrationBcRelayRate999Provider = "generic"
 	// IntegrationBcRelayRate99ID is from fixtures/integrations.
 	IntegrationBcRelayRate99ID = 933562
 	// IntegrationBcRelayRate99IngestKey is from fixtures/integrations.
@@ -10816,7 +10816,7 @@ const (
 	// IntegrationBcRelayRate99Name is from fixtures/integrations.
 	IntegrationBcRelayRate99Name = "BcRelay 99 per second"
 	// IntegrationBcRelayRate99Provider is from fixtures/integrations.
-	IntegrationBcRelayRate99Provider = "smtp"
+	IntegrationBcRelayRate99Provider = "generic"
 	// IntegrationBcRelaySlow1ID is from fixtures/integrations.
 	IntegrationBcRelaySlow1ID = 920003
 	// IntegrationBcRelaySlow1IngestKey is from fixtures/integrations.
@@ -10824,7 +10824,7 @@ const (
 	// IntegrationBcRelaySlow1Name is from fixtures/integrations.
 	IntegrationBcRelaySlow1Name = "BcRelay 1 per second"
 	// IntegrationBcRelaySlow1Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow1Provider = "smtp"
+	IntegrationBcRelaySlow1Provider = "generic"
 	// IntegrationBcRelaySlow2ID is from fixtures/integrations.
 	IntegrationBcRelaySlow2ID = 920004
 	// IntegrationBcRelaySlow2IngestKey is from fixtures/integrations.
@@ -10832,7 +10832,7 @@ const (
 	// IntegrationBcRelaySlow2Name is from fixtures/integrations.
 	IntegrationBcRelaySlow2Name = "BcRelay 2 per second"
 	// IntegrationBcRelaySlow2Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow2Provider = "smtp"
+	IntegrationBcRelaySlow2Provider = "generic"
 	// IntegrationBcRelaySlow40ID is from fixtures/integrations.
 	IntegrationBcRelaySlow40ID = 920005
 	// IntegrationBcRelaySlow40IngestKey is from fixtures/integrations.
@@ -10840,7 +10840,7 @@ const (
 	// IntegrationBcRelaySlow40Name is from fixtures/integrations.
 	IntegrationBcRelaySlow40Name = "BcRelay 40 per second"
 	// IntegrationBcRelaySlow40Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow40Provider = "smtp"
+	IntegrationBcRelaySlow40Provider = "generic"
 	// IntegrationBcThrottleDefaultID is from fixtures/integrations.
 	IntegrationBcThrottleDefaultID = 920200
 	// IntegrationBcThrottleDefaultIngestKey is from fixtures/integrations.
@@ -10848,7 +10848,7 @@ const (
 	// IntegrationBcThrottleDefaultName is from fixtures/integrations.
 	IntegrationBcThrottleDefaultName = "BcThrottle SMTP"
 	// IntegrationBcThrottleDefaultProvider is from fixtures/integrations.
-	IntegrationBcThrottleDefaultProvider = "smtp"
+	IntegrationBcThrottleDefaultProvider = "generic"
 	// IntegrationBcThrottleSpentID is from fixtures/integrations.
 	IntegrationBcThrottleSpentID = 995060
 	// IntegrationBcThrottleSpentIngestKey is from fixtures/integrations.
@@ -10856,7 +10856,7 @@ const (
 	// IntegrationBcThrottleSpentName is from fixtures/integrations.
 	IntegrationBcThrottleSpentName = "BcThrottle spent SMTP"
 	// IntegrationBcThrottleSpentProvider is from fixtures/integrations.
-	IntegrationBcThrottleSpentProvider = "smtp"
+	IntegrationBcThrottleSpentProvider = "generic"
 	// IntegrationBcTopicDefaultID is from fixtures/integrations.
 	IntegrationBcTopicDefaultID = 971000
 	// IntegrationBcTopicDefaultIngestKey is from fixtures/integrations.
@@ -10864,7 +10864,7 @@ const (
 	// IntegrationBcTopicDefaultName is from fixtures/integrations.
 	IntegrationBcTopicDefaultName = "BcTopic SMTP"
 	// IntegrationBcTopicDefaultProvider is from fixtures/integrations.
-	IntegrationBcTopicDefaultProvider = "smtp"
+	IntegrationBcTopicDefaultProvider = "generic"
 	// IntegrationBcZonedCapDefaultID is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultID = 920730
 	// IntegrationBcZonedCapDefaultIngestKey is from fixtures/integrations.
@@ -10872,7 +10872,7 @@ const (
 	// IntegrationBcZonedCapDefaultName is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultName = "BcZonedCap SMTP Default"
 	// IntegrationBcZonedCapDefaultProvider is from fixtures/integrations.
-	IntegrationBcZonedCapDefaultProvider = "smtp"
+	IntegrationBcZonedCapDefaultProvider = "generic"
 	// IntegrationBcZonedDefaultID is from fixtures/integrations.
 	IntegrationBcZonedDefaultID = 920700
 	// IntegrationBcZonedDefaultIngestKey is from fixtures/integrations.
@@ -10880,7 +10880,7 @@ const (
 	// IntegrationBcZonedDefaultName is from fixtures/integrations.
 	IntegrationBcZonedDefaultName = "BcZoned SMTP Default"
 	// IntegrationBcZonedDefaultProvider is from fixtures/integrations.
-	IntegrationBcZonedDefaultProvider = "smtp"
+	IntegrationBcZonedDefaultProvider = "generic"
 	// IntegrationBcZonedSlowID is from fixtures/integrations.
 	IntegrationBcZonedSlowID = 920701
 	// IntegrationBcZonedSlowIngestKey is from fixtures/integrations.
@@ -10888,7 +10888,7 @@ const (
 	// IntegrationBcZonedSlowName is from fixtures/integrations.
 	IntegrationBcZonedSlowName = "BcZoned SMTP Slow"
 	// IntegrationBcZonedSlowProvider is from fixtures/integrations.
-	IntegrationBcZonedSlowProvider = "smtp"
+	IntegrationBcZonedSlowProvider = "generic"
 	// IntegrationBenchedBotID is from fixtures/integrations.
 	IntegrationBenchedBotID = 980081
 	// IntegrationBenchedBotIngestKey is from fixtures/integrations.
@@ -10912,7 +10912,7 @@ const (
 	// IntegrationBouncedDefaultName is from fixtures/integrations.
 	IntegrationBouncedDefaultName = "Bounced SES"
 	// IntegrationBouncedDefaultProvider is from fixtures/integrations.
-	IntegrationBouncedDefaultProvider = "ses"
+	IntegrationBouncedDefaultProvider = "generic"
 	// IntegrationBygoneSesID is from fixtures/integrations.
 	IntegrationBygoneSesID = 950043
 	// IntegrationBygoneSesIngestKey is from fixtures/integrations.
@@ -10920,7 +10920,7 @@ const (
 	// IntegrationBygoneSesName is from fixtures/integrations.
 	IntegrationBygoneSesName = "Amazon SES (deleted)"
 	// IntegrationBygoneSesProvider is from fixtures/integrations.
-	IntegrationBygoneSesProvider = "ses"
+	IntegrationBygoneSesProvider = "generic"
 	// IntegrationCapEmail1ID is from fixtures/integrations.
 	IntegrationCapEmail1ID = 998000
 	// IntegrationCapEmail1IngestKey is from fixtures/integrations.
@@ -10928,7 +10928,7 @@ const (
 	// IntegrationCapEmail1Name is from fixtures/integrations.
 	IntegrationCapEmail1Name = "Relay"
 	// IntegrationCapEmail1Provider is from fixtures/integrations.
-	IntegrationCapEmail1Provider = "smtp"
+	IntegrationCapEmail1Provider = "generic"
 	// IntegrationCapEmail3ID is from fixtures/integrations.
 	IntegrationCapEmail3ID = 998010
 	// IntegrationCapEmail3IngestKey is from fixtures/integrations.
@@ -10936,7 +10936,7 @@ const (
 	// IntegrationCapEmail3Name is from fixtures/integrations.
 	IntegrationCapEmail3Name = "Relay"
 	// IntegrationCapEmail3Provider is from fixtures/integrations.
-	IntegrationCapEmail3Provider = "smtp"
+	IntegrationCapEmail3Provider = "generic"
 	// IntegrationCappedDefaultID is from fixtures/integrations.
 	IntegrationCappedDefaultID = 910200
 	// IntegrationCappedDefaultIngestKey is from fixtures/integrations.
@@ -10944,7 +10944,7 @@ const (
 	// IntegrationCappedDefaultName is from fixtures/integrations.
 	IntegrationCappedDefaultName = "Capped SMTP Default"
 	// IntegrationCappedDefaultProvider is from fixtures/integrations.
-	IntegrationCappedDefaultProvider = "smtp"
+	IntegrationCappedDefaultProvider = "generic"
 	// IntegrationCartwheelBareSmsID is from fixtures/integrations.
 	IntegrationCartwheelBareSmsID = 996101
 	// IntegrationCartwheelBareSmsIngestKey is from fixtures/integrations.
@@ -10968,7 +10968,7 @@ const (
 	// IntegrationCeilingDefaultName is from fixtures/integrations.
 	IntegrationCeilingDefaultName = "Ceiling SMTP"
 	// IntegrationCeilingDefaultProvider is from fixtures/integrations.
-	IntegrationCeilingDefaultProvider = "smtp"
+	IntegrationCeilingDefaultProvider = "generic"
 	// IntegrationChatsTelegramID is from fixtures/integrations.
 	IntegrationChatsTelegramID = 950012
 	// IntegrationChatsTelegramIngestKey is from fixtures/integrations.
@@ -10984,7 +10984,7 @@ const (
 	// IntegrationControlledDefaultName is from fixtures/integrations.
 	IntegrationControlledDefaultName = "Controlled SMTP"
 	// IntegrationControlledDefaultProvider is from fixtures/integrations.
-	IntegrationControlledDefaultProvider = "smtp"
+	IntegrationControlledDefaultProvider = "generic"
 	// IntegrationControlledTelegramID is from fixtures/integrations.
 	IntegrationControlledTelegramID = 904101
 	// IntegrationControlledTelegramIngestKey is from fixtures/integrations.
@@ -11000,7 +11000,7 @@ const (
 	// IntegrationCrackedDefaultName is from fixtures/integrations.
 	IntegrationCrackedDefaultName = "Cracked SMTP"
 	// IntegrationCrackedDefaultProvider is from fixtures/integrations.
-	IntegrationCrackedDefaultProvider = "smtp"
+	IntegrationCrackedDefaultProvider = "generic"
 	// IntegrationDeclaredComplaintThenDeliveryID is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryID = 1070009
 	// IntegrationDeclaredComplaintThenDeliveryIngestKey is from fixtures/integrations.
@@ -11008,7 +11008,7 @@ const (
 	// IntegrationDeclaredComplaintThenDeliveryName is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryName = "DeclaredComplaintThenDelivery"
 	// IntegrationDeclaredComplaintThenDeliveryProvider is from fixtures/integrations.
-	IntegrationDeclaredComplaintThenDeliveryProvider = "smtp"
+	IntegrationDeclaredComplaintThenDeliveryProvider = "generic"
 	// IntegrationDeclaredComplaintsID is from fixtures/integrations.
 	IntegrationDeclaredComplaintsID = 1070006
 	// IntegrationDeclaredComplaintsIngestKey is from fixtures/integrations.
@@ -11016,7 +11016,7 @@ const (
 	// IntegrationDeclaredComplaintsName is from fixtures/integrations.
 	IntegrationDeclaredComplaintsName = "DeclaredComplaints"
 	// IntegrationDeclaredComplaintsProvider is from fixtures/integrations.
-	IntegrationDeclaredComplaintsProvider = "smtp"
+	IntegrationDeclaredComplaintsProvider = "generic"
 	// IntegrationDeclaredDeliveriesID is from fixtures/integrations.
 	IntegrationDeclaredDeliveriesID = 1070007
 	// IntegrationDeclaredDeliveriesIngestKey is from fixtures/integrations.
@@ -11024,7 +11024,7 @@ const (
 	// IntegrationDeclaredDeliveriesName is from fixtures/integrations.
 	IntegrationDeclaredDeliveriesName = "DeclaredDeliveries"
 	// IntegrationDeclaredDeliveriesProvider is from fixtures/integrations.
-	IntegrationDeclaredDeliveriesProvider = "smtp"
+	IntegrationDeclaredDeliveriesProvider = "generic"
 	// IntegrationDeclaredDeliveryThenComplaintID is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintID = 1070008
 	// IntegrationDeclaredDeliveryThenComplaintIngestKey is from fixtures/integrations.
@@ -11032,7 +11032,7 @@ const (
 	// IntegrationDeclaredDeliveryThenComplaintName is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintName = "DeclaredDeliveryThenComplaint"
 	// IntegrationDeclaredDeliveryThenComplaintProvider is from fixtures/integrations.
-	IntegrationDeclaredDeliveryThenComplaintProvider = "smtp"
+	IntegrationDeclaredDeliveryThenComplaintProvider = "generic"
 	// IntegrationDeclaredDisabledID is from fixtures/integrations.
 	IntegrationDeclaredDisabledID = 1070011
 	// IntegrationDeclaredDisabledIngestKey is from fixtures/integrations.
@@ -11040,7 +11040,7 @@ const (
 	// IntegrationDeclaredDisabledName is from fixtures/integrations.
 	IntegrationDeclaredDisabledName = "DeclaredDisabled"
 	// IntegrationDeclaredDisabledProvider is from fixtures/integrations.
-	IntegrationDeclaredDisabledProvider = "smtp"
+	IntegrationDeclaredDisabledProvider = "generic"
 	// IntegrationDeclaredNoneID is from fixtures/integrations.
 	IntegrationDeclaredNoneID = 1070005
 	// IntegrationDeclaredNoneIngestKey is from fixtures/integrations.
@@ -11048,7 +11048,7 @@ const (
 	// IntegrationDeclaredNoneName is from fixtures/integrations.
 	IntegrationDeclaredNoneName = "DeclaredNone"
 	// IntegrationDeclaredNoneProvider is from fixtures/integrations.
-	IntegrationDeclaredNoneProvider = "smtp"
+	IntegrationDeclaredNoneProvider = "generic"
 	// IntegrationDeclaredSMSID is from fixtures/integrations.
 	IntegrationDeclaredSMSID = 1070012
 	// IntegrationDeclaredSMSIngestKey is from fixtures/integrations.
@@ -11064,7 +11064,7 @@ const (
 	// IntegrationDispatchDefaultName is from fixtures/integrations.
 	IntegrationDispatchDefaultName = "Dispatch SMTP"
 	// IntegrationDispatchDefaultProvider is from fixtures/integrations.
-	IntegrationDispatchDefaultProvider = "smtp"
+	IntegrationDispatchDefaultProvider = "generic"
 	// IntegrationDispatchMailgunID is from fixtures/integrations.
 	IntegrationDispatchMailgunID = 903101
 	// IntegrationDispatchMailgunIngestKey is from fixtures/integrations.
@@ -11072,7 +11072,7 @@ const (
 	// IntegrationDispatchMailgunName is from fixtures/integrations.
 	IntegrationDispatchMailgunName = "Mailgun relay"
 	// IntegrationDispatchMailgunProvider is from fixtures/integrations.
-	IntegrationDispatchMailgunProvider = "smtp"
+	IntegrationDispatchMailgunProvider = "generic"
 	// IntegrationDispatchSesID is from fixtures/integrations.
 	IntegrationDispatchSesID = 903102
 	// IntegrationDispatchSesIngestKey is from fixtures/integrations.
@@ -11080,7 +11080,7 @@ const (
 	// IntegrationDispatchSesName is from fixtures/integrations.
 	IntegrationDispatchSesName = "Amazon SES (disabled)"
 	// IntegrationDispatchSesProvider is from fixtures/integrations.
-	IntegrationDispatchSesProvider = "ses"
+	IntegrationDispatchSesProvider = "generic"
 	// IntegrationDmSuspendedID is from fixtures/integrations.
 	IntegrationDmSuspendedID = 955200
 	// IntegrationDmSuspendedIngestKey is from fixtures/integrations.
@@ -11088,7 +11088,7 @@ const (
 	// IntegrationDmSuspendedName is from fixtures/integrations.
 	IntegrationDmSuspendedName = "Relay"
 	// IntegrationDmSuspendedProvider is from fixtures/integrations.
-	IntegrationDmSuspendedProvider = "smtp"
+	IntegrationDmSuspendedProvider = "generic"
 	// IntegrationDmTexterSmsDay1ID is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1ID = 950081
 	// IntegrationDmTexterSmsDay1IngestKey is from fixtures/integrations.
@@ -11112,7 +11112,7 @@ const (
 	// IntegrationDomCap1Day2Name is from fixtures/integrations.
 	IntegrationDomCap1Day2Name = "Relay"
 	// IntegrationDomCap1Day2Provider is from fixtures/integrations.
-	IntegrationDomCap1Day2Provider = "smtp"
+	IntegrationDomCap1Day2Provider = "generic"
 	// IntegrationDomCap1ID is from fixtures/integrations.
 	IntegrationDomCap1ID = 950062
 	// IntegrationDomCap1IngestKey is from fixtures/integrations.
@@ -11120,7 +11120,7 @@ const (
 	// IntegrationDomCap1Name is from fixtures/integrations.
 	IntegrationDomCap1Name = "Relay"
 	// IntegrationDomCap1Provider is from fixtures/integrations.
-	IntegrationDomCap1Provider = "smtp"
+	IntegrationDomCap1Provider = "generic"
 	// IntegrationDomCap1SmsID is from fixtures/integrations.
 	IntegrationDomCap1SmsID = 950080
 	// IntegrationDomCap1SmsIngestKey is from fixtures/integrations.
@@ -11136,7 +11136,7 @@ const (
 	// IntegrationDomCap2Name is from fixtures/integrations.
 	IntegrationDomCap2Name = "Relay"
 	// IntegrationDomCap2Provider is from fixtures/integrations.
-	IntegrationDomCap2Provider = "smtp"
+	IntegrationDomCap2Provider = "generic"
 	// IntegrationDomCap2Sec1ID is from fixtures/integrations.
 	IntegrationDomCap2Sec1ID = 950065
 	// IntegrationDomCap2Sec1IngestKey is from fixtures/integrations.
@@ -11144,7 +11144,7 @@ const (
 	// IntegrationDomCap2Sec1Name is from fixtures/integrations.
 	IntegrationDomCap2Sec1Name = "Relay"
 	// IntegrationDomCap2Sec1Provider is from fixtures/integrations.
-	IntegrationDomCap2Sec1Provider = "smtp"
+	IntegrationDomCap2Sec1Provider = "generic"
 	// IntegrationDomInboxCapID is from fixtures/integrations.
 	IntegrationDomInboxCapID = 950067
 	// IntegrationDomInboxCapIngestKey is from fixtures/integrations.
@@ -11168,7 +11168,7 @@ const (
 	// IntegrationDomNoCapName is from fixtures/integrations.
 	IntegrationDomNoCapName = "Relay"
 	// IntegrationDomNoCapProvider is from fixtures/integrations.
-	IntegrationDomNoCapProvider = "smtp"
+	IntegrationDomNoCapProvider = "generic"
 	// IntegrationDomOptinDefaultID is from fixtures/integrations.
 	IntegrationDomOptinDefaultID = 950060
 	// IntegrationDomOptinDefaultIngestKey is from fixtures/integrations.
@@ -11176,7 +11176,7 @@ const (
 	// IntegrationDomOptinDefaultName is from fixtures/integrations.
 	IntegrationDomOptinDefaultName = "Relay"
 	// IntegrationDomOptinDefaultProvider is from fixtures/integrations.
-	IntegrationDomOptinDefaultProvider = "smtp"
+	IntegrationDomOptinDefaultProvider = "generic"
 	// IntegrationDomRouteID is from fixtures/integrations.
 	IntegrationDomRouteID = 950069
 	// IntegrationDomRouteIngestKey is from fixtures/integrations.
@@ -11184,7 +11184,7 @@ const (
 	// IntegrationDomRouteName is from fixtures/integrations.
 	IntegrationDomRouteName = "Relay"
 	// IntegrationDomRouteProvider is from fixtures/integrations.
-	IntegrationDomRouteProvider = "smtp"
+	IntegrationDomRouteProvider = "generic"
 	// IntegrationDomTelegramBotID is from fixtures/integrations.
 	IntegrationDomTelegramBotID = 950103
 	// IntegrationDomTelegramBotIngestKey is from fixtures/integrations.
@@ -11200,7 +11200,7 @@ const (
 	// IntegrationDomTelegramName is from fixtures/integrations.
 	IntegrationDomTelegramName = "Relay"
 	// IntegrationDomTelegramProvider is from fixtures/integrations.
-	IntegrationDomTelegramProvider = "smtp"
+	IntegrationDomTelegramProvider = "generic"
 	// IntegrationDomWindow820ID is from fixtures/integrations.
 	IntegrationDomWindow820ID = 950091
 	// IntegrationDomWindow820IngestKey is from fixtures/integrations.
@@ -11208,7 +11208,7 @@ const (
 	// IntegrationDomWindow820Name is from fixtures/integrations.
 	IntegrationDomWindow820Name = "Relay"
 	// IntegrationDomWindow820Provider is from fixtures/integrations.
-	IntegrationDomWindow820Provider = "smtp"
+	IntegrationDomWindow820Provider = "generic"
 	// IntegrationDomWindow820SmsID is from fixtures/integrations.
 	IntegrationDomWindow820SmsID = 950101
 	// IntegrationDomWindow820SmsIngestKey is from fixtures/integrations.
@@ -11224,7 +11224,7 @@ const (
 	// IntegrationDomWindowLateName is from fixtures/integrations.
 	IntegrationDomWindowLateName = "Relay"
 	// IntegrationDomWindowLateProvider is from fixtures/integrations.
-	IntegrationDomWindowLateProvider = "smtp"
+	IntegrationDomWindowLateProvider = "generic"
 	// IntegrationDomWindowLateSmsID is from fixtures/integrations.
 	IntegrationDomWindowLateSmsID = 950102
 	// IntegrationDomWindowLateSmsIngestKey is from fixtures/integrations.
@@ -11240,7 +11240,7 @@ const (
 	// IntegrationDoomedDefaultName is from fixtures/integrations.
 	IntegrationDoomedDefaultName = "Doomed SMTP"
 	// IntegrationDoomedDefaultProvider is from fixtures/integrations.
-	IntegrationDoomedDefaultProvider = "smtp"
+	IntegrationDoomedDefaultProvider = "generic"
 	// IntegrationDoomedGenericID is from fixtures/integrations.
 	IntegrationDoomedGenericID = 902101
 	// IntegrationDoomedGenericIngestKey is from fixtures/integrations.
@@ -11248,7 +11248,7 @@ const (
 	// IntegrationDoomedGenericName is from fixtures/integrations.
 	IntegrationDoomedGenericName = "Doomed relay (SES feedback)"
 	// IntegrationDoomedGenericProvider is from fixtures/integrations.
-	IntegrationDoomedGenericProvider = "smtp"
+	IntegrationDoomedGenericProvider = "generic"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
 	IntegrationDuffTelegramID = 7700
 	// IntegrationDuffTelegramIngestKey is from fixtures/integrations.
@@ -11264,7 +11264,7 @@ const (
 	// IntegrationEnvelopeBrokenSesName is from fixtures/integrations.
 	IntegrationEnvelopeBrokenSesName = "Envelope broken SES"
 	// IntegrationEnvelopeBrokenSesProvider is from fixtures/integrations.
-	IntegrationEnvelopeBrokenSesProvider = "ses"
+	IntegrationEnvelopeBrokenSesProvider = "generic"
 	// IntegrationFrozenDefaultID is from fixtures/integrations.
 	IntegrationFrozenDefaultID = 902000
 	// IntegrationFrozenDefaultIngestKey is from fixtures/integrations.
@@ -11272,7 +11272,7 @@ const (
 	// IntegrationFrozenDefaultName is from fixtures/integrations.
 	IntegrationFrozenDefaultName = "Frozen SMTP"
 	// IntegrationFrozenDefaultProvider is from fixtures/integrations.
-	IntegrationFrozenDefaultProvider = "smtp"
+	IntegrationFrozenDefaultProvider = "generic"
 	// IntegrationFrozenStaffID is from fixtures/integrations.
 	IntegrationFrozenStaffID = 998030
 	// IntegrationFrozenStaffIngestKey is from fixtures/integrations.
@@ -11280,7 +11280,7 @@ const (
 	// IntegrationFrozenStaffName is from fixtures/integrations.
 	IntegrationFrozenStaffName = "Relay"
 	// IntegrationFrozenStaffProvider is from fixtures/integrations.
-	IntegrationFrozenStaffProvider = "smtp"
+	IntegrationFrozenStaffProvider = "generic"
 	// IntegrationGlobexID is from fixtures/integrations.
 	IntegrationGlobexID = 900
 	// IntegrationGlobexInboxID is from fixtures/integrations.
@@ -11296,7 +11296,7 @@ const (
 	// IntegrationGlobexName is from fixtures/integrations.
 	IntegrationGlobexName = "Globex SMTP"
 	// IntegrationGlobexProvider is from fixtures/integrations.
-	IntegrationGlobexProvider = "smtp"
+	IntegrationGlobexProvider = "generic"
 	// IntegrationGlobexSesNoTopicID is from fixtures/integrations.
 	IntegrationGlobexSesNoTopicID = 901
 	// IntegrationGlobexSesNoTopicIngestKey is from fixtures/integrations.
@@ -11304,7 +11304,7 @@ const (
 	// IntegrationGlobexSesNoTopicName is from fixtures/integrations.
 	IntegrationGlobexSesNoTopicName = "Globex SES (stored without an SNS topic)"
 	// IntegrationGlobexSesNoTopicProvider is from fixtures/integrations.
-	IntegrationGlobexSesNoTopicProvider = "ses"
+	IntegrationGlobexSesNoTopicProvider = "generic"
 	// IntegrationGlobexTelegramID is from fixtures/integrations.
 	IntegrationGlobexTelegramID = 903
 	// IntegrationGlobexTelegramIngestKey is from fixtures/integrations.
@@ -11320,7 +11320,7 @@ const (
 	// IntegrationGoneDefaultName is from fixtures/integrations.
 	IntegrationGoneDefaultName = "Gone Default"
 	// IntegrationGoneDefaultProvider is from fixtures/integrations.
-	IntegrationGoneDefaultProvider = "smtp"
+	IntegrationGoneDefaultProvider = "generic"
 	// IntegrationGoneRelayArchivedID is from fixtures/integrations.
 	IntegrationGoneRelayArchivedID = 910402
 	// IntegrationGoneRelayArchivedIngestKey is from fixtures/integrations.
@@ -11328,7 +11328,7 @@ const (
 	// IntegrationGoneRelayArchivedName is from fixtures/integrations.
 	IntegrationGoneRelayArchivedName = "Gone RelayArchived"
 	// IntegrationGoneRelayArchivedProvider is from fixtures/integrations.
-	IntegrationGoneRelayArchivedProvider = "smtp"
+	IntegrationGoneRelayArchivedProvider = "generic"
 	// IntegrationGoneRelayDisabledID is from fixtures/integrations.
 	IntegrationGoneRelayDisabledID = 910401
 	// IntegrationGoneRelayDisabledIngestKey is from fixtures/integrations.
@@ -11336,7 +11336,7 @@ const (
 	// IntegrationGoneRelayDisabledName is from fixtures/integrations.
 	IntegrationGoneRelayDisabledName = "Gone RelayDisabled"
 	// IntegrationGoneRelayDisabledProvider is from fixtures/integrations.
-	IntegrationGoneRelayDisabledProvider = "smtp"
+	IntegrationGoneRelayDisabledProvider = "generic"
 	// IntegrationGoneSesID is from fixtures/integrations.
 	IntegrationGoneSesID = 910404
 	// IntegrationGoneSesIngestKey is from fixtures/integrations.
@@ -11344,7 +11344,7 @@ const (
 	// IntegrationGoneSesName is from fixtures/integrations.
 	IntegrationGoneSesName = "Gone SES"
 	// IntegrationGoneSesProvider is from fixtures/integrations.
-	IntegrationGoneSesProvider = "ses"
+	IntegrationGoneSesProvider = "generic"
 	// IntegrationGoneTelegramID is from fixtures/integrations.
 	IntegrationGoneTelegramID = 910403
 	// IntegrationGoneTelegramIngestKey is from fixtures/integrations.
@@ -11376,7 +11376,7 @@ const (
 	// IntegrationHistoricDefaultName is from fixtures/integrations.
 	IntegrationHistoricDefaultName = "Historic SMTP"
 	// IntegrationHistoricDefaultProvider is from fixtures/integrations.
-	IntegrationHistoricDefaultProvider = "smtp"
+	IntegrationHistoricDefaultProvider = "generic"
 	// IntegrationHistoricNamedID is from fixtures/integrations.
 	IntegrationHistoricNamedID = 947902
 	// IntegrationHistoricNamedIngestKey is from fixtures/integrations.
@@ -11384,7 +11384,7 @@ const (
 	// IntegrationHistoricNamedName is from fixtures/integrations.
 	IntegrationHistoricNamedName = "Historic SMTP"
 	// IntegrationHistoricNamedProvider is from fixtures/integrations.
-	IntegrationHistoricNamedProvider = "smtp"
+	IntegrationHistoricNamedProvider = "generic"
 	// IntegrationHoldLapsingID is from fixtures/integrations.
 	IntegrationHoldLapsingID = 998040
 	// IntegrationHoldLapsingIngestKey is from fixtures/integrations.
@@ -11392,7 +11392,7 @@ const (
 	// IntegrationHoldLapsingName is from fixtures/integrations.
 	IntegrationHoldLapsingName = "Relay"
 	// IntegrationHoldLapsingProvider is from fixtures/integrations.
-	IntegrationHoldLapsingProvider = "smtp"
+	IntegrationHoldLapsingProvider = "generic"
 	// IntegrationHoldingDefaultID is from fixtures/integrations.
 	IntegrationHoldingDefaultID = 947801
 	// IntegrationHoldingDefaultIngestKey is from fixtures/integrations.
@@ -11400,7 +11400,7 @@ const (
 	// IntegrationHoldingDefaultName is from fixtures/integrations.
 	IntegrationHoldingDefaultName = "Holding SMTP"
 	// IntegrationHoldingDefaultProvider is from fixtures/integrations.
-	IntegrationHoldingDefaultProvider = "smtp"
+	IntegrationHoldingDefaultProvider = "generic"
 	// IntegrationHollowArchivedID is from fixtures/integrations.
 	IntegrationHollowArchivedID = 946992
 	// IntegrationHollowArchivedIngestKey is from fixtures/integrations.
@@ -11408,7 +11408,7 @@ const (
 	// IntegrationHollowArchivedName is from fixtures/integrations.
 	IntegrationHollowArchivedName = "Hollow SMTP"
 	// IntegrationHollowArchivedProvider is from fixtures/integrations.
-	IntegrationHollowArchivedProvider = "smtp"
+	IntegrationHollowArchivedProvider = "generic"
 	// IntegrationHollowInboxID is from fixtures/integrations.
 	IntegrationHollowInboxID = 946991
 	// IntegrationHollowInboxIngestKey is from fixtures/integrations.
@@ -11432,7 +11432,7 @@ const (
 	// IntegrationInboxFirstSmtpName is from fixtures/integrations.
 	IntegrationInboxFirstSmtpName = "InboxFirst SMTP"
 	// IntegrationInboxFirstSmtpProvider is from fixtures/integrations.
-	IntegrationInboxFirstSmtpProvider = "smtp"
+	IntegrationInboxFirstSmtpProvider = "generic"
 	// IntegrationInboxesInboxID is from fixtures/integrations.
 	IntegrationInboxesInboxID = 975040
 	// IntegrationInboxesInboxIngestKey is from fixtures/integrations.
@@ -11448,7 +11448,7 @@ const (
 	// IntegrationInflightDefaultName is from fixtures/integrations.
 	IntegrationInflightDefaultName = "Inflight SMTP"
 	// IntegrationInflightDefaultProvider is from fixtures/integrations.
-	IntegrationInflightDefaultProvider = "smtp"
+	IntegrationInflightDefaultProvider = "generic"
 	// IntegrationJcAttentionDefaultID is from fixtures/integrations.
 	IntegrationJcAttentionDefaultID = 928220
 	// IntegrationJcAttentionDefaultIngestKey is from fixtures/integrations.
@@ -11456,7 +11456,7 @@ const (
 	// IntegrationJcAttentionDefaultName is from fixtures/integrations.
 	IntegrationJcAttentionDefaultName = "JcAttention SMTP"
 	// IntegrationJcAttentionDefaultProvider is from fixtures/integrations.
-	IntegrationJcAttentionDefaultProvider = "smtp"
+	IntegrationJcAttentionDefaultProvider = "generic"
 	// IntegrationJcCapNumberID is from fixtures/integrations.
 	IntegrationJcCapNumberID = 928230
 	// IntegrationJcCapNumberIngestKey is from fixtures/integrations.
@@ -11472,7 +11472,7 @@ const (
 	// IntegrationJcDrainedDefaultName is from fixtures/integrations.
 	IntegrationJcDrainedDefaultName = "Jc drained SMTP"
 	// IntegrationJcDrainedDefaultProvider is from fixtures/integrations.
-	IntegrationJcDrainedDefaultProvider = "smtp"
+	IntegrationJcDrainedDefaultProvider = "generic"
 	// IntegrationJcNoTrackDefaultID is from fixtures/integrations.
 	IntegrationJcNoTrackDefaultID = 928210
 	// IntegrationJcNoTrackDefaultIngestKey is from fixtures/integrations.
@@ -11480,7 +11480,7 @@ const (
 	// IntegrationJcNoTrackDefaultName is from fixtures/integrations.
 	IntegrationJcNoTrackDefaultName = "JcNoTrack SMTP"
 	// IntegrationJcNoTrackDefaultProvider is from fixtures/integrations.
-	IntegrationJcNoTrackDefaultProvider = "smtp"
+	IntegrationJcNoTrackDefaultProvider = "generic"
 	// IntegrationJcPostlessObservedDefaultID is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultID = 928000
 	// IntegrationJcPostlessObservedDefaultIngestKey is from fixtures/integrations.
@@ -11488,7 +11488,7 @@ const (
 	// IntegrationJcPostlessObservedDefaultName is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultName = "Jc postless observed SMTP"
 	// IntegrationJcPostlessObservedDefaultProvider is from fixtures/integrations.
-	IntegrationJcPostlessObservedDefaultProvider = "smtp"
+	IntegrationJcPostlessObservedDefaultProvider = "generic"
 	// IntegrationJcSmsEmailID is from fixtures/integrations.
 	IntegrationJcSmsEmailID = 928023
 	// IntegrationJcSmsEmailIngestKey is from fixtures/integrations.
@@ -11496,7 +11496,7 @@ const (
 	// IntegrationJcSmsEmailName is from fixtures/integrations.
 	IntegrationJcSmsEmailName = "Jc sms SMTP"
 	// IntegrationJcSmsEmailProvider is from fixtures/integrations.
-	IntegrationJcSmsEmailProvider = "smtp"
+	IntegrationJcSmsEmailProvider = "generic"
 	// IntegrationJcSmsKeyID is from fixtures/integrations.
 	IntegrationJcSmsKeyID = 928022
 	// IntegrationJcSmsKeyIngestKey is from fixtures/integrations.
@@ -11528,7 +11528,7 @@ const (
 	// IntegrationJcStatementObservedDefaultName is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultName = "Jc statement observed SMTP"
 	// IntegrationJcStatementObservedDefaultProvider is from fixtures/integrations.
-	IntegrationJcStatementObservedDefaultProvider = "smtp"
+	IntegrationJcStatementObservedDefaultProvider = "generic"
 	// IntegrationJcTrackDefaultID is from fixtures/integrations.
 	IntegrationJcTrackDefaultID = 928200
 	// IntegrationJcTrackDefaultIngestKey is from fixtures/integrations.
@@ -11536,7 +11536,7 @@ const (
 	// IntegrationJcTrackDefaultName is from fixtures/integrations.
 	IntegrationJcTrackDefaultName = "JcTrack SMTP"
 	// IntegrationJcTrackDefaultProvider is from fixtures/integrations.
-	IntegrationJcTrackDefaultProvider = "smtp"
+	IntegrationJcTrackDefaultProvider = "generic"
 	// IntegrationJcWindowAutoSmsID is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsID = 928040
 	// IntegrationJcWindowAutoSmsIngestKey is from fixtures/integrations.
@@ -11560,7 +11560,7 @@ const (
 	// IntegrationJeBerlinDefaultName is from fixtures/integrations.
 	IntegrationJeBerlinDefaultName = "Je berlin SMTP"
 	// IntegrationJeBerlinDefaultProvider is from fixtures/integrations.
-	IntegrationJeBerlinDefaultProvider = "smtp"
+	IntegrationJeBerlinDefaultProvider = "generic"
 	// IntegrationJeDatedDefaultID is from fixtures/integrations.
 	IntegrationJeDatedDefaultID = 913020
 	// IntegrationJeDatedDefaultIngestKey is from fixtures/integrations.
@@ -11568,7 +11568,7 @@ const (
 	// IntegrationJeDatedDefaultName is from fixtures/integrations.
 	IntegrationJeDatedDefaultName = "Je dated SMTP"
 	// IntegrationJeDatedDefaultProvider is from fixtures/integrations.
-	IntegrationJeDatedDefaultProvider = "smtp"
+	IntegrationJeDatedDefaultProvider = "generic"
 	// IntegrationJeHeldDefaultID is from fixtures/integrations.
 	IntegrationJeHeldDefaultID = 913000
 	// IntegrationJeHeldDefaultIngestKey is from fixtures/integrations.
@@ -11576,7 +11576,7 @@ const (
 	// IntegrationJeHeldDefaultName is from fixtures/integrations.
 	IntegrationJeHeldDefaultName = "Je held SMTP"
 	// IntegrationJeHeldDefaultProvider is from fixtures/integrations.
-	IntegrationJeHeldDefaultProvider = "smtp"
+	IntegrationJeHeldDefaultProvider = "generic"
 	// IntegrationJeInboxDefaultID is from fixtures/integrations.
 	IntegrationJeInboxDefaultID = 913010
 	// IntegrationJeInboxDefaultIngestKey is from fixtures/integrations.
@@ -11592,7 +11592,7 @@ const (
 	// IntegrationJeNewYorkDefaultName is from fixtures/integrations.
 	IntegrationJeNewYorkDefaultName = "Je new york SMTP"
 	// IntegrationJeNewYorkDefaultProvider is from fixtures/integrations.
-	IntegrationJeNewYorkDefaultProvider = "smtp"
+	IntegrationJeNewYorkDefaultProvider = "generic"
 	// IntegrationJlTgBobBotAID is from fixtures/integrations.
 	IntegrationJlTgBobBotAID = 922101
 	// IntegrationJlTgBobBotAIngestKey is from fixtures/integrations.
@@ -11616,7 +11616,7 @@ const (
 	// IntegrationJlTgBobMailName is from fixtures/integrations.
 	IntegrationJlTgBobMailName = "Relay"
 	// IntegrationJlTgBobMailProvider is from fixtures/integrations.
-	IntegrationJlTgBobMailProvider = "smtp"
+	IntegrationJlTgBobMailProvider = "generic"
 	// IntegrationJlTgBothBotsBotAID is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotAID = 922110
 	// IntegrationJlTgBothBotsBotAIngestKey is from fixtures/integrations.
@@ -11672,7 +11672,7 @@ const (
 	// IntegrationJlWaitUntilDefaultName is from fixtures/integrations.
 	IntegrationJlWaitUntilDefaultName = "Jl wait until SMTP"
 	// IntegrationJlWaitUntilDefaultProvider is from fixtures/integrations.
-	IntegrationJlWaitUntilDefaultProvider = "smtp"
+	IntegrationJlWaitUntilDefaultProvider = "generic"
 	// IntegrationJtAttnHeldRelayID is from fixtures/integrations.
 	IntegrationJtAttnHeldRelayID = 919100
 	// IntegrationJtAttnHeldRelayIngestKey is from fixtures/integrations.
@@ -11680,7 +11680,7 @@ const (
 	// IntegrationJtAttnHeldRelayName is from fixtures/integrations.
 	IntegrationJtAttnHeldRelayName = "Relay"
 	// IntegrationJtAttnHeldRelayProvider is from fixtures/integrations.
-	IntegrationJtAttnHeldRelayProvider = "smtp"
+	IntegrationJtAttnHeldRelayProvider = "generic"
 	// IntegrationJtTelegramBotAID is from fixtures/integrations.
 	IntegrationJtTelegramBotAID = 919400
 	// IntegrationJtTelegramBotAIngestKey is from fixtures/integrations.
@@ -11704,7 +11704,7 @@ const (
 	// IntegrationJtTelegramMailName is from fixtures/integrations.
 	IntegrationJtTelegramMailName = "Relay"
 	// IntegrationJtTelegramMailProvider is from fixtures/integrations.
-	IntegrationJtTelegramMailProvider = "smtp"
+	IntegrationJtTelegramMailProvider = "generic"
 	// IntegrationKantoInboxID is from fixtures/integrations.
 	IntegrationKantoInboxID = 1150000
 	// IntegrationKantoInboxIngestKey is from fixtures/integrations.
@@ -11760,7 +11760,7 @@ const (
 	// IntegrationLapsedDefaultName is from fixtures/integrations.
 	IntegrationLapsedDefaultName = "Lapsed SMTP"
 	// IntegrationLapsedDefaultProvider is from fixtures/integrations.
-	IntegrationLapsedDefaultProvider = "smtp"
+	IntegrationLapsedDefaultProvider = "generic"
 	// IntegrationLimitsRoomyID is from fixtures/integrations.
 	IntegrationLimitsRoomyID = 950041
 	// IntegrationLimitsRoomyIngestKey is from fixtures/integrations.
@@ -11768,7 +11768,7 @@ const (
 	// IntegrationLimitsRoomyName is from fixtures/integrations.
 	IntegrationLimitsRoomyName = "Roomy relay"
 	// IntegrationLimitsRoomyProvider is from fixtures/integrations.
-	IntegrationLimitsRoomyProvider = "smtp"
+	IntegrationLimitsRoomyProvider = "generic"
 	// IntegrationLimitsSpentID is from fixtures/integrations.
 	IntegrationLimitsSpentID = 950042
 	// IntegrationLimitsSpentIngestKey is from fixtures/integrations.
@@ -11776,7 +11776,7 @@ const (
 	// IntegrationLimitsSpentName is from fixtures/integrations.
 	IntegrationLimitsSpentName = "Spent relay"
 	// IntegrationLimitsSpentProvider is from fixtures/integrations.
-	IntegrationLimitsSpentProvider = "smtp"
+	IntegrationLimitsSpentProvider = "generic"
 	// IntegrationLumenSmsID is from fixtures/integrations.
 	IntegrationLumenSmsID = 996200
 	// IntegrationLumenSmsIngestKey is from fixtures/integrations.
@@ -11800,7 +11800,7 @@ const (
 	// IntegrationMeridianArchivedName is from fixtures/integrations.
 	IntegrationMeridianArchivedName = "Relay of an archived Automation"
 	// IntegrationMeridianArchivedProvider is from fixtures/integrations.
-	IntegrationMeridianArchivedProvider = "smtp"
+	IntegrationMeridianArchivedProvider = "generic"
 	// IntegrationMeridianDefaultID is from fixtures/integrations.
 	IntegrationMeridianDefaultID = 7400
 	// IntegrationMeridianDefaultIngestKey is from fixtures/integrations.
@@ -11808,7 +11808,7 @@ const (
 	// IntegrationMeridianDefaultName is from fixtures/integrations.
 	IntegrationMeridianDefaultName = "Meridian SMTP"
 	// IntegrationMeridianDefaultProvider is from fixtures/integrations.
-	IntegrationMeridianDefaultProvider = "smtp"
+	IntegrationMeridianDefaultProvider = "generic"
 	// IntegrationMeridianDisabledID is from fixtures/integrations.
 	IntegrationMeridianDisabledID = 7409
 	// IntegrationMeridianDisabledIngestKey is from fixtures/integrations.
@@ -11816,7 +11816,7 @@ const (
 	// IntegrationMeridianDisabledName is from fixtures/integrations.
 	IntegrationMeridianDisabledName = "Disabled relay"
 	// IntegrationMeridianDisabledProvider is from fixtures/integrations.
-	IntegrationMeridianDisabledProvider = "smtp"
+	IntegrationMeridianDisabledProvider = "generic"
 	// IntegrationMeridianDraftOnlyID is from fixtures/integrations.
 	IntegrationMeridianDraftOnlyID = 7403
 	// IntegrationMeridianDraftOnlyIngestKey is from fixtures/integrations.
@@ -11824,7 +11824,7 @@ const (
 	// IntegrationMeridianDraftOnlyName is from fixtures/integrations.
 	IntegrationMeridianDraftOnlyName = "Relay of a draft"
 	// IntegrationMeridianDraftOnlyProvider is from fixtures/integrations.
-	IntegrationMeridianDraftOnlyProvider = "smtp"
+	IntegrationMeridianDraftOnlyProvider = "generic"
 	// IntegrationMeridianEnrolledID is from fixtures/integrations.
 	IntegrationMeridianEnrolledID = 7407
 	// IntegrationMeridianEnrolledIngestKey is from fixtures/integrations.
@@ -11832,7 +11832,7 @@ const (
 	// IntegrationMeridianEnrolledName is from fixtures/integrations.
 	IntegrationMeridianEnrolledName = "Relay of an Enrollment"
 	// IntegrationMeridianEnrolledProvider is from fixtures/integrations.
-	IntegrationMeridianEnrolledProvider = "smtp"
+	IntegrationMeridianEnrolledProvider = "generic"
 	// IntegrationMeridianInactiveID is from fixtures/integrations.
 	IntegrationMeridianInactiveID = 7405
 	// IntegrationMeridianInactiveIngestKey is from fixtures/integrations.
@@ -11840,7 +11840,7 @@ const (
 	// IntegrationMeridianInactiveName is from fixtures/integrations.
 	IntegrationMeridianInactiveName = "Relay of an inactive Automation"
 	// IntegrationMeridianInactiveProvider is from fixtures/integrations.
-	IntegrationMeridianInactiveProvider = "smtp"
+	IntegrationMeridianInactiveProvider = "generic"
 	// IntegrationMeridianNamedID is from fixtures/integrations.
 	IntegrationMeridianNamedID = 7408
 	// IntegrationMeridianNamedIngestKey is from fixtures/integrations.
@@ -11848,7 +11848,7 @@ const (
 	// IntegrationMeridianNamedName is from fixtures/integrations.
 	IntegrationMeridianNamedName = "Relay a Broadcast names"
 	// IntegrationMeridianNamedProvider is from fixtures/integrations.
-	IntegrationMeridianNamedProvider = "smtp"
+	IntegrationMeridianNamedProvider = "generic"
 	// IntegrationMeridianNoEmailID is from fixtures/integrations.
 	IntegrationMeridianNoEmailID = 7404
 	// IntegrationMeridianNoEmailIngestKey is from fixtures/integrations.
@@ -11856,7 +11856,7 @@ const (
 	// IntegrationMeridianNoEmailName is from fixtures/integrations.
 	IntegrationMeridianNoEmailName = "Relay of HTTP and Tag steps"
 	// IntegrationMeridianNoEmailProvider is from fixtures/integrations.
-	IntegrationMeridianNoEmailProvider = "smtp"
+	IntegrationMeridianNoEmailProvider = "generic"
 	// IntegrationMeridianRelayID is from fixtures/integrations.
 	IntegrationMeridianRelayID = 7401
 	// IntegrationMeridianRelayIngestKey is from fixtures/integrations.
@@ -11864,7 +11864,7 @@ const (
 	// IntegrationMeridianRelayName is from fixtures/integrations.
 	IntegrationMeridianRelayName = "Meridian relay"
 	// IntegrationMeridianRelayProvider is from fixtures/integrations.
-	IntegrationMeridianRelayProvider = "smtp"
+	IntegrationMeridianRelayProvider = "generic"
 	// IntegrationMeridianStoppedID is from fixtures/integrations.
 	IntegrationMeridianStoppedID = 7410
 	// IntegrationMeridianStoppedIngestKey is from fixtures/integrations.
@@ -11872,7 +11872,7 @@ const (
 	// IntegrationMeridianStoppedName is from fixtures/integrations.
 	IntegrationMeridianStoppedName = "Stopped relay"
 	// IntegrationMeridianStoppedProvider is from fixtures/integrations.
-	IntegrationMeridianStoppedProvider = "smtp"
+	IntegrationMeridianStoppedProvider = "generic"
 	// IntegrationMeridianTelegramID is from fixtures/integrations.
 	IntegrationMeridianTelegramID = 7402
 	// IntegrationMeridianTelegramIngestKey is from fixtures/integrations.
@@ -11888,7 +11888,7 @@ const (
 	// IntegrationMeteredDefaultName is from fixtures/integrations.
 	IntegrationMeteredDefaultName = "Metered SMTP"
 	// IntegrationMeteredDefaultProvider is from fixtures/integrations.
-	IntegrationMeteredDefaultProvider = "smtp"
+	IntegrationMeteredDefaultProvider = "generic"
 	// IntegrationMeteredSesID is from fixtures/integrations.
 	IntegrationMeteredSesID = 946502
 	// IntegrationMeteredSesIngestKey is from fixtures/integrations.
@@ -11896,7 +11896,7 @@ const (
 	// IntegrationMeteredSesName is from fixtures/integrations.
 	IntegrationMeteredSesName = "Metered SES"
 	// IntegrationMeteredSesProvider is from fixtures/integrations.
-	IntegrationMeteredSesProvider = "ses"
+	IntegrationMeteredSesProvider = "generic"
 	// IntegrationMutedDefaultID is from fixtures/integrations.
 	IntegrationMutedDefaultID = 903200
 	// IntegrationMutedDefaultIngestKey is from fixtures/integrations.
@@ -11904,7 +11904,7 @@ const (
 	// IntegrationMutedDefaultName is from fixtures/integrations.
 	IntegrationMutedDefaultName = "Muted SMTP"
 	// IntegrationMutedDefaultProvider is from fixtures/integrations.
-	IntegrationMutedDefaultProvider = "smtp"
+	IntegrationMutedDefaultProvider = "generic"
 	// IntegrationNoAdapterDefaultID is from fixtures/integrations.
 	IntegrationNoAdapterDefaultID = 980100
 	// IntegrationNoAdapterDefaultIngestKey is from fixtures/integrations.
@@ -11912,7 +11912,7 @@ const (
 	// IntegrationNoAdapterDefaultName is from fixtures/integrations.
 	IntegrationNoAdapterDefaultName = "No-adapter SMTP"
 	// IntegrationNoAdapterDefaultProvider is from fixtures/integrations.
-	IntegrationNoAdapterDefaultProvider = "smtp"
+	IntegrationNoAdapterDefaultProvider = "generic"
 	// IntegrationNobotDefaultID is from fixtures/integrations.
 	IntegrationNobotDefaultID = 901000
 	// IntegrationNobotDefaultIngestKey is from fixtures/integrations.
@@ -11920,7 +11920,7 @@ const (
 	// IntegrationNobotDefaultName is from fixtures/integrations.
 	IntegrationNobotDefaultName = "Nobot SMTP"
 	// IntegrationNobotDefaultProvider is from fixtures/integrations.
-	IntegrationNobotDefaultProvider = "smtp"
+	IntegrationNobotDefaultProvider = "generic"
 	// IntegrationNobotTelegramID is from fixtures/integrations.
 	IntegrationNobotTelegramID = 901001
 	// IntegrationNobotTelegramIngestKey is from fixtures/integrations.
@@ -11936,7 +11936,7 @@ const (
 	// IntegrationOddregionDefaultName is from fixtures/integrations.
 	IntegrationOddregionDefaultName = "Oddregion SMTP"
 	// IntegrationOddregionDefaultProvider is from fixtures/integrations.
-	IntegrationOddregionDefaultProvider = "smtp"
+	IntegrationOddregionDefaultProvider = "generic"
 	// IntegrationOrRelayFrozenDefaultID is from fixtures/integrations.
 	IntegrationOrRelayFrozenDefaultID = 938060
 	// IntegrationOrRelayFrozenDefaultIngestKey is from fixtures/integrations.
@@ -11944,7 +11944,7 @@ const (
 	// IntegrationOrRelayFrozenDefaultName is from fixtures/integrations.
 	IntegrationOrRelayFrozenDefaultName = "OrRelayFrozen SMTP"
 	// IntegrationOrRelayFrozenDefaultProvider is from fixtures/integrations.
-	IntegrationOrRelayFrozenDefaultProvider = "smtp"
+	IntegrationOrRelayFrozenDefaultProvider = "generic"
 	// IntegrationOrScenariosDefaultID is from fixtures/integrations.
 	IntegrationOrScenariosDefaultID = 938201
 	// IntegrationOrScenariosDefaultIngestKey is from fixtures/integrations.
@@ -11952,7 +11952,7 @@ const (
 	// IntegrationOrScenariosDefaultName is from fixtures/integrations.
 	IntegrationOrScenariosDefaultName = "OrScenarios SMTP"
 	// IntegrationOrScenariosDefaultProvider is from fixtures/integrations.
-	IntegrationOrScenariosDefaultProvider = "smtp"
+	IntegrationOrScenariosDefaultProvider = "generic"
 	// IntegrationOrScenariosDisabledID is from fixtures/integrations.
 	IntegrationOrScenariosDisabledID = 933555
 	// IntegrationOrScenariosDisabledIngestKey is from fixtures/integrations.
@@ -11960,7 +11960,7 @@ const (
 	// IntegrationOrScenariosDisabledName is from fixtures/integrations.
 	IntegrationOrScenariosDisabledName = "OrScenarios SMTP (disabled)"
 	// IntegrationOrScenariosDisabledProvider is from fixtures/integrations.
-	IntegrationOrScenariosDisabledProvider = "smtp"
+	IntegrationOrScenariosDisabledProvider = "generic"
 	// IntegrationOrScenariosSmsID is from fixtures/integrations.
 	IntegrationOrScenariosSmsID = 938202
 	// IntegrationOrScenariosSmsIngestKey is from fixtures/integrations.
@@ -11992,7 +11992,7 @@ const (
 	// IntegrationOvercapDefaultName is from fixtures/integrations.
 	IntegrationOvercapDefaultName = "Overcap SMTP"
 	// IntegrationOvercapDefaultProvider is from fixtures/integrations.
-	IntegrationOvercapDefaultProvider = "smtp"
+	IntegrationOvercapDefaultProvider = "generic"
 	// IntegrationPacedDefaultID is from fixtures/integrations.
 	IntegrationPacedDefaultID = 910100
 	// IntegrationPacedDefaultIngestKey is from fixtures/integrations.
@@ -12000,7 +12000,7 @@ const (
 	// IntegrationPacedDefaultName is from fixtures/integrations.
 	IntegrationPacedDefaultName = "Paced SMTP Default"
 	// IntegrationPacedDefaultProvider is from fixtures/integrations.
-	IntegrationPacedDefaultProvider = "smtp"
+	IntegrationPacedDefaultProvider = "generic"
 	// IntegrationPacedFastID is from fixtures/integrations.
 	IntegrationPacedFastID = 910103
 	// IntegrationPacedFastIngestKey is from fixtures/integrations.
@@ -12008,7 +12008,7 @@ const (
 	// IntegrationPacedFastName is from fixtures/integrations.
 	IntegrationPacedFastName = "Paced SMTP Fast"
 	// IntegrationPacedFastProvider is from fixtures/integrations.
-	IntegrationPacedFastProvider = "smtp"
+	IntegrationPacedFastProvider = "generic"
 	// IntegrationPacedOneID is from fixtures/integrations.
 	IntegrationPacedOneID = 910102
 	// IntegrationPacedOneIngestKey is from fixtures/integrations.
@@ -12016,7 +12016,7 @@ const (
 	// IntegrationPacedOneName is from fixtures/integrations.
 	IntegrationPacedOneName = "Paced SMTP One"
 	// IntegrationPacedOneProvider is from fixtures/integrations.
-	IntegrationPacedOneProvider = "smtp"
+	IntegrationPacedOneProvider = "generic"
 	// IntegrationPacedTwoID is from fixtures/integrations.
 	IntegrationPacedTwoID = 910101
 	// IntegrationPacedTwoIngestKey is from fixtures/integrations.
@@ -12024,7 +12024,7 @@ const (
 	// IntegrationPacedTwoName is from fixtures/integrations.
 	IntegrationPacedTwoName = "Paced SMTP Two"
 	// IntegrationPacedTwoProvider is from fixtures/integrations.
-	IntegrationPacedTwoProvider = "smtp"
+	IntegrationPacedTwoProvider = "generic"
 	// IntegrationPacerFreeTelegramID is from fixtures/integrations.
 	IntegrationPacerFreeTelegramID = 910302
 	// IntegrationPacerFreeTelegramIngestKey is from fixtures/integrations.
@@ -12056,7 +12056,7 @@ const (
 	// IntegrationPatientDefaultName is from fixtures/integrations.
 	IntegrationPatientDefaultName = "Patient SMTP"
 	// IntegrationPatientDefaultProvider is from fixtures/integrations.
-	IntegrationPatientDefaultProvider = "smtp"
+	IntegrationPatientDefaultProvider = "generic"
 	// IntegrationPayGoalDefaultID is from fixtures/integrations.
 	IntegrationPayGoalDefaultID = 1140000
 	// IntegrationPayGoalDefaultIngestKey is from fixtures/integrations.
@@ -12064,7 +12064,7 @@ const (
 	// IntegrationPayGoalDefaultName is from fixtures/integrations.
 	IntegrationPayGoalDefaultName = "Mailpit (dev SMTP)"
 	// IntegrationPayGoalDefaultProvider is from fixtures/integrations.
-	IntegrationPayGoalDefaultProvider = "smtp"
+	IntegrationPayGoalDefaultProvider = "generic"
 	// IntegrationPennantBareSmsID is from fixtures/integrations.
 	IntegrationPennantBareSmsID = 996001
 	// IntegrationPennantBareSmsIngestKey is from fixtures/integrations.
@@ -12096,7 +12096,7 @@ const (
 	// IntegrationPostlessDefaultName is from fixtures/integrations.
 	IntegrationPostlessDefaultName = "Postless SMTP"
 	// IntegrationPostlessDefaultProvider is from fixtures/integrations.
-	IntegrationPostlessDefaultProvider = "smtp"
+	IntegrationPostlessDefaultProvider = "generic"
 	// IntegrationPostlessSmsTwilioID is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioID = 900300
 	// IntegrationPostlessSmsTwilioIngestKey is from fixtures/integrations.
@@ -12112,7 +12112,7 @@ const (
 	// IntegrationPostmasterName is from fixtures/integrations.
 	IntegrationPostmasterName = "Postmaster SMTP"
 	// IntegrationPostmasterProvider is from fixtures/integrations.
-	IntegrationPostmasterProvider = "smtp"
+	IntegrationPostmasterProvider = "generic"
 	// IntegrationQuietSMTPID is from fixtures/integrations.
 	IntegrationQuietSMTPID = 970002
 	// IntegrationQuietSMTPIngestKey is from fixtures/integrations.
@@ -12120,7 +12120,7 @@ const (
 	// IntegrationQuietSMTPName is from fixtures/integrations.
 	IntegrationQuietSMTPName = "Quiet SMTP"
 	// IntegrationQuietSMTPProvider is from fixtures/integrations.
-	IntegrationQuietSMTPProvider = "smtp"
+	IntegrationQuietSMTPProvider = "generic"
 	// IntegrationQuietTelegramID is from fixtures/integrations.
 	IntegrationQuietTelegramID = 970003
 	// IntegrationQuietTelegramIngestKey is from fixtures/integrations.
@@ -12136,7 +12136,7 @@ const (
 	// IntegrationQuotaDefaultName is from fixtures/integrations.
 	IntegrationQuotaDefaultName = "Quota SMTP relay"
 	// IntegrationQuotaDefaultProvider is from fixtures/integrations.
-	IntegrationQuotaDefaultProvider = "smtp"
+	IntegrationQuotaDefaultProvider = "generic"
 	// IntegrationQuotaSesID is from fixtures/integrations.
 	IntegrationQuotaSesID = 975001
 	// IntegrationQuotaSesIngestKey is from fixtures/integrations.
@@ -12144,7 +12144,7 @@ const (
 	// IntegrationQuotaSesName is from fixtures/integrations.
 	IntegrationQuotaSesName = "Quota Amazon SES"
 	// IntegrationQuotaSesProvider is from fixtures/integrations.
-	IntegrationQuotaSesProvider = "ses"
+	IntegrationQuotaSesProvider = "generic"
 	// IntegrationQuotasBothID is from fixtures/integrations.
 	IntegrationQuotasBothID = 950048
 	// IntegrationQuotasBothIngestKey is from fixtures/integrations.
@@ -12152,7 +12152,7 @@ const (
 	// IntegrationQuotasBothName is from fixtures/integrations.
 	IntegrationQuotasBothName = "Amazon SES (5 per second, 1000 per day)"
 	// IntegrationQuotasBothProvider is from fixtures/integrations.
-	IntegrationQuotasBothProvider = "ses"
+	IntegrationQuotasBothProvider = "generic"
 	// IntegrationQuotasPerDayID is from fixtures/integrations.
 	IntegrationQuotasPerDayID = 950045
 	// IntegrationQuotasPerDayIngestKey is from fixtures/integrations.
@@ -12160,7 +12160,7 @@ const (
 	// IntegrationQuotasPerDayName is from fixtures/integrations.
 	IntegrationQuotasPerDayName = "Amazon SES (1000 per day)"
 	// IntegrationQuotasPerDayProvider is from fixtures/integrations.
-	IntegrationQuotasPerDayProvider = "ses"
+	IntegrationQuotasPerDayProvider = "generic"
 	// IntegrationQuotasPerSecondID is from fixtures/integrations.
 	IntegrationQuotasPerSecondID = 950044
 	// IntegrationQuotasPerSecondIngestKey is from fixtures/integrations.
@@ -12168,7 +12168,7 @@ const (
 	// IntegrationQuotasPerSecondName is from fixtures/integrations.
 	IntegrationQuotasPerSecondName = "Amazon SES (5 per second)"
 	// IntegrationQuotasPerSecondProvider is from fixtures/integrations.
-	IntegrationQuotasPerSecondProvider = "ses"
+	IntegrationQuotasPerSecondProvider = "generic"
 	// IntegrationRazedDefaultID is from fixtures/integrations.
 	IntegrationRazedDefaultID = 902200
 	// IntegrationRazedDefaultIngestKey is from fixtures/integrations.
@@ -12176,7 +12176,7 @@ const (
 	// IntegrationRazedDefaultName is from fixtures/integrations.
 	IntegrationRazedDefaultName = "Razed SMTP"
 	// IntegrationRazedDefaultProvider is from fixtures/integrations.
-	IntegrationRazedDefaultProvider = "smtp"
+	IntegrationRazedDefaultProvider = "generic"
 	// IntegrationRazedInboxID is from fixtures/integrations.
 	IntegrationRazedInboxID = 902201
 	// IntegrationRazedInboxIngestKey is from fixtures/integrations.
@@ -12192,7 +12192,7 @@ const (
 	// IntegrationReachDefaultName is from fixtures/integrations.
 	IntegrationReachDefaultName = "Reach SMTP"
 	// IntegrationReachDefaultProvider is from fixtures/integrations.
-	IntegrationReachDefaultProvider = "smtp"
+	IntegrationReachDefaultProvider = "generic"
 	// IntegrationRefusedDefaultID is from fixtures/integrations.
 	IntegrationRefusedDefaultID = 980040
 	// IntegrationRefusedDefaultIngestKey is from fixtures/integrations.
@@ -12200,7 +12200,7 @@ const (
 	// IntegrationRefusedDefaultName is from fixtures/integrations.
 	IntegrationRefusedDefaultName = "Refused SMTP"
 	// IntegrationRefusedDefaultProvider is from fixtures/integrations.
-	IntegrationRefusedDefaultProvider = "smtp"
+	IntegrationRefusedDefaultProvider = "generic"
 	// IntegrationRefusedRelayID is from fixtures/integrations.
 	IntegrationRefusedRelayID = 980041
 	// IntegrationRefusedRelayIngestKey is from fixtures/integrations.
@@ -12208,7 +12208,7 @@ const (
 	// IntegrationRefusedRelayName is from fixtures/integrations.
 	IntegrationRefusedRelayName = "Refused Mailgun relay"
 	// IntegrationRefusedRelayProvider is from fixtures/integrations.
-	IntegrationRefusedRelayProvider = "smtp"
+	IntegrationRefusedRelayProvider = "generic"
 	// IntegrationRestingDisabledID is from fixtures/integrations.
 	IntegrationRestingDisabledID = 930501
 	// IntegrationRestingDisabledIngestKey is from fixtures/integrations.
@@ -12216,7 +12216,7 @@ const (
 	// IntegrationRestingDisabledName is from fixtures/integrations.
 	IntegrationRestingDisabledName = "IntegrationRestingDisabled"
 	// IntegrationRestingDisabledProvider is from fixtures/integrations.
-	IntegrationRestingDisabledProvider = "smtp"
+	IntegrationRestingDisabledProvider = "generic"
 	// IntegrationRetiredDefaultID is from fixtures/integrations.
 	IntegrationRetiredDefaultID = 980030
 	// IntegrationRetiredDefaultIngestKey is from fixtures/integrations.
@@ -12224,7 +12224,7 @@ const (
 	// IntegrationRetiredDefaultName is from fixtures/integrations.
 	IntegrationRetiredDefaultName = "Retired SMTP"
 	// IntegrationRetiredDefaultProvider is from fixtures/integrations.
-	IntegrationRetiredDefaultProvider = "smtp"
+	IntegrationRetiredDefaultProvider = "generic"
 	// IntegrationRetiredRelayID is from fixtures/integrations.
 	IntegrationRetiredRelayID = 980031
 	// IntegrationRetiredRelayIngestKey is from fixtures/integrations.
@@ -12232,7 +12232,7 @@ const (
 	// IntegrationRetiredRelayName is from fixtures/integrations.
 	IntegrationRetiredRelayName = "Retired Mailgun relay"
 	// IntegrationRetiredRelayProvider is from fixtures/integrations.
-	IntegrationRetiredRelayProvider = "smtp"
+	IntegrationRetiredRelayProvider = "generic"
 	// IntegrationRetiredSmsID is from fixtures/integrations.
 	IntegrationRetiredSmsID = 980032
 	// IntegrationRetiredSmsIngestKey is from fixtures/integrations.
@@ -12256,7 +12256,7 @@ const (
 	// IntegrationSesSetMissingName is from fixtures/integrations.
 	IntegrationSesSetMissingName = "Marketing"
 	// IntegrationSesSetMissingProvider is from fixtures/integrations.
-	IntegrationSesSetMissingProvider = "ses"
+	IntegrationSesSetMissingProvider = "generic"
 	// IntegrationSilencedStoppedID is from fixtures/integrations.
 	IntegrationSilencedStoppedID = 930301
 	// IntegrationSilencedStoppedIngestKey is from fixtures/integrations.
@@ -12264,7 +12264,7 @@ const (
 	// IntegrationSilencedStoppedName is from fixtures/integrations.
 	IntegrationSilencedStoppedName = "IntegrationSilencedStopped"
 	// IntegrationSilencedStoppedProvider is from fixtures/integrations.
-	IntegrationSilencedStoppedProvider = "smtp"
+	IntegrationSilencedStoppedProvider = "generic"
 	// IntegrationSmsContentHoldID is from fixtures/integrations.
 	IntegrationSmsContentHoldID = 1310000
 	// IntegrationSmsContentHoldIngestKey is from fixtures/integrations.
@@ -12280,7 +12280,7 @@ const (
 	// IntegrationSqConfirmerEmailName is from fixtures/integrations.
 	IntegrationSqConfirmerEmailName = "Sq confirmer SMTP"
 	// IntegrationSqConfirmerEmailProvider is from fixtures/integrations.
-	IntegrationSqConfirmerEmailProvider = "smtp"
+	IntegrationSqConfirmerEmailProvider = "generic"
 	// IntegrationSqIdnEmailID is from fixtures/integrations.
 	IntegrationSqIdnEmailID = 1060000
 	// IntegrationSqIdnEmailIngestKey is from fixtures/integrations.
@@ -12288,7 +12288,7 @@ const (
 	// IntegrationSqIdnEmailName is from fixtures/integrations.
 	IntegrationSqIdnEmailName = "Sq idn SMTP"
 	// IntegrationSqIdnEmailProvider is from fixtures/integrations.
-	IntegrationSqIdnEmailProvider = "smtp"
+	IntegrationSqIdnEmailProvider = "generic"
 	// IntegrationSqTwilioID is from fixtures/integrations.
 	IntegrationSqTwilioID = 974010
 	// IntegrationSqTwilioIngestKey is from fixtures/integrations.
@@ -12304,7 +12304,7 @@ const (
 	// IntegrationStrainedDefaultName is from fixtures/integrations.
 	IntegrationStrainedDefaultName = "Strained SMTP"
 	// IntegrationStrainedDefaultProvider is from fixtures/integrations.
-	IntegrationStrainedDefaultProvider = "smtp"
+	IntegrationStrainedDefaultProvider = "generic"
 	// IntegrationSurgeDefaultID is from fixtures/integrations.
 	IntegrationSurgeDefaultID = 903800
 	// IntegrationSurgeDefaultIngestKey is from fixtures/integrations.
@@ -12312,7 +12312,7 @@ const (
 	// IntegrationSurgeDefaultName is from fixtures/integrations.
 	IntegrationSurgeDefaultName = "Surge SES"
 	// IntegrationSurgeDefaultProvider is from fixtures/integrations.
-	IntegrationSurgeDefaultProvider = "ses"
+	IntegrationSurgeDefaultProvider = "generic"
 	// IntegrationTestInboxDraftInboxID is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxID = 1000000
 	// IntegrationTestInboxDraftInboxIngestKey is from fixtures/integrations.
@@ -12368,7 +12368,7 @@ const (
 	// IntegrationThrottledDefaultName is from fixtures/integrations.
 	IntegrationThrottledDefaultName = "Throttled SMTP"
 	// IntegrationThrottledDefaultProvider is from fixtures/integrations.
-	IntegrationThrottledDefaultProvider = "smtp"
+	IntegrationThrottledDefaultProvider = "generic"
 	// IntegrationTrackChannelsSmsID is from fixtures/integrations.
 	IntegrationTrackChannelsSmsID = 1020001
 	// IntegrationTrackChannelsSmsIngestKey is from fixtures/integrations.
@@ -12392,7 +12392,7 @@ const (
 	// IntegrationTrackConsentAutomationName is from fixtures/integrations.
 	IntegrationTrackConsentAutomationName = "Mailpit (dev SMTP)"
 	// IntegrationTrackConsentAutomationProvider is from fixtures/integrations.
-	IntegrationTrackConsentAutomationProvider = "smtp"
+	IntegrationTrackConsentAutomationProvider = "generic"
 	// IntegrationTrackErasureBotID is from fixtures/integrations.
 	IntegrationTrackErasureBotID = 995010
 	// IntegrationTrackErasureBotIngestKey is from fixtures/integrations.
@@ -12408,7 +12408,7 @@ const (
 	// IntegrationUmbrellaDefaultName is from fixtures/integrations.
 	IntegrationUmbrellaDefaultName = "Umbrella SMTP"
 	// IntegrationUmbrellaDefaultProvider is from fixtures/integrations.
-	IntegrationUmbrellaDefaultProvider = "smtp"
+	IntegrationUmbrellaDefaultProvider = "generic"
 	// IntegrationUmbrellaInboxID is from fixtures/integrations.
 	IntegrationUmbrellaInboxID = 911
 	// IntegrationUmbrellaInboxIngestKey is from fixtures/integrations.
@@ -12432,7 +12432,7 @@ const (
 	// IntegrationUnstatedConfirmingDefaultName is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultName = "UnstatedConfirming SMTP"
 	// IntegrationUnstatedConfirmingDefaultProvider is from fixtures/integrations.
-	IntegrationUnstatedConfirmingDefaultProvider = "smtp"
+	IntegrationUnstatedConfirmingDefaultProvider = "generic"
 	// IntegrationUnstatedDefaultID is from fixtures/integrations.
 	IntegrationUnstatedDefaultID = 900500
 	// IntegrationUnstatedDefaultIngestKey is from fixtures/integrations.
@@ -12440,7 +12440,7 @@ const (
 	// IntegrationUnstatedDefaultName is from fixtures/integrations.
 	IntegrationUnstatedDefaultName = "Unstated SMTP"
 	// IntegrationUnstatedDefaultProvider is from fixtures/integrations.
-	IntegrationUnstatedDefaultProvider = "smtp"
+	IntegrationUnstatedDefaultProvider = "generic"
 	// IntegrationVantageTelegramID is from fixtures/integrations.
 	IntegrationVantageTelegramID = 2232
 	// IntegrationVantageTelegramIngestKey is from fixtures/integrations.
@@ -16114,7 +16114,7 @@ const (
 	// SendRaceRelayName is from fixtures/integrations.
 	SendRaceRelayName = "Send race relay"
 	// SendRaceRelayProvider is from fixtures/integrations.
-	SendRaceRelayProvider = "smtp"
+	SendRaceRelayProvider = "generic"
 	// SendingDomainArchivedDomain is from fixtures/sending_domains.
 	SendingDomainArchivedDomain = "old.acme.com"
 	// SendingDomainArchivedID is from fixtures/sending_domains.
@@ -17562,7 +17562,7 @@ const (
 	// SxCursorSmtpName is from fixtures/integrations.
 	SxCursorSmtpName = "SxCursor SMTP"
 	// SxCursorSmtpProvider is from fixtures/integrations.
-	SxCursorSmtpProvider = "smtp"
+	SxCursorSmtpProvider = "generic"
 	// SxCursorSuppressionADestination is from fixtures/suppressions.
 	SxCursorSuppressionADestination = "sxcursor-page-a@example.com"
 	// SxCursorSuppressionAID is from fixtures/suppressions.

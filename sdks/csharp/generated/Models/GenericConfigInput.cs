@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider&apos;s use schema for the Channel&apos;s Capability. A refused value is reported at `config.values.&lt;property&gt;`.
+    /// A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider&apos;s use schema for the Channel&apos;s Capability (ADR 0319).
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class GenericConfigInput : IBackedModel, IParsable
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationChannel?>("channel"); }
             set { BackingStore?.Set("channel", value); }
         }
-        /// <summary>The Connection the sender sends through; omitted for a Built-in provider.</summary>
+        /// <summary>The Connection the sender sends through.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConnectionId
@@ -60,7 +60,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("providerId", value); }
         }
 #endif
-        /// <summary>The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them.</summary>
+        /// <summary>The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SenderValues? Values

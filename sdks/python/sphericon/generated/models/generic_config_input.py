@@ -13,20 +13,20 @@ if TYPE_CHECKING:
 @dataclass
 class GenericConfigInput(BackedModel, Parsable):
     """
-    A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+    A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # The Channel the sender sends on.
     channel: Optional[IntegrationChannel] = None
-    # The Connection the sender sends through; omitted for a Built-in provider.
+    # The Connection the sender sends through.
     connection_id: Optional[str] = None
     # The kind property
     kind: Optional[GenericConfigInput_kind] = None
     # The Provider's id, as the provider catalog names it.
     provider_id: Optional[str] = None
-    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
     values: Optional[SenderValues] = None
     
     @staticmethod

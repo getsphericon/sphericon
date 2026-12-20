@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSesConfig}, {@link ConnectedSmsConfig}, {@link ConnectedSmtpConfig}, {@link ConnectedTelegramConfig}, {@link GenericConfig}, {@link SesCompatibleConfig}, {@link SesConfig}, {@link SmtpConfig}, {@link TelegramConfig}
+ * Composed type wrapper for classes {@link ConnectedSmsConfig}, {@link ConnectedTelegramConfig}, {@link GenericConfig}, {@link TelegramConfig}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,22 +38,12 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("connectedSes".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedSesConfig(new ConnectedSesConfig());
-            } else if ("connectedSms".equalsIgnoreCase(mappingValue)) {
+            if ("connectedSms".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedSmsConfig(new ConnectedSmsConfig());
-            } else if ("connectedSmtp".equalsIgnoreCase(mappingValue)) {
-                result.setConnectedSmtpConfig(new ConnectedSmtpConfig());
             } else if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedTelegramConfig(new ConnectedTelegramConfig());
             } else if ("generic".equalsIgnoreCase(mappingValue)) {
                 result.setGenericConfig(new GenericConfig());
-            } else if ("sesCompatible".equalsIgnoreCase(mappingValue)) {
-                result.setSesCompatibleConfig(new SesCompatibleConfig());
-            } else if ("ses".equalsIgnoreCase(mappingValue)) {
-                result.setSesConfig(new SesConfig());
-            } else if ("smtp".equalsIgnoreCase(mappingValue)) {
-                result.setSmtpConfig(new SmtpConfig());
             } else if ("telegram".equalsIgnoreCase(mappingValue)) {
                 result.setTelegramConfig(new TelegramConfig());
             }
@@ -69,28 +59,12 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         return this.backingStore;
     }
     /**
-     * Gets the ConnectedSesConfig property value. Composed type representation for type {@link ConnectedSesConfig}
-     * @return a {@link ConnectedSesConfig}
-     */
-    @jakarta.annotation.Nullable
-    public ConnectedSesConfig getConnectedSesConfig() {
-        return this.backingStore.get("connectedSesConfig");
-    }
-    /**
      * Gets the ConnectedSmsConfig property value. Composed type representation for type {@link ConnectedSmsConfig}
      * @return a {@link ConnectedSmsConfig}
      */
     @jakarta.annotation.Nullable
     public ConnectedSmsConfig getConnectedSmsConfig() {
         return this.backingStore.get("connectedSmsConfig");
-    }
-    /**
-     * Gets the ConnectedSmtpConfig property value. Composed type representation for type {@link ConnectedSmtpConfig}
-     * @return a {@link ConnectedSmtpConfig}
-     */
-    @jakarta.annotation.Nullable
-    public ConnectedSmtpConfig getConnectedSmtpConfig() {
-        return this.backingStore.get("connectedSmtpConfig");
     }
     /**
      * Gets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}
@@ -106,22 +80,12 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getConnectedSesConfig() != null) {
-            return this.getConnectedSesConfig().getFieldDeserializers();
-        } else if (this.getConnectedSmsConfig() != null) {
+        if (this.getConnectedSmsConfig() != null) {
             return this.getConnectedSmsConfig().getFieldDeserializers();
-        } else if (this.getConnectedSmtpConfig() != null) {
-            return this.getConnectedSmtpConfig().getFieldDeserializers();
         } else if (this.getConnectedTelegramConfig() != null) {
             return this.getConnectedTelegramConfig().getFieldDeserializers();
         } else if (this.getGenericConfig() != null) {
             return this.getGenericConfig().getFieldDeserializers();
-        } else if (this.getSesCompatibleConfig() != null) {
-            return this.getSesCompatibleConfig().getFieldDeserializers();
-        } else if (this.getSesConfig() != null) {
-            return this.getSesConfig().getFieldDeserializers();
-        } else if (this.getSmtpConfig() != null) {
-            return this.getSmtpConfig().getFieldDeserializers();
         } else if (this.getTelegramConfig() != null) {
             return this.getTelegramConfig().getFieldDeserializers();
         }
@@ -134,30 +98,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
     @jakarta.annotation.Nullable
     public GenericConfig getGenericConfig() {
         return this.backingStore.get("genericConfig");
-    }
-    /**
-     * Gets the SesCompatibleConfig property value. Composed type representation for type {@link SesCompatibleConfig}
-     * @return a {@link SesCompatibleConfig}
-     */
-    @jakarta.annotation.Nullable
-    public SesCompatibleConfig getSesCompatibleConfig() {
-        return this.backingStore.get("sesCompatibleConfig");
-    }
-    /**
-     * Gets the SesConfig property value. Composed type representation for type {@link SesConfig}
-     * @return a {@link SesConfig}
-     */
-    @jakarta.annotation.Nullable
-    public SesConfig getSesConfig() {
-        return this.backingStore.get("sesConfig");
-    }
-    /**
-     * Gets the SmtpConfig property value. Composed type representation for type {@link SmtpConfig}
-     * @return a {@link SmtpConfig}
-     */
-    @jakarta.annotation.Nullable
-    public SmtpConfig getSmtpConfig() {
-        return this.backingStore.get("smtpConfig");
     }
     /**
      * Gets the TelegramConfig property value. Composed type representation for type {@link TelegramConfig}
@@ -173,22 +113,12 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getConnectedSesConfig() != null) {
-            writer.writeObjectValue(null, this.getConnectedSesConfig());
-        } else if (this.getConnectedSmsConfig() != null) {
+        if (this.getConnectedSmsConfig() != null) {
             writer.writeObjectValue(null, this.getConnectedSmsConfig());
-        } else if (this.getConnectedSmtpConfig() != null) {
-            writer.writeObjectValue(null, this.getConnectedSmtpConfig());
         } else if (this.getConnectedTelegramConfig() != null) {
             writer.writeObjectValue(null, this.getConnectedTelegramConfig());
         } else if (this.getGenericConfig() != null) {
             writer.writeObjectValue(null, this.getGenericConfig());
-        } else if (this.getSesCompatibleConfig() != null) {
-            writer.writeObjectValue(null, this.getSesCompatibleConfig());
-        } else if (this.getSesConfig() != null) {
-            writer.writeObjectValue(null, this.getSesConfig());
-        } else if (this.getSmtpConfig() != null) {
-            writer.writeObjectValue(null, this.getSmtpConfig());
         } else if (this.getTelegramConfig() != null) {
             writer.writeObjectValue(null, this.getTelegramConfig());
         }
@@ -202,25 +132,11 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
         this.backingStore = value;
     }
     /**
-     * Sets the ConnectedSesConfig property value. Composed type representation for type {@link ConnectedSesConfig}
-     * @param value Value to set for the ConnectedSesConfig property.
-     */
-    public void setConnectedSesConfig(@jakarta.annotation.Nullable final ConnectedSesConfig value) {
-        this.backingStore.set("connectedSesConfig", value);
-    }
-    /**
      * Sets the ConnectedSmsConfig property value. Composed type representation for type {@link ConnectedSmsConfig}
      * @param value Value to set for the ConnectedSmsConfig property.
      */
     public void setConnectedSmsConfig(@jakarta.annotation.Nullable final ConnectedSmsConfig value) {
         this.backingStore.set("connectedSmsConfig", value);
-    }
-    /**
-     * Sets the ConnectedSmtpConfig property value. Composed type representation for type {@link ConnectedSmtpConfig}
-     * @param value Value to set for the ConnectedSmtpConfig property.
-     */
-    public void setConnectedSmtpConfig(@jakarta.annotation.Nullable final ConnectedSmtpConfig value) {
-        this.backingStore.set("connectedSmtpConfig", value);
     }
     /**
      * Sets the ConnectedTelegramConfig property value. Composed type representation for type {@link ConnectedTelegramConfig}
@@ -235,27 +151,6 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void setGenericConfig(@jakarta.annotation.Nullable final GenericConfig value) {
         this.backingStore.set("genericConfig", value);
-    }
-    /**
-     * Sets the SesCompatibleConfig property value. Composed type representation for type {@link SesCompatibleConfig}
-     * @param value Value to set for the SesCompatibleConfig property.
-     */
-    public void setSesCompatibleConfig(@jakarta.annotation.Nullable final SesCompatibleConfig value) {
-        this.backingStore.set("sesCompatibleConfig", value);
-    }
-    /**
-     * Sets the SesConfig property value. Composed type representation for type {@link SesConfig}
-     * @param value Value to set for the SesConfig property.
-     */
-    public void setSesConfig(@jakarta.annotation.Nullable final SesConfig value) {
-        this.backingStore.set("sesConfig", value);
-    }
-    /**
-     * Sets the SmtpConfig property value. Composed type representation for type {@link SmtpConfig}
-     * @param value Value to set for the SmtpConfig property.
-     */
-    public void setSmtpConfig(@jakarta.annotation.Nullable final SmtpConfig value) {
-        this.backingStore.set("smtpConfig", value);
     }
     /**
      * Sets the TelegramConfig property value. Composed type representation for type {@link TelegramConfig}

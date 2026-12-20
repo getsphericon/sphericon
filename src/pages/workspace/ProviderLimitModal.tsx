@@ -6,7 +6,6 @@ import type * as z from 'zod'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { requiresProviderLimit } from '../../components/sending-setup/providerLimit.ts'
 import { ProviderLimitFields } from '../../components/sending-setup/ProviderLimitFields.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -26,7 +25,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 type IntegrationValues = z.input<typeof zSiteUpdateIntegrationInput>
 
 // The two limits over the Integration as read. Its credentials are not part of the update, so they
-// stay as stored; a blank input clears that value, which an SES-compatible service refuses.
+// stay as stored; a blank input clears that value.
 export function ProviderLimitForm({
   workspaceId,
   id,
@@ -65,21 +64,17 @@ export function ProviderLimitForm({
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const required = requiresProviderLimit(data.config)
 
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <Text c="dimmed" size="sm">
-            {required
-              ? t(($) => $.settings.integrations.providerLimit.descriptionRequired)
-              : t(($) => $.settings.integrations.providerLimit.description)}
+            {t(($) => $.settings.integrations.providerLimit.description)}
           </Text>
           <ProviderLimitFields
             form={form}
             fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}
-            required={required}
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>

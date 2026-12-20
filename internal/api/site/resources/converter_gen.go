@@ -1924,24 +1924,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 	}
 	return siteapiContactExportConfirmation
 }
-func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) site.SiteConnectedSesConfig {
-	var siteapiSiteConnectedSesConfig site.SiteConnectedSesConfig
-	siteapiSiteConnectedSesConfig.Kind = connectedSesConfigKind(source)
-	siteapiSiteConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiSiteConnectedSesConfig.From = site.EmailAddress(source.From)
-	siteapiSiteConnectedSesConfig.FromName = source.FromName
-	siteapiSiteConnectedSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteConnectedSesConfig.Compatible = source.Compatible()
-	return siteapiSiteConnectedSesConfig
-}
-func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) site.SiteConnectedSmtpConfig {
-	var siteapiSiteConnectedSmtpConfig site.SiteConnectedSmtpConfig
-	siteapiSiteConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
-	siteapiSiteConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiSiteConnectedSmtpConfig.From = site.EmailAddress(source.From)
-	siteapiSiteConnectedSmtpConfig.FromName = source.FromName
-	return siteapiSiteConnectedSmtpConfig
-}
 func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) site.ConnectedTelegramConfig {
 	var siteapiConnectedTelegramConfig site.ConnectedTelegramConfig
 	siteapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
@@ -6886,31 +6868,6 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) si
 	siteapiSiteSendingWindow.Days = c.sendingwindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
 }
-func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) site.SiteSesCompatibleConfig {
-	var siteapiSiteSesCompatibleConfig site.SiteSesCompatibleConfig
-	siteapiSiteSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
-	siteapiSiteSesCompatibleConfig.Endpoint = source.Endpoint
-	siteapiSiteSesCompatibleConfig.Region = source.Region
-	siteapiSiteSesCompatibleConfig.AccessKeyId = blank()
-	siteapiSiteSesCompatibleConfig.SecretAccessKey = blank()
-	siteapiSiteSesCompatibleConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
-	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSesCompatibleConfig.FromName = source.FromName
-	siteapiSiteSesCompatibleConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	return siteapiSiteSesCompatibleConfig
-}
-func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
-	var siteapiSiteSesConfig site.SiteSesConfig
-	siteapiSiteSesConfig.Kind = sesConfigKind(source)
-	siteapiSiteSesConfig.Region = source.Region
-	siteapiSiteSesConfig.AccessKeyId = blank()
-	siteapiSiteSesConfig.SecretAccessKey = blank()
-	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
-	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSesConfig.FromName = source.FromName
-	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	return siteapiSiteSesConfig
-}
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress
 	siteapiSiteSetupProgress.Senders = make([]site.SiteSetupSender, len(source.Senders))
@@ -7312,17 +7269,6 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) site.SmsSt
 	siteapiSmsStep.LinkTracking = source.LinkTracking
 	siteapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiSmsStep
-}
-func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) site.SiteSmtpConfig {
-	var siteapiSiteSmtpConfig site.SiteSmtpConfig
-	siteapiSiteSmtpConfig.Kind = smtpConfigKind(source)
-	siteapiSiteSmtpConfig.Host = source.Host
-	siteapiSiteSmtpConfig.Port = count(source.Port)
-	siteapiSiteSmtpConfig.Username = source.Username
-	siteapiSiteSmtpConfig.Password = blank()
-	siteapiSiteSmtpConfig.From = site.EmailAddress(source.From)
-	siteapiSiteSmtpConfig.FromName = source.FromName
-	return siteapiSiteSmtpConfig
 }
 func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.SplitPathStepSum {
 	var siteapiSplitPathStepSum site.SplitPathStepSum

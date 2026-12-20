@@ -65,13 +65,11 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	row, err := scoped.Integration().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 
-	cfg, connected := created.Config.OneOf.GetConnectedSmtpConfig()
+	cfg, connected := created.Config.OneOf.GetGenericConfig()
 	require.True(t, connected)
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewConnectedSmtpConfigInputIntegrationConfigInputSum(externalapi.ConnectedSmtpConfigInput{
-				ConnectionId: cfg.ConnectionId, From: "another@example.com",
-			}),
+			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(genericSender("smtp", cfg.ConnectionId.Value, "another@example.com")),
 		}),
 	},
 		externalapi.IntegrationsUpdateParams{ID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})

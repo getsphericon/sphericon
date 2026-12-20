@@ -8,12 +8,6 @@ namespace Sphericon;
 @maxValue(10000)
 scalar MaxPerSecond extends int32;
 
-/** The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores */
-@minLength(1)
-@maxLength(64)
-@pattern("^[A-Za-z0-9_-]+$")
-scalar SesConfigurationSetName extends string;
-
 /** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
 @minLength(1)
 scalar NewSecret extends string;
@@ -21,54 +15,24 @@ scalar NewSecret extends string;
 /** A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234) */
 scalar KeptSecret extends string;
 
-/** The sender settings of an SMTP, Mailgun or Postmark Connection. */
-model ConnectedSmtpConfig {
-  kind: "connectedSmtp";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-}
-
-model ConnectedSmtpConfigInput is ConnectedSmtpConfig;
-
-/** Sender settings for an Amazon SES or SES-compatible Connection. */
-model ConnectedSesConfigInput {
-  kind: "connectedSes";
-  connectionId: EntityId;
-  from: EmailAddress;
-  fromName: string;
-  configurationSet?: SesConfigurationSetName | null;
-}
-
-model ConnectedSesConfig {
-  ...OmitProperties<ConnectedSesConfigInput, "configurationSet">;
-  configurationSet: SesConfigurationSetName | null;
-  compatible: boolean;
-}
-
-/** The https URL of an SES-compatible service's API (e.g. a self-hosted gateway) */
-@pattern("^https://\\S+$")
-@maxLength(2048)
-scalar SesEndpoint extends string;
-
 /** The values of a sender's fields, by the property names of the Provider's use schema. */
 @openMap
 model SenderValues is Record<string>;
 
-/** A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`. */
+/** A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319). */
 model GenericConfigInput {
   kind: "generic";
 
   /** The Provider's id, as the provider catalog names it. */
   providerId: string;
 
-  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  /** The Connection the sender sends through. */
   connectionId?: EntityId;
 
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
 
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
   values: SenderValues;
 }
 
@@ -96,8 +60,6 @@ model ConnectedTelegramConfig {
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
-  connectedSmtp: ConnectedSmtpConfigInput,
-  connectedSes: ConnectedSesConfigInput,
   generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
@@ -106,8 +68,6 @@ union IntegrationConfigInput {
 /** Sender settings submitted on creation, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union CreateIntegrationConfigInput {
-  connectedSmtp: ConnectedSmtpConfigInput,
-  connectedSes: ConnectedSesConfigInput,
   generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
@@ -124,10 +84,11 @@ union CreateIntegrationConfigInput {
   isDefault: true,
   maxPerSecond: 10,
   config: #{
-    kind: "connectedSmtp",
+    kind: "generic",
+    providerId: "smtp",
     connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-    from: "hello@example.com",
-    fromName: "Example",
+    channel: IntegrationChannel.email,
+    values: #{ from: "hello@example.com", fromName: "Example" },
   },
 })
 model CreateIntegrationInput {
@@ -139,10 +100,10 @@ model CreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit */
   maxPerDay?: MaxPerDay | null;
 
   config: CreateIntegrationConfigInput;
@@ -158,10 +119,10 @@ model UpdateIntegrationInput {
   enabled?: boolean;
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
+  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep */
   maxPerDay?: MaxPerDay | null;
 
   config?: IntegrationConfigInput;
@@ -248,48 +209,6 @@ model ProviderLimitStatus {
   warnings: ProviderLimitWarning[];
 }
 
-/** SMTP config without the password */
-model SmtpConfig {
-  kind: "smtp";
-  host: string;
-  port: int32;
-  username: string | null;
-  from: EmailAddress;
-  fromName: string | null;
-}
-
-/** Amazon SES config without the secret access key */
-model SesConfig {
-  kind: "ses";
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-
-  /** Last 4 chars of the access key id, for recognition */
-  accessKeyIdLast4: string | null;
-
-  /** The SES configuration set every send names; empty when sends go through the account's default pool */
-  configurationSet: SesConfigurationSetName | null;
-}
-
-/** An SES-compatible service's config without the secret access key */
-model SesCompatibleConfig {
-  kind: "sesCompatible";
-
-  /** The service's API endpoint */
-  endpoint: string;
-
-  region: string;
-  from: EmailAddress;
-  fromName: string | null;
-
-  /** Last 4 chars of the access key id, for recognition */
-  accessKeyIdLast4: string | null;
-
-  /** The SES configuration set every send names; empty when sends go through the account's default pool */
-  configurationSet: SesConfigurationSetName | null;
-}
-
 /** A Telegram bot without its token: who it is, as Telegram said when it was connected */
 model TelegramConfig {
   kind: "telegram";
@@ -304,11 +223,6 @@ model TelegramConfig {
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
-  connectedSmtp: ConnectedSmtpConfig,
-  connectedSes: ConnectedSesConfig,
-  smtp: SmtpConfig,
-  ses: SesConfig,
-  sesCompatible: SesCompatibleConfig,
   generic: GenericConfig,
   telegram: TelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,

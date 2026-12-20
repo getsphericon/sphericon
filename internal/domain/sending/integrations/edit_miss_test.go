@@ -15,12 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // failingQueue is a job queue whose every insert fails with err.
@@ -50,14 +52,12 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	require.True(t, missed)
 	bus := events.New(entclient.Core.New(env.SQLDB), time.Now, env.Bus.Registry())
 	bus.UseJobs(failingQueue{err: notFound})
-	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, testhelper.Module[*connections.Module](env), time.Now, nil, nil, nil)
+	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, testhelper.Module[*connections.Module](env), time.Now, nil, testhelper.Module[*providercatalog.Module](env), nil)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{
 		Revision: new(row.Revision),
-		Config: patch.Set(integrations.ConfigInput{SES: &integrations.SESConfig{
-			ConnectionID: fixtures.ConnectionAcmeSesID, From: "noreply@acme.test",
-		}}),
+		Config:   patch.Set(emailSender(providers.SES.ID(), fixtures.ConnectionAcmeSesID, "noreply@acme.test")),
 	})
 
 	after := reload(t, s, row.ID)

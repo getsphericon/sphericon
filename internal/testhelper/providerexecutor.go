@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
@@ -34,6 +35,8 @@ type offlineChecks struct {
 
 	// certs are where the `ses` adapter gets an SNS signing certificate: the offline fixtures'.
 	certs inbound.Certificates
+
+	ses *FakeSES
 }
 
 // VerifyCallback reads SES's notifications against the test certificates, so a test posts one
@@ -47,7 +50,9 @@ func (o offlineChecks) VerifyCallback(ctx context.Context, req *integrationv1.Ve
 
 func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	switch req.GetProviderId() {
-	case vonage.ID, sharedses.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:
+	case sharedses.ID:
+		return o.ses.Check(req)
+	case vonage.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
 	}
 	return o.Registry.CheckConnection(ctx, req)
@@ -67,7 +72,7 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
-			return offlineChecks{Registry: r, certs: certs}
+			return offlineChecks{Registry: r, certs: certs, ses: fakeSES}
 		}))
 	}
 	do.Override(injector, fakeSES.providerCatalog)
@@ -84,26 +89,26 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 		}
 	}
 	telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
-	// SES's quota lookup is answered by the fake instead of the AWS API.
-	return catalogWith(f, telegramExecutor), nil
+	emailExecutor, _ := executor.(providerexec.EmailExecutor)
+	return registry.New(true, telegramExecutor, emailExecutor), nil
 }
 
 const fixtureService = "fixture"
 
 func remoteProviderFixture(t *testing.T, telegramURL, twilioURL string, certs inbound.Certificates) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(telegram.Embedded(telegramURL, nil)))
-	require.NoError(t, registry.Register(vonage.New(nil, "")))
-	require.NoError(t, registry.Register(twilio.New(nil, twilioURL)))
-	require.NoError(t, registry.Register(sharedses.New(nil).WithCertificates(certs)))
-	require.NoError(t, registry.Register(smtp.New(smtp.Connection{}, true)))
-	require.NoError(t, registry.Register(smtp.NewMailgun(smtp.Connection{}, true)))
-	require.NoError(t, registry.Register(smtp.NewPostmark(smtp.Connection{}, true)))
+	executors := providerexec.NewRegistry()
+	require.NoError(t, executors.Register(telegram.Embedded(telegramURL, nil)))
+	require.NoError(t, executors.Register(vonage.New(nil, "")))
+	require.NoError(t, executors.Register(twilio.New(nil, twilioURL)))
+	require.NoError(t, executors.Register(sharedses.New(nil).WithCertificates(certs)))
+	require.NoError(t, executors.Register(smtp.New(smtp.Connection{}, true)))
+	require.NoError(t, executors.Register(smtp.NewMailgun(smtp.Connection{}, true)))
+	require.NoError(t, executors.Register(smtp.NewPostmark(smtp.Connection{}, true)))
 
 	listener := bufconn.Listen(64 << 10)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, registry)
+	providerexec.RegisterServer(server, executors)
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {

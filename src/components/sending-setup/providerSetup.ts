@@ -17,45 +17,34 @@ import {
   zConnectedSmsConfigInput,
   zConnectedTelegramConfigInput,
   zIntegrationChannel,
-  zSiteConnectedSesConfigInput,
-  zSiteConnectedSmtpConfigInput,
 } from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
-export type ConnectTile = 'connectedSes' | 'connectedSmtp' | 'connectedSms' | 'connectedTelegram'
+// The senders the app draws a form of its own for; every other sender is a generic one, drawn from
+// its Provider's use schema (ADR 0319).
+export type ConnectTile = 'connectedSms' | 'connectedTelegram'
 
 export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> = {
-  connectedSes: 'email',
-  connectedSmtp: 'email',
   connectedSms: 'sms',
   connectedTelegram: 'telegram',
 }
 
-// The typed sender kind a Provider's senders still use, and the Capability it needs. Email and
-// Telegram senders keep their typed kinds until #3318 and #3320 move them onto the generic sender,
-// and an SMS sender is typed for every Provider that offers the Capability until #3319 does. The
-// catalog's `setup` no longer says which: it is `accountSchema` for every Provider that sends
-// (ADR 0319).
+// The typed sender kind a Provider's senders still use, and the Capability it needs. Telegram
+// senders keep their typed kind until #3320 moves them onto the generic sender, and an SMS sender
+// is typed for every Provider that offers the Capability until #3319 does. The catalog's `setup`
+// no longer says which: it is `accountSchema` for every Provider that sends (ADR 0319).
 const TYPED_SENDERS = new Map<string, { tile: ConnectTile; capability: ProviderCapability }>([
-  ['ses', { tile: 'connectedSes', capability: 'emailSend' }],
-  ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
-  ['mailgun', { tile: 'connectedSmtp', capability: 'emailSend' }],
-  ['postmark', { tile: 'connectedSmtp', capability: 'emailSend' }],
   ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
 ])
 
 // The Providers whose Connections a sender of each typed kind takes, null for every Provider that
 // describes its SMS senders.
 export const TYPED_SENDER_PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
-  connectedSes: ['ses'],
-  connectedSmtp: ['smtp', 'mailgun', 'postmark'],
   connectedSms: null,
   connectedTelegram: ['telegram'],
 }
 
 const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {
-  connectedSes: zSiteConnectedSesConfigInput.shape,
-  connectedSmtp: zSiteConnectedSmtpConfigInput.shape,
   connectedSms: zConnectedSmsConfigInput.shape,
   connectedTelegram: zConnectedTelegramConfigInput.shape,
 }
@@ -93,8 +82,7 @@ export function senderUseSchema(provider: SiteProviderCatalogEntry, channel: Int
 }
 
 // The Channels whose senders are drawn from the Provider's use schema: the ones it publishes a
-// schema for that no typed kind serves for it. The typed kinds keep their own Channel until a later
-// ticket moves it onto the generic sender (ADR 0319, expand).
+// schema for that no typed kind serves for it.
 export function genericSenderChannels(provider: SiteProviderCatalogEntry) {
   const tile = sendingProviderTile(provider)
   const typed = tile && CONNECTED_SENDER_CHANNEL[tile]
@@ -105,6 +93,22 @@ export function genericSenderChannels(provider: SiteProviderCatalogEntry) {
 
 export function usesConnectionSettings(setup: ProviderSetup) {
   return setup === 'accountSchema'
+}
+
+// Whether the app sets the Provider up with senders it draws from the Provider's use schemas: its
+// account has the manifest's fields and no typed kind serves a Channel of it.
+export function connectsGenerically(provider: SiteProviderCatalogEntry) {
+  return (
+    sendingProviderTile(provider) === undefined &&
+    usesConnectionSettings(provider.setup) &&
+    genericSenderChannels(provider).length > 0
+  )
+}
+
+// Whether an account of the Provider takes a sender of the app's own: a typed kind's, or one drawn
+// from a use schema.
+export function takesSenders(provider: SiteProviderCatalogEntry) {
+  return sendingProviderTile(provider) !== undefined || genericSenderChannels(provider).length > 0
 }
 
 export function sendingProviderTile(provider: SiteProviderCatalogEntry): ConnectTile | undefined {

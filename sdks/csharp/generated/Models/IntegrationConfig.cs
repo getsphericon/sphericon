@@ -9,29 +9,13 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSesConfig"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfig"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfig"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfig"/>, <see cref="global::Sphericon.Generated.Models.GenericConfig"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfig"/>, <see cref="global::Sphericon.Generated.Models.SesConfig"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfig"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfig"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfig"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfig"/>, <see cref="global::Sphericon.Generated.Models.GenericConfig"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfig"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfig : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSesConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.ConnectedSesConfig? ConnectedSesConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSesConfig?>("ConnectedSesConfig"); }
-            set { BackingStore?.Set("ConnectedSesConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.ConnectedSesConfig ConnectedSesConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSesConfig>("ConnectedSesConfig"); }
-            set { BackingStore?.Set("ConnectedSesConfig", value); }
-        }
-#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfig"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -46,22 +30,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfig>("ConnectedSmsConfig"); }
             set { BackingStore?.Set("ConnectedSmsConfig", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.ConnectedSmtpConfig? ConnectedSmtpConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmtpConfig?>("ConnectedSmtpConfig"); }
-            set { BackingStore?.Set("ConnectedSmtpConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.ConnectedSmtpConfig ConnectedSmtpConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmtpConfig>("ConnectedSmtpConfig"); }
-            set { BackingStore?.Set("ConnectedSmtpConfig", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfig"/></summary>
@@ -94,54 +62,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.GenericConfig>("GenericConfig"); }
             set { BackingStore?.Set("GenericConfig", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SesCompatibleConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SesCompatibleConfig? SesCompatibleConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesCompatibleConfig?>("SesCompatibleConfig"); }
-            set { BackingStore?.Set("SesCompatibleConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SesCompatibleConfig SesCompatibleConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesCompatibleConfig>("SesCompatibleConfig"); }
-            set { BackingStore?.Set("SesCompatibleConfig", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SesConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SesConfig? SesConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig?>("SesConfig"); }
-            set { BackingStore?.Set("SesConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SesConfig SesConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig>("SesConfig"); }
-            set { BackingStore?.Set("SesConfig", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfig"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SmtpConfig? SmtpConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig?>("SmtpConfig"); }
-            set { BackingStore?.Set("SmtpConfig", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SmtpConfig SmtpConfig
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig>("SmtpConfig"); }
-            set { BackingStore?.Set("SmtpConfig", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TelegramConfig"/></summary>
@@ -177,17 +97,9 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.IntegrationConfig();
-            if("connectedSes".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.ConnectedSesConfig = new global::Sphericon.Generated.Models.ConnectedSesConfig();
-            }
-            else if("connectedSms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("connectedSms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.ConnectedSmsConfig = new global::Sphericon.Generated.Models.ConnectedSmsConfig();
-            }
-            else if("connectedSmtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.ConnectedSmtpConfig = new global::Sphericon.Generated.Models.ConnectedSmtpConfig();
             }
             else if("connectedTelegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -196,18 +108,6 @@ namespace Sphericon.Generated.Models
             else if("generic".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.GenericConfig = new global::Sphericon.Generated.Models.GenericConfig();
-            }
-            else if("sesCompatible".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.SesCompatibleConfig = new global::Sphericon.Generated.Models.SesCompatibleConfig();
-            }
-            else if("ses".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.SesConfig = new global::Sphericon.Generated.Models.SesConfig();
-            }
-            else if("smtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.SmtpConfig = new global::Sphericon.Generated.Models.SmtpConfig();
             }
             else if("telegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -221,17 +121,9 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(ConnectedSesConfig != null)
-            {
-                return ConnectedSesConfig.GetFieldDeserializers();
-            }
-            else if(ConnectedSmsConfig != null)
+            if(ConnectedSmsConfig != null)
             {
                 return ConnectedSmsConfig.GetFieldDeserializers();
-            }
-            else if(ConnectedSmtpConfig != null)
-            {
-                return ConnectedSmtpConfig.GetFieldDeserializers();
             }
             else if(ConnectedTelegramConfig != null)
             {
@@ -240,18 +132,6 @@ namespace Sphericon.Generated.Models
             else if(GenericConfig != null)
             {
                 return GenericConfig.GetFieldDeserializers();
-            }
-            else if(SesCompatibleConfig != null)
-            {
-                return SesCompatibleConfig.GetFieldDeserializers();
-            }
-            else if(SesConfig != null)
-            {
-                return SesConfig.GetFieldDeserializers();
-            }
-            else if(SmtpConfig != null)
-            {
-                return SmtpConfig.GetFieldDeserializers();
             }
             else if(TelegramConfig != null)
             {
@@ -266,17 +146,9 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(ConnectedSesConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSesConfig>(null, ConnectedSesConfig);
-            }
-            else if(ConnectedSmsConfig != null)
+            if(ConnectedSmsConfig != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmsConfig>(null, ConnectedSmsConfig);
-            }
-            else if(ConnectedSmtpConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmtpConfig>(null, ConnectedSmtpConfig);
             }
             else if(ConnectedTelegramConfig != null)
             {
@@ -285,18 +157,6 @@ namespace Sphericon.Generated.Models
             else if(GenericConfig != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.GenericConfig>(null, GenericConfig);
-            }
-            else if(SesCompatibleConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.SesCompatibleConfig>(null, SesCompatibleConfig);
-            }
-            else if(SesConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig>(null, SesConfig);
-            }
-            else if(SmtpConfig != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfig>(null, SmtpConfig);
             }
             else if(TelegramConfig != null)
             {

@@ -6,7 +6,7 @@ import type * as z from 'zod'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { ConfigFields, FromNameField } from '../../components/sending-setup/integrationFields.tsx'
+import { ConfigFields } from '../../components/sending-setup/integrationFields.tsx'
 import { senderUseSchema, useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -104,7 +104,6 @@ export function SenderSettingsForm({
             access={undefined}
             smsSetup={senderSetup}
           />
-          <FromNameField form={form} fields={{ config: 'config' }} section="all" />
           {generic && entry && (
             <form.AppField name="config.values" validators={schemaParts.validators}>
               {(field) => (

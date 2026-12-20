@@ -30082,68 +30082,6 @@
         "enum": ["accepted", "confirmed"],
         "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
       },
-      "ConnectedSesConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet", "compatible"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "compatible": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ConnectedSesConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "description": "Sender settings for an Amazon SES or SES-compatible Connection."
-      },
       "ConnectedSmsConfig": {
         "type": "object",
         "required": ["kind", "connectionId", "settings", "callbackSetup"],
@@ -30181,46 +30119,6 @@
         },
         "description": "The Connection and sender selected for an SMS integration.",
         "additionalProperties": false
-      },
-      "ConnectedSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
-      },
-      "ConnectedSmtpConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
       },
       "ConnectedTelegramConfig": {
         "type": "object",
@@ -34071,12 +33969,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
@@ -34089,8 +33981,6 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
-            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
             "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
@@ -34122,7 +34012,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
           },
           "maxPerDay": {
             "anyOf": [
@@ -34133,7 +34023,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
           },
           "config": {
             "$ref": "#/components/schemas/CreateIntegrationConfigInput"
@@ -34158,10 +34048,14 @@
             "isDefault": true,
             "maxPerSecond": 10,
             "config": {
-              "kind": "connectedSmtp",
+              "kind": "generic",
+              "providerId": "smtp",
               "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-              "from": "hello@example.com",
-              "fromName": "Example"
+              "channel": "email",
+              "values": {
+                "from": "hello@example.com",
+                "fromName": "Example"
+              }
             }
           }
         ]
@@ -35151,12 +35045,6 @@
             "$ref": "#/components/schemas/EditableGenericSenderSettings"
           },
           {
-            "$ref": "#/components/schemas/EditableSmtpSenderSettings"
-          },
-          {
-            "$ref": "#/components/schemas/EditableSesSenderSettings"
-          },
-          {
             "$ref": "#/components/schemas/EditableSmsSenderSettings"
           },
           {
@@ -35167,8 +35055,6 @@
           "propertyName": "kind",
           "mapping": {
             "generic": "#/components/schemas/EditableGenericSenderSettings",
-            "connectedSmtp": "#/components/schemas/EditableSmtpSenderSettings",
-            "connectedSes": "#/components/schemas/EditableSesSenderSettings",
             "connectedSms": "#/components/schemas/EditableSmsSenderSettings",
             "connectedTelegram": "#/components/schemas/EditableTelegramSenderSettings"
           }
@@ -35180,28 +35066,6 @@
         "properties": {
           "config": {
             "$ref": "#/components/schemas/EditableSenderConfig"
-          }
-        }
-      },
-      "EditableSesSenderSettings": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
           }
         }
       },
@@ -35218,25 +35082,6 @@
           },
           "settings": {
             "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        }
-      },
-      "EditableSmtpSenderSettings": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
           }
         }
       },
@@ -37660,12 +37505,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/FirstSenderSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/FirstSenderSesConfig"
-          },
-          {
             "$ref": "#/components/schemas/FirstSenderSmsConfig"
           },
           {
@@ -37678,8 +37517,6 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/FirstSenderSmtpConfig",
-            "connectedSes": "#/components/schemas/FirstSenderSesConfig",
             "connectedSms": "#/components/schemas/FirstSenderSmsConfig",
             "connectedTelegram": "#/components/schemas/FirstSenderTelegramConfig",
             "generic": "#/components/schemas/FirstSenderGenericConfig"
@@ -37736,7 +37573,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
           },
           "maxPerDay": {
             "anyOf": [
@@ -37747,34 +37584,13 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
           },
           "config": {
             "$ref": "#/components/schemas/FirstSenderConfigInput"
           }
         },
         "description": "The first sender of a new account: a sender whose Connection is the account the request creates.",
-        "additionalProperties": false
-      },
-      "FirstSenderSesConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        },
-        "description": "The template for omitting properties.",
         "additionalProperties": false
       },
       "FirstSenderSmsConfig": {
@@ -37787,24 +37603,6 @@
           },
           "settings": {
             "$ref": "#/components/schemas/SmsSenderSettings"
-          }
-        },
-        "description": "The template for omitting properties.",
-        "additionalProperties": false
-      },
-      "FirstSenderSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
           }
         },
         "description": "The template for omitting properties.",
@@ -37992,6 +37790,28 @@
         "maximum": 10080,
         "description": "A Frequency cap's rolling period in minutes: one minute to seven days"
       },
+      "GenericAttachmentSettings": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        }
+      },
       "GenericConfig": {
         "type": "object",
         "required": ["kind", "providerId", "channel", "values", "address"],
@@ -38006,7 +37826,7 @@
           },
           "connectionId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+            "description": "The Connection the sender sends through."
           },
           "channel": {
             "$ref": "#/components/schemas/IntegrationChannel",
@@ -38014,7 +37834,7 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them."
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
           },
           "address": {
             "type": "string",
@@ -38037,7 +37857,7 @@
           },
           "connectionId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+            "description": "The Connection the sender sends through."
           },
           "channel": {
             "$ref": "#/components/schemas/IntegrationChannel",
@@ -38045,10 +37865,10 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them."
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
           }
         },
-        "description": "A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`."
+        "description": "A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319)."
       },
       "GrantableScope": {
         "type": "string",
@@ -38550,21 +38370,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ConnectedSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SesCompatibleConfig"
-          },
-          {
             "$ref": "#/components/schemas/GenericConfig"
           },
           {
@@ -38580,11 +38385,6 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfig",
-            "connectedSes": "#/components/schemas/ConnectedSesConfig",
-            "smtp": "#/components/schemas/SmtpConfig",
-            "ses": "#/components/schemas/SesConfig",
-            "sesCompatible": "#/components/schemas/SesCompatibleConfig",
             "generic": "#/components/schemas/GenericConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
@@ -38596,12 +38396,6 @@
       "IntegrationConfigInput": {
         "type": "object",
         "oneOf": [
-          {
-            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/ConnectedSesConfigInput"
-          },
           {
             "$ref": "#/components/schemas/GenericConfigInput"
           },
@@ -38615,8 +38409,6 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
-            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
             "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
@@ -43787,10 +43579,7 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SmtpAttachmentSettings"
-          },
-          {
-            "$ref": "#/components/schemas/SesAttachmentSettings"
+            "$ref": "#/components/schemas/GenericAttachmentSettings"
           },
           {
             "$ref": "#/components/schemas/TelegramAttachmentSettings"
@@ -43799,8 +43588,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SmtpAttachmentSettings",
-            "connectedSes": "#/components/schemas/SesAttachmentSettings",
+            "generic": "#/components/schemas/GenericAttachmentSettings",
             "connectedTelegram": "#/components/schemas/TelegramAttachmentSettings"
           }
         }
@@ -44405,148 +44193,6 @@
         },
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
-      },
-      "SesAttachmentSettings": {
-        "type": "object",
-        "required": ["kind", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        }
-      },
-      "SesCompatibleConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "from",
-          "fromName",
-          "accessKeyIdLast4",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "The service's API endpoint"
-          },
-          "region": {
-            "type": "string"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "accessKeyIdLast4": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Last 4 chars of the access key id, for recognition"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          }
-        },
-        "description": "An SES-compatible service's config without the secret access key"
-      },
-      "SesConfig": {
-        "type": "object",
-        "required": ["kind", "region", "from", "fromName", "accessKeyIdLast4", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "accessKeyIdLast4": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Last 4 chars of the access key id, for recognition"
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          }
-        },
-        "description": "Amazon SES config without the secret access key"
-      },
-      "SesConfigurationSetName": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores"
-      },
-      "SesEndpoint": {
-        "type": "string",
-        "maxLength": 2048,
-        "pattern": "^https://\\S+$",
-        "description": "The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)"
       },
       "SetConnectionPauseInput": {
         "type": "object",
@@ -47961,96 +47607,6 @@
         },
         "description": "What the confirmation page of a link shows"
       },
-      "SiteConnectedSesConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet", "compatible"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          },
-          "compatible": {
-            "type": "boolean"
-          }
-        }
-      },
-      "SiteConnectedSesConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSes"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet"
-          }
-        },
-        "description": "The app-owned settings of a sender using an SES Connection.",
-        "additionalProperties": false
-      },
-      "SiteConnectedSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
-      },
-      "SiteConnectedSmtpConfigInput": {
-        "type": "object",
-        "required": ["kind", "connectionId", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "connectionId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        },
-        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection.",
-        "additionalProperties": false
-      },
       "SiteConnectionDependencies": {
         "type": "object",
         "required": ["senders", "orderSubscription", "deleteBlockedBy"],
@@ -49160,16 +48716,10 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
           },
           {
             "$ref": "#/components/schemas/SiteGenericConfigInput"
@@ -49178,10 +48728,8 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput",
             "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
@@ -49212,7 +48760,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
           },
           "maxPerDay": {
             "anyOf": [
@@ -49223,7 +48771,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
           },
           "config": {
             "$ref": "#/components/schemas/SiteCreateIntegrationConfigInput"
@@ -51035,18 +50583,6 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSmtpConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesCompatibleConfig"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramConfig"
           },
           {
@@ -51056,23 +50592,15 @@
             "$ref": "#/components/schemas/ConnectedSmsConfig"
           },
           {
-            "$ref": "#/components/schemas/SiteConnectedSesConfig"
-          },
-          {
             "$ref": "#/components/schemas/SiteGenericConfig"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfig",
-            "smtp": "#/components/schemas/SiteSmtpConfig",
-            "ses": "#/components/schemas/SiteSesConfig",
-            "sesCompatible": "#/components/schemas/SiteSesCompatibleConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfig",
             "generic": "#/components/schemas/SiteGenericConfig"
           }
         },
@@ -51082,16 +50610,10 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedSmsConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
           },
           {
             "$ref": "#/components/schemas/SiteGenericConfigInput"
@@ -51100,10 +50622,8 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput",
             "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
@@ -55251,113 +54771,6 @@
         },
         "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
       },
-      "SiteSesCompatibleConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "accessKeyIdLast4",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "type": "string",
-            "description": "Never read back: always `''`; `accessKeyIdLast4` names the stored one"
-          },
-          "secretAccessKey": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "accessKeyIdLast4": {
-            "type": "string",
-            "description": "The last 4 characters of the stored access key ID, for recognition"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
-          }
-        },
-        "description": "An SES-compatible service's settings, at its own endpoint"
-      },
-      "SiteSesConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "accessKeyIdLast4",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "type": "string",
-            "description": "Never read back: always `''`; `accessKeyIdLast4` names the stored one"
-          },
-          "secretAccessKey": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "accessKeyIdLast4": {
-            "type": "string",
-            "description": "The last 4 characters of the stored access key ID, for recognition"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
-          }
-        },
-        "description": "An Amazon SES account's settings"
-      },
-      "SiteSesConfigurationSet": {
-        "type": "string",
-        "maxLength": 64,
-        "pattern": "^[A-Za-z0-9_-]*$",
-        "description": "An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none"
-      },
       "SiteSetConfirmedOptInInput": {
         "type": "object",
         "required": ["enabled"],
@@ -56559,42 +55972,6 @@
           }
         },
         "description": "The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)"
-      },
-      "SiteSmtpConfig": {
-        "type": "object",
-        "required": ["kind", "host", "port", "username", "password", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
-          },
-          "host": {
-            "type": "string",
-            "description": "The server's host name"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The server's port"
-          },
-          "username": {
-            "type": "string",
-            "description": "The user name it signs in with; `''` for a server that takes none"
-          },
-          "password": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; `''` while none is set"
-          }
-        },
-        "description": "An SMTP server's settings"
       },
       "SiteStartConnectionOAuthInput": {
         "type": "object",
@@ -57878,7 +57255,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep"
           },
           "maxPerDay": {
             "anyOf": [
@@ -57889,7 +57266,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep"
           },
           "retireSecrets": {
             "type": "boolean",
@@ -59875,63 +59252,6 @@
             }
           ]
         }
-      },
-      "SmtpAttachmentSettings": {
-        "type": "object",
-        "required": ["kind", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["connectedSmtp"]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "type": "string"
-          }
-        }
-      },
-      "SmtpConfig": {
-        "type": "object",
-        "required": ["kind", "host", "port", "username", "from", "fromName"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
-          },
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "description": "SMTP config without the password"
       },
       "SoleOwnedWorkspace": {
         "type": "object",
@@ -62045,7 +61365,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep"
           },
           "maxPerDay": {
             "anyOf": [
@@ -62056,7 +61376,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep"
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"

@@ -8,7 +8,7 @@ import type {
   zFirstSenderInput,
   zSiteCreateIntegrationInput,
 } from '../../generated/site/zod.gen.ts'
-import { ConfigFields, FromNameField } from './integrationFields.tsx'
+import { ConfigFields } from './integrationFields.tsx'
 import type { SenderAccount } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { advancedConfigFields } from './providerSetup.ts'
@@ -21,8 +21,6 @@ export type FirstSenderValues = z.input<typeof zFirstSenderInput>
 type TypedConfig = Exclude<FirstSenderValues['config'], { kind: 'generic' }>
 
 const BLANK_CONFIG: Record<ConnectTile, TypedConfig> = {
-  connectedSes: { kind: 'connectedSes', from: '', fromName: '', configurationSet: '' },
-  connectedSmtp: { kind: 'connectedSmtp', from: '', fromName: '' },
   connectedSms: { kind: 'connectedSms', settings: {} },
   connectedTelegram: { kind: 'connectedTelegram' },
 }
@@ -82,7 +80,7 @@ const startingProps: {
 } = {
   workspaceId: '',
   section: 'required',
-  tile: 'connectedSmtp',
+  tile: 'connectedSms',
   hasActive: false,
   smsSetup: undefined,
 }
@@ -94,7 +92,7 @@ export const SenderFields = withFieldGroup<
   unknown,
   typeof startingProps
 >({
-  defaultValues: blankSender('connectedSmtp', ''),
+  defaultValues: blankSender('connectedSms', ''),
   props: startingProps,
   render: function Render({
     group,
@@ -128,7 +126,6 @@ export const SenderFields = withFieldGroup<
             access={access}
             smsSetup={smsSetup}
           />
-          <FromNameField form={group} fields={{ config: 'config' }} section="required" />
         </>
       )
     }
@@ -143,7 +140,6 @@ export const SenderFields = withFieldGroup<
           access={access}
           smsSetup={smsSetup}
         />
-        <FromNameField form={group} fields={{ config: 'config' }} section="advanced" />
         {(tile !== 'connectedTelegram' || includeName) && (
           <group.AppField name="name">
             {(field) => (
@@ -157,7 +153,6 @@ export const SenderFields = withFieldGroup<
         <ProviderLimitFields
           form={group}
           fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}
-          required={false}
         />
         {hasActive && (
           <group.AppField name="isDefault">

@@ -4,9 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -32,6 +35,8 @@ type RedactedGeneric struct {
 	Channel      channels.Channel
 	Values       map[string]string
 	Address      string
+	// Warnings are what the Provider said, when the sender was saved, about its settings.
+	Warnings []connections.CheckWarning
 	// DisplayName is the Provider's name, which names a sender with no address.
 	DisplayName string
 }
@@ -45,7 +50,14 @@ type genericStored struct {
 	Values     map[string]string `json:"values"`
 	Address    string            `json:"address"`
 	// DisplayName is the Provider's name when the sender was saved, for the same reason as Address.
-	DisplayName string `json:"displayName,omitempty"`
+	DisplayName string          `json:"displayName,omitempty"`
+	Warnings    []storedWarning `json:"warnings,omitempty"`
+}
+
+// storedWarning is a warning of the save, as it is kept.
+type storedWarning struct {
+	Code     connections.WarningCode `json:"code"`
+	Property string                  `json:"property"`
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {
@@ -53,8 +65,13 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return RedactedConfig{}, err
 	}
+	warnings := make([]connections.CheckWarning, len(stored.Warnings))
+	for i, w := range stored.Warnings {
+		warnings[i] = connections.CheckWarning{Code: w.Code, Property: w.Property}
+	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
+		Warnings: warnings,
 	}}, nil
 }
 
@@ -88,21 +105,68 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 		}
 		return "", "", nil, err
 	}
-	plaintext, err := json.Marshal(genericStored{
+	switch in.Channel {
+	case channels.Email:
+		if from := values[providers.SMSSenderSetting]; from != "" {
+			// The From of an email sender is an address, in its Email case with its domain in ASCII (ADR 0244).
+			address, err := validation.ParseEmail(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, fieldname.From)), from)
+			if err != nil {
+				return "", "", nil, err
+			}
+			values[providers.SMSSenderSetting] = address.String()
+		}
+	case channels.SMS, channels.Telegram:
+	}
+	stored := genericStored{
 		ProviderID: in.ProviderID, Channel: in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
-	})
+	}
+	if in.ConnectionID != nil {
+		stored.Warnings = m.settingWarnings(ctx, s, *in.ConnectionID, use.Schema, values)
+	}
+	plaintext, err := json.Marshal(stored)
 	return providers.Generic, in.Channel, plaintext, err
+}
+
+// settingWarnings asks the account's Provider about the settings of the sender its use schema names
+// as checked, best effort like the quota lookup: an answer it cannot give is logged and records
+// nothing, and a warning never refuses the save. A sender that sets none of them asks nothing.
+func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, connectionID int64, schema *providercatalog.Schema, values map[string]string) []storedWarning {
+	use := schema.CheckedSettings(values)
+	if use == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
+	defer cancel()
+	found, err := m.accounts.SenderWarnings(ctx, s, connectionID, use)
+	if err != nil {
+		slog.WarnContext(ctx, "sender settings unchecked", "connection_id", connectionID, "err", err)
+		return nil
+	}
+	warnings := make([]storedWarning, len(found))
+	for i, w := range found {
+		warnings[i] = storedWarning{Code: w.Code, Property: w.Property}
+	}
+	return warnings
+}
+
+// storedGeneric opens the stored config of a generic sender.
+func (m *Module) storedGeneric(row *ent.Integration) (genericStored, error) {
+	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
+	if err != nil {
+		return genericStored{}, err
+	}
+	var stored genericStored
+	if err := json.Unmarshal(plaintext, &stored); err != nil {
+		return genericStored{}, err
+	}
+	return stored, nil
 }
 
 // refuseGenericChange refuses an edit that moves a generic sender to another Provider or Channel:
 // both are set once, when it is created.
 func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) error {
-	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
+	stored, err := m.storedGeneric(row)
 	if err != nil {
-		return err
-	}
-	var stored genericStored
-	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return err
 	}
 	if stored.ProviderID != in.ProviderID || row.Channel != in.Channel {

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -109,7 +110,7 @@ func TestReportEditionAndDeployShapeAreWhatTheCallerSays(t *testing.T) {
 func TestReportProvidersComeFromKeptIntegrationsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ses, err := env.Unscoped.Integration.Query().
-		Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).
+		Where(integration.HasConnectionWith(connection.ProviderID(providers.SES.ID())), integration.DiscardedAtIsNil()).
 		All(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)

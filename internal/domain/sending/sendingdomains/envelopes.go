@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -112,7 +113,7 @@ func (m *Module) envelopes(ctx context.Context, s *ent.Scoped, doms []*ent.Sendi
 	for _, d := range doms {
 		envs := make([]Envelope, 0, len(integs))
 		for _, integ := range integs {
-			envs = append(envs, envelopeOf(integ, read[key{d.ID, integ.ID}]))
+			envs = append(envs, envelopeOf(integ, read[key{d.ID, integ.Row.ID}]))
 		}
 		out[d.ID] = envs
 	}
@@ -134,10 +135,10 @@ func envelopeStateOf(s sendingenvelope.State) EnvelopeState {
 
 // envelopeOf is the envelope of integ as row, the last read of it for the domain (nil when none
 // was made), says.
-func envelopeOf(integ *ent.Integration, row *ent.SendingDomainEnvelope) Envelope {
-	env := Envelope{IntegrationID: integ.ID, IntegrationName: integ.Name, Provider: integ.Provider}
+func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEnvelope) Envelope {
+	env := Envelope{IntegrationID: integ.Row.ID, IntegrationName: integ.Row.Name, Provider: integ.Row.Provider}
 	switch {
-	case !integ.Provider.KeepsEnvelope():
+	case !integ.KeepsEnvelope:
 		env.State = EnvelopeSetAtProvider
 	case row == nil:
 		env.State, env.PermissionNeeded = EnvelopeUnknown, ses.MailFromPermission
@@ -169,10 +170,10 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 		return
 	}
 	for _, integ := range integs {
-		if !integ.Provider.KeepsEnvelope() {
+		if !integ.KeepsEnvelope {
 			continue
 		}
-		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ, dom.Domain)
+		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ.Row, dom.Domain)
 		state := sendingenvelope.ProviderDefault
 		switch {
 		case err != nil:
@@ -180,7 +181,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 			// the Connection's check reports; any other failure to read is the application's.
 			if !errors.Is(err, messaging.ErrAccountUnavailable) {
 				slog.WarnContext(ctx, "sending domain envelope unknown",
-					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
+					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 			}
 			state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
 		case mailFrom.Domain != "":
@@ -198,9 +199,9 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 			}
 			records = m.checkMailFromDNS(ctx, host, mailFrom.Region)
 		}
-		if err := recordEnvelope(ctx, s, dom.ID, integ.ID, state, mailFrom, records, m.now()); err != nil {
+		if err := recordEnvelope(ctx, s, dom.ID, integ.Row.ID, state, mailFrom, records, m.now()); err != nil {
 			slog.WarnContext(ctx, "sending domain envelope not stored",
-				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
+				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 		}
 	}
 }

@@ -46,6 +46,7 @@ import {
   broadcastSummary,
   DEFAULT_STYLE,
   emailIntegration,
+  genericEmailConfig,
   page,
   paragraphBlocks,
   testId,
@@ -157,6 +158,7 @@ function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.
     handleSiteTemplatesList(empty),
     domainReads(domains),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    handleSiteConnectionsList({ body: [] }),
     ...broadcastReads(),
   )
   return { bodies }
@@ -571,12 +573,11 @@ test('identical senders can be distinguished by account, including a paused acco
     orderSubscriptionState: 'inactive' as const,
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
-  const config = { kind: 'connectedSmtp' as const, from: 'a@acme.com', fromName: '' }
   const newsletters = emailIntegration(testId(61), 'Acme', {
-    config: { ...config, connectionId: account.id },
+    config: genericEmailConfig(account.id, 'a@acme.com'),
   })
   const announcements = emailIntegration(testId(62), 'Acme', {
-    config: { ...config, connectionId: paused.id },
+    config: genericEmailConfig(paused.id, 'a@acme.com'),
   })
   worker.use(
     handleSiteConnectionsList({ body: [account, paused] }),

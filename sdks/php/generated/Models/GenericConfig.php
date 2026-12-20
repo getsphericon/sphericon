@@ -83,7 +83,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Gets the connectionId property value. The Connection the sender sends through.
      * @return string|null
     */
     public function getConnectionId(): ?string {
@@ -135,7 +135,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
      * @return SenderValues|null
     */
     public function getValues(): ?SenderValues {
@@ -193,7 +193,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Sets the connectionId property value. The Connection the sender sends through.
      * @param string|null $value Value to set for the connectionId property.
     */
     public function setConnectionId(?string $value): void {
@@ -217,7 +217,7 @@ class GenericConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
      * @param SenderValues|null $value Value to set for the values property.
     */
     public function setValues(?SenderValues $value): void {

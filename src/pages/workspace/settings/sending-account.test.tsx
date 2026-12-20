@@ -35,6 +35,7 @@ import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  genericEmailConfig,
   emailIntegration,
   page,
   testId,
@@ -77,6 +78,13 @@ const catalog = handleSiteConnectionsCatalog({
       setupSteps: ALL_SETUP_STEPS,
       sendersPerAccount: 'many',
       setup: 'accountSchema',
+      useSchemas: {
+        emailSend: JSON.stringify({
+          type: 'object',
+          required: ['from'],
+          properties: { from: { type: 'string', title: 'From address', 'x-identity': true } },
+        }),
+      },
       accountSchema: JSON.stringify({
         type: 'object',
         required: ['host'],
@@ -104,7 +112,7 @@ const catalog = handleSiteConnectionsCatalog({
 
 function sender(id: number, name: string, from: string) {
   return emailIntegration(testId(id), name, {
-    config: { kind: 'connectedSmtp', connectionId: account.id, from, fromName: '' },
+    config: genericEmailConfig(account.id, from),
   })
 }
 
@@ -163,12 +171,7 @@ test('shows the Provider, the working access and the senders of the account', as
           { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
           {
             ...sender(2, 'Elsewhere', 'other@example.com'),
-            config: {
-              kind: 'connectedSmtp',
-              connectionId: testId(99),
-              from: 'other@example.com',
-              fromName: '',
-            },
+            config: genericEmailConfig(testId(99), 'other@example.com'),
           },
         ],
       }),
@@ -408,7 +411,15 @@ test('says that an account without senders has none and adds a sender on the acc
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
   expect(bodies).toMatchObject([
-    { config: { kind: 'connectedSmtp', connectionId: account.id, from: 'sales@example.com' } },
+    {
+      config: {
+        kind: 'generic',
+        providerId: 'smtp',
+        channel: 'email',
+        connectionId: account.id,
+        values: { from: 'sales@example.com' },
+      },
+    },
   ])
 })
 

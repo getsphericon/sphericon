@@ -117,6 +117,20 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 	return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
 }
 
+// SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
+// answers what it found wrong, by code and property. It is best effort: an account the Provider
+// cannot check says nothing.
+func (m *Module) SenderWarnings(ctx context.Context, s *ent.Scoped, id int64, use map[string]string) ([]CheckWarning, error) {
+	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
+	if err != nil {
+		return nil, err
+	}
+	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
+		Credentials: auth.SendCredentials(), UseSettings: use,
+	})
+	return checkReport(report, false).Warnings, nil
+}
+
 // expectedHookURL is the URL the account's callbacks should reach when the account has one enabled
 // sender to claim it; it is blank for an account with none or with several, where no one URL is meant.
 func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (string, error) {

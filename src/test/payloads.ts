@@ -446,6 +446,23 @@ export const SMTP_SETUP_PROVIDER = siteProvider({
   logoHash: '',
 })
 
+// A generic email sender's config as the API returns it: its Provider's use schema values, shown
+// by the address (ADR 0319).
+export function genericEmailConfig(
+  connectionId: string | undefined,
+  from: string,
+  fromName = '',
+): Extract<SiteIntegrationResource['config'], { kind: 'generic' }> {
+  return {
+    kind: 'generic',
+    providerId: 'smtp',
+    channel: 'email',
+    ...(connectionId === undefined ? {} : { connectionId }),
+    values: fromName ? { from, fromName } : { from },
+    address: from,
+  }
+}
+
 // An enabled SMTP Integration of the email Channel, not the default, as the API returns it.
 export function emailIntegration(
   id: string,
@@ -468,13 +485,12 @@ export function emailIntegration(
       warnings: ['unlimited'],
     },
     config: {
-      kind: 'smtp',
-      host: 'smtp.test',
-      port: 587,
-      from: 'a@acme.com',
-      username: '',
-      password: '',
-      fromName: '',
+      kind: 'generic',
+      providerId: 'smtp',
+      channel: 'email',
+      connectionId: '900',
+      values: { from: 'a@acme.com' },
+      address: 'a@acme.com',
     },
     inbound: null,
     lastDeliveryNoticeAt: null,

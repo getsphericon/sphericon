@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
 */
 class GenericConfigInput implements BackedModel, Parsable 
 {
@@ -56,7 +56,7 @@ class GenericConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Gets the connectionId property value. The Connection the sender sends through.
      * @return string|null
     */
     public function getConnectionId(): ?string {
@@ -107,7 +107,7 @@ class GenericConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
      * @return SenderValues|null
     */
     public function getValues(): ?SenderValues {
@@ -147,7 +147,7 @@ class GenericConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * Sets the connectionId property value. The Connection the sender sends through.
      * @param string|null $value Value to set for the connectionId property.
     */
     public function setConnectionId(?string $value): void {
@@ -171,7 +171,7 @@ class GenericConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
      * @param SenderValues|null $value Value to set for the values property.
     */
     public function setValues(?SenderValues $value): void {
