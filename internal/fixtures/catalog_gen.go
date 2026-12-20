@@ -19163,6 +19163,10 @@ const (
 	WebhookCodebasicsTelegramID = 960000
 	// WebhookCodebasicsTelegramURL is from fixtures/webhook_endpoints.
 	WebhookCodebasicsTelegramURL = "https://codebasics.dev/webhooks/telegram"
+	// WebhookCodebasicsTelegramUnboundID is from fixtures/webhook_endpoints.
+	WebhookCodebasicsTelegramUnboundID = 960001
+	// WebhookCodebasicsTelegramUnboundURL is from fixtures/webhook_endpoints.
+	WebhookCodebasicsTelegramUnboundURL = "https://codebasics.dev/webhooks/telegram-unbound"
 	// WebhookCodebasicsURL is from fixtures/webhook_endpoints.
 	WebhookCodebasicsURL = "https://codebasics.dev/webhooks/sphericon"
 	// WebhookGlobexAttentionID is from fixtures/webhook_endpoints.

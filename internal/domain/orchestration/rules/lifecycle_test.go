@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
@@ -297,6 +298,22 @@ func TestRuleChangesAreAudited(t *testing.T) {
 	// it once more, each under its own action, and delete discards it.
 	assert.Equal(t, []string{"rule.create", "rule.update", "rule.update", "rule.publish", "rule.deactivate", "rule.discard"}, seen,
 		"update, publish, deactivate and delete each wrote one")
+}
+
+// telegram.unbound is a record (ADR 0301): a chat Telegram no longer reaches, found by a send, or
+// a chat that proved to be another Contact's, fires no Rule, so no Rule can be saved on it.
+func TestCreateRefusesARuleTriggeredByTelegramUnbound(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	m := testhelper.Module[*rules.Module](env)
+
+	// test writes: the Create under test: it refuses telegram.unbound as a Trigger event and stores nothing
+	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "Unbound", TriggerEvents: testhelper.RuleMatchers(systemevent.TelegramUnbound)})
+
+	require.ErrorIs(t, err, rules.ErrInvalid)
+	stored, err := acme(env).Rule().Query().Where(rule.Name("Unbound")).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, stored)
 }
 
 // A Rule fires on an Event, so one whose Trigger events are none, or only blanks, is refused

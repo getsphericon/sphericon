@@ -3660,7 +3660,6 @@ const (
 	AutomationExitActionAutomationGoalReached             AutomationExitAction = "automation.goal_reached"
 	AutomationExitActionAutomationExited                  AutomationExitAction = "automation.exited"
 	AutomationExitActionTelegramBound                     AutomationExitAction = "telegram.bound"
-	AutomationExitActionTelegramUnbound                   AutomationExitAction = "telegram.unbound"
 	AutomationExitActionTelegramReceived                  AutomationExitAction = "telegram.received"
 	AutomationExitActionTelegramUnsubscribed              AutomationExitAction = "telegram.unsubscribed"
 	AutomationExitActionSMSReceived                       AutomationExitAction = "sms.received"
@@ -3694,7 +3693,6 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionAutomationGoalReached,
 		AutomationExitActionAutomationExited,
 		AutomationExitActionTelegramBound,
-		AutomationExitActionTelegramUnbound,
 		AutomationExitActionTelegramReceived,
 		AutomationExitActionTelegramUnsubscribed,
 		AutomationExitActionSMSReceived,
@@ -3745,8 +3743,6 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionAutomationExited:
 		return []byte(s), nil
 	case AutomationExitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationExitActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationExitActionTelegramReceived:
 		return []byte(s), nil
@@ -3828,9 +3824,6 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-		return nil
-	case AutomationExitActionTelegramUnbound:
-		*s = AutomationExitActionTelegramUnbound
 		return nil
 	case AutomationExitActionTelegramReceived:
 		*s = AutomationExitActionTelegramReceived
@@ -4505,7 +4498,6 @@ const (
 	AutomationGoalActionAutomationGoalReached             AutomationGoalAction = "automation.goal_reached"
 	AutomationGoalActionAutomationExited                  AutomationGoalAction = "automation.exited"
 	AutomationGoalActionTelegramBound                     AutomationGoalAction = "telegram.bound"
-	AutomationGoalActionTelegramUnbound                   AutomationGoalAction = "telegram.unbound"
 	AutomationGoalActionTelegramReceived                  AutomationGoalAction = "telegram.received"
 	AutomationGoalActionTelegramUnsubscribed              AutomationGoalAction = "telegram.unsubscribed"
 	AutomationGoalActionSMSReceived                       AutomationGoalAction = "sms.received"
@@ -4539,7 +4531,6 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionAutomationGoalReached,
 		AutomationGoalActionAutomationExited,
 		AutomationGoalActionTelegramBound,
-		AutomationGoalActionTelegramUnbound,
 		AutomationGoalActionTelegramReceived,
 		AutomationGoalActionTelegramUnsubscribed,
 		AutomationGoalActionSMSReceived,
@@ -4590,8 +4581,6 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionAutomationExited:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramBound:
-		return []byte(s), nil
-	case AutomationGoalActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramReceived:
 		return []byte(s), nil
@@ -4673,9 +4662,6 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-		return nil
-	case AutomationGoalActionTelegramUnbound:
-		*s = AutomationGoalActionTelegramUnbound
 		return nil
 	case AutomationGoalActionTelegramReceived:
 		*s = AutomationGoalActionTelegramReceived
@@ -6546,7 +6532,6 @@ const (
 	AutomationStartActionAutomationGoalReached             AutomationStartAction = "automation.goal_reached"
 	AutomationStartActionAutomationExited                  AutomationStartAction = "automation.exited"
 	AutomationStartActionTelegramBound                     AutomationStartAction = "telegram.bound"
-	AutomationStartActionTelegramUnbound                   AutomationStartAction = "telegram.unbound"
 	AutomationStartActionTelegramReceived                  AutomationStartAction = "telegram.received"
 	AutomationStartActionTelegramUnsubscribed              AutomationStartAction = "telegram.unsubscribed"
 	AutomationStartActionSMSReceived                       AutomationStartAction = "sms.received"
@@ -6580,7 +6565,6 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionAutomationGoalReached,
 		AutomationStartActionAutomationExited,
 		AutomationStartActionTelegramBound,
-		AutomationStartActionTelegramUnbound,
 		AutomationStartActionTelegramReceived,
 		AutomationStartActionTelegramUnsubscribed,
 		AutomationStartActionSMSReceived,
@@ -6631,8 +6615,6 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionAutomationExited:
 		return []byte(s), nil
 	case AutomationStartActionTelegramBound:
-		return []byte(s), nil
-	case AutomationStartActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationStartActionTelegramReceived:
 		return []byte(s), nil
@@ -6714,9 +6696,6 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-		return nil
-	case AutomationStartActionTelegramUnbound:
-		*s = AutomationStartActionTelegramUnbound
 		return nil
 	case AutomationStartActionTelegramReceived:
 		*s = AutomationStartActionTelegramReceived
@@ -8959,7 +8938,6 @@ const (
 	AutomationWaitActionAutomationGoalReached             AutomationWaitAction = "automation.goal_reached"
 	AutomationWaitActionAutomationExited                  AutomationWaitAction = "automation.exited"
 	AutomationWaitActionTelegramBound                     AutomationWaitAction = "telegram.bound"
-	AutomationWaitActionTelegramUnbound                   AutomationWaitAction = "telegram.unbound"
 	AutomationWaitActionTelegramReceived                  AutomationWaitAction = "telegram.received"
 	AutomationWaitActionTelegramUnsubscribed              AutomationWaitAction = "telegram.unsubscribed"
 	AutomationWaitActionSMSReceived                       AutomationWaitAction = "sms.received"
@@ -8993,7 +8971,6 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionAutomationGoalReached,
 		AutomationWaitActionAutomationExited,
 		AutomationWaitActionTelegramBound,
-		AutomationWaitActionTelegramUnbound,
 		AutomationWaitActionTelegramReceived,
 		AutomationWaitActionTelegramUnsubscribed,
 		AutomationWaitActionSMSReceived,
@@ -9044,8 +9021,6 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionAutomationExited:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationWaitActionTelegramUnbound:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramReceived:
 		return []byte(s), nil
@@ -9127,9 +9102,6 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-		return nil
-	case AutomationWaitActionTelegramUnbound:
-		*s = AutomationWaitActionTelegramUnbound
 		return nil
 	case AutomationWaitActionTelegramReceived:
 		*s = AutomationWaitActionTelegramReceived
@@ -43011,6 +42983,72 @@ func (o NilTelegramReturnEventProperties) Ptr() *TelegramReturnEventProperties {
 	return &v
 }
 
+// NewNilTelegramUnboundEventProperties returns new NilTelegramUnboundEventProperties with value set to v.
+func NewNilTelegramUnboundEventProperties(v TelegramUnboundEventProperties) NilTelegramUnboundEventProperties {
+	return NilTelegramUnboundEventProperties{
+		Value: v,
+	}
+}
+
+// NilTelegramUnboundEventProperties is nullable TelegramUnboundEventProperties.
+type NilTelegramUnboundEventProperties struct {
+	Value TelegramUnboundEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTelegramUnboundEventProperties) SetTo(v TelegramUnboundEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTelegramUnboundEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTelegramUnboundEventProperties) SetToNull() {
+	o.Null = true
+	var v TelegramUnboundEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTelegramUnboundEventProperties) Get() (v TelegramUnboundEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTelegramUnboundEventProperties) Or(d TelegramUnboundEventProperties) TelegramUnboundEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTelegramUnboundEventPropertiesFromPtr returns new NilTelegramUnboundEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilTelegramUnboundEventPropertiesFromPtr(v *TelegramUnboundEventProperties) NilTelegramUnboundEventProperties {
+	if v == nil {
+		return NilTelegramUnboundEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilTelegramUnboundEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTelegramUnboundEventProperties) Ptr() *TelegramUnboundEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilTimeZoneName returns new NilTimeZoneName with value set to v.
 func NewNilTimeZoneName(v TimeZoneName) NilTimeZoneName {
 	return NilTimeZoneName{
@@ -63297,7 +63335,6 @@ const (
 	RuleTriggerActionAutomationGoalReached             RuleTriggerAction = "automation.goal_reached"
 	RuleTriggerActionAutomationExited                  RuleTriggerAction = "automation.exited"
 	RuleTriggerActionTelegramBound                     RuleTriggerAction = "telegram.bound"
-	RuleTriggerActionTelegramUnbound                   RuleTriggerAction = "telegram.unbound"
 	RuleTriggerActionTelegramReceived                  RuleTriggerAction = "telegram.received"
 	RuleTriggerActionTelegramUnsubscribed              RuleTriggerAction = "telegram.unsubscribed"
 	RuleTriggerActionTelegramResubscribed              RuleTriggerAction = "telegram.resubscribed"
@@ -63333,7 +63370,6 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionAutomationGoalReached,
 		RuleTriggerActionAutomationExited,
 		RuleTriggerActionTelegramBound,
-		RuleTriggerActionTelegramUnbound,
 		RuleTriggerActionTelegramReceived,
 		RuleTriggerActionTelegramUnsubscribed,
 		RuleTriggerActionTelegramResubscribed,
@@ -63386,8 +63422,6 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionAutomationExited:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramBound:
-		return []byte(s), nil
-	case RuleTriggerActionTelegramUnbound:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramReceived:
 		return []byte(s), nil
@@ -63473,9 +63507,6 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-		return nil
-	case RuleTriggerActionTelegramUnbound:
-		*s = RuleTriggerActionTelegramUnbound
 		return nil
 	case RuleTriggerActionTelegramReceived:
 		*s = RuleTriggerActionTelegramReceived
@@ -105824,12 +105855,50 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/TelegramUnboundEventProperties
+type TelegramUnboundEventProperties struct {
+	IntegrationId int64              `json:"integrationId"`
+	Via           TelegramUnboundVia `json:"via"`
+	// Set on `gone`, a machine observation (ADR 0301).
+	Machine bool `json:"machine"`
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *TelegramUnboundEventProperties) GetIntegrationId() int64 {
+	return s.IntegrationId
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramUnboundEventProperties) GetVia() TelegramUnboundVia {
+	return s.Via
+}
+
+// GetMachine returns the value of Machine.
+func (s *TelegramUnboundEventProperties) GetMachine() bool {
+	return s.Machine
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *TelegramUnboundEventProperties) SetIntegrationId(val int64) {
+	s.IntegrationId = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramUnboundEventProperties) SetVia(val TelegramUnboundVia) {
+	s.Via = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *TelegramUnboundEventProperties) SetMachine(val bool) {
+	s.Machine = val
+}
+
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/TelegramUnboundHistoryEvent
 type TelegramUnboundHistoryEvent struct {
 	Action     TelegramUnboundHistoryEventAction  `json:"action"`
 	Channel    TelegramUnboundHistoryEventChannel `json:"channel"`
-	Properties NilBindingEventProperties          `json:"properties"`
+	Properties NilTelegramUnboundEventProperties  `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
 }
@@ -105845,7 +105914,7 @@ func (s *TelegramUnboundHistoryEvent) GetChannel() TelegramUnboundHistoryEventCh
 }
 
 // GetProperties returns the value of Properties.
-func (s *TelegramUnboundHistoryEvent) GetProperties() NilBindingEventProperties {
+func (s *TelegramUnboundHistoryEvent) GetProperties() NilTelegramUnboundEventProperties {
 	return s.Properties
 }
 
@@ -105865,7 +105934,7 @@ func (s *TelegramUnboundHistoryEvent) SetChannel(val TelegramUnboundHistoryEvent
 }
 
 // SetProperties sets the value of Properties.
-func (s *TelegramUnboundHistoryEvent) SetProperties(val NilBindingEventProperties) {
+func (s *TelegramUnboundHistoryEvent) SetProperties(val NilTelegramUnboundEventProperties) {
 	s.Properties = val
 }
 
@@ -105936,6 +106005,51 @@ func (s *TelegramUnboundHistoryEventChannel) UnmarshalText(data []byte) error {
 	switch TelegramUnboundHistoryEventChannel(data) {
 	case TelegramUnboundHistoryEventChannelTelegram:
 		*s = TelegramUnboundHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link
+// (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist
+// (`gone`).
+// Ref: #/components/schemas/TelegramUnboundVia
+type TelegramUnboundVia string
+
+const (
+	TelegramUnboundViaMoved TelegramUnboundVia = "moved"
+	TelegramUnboundViaGone  TelegramUnboundVia = "gone"
+)
+
+// AllValues returns all TelegramUnboundVia values.
+func (TelegramUnboundVia) AllValues() []TelegramUnboundVia {
+	return []TelegramUnboundVia{
+		TelegramUnboundViaMoved,
+		TelegramUnboundViaGone,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnboundVia) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnboundViaMoved:
+		return []byte(s), nil
+	case TelegramUnboundViaGone:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnboundVia) UnmarshalText(data []byte) error {
+	switch TelegramUnboundVia(data) {
+	case TelegramUnboundViaMoved:
+		*s = TelegramUnboundViaMoved
+		return nil
+	case TelegramUnboundViaGone:
+		*s = TelegramUnboundViaGone
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

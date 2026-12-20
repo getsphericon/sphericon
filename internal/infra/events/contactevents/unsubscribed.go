@@ -43,7 +43,7 @@ func (e *EmailUnsubscribed) Project() events.Projection {
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	events.SetNonZero(props, events.OutboundMessageIDProperty, e.OutboundMessageID)
-	events.SetNonZero(props, "via", e.Via)
+	events.SetNonZero(props, events.ViaProperty, e.Via)
 	return events.Projection{
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: systemevent.EmailUnsubscribed, Email: e.Email, Properties: props, ContactID: e.ContactID,

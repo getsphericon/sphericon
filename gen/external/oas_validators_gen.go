@@ -2128,8 +2128,6 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.received":
 		return nil
 	case "telegram.unsubscribed":
@@ -2500,8 +2498,6 @@ func (s AutomationGoalAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -3511,8 +3507,6 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.received":
 		return nil
 	case "telegram.unsubscribed":
@@ -4521,8 +4515,6 @@ func (s AutomationWaitAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -25383,8 +25375,6 @@ func (s RuleTriggerAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil

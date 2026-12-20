@@ -22,7 +22,6 @@ class AutomationExitAction extends Enum {
     public const AUTOMATION_GOAL_REACHED = "automation.goal_reached";
     public const AUTOMATION_EXITED = "automation.exited";
     public const TELEGRAM_BOUND = "telegram.bound";
-    public const TELEGRAM_UNBOUND = "telegram.unbound";
     public const TELEGRAM_RECEIVED = "telegram.received";
     public const TELEGRAM_UNSUBSCRIBED = "telegram.unsubscribed";
     public const SMS_RECEIVED = "sms.received";

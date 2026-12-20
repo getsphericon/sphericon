@@ -95,7 +95,7 @@ func (e *EmailConfirmed) Project() events.Projection {
 	props := map[string]any{}
 	events.SetNonZero(props, "provenance", e.Provenance)
 	events.SetNonZero(props, "ip", e.IP)
-	events.SetNonZero(props, "via", e.Via)
+	events.SetNonZero(props, events.ViaProperty, e.Via)
 	events.SetNonZero(props, "wording", e.Wording)
 	events.SetNonZero(props, "source", e.Source)
 	events.SetNonZero(props, "brand", e.Brand)

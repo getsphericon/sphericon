@@ -54,6 +54,16 @@ const (
 	BounceKindSender BounceKind = "sender"
 )
 
+// TelegramUnboundVia is why a Contact lost a Telegram chat, the via property of telegram.unbound
+// (ADR 0301): the chat proved to be another Contact's by a start link, or Telegram no longer
+// reaches it (a deactivated user, a chat that does not exist), a machine observation.
+type TelegramUnboundVia string
+
+const (
+	TelegramUnboundMoved TelegramUnboundVia = "moved"
+	TelegramUnboundGone  TelegramUnboundVia = "gone"
+)
+
 // ProviderProperty is the property of an email delivery Event that names the Inbound adapter its Delivery
 // notice came through. An Event that came through no adapter carries none.
 const ProviderProperty = "provider"

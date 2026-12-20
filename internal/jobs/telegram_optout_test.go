@@ -362,7 +362,7 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	require.NoError(t, err)
 	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
 	assert.Empty(t, bound)
-	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactJlTgBobBobID})
+	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactJlTgBobBobID, "via": "gone"})
 	stopped := optedOut(t, env, optOutUser)
 	assert.False(t, stopped)
 	unsubscribed := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, nil)

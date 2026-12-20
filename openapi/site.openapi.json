@@ -27270,7 +27270,6 @@
           "automation.goal_reached",
           "automation.exited",
           "telegram.bound",
-          "telegram.unbound",
           "telegram.received",
           "telegram.unsubscribed",
           "sms.received",
@@ -27512,7 +27511,6 @@
           "automation.goal_reached",
           "automation.exited",
           "telegram.bound",
-          "telegram.unbound",
           "telegram.received",
           "telegram.unsubscribed",
           "sms.received",
@@ -28488,7 +28486,6 @@
           "automation.goal_reached",
           "automation.exited",
           "telegram.bound",
-          "telegram.unbound",
           "telegram.received",
           "telegram.unsubscribed",
           "sms.received",
@@ -29068,7 +29065,6 @@
           "automation.goal_reached",
           "automation.exited",
           "telegram.bound",
-          "telegram.unbound",
           "telegram.received",
           "telegram.unsubscribed",
           "sms.received",
@@ -43374,7 +43370,6 @@
           "automation.goal_reached",
           "automation.exited",
           "telegram.bound",
-          "telegram.unbound",
           "telegram.received",
           "telegram.unsubscribed",
           "telegram.resubscribed",
@@ -61104,6 +61099,23 @@
         "description": "A Step that sends a Telegram message, as a request writes it",
         "additionalProperties": false
       },
+      "TelegramUnboundEventProperties": {
+        "type": "object",
+        "required": ["integrationId", "via", "machine"],
+        "properties": {
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "via": {
+            "$ref": "#/components/schemas/TelegramUnboundVia"
+          },
+          "machine": {
+            "type": "boolean",
+            "description": "Set on `gone`, a machine observation (ADR 0301)"
+          }
+        }
+      },
       "TelegramUnboundHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -61119,7 +61131,7 @@
           "properties": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/BindingEventProperties"
+                "$ref": "#/components/schemas/TelegramUnboundEventProperties"
               },
               {
                 "type": "null"
@@ -61137,23 +61149,28 @@
           "identity": "linked",
           "erasure": "anonymize",
           "anonymousProperties": [],
-          "filterKeys": ["integrationId"],
+          "filterKeys": ["integrationId", "via"],
           "channelUses": [
             {
               "channel": "telegram",
               "uses": {
                 "history": true,
                 "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
                 "webhook": true
               }
             }
           ]
         }
+      },
+      "TelegramUnboundVia": {
+        "type": "string",
+        "enum": ["moved", "gone"],
+        "description": "Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`)"
       },
       "TelegramUnsubscribedHistoryEvent": {
         "type": "object",

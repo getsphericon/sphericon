@@ -75,10 +75,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         TelegramBound,
         #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.unbound")]
-        #pragma warning disable CS1591
-        TelegramUnbound,
-        #pragma warning restore CS1591
         [EnumMember(Value = "telegram.received")]
         #pragma warning disable CS1591
         TelegramReceived,

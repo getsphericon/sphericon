@@ -105,7 +105,7 @@ type Redemption struct {
 // Redeem reads a message for a `/start <token>`. A token that is unused, unexpired and of this
 // Integration is consumed, and the chat is bound to its owner: a new Binding, or the existing one
 // moved to the token's owner (the latest owner wins). It records telegram.bound for a Contact that
-// gained the chat and telegram.unbound for the Contact that lost it, and reports whether the chat
+// gained the chat and telegram.unbound moved for the Contact that lost it, and reports whether the chat
 // was bound anew so. Anything else (another message, a bare `/start`, a used, expired or other
 // bot's token, a chat that stays with the token's owner) records nothing and reports false: the
 // bot never answers. Run it inside a transaction of the bus that s is bound to.
@@ -190,7 +190,7 @@ func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, no
 		case err != nil:
 			return false, err
 		case created:
-			return true, c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
+			return true, c.bound(ctx, s, integrationID, own.ContactID, r.DedupKey+"/bound")
 		}
 		// Another redemption bound the chat since the read: read its Binding.
 	}
@@ -219,10 +219,10 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, 
 	if err := move.Exec(ctx); err != nil {
 		return false, fmt.Errorf("move binding: %w", err)
 	}
-	if err := c.announce(ctx, s, integrationID, systemevent.TelegramUnbound, existing.ContactID, r.DedupKey+"/unbound"); err != nil {
+	if err := c.unbind(ctx, s, integrationID, existing.ContactID, systemevent.TelegramUnboundMoved, r.DedupKey+"/unbound"); err != nil {
 		return false, err
 	}
-	return true, c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
+	return true, c.bound(ctx, s, integrationID, own.ContactID, r.DedupKey+"/bound")
 }
 
 // createBinding writes the Binding of the chat; false, with nothing written, when the chat already
@@ -270,8 +270,8 @@ type Removal struct {
 }
 
 // Remove deletes the Binding of the Destination on bot, a chat Telegram says no longer reaches a
-// person (a deactivated user, a chat that does not exist), and records telegram.unbound for the
-// Contact it reached, if it was a Contact's. No Binding is nothing to remove. The removal's
+// person (a deactivated user, a chat that does not exist), and records telegram.unbound gone for
+// the Contact it reached, if it was a Contact's. No Binding is nothing to remove. The removal's
 // DedupKey keys the event, so a retried removal records it once. Run it inside a transaction of
 // the bus that s is bound to.
 func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, r Removal) error {
@@ -282,17 +282,30 @@ func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, 
 	if err := s.Binding().DeleteOneID(b.ID).Exec(ctx); err != nil {
 		return fmt.Errorf("delete binding: %w", err)
 	}
-	return c.announce(ctx, s, integrationID, systemevent.TelegramUnbound, b.ContactID, r.DedupKey)
+	return c.unbind(ctx, s, integrationID, b.ContactID, systemevent.TelegramUnboundGone, r.DedupKey)
 }
 
-// announce records the System event of a Contact gaining or losing the chat; a Visitor with no
-// Contact has none to record it for.
-func (c *Chats) announce(ctx context.Context, s *ent.Scoped, integrationID int64, action string, contactID *int64, dedup string) error {
+// unbind records telegram.unbound of a Contact losing the chat, saying why by via; a Visitor with
+// no Contact has none to record it for.
+func (c *Chats) unbind(ctx context.Context, s *ent.Scoped, integrationID int64, contactID *int64, via systemevent.TelegramUnboundVia, dedup string) error {
 	person, err := c.person(ctx, s, contactID)
 	if err != nil || person == nil {
 		return err
 	}
-	return publishChange(ctx, c.bus, s, action, person, integrationID, dedup)
+	return c.bus.PublishIn(ctx, s, &contactevents.TelegramUnbound{
+		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(),
+		IntegrationID: integrationID, Via: via, DedupID: dedup,
+	})
+}
+
+// bound records telegram.bound of a Contact gaining the chat; a Visitor with no Contact has none to
+// record it for.
+func (c *Chats) bound(ctx context.Context, s *ent.Scoped, integrationID int64, contactID *int64, dedup string) error {
+	person, err := c.person(ctx, s, contactID)
+	if err != nil || person == nil {
+		return err
+	}
+	return publishChange(ctx, c.bus, s, systemevent.TelegramBound, person, integrationID, dedup)
 }
 
 // bindingOf is the Binding of destination on the bot integrationID, nil when it has none.
@@ -325,8 +338,8 @@ func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*e
 	return person, nil
 }
 
-// publishChange records on bus the System event action of person gaining or losing a Binding on
-// the Integration integrationID, deduplicated by dedup: the one shape of a BindingChange, whichever
+// publishChange records on bus the System event action of person gaining a Binding on the
+// Integration integrationID, deduplicated by dedup: the one shape of a BindingChange, whichever
 // role moved the Binding.
 func publishChange(ctx context.Context, bus *events.Bus, s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) error {
 	return bus.PublishIn(ctx, s, &contactevents.BindingChange{

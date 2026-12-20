@@ -18,7 +18,6 @@ class AutomationGoalAction(str, Enum):
     AutomationGoal_reached = "automation.goal_reached",
     AutomationExited = "automation.exited",
     TelegramBound = "telegram.bound",
-    TelegramUnbound = "telegram.unbound",
     TelegramReceived = "telegram.received",
     TelegramUnsubscribed = "telegram.unsubscribed",
     SmsReceived = "sms.received",

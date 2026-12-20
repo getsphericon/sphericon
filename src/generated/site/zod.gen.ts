@@ -421,7 +421,6 @@ export const zAutomationExitAction = z.enum([
   'automation.goal_reached',
   'automation.exited',
   'telegram.bound',
-  'telegram.unbound',
   'telegram.received',
   'telegram.unsubscribed',
   'sms.received',
@@ -456,7 +455,6 @@ export const zAutomationGoalAction = z.enum([
   'automation.goal_reached',
   'automation.exited',
   'telegram.bound',
-  'telegram.unbound',
   'telegram.received',
   'telegram.unsubscribed',
   'sms.received',
@@ -602,7 +600,6 @@ export const zAutomationStartAction = z.enum([
   'automation.goal_reached',
   'automation.exited',
   'telegram.bound',
-  'telegram.unbound',
   'telegram.received',
   'telegram.unsubscribed',
   'sms.received',
@@ -677,7 +674,6 @@ export const zAutomationWaitAction = z.enum([
   'automation.goal_reached',
   'automation.exited',
   'telegram.bound',
-  'telegram.unbound',
   'telegram.received',
   'telegram.unsubscribed',
   'sms.received',
@@ -4228,7 +4224,6 @@ export const zRuleTriggerAction = z.enum([
   'automation.goal_reached',
   'automation.exited',
   'telegram.bound',
-  'telegram.unbound',
   'telegram.received',
   'telegram.unsubscribed',
   'telegram.resubscribed',
@@ -8705,12 +8700,23 @@ export const zTelegramStepInput = z.strictObject({
 });
 
 /**
+ * Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`)
+ */
+export const zTelegramUnboundVia = z.enum(['moved', 'gone']);
+
+export const zTelegramUnboundEventProperties = z.object({
+  integrationId: z.int(),
+  via: zTelegramUnboundVia,
+  machine: z.boolean()
+});
+
+/**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export const zTelegramUnboundHistoryEvent = z.object({
   action: z.enum(['telegram.unbound']),
   channel: z.enum(['telegram']),
-  properties: zBindingEventProperties.nullable(),
+  properties: zTelegramUnboundEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
 });
 

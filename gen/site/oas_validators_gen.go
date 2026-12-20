@@ -1408,8 +1408,6 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.received":
 		return nil
 	case "telegram.unsubscribed":
@@ -1880,8 +1878,6 @@ func (s AutomationGoalAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -2760,8 +2756,6 @@ func (s AutomationStartAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -3811,8 +3805,6 @@ func (s AutomationWaitAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -24850,8 +24842,6 @@ func (s RuleTriggerAction) Validate() error {
 	case "automation.exited":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
@@ -47060,6 +47050,29 @@ func (s TelegramStepType) Validate() error {
 	}
 }
 
+func (s *TelegramUnboundEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Via.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "via",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *TelegramUnboundHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -47088,6 +47101,24 @@ func (s *TelegramUnboundHistoryEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -47106,6 +47137,17 @@ func (s TelegramUnboundHistoryEventAction) Validate() error {
 func (s TelegramUnboundHistoryEventChannel) Validate() error {
 	switch s {
 	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s TelegramUnboundVia) Validate() error {
+	switch s {
+	case "moved":
+		return nil
+	case "gone":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

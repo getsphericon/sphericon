@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -105,6 +106,21 @@ type bindingChangeData struct {
 
 func (e *BindingChange) WebhookShape() any {
 	return bindingChangeData{ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), IntegrationID: events.PublicID(e.IntegrationID)}
+}
+
+type telegramUnboundData struct {
+	ContactID     string                         `json:"contactId"`
+	Email         *string                        `json:"email"`
+	IntegrationID string                         `json:"integrationId"`
+	Via           systemevent.TelegramUnboundVia `json:"via"`
+	Machine       bool                           `json:"machine"`
+}
+
+func (e *TelegramUnbound) WebhookShape() any {
+	return telegramUnboundData{
+		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), IntegrationID: events.PublicID(e.IntegrationID),
+		Via: e.Via, Machine: e.machine(),
+	}
 }
 
 type telegramReceivedData struct {

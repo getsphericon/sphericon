@@ -7153,8 +7153,6 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionAutomationExited
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-	case AutomationExitActionTelegramUnbound:
-		*s = AutomationExitActionTelegramUnbound
 	case AutomationExitActionTelegramReceived:
 		*s = AutomationExitActionTelegramReceived
 	case AutomationExitActionTelegramUnsubscribed:
@@ -8211,8 +8209,6 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionAutomationExited
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-	case AutomationGoalActionTelegramUnbound:
-		*s = AutomationGoalActionTelegramUnbound
 	case AutomationGoalActionTelegramReceived:
 		*s = AutomationGoalActionTelegramReceived
 	case AutomationGoalActionTelegramUnsubscribed:
@@ -12711,8 +12707,6 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionAutomationExited
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-	case AutomationStartActionTelegramUnbound:
-		*s = AutomationStartActionTelegramUnbound
 	case AutomationStartActionTelegramReceived:
 		*s = AutomationStartActionTelegramReceived
 	case AutomationStartActionTelegramUnsubscribed:
@@ -16292,8 +16286,6 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionAutomationExited
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-	case AutomationWaitActionTelegramUnbound:
-		*s = AutomationWaitActionTelegramUnbound
 	case AutomationWaitActionTelegramReceived:
 		*s = AutomationWaitActionTelegramReceived
 	case AutomationWaitActionTelegramUnsubscribed:
@@ -87626,8 +87618,6 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionAutomationExited
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-	case RuleTriggerActionTelegramUnbound:
-		*s = RuleTriggerActionTelegramUnbound
 	case RuleTriggerActionTelegramReceived:
 		*s = RuleTriggerActionTelegramReceived
 	case RuleTriggerActionTelegramUnsubscribed:
