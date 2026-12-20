@@ -287,9 +287,9 @@ func EmailBroadcastsGet(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/email/{broadcastId}").Link(workspaceId, broadcastId)
 }
 
-// EnrollmentsGet is the link of GET /site/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId} (SiteEnrollments_get).
-func EnrollmentsGet(workspaceId, automationId, enrollmentId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}").Link(workspaceId, automationId, enrollmentId)
+// EnrollmentsGet is the link of GET /site/workspaces/{workspaceId}/enrollments/{enrollmentId} (SiteEnrollments_get).
+func EnrollmentsGet(workspaceId, enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/enrollments/{enrollmentId}").Link(workspaceId, enrollmentId)
 }
 
 // EnrollmentsList is the link of GET /site/workspaces/{workspaceId}/automations/{automationId}/enrollments (SiteEnrollments_list).

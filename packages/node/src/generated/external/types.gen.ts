@@ -19448,32 +19448,6 @@ export type AutomationsCreateResponses = {
 
 export type AutomationsCreateResponse = AutomationsCreateResponses[keyof AutomationsCreateResponses];
 
-export type AutomationsDryRunHttpStepData = {
-  body: DryRunHttpStepInput;
-  path?: never;
-  query?: never;
-  url: '/automations/dry-run-http-step';
-};
-
-export type AutomationsDryRunHttpStepErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsDryRunHttpStepError = AutomationsDryRunHttpStepErrors[keyof AutomationsDryRunHttpStepErrors];
-
-export type AutomationsDryRunHttpStepResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: DryRunHttpStepResult;
-};
-
-export type AutomationsDryRunHttpStepResponse = AutomationsDryRunHttpStepResponses[keyof AutomationsDryRunHttpStepResponses];
-
 export type AutomationsGetData = {
   body?: never;
   path: {
@@ -19665,76 +19639,6 @@ export type EnrollmentsListResponses = {
 };
 
 export type EnrollmentsListResponse = EnrollmentsListResponses[keyof EnrollmentsListResponses];
-
-export type EnrollmentsGetData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the Automation the Enrollment belongs to
-     */
-    automationId: EntityId;
-    /**
-     * The id of the Enrollment to read
-     */
-    enrollmentId: EntityId;
-  };
-  query?: never;
-  url: '/automations/{automationId}/enrollments/{enrollmentId}';
-};
-
-export type EnrollmentsGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetErrors];
-
-export type EnrollmentsGetResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: EnrollmentResource;
-};
-
-export type EnrollmentsGetResponse = EnrollmentsGetResponses[keyof EnrollmentsGetResponses];
-
-export type EnrollmentsTimelineData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the Automation the Enrollment belongs to
-     */
-    automationId: EntityId;
-    /**
-     * The id of the Enrollment whose timeline to read
-     */
-    enrollmentId: EntityId;
-  };
-  query?: never;
-  url: '/automations/{automationId}/enrollments/{enrollmentId}/timeline';
-};
-
-export type EnrollmentsTimelineErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EnrollmentsTimelineError = EnrollmentsTimelineErrors[keyof EnrollmentsTimelineErrors];
-
-export type EnrollmentsTimelineResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: EnrollmentTimeline;
-};
-
-export type EnrollmentsTimelineResponse = EnrollmentsTimelineResponses[keyof EnrollmentsTimelineResponses];
 
 export type AutomationPathPreviewsPreviewData = {
   body: PathPreviewInput;
@@ -22012,6 +21916,32 @@ export type DestinationsLookupResponses = {
 
 export type DestinationsLookupResponse = DestinationsLookupResponses[keyof DestinationsLookupResponses];
 
+export type EmailLintLintData = {
+  body: LintEmailInput;
+  path?: never;
+  query?: never;
+  url: '/email-lint-reports';
+};
+
+export type EmailLintLintErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
+
+export type EmailLintLintResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: LintEmailResult;
+};
+
+export type EmailLintLintResponse = EmailLintLintResponses[keyof EmailLintLintResponses];
+
 export type EmailsSendData = {
   body: SendTransactionalEmailInput;
   headers?: {
@@ -22043,32 +21973,6 @@ export type EmailsSendResponses = {
 };
 
 export type EmailsSendResponse = EmailsSendResponses[keyof EmailsSendResponses];
-
-export type EmailLintLintData = {
-  body: LintEmailInput;
-  path?: never;
-  query?: never;
-  url: '/emails/lint';
-};
-
-export type EmailLintLintErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
-
-export type EmailLintLintResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: LintEmailResult;
-};
-
-export type EmailLintLintResponse = EmailLintLintResponses[keyof EmailLintLintResponses];
 
 export type EmailSchemaGetData = {
   body?: never;
@@ -22194,6 +22098,68 @@ export type EngagementTrackingGetResponses = {
 
 export type EngagementTrackingGetResponse = EngagementTrackingGetResponses[keyof EngagementTrackingGetResponses];
 
+export type EnrollmentsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the Enrollment to read
+     */
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/enrollments/{enrollmentId}';
+};
+
+export type EnrollmentsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetErrors];
+
+export type EnrollmentsGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: EnrollmentResource;
+};
+
+export type EnrollmentsGetResponse = EnrollmentsGetResponses[keyof EnrollmentsGetResponses];
+
+export type EnrollmentsTimelineData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the Enrollment whose timeline to read
+     */
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/enrollments/{enrollmentId}/timeline';
+};
+
+export type EnrollmentsTimelineErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EnrollmentsTimelineError = EnrollmentsTimelineErrors[keyof EnrollmentsTimelineErrors];
+
+export type EnrollmentsTimelineResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: EnrollmentTimeline;
+};
+
+export type EnrollmentsTimelineResponse = EnrollmentsTimelineResponses[keyof EnrollmentsTimelineResponses];
+
 export type EventsCreateData = {
   body: RecordEventsInput;
   headers?: {
@@ -22260,6 +22226,32 @@ export type EventActionsListResponses = {
 };
 
 export type EventActionsListResponse = EventActionsListResponses[keyof EventActionsListResponses];
+
+export type AutomationsPreviewHttpStepData = {
+  body: DryRunHttpStepInput;
+  path?: never;
+  query?: never;
+  url: '/http-step-previews';
+};
+
+export type AutomationsPreviewHttpStepErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsPreviewHttpStepError = AutomationsPreviewHttpStepErrors[keyof AutomationsPreviewHttpStepErrors];
+
+export type AutomationsPreviewHttpStepResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: DryRunHttpStepResult;
+};
+
+export type AutomationsPreviewHttpStepResponse = AutomationsPreviewHttpStepResponses[keyof AutomationsPreviewHttpStepResponses];
 
 export type IntegrationsListData = {
   body?: never;
@@ -22768,19 +22760,19 @@ export type RulesDeactivateResponses = {
 
 export type RulesDeactivateResponse = RulesDeactivateResponses[keyof RulesDeactivateResponses];
 
-export type RulesDryRunData = {
+export type RulesPreviewFiringData = {
   body: DryRunRuleInput;
   path: {
     /**
-     * Unique identifier
+     * The id of the Rule to dry-run
      */
     ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{ruleId}/dry-run';
+  url: '/rules/{ruleId}/firing-previews';
 };
 
-export type RulesDryRunErrors = {
+export type RulesPreviewFiringErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -22788,16 +22780,16 @@ export type RulesDryRunErrors = {
   default: ProblemDetails;
 };
 
-export type RulesDryRunError = RulesDryRunErrors[keyof RulesDryRunErrors];
+export type RulesPreviewFiringError = RulesPreviewFiringErrors[keyof RulesPreviewFiringErrors];
 
-export type RulesDryRunResponses = {
+export type RulesPreviewFiringResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleDryRunResource;
 };
 
-export type RulesDryRunResponse = RulesDryRunResponses[keyof RulesDryRunResponses];
+export type RulesPreviewFiringResponse = RulesPreviewFiringResponses[keyof RulesPreviewFiringResponses];
 
 export type RuleFiringsListData = {
   body?: never;

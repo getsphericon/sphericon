@@ -469,6 +469,16 @@ func (UnimplementedHandler) SiteAutomationsArchive(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAutomationsCheckUnknownPath implements SiteAutomations_checkUnknownPath operation.
+//
+// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+// it of the version being edited.
+//
+// POST /workspaces/{workspaceId}/unknown-path-checks
+func (UnimplementedHandler) SiteAutomationsCheckUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams) (r *BranchUnknownPathResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAutomationsCreate implements SiteAutomations_create operation.
 //
 // Create a resource from the site UI.
@@ -489,15 +499,6 @@ func (UnimplementedHandler) SiteAutomationsDeactivate(ctx context.Context, param
 	return r, ht.ErrNotImplemented
 }
 
-// SiteAutomationsDryRunHttpStep implements SiteAutomations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /workspaces/{workspaceId}/automations/dry-run-http-step
-func (UnimplementedHandler) SiteAutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsDryRunHttpStepParams) (r *DryRunHttpStepResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteAutomationsGet implements SiteAutomations_get operation.
 //
 // Get a resource by ID for the site UI.
@@ -513,6 +514,15 @@ func (UnimplementedHandler) SiteAutomationsGet(ctx context.Context, params SiteA
 //
 // GET /workspaces/{workspaceId}/automations
 func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams) (r *SiteAutomationsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAutomationsPreviewHttpStep implements SiteAutomations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /workspaces/{workspaceId}/http-step-previews
+func (UnimplementedHandler) SiteAutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsPreviewHttpStepParams) (r *DryRunHttpStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -564,16 +574,6 @@ func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params Si
 //
 // POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 func (UnimplementedHandler) SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (r *SiteAutomationResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteAutomationsUnknownPath implements SiteAutomations_unknownPath operation.
-//
-// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-// it of the version being edited.
-//
-// POST /workspaces/{workspaceId}/automations/unknown-path
-func (UnimplementedHandler) SiteAutomationsUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsUnknownPathParams) (r *BranchUnknownPathResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1349,7 +1349,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *
 // 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
 // with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/email-preview
+// POST /workspaces/{workspaceId}/email-previews
 func (UnimplementedHandler) SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (r *SitePreviewEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1368,9 +1368,9 @@ func (UnimplementedHandler) SiteEngagementTrackingCreate(ctx context.Context, re
 
 // SiteEnrollmentsGet implements SiteEnrollments_get operation.
 //
-// Get one Enrollment of an Automation.
+// Get one Enrollment.
 //
-// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}
+// GET /workspaces/{workspaceId}/enrollments/{enrollmentId}
 func (UnimplementedHandler) SiteEnrollmentsGet(ctx context.Context, params SiteEnrollmentsGetParams) (r *EnrollmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2394,16 +2394,6 @@ func (UnimplementedHandler) SiteRulesDelete(ctx context.Context, params SiteRule
 	return ht.ErrNotImplemented
 }
 
-// SiteRulesDryRun implements SiteRules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing.
-//
-// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
-func (UnimplementedHandler) SiteRulesDryRun(ctx context.Context, req *DryRunRuleInput, params SiteRulesDryRunParams) (r *RuleDryRunResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteRulesGet implements SiteRules_get operation.
 //
 // Get a resource by ID for the site UI.
@@ -2419,6 +2409,16 @@ func (UnimplementedHandler) SiteRulesGet(ctx context.Context, params SiteRulesGe
 //
 // GET /workspaces/{workspaceId}/rules
 func (UnimplementedHandler) SiteRulesList(ctx context.Context, params SiteRulesListParams) (r *SiteRulesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteRulesPreviewFiring implements SiteRules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing.
+//
+// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+func (UnimplementedHandler) SiteRulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params SiteRulesPreviewFiringParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2820,7 +2820,7 @@ func (UnimplementedHandler) SiteSmsConsentsConfirm(ctx context.Context, req *Con
 // nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
 // Member who may edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/sms-preview
+// POST /workspaces/{workspaceId}/sms-previews
 func (UnimplementedHandler) SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (r *SitePreviewSmsResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2951,7 +2951,7 @@ func (UnimplementedHandler) SiteTelegramListBindings(ctx context.Context, params
 // text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
 // edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/telegram-preview
+// POST /workspaces/{workspaceId}/telegram-previews
 func (UnimplementedHandler) SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (r *SitePreviewTelegramResult, _ error) {
 	return r, ht.ErrNotImplemented
 }

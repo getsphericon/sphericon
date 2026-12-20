@@ -88,12 +88,6 @@ type Handler interface {
 	//
 	// POST /automations/{automationId}/deactivate
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
-	// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsGet implements Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -106,6 +100,12 @@ type Handler interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /http-step-previews
+	AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -598,7 +598,7 @@ type Handler interface {
 	// its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 	// result.
 	//
-	// POST /emails/lint
+	// POST /email-lint-reports
 	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
 	// EmailSchemaGet implements EmailSchema_get operation.
 	//
@@ -654,9 +654,9 @@ type Handler interface {
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
-	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}
+	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
 	// EnrollmentsList implements Enrollments_list operation.
 	//
@@ -668,7 +668,7 @@ type Handler interface {
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)
 	// EventActionsList implements EventActions_list operation.
 	//
@@ -769,13 +769,6 @@ type Handler interface {
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams) error
-	// RulesDryRun implements Rules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing. Needs the automations:read scope.
-	//
-	// POST /rules/{ruleId}/dry-run
-	RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error)
 	// RulesGet implements Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -788,6 +781,13 @@ type Handler interface {
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	// RulesPreviewFiring implements Rules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing. Needs the automations:read scope.
+	//
+	// POST /rules/{ruleId}/firing-previews
+	RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its

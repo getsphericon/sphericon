@@ -125,7 +125,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := int64(fixtures.AutomationEnrollingCouponID), int64(fixtures.AutomationRunEnrollingCouponCallingID)
-	get := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)}
+	get := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
 
 	running, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
@@ -154,9 +154,9 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
-	automationID, runID := int64(fixtures.AutomationEnrollingCouponArrayID), int64(fixtures.AutomationRunEnrollingCouponArrayID)
+	runID := int64(fixtures.AutomationRunEnrollingCouponArrayID)
 
-	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})
+	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)})
 
 	require.NoError(t, err)
 	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })

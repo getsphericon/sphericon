@@ -26,9 +26,12 @@ import com.sphericon.generated.connections.ConnectionsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
 import com.sphericon.generated.destinations.DestinationsRequestBuilder;
+import com.sphericon.generated.emaillintreports.EmailLintReportsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
+import com.sphericon.generated.enrollments.EnrollmentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
+import com.sphericon.generated.httpsteppreviews.HttpStepPreviewsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
@@ -148,6 +151,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new DestinationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The emailLintReports property
+     * @return a {@link EmailLintReportsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EmailLintReportsRequestBuilder emailLintReports() {
+        return new EmailLintReportsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The emails property
      * @return a {@link EmailsRequestBuilder}
      */
@@ -164,12 +175,28 @@ public class ApiClient extends BaseRequestBuilder {
         return new EngagementTrackingConsentsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The enrollments property
+     * @return a {@link EnrollmentsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EnrollmentsRequestBuilder enrollments() {
+        return new EnrollmentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The events property
      * @return a {@link EventsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public EventsRequestBuilder events() {
         return new EventsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The httpStepPreviews property
+     * @return a {@link HttpStepPreviewsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public HttpStepPreviewsRequestBuilder httpStepPreviews() {
+        return new HttpStepPreviewsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The integrations property

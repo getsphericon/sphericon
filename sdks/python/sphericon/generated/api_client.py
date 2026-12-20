@@ -29,8 +29,11 @@ if TYPE_CHECKING:
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
     from .destinations.destinations_request_builder import DestinationsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
+    from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
+    from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
+    from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
@@ -182,6 +185,15 @@ class ApiClient(BaseRequestBuilder):
         return DestinationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def email_lint_reports(self) -> EmailLintReportsRequestBuilder:
+        """
+        The emailLintReports property
+        """
+        from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
+
+        return EmailLintReportsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def emails(self) -> EmailsRequestBuilder:
         """
         The emails property
@@ -200,6 +212,15 @@ class ApiClient(BaseRequestBuilder):
         return EngagementTrackingConsentsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def enrollments(self) -> EnrollmentsRequestBuilder:
+        """
+        The enrollments property
+        """
+        from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
+
+        return EnrollmentsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def events(self) -> EventsRequestBuilder:
         """
         The events property
@@ -207,6 +228,15 @@ class ApiClient(BaseRequestBuilder):
         from .events.events_request_builder import EventsRequestBuilder
 
         return EventsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def http_step_previews(self) -> HttpStepPreviewsRequestBuilder:
+        """
+        The httpStepPreviews property
+        """
+        from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+
+        return HttpStepPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def integrations(self) -> IntegrationsRequestBuilder:

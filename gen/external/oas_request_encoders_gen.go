@@ -66,7 +66,7 @@ func encodeAutomationsCreateRequest(
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepRequest(
+func encodeAutomationsPreviewHttpStepRequest(
 	req *DryRunHttpStepInput,
 	r *http.Request,
 ) error {
@@ -500,7 +500,7 @@ func encodeRulesCreateRequest(
 	return nil
 }
 
-func encodeRulesDryRunRequest(
+func encodeRulesPreviewFiringRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {

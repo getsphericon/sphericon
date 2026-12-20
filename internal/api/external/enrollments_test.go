@@ -46,7 +46,6 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
 
 	one, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationNotifySlackID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
@@ -74,7 +73,6 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	_, err = c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -88,7 +86,6 @@ func TestExternalEnrollmentsNeedTheirOwnScope(t *testing.T) {
 	_, err := denied.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationNotifySlackID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = denied.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationNotifySlackID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -102,12 +99,10 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	dated, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationBirthdayGreetingID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	require.NoError(t, err)
 	evented, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunWelcomeCompletedID),
 	})
 	require.NoError(t, err)
@@ -152,7 +147,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
-	params := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(fixtures.AutomationJobsSMSHelloID), EnrollmentId: entityIDString(runID)}
+	params := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
 	env.Twilio.RefuseNextSend(twiliotest.TooManyRequests)
 
 	deferredAt := time.Now()
@@ -184,7 +179,6 @@ func TestExternalEnrollmentTimelineShowsTheReachedStepAndItsDueMoment(t *testing
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	one, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunWelcomeWaitingID),
 	})
 	require.NoError(t, err)
