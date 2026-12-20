@@ -5410,13 +5410,6 @@ export type CountSystemEventSelectionInput = {
  */
 export type CountryCode = string;
 
-export type CreateAccountSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  name: Name;
-  providerId: string;
-  authorization: ConnectionSettings;
-};
-
 /**
  * Request body for creating an automation (always created inactive)
  */
@@ -5576,14 +5569,6 @@ export type CreateIntegrationInput = {
   inbound?: CreateInboundInput | null;
 };
 
-export type CreateKnownSenderSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  name: Name;
-  providerId: string;
-  authorization: ConnectionSettings;
-  sender: KnownSenderSetupInput;
-};
-
 /**
  * Mailgun's Inbound adapter as a create writes it
  */
@@ -5638,11 +5623,6 @@ export type CreateSegmentInput = {
    * Segment condition: the tree of tests; an empty group matches all contacts
    */
   condition: SegmentConditionInput;
-};
-
-export type CreateSenderSetupInput = {
-  submissionId: SendingSetupSubmissionId;
-  sender: SiteCreateIntegrationInput;
 };
 
 /**
@@ -7867,6 +7847,101 @@ export type FilterPropertyLeafInput = {
 };
 
 /**
+ * A sender whose Connection is the one being created with it.
+ */
+export type FirstSenderConfigInput = ({
+  kind: 'connectedSmtp';
+} & FirstSenderSmtpConfig) | ({
+  kind: 'connectedSes';
+} & FirstSenderSesConfig) | ({
+  kind: 'connectedSms';
+} & FirstSenderSmsConfig) | ({
+  kind: 'connectedTelegram';
+} & FirstSenderTelegramConfig) | ({
+  kind: 'generic';
+} & FirstSenderGenericConfig);
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderGenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
+/**
+ * The first sender of a new account: a sender whose Connection is the account the request creates.
+ */
+export type FirstSenderInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
+  name?: Name;
+  /**
+   * Whether it may be used for sending; true when omitted
+   */
+  enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   */
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   */
+  maxPerDay?: MaxPerDay | null;
+  config: FirstSenderConfigInput;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderSesConfig = {
+  kind: 'connectedSes';
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderSmsConfig = {
+  kind: 'connectedSms';
+  settings: SmsSenderSettings;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderSmtpConfig = {
+  kind: 'connectedSmtp';
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderTelegramConfig = {
+  kind: 'connectedTelegram';
+};
+
+/**
  * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
  */
 export type FontFamily = string;
@@ -8555,43 +8630,6 @@ export type KeptResponse = {
  * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
  */
 export type KeptSecret = string;
-
-/**
- * A sender whose Connection will be supplied by this submission.
- */
-export type KnownSenderConfigInput = ({
-  kind: 'connectedSmtp';
-} & SetupSmtpSenderConfig) | ({
-  kind: 'connectedSes';
-} & SetupSesSenderConfig) | ({
-  kind: 'connectedSms';
-} & SetupSmsSenderConfig) | ({
-  kind: 'connectedTelegram';
-} & SetupTelegramSenderConfig);
-
-export type KnownSenderSetupInput = {
-  /**
-   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
-   */
-  name?: Name;
-  /**
-   * Whether it may be used for sending; true when omitted
-   */
-  enabled?: boolean;
-  /**
-   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
-   */
-  isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
-   */
-  maxPerDay?: MaxPerDay | null;
-  config: KnownSenderConfigInput;
-};
 
 /**
  * The label a Staff member gives a published Legal document version, unique per item
@@ -10475,6 +10513,15 @@ export const PreviewSendVerdict = {
 export type PreviewSendVerdict = typeof PreviewSendVerdict[keyof typeof PreviewSendVerdict];
 
 /**
+ * The access of an account that is not saved yet, and what to look up with it.
+ */
+export type PreviewSenderOptionsInput = {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: ConnectionOptionsInput;
+};
+
+/**
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
  */
 export type PreviewText = string;
@@ -12151,95 +12198,6 @@ export type SendingRules = {
   sendingWindows: Array<SendingWindow>;
 };
 
-export type SendingSetupConnected = {
-  state: 'connected';
-  connectionId: EntityId;
-  senderId: EntityId;
-};
-
-export type SendingSetupExpired = {
-  state: 'expired';
-};
-
-export type SendingSetupMissing = {
-  state: 'missing';
-};
-
-export const SendingSetupOperation = {
-  ACCOUNT: 'account',
-  SENDER: 'sender',
-  KNOWN_SENDER: 'knownSender'
-} as const;
-
-export type SendingSetupOperation = typeof SendingSetupOperation[keyof typeof SendingSetupOperation];
-
-export type SendingSetupOutcome = ({
-  state: 'missing';
-} & SendingSetupMissing) | ({
-  state: 'pending';
-} & SendingSetupPending) | ({
-  state: 'retryable';
-} & SendingSetupRetryable) | ({
-  state: 'saved';
-} & SendingSetupSaved) | ({
-  state: 'rejected';
-} & SendingSetupRejected) | ({
-  state: 'expired';
-} & SendingSetupExpired) | ({
-  state: 'connected';
-} & SendingSetupConnected) | ({
-  state: 'senderRequired';
-} & SendingSetupSenderRequired) | ({
-  state: 'unconfirmed';
-} & SendingSetupUnconfirmed);
-
-export type SendingSetupPending = {
-  state: 'pending';
-  connectionId?: EntityId;
-};
-
-export type SendingSetupRejected = {
-  state: 'rejected';
-};
-
-export type SendingSetupRepairStatus = {
-  /**
-   * The Connection has an unresolved sender setup attempt.
-   */
-  required: boolean;
-};
-
-export type SendingSetupRetryable = {
-  state: 'retryable';
-  connectionId?: EntityId;
-};
-
-export type SendingSetupSaved = {
-  state: 'saved';
-  connectionId: EntityId;
-};
-
-export type SendingSetupSenderRequired = {
-  state: 'senderRequired';
-  connectionId: EntityId;
-  /**
-   * Safe field reasons from a refused sender setup.
-   */
-  errors: {
-    [key: string]: Array<string>;
-  };
-};
-
-/**
- * The opaque ID minted by the console for one sending setup submission.
- */
-export type SendingSetupSubmissionId = string;
-
-export type SendingSetupUnconfirmed = {
-  state: 'unconfirmed';
-  connectionId: EntityId;
-};
-
 /**
  * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
  */
@@ -12900,40 +12858,6 @@ export const SetupScope = {
  * apart from the send class: they are no send-class scope and bring no mcp:send.
  */
 export type SetupScope = typeof SetupScope[keyof typeof SetupScope];
-
-/**
- * The template for omitting properties.
- */
-export type SetupSesSenderConfig = {
-  kind: 'connectedSes';
-  from: EmailAddress;
-  fromName: string;
-  configurationSet: SiteSesConfigurationSet;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupSmsSenderConfig = {
-  kind: 'connectedSms';
-  settings: SmsSenderSettings;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupSmtpSenderConfig = {
-  kind: 'connectedSmtp';
-  from: EmailAddress;
-  fromName: string;
-};
-
-/**
- * The template for omitting properties.
- */
-export type SetupTelegramSenderConfig = {
-  kind: 'connectedTelegram';
-};
 
 /**
  * A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as
@@ -15684,6 +15608,16 @@ export type SiteCreateBroadcastFields = {
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
+};
+
+/**
+ * Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.
+ */
+export type SiteCreateConnectionInput = {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+  sender?: FirstSenderInput;
 };
 
 /**
@@ -31939,6 +31873,38 @@ export type SiteConnectionsStartOAuthResponses = {
 
 export type SiteConnectionsStartOAuthResponse = SiteConnectionsStartOAuthResponses[keyof SiteConnectionsStartOAuthResponses];
 
+export type SiteConnectionsPreviewSenderOptionsData = {
+  body: PreviewSenderOptionsInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connection-previews/sender-options';
+};
+
+export type SiteConnectionsPreviewSenderOptionsErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsPreviewSenderOptionsError = SiteConnectionsPreviewSenderOptionsErrors[keyof SiteConnectionsPreviewSenderOptionsErrors];
+
+export type SiteConnectionsPreviewSenderOptionsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionOptionsPage;
+};
+
+export type SiteConnectionsPreviewSenderOptionsResponse = SiteConnectionsPreviewSenderOptionsResponses[keyof SiteConnectionsPreviewSenderOptionsResponses];
+
 export type SiteConnectionsListData = {
   body?: never;
   path: {
@@ -31976,7 +31942,7 @@ export type SiteConnectionsListResponses = {
 export type SiteConnectionsListResponse = SiteConnectionsListResponses[keyof SiteConnectionsListResponses];
 
 export type SiteConnectionsCreateData = {
-  body: CreateConnectionInput;
+  body: SiteCreateConnectionInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -32605,80 +32571,6 @@ export type SiteConnectionsSetPauseResponses = {
 };
 
 export type SiteConnectionsSetPauseResponse = SiteConnectionsSetPauseResponses[keyof SiteConnectionsSetPauseResponses];
-
-export type SiteSendingSetupRepairStatusData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
-};
-
-export type SiteSendingSetupRepairStatusErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupRepairStatusError = SiteSendingSetupRepairStatusErrors[keyof SiteSendingSetupRepairStatusErrors];
-
-export type SiteSendingSetupRepairStatusResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupRepairStatus;
-};
-
-export type SiteSendingSetupRepairStatusResponse = SiteSendingSetupRepairStatusResponses[keyof SiteSendingSetupRepairStatusResponses];
-
-export type SiteSendingSetupRepairData = {
-  body: SiteCreateIntegrationInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
-};
-
-export type SiteSendingSetupRepairErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupRepairError = SiteSendingSetupRepairErrors[keyof SiteSendingSetupRepairErrors];
-
-export type SiteSendingSetupRepairResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupRepairResponse = SiteSendingSetupRepairResponses[keyof SiteSendingSetupRepairResponses];
 
 export type SiteWorkspacesStateConsentData = {
   body?: never;
@@ -38151,136 +38043,6 @@ export type SiteWorkspacesReplaceSendingRulesResponses = {
 };
 
 export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSendingRulesResponses[keyof SiteWorkspacesReplaceSendingRulesResponses];
-
-export type SiteSendingSetupCreateAccountData = {
-  body: CreateAccountSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/account-submissions';
-};
-
-export type SiteSendingSetupCreateAccountErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateAccountError = SiteSendingSetupCreateAccountErrors[keyof SiteSendingSetupCreateAccountErrors];
-
-export type SiteSendingSetupCreateAccountResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateAccountResponse = SiteSendingSetupCreateAccountResponses[keyof SiteSendingSetupCreateAccountResponses];
-
-export type SiteSendingSetupCreateKnownSenderData = {
-  body: CreateKnownSenderSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/known-sender-submissions';
-};
-
-export type SiteSendingSetupCreateKnownSenderErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateKnownSenderError = SiteSendingSetupCreateKnownSenderErrors[keyof SiteSendingSetupCreateKnownSenderErrors];
-
-export type SiteSendingSetupCreateKnownSenderResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateKnownSenderResponse = SiteSendingSetupCreateKnownSenderResponses[keyof SiteSendingSetupCreateKnownSenderResponses];
-
-export type SiteSendingSetupCreateSenderData = {
-  body: CreateSenderSetupInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/sender-submissions';
-};
-
-export type SiteSendingSetupCreateSenderErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupCreateSenderError = SiteSendingSetupCreateSenderErrors[keyof SiteSendingSetupCreateSenderErrors];
-
-export type SiteSendingSetupCreateSenderResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupCreateSenderResponse = SiteSendingSetupCreateSenderResponses[keyof SiteSendingSetupCreateSenderResponses];
-
-export type SiteSendingSetupOutcomeData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    operation: SendingSetupOperation;
-    submissionId: SendingSetupSubmissionId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}';
-};
-
-export type SiteSendingSetupOutcomeErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupOutcomeError = SiteSendingSetupOutcomeErrors[keyof SiteSendingSetupOutcomeErrors];
-
-export type SiteSendingSetupOutcomeResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupOutcomeResponse = SiteSendingSetupOutcomeResponses[keyof SiteSendingSetupOutcomeResponses];
 
 export type SiteSetupChecklistGetData = {
   body?: never;

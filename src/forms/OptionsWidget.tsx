@@ -8,7 +8,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { siteConnectionsSenderOptions } from '../generated/site/sdk.gen.ts'
+import {
+  siteConnectionsPreviewSenderOptions,
+  siteConnectionsSenderOptions,
+} from '../generated/site/sdk.gen.ts'
 import type { ConnectionOptionsPage } from '../generated/site/types.gen.ts'
 import { zConnectionOptionsInput } from '../generated/site/zod.gen.ts'
 import { optionsOf } from './schemaForm.ts'
@@ -19,12 +22,28 @@ import type { Values } from './schemaForm.ts'
 export interface OptionsContext {
   workspaceId: string
   connectionId: string
+  access?: Access | undefined
   values: Values
 }
+
+// The access of an account that is not saved yet: the options are looked up with it and nothing is
+// stored (Add account's second step).
+interface Access {
+  providerId: string
+  authorization: Values
+}
+
+// Whose access the options are listed with: a saved Connection's, or an unsaved account's.
+export type OptionsSource =
+  | { workspaceId: string; connectionId: string }
+  | { workspaceId: string; access: Access }
 
 const optionsContext = z.object({
   workspaceId: z.string(),
   connectionId: z.string(),
+  access: z
+    .object({ providerId: z.string(), authorization: z.record(z.string(), z.string()) })
+    .optional(),
   values: z.record(z.string(), z.string()),
 })
 
@@ -44,7 +63,7 @@ export function OptionsWidget(props: WidgetProps) {
   // Another list starts with no search typed.
   return (
     <Options
-      key={JSON.stringify([context.connectionId, dependencies])}
+      key={JSON.stringify([context.connectionId, context.access, dependencies])}
       {...props}
       {...{ context, dependsOn, source, dependencies }}
     />
@@ -59,7 +78,7 @@ interface OptionsProps extends WidgetProps {
 }
 
 function Options({
-  context: { workspaceId, connectionId },
+  context: { workspaceId, connectionId, access },
   dependsOn,
   source,
   dependencies,
@@ -74,7 +93,7 @@ function Options({
   const ready = dependsOn.every((name) => Boolean(dependencies[name]?.trim()))
   const [search, setSearch] = useState('')
   const [term] = useDebouncedValue(search, 250)
-  const enabled = connectionId !== '' && ready
+  const enabled = (connectionId !== '' || access !== undefined) && ready
   const selected = typeof value === 'string' ? value : ''
   const query = useInfiniteQuery(
     infiniteQueryOptions<
@@ -85,12 +104,30 @@ function Options({
       string
     >({
       enabled,
-      queryKey: ['provider-sender-options', workspaceId, connectionId, source, dependencies, term],
+      queryKey: [
+        'provider-sender-options',
+        workspaceId,
+        connectionId,
+        access,
+        source,
+        dependencies,
+        term,
+      ],
       initialPageParam: '',
       queryFn: async ({ pageParam, signal }): Promise<ConnectionOptionsPage> => {
+        const lookup = { dependencies, search: term, pageToken: pageParam }
+        if (access) {
+          const { data } = await siteConnectionsPreviewSenderOptions({
+            path: { workspaceId },
+            body: { providerId: access.providerId, authorization: access.authorization, lookup },
+            signal,
+            throwOnError: true,
+          })
+          return data
+        }
         const { data } = await siteConnectionsSenderOptions({
           path: { workspaceId, id: connectionId },
-          body: { dependencies, search: term, pageToken: pageParam },
+          body: lookup,
           signal,
           throwOnError: true,
         })

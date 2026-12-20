@@ -522,16 +522,6 @@ func SendingDomainsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/sending-domains").Link(workspaceId)
 }
 
-// SendingSetupOutcome is the link of GET /site/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId} (SiteSendingSetup_outcome).
-func SendingSetupOutcome(workspaceId, operation, submissionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}").Link(workspaceId, operation, submissionId)
-}
-
-// SendingSetupRepairStatus is the link of GET /site/workspaces/{workspaceId}/connections/{id}/setup-repair (SiteSendingSetup_repairStatus).
-func SendingSetupRepairStatus(workspaceId, id string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/setup-repair").Link(workspaceId, id)
-}
-
 // SetupChecklistGet is the link of GET /site/workspaces/{workspaceId}/setup-checklist (SiteSetupChecklist_get).
 func SetupChecklistGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/setup-checklist").Link(workspaceId)

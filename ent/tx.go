@@ -212,8 +212,6 @@ type Tx struct {
 	SendingDomain *SendingDomainClient
 	// SendingDomainEnvelope is the client for interacting with the SendingDomainEnvelope builders.
 	SendingDomainEnvelope *SendingDomainEnvelopeClient
-	// SendingSetupSubmission is the client for interacting with the SendingSetupSubmission builders.
-	SendingSetupSubmission *SendingSetupSubmissionClient
 	// SendingWindow is the client for interacting with the SendingWindow builders.
 	SendingWindow *SendingWindowClient
 	// ServiceCredential is the client for interacting with the ServiceCredential builders.
@@ -512,7 +510,6 @@ func (tx *Tx) init() {
 	tx.SendCapLimiter = NewSendCapLimiterClient(tx.config)
 	tx.SendingDomain = NewSendingDomainClient(tx.config)
 	tx.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(tx.config)
-	tx.SendingSetupSubmission = NewSendingSetupSubmissionClient(tx.config)
 	tx.SendingWindow = NewSendingWindowClient(tx.config)
 	tx.ServiceCredential = NewServiceCredentialClient(tx.config)
 	tx.SignUpSetting = NewSignUpSettingClient(tx.config)

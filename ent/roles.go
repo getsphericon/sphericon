@@ -6168,68 +6168,6 @@ const (
 	RoleOf_SendingDomainEnvelopeCreateBulk_OnConflictColumns = RoleStart
 )
 
-// The types ent generates for SendingSetupSubmission.
-const (
-	TypeOf_SendingSetupSubmission             = TypeEntity
-	TypeOf_SendingSetupSubmissions            = TypeOther
-	TypeOf_SendingSetupSubmissionEdges        = TypeOther
-	EntityOf_SendingSetupSubmissionEdges      = "SendingSetupSubmission"
-	TypeOf_SendingSetupSubmissionMutation     = TypeOther
-	TypeOf_SendingSetupSubmissionClient       = TypeClient
-	TypeOf_SendingSetupSubmissionQuery        = TypeQuery
-	TypeOf_SendingSetupSubmissionSelect       = TypeQuery
-	TypeOf_SendingSetupSubmissionGroupBy      = TypeQuery
-	TypeOf_SendingSetupSubmissionCreate       = TypeCreate
-	TypeOf_SendingSetupSubmissionCreateBulk   = TypeCreate
-	TypeOf_SendingSetupSubmissionUpdate       = TypeUpdate
-	TypeOf_SendingSetupSubmissionUpdateOne    = TypeUpdate
-	TypeOf_SendingSetupSubmissionDelete       = TypeDelete
-	TypeOf_SendingSetupSubmissionDeleteOne    = TypeDelete
-	TypeOf_SendingSetupSubmissionUpsert       = TypeUpsert
-	TypeOf_SendingSetupSubmissionUpsertOne    = TypeUpsert
-	TypeOf_SendingSetupSubmissionUpsertBulk   = TypeUpsert
-	EntityOf_SendingSetupSubmissions          = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmission           = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionMutation   = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionClient     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionQuery      = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionSelect     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionGroupBy    = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionCreate     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionCreateBulk = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionUpdate     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionUpdateOne  = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionDelete     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionDeleteOne  = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionUpsert     = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionUpsertOne  = "SendingSetupSubmission"
-	EntityOf_SendingSetupSubmissionUpsertBulk = "SendingSetupSubmission"
-)
-
-// The reads and the writes ent's methods for SendingSetupSubmission start.
-const (
-	RoleOf_SendingSetupSubmissionClient_Create                = RoleStart
-	RoleOf_SendingSetupSubmissionClient_CreateBulk            = RoleStart
-	RoleOf_SendingSetupSubmissionClient_MapCreateBulk         = RoleStart
-	RoleOf_SendingSetupSubmissionClient_Update                = RoleStart
-	RoleOf_SendingSetupSubmissionClient_UpdateOne             = RoleStart
-	RoleOf_SendingSetupSubmissionClient_Delete                = RoleStart
-	RoleOf_SendingSetupSubmissionClient_Query                 = RoleRead
-	RoleOf_SendingSetupSubmissionClient_UpdateOneID           = RoleStart
-	RoleOf_SendingSetupSubmissionClient_DeleteOne             = RoleStart
-	RoleOf_SendingSetupSubmissionClient_DeleteOneID           = RoleStart
-	RoleOf_SendingSetupSubmissionClient_Get                   = RoleRead
-	RoleOf_SendingSetupSubmissionClient_GetX                  = RoleRead
-	RoleOf_SendingSetupSubmissionClient_QueryWorkspace        = RoleRead
-	RoleOf_SendingSetupSubmission_QueryWorkspace              = RoleRead
-	RoleOf_SendingSetupSubmissionQuery_QueryWorkspace         = RoleRead
-	RoleOf_SendingSetupSubmission_Update                      = RoleStart
-	RoleOf_SendingSetupSubmissionCreate_OnConflict            = RoleStart
-	RoleOf_SendingSetupSubmissionCreate_OnConflictColumns     = RoleStart
-	RoleOf_SendingSetupSubmissionCreateBulk_OnConflict        = RoleStart
-	RoleOf_SendingSetupSubmissionCreateBulk_OnConflictColumns = RoleStart
-)
-
 // The types ent generates for SendingWindow.
 const (
 	TypeOf_SendingWindow             = TypeEntity
@@ -7883,9 +7821,6 @@ const (
 	RoleOf_WorkspaceClient_QuerySendingDomains                 = RoleRead
 	RoleOf_Workspace_QuerySendingDomains                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomains                  = RoleRead
-	RoleOf_WorkspaceClient_QuerySendingSetupSubmissions        = RoleRead
-	RoleOf_Workspace_QuerySendingSetupSubmissions              = RoleRead
-	RoleOf_WorkspaceQuery_QuerySendingSetupSubmissions         = RoleRead
 	RoleOf_WorkspaceClient_QueryJoinDomains                    = RoleRead
 	RoleOf_Workspace_QueryJoinDomains                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryJoinDomains                     = RoleRead

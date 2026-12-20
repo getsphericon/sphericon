@@ -23,5 +23,5 @@ func (m *Module) ProvisionManagedVonage(ctx context.Context, s *ent.Scoped, in M
 		Config: ConfigInput{SMS: &SMSConfig{
 			Settings: in.Account.Sender.Settings,
 		}},
-	}, account, nil)
+	}, account)
 }

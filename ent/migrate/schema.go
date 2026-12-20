@@ -5082,46 +5082,6 @@ var (
 			},
 		},
 	}
-	// SendingSetupSubmissionsColumns holds the columns for the "sending_setup_submissions" table.
-	SendingSetupSubmissionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "caller_id", Type: field.TypeInt64},
-		{Name: "operation", Type: field.TypeEnum, Enums: []string{"account", "sender", "knownSender"}},
-		{Name: "submission_key", Type: field.TypeUUID},
-		{Name: "sealed_fingerprint", Type: field.TypeString},
-		{Name: "generation", Type: field.TypeInt},
-		{Name: "leased_at", Type: field.TypeTime},
-		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "sender_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "remote_target", Type: field.TypeInt64, Nullable: true},
-		{Name: "remote_hook_digest", Type: field.TypeString, Nullable: true},
-		{Name: "sender_errors", Type: field.TypeJSON, Nullable: true},
-		{Name: "setup_state", Type: field.TypeEnum, Enums: []string{"claimed", "accountSaved", "remotePlanned", "connected", "rejected"}},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// SendingSetupSubmissionsTable holds the schema information for the "sending_setup_submissions" table.
-	SendingSetupSubmissionsTable = &schema.Table{
-		Name:       "sending_setup_submissions",
-		Columns:    SendingSetupSubmissionsColumns,
-		PrimaryKey: []*schema.Column{SendingSetupSubmissionsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sending_setup_submissions_workspaces_sending_setup_submissions",
-				Columns:    []*schema.Column{SendingSetupSubmissionsColumns[15]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "sending_setup_submission_identity",
-				Unique:  true,
-				Columns: []*schema.Column{SendingSetupSubmissionsColumns[15], SendingSetupSubmissionsColumns[3], SendingSetupSubmissionsColumns[4], SendingSetupSubmissionsColumns[5]},
-			},
-		},
-	}
 	// SendingWindowsColumns holds the columns for the "sending_windows" table.
 	SendingWindowsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6351,7 +6311,6 @@ var (
 		SendCapLimitersTable,
 		SendingDomainsTable,
 		SendingDomainEnvelopesTable,
-		SendingSetupSubmissionsTable,
 		SendingWindowsTable,
 		ServiceCredentialsTable,
 		SignUpSettingTable,
@@ -6869,7 +6828,6 @@ func init() {
 	SendingDomainEnvelopesTable.Annotation = &entsql.Annotation{
 		Table: "sending_domain_envelopes",
 	}
-	SendingSetupSubmissionsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendingWindowsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendingWindowsTable.Annotation = &entsql.Annotation{
 		Table: "sending_windows",
