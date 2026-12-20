@@ -234,6 +234,11 @@ func domainContexts(t *testing.T, roots []string) []string {
 	var contexts []string
 	for _, root := range roots {
 		path := tier.Module + root
+		// A glob that stops at the domain tree itself (domain-stateless, `internal/domain/*/stateless/**`)
+		// spans every context: its row sits below them all and names none.
+		if filepath.Base(root) == "domain" {
+			continue
+		}
 		if tier.IsDomain(path) {
 			context := tier.ContextOf(path)
 			require.NotEmpty(t, context, "unrecognized domain context of %s", root)
