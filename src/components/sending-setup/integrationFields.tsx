@@ -6,7 +6,7 @@ import type * as z from 'zod'
 import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type {
-  zKnownSenderConfigInput,
+  zFirstSenderConfigInput,
   zSiteIntegrationConfigInput,
 } from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
@@ -17,7 +17,7 @@ import { SenderConnections } from './SenderConnections.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
 
 // An Integration's sender configuration as the form holds it.
-type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zKnownSenderConfigInput>
+type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zFirstSenderConfigInput>
 
 const initialConfig: { config: ConfigValues } = { config: { kind: 'connectedTelegram' } }
 
@@ -36,11 +36,19 @@ function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   )
 }
 
+// The access of an account that is not saved yet, which a sender's options are looked up with.
+export interface SenderAccount {
+  providerId: string
+  authorization: Record<string, string>
+}
+
 const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspaceId'> & {
   smsSetup: SmsSenderSetup | undefined
+  access: SenderAccount | undefined
 } = {
   workspaceId: '',
   smsSetup: undefined,
+  access: undefined,
 }
 
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
@@ -51,7 +59,7 @@ export const ConfigFields = withFieldGroup({
     ...startingProps,
     fixedConnection: false,
   },
-  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup }) {
+  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup, access }) {
     const { t } = useTranslation()
     const currentConfig: ConfigValues & { connectionId?: string } = useSelector(
       group.store,
@@ -130,7 +138,11 @@ export const ConfigFields = withFieldGroup({
                   <field.SchemaField
                     schema={schema}
                     parts={smsSetup.parts}
-                    connection={connectionId ? { workspaceId, connectionId } : undefined}
+                    connection={
+                      connectionId
+                        ? { workspaceId, connectionId }
+                        : access && { workspaceId, access }
+                    }
                   />
                 )}
               </group.AppField>

@@ -41,8 +41,22 @@ func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnec
 	return mapper.ConnectionsToResources(rows), nil
 }
 
-func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.CreateConnectionInput, _ siteapi.SiteConnectionsCreateParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.Create(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req))
+func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteCreateConnectionInput, _ siteapi.SiteConnectionsCreateParams) (*siteapi.ConnectionResource, error) {
+	account := inputs.ConnectionCreate(req)
+	first, withSender := req.Sender.Get()
+	if !withSender {
+		row, err := h.Connections.Create(ctx, workspaceScope(ctx), account)
+		if err != nil {
+			return nil, err
+		}
+		resource := mapper.ConnectionToResource(row)
+		return &resource, nil
+	}
+	sender, err := inputs.FirstSenderCreate(first)
+	if err != nil {
+		return nil, err
+	}
+	row, err := h.Integrations.CreateAccount(ctx, workspaceScope(ctx), account, sender)
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +106,15 @@ func (h *Handlers) SiteConnectionsDelete(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteConnectionsSenderOptions(ctx context.Context, req *siteapi.ConnectionOptionsInput, params siteapi.SiteConnectionsSenderOptionsParams) (*siteapi.ConnectionOptionsPage, error) {
 	in := inputs.ConnectionOptions(req)
 	page, err := h.Connections.SenderOptions(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
+	if err != nil {
+		return nil, err
+	}
+	resource := mapper.OptionPageToResource(page)
+	return &resource, nil
+}
+
+func (h *Handlers) SiteConnectionsPreviewSenderOptions(ctx context.Context, req *siteapi.PreviewSenderOptionsInput, _ siteapi.SiteConnectionsPreviewSenderOptionsParams) (*siteapi.ConnectionOptionsPage, error) {
+	page, err := h.Connections.PreviewSenderOptions(ctx, inputs.PreviewSenderOptions(req))
 	if err != nil {
 		return nil, err
 	}

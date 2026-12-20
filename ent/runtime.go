@@ -104,7 +104,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
@@ -2452,25 +2451,6 @@ func init() {
 	sendingdomainenvelope.DefaultUpdatedAt = sendingdomainenvelopeDescUpdatedAt.Default.(func() time.Time)
 	// sendingdomainenvelope.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	sendingdomainenvelope.UpdateDefaultUpdatedAt = sendingdomainenvelopeDescUpdatedAt.UpdateDefault.(func() time.Time)
-	sendingsetupsubmissionMixin := schema.SendingSetupSubmission{}.Mixin()
-	sendingsetupsubmissionMixinFields0 := sendingsetupsubmissionMixin[0].Fields()
-	_ = sendingsetupsubmissionMixinFields0
-	sendingsetupsubmissionFields := schema.SendingSetupSubmission{}.Fields()
-	_ = sendingsetupsubmissionFields
-	// sendingsetupsubmissionDescCreatedAt is the schema descriptor for created_at field.
-	sendingsetupsubmissionDescCreatedAt := sendingsetupsubmissionMixinFields0[0].Descriptor()
-	// sendingsetupsubmission.DefaultCreatedAt holds the default value on creation for the created_at field.
-	sendingsetupsubmission.DefaultCreatedAt = sendingsetupsubmissionDescCreatedAt.Default.(func() time.Time)
-	// sendingsetupsubmissionDescUpdatedAt is the schema descriptor for updated_at field.
-	sendingsetupsubmissionDescUpdatedAt := sendingsetupsubmissionMixinFields0[1].Descriptor()
-	// sendingsetupsubmission.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	sendingsetupsubmission.DefaultUpdatedAt = sendingsetupsubmissionDescUpdatedAt.Default.(func() time.Time)
-	// sendingsetupsubmission.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	sendingsetupsubmission.UpdateDefaultUpdatedAt = sendingsetupsubmissionDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// sendingsetupsubmissionDescGeneration is the schema descriptor for generation field.
-	sendingsetupsubmissionDescGeneration := sendingsetupsubmissionFields[5].Descriptor()
-	// sendingsetupsubmission.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
-	sendingsetupsubmission.GenerationValidator = sendingsetupsubmissionDescGeneration.Validators[0].(func(int) error)
 	sendingwindowMixin := schema.SendingWindow{}.Mixin()
 	sendingwindowMixinFields0 := sendingwindowMixin[0].Fields()
 	_ = sendingwindowMixinFields0

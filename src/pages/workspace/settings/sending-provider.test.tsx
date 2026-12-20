@@ -99,7 +99,7 @@ test('shows the accounts of a made-up Provider by its noun, each with its sender
   await expect.element(screen.getByRole('row', { name: /News bot/ })).not.toBeInTheDocument()
   const add = screen.getByRole('link', { name: 'Add workspace' })
   expect(linkTarget(add.element()).path).toBe(
-    `/workspaces/${workspaceId}/settings/sending-providers/connect/fixture-sender`,
+    `/workspaces/${workspaceId}/settings/sending-providers/fixture-sender/accounts/new`,
   )
   await expect
     .element(screen.getByRole('heading', { name: 'How to connect Fixture Sender' }))
@@ -136,7 +136,7 @@ test('a Provider with no accounts shows an empty state that adds one by the Prov
   await expect.element(screen.getByText('No bots')).toBeVisible()
   const add = screen.getByRole('link', { name: 'Add bot' }).last()
   expect(linkTarget(add.element()).path).toBe(
-    `/workspaces/${workspaceId}/settings/sending-providers/connect/fixture-bot`,
+    `/workspaces/${workspaceId}/settings/sending-providers/fixture-bot/accounts/new`,
   )
   await expectAccessible()
 })

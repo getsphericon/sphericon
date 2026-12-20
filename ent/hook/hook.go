@@ -1197,18 +1197,6 @@ func (f SendingDomainEnvelopeFunc) Mutate(ctx context.Context, m ent.Mutation) (
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SendingDomainEnvelopeMutation", m)
 }
 
-// The SendingSetupSubmissionFunc type is an adapter to allow the use of ordinary
-// function as SendingSetupSubmission mutator.
-type SendingSetupSubmissionFunc func(context.Context, *ent.SendingSetupSubmissionMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f SendingSetupSubmissionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.SendingSetupSubmissionMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SendingSetupSubmissionMutation", m)
-}
-
 // The SendingWindowFunc type is an adapter to allow the use of ordinary
 // function as SendingWindow mutator.
 type SendingWindowFunc func(context.Context, *ent.SendingWindowMutation) (ent.Value, error)

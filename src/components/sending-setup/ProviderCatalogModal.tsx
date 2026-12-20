@@ -10,7 +10,7 @@ import {
 import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
-import { Route as connectRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
+import { Route as newAccountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { ChoiceLink } from '../ChoiceTile.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
@@ -120,7 +120,7 @@ function Catalog({
               return isConnected || entry.builtIn ? (
                 <ChoiceLink key={entry.providerId} {...common} to={providerRoute.to} />
               ) : (
-                <ChoiceLink key={entry.providerId} {...common} to={connectRoute.to} />
+                <ChoiceLink key={entry.providerId} {...common} to={newAccountRoute.to} />
               )
             })}
           </SimpleGrid>

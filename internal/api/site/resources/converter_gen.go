@@ -6852,15 +6852,6 @@ func (c *ConverterImpl) SendingRulesToResource(source sendingrules.Rules) site.S
 	siteapiSiteSendingRulesResource.Revision = revision(source.Revision)
 	return siteapiSiteSendingRulesResource
 }
-func (c *ConverterImpl) SendingSetupOutcomeToResource(source connections.SetupOutcome) (*site.SendingSetupOutcome, error) {
-	var siteapiSendingSetupOutcome site.SendingSetupOutcome
-	siteapiSendingSetupOutcomeSum, err := sendingSetupOutcome(source)
-	if err != nil {
-		return nil, err
-	}
-	siteapiSendingSetupOutcome.OneOf = siteapiSendingSetupOutcomeSum
-	return &siteapiSendingSetupOutcome, nil
-}
 func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) site.SendingSourceKind {
 	var siteapiSendingSourceKind site.SendingSourceKind
 	switch source {

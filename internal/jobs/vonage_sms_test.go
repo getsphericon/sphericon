@@ -322,7 +322,7 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 	t.Helper()
 	ctx := t.Context()
 	// test writes: authorize one account and set up its two independent send routes.
-	connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Shared SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
