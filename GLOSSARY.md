@@ -553,7 +553,9 @@ _Avoid_: Copy, format, placement (a **Placement** is an element the site names)
 The Presentation of a Site message on a page of the customer's site, inline or over the page. It
 returns on every visit, on any device, until the person closes it or clicks the message, its
 Display until passes or the message has **Ended**; closing it leaves the message's Inbox item
-(ADR 0322).
+(ADR 0322). It has an On-site form's Formats, shows where its **Page rules** match and shares the
+page with On-site forms by one **On-site priority**; a pause by the site or a route that no longer
+matches takes it away without closing it (ADR 0328).
 _Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
 
 **Inbox item**:
@@ -2527,29 +2529,38 @@ _Avoid_: Submission, lead, conversion (that is a figure)
 **Display rules**:
 What decides when, where and to whom an On-site form shows: its triggers, any one of which shows it
 (a delay, a scroll depth, exit intent on a desktop, an Event the tracker records on the page), or
-instead only a click or a call from the site; and its conditions, which must all hold: page rules
-(pages seen, URL, device, new or returning Visitor, the UTM and referrer the visit began with), its
-audience (everyone, anonymous Visitors, known ones, in or not in a Segment, whose Condition is copied
-when the form is published) and its schedule (ADR 0314). The browser applies the triggers and page
-rules; the server decides the audience.
+instead only a click or a call from the site; and its conditions, which must all hold: its **Page
+rules**, the visit (pages seen, new or returning Visitor, the UTM and referrer the visit began with),
+its audience (everyone, anonymous Visitors, known ones, in or not in a Segment, whose Condition is
+copied when the form is published) and its schedule (ADR 0314). The browser applies the triggers,
+the Page rules and the visit; the server decides the audience.
 _Avoid_: Targeting rules, conditions (a Condition is the Segment grammar), triggers (only one part)
 
-**Form priority**:
-Which of several qualifying On-site forms shows: `high`, `normal` or `low`, the most recently
-published winning a tie. One overlay (a popup or a slide-in) at most per page view, one form per
-Placement.
-_Avoid_: Weight, rank, order
+**Page rules**:
+Where on the customer's sites an On-site form or a Display may show: URLs, with their host, to
+include and exclude, and the device. Checked when it would show and again on each navigation. They
+say where, never whom: a Display's recipient is the sender's, and a Site message whose Page rules
+never match stays in the Inbox (ADR 0328).
+_Avoid_: Targeting, page targeting, audience, URL rules
+
+**On-site priority**:
+Which of several On-site forms and Displays that qualify at once takes the page: `high`, `normal`
+or `low`; on a tie a Display before a form, then the newest send or publish. One overlay (a popup
+or a slide-in) at most per page view, one bar, one occupant per Placement; what is on screen is
+never replaced, and the loser waits for a later page view (ADRs 0092, 0328).
+_Avoid_: Form priority, weight, rank, order
 
 **Teaser**:
 A small tab of a popup or slide-in On-site form that opens it on a click: shown before the form,
 after it is closed, or both. On a phone a popup opens from its teaser by default.
 _Avoid_: Launcher, tab, minimized form
 
-**Format** (of an On-site form):
-How an On-site form sits on the page: `popup` (a modal over the page), `slide-in` (a box in a
-corner), `bar` (a strip at the top or the bottom) or `embedded` (inside the page, in a Placement).
-Chosen when the form is created and never changed; a form in another Format is made by
-**Duplicate**.
+**Format** (of an On-site form or a Display):
+How an On-site form or a Display sits on the page: `popup` (a modal over the page), `slide-in` (a
+box in a corner), `bar` (a strip at the top or the bottom) or `embedded` (inside the page, in a
+Placement). A form's is chosen when the form is created and never changed; a form in another
+Format is made by **Duplicate**. A Display's is part of its Message content, and on a phone its
+`popup` shows as a `slide-in` (ADR 0328).
 _Avoid_: Type, layout, kind
 
 **Form step**:
@@ -2595,9 +2606,9 @@ It also accepts Form submits, so visitors can respond even when the Tracking dom
 _Avoid_: CDN, widget host, forms domain
 
 **Placement**:
-The name the customer's site gives an element it reserves for an embedded On-site form; the form
-names the Placement it fills. A name only, not a record: changing which form fills it never
-changes the site.
+The name the customer's site gives an element it reserves for an embedded On-site form or
+Display, which names the Placement it fills; the On-site priority picks one occupant. A name only,
+not a record: changing what fills it never changes the site.
 _Avoid_: Slot, container, zone, anchor
 
 **Duplicate** (an On-site form):
