@@ -83,7 +83,7 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
 
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Sender' }).click()
-  await screen.getByRole('option', { name: '@news_bot · News bot' }).click()
+  await screen.getByRole('option', { name: 'news_bot · News bot' }).click()
   // Written as Telegram shows it, the bold made by the toolbar, and stored as Telegram's HTML.
   await screen.getByRole('textbox', { name: 'Message' }).fill('Hello ')
   await screen.getByRole('button', { name: 'Bold' }).click()
