@@ -28,6 +28,8 @@ use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
 use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingGrants\EngagementTrackingGrantsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingRefusals\EngagementTrackingRefusalsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
@@ -146,6 +148,20 @@ class ApiClient extends BaseRequestBuilder
     */
     public function engagementTrackingConsents(): EngagementTrackingConsentsRequestBuilder {
         return new EngagementTrackingConsentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The engagementTrackingGrants property
+    */
+    public function engagementTrackingGrants(): EngagementTrackingGrantsRequestBuilder {
+        return new EngagementTrackingGrantsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The engagementTrackingRefusals property
+    */
+    public function engagementTrackingRefusals(): EngagementTrackingRefusalsRequestBuilder {
+        return new EngagementTrackingRefusalsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

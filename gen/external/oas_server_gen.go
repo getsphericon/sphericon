@@ -323,16 +323,17 @@ type Handler interface {
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 	// a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
 	// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-	// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
-	// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
-	// naming which: soliciting a person who left is itself a violation, and only the person returns,
-	// through a form or the Preference page. 400 when the contact has no email address. At most 3
-	// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
-	// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
-	// the confirmations:send scope, and mcp:send over MCP.
+	// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
+	// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
+	// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
+	// which: soliciting a person who left is itself a violation, and only the person returns, through a
+	// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
+	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+	// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
+	// scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
-	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (ConfirmationRequestsCreateRes, error)
+	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
 	// ConfirmationsCreate implements Confirmations_create operation.
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
@@ -628,23 +629,22 @@ type Handler interface {
 	//
 	// POST /emails
 	EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error)
-	// EngagementTrackingCreate implements EngagementTracking_create operation.
-	//
-	// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
-	// collected outside sphericon (a consent banner, an account setting). A `denied` always applies, and
-	// is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted` is kept in
-	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing `denied`:
-	// only the person can lift a refusal. An observation that occurred before the consent standing changes
-	// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
-	//
-	// POST /engagement-tracking-consents
-	EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingGet implements EngagementTracking_get operation.
 	//
 	// Read an Engagement tracking consent by its id, the one a create answered.
 	//
 	// GET /engagement-tracking-consents/{engagementTrackingConsentId}
 	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error)
+	// EngagementTrackingGrantsCreate implements EngagementTrackingGrants_create operation.
+	//
+	// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon (a consent banner, an account setting). It is kept in
+	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing refusal: only
+	// the person can lift one. An observation that occurred before the consent standing changes nothing
+	// and is answered as `superseded`.
+	//
+	// POST /engagement-tracking-grants
+	EngagementTrackingGrantsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingList implements EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
@@ -652,6 +652,16 @@ type Handler interface {
 	//
 	// GET /engagement-tracking-consents
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
+	//
+	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon. A refusal always applies, and is kept in the immutable
+	// `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+	// standing changes nothing and is answered as `superseded`; of two of the same moment the refusal
+	// wins.
+	//
+	// POST /engagement-tracking-refusals
+	EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
 	// Get one Enrollment of an Automation. Needs the enrollments:read scope.

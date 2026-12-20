@@ -17445,21 +17445,65 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 	}
 }
 
+// What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
+// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// Ref: #/components/schemas/ConfirmationRequestOutcome
+type ConfirmationRequestOutcome string
+
+const (
+	ConfirmationRequestOutcomeSent             ConfirmationRequestOutcome = "sent"
+	ConfirmationRequestOutcomeAlreadyConfirmed ConfirmationRequestOutcome = "alreadyConfirmed"
+)
+
+// AllValues returns all ConfirmationRequestOutcome values.
+func (ConfirmationRequestOutcome) AllValues() []ConfirmationRequestOutcome {
+	return []ConfirmationRequestOutcome{
+		ConfirmationRequestOutcomeSent,
+		ConfirmationRequestOutcomeAlreadyConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConfirmationRequestOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case ConfirmationRequestOutcomeSent:
+		return []byte(s), nil
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConfirmationRequestOutcome) UnmarshalText(data []byte) error {
+	switch ConfirmationRequestOutcome(data) {
+	case ConfirmationRequestOutcomeSent:
+		*s = ConfirmationRequestOutcomeSent
+		return nil
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		*s = ConfirmationRequestOutcomeAlreadyConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The answer to a Confirmation request.
 // Ref: #/components/schemas/ConfirmationRequestResult
 type ConfirmationRequestResult struct {
 	// Whether a confirmation email is on its way or the address is confirmed already.
-	Status ConfirmationRequestStatus `json:"status"`
+	Outcome ConfirmationRequestOutcome `json:"outcome"`
 }
 
-// GetStatus returns the value of Status.
-func (s *ConfirmationRequestResult) GetStatus() ConfirmationRequestStatus {
-	return s.Status
+// GetOutcome returns the value of Outcome.
+func (s *ConfirmationRequestResult) GetOutcome() ConfirmationRequestOutcome {
+	return s.Outcome
 }
 
-// SetStatus sets the value of Status.
-func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
-	s.Status = val
+// SetOutcome sets the value of Outcome.
+func (s *ConfirmationRequestResult) SetOutcome(val ConfirmationRequestOutcome) {
+	s.Outcome = val
 }
 
 // ConfirmationRequestResultHeaders wraps ConfirmationRequestResult with response headers.
@@ -17520,58 +17564,6 @@ func (s *ConfirmationRequestResultHeaders) SetSphericonVersion(val OptApiVersion
 func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestResult) {
 	s.Response = val
 }
-
-// What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
-// address already holds a Confirmation and gets none (`confirmed`).
-// Ref: #/components/schemas/ConfirmationRequestStatus
-type ConfirmationRequestStatus string
-
-const (
-	ConfirmationRequestStatusAccepted  ConfirmationRequestStatus = "accepted"
-	ConfirmationRequestStatusConfirmed ConfirmationRequestStatus = "confirmed"
-)
-
-// AllValues returns all ConfirmationRequestStatus values.
-func (ConfirmationRequestStatus) AllValues() []ConfirmationRequestStatus {
-	return []ConfirmationRequestStatus{
-		ConfirmationRequestStatusAccepted,
-		ConfirmationRequestStatusConfirmed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case ConfirmationRequestStatusAccepted:
-		return []byte(s), nil
-	case ConfirmationRequestStatusConfirmed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
-	switch ConfirmationRequestStatus(data) {
-	case ConfirmationRequestStatusAccepted:
-		*s = ConfirmationRequestStatusAccepted
-		return nil
-	case ConfirmationRequestStatusConfirmed:
-		*s = ConfirmationRequestStatusConfirmed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConfirmationRequestsCreateAccepted ConfirmationRequestResultHeaders
-
-func (*ConfirmationRequestsCreateAccepted) confirmationRequestsCreateRes() {}
-
-type ConfirmationRequestsCreateOK ConfirmationRequestResultHeaders
-
-func (*ConfirmationRequestsCreateOK) confirmationRequestsCreateRes() {}
 
 // A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number
 // that has one.
@@ -55221,7 +55213,7 @@ func (s *RateTriple) SetRate(val NilFloat64) {
 }
 
 // An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as
-// `imported`.
+// `imported`: a grant or a refusal, by the operation it is sent to.
 // Ref: #/components/schemas/RecordEngagementTrackingInput
 type RecordEngagementTrackingInput struct {
 	// The Channel the consent is for.
@@ -55229,8 +55221,6 @@ type RecordEngagementTrackingInput struct {
 	// The Destination that consented or refused: an email address on `email`, a phone number with its
 	// country code on `sms`, the Telegram user id a chat's Binding names on `telegram`.
 	Destination string `json:"destination"`
-	// Whether the person agreed to have their opens and clicks tracked, or refused.
-	State EngagementTrackingState `json:"state"`
 	// When the person gave or refused the consent; now when omitted. A grant may not be in the future; a
 	// refusal dated in the future is taken as now.
 	OccurredAt OptNilTimestamp `json:"occurredAt"`
@@ -55246,11 +55236,6 @@ func (s *RecordEngagementTrackingInput) GetDestination() string {
 	return s.Destination
 }
 
-// GetState returns the value of State.
-func (s *RecordEngagementTrackingInput) GetState() EngagementTrackingState {
-	return s.State
-}
-
 // GetOccurredAt returns the value of OccurredAt.
 func (s *RecordEngagementTrackingInput) GetOccurredAt() OptNilTimestamp {
 	return s.OccurredAt
@@ -55264,11 +55249,6 @@ func (s *RecordEngagementTrackingInput) SetChannel(val EngagementTrackingChannel
 // SetDestination sets the value of Destination.
 func (s *RecordEngagementTrackingInput) SetDestination(val string) {
 	s.Destination = val
-}
-
-// SetState sets the value of State.
-func (s *RecordEngagementTrackingInput) SetState(val EngagementTrackingState) {
-	s.State = val
 }
 
 // SetOccurredAt sets the value of OccurredAt.

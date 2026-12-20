@@ -124,8 +124,7 @@ func TestTrackedTransactionalSendToASuppressedAddressIsRefused(t *testing.T) {
 // an address that refused tracking it goes out untracked.
 func TestATrackedTransactionalSendToADestinationThatRefusedTrackingGoesOutUntracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingCreate(t.Context(),
-		trackingOf(fixtures.ContactLiamEmail, externalapi.EngagementTrackingStateDenied, time.Time{}), externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), env.ExternalScoped(t, apitokens.ScopeContactsWrite), externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactLiamEmail, time.Time{}))
 	require.NoError(t, err)
 
 	sendLinked(t, env, fixtures.ContactLiamEmail, externalapi.NewOptBool(true))

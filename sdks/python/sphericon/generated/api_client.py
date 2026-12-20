@@ -30,6 +30,8 @@ if TYPE_CHECKING:
     from .destinations.destinations_request_builder import DestinationsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
+    from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+    from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
@@ -198,6 +200,24 @@ class ApiClient(BaseRequestBuilder):
         from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
 
         return EngagementTrackingConsentsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def engagement_tracking_grants(self) -> EngagementTrackingGrantsRequestBuilder:
+        """
+        The engagementTrackingGrants property
+        """
+        from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+
+        return EngagementTrackingGrantsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def engagement_tracking_refusals(self) -> EngagementTrackingRefusalsRequestBuilder:
+        """
+        The engagementTrackingRefusals property
+        """
+        from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
+
+        return EngagementTrackingRefusalsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def events(self) -> EventsRequestBuilder:

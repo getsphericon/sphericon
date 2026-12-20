@@ -6,7 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .confirmation_request_status import ConfirmationRequestStatus
+    from .confirmation_request_outcome import ConfirmationRequestOutcome
 
 @dataclass
 class ConfirmationRequestResult(AdditionalDataHolder, BackedModel, Parsable):
@@ -19,7 +19,7 @@ class ConfirmationRequestResult(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # Whether a confirmation email is on its way or the address is confirmed already
-    status: Optional[ConfirmationRequestStatus] = None
+    outcome: Optional[ConfirmationRequestOutcome] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConfirmationRequestResult:
@@ -37,12 +37,12 @@ class ConfirmationRequestResult(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .confirmation_request_status import ConfirmationRequestStatus
+        from .confirmation_request_outcome import ConfirmationRequestOutcome
 
-        from .confirmation_request_status import ConfirmationRequestStatus
+        from .confirmation_request_outcome import ConfirmationRequestOutcome
 
         fields: dict[str, Callable[[Any], None]] = {
-            "status": lambda n : setattr(self, 'status', n.get_enum_value(ConfirmationRequestStatus)),
+            "outcome": lambda n : setattr(self, 'outcome', n.get_enum_value(ConfirmationRequestOutcome)),
         }
         return fields
     
@@ -54,7 +54,7 @@ class ConfirmationRequestResult(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_enum_value("status", self.status)
+        writer.write_enum_value("outcome", self.outcome)
         writer.write_additional_data_value(self.additional_data)
     
 

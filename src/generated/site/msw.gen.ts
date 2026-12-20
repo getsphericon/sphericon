@@ -3,7 +3,7 @@
 
 import { type DefaultBodyType, http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, SiteAgentConnectionsDeleteResponses, SiteAgentConnectionsListResponses, SiteAnalyticsClicksByLinkResponses, SiteAnalyticsDeliverabilityResponses, SiteAnalyticsEmailReportResponses, SiteAnalyticsEventsResponses, SiteAnalyticsNewPeopleResponses, SiteAnalyticsOpensByHourResponses, SiteAnalyticsOverviewResponses, SiteAnalyticsRecentActivityResponses, SiteAnalyticsRevenueResponses, SiteAnalyticsSmsReportResponses, SiteAnalyticsSubscribedPeopleResponses, SiteAnalyticsTelegramReportResponses, SiteAttentionGetResponses, SiteAuditExportResponses, SiteAuditFacetsResponses, SiteAuditGetRetentionResponses, SiteAuditListResponses, SiteAuditSetRetentionData, SiteAuditSetRetentionResponses, SiteAuthConfirmEmailChangeData, SiteAuthConfirmEmailChangeResponses, SiteAuthForgotPasswordData, SiteAuthForgotPasswordResponses, SiteAuthLoginData, SiteAuthLoginResponses, SiteAuthLogoutResponses, SiteAuthResendVerificationData, SiteAuthResendVerificationResponses, SiteAuthResetPasswordData, SiteAuthResetPasswordResponses, SiteAuthSecondFactorData, SiteAuthSecondFactorResponses, SiteAuthSigninNotMeData, SiteAuthSigninNotMeResponses, SiteAuthSigninPendingDeclineData, SiteAuthSigninPendingDeclineResponses, SiteAuthSigninPendingResponses, SiteAuthSigninPendingSubmitData, SiteAuthSigninPendingSubmitResponses, SiteAuthSigninProvidersResponses, SiteAuthSignUpData, SiteAuthSignUpResponses, SiteAuthUndoEmailChangeData, SiteAuthUndoEmailChangeResponses, SiteAuthVerifyEmailData, SiteAuthVerifyEmailResponses, SiteAutomationEnrollmentTargetsGetResponses, SiteAutomationEnrollmentTargetsListResponses, SiteAutomationPathPreviewsPreviewData, SiteAutomationPathPreviewsPreviewResponses, SiteAutomationReportsGetResponses, SiteAutomationsArchiveResponses, SiteAutomationsCreateData, SiteAutomationsCreateResponses, SiteAutomationsDeactivateResponses, SiteAutomationsDryRunHttpStepData, SiteAutomationsDryRunHttpStepResponses, SiteAutomationsGetResponses, SiteAutomationsListResponses, SiteAutomationsPublishData, SiteAutomationsPublishResponses, SiteAutomationsRevertResponses, SiteAutomationsReviewResponses, SiteAutomationsUnarchiveResponses, SiteAutomationsUnknownPathData, SiteAutomationsUnknownPathResponses, SiteAutomationsUpdateData, SiteAutomationsUpdateResponses, SiteBrandKitGetResponses, SiteBrandKitRecreateStarterTemplatesResponses, SiteBrandKitSaveData, SiteBrandKitSaveResponses, SiteBroadcastLinksListResponses, SiteBroadcastsArchiveResponses, SiteBroadcastsCancelResponses, SiteBroadcastsContinueData, SiteBroadcastsContinueResponses, SiteBroadcastsGetResponses, SiteBroadcastsListResponses, SiteBroadcastsOutsideWindowData, SiteBroadcastsOutsideWindowResponses, SiteBroadcastsReviewResponses, SiteBroadcastsScheduleData, SiteBroadcastsScheduleResponses, SiteBroadcastsSendData, SiteBroadcastsSendResponses, SiteBroadcastsUnarchiveResponses, SiteCapturedMessagesDeleteAllResponses, SiteCapturedMessagesDeleteResponses, SiteCapturedMessagesGetResponses, SiteCapturedMessagesListResponses, SiteConfirmationRequestsCreateResponses, SiteConnectionsCatalogResponses, SiteConnectionsCheckResponses, SiteConnectionsCompleteOAuthData, SiteConnectionsCompleteOAuthResponses, SiteConnectionsCreateData, SiteConnectionsCreateResponses, SiteConnectionsDeleteResponses, SiteConnectionsDependenciesResponses, SiteConnectionsGetOrderImportResponses, SiteConnectionsGetResponses, SiteConnectionsListResponses, SiteConnectionsListStoreOrderEventsResponses, SiteConnectionsLogoResponses, SiteConnectionsPreviewCustomerImportData, SiteConnectionsPreviewCustomerImportResponses, SiteConnectionsPreviewSenderOptionsData, SiteConnectionsPreviewSenderOptionsResponses, SiteConnectionsRetryStoreOrderEventResponses, SiteConnectionsRevokeOAuthResponses, SiteConnectionsRunCustomerImportData, SiteConnectionsRunCustomerImportResponses, SiteConnectionsRunOrderImportResponses, SiteConnectionsSenderOptionsData, SiteConnectionsSenderOptionsResponses, SiteConnectionsSetCustomerImportData, SiteConnectionsSetCustomerImportResponses, SiteConnectionsSetOrderSubscriptionData, SiteConnectionsSetOrderSubscriptionResponses, SiteConnectionsSetPauseData, SiteConnectionsSetPauseResponses, SiteConnectionsStartOAuthData, SiteConnectionsStartOAuthResponses, SiteConnectionsUpdateData, SiteConnectionsUpdateResponses, SiteContactConsentsGetResponses, SiteContactCsvExportsCreateData, SiteContactCsvExportsCreateResponses, SiteContactCsvExportsDownloadResponses, SiteContactImportsCancelResponses, SiteContactImportsGetResponses, SiteContactImportsPreviewResponses, SiteContactImportsReportLinkResponses, SiteContactImportsReportResponses, SiteContactImportsRunResponses, SiteContactImportsSaveMappingData, SiteContactImportsSaveMappingResponses, SiteContactImportsUploadData, SiteContactImportsUploadResponses, SiteContactOptOutsCreateData, SiteContactOptOutsCreateResponses, SiteContactsCreateData, SiteContactsCreateResponses, SiteContactsDeleteResponses, SiteContactsEraseResponses, SiteContactsExportResponses, SiteContactsGetResponses, SiteContactsListResponses, SiteContactsLookupResponses, SiteContactsUpdateData, SiteContactsUpdateResponses, SiteCustomFieldsGetResponses, SiteCustomFieldsListResponses, SiteCustomFieldsUnreadCountResponses, SiteCustomFieldsUpdateData, SiteCustomFieldsUpdateResponses, SiteDataSourcesListResponses, SiteDomainJoinGetResponses, SiteDomainJoinSetData, SiteDomainJoinSetResponses, SiteEmailBroadcastsCreateData, SiteEmailBroadcastsCreateResponses, SiteEmailBroadcastsGetResponses, SiteEmailBroadcastsTestSendData, SiteEmailBroadcastsTestSendResponses, SiteEmailBroadcastsUpdateData, SiteEmailBroadcastsUpdateResponses, SiteEmailPreviewRenderData, SiteEmailPreviewRenderResponses, SiteEngagementTrackingCreateData, SiteEngagementTrackingCreateResponses, SiteEnrollmentsGetResponses, SiteEnrollmentsListResponses, SiteEventsActionsResponses, SiteEventsContactTimelineResponses, SiteEventsListResponses, SiteEventSourcesAddInputData, SiteEventSourcesAddInputResponses, SiteEventSourcesArchiveResponses, SiteEventSourcesDisableResponses, SiteEventSourcesEnableResponses, SiteEventSourcesListResponses, SiteEventSourcesReissueKeyResponses, SiteEventSourcesRenameInputData, SiteEventSourcesRenameInputResponses, SiteEventSourcesRetirePreviousKeyResponses, SiteEventSourcesRevokeKeyResponses, SiteEventSourcesRotateKeyResponses, SiteEventSourcesUnarchiveResponses, SiteEventSourcesUpdateData, SiteEventSourcesUpdateResponses, SiteEventsPropertyKeysResponses, SiteIdentitiesLinkData, SiteIdentitiesLinkResponses, SiteIdentitiesListResponses, SiteIdentitiesUnlinkResponses, SiteIdentitySecretGetResponses, SiteIdentitySecretRegenerateResponses, SiteImagesListResponses, SiteImagesUploadData, SiteImagesUploadResponses, SiteInstanceGetReleaseResponses, SiteIntegrationsCreateData, SiteIntegrationsCreateResponses, SiteIntegrationsDeleteResponses, SiteIntegrationsGetResponses, SiteIntegrationsListResponses, SiteIntegrationsRegenerateKeyResponses, SiteIntegrationsSaveCredentialsData, SiteIntegrationsSaveCredentialsResponses, SiteIntegrationsTestSendResponses, SiteIntegrationsUpdateData, SiteIntegrationsUpdateResponses, SiteInvitationsCreateData, SiteInvitationsCreateResponses, SiteInvitationsDeleteResponses, SiteInvitationsListResponses, SiteInvitationsResendResponses, SiteJoinDomainsAddData, SiteJoinDomainsAddResponses, SiteJoinDomainsListResponses, SiteJoinDomainsRemoveResponses, SiteJoinDomainsVerifyResponses, SiteJoinLinkCreateData, SiteJoinLinkCreateResponses, SiteJoinLinkGetResponses, SiteJoinLinkRevokeResponses, SiteLegalDocumentsGetResponses, SiteLegalDocumentsSignupItemsResponses, SiteLiveEventsListResponses, SiteMembershipsDeactivateResponses, SiteMembershipsDeleteResponses, SiteMembershipsListResponses, SiteMembershipsReactivateResponses, SiteMembershipsResetSecondFactorResponses, SiteMembershipsUpdateData, SiteMembershipsUpdateResponses, SiteOAuthDecideData, SiteOAuthDecideResponses, SiteOAuthDescribeResponses, SiteOnsiteFormReportsGetResponses, SiteOnsiteFormsArchiveResponses, SiteOnsiteFormsCreateData, SiteOnsiteFormsCreateResponses, SiteOnsiteFormsDeactivateResponses, SiteOnsiteFormsGetResponses, SiteOnsiteFormsListResponses, SiteOnsiteFormsPreviewData, SiteOnsiteFormsPreviewResponses, SiteOnsiteFormsPublishData, SiteOnsiteFormsPublishResponses, SiteOnsiteFormsRevertData, SiteOnsiteFormsRevertResponses, SiteOnsiteFormsReviewResponses, SiteOnsiteFormsUnarchiveResponses, SiteOnsiteFormsUpdateData, SiteOnsiteFormsUpdateResponses, SiteOptionalConsentsListResponses, SiteOptionalConsentsSetData, SiteOptionalConsentsSetResponses, SitePasskeyLoginBeginResponses, SitePasskeyLoginFinishData, SitePasskeyLoginFinishResponses, SitePasskeysBeginCheckResponses, SitePasskeysBeginRegistrationResponses, SitePasskeysFinishCheckData, SitePasskeysFinishCheckResponses, SitePasskeysFinishRegistrationData, SitePasskeysFinishRegistrationResponses, SitePasskeysListResponses, SitePasskeysRemoveData, SitePasskeysRemoveResponses, SitePasskeysRenameData, SitePasskeysRenameResponses, SitePersonalTokensCreateData, SitePersonalTokensCreateResponses, SitePersonalTokensDeleteResponses, SitePersonalTokensGrantableScopesResponses, SitePersonalTokensListResponses, SitePostalAddressFormatsGetResponses, SitePostalAddressFormatsListCountriesResponses, SitePublicConfirmationsPerformResponses, SitePublicConfirmationsReadResponses, SitePublicConfirmationsRenewResponses, SitePublicInvitationsAcceptData, SitePublicInvitationsAcceptResponses, SitePublicInvitationsLookupResponses, SitePublicJoinLinksAcceptResponses, SitePublicJoinLinksLookupResponses, SitePublicPreferencesGrantTrackingResponses, SitePublicPreferencesOptOutData, SitePublicPreferencesOptOutResponses, SitePublicPreferencesReadResponses, SitePublicPreferencesRefuseTrackingResponses, SitePublicPreferencesRequestConfirmationResponses, SitePublicPreferencesRequestFreshLinkResponses, SitePublicPreferencesReturnToSourceData, SitePublicPreferencesReturnToSourceResponses, SiteRuleFiringsListResponses, SiteRulesCreateData, SiteRulesCreateResponses, SiteRulesDeactivateResponses, SiteRulesDeleteResponses, SiteRulesDryRunData, SiteRulesDryRunResponses, SiteRulesGetResponses, SiteRulesListResponses, SiteRulesPublishData, SiteRulesPublishResponses, SiteRulesRevertResponses, SiteRulesReviewResponses, SiteRulesUpdateData, SiteRulesUpdateResponses, SiteSchemaApplyMigrationsResponses, SiteSecondFactorConfirmEnrollmentData, SiteSecondFactorConfirmEnrollmentResponses, SiteSecondFactorDisableData, SiteSecondFactorDisableResponses, SiteSecondFactorGetStatusResponses, SiteSecondFactorRegenerateRecoveryCodesData, SiteSecondFactorRegenerateRecoveryCodesResponses, SiteSecondFactorStartEnrollmentData, SiteSecondFactorStartEnrollmentResponses, SiteSegmentContactsListResponses, SiteSegmentErasureOperationsGetResponses, SiteSegmentErasureOperationsStartData, SiteSegmentErasureOperationsStartResponses, SiteSegmentErasureOperationsStopResponses, SiteSegmentsArchiveResponses, SiteSegmentsCreateData, SiteSegmentsCreateResponses, SiteSegmentsGetResponses, SiteSegmentsListResponses, SiteSegmentsPreviewData, SiteSegmentsPreviewResponses, SiteSegmentsUnarchiveResponses, SiteSegmentsUpdateData, SiteSegmentsUpdateResponses, SiteSegmentUsesListResponses, SiteSegmentVersionsGetResponses, SiteSegmentVersionsListResponses, SiteSendingDomainsCreateData, SiteSendingDomainsCreateResponses, SiteSendingDomainsDeleteResponses, SiteSendingDomainsGetResponses, SiteSendingDomainsListResponses, SiteSendingDomainsUpdateData, SiteSendingDomainsUpdateResponses, SiteSendingDomainsVerifyResponses, SiteSetupChecklistDismissResponses, SiteSetupChecklistGetResponses, SiteSignupSurveySubmitData, SiteSignupSurveySubmitResponses, SiteSkippedEntriesListResponses, SiteSmsBroadcastsCreateData, SiteSmsBroadcastsCreateResponses, SiteSmsBroadcastsGetResponses, SiteSmsBroadcastsTestSendData, SiteSmsBroadcastsTestSendResponses, SiteSmsBroadcastsUpdateData, SiteSmsBroadcastsUpdateResponses, SiteSmsConsentsConfirmData, SiteSmsConsentsConfirmResponses, SiteSmsPreviewRenderData, SiteSmsPreviewRenderResponses, SiteSuppressionsCreateData, SiteSuppressionsCreateResponses, SiteSuppressionsDeleteResponses, SiteSuppressionsListResponses, SiteTagsApplyData, SiteTagsApplyResponses, SiteTagsDeleteResponses, SiteTagsListForContactResponses, SiteTagsListResponses, SiteTagsRemoveResponses, SiteTelegramBroadcastsCreateData, SiteTelegramBroadcastsCreateResponses, SiteTelegramBroadcastsGetResponses, SiteTelegramBroadcastsUpdateData, SiteTelegramBroadcastsUpdateResponses, SiteTelegramIssueStartLinkData, SiteTelegramIssueStartLinkResponses, SiteTelegramListBindingsResponses, SiteTelegramPreviewRenderData, SiteTelegramPreviewRenderResponses, SiteTemplatesCreateData, SiteTemplatesCreateResponses, SiteTemplatesDeleteResponses, SiteTemplatesGetResponses, SiteTemplatesListResponses, SiteTemplatesUpdateData, SiteTemplatesUpdateResponses, SiteTokensCreateData, SiteTokensCreateResponses, SiteTokensDeleteResponses, SiteTokensListResponses, SiteTokensUpdateData, SiteTokensUpdateResponses, SiteTopicsArchiveResponses, SiteTopicsCreateData, SiteTopicsCreateResponses, SiteTopicsGetResponses, SiteTopicsListResponses, SiteTopicsUnarchiveResponses, SiteTopicsUpdateData, SiteTopicsUpdateResponses, SiteTrackingDomainsListResponses, SiteTrackingDomainsRemoveResponses, SiteTrackingDomainsSetData, SiteTrackingDomainsSetResponses, SiteTrackingDomainsVerifyResponses, SiteTransactionalEmailsListResponses, SiteUserDeleteUserData, SiteUserDeleteUserLinkData, SiteUserDeleteUserLinkResponses, SiteUserDeleteUserResponses, SiteUserEmailChangeData, SiteUserEmailChangeResponses, SiteUserGetMeResponses, SiteUserSignOutEverywhereResponses, SiteUserUpdateMeData, SiteUserUpdateMeResponses, SiteWebhooksCreateData, SiteWebhooksCreateResponses, SiteWebhooksDeleteResponses, SiteWebhooksGetResponses, SiteWebhooksListResponses, SiteWebhooksRegenerateSecretResponses, SiteWebhooksTestData, SiteWebhooksTestResponses, SiteWebhooksUpdateData, SiteWebhooksUpdateResponses, SiteWorkspacesAccountLinkResponses, SiteWorkspacesCreateData, SiteWorkspacesCreateResponses, SiteWorkspacesDeleteData, SiteWorkspacesDeleteResponses, SiteWorkspacesGetConfirmationEmailResponses, SiteWorkspacesGetControlGroupReportResponses, SiteWorkspacesGetControlGroupResponses, SiteWorkspacesGetResponses, SiteWorkspacesGetRevenueSettingsResponses, SiteWorkspacesGetSendingRulesResponses, SiteWorkspacesLeaveResponses, SiteWorkspacesLiftSecondFactorRequirementResponses, SiteWorkspacesListDeletedResponses, SiteWorkspacesListResponses, SiteWorkspacesReplaceSendingRulesData, SiteWorkspacesReplaceSendingRulesResponses, SiteWorkspacesRequireSecondFactorData, SiteWorkspacesRequireSecondFactorResponses, SiteWorkspacesRestoreResponses, SiteWorkspacesSetConfirmedOptInData, SiteWorkspacesSetConfirmedOptInResponses, SiteWorkspacesSetEngagementTrackingDefaultData, SiteWorkspacesSetEngagementTrackingDefaultResponses, SiteWorkspacesSetLinkIdentityData, SiteWorkspacesSetLinkIdentityResponses, SiteWorkspacesSetTimezoneData, SiteWorkspacesSetTimezoneResponses, SiteWorkspacesSetTrackerConsentData, SiteWorkspacesSetTrackerConsentResponses, SiteWorkspacesStateConsentResponses, SiteWorkspacesUpdateConfirmationEmailData, SiteWorkspacesUpdateConfirmationEmailResponses, SiteWorkspacesUpdateControlGroupData, SiteWorkspacesUpdateControlGroupResponses, SiteWorkspacesUpdateData, SiteWorkspacesUpdateResponses, SiteWorkspacesUpdateRevenueSettingsData, SiteWorkspacesUpdateRevenueSettingsResponses } from './types.gen.ts';
+import type { ClientOptions, SiteAgentConnectionsDeleteResponses, SiteAgentConnectionsListResponses, SiteAnalyticsClicksByLinkResponses, SiteAnalyticsDeliverabilityResponses, SiteAnalyticsEmailReportResponses, SiteAnalyticsEventsResponses, SiteAnalyticsNewPeopleResponses, SiteAnalyticsOpensByHourResponses, SiteAnalyticsOverviewResponses, SiteAnalyticsRecentActivityResponses, SiteAnalyticsRevenueResponses, SiteAnalyticsSmsReportResponses, SiteAnalyticsSubscribedPeopleResponses, SiteAnalyticsTelegramReportResponses, SiteAttentionGetResponses, SiteAuditExportResponses, SiteAuditFacetsResponses, SiteAuditGetRetentionResponses, SiteAuditListResponses, SiteAuditSetRetentionData, SiteAuditSetRetentionResponses, SiteAuthConfirmEmailChangeData, SiteAuthConfirmEmailChangeResponses, SiteAuthForgotPasswordData, SiteAuthForgotPasswordResponses, SiteAuthLoginData, SiteAuthLoginResponses, SiteAuthLogoutResponses, SiteAuthResendVerificationData, SiteAuthResendVerificationResponses, SiteAuthResetPasswordData, SiteAuthResetPasswordResponses, SiteAuthSecondFactorData, SiteAuthSecondFactorResponses, SiteAuthSigninNotMeData, SiteAuthSigninNotMeResponses, SiteAuthSigninPendingDeclineData, SiteAuthSigninPendingDeclineResponses, SiteAuthSigninPendingResponses, SiteAuthSigninPendingSubmitData, SiteAuthSigninPendingSubmitResponses, SiteAuthSigninProvidersResponses, SiteAuthSignUpData, SiteAuthSignUpResponses, SiteAuthUndoEmailChangeData, SiteAuthUndoEmailChangeResponses, SiteAuthVerifyEmailData, SiteAuthVerifyEmailResponses, SiteAutomationEnrollmentTargetsGetResponses, SiteAutomationEnrollmentTargetsListResponses, SiteAutomationPathPreviewsPreviewData, SiteAutomationPathPreviewsPreviewResponses, SiteAutomationReportsGetResponses, SiteAutomationsArchiveResponses, SiteAutomationsCreateData, SiteAutomationsCreateResponses, SiteAutomationsDeactivateResponses, SiteAutomationsDryRunHttpStepData, SiteAutomationsDryRunHttpStepResponses, SiteAutomationsGetResponses, SiteAutomationsListResponses, SiteAutomationsPublishData, SiteAutomationsPublishResponses, SiteAutomationsRevertResponses, SiteAutomationsReviewResponses, SiteAutomationsUnarchiveResponses, SiteAutomationsUnknownPathData, SiteAutomationsUnknownPathResponses, SiteAutomationsUpdateData, SiteAutomationsUpdateResponses, SiteBrandKitGetResponses, SiteBrandKitRecreateStarterTemplatesResponses, SiteBrandKitSaveData, SiteBrandKitSaveResponses, SiteBroadcastLinksListResponses, SiteBroadcastsArchiveResponses, SiteBroadcastsCancelResponses, SiteBroadcastsContinueData, SiteBroadcastsContinueResponses, SiteBroadcastsGetResponses, SiteBroadcastsListResponses, SiteBroadcastsOutsideWindowData, SiteBroadcastsOutsideWindowResponses, SiteBroadcastsReviewResponses, SiteBroadcastsScheduleData, SiteBroadcastsScheduleResponses, SiteBroadcastsSendData, SiteBroadcastsSendResponses, SiteBroadcastsUnarchiveResponses, SiteCapturedMessagesDeleteAllResponses, SiteCapturedMessagesDeleteResponses, SiteCapturedMessagesGetResponses, SiteCapturedMessagesListResponses, SiteConfirmationRequestsCreateResponses, SiteConnectionsCatalogResponses, SiteConnectionsCheckResponses, SiteConnectionsCompleteOAuthData, SiteConnectionsCompleteOAuthResponses, SiteConnectionsCreateData, SiteConnectionsCreateResponses, SiteConnectionsDeleteResponses, SiteConnectionsDependenciesResponses, SiteConnectionsGetOrderImportResponses, SiteConnectionsGetResponses, SiteConnectionsListResponses, SiteConnectionsListStoreOrderEventsResponses, SiteConnectionsLogoResponses, SiteConnectionsPreviewCustomerImportData, SiteConnectionsPreviewCustomerImportResponses, SiteConnectionsPreviewSenderOptionsData, SiteConnectionsPreviewSenderOptionsResponses, SiteConnectionsRetryStoreOrderEventResponses, SiteConnectionsRevokeOAuthResponses, SiteConnectionsRunCustomerImportData, SiteConnectionsRunCustomerImportResponses, SiteConnectionsRunOrderImportResponses, SiteConnectionsSenderOptionsData, SiteConnectionsSenderOptionsResponses, SiteConnectionsSetCustomerImportData, SiteConnectionsSetCustomerImportResponses, SiteConnectionsSetOrderSubscriptionData, SiteConnectionsSetOrderSubscriptionResponses, SiteConnectionsSetPauseData, SiteConnectionsSetPauseResponses, SiteConnectionsStartOAuthData, SiteConnectionsStartOAuthResponses, SiteConnectionsUpdateData, SiteConnectionsUpdateResponses, SiteContactConsentsGetResponses, SiteContactCsvExportsCreateData, SiteContactCsvExportsCreateResponses, SiteContactCsvExportsDownloadResponses, SiteContactImportsCancelResponses, SiteContactImportsGetResponses, SiteContactImportsPreviewResponses, SiteContactImportsReportLinkResponses, SiteContactImportsReportResponses, SiteContactImportsRunResponses, SiteContactImportsSaveMappingData, SiteContactImportsSaveMappingResponses, SiteContactImportsUploadData, SiteContactImportsUploadResponses, SiteContactOptOutsCreateData, SiteContactOptOutsCreateResponses, SiteContactsCreateData, SiteContactsCreateResponses, SiteContactsDeleteResponses, SiteContactsEraseResponses, SiteContactsExportResponses, SiteContactsGetResponses, SiteContactsListResponses, SiteContactsLookupResponses, SiteContactsUpdateData, SiteContactsUpdateResponses, SiteCustomFieldsGetResponses, SiteCustomFieldsListResponses, SiteCustomFieldsUnreadCountResponses, SiteCustomFieldsUpdateData, SiteCustomFieldsUpdateResponses, SiteDataSourcesListResponses, SiteDomainJoinGetResponses, SiteDomainJoinSetData, SiteDomainJoinSetResponses, SiteEmailBroadcastsCreateData, SiteEmailBroadcastsCreateResponses, SiteEmailBroadcastsGetResponses, SiteEmailBroadcastsTestSendData, SiteEmailBroadcastsTestSendResponses, SiteEmailBroadcastsUpdateData, SiteEmailBroadcastsUpdateResponses, SiteEmailPreviewRenderData, SiteEmailPreviewRenderResponses, SiteEngagementTrackingGrantsCreateData, SiteEngagementTrackingGrantsCreateResponses, SiteEngagementTrackingRefusalsCreateData, SiteEngagementTrackingRefusalsCreateResponses, SiteEnrollmentsGetResponses, SiteEnrollmentsListResponses, SiteEventsActionsResponses, SiteEventsContactTimelineResponses, SiteEventsListResponses, SiteEventSourcesAddInputData, SiteEventSourcesAddInputResponses, SiteEventSourcesArchiveResponses, SiteEventSourcesDisableResponses, SiteEventSourcesEnableResponses, SiteEventSourcesListResponses, SiteEventSourcesReissueKeyResponses, SiteEventSourcesRenameInputData, SiteEventSourcesRenameInputResponses, SiteEventSourcesRetirePreviousKeyResponses, SiteEventSourcesRevokeKeyResponses, SiteEventSourcesRotateKeyResponses, SiteEventSourcesUnarchiveResponses, SiteEventSourcesUpdateData, SiteEventSourcesUpdateResponses, SiteEventsPropertyKeysResponses, SiteIdentitiesLinkData, SiteIdentitiesLinkResponses, SiteIdentitiesListResponses, SiteIdentitiesUnlinkResponses, SiteIdentitySecretGetResponses, SiteIdentitySecretRegenerateResponses, SiteImagesListResponses, SiteImagesUploadData, SiteImagesUploadResponses, SiteInstanceGetReleaseResponses, SiteIntegrationsCreateData, SiteIntegrationsCreateResponses, SiteIntegrationsDeleteResponses, SiteIntegrationsGetResponses, SiteIntegrationsListResponses, SiteIntegrationsRegenerateKeyResponses, SiteIntegrationsSaveCredentialsData, SiteIntegrationsSaveCredentialsResponses, SiteIntegrationsTestSendResponses, SiteIntegrationsUpdateData, SiteIntegrationsUpdateResponses, SiteInvitationsCreateData, SiteInvitationsCreateResponses, SiteInvitationsDeleteResponses, SiteInvitationsListResponses, SiteInvitationsResendResponses, SiteJoinDomainsAddData, SiteJoinDomainsAddResponses, SiteJoinDomainsListResponses, SiteJoinDomainsRemoveResponses, SiteJoinDomainsVerifyResponses, SiteJoinLinkCreateData, SiteJoinLinkCreateResponses, SiteJoinLinkGetResponses, SiteJoinLinkRevokeResponses, SiteLegalDocumentsGetResponses, SiteLegalDocumentsSignupItemsResponses, SiteLiveEventsListResponses, SiteMembershipsDeactivateResponses, SiteMembershipsDeleteResponses, SiteMembershipsListResponses, SiteMembershipsReactivateResponses, SiteMembershipsResetSecondFactorResponses, SiteMembershipsUpdateData, SiteMembershipsUpdateResponses, SiteOAuthDecideData, SiteOAuthDecideResponses, SiteOAuthDescribeResponses, SiteOnsiteFormReportsGetResponses, SiteOnsiteFormsArchiveResponses, SiteOnsiteFormsCreateData, SiteOnsiteFormsCreateResponses, SiteOnsiteFormsDeactivateResponses, SiteOnsiteFormsGetResponses, SiteOnsiteFormsListResponses, SiteOnsiteFormsPreviewData, SiteOnsiteFormsPreviewResponses, SiteOnsiteFormsPublishData, SiteOnsiteFormsPublishResponses, SiteOnsiteFormsRevertData, SiteOnsiteFormsRevertResponses, SiteOnsiteFormsReviewResponses, SiteOnsiteFormsUnarchiveResponses, SiteOnsiteFormsUpdateData, SiteOnsiteFormsUpdateResponses, SiteOptionalConsentsListResponses, SiteOptionalConsentsSetData, SiteOptionalConsentsSetResponses, SitePasskeyLoginBeginResponses, SitePasskeyLoginFinishData, SitePasskeyLoginFinishResponses, SitePasskeysBeginCheckResponses, SitePasskeysBeginRegistrationResponses, SitePasskeysFinishCheckData, SitePasskeysFinishCheckResponses, SitePasskeysFinishRegistrationData, SitePasskeysFinishRegistrationResponses, SitePasskeysListResponses, SitePasskeysRemoveData, SitePasskeysRemoveResponses, SitePasskeysRenameData, SitePasskeysRenameResponses, SitePersonalTokensCreateData, SitePersonalTokensCreateResponses, SitePersonalTokensDeleteResponses, SitePersonalTokensGrantableScopesResponses, SitePersonalTokensListResponses, SitePostalAddressFormatsGetResponses, SitePostalAddressFormatsListCountriesResponses, SitePublicConfirmationsPerformResponses, SitePublicConfirmationsReadResponses, SitePublicConfirmationsRenewResponses, SitePublicInvitationsAcceptData, SitePublicInvitationsAcceptResponses, SitePublicInvitationsLookupResponses, SitePublicJoinLinksAcceptResponses, SitePublicJoinLinksLookupResponses, SitePublicPreferencesGrantTrackingResponses, SitePublicPreferencesOptOutData, SitePublicPreferencesOptOutResponses, SitePublicPreferencesReadResponses, SitePublicPreferencesRefuseTrackingResponses, SitePublicPreferencesRequestConfirmationResponses, SitePublicPreferencesRequestFreshLinkResponses, SitePublicPreferencesReturnToSourceData, SitePublicPreferencesReturnToSourceResponses, SiteRuleFiringsListResponses, SiteRulesCreateData, SiteRulesCreateResponses, SiteRulesDeactivateResponses, SiteRulesDeleteResponses, SiteRulesDryRunData, SiteRulesDryRunResponses, SiteRulesGetResponses, SiteRulesListResponses, SiteRulesPublishData, SiteRulesPublishResponses, SiteRulesRevertResponses, SiteRulesReviewResponses, SiteRulesUpdateData, SiteRulesUpdateResponses, SiteSchemaApplyMigrationsResponses, SiteSecondFactorConfirmEnrollmentData, SiteSecondFactorConfirmEnrollmentResponses, SiteSecondFactorDisableData, SiteSecondFactorDisableResponses, SiteSecondFactorGetStatusResponses, SiteSecondFactorRegenerateRecoveryCodesData, SiteSecondFactorRegenerateRecoveryCodesResponses, SiteSecondFactorStartEnrollmentData, SiteSecondFactorStartEnrollmentResponses, SiteSegmentContactsListResponses, SiteSegmentErasureOperationsGetResponses, SiteSegmentErasureOperationsStartData, SiteSegmentErasureOperationsStartResponses, SiteSegmentErasureOperationsStopResponses, SiteSegmentsArchiveResponses, SiteSegmentsCreateData, SiteSegmentsCreateResponses, SiteSegmentsGetResponses, SiteSegmentsListResponses, SiteSegmentsPreviewData, SiteSegmentsPreviewResponses, SiteSegmentsUnarchiveResponses, SiteSegmentsUpdateData, SiteSegmentsUpdateResponses, SiteSegmentUsesListResponses, SiteSegmentVersionsGetResponses, SiteSegmentVersionsListResponses, SiteSendingDomainsCreateData, SiteSendingDomainsCreateResponses, SiteSendingDomainsDeleteResponses, SiteSendingDomainsGetResponses, SiteSendingDomainsListResponses, SiteSendingDomainsUpdateData, SiteSendingDomainsUpdateResponses, SiteSendingDomainsVerifyResponses, SiteSetupChecklistDismissResponses, SiteSetupChecklistGetResponses, SiteSignupSurveySubmitData, SiteSignupSurveySubmitResponses, SiteSkippedEntriesListResponses, SiteSmsBroadcastsCreateData, SiteSmsBroadcastsCreateResponses, SiteSmsBroadcastsGetResponses, SiteSmsBroadcastsTestSendData, SiteSmsBroadcastsTestSendResponses, SiteSmsBroadcastsUpdateData, SiteSmsBroadcastsUpdateResponses, SiteSmsConsentsConfirmData, SiteSmsConsentsConfirmResponses, SiteSmsPreviewRenderData, SiteSmsPreviewRenderResponses, SiteSuppressionsCreateData, SiteSuppressionsCreateResponses, SiteSuppressionsDeleteResponses, SiteSuppressionsListResponses, SiteTagsApplyData, SiteTagsApplyResponses, SiteTagsDeleteResponses, SiteTagsListForContactResponses, SiteTagsListResponses, SiteTagsRemoveResponses, SiteTelegramBroadcastsCreateData, SiteTelegramBroadcastsCreateResponses, SiteTelegramBroadcastsGetResponses, SiteTelegramBroadcastsUpdateData, SiteTelegramBroadcastsUpdateResponses, SiteTelegramIssueStartLinkData, SiteTelegramIssueStartLinkResponses, SiteTelegramListBindingsResponses, SiteTelegramPreviewRenderData, SiteTelegramPreviewRenderResponses, SiteTemplatesCreateData, SiteTemplatesCreateResponses, SiteTemplatesDeleteResponses, SiteTemplatesGetResponses, SiteTemplatesListResponses, SiteTemplatesUpdateData, SiteTemplatesUpdateResponses, SiteTokensCreateData, SiteTokensCreateResponses, SiteTokensDeleteResponses, SiteTokensListResponses, SiteTokensUpdateData, SiteTokensUpdateResponses, SiteTopicsArchiveResponses, SiteTopicsCreateData, SiteTopicsCreateResponses, SiteTopicsGetResponses, SiteTopicsListResponses, SiteTopicsUnarchiveResponses, SiteTopicsUpdateData, SiteTopicsUpdateResponses, SiteTrackingDomainsListResponses, SiteTrackingDomainsRemoveResponses, SiteTrackingDomainsSetData, SiteTrackingDomainsSetResponses, SiteTrackingDomainsVerifyResponses, SiteTransactionalEmailsListResponses, SiteUserDeleteUserData, SiteUserDeleteUserLinkData, SiteUserDeleteUserLinkResponses, SiteUserDeleteUserResponses, SiteUserEmailChangeData, SiteUserEmailChangeResponses, SiteUserGetMeResponses, SiteUserSignOutEverywhereResponses, SiteUserUpdateMeData, SiteUserUpdateMeResponses, SiteWebhooksCreateData, SiteWebhooksCreateResponses, SiteWebhooksDeleteResponses, SiteWebhooksGetResponses, SiteWebhooksListResponses, SiteWebhooksRegenerateSecretResponses, SiteWebhooksTestData, SiteWebhooksTestResponses, SiteWebhooksUpdateData, SiteWebhooksUpdateResponses, SiteWorkspacesAccountLinkResponses, SiteWorkspacesCreateData, SiteWorkspacesCreateResponses, SiteWorkspacesDeleteData, SiteWorkspacesDeleteResponses, SiteWorkspacesGetConfirmationEmailResponses, SiteWorkspacesGetControlGroupReportResponses, SiteWorkspacesGetControlGroupResponses, SiteWorkspacesGetResponses, SiteWorkspacesGetRevenueSettingsResponses, SiteWorkspacesGetSendingRulesResponses, SiteWorkspacesLeaveResponses, SiteWorkspacesLiftSecondFactorRequirementResponses, SiteWorkspacesListDeletedResponses, SiteWorkspacesListResponses, SiteWorkspacesReplaceSendingRulesData, SiteWorkspacesReplaceSendingRulesResponses, SiteWorkspacesRequireSecondFactorData, SiteWorkspacesRequireSecondFactorResponses, SiteWorkspacesRestoreResponses, SiteWorkspacesSetConfirmedOptInData, SiteWorkspacesSetConfirmedOptInResponses, SiteWorkspacesSetEngagementTrackingDefaultData, SiteWorkspacesSetEngagementTrackingDefaultResponses, SiteWorkspacesSetLinkIdentityData, SiteWorkspacesSetLinkIdentityResponses, SiteWorkspacesSetTimezoneData, SiteWorkspacesSetTimezoneResponses, SiteWorkspacesSetTrackerConsentData, SiteWorkspacesSetTrackerConsentResponses, SiteWorkspacesStateConsentResponses, SiteWorkspacesUpdateConfirmationEmailData, SiteWorkspacesUpdateConfirmationEmailResponses, SiteWorkspacesUpdateControlGroupData, SiteWorkspacesUpdateControlGroupResponses, SiteWorkspacesUpdateData, SiteWorkspacesUpdateResponses, SiteWorkspacesUpdateRevenueSettingsData, SiteWorkspacesUpdateRevenueSettingsResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
@@ -1644,6 +1644,68 @@ export function handleSitePublicPreferencesRequestConfirmation(response?: Handle
   }, options);
 }
 
+export type HandleSitePublicPreferencesGrantTrackingResponse = {
+  body: SitePublicPreferencesGrantTrackingResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /preferences/{token}/engagement-tracking-grants` operation.
+ */
+export function handleSitePublicPreferencesGrantTracking(response?: HandleSitePublicPreferencesGrantTrackingResponse | HttpResponseResolver<{
+  token: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    token: string;
+  }, never>(`${options?.baseUrl ?? '*'}/preferences/:token/engagement-tracking-grants`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSitePublicPreferencesRefuseTrackingResponse = {
+  body: SitePublicPreferencesRefuseTrackingResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /preferences/{token}/engagement-tracking-refusals` operation.
+ */
+export function handleSitePublicPreferencesRefuseTracking(response?: HandleSitePublicPreferencesRefuseTrackingResponse | HttpResponseResolver<{
+  token: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    token: string;
+  }, never>(`${options?.baseUrl ?? '*'}/preferences/:token/engagement-tracking-refusals`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleSitePublicPreferencesRequestFreshLinkResponse = {
   body: SitePublicPreferencesRequestFreshLinkResponses[202];
   status?: 202;
@@ -1720,68 +1782,6 @@ export function handleSitePublicPreferencesReturnToSource(response?: HandleSiteP
   return http.post<{
     token: string;
   }, SitePublicPreferencesReturnToSourceData['body']>(`${options?.baseUrl ?? '*'}/preferences/:token/returns`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSitePublicPreferencesGrantTrackingResponse = {
-  body: SitePublicPreferencesGrantTrackingResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /preferences/{token}/tracking-grants` operation.
- */
-export function handleSitePublicPreferencesGrantTracking(response?: HandleSitePublicPreferencesGrantTrackingResponse | HttpResponseResolver<{
-  token: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    token: string;
-  }, never>(`${options?.baseUrl ?? '*'}/preferences/:token/tracking-grants`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSitePublicPreferencesRefuseTrackingResponse = {
-  body: SitePublicPreferencesRefuseTrackingResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /preferences/{token}/tracking-refusals` operation.
- */
-export function handleSitePublicPreferencesRefuseTracking(response?: HandleSitePublicPreferencesRefuseTrackingResponse | HttpResponseResolver<{
-  token: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    token: string;
-  }, never>(`${options?.baseUrl ?? '*'}/preferences/:token/tracking-refusals`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -5665,17 +5665,10 @@ export type HandleSiteConfirmationRequestsCreateResponse = {
   status?: 200;
 };
 
-type ToResponseUnion<T> = {
-  [K in Extract<keyof T, number>]: {
-    status: K;
-    body: T[K];
-  };
-}[Extract<keyof T, number>];
-
 /**
  * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests` operation.
  */
-export function handleSiteConfirmationRequestsCreate(response?: HandleSiteConfirmationRequestsCreateResponse | ToResponseUnion<SiteConfirmationRequestsCreateResponses> | HttpResponseResolver<{
+export function handleSiteConfirmationRequestsCreate(response?: HandleSiteConfirmationRequestsCreateResponse | HttpResponseResolver<{
   workspaceId: string;
   contactId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
@@ -5733,22 +5726,55 @@ export function handleSiteContactConsentsGet(response?: HandleSiteContactConsent
   }, options);
 }
 
-export type HandleSiteEngagementTrackingCreateResponse = {
-  body: SiteEngagementTrackingCreateResponses[200];
+export type HandleSiteEngagementTrackingGrantsCreateResponse = {
+  body: SiteEngagementTrackingGrantsCreateResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants` operation.
  */
-export function handleSiteEngagementTrackingCreate(response?: HandleSiteEngagementTrackingCreateResponse | HttpResponseResolver<{
+export function handleSiteEngagementTrackingGrantsCreate(response?: HandleSiteEngagementTrackingGrantsCreateResponse | HttpResponseResolver<{
   workspaceId: string;
   contactId: string;
-}, SiteEngagementTrackingCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+}, SiteEngagementTrackingGrantsCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
     contactId: string;
-  }, SiteEngagementTrackingCreateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/engagement-tracking`, info => {
+  }, SiteEngagementTrackingGrantsCreateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-grants`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteEngagementTrackingRefusalsCreateResponse = {
+  body: SiteEngagementTrackingRefusalsCreateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals` operation.
+ */
+export function handleSiteEngagementTrackingRefusalsCreate(response?: HandleSiteEngagementTrackingRefusalsCreateResponse | HttpResponseResolver<{
+  workspaceId: string;
+  contactId: string;
+}, SiteEngagementTrackingRefusalsCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    contactId: string;
+  }, SiteEngagementTrackingRefusalsCreateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-refusals`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -11164,6 +11190,14 @@ export type MswHandlerFactories = {
    */
   sitePublicPreferencesRequestConfirmation: typeof handleSitePublicPreferencesRequestConfirmation;
   /**
+   * Handler for the `POST /preferences/{token}/engagement-tracking-grants` operation.
+   */
+  sitePublicPreferencesGrantTracking: typeof handleSitePublicPreferencesGrantTracking;
+  /**
+   * Handler for the `POST /preferences/{token}/engagement-tracking-refusals` operation.
+   */
+  sitePublicPreferencesRefuseTracking: typeof handleSitePublicPreferencesRefuseTracking;
+  /**
    * Handler for the `POST /preferences/{token}/fresh-links` operation.
    */
   sitePublicPreferencesRequestFreshLink: typeof handleSitePublicPreferencesRequestFreshLink;
@@ -11175,14 +11209,6 @@ export type MswHandlerFactories = {
    * Handler for the `POST /preferences/{token}/returns` operation.
    */
   sitePublicPreferencesReturnToSource: typeof handleSitePublicPreferencesReturnToSource;
-  /**
-   * Handler for the `POST /preferences/{token}/tracking-grants` operation.
-   */
-  sitePublicPreferencesGrantTracking: typeof handleSitePublicPreferencesGrantTracking;
-  /**
-   * Handler for the `POST /preferences/{token}/tracking-refusals` operation.
-   */
-  sitePublicPreferencesRefuseTracking: typeof handleSitePublicPreferencesRefuseTracking;
   /**
    * Handler for the `POST /schema/migrations` operation.
    */
@@ -11676,9 +11702,13 @@ export type MswHandlerFactories = {
    */
   siteContactConsentsGet: typeof handleSiteContactConsentsGet;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants` operation.
    */
-  siteEngagementTrackingCreate: typeof handleSiteEngagementTrackingCreate;
+  siteEngagementTrackingGrantsCreate: typeof handleSiteEngagementTrackingGrantsCreate;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals` operation.
+   */
+  siteEngagementTrackingRefusalsCreate: typeof handleSiteEngagementTrackingRefusalsCreate;
   /**
    * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs` operation.
    */
@@ -12394,11 +12424,11 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     sitePostalAddressFormatsGet: wrap(handleSitePostalAddressFormatsGet),
     sitePublicPreferencesRead: wrap(handleSitePublicPreferencesRead),
     sitePublicPreferencesRequestConfirmation: wrap(handleSitePublicPreferencesRequestConfirmation),
+    sitePublicPreferencesGrantTracking: wrap(handleSitePublicPreferencesGrantTracking),
+    sitePublicPreferencesRefuseTracking: wrap(handleSitePublicPreferencesRefuseTracking),
     sitePublicPreferencesRequestFreshLink: wrap(handleSitePublicPreferencesRequestFreshLink),
     sitePublicPreferencesOptOut: wrap(handleSitePublicPreferencesOptOut),
     sitePublicPreferencesReturnToSource: wrap(handleSitePublicPreferencesReturnToSource),
-    sitePublicPreferencesGrantTracking: wrap(handleSitePublicPreferencesGrantTracking),
-    sitePublicPreferencesRefuseTracking: wrap(handleSitePublicPreferencesRefuseTracking),
     siteSchemaApplyMigrations: wrap(handleSiteSchemaApplyMigrations),
     siteLegalDocumentsSignupItems: wrap(handleSiteLegalDocumentsSignupItems),
     siteWorkspacesList: wrap(handleSiteWorkspacesList),
@@ -12522,7 +12552,8 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteTelegramListBindings: wrap(handleSiteTelegramListBindings),
     siteConfirmationRequestsCreate: wrap(handleSiteConfirmationRequestsCreate),
     siteContactConsentsGet: wrap(handleSiteContactConsentsGet),
-    siteEngagementTrackingCreate: wrap(handleSiteEngagementTrackingCreate),
+    siteEngagementTrackingGrantsCreate: wrap(handleSiteEngagementTrackingGrantsCreate),
+    siteEngagementTrackingRefusalsCreate: wrap(handleSiteEngagementTrackingRefusalsCreate),
     siteContactOptOutsCreate: wrap(handleSiteContactOptOutsCreate),
     siteSmsConsentsConfirm: wrap(handleSiteSmsConsentsConfirm),
     siteTagsListForContact: wrap(handleSiteTagsListForContact),
@@ -12760,7 +12791,8 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.siteTelegramListBindings, overrides.siteTelegramListBindings),
       invoke(pick.siteConfirmationRequestsCreate, overrides.siteConfirmationRequestsCreate),
       invoke(pick.siteContactConsentsGet, overrides.siteContactConsentsGet),
-      invoke(pick.siteEngagementTrackingCreate, overrides.siteEngagementTrackingCreate),
+      invoke(pick.siteEngagementTrackingGrantsCreate, overrides.siteEngagementTrackingGrantsCreate),
+      invoke(pick.siteEngagementTrackingRefusalsCreate, overrides.siteEngagementTrackingRefusalsCreate),
       invoke(pick.siteContactOptOutsCreate, overrides.siteContactOptOutsCreate),
       invoke(pick.siteSmsConsentsConfirm, overrides.siteSmsConsentsConfirm),
       invoke(pick.siteTagsListForContact, overrides.siteTagsListForContact),
@@ -12909,11 +12941,11 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.sitePublicInvitationsAccept, overrides.sitePublicInvitationsAccept),
       invoke(pick.sitePublicJoinLinksAccept, overrides.sitePublicJoinLinksAccept),
       invoke(pick.sitePublicPreferencesRequestConfirmation, overrides.sitePublicPreferencesRequestConfirmation),
+      invoke(pick.sitePublicPreferencesGrantTracking, overrides.sitePublicPreferencesGrantTracking),
+      invoke(pick.sitePublicPreferencesRefuseTracking, overrides.sitePublicPreferencesRefuseTracking),
       invoke(pick.sitePublicPreferencesRequestFreshLink, overrides.sitePublicPreferencesRequestFreshLink),
       invoke(pick.sitePublicPreferencesOptOut, overrides.sitePublicPreferencesOptOut),
       invoke(pick.sitePublicPreferencesReturnToSource, overrides.sitePublicPreferencesReturnToSource),
-      invoke(pick.sitePublicPreferencesGrantTracking, overrides.sitePublicPreferencesGrantTracking),
-      invoke(pick.sitePublicPreferencesRefuseTracking, overrides.sitePublicPreferencesRefuseTracking),
       invoke(pick.siteWorkspacesAccountLink, overrides.siteWorkspacesAccountLink),
       invoke(pick.siteAgentConnectionsList, overrides.siteAgentConnectionsList),
       invoke(pick.siteAttentionGet, overrides.siteAttentionGet),

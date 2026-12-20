@@ -14504,9 +14504,9 @@ func (s *Server) handleSiteCapturedMessagesListRequest(args [1]string, argsEscap
 // handleSiteConfirmationRequestsCreateRequest handles SiteConfirmationRequests_create operation.
 //
 // Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation request of
-// a contact does: `confirmed` (200) when the address already holds a Confirmation, 409
-// `confirmation_email_required` while the confirmation email is not set up, 409 naming an opt-out of
-// everything or a Suppression, 429 past 3 emails to the address in 24 hours.
+// a contact does: the outcome `alreadyConfirmed` when the address already holds a Confirmation (a 200
+// like `sent`), 409 `confirmation_email_required` while the confirmation email is not set up, 409
+// naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24 hours.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14643,7 +14643,7 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 
 	var rawBody []byte
 
-	var response SiteConfirmationRequestsCreateRes
+	var response *ConfirmationRequestResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -14669,7 +14669,7 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 		type (
 			Request  = struct{}
 			Params   = SiteConfirmationRequestsCreateParams
-			Response = SiteConfirmationRequestsCreateRes
+			Response = *ConfirmationRequestResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -26656,30 +26656,29 @@ func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped
 	}
 }
 
-// handleSiteEngagementTrackingCreateRequest handles SiteEngagementTracking_create operation.
+// handleSiteEngagementTrackingGrantsCreateRequest handles SiteEngagementTrackingGrants_create operation.
 //
-// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
-// contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
-// `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
+// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
+// Destinations, as `manual`, now. It is refused with a conflict over a standing `denied`: only the
+// person can lift a refusal. 400 when the Destination is not the contact's.
 //
-// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants
+func (s *Server) handleSiteEngagementTrackingGrantsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEngagementTracking_create"),
+		otelogen.OperationID("SiteEngagementTrackingGrants_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingCreateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingGrantsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -26734,15 +26733,15 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEngagementTrackingCreateOperation,
-			ID:   "SiteEngagementTracking_create",
+			Name: SiteEngagementTrackingGrantsCreateOperation,
+			ID:   "SiteEngagementTrackingGrants_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingCreateOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingGrantsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -26784,7 +26783,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 			return
 		}
 	}
-	params, err := decodeSiteEngagementTrackingCreateParams(args, argsEscaped, r)
+	params, err := decodeSiteEngagementTrackingGrantsCreateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -26797,7 +26796,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteEngagementTrackingCreateRequest(r)
+	request, rawBody, close, err := s.decodeSiteEngagementTrackingGrantsCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -26818,9 +26817,9 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEngagementTrackingCreateOperation,
+			OperationName:    SiteEngagementTrackingGrantsCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEngagementTracking_create",
+			OperationID:      "SiteEngagementTrackingGrants_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -26839,7 +26838,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 
 		type (
 			Request  = *SiteRecordEngagementTrackingInput
-			Params   = SiteEngagementTrackingCreateParams
+			Params   = SiteEngagementTrackingGrantsCreateParams
 			Response = *EngagementTrackingObservationResult
 		)
 		response, err = middleware.HookMiddleware[
@@ -26849,14 +26848,14 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		](
 			m,
 			mreq,
-			unpackSiteEngagementTrackingCreateParams,
+			unpackSiteEngagementTrackingGrantsCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEngagementTrackingCreate(ctx, request, params)
+				response, err = s.h.SiteEngagementTrackingGrantsCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteEngagementTrackingCreate(ctx, request, params)
+		response, err = s.h.SiteEngagementTrackingGrantsCreate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -26875,7 +26874,234 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		return
 	}
 
-	if err := encodeSiteEngagementTrackingCreateResponse(response, w, span); err != nil {
+	if err := encodeSiteEngagementTrackingGrantsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteEngagementTrackingRefusalsCreateRequest handles SiteEngagementTrackingRefusals_create operation.
+//
+// Record a refusal of tracking the person made to you (by phone, by reply) for one of the contact's
+// Destinations, as `manual`, now. It always applies and is kept in the immutable
+// `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals
+func (s *Server) handleSiteEngagementTrackingRefusalsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEngagementTrackingRefusals_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingRefusalsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteEngagementTrackingRefusalsCreateOperation,
+			ID:   "SiteEngagementTrackingRefusals_create",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingRefusalsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteEngagementTrackingRefusalsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteEngagementTrackingRefusalsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *EngagementTrackingObservationResult
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteEngagementTrackingRefusalsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteEngagementTrackingRefusals_create",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "contactId",
+					In:   "path",
+				}: params.ContactId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteRecordEngagementTrackingInput
+			Params   = SiteEngagementTrackingRefusalsCreateParams
+			Response = *EngagementTrackingObservationResult
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteEngagementTrackingRefusalsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteEngagementTrackingRefusalsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteEngagementTrackingRefusalsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteEngagementTrackingRefusalsCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -45996,17 +46222,17 @@ func (s *Server) handleSitePublicJoinLinksLookupRequest(args [1]string, argsEsca
 //
 // Grant Engagement tracking for the Destination with fresh proof.
 //
-// POST /preferences/{token}/tracking-grants
+// POST /preferences/{token}/engagement-tracking-grants
 func (s *Server) handleSitePublicPreferencesGrantTrackingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/preferences/{token}/tracking-grants"
+	r.Pattern = "/preferences/{token}/engagement-tracking-grants"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicPreferences_grantTracking"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/preferences/{token}/tracking-grants"),
+		semconv.HTTPRouteKey.String("/preferences/{token}/engagement-tracking-grants"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -46489,17 +46715,17 @@ func (s *Server) handleSitePublicPreferencesReadRequest(args [1]string, argsEsca
 //
 // Refuse Engagement tracking for the Destination from a link of any age.
 //
-// POST /preferences/{token}/tracking-refusals
+// POST /preferences/{token}/engagement-tracking-refusals
 func (s *Server) handleSitePublicPreferencesRefuseTrackingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/preferences/{token}/tracking-refusals"
+	r.Pattern = "/preferences/{token}/engagement-tracking-refusals"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicPreferences_refuseTracking"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/preferences/{token}/tracking-refusals"),
+		semconv.HTTPRouteKey.String("/preferences/{token}/engagement-tracking-refusals"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)

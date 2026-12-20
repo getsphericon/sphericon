@@ -19356,13 +19356,13 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// SiteEngagementTrackingCreateParams is parameters of SiteEngagementTracking_create operation.
-type SiteEngagementTrackingCreateParams struct {
+// SiteEngagementTrackingGrantsCreateParams is parameters of SiteEngagementTrackingGrants_create operation.
+type SiteEngagementTrackingGrantsCreateParams struct {
 	WorkspaceId EntityId
 	ContactId   EntityId
 }
 
-func unpackSiteEngagementTrackingCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingCreateParams) {
+func unpackSiteEngagementTrackingGrantsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingGrantsCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -19380,7 +19380,155 @@ func unpackSiteEngagementTrackingCreateParams(packed middleware.Parameters) (par
 	return params
 }
 
-func decodeSiteEngagementTrackingCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingCreateParams, _ error) {
+func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingGrantsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: contactId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "contactId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotContactIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContactIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "contactId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteEngagementTrackingRefusalsCreateParams is parameters of SiteEngagementTrackingRefusals_create operation.
+type SiteEngagementTrackingRefusalsCreateParams struct {
+	WorkspaceId EntityId
+	ContactId   EntityId
+}
+
+func unpackSiteEngagementTrackingRefusalsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingRefusalsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "contactId",
+			In:   "path",
+		}
+		params.ContactId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEngagementTrackingRefusalsCreateParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

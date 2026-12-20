@@ -65,20 +65,20 @@ class ConfirmationRequestResult implements AdditionalDataHolder, BackedModel, Pa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(ConfirmationRequestStatus::class)),
+            'outcome' => fn(ParseNode $n) => $o->setOutcome($n->getEnumValue(ConfirmationRequestOutcome::class)),
         ];
     }
 
     /**
-     * Gets the status property value. Whether a confirmation email is on its way or the address is confirmed already
-     * @return ConfirmationRequestStatus|null
+     * Gets the outcome property value. Whether a confirmation email is on its way or the address is confirmed already
+     * @return ConfirmationRequestOutcome|null
     */
-    public function getStatus(): ?ConfirmationRequestStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof ConfirmationRequestStatus) {
+    public function getOutcome(): ?ConfirmationRequestOutcome {
+        $val = $this->getBackingStore()->get('outcome');
+        if (is_null($val) || $val instanceof ConfirmationRequestOutcome) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'outcome'");
     }
 
     /**
@@ -86,7 +86,7 @@ class ConfirmationRequestResult implements AdditionalDataHolder, BackedModel, Pa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('status', $this->getStatus());
+        $writer->writeEnumValue('outcome', $this->getOutcome());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -107,11 +107,11 @@ class ConfirmationRequestResult implements AdditionalDataHolder, BackedModel, Pa
     }
 
     /**
-     * Sets the status property value. Whether a confirmation email is on its way or the address is confirmed already
-     * @param ConfirmationRequestStatus|null $value Value to set for the status property.
+     * Sets the outcome property value. Whether a confirmation email is on its way or the address is confirmed already
+     * @param ConfirmationRequestOutcome|null $value Value to set for the outcome property.
     */
-    public function setStatus(?ConfirmationRequestStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
+    public function setOutcome(?ConfirmationRequestOutcome $value): void {
+        $this->getBackingStore()->set('outcome', $value);
     }
 
 }

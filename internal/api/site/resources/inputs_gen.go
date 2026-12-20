@@ -947,7 +947,7 @@ func (c *InputsImpl) EngagementTrackingByMember(source *site.SiteRecordEngagemen
 	if source != nil {
 		engagementtrackingMemberInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingMemberInput.Destination = (*source).Destination
-		engagementtrackingMemberInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingMemberInput.State: ignore
 	}
 	return engagementtrackingMemberInput
 }

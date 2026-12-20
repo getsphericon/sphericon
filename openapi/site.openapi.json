@@ -4056,6 +4056,136 @@
         "x-rate-limit": "human"
       }
     },
+    "/preferences/{token}/engagement-tracking-grants": {
+      "post": {
+        "operationId": "SitePublicPreferences_grantTracking",
+        "description": "Grant Engagement tracking for the Destination with fresh proof.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePreferenceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Consent"],
+        "security": [{}],
+        "x-rate-limit": "human"
+      }
+    },
+    "/preferences/{token}/engagement-tracking-refusals": {
+      "post": {
+        "operationId": "SitePublicPreferences_refuseTracking",
+        "description": "Refuse Engagement tracking for the Destination from a link of any age.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePreferenceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Consent"],
+        "security": [{}],
+        "x-rate-limit": "human"
+      }
+    },
     "/preferences/{token}/fresh-links": {
       "post": {
         "operationId": "SitePublicPreferences_requestFreshLink",
@@ -4267,136 +4397,6 @@
             }
           }
         },
-        "security": [{}],
-        "x-rate-limit": "human"
-      }
-    },
-    "/preferences/{token}/tracking-grants": {
-      "post": {
-        "operationId": "SitePublicPreferences_grantTracking",
-        "description": "Grant Engagement tracking for the Destination with fresh proof.",
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SitePreferenceResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Consent"],
-        "security": [{}],
-        "x-rate-limit": "human"
-      }
-    },
-    "/preferences/{token}/tracking-refusals": {
-      "post": {
-        "operationId": "SitePublicPreferences_refuseTracking",
-        "description": "Refuse Engagement tracking for the Destination from a link of any age.",
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SitePreferenceResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Consent"],
         "security": [{}],
         "x-rate-limit": "human"
       }
@@ -13185,7 +13185,7 @@
     "/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests": {
       "post": {
         "operationId": "SiteConfirmationRequests_create",
-        "description": "Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation\nrequest of a contact does: `confirmed` (200) when the address already\nholds a Confirmation, 409 `confirmation_email_required` while the confirmation email is not set\nup, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24\nhours.",
+        "description": "Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation\nrequest of a contact does: the outcome `alreadyConfirmed` when the address already\nholds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set\nup, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24\nhours.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -13207,16 +13207,6 @@
         "responses": {
           "200": {
             "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConfirmationRequestResult"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "The request has been accepted for processing, but processing has not yet completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13336,10 +13326,92 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking": {
+    "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants": {
       "post": {
-        "operationId": "SiteEngagementTracking_create",
-        "description": "Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of\nthe contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the\nimmutable `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over\na standing `denied`: only the person can lift a refusal. 400 when the Destination is not the\ncontact's.",
+        "operationId": "SiteEngagementTrackingGrants_create",
+        "description": "Record a grant of tracking the person made to you (by phone, by reply) for one of the\ncontact's Destinations, as `manual`, now. It is refused with a conflict over a standing\n`denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementTrackingObservationResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site engagement tracking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteRecordEngagementTrackingInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals": {
+      "post": {
+        "operationId": "SiteEngagementTrackingRefusals_create",
+        "description": "Record a refusal of tracking the person made to you (by phone, by reply) for one of the\ncontact's Destinations, as `manual`, now. It always applies and is kept in the immutable\n`<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -30581,26 +30653,26 @@
         "enum": ["double_opt_in", "keyword", "imported", "grandfathered", "carried"],
         "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
       },
+      "ConfirmationRequestOutcome": {
+        "type": "string",
+        "enum": ["sent", "alreadyConfirmed"],
+        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)"
+      },
       "ConfirmationRequestResult": {
         "type": "object",
-        "required": ["status"],
+        "required": ["outcome"],
         "properties": {
-          "status": {
-            "$ref": "#/components/schemas/ConfirmationRequestStatus",
+          "outcome": {
+            "$ref": "#/components/schemas/ConfirmationRequestOutcome",
             "description": "Whether a confirmation email is on its way or the address is confirmed already"
           }
         },
         "description": "The answer to a Confirmation request",
         "examples": [
           {
-            "status": "accepted"
+            "outcome": "sent"
           }
         ]
-      },
-      "ConfirmationRequestStatus": {
-        "type": "string",
-        "enum": ["accepted", "confirmed"],
-        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
       },
       "ConnectionAccountBalance": {
         "type": "object",
@@ -53473,7 +53545,7 @@
       },
       "SiteRecordEngagementTrackingInput": {
         "type": "object",
-        "required": ["channel", "destination", "state"],
+        "required": ["channel", "destination"],
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/EngagementTrackingChannel",
@@ -53483,13 +53555,9 @@
             "type": "string",
             "maxLength": 320,
             "description": "The contact's Destination that consented or refused: its email address on `email`, its phone on `sms`, the Telegram user id of one of its chats on `telegram`"
-          },
-          "state": {
-            "$ref": "#/components/schemas/EngagementTrackingState",
-            "description": "Whether the person agreed to have their opens and clicks tracked, or refused"
           }
         },
-        "description": "An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`",
+        "description": "An Engagement tracking grant or refusal a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to",
         "additionalProperties": false
       },
       "SiteRecoveryCodes": {

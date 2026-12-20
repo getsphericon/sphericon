@@ -552,16 +552,16 @@ type EmailsSendParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
-// EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
-type EngagementTrackingCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
 // EngagementTrackingGetParams is parameters of EngagementTracking_get operation.
 type EngagementTrackingGetParams struct {
 	// The id of the engagement tracking consent.
 	EngagementTrackingConsentId EntityId
+}
+
+// EngagementTrackingGrantsCreateParams is parameters of EngagementTrackingGrants_create operation.
+type EngagementTrackingGrantsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // EngagementTrackingListParams is parameters of EngagementTracking_list operation.
@@ -570,6 +570,12 @@ type EngagementTrackingListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
+type EngagementTrackingRefusalsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // EnrollmentsGetParams is parameters of Enrollments_get operation.

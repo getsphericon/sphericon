@@ -993,15 +993,15 @@ export const zConfirmationEventProperties = z.object({
 });
 
 /**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
  */
-export const zConfirmationRequestStatus = z.enum(['accepted', 'confirmed']);
+export const zConfirmationRequestOutcome = z.enum(['sent', 'alreadyConfirmed']);
 
 /**
  * The answer to a Confirmation request
  */
 export const zConfirmationRequestResult = z.object({
-  status: zConfirmationRequestStatus
+  outcome: zConfirmationRequestOutcome
 });
 
 export const zConnectionAccountBalance = z.object({
@@ -6332,12 +6332,11 @@ export const zSitePublicationDecision = z.enum([
 ]);
 
 /**
- * An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`
+ * An Engagement tracking grant or refusal a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to
  */
 export const zSiteRecordEngagementTrackingInput = z.strictObject({
   channel: zEngagementTrackingChannel,
-  destination: z.string().max(320),
-  state: zEngagementTrackingState
+  destination: z.string().max(320)
 });
 
 /**
@@ -14896,6 +14895,24 @@ export const zSitePublicPreferencesRequestConfirmationPath = z.object({
  */
 export const zSitePublicPreferencesRequestConfirmationResponse = zSitePreferenceResult;
 
+export const zSitePublicPreferencesGrantTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesGrantTrackingResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesRefuseTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesRefuseTrackingResponse = zSitePreferenceResult;
+
 export const zSitePublicPreferencesRequestFreshLinkPath = z.object({
   token: z.string()
 });
@@ -14926,24 +14943,6 @@ export const zSitePublicPreferencesReturnToSourcePath = z.object({
  * The request has succeeded.
  */
 export const zSitePublicPreferencesReturnToSourceResponse = zSitePreferenceResult;
-
-export const zSitePublicPreferencesGrantTrackingPath = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSitePublicPreferencesGrantTrackingResponse = zSitePreferenceResult;
-
-export const zSitePublicPreferencesRefuseTrackingPath = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSitePublicPreferencesRefuseTrackingResponse = zSitePreferenceResult;
 
 /**
  * There is no content to send for this request, but the headers may be useful.
@@ -16269,9 +16268,9 @@ export const zSiteContactConsentsGetPath = z.object({
  */
 export const zSiteContactConsentsGetResponse = zContactConsent;
 
-export const zSiteEngagementTrackingCreateBody = zSiteRecordEngagementTrackingInput;
+export const zSiteEngagementTrackingGrantsCreateBody = zSiteRecordEngagementTrackingInput;
 
-export const zSiteEngagementTrackingCreatePath = z.object({
+export const zSiteEngagementTrackingGrantsCreatePath = z.object({
   workspaceId: zEntityId,
   contactId: zEntityId
 });
@@ -16279,7 +16278,19 @@ export const zSiteEngagementTrackingCreatePath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteEngagementTrackingCreateResponse = zEngagementTrackingObservationResult;
+export const zSiteEngagementTrackingGrantsCreateResponse = zEngagementTrackingObservationResult;
+
+export const zSiteEngagementTrackingRefusalsCreateBody = zSiteRecordEngagementTrackingInput;
+
+export const zSiteEngagementTrackingRefusalsCreatePath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEngagementTrackingRefusalsCreateResponse = zEngagementTrackingObservationResult;
 
 export const zSiteContactOptOutsCreateBody = zContactOptOutInput;
 

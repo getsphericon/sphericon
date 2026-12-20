@@ -4312,24 +4312,24 @@ export const ConfirmationProvenance = {
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
 /**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export const ConfirmationRequestOutcome = { SENT: 'sent', ALREADY_CONFIRMED: 'alreadyConfirmed' } as const;
+
+/**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
+
+/**
  * The answer to a Confirmation request
  */
 export type ConfirmationRequestResult = {
   /**
    * Whether a confirmation email is on its way or the address is confirmed already
    */
-  status: ConfirmationRequestStatus;
+  outcome: ConfirmationRequestOutcome;
 };
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'confirmed' } as const;
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
 /**
  * A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one
@@ -13131,7 +13131,7 @@ export type RateTriple = {
 };
 
 /**
- * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+ * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
  */
 export type RecordEngagementTrackingInput = {
   /**
@@ -13142,10 +13142,6 @@ export type RecordEngagementTrackingInput = {
    * The Destination that consented or refused: an email address on `email`, a phone number with its country code on `sms`, the Telegram user id a chat's Binding names on `telegram`
    */
   destination: string;
-  /**
-   * Whether the person agreed to have their opens and clicks tracked, or refused
-   */
-  state: EngagementTrackingState;
   /**
    * When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
    */
@@ -21655,10 +21651,6 @@ export type ConfirmationRequestsCreateResponses = {
    * The request has succeeded.
    */
   200: ConfirmationRequestResult;
-  /**
-   * The request has been accepted for processing, but processing has not yet completed.
-   */
-  202: ConfirmationRequestResult;
 };
 
 export type ConfirmationRequestsCreateResponse = ConfirmationRequestsCreateResponses[keyof ConfirmationRequestsCreateResponses];
@@ -22131,38 +22123,6 @@ export type EngagementTrackingListResponses = {
 
 export type EngagementTrackingListResponse = EngagementTrackingListResponses[keyof EngagementTrackingListResponses];
 
-export type EngagementTrackingCreateData = {
-  body: RecordEngagementTrackingInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/engagement-tracking-consents';
-};
-
-export type EngagementTrackingCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EngagementTrackingCreateError = EngagementTrackingCreateErrors[keyof EngagementTrackingCreateErrors];
-
-export type EngagementTrackingCreateResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: RecordedEngagementTrackingConsent;
-};
-
-export type EngagementTrackingCreateResponse = EngagementTrackingCreateResponses[keyof EngagementTrackingCreateResponses];
-
 export type EngagementTrackingGetData = {
   body?: never;
   path: {
@@ -22193,6 +22153,70 @@ export type EngagementTrackingGetResponses = {
 };
 
 export type EngagementTrackingGetResponse = EngagementTrackingGetResponses[keyof EngagementTrackingGetResponses];
+
+export type EngagementTrackingGrantsCreateData = {
+  body: RecordEngagementTrackingInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/engagement-tracking-grants';
+};
+
+export type EngagementTrackingGrantsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EngagementTrackingGrantsCreateError = EngagementTrackingGrantsCreateErrors[keyof EngagementTrackingGrantsCreateErrors];
+
+export type EngagementTrackingGrantsCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: RecordedEngagementTrackingConsent;
+};
+
+export type EngagementTrackingGrantsCreateResponse = EngagementTrackingGrantsCreateResponses[keyof EngagementTrackingGrantsCreateResponses];
+
+export type EngagementTrackingRefusalsCreateData = {
+  body: RecordEngagementTrackingInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/engagement-tracking-refusals';
+};
+
+export type EngagementTrackingRefusalsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EngagementTrackingRefusalsCreateError = EngagementTrackingRefusalsCreateErrors[keyof EngagementTrackingRefusalsCreateErrors];
+
+export type EngagementTrackingRefusalsCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: RecordedEngagementTrackingConsent;
+};
+
+export type EngagementTrackingRefusalsCreateResponse = EngagementTrackingRefusalsCreateResponses[keyof EngagementTrackingRefusalsCreateResponses];
 
 export type EventsCreateData = {
   body: RecordEventsInput;

@@ -28,6 +28,8 @@ import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
 import com.sphericon.generated.destinations.DestinationsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
+import com.sphericon.generated.engagementtrackinggrants.EngagementTrackingGrantsRequestBuilder;
+import com.sphericon.generated.engagementtrackingrefusals.EngagementTrackingRefusalsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
@@ -162,6 +164,22 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public EngagementTrackingConsentsRequestBuilder engagementTrackingConsents() {
         return new EngagementTrackingConsentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The engagementTrackingGrants property
+     * @return a {@link EngagementTrackingGrantsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EngagementTrackingGrantsRequestBuilder engagementTrackingGrants() {
+        return new EngagementTrackingGrantsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The engagementTrackingRefusals property
+     * @return a {@link EngagementTrackingRefusalsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EngagementTrackingRefusalsRequestBuilder engagementTrackingRefusals() {
+        return new EngagementTrackingRefusalsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The events property

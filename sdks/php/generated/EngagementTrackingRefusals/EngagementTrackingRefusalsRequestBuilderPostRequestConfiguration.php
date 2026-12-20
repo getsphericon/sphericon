@@ -1,6 +1,6 @@
 <?php
 
-namespace Sphericon\Generated\EngagementTrackingConsents;
+namespace Sphericon\Generated\EngagementTrackingRefusals;
 
 use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
 use Microsoft\Kiota\Abstractions\RequestOption;
@@ -8,10 +8,10 @@ use Microsoft\Kiota\Abstractions\RequestOption;
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
 */
-class EngagementTrackingConsentsRequestBuilderPostRequestConfiguration extends BaseRequestConfiguration 
+class EngagementTrackingRefusalsRequestBuilderPostRequestConfiguration extends BaseRequestConfiguration 
 {
     /**
-     * Instantiates a new EngagementTrackingConsentsRequestBuilderPostRequestConfiguration and sets the default values.
+     * Instantiates a new EngagementTrackingRefusalsRequestBuilderPostRequestConfiguration and sets the default values.
      * @param array<string, array<string>|string>|null $headers Request headers
      * @param array<RequestOption>|null $options Request options
     */

@@ -21,6 +21,8 @@ using Sphericon.Generated.CustomFields;
 using Sphericon.Generated.Destinations;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
+using Sphericon.Generated.EngagementTrackingGrants;
+using Sphericon.Generated.EngagementTrackingRefusals;
 using Sphericon.Generated.Events;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
@@ -118,6 +120,16 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder EngagementTrackingConsents
         {
             get => new global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The engagementTrackingGrants property</summary>
+        public global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder EngagementTrackingGrants
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The engagementTrackingRefusals property</summary>
+        public global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder EngagementTrackingRefusals
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The events property</summary>
         public global::Sphericon.Generated.Events.EventsRequestBuilder Events

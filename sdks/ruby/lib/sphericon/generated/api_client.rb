@@ -19,6 +19,8 @@ require_relative "./custom_fields/custom_fields_request_builder"
 require_relative "./destinations/destinations_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
+require_relative "./engagement_tracking_grants/engagement_tracking_grants_request_builder"
+require_relative "./engagement_tracking_refusals/engagement_tracking_refusals_request_builder"
 require_relative "./events/events_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
@@ -109,6 +111,16 @@ module Sphericon
       # The engagementTrackingConsents property
       def engagement_tracking_consents
         Sphericon::Generated::EngagementTrackingConsents::EngagementTrackingConsentsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The engagementTrackingGrants property
+      def engagement_tracking_grants
+        Sphericon::Generated::EngagementTrackingGrants::EngagementTrackingGrantsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The engagementTrackingRefusals property
+      def engagement_tracking_refusals
+        Sphericon::Generated::EngagementTrackingRefusals::EngagementTrackingRefusalsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The events property

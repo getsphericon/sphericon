@@ -331,7 +331,9 @@ type Inputs interface {
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
-	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120).
+	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
+	// state is the operation's, a grant or a refusal, which the handler assigns.
+	// goverter:ignore State
 	EngagementTrackingByMember(source *siteapi.SiteRecordEngagementTrackingInput) engagementtracking.MemberInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source siteapi.EngagementTrackingChannel) channels.Channel
