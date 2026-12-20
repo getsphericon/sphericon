@@ -121,7 +121,6 @@ var Kinds = map[string]Kind{
 	"SendCapLimiter":                {Table: "send_cap_limiters", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"SendingDomain":                 {Table: "sending_domains", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true}},
 	"SendingDomainEnvelope":         {Table: "sending_domain_envelopes", Kind: schema.Kind{WorkspaceOwned: true}},
-	"SendingSetupSubmission":        {Table: "sending_setup_submissions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"SendingWindow":                 {Table: "sending_windows", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ServiceCredential":             {Table: "service_credentials", Kind: schema.Kind{}},
 	"SignUpSetting":                 {Table: "sign_up_setting", Kind: schema.Kind{}},

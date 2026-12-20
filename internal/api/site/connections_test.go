@@ -26,7 +26,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 	names := []siteapi.Name{"Production account", "Testing account"}
 	createdIDs := make([]siteapi.EntityId, 0, len(names))
 	for _, name := range names {
-		created, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		created, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 			ProviderId:    "vonage",
 			Name:          name,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
@@ -86,7 +86,7 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},

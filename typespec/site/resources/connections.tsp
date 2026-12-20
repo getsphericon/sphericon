@@ -54,14 +54,14 @@ namespace SiteConnections {
       }
     | Problem;
 
-  /** Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. */
+  /** Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved together or not at all. */
   @createsResource(ConnectionResource)
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op create(
     ...ResourceCollectionParameters<ConnectionResource>,
-    @body body: CreateConnectionInput,
+    @body body: SiteCreateConnectionInput,
   ):
     | {
         @statusCode statusCode: 201;
@@ -134,6 +134,15 @@ namespace SiteConnections {
   op senderOptions(
     ...ResourceParameters<ConnectionResource>,
     @body body: ConnectionOptionsInput,
+  ): ConnectionOptionsPage | Problem;
+
+  /** Read the sender choices the given access would offer, before any account is saved: nothing is stored. */
+  @route("/workspaces/{workspaceId}/connection-previews/sender-options")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op previewSenderOptions(
+    @path workspaceId: EntityId,
+    @body body: PreviewSenderOptionsInput,
   ): ConnectionOptionsPage | Problem;
 
   /** Remove an unused Connection and its authorization. */
@@ -396,175 +405,54 @@ namespace SiteConnections {
   ): NoContentResponse | Problem;
 }
 
-/** The opaque ID minted by the console for one sending setup submission. */
-@format("uuid")
-scalar SendingSetupSubmissionID extends string;
-
-enum SendingSetupOperation {
-  account: "account",
-  sender: "sender",
-  knownSender: "knownSender",
+/** The access of an account that is not saved yet, and what to look up with it. */
+model PreviewSenderOptionsInput {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: ConnectionOptionsInput;
 }
 
-model SendingSetupMissing {
-  state: "missing";
-}
-model SendingSetupPending {
-  state: "pending";
-  connectionId?: EntityId;
-}
-model SendingSetupRetryable {
-  state: "retryable";
-  connectionId?: EntityId;
-}
-model SendingSetupSaved {
-  state: "saved";
-  connectionId: EntityId;
-}
-model SendingSetupRejected {
-  state: "rejected";
-}
-model SendingSetupExpired {
-  state: "expired";
-}
-model SendingSetupConnected {
-  state: "connected";
-  connectionId: EntityId;
-  senderId: EntityId;
-}
-model SendingSetupSenderRequired {
-  state: "senderRequired";
-  connectionId: EntityId;
-
-  /** Safe field reasons from a refused sender setup. */
-  errors: Record<string[]>;
-}
-model SendingSetupUnconfirmed {
-  state: "unconfirmed";
-  connectionId: EntityId;
-}
-
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "state" })
-union SendingSetupOutcome {
-  missing: SendingSetupMissing,
-  pending: SendingSetupPending,
-  retryable: SendingSetupRetryable,
-  saved: SendingSetupSaved,
-  rejected: SendingSetupRejected,
-  expired: SendingSetupExpired,
-  connected: SendingSetupConnected,
-  senderRequired: SendingSetupSenderRequired,
-  unconfirmed: SendingSetupUnconfirmed,
-}
-
-model CreateAccountSetupInput {
-  submissionId: SendingSetupSubmissionID;
-  ...CreateConnectionInput;
-}
-
-model CreateSenderSetupInput {
-  submissionId: SendingSetupSubmissionID;
-  sender: SiteCreateIntegrationInput;
-}
-
-model SetupSmtpSenderConfig is OmitProperties<
+model FirstSenderSmtpConfig is OmitProperties<
   SiteConnectedSmtpConfigInput,
   "connectionId"
 >;
-model SetupSesSenderConfig is OmitProperties<
+model FirstSenderSesConfig is OmitProperties<
   SiteConnectedSesConfigInput,
   "connectionId"
 >;
-model SetupSmsSenderConfig is OmitProperties<
+model FirstSenderSmsConfig is OmitProperties<
   ConnectedSmsConfigInput,
   "connectionId"
 >;
-model SetupTelegramSenderConfig is OmitProperties<
+model FirstSenderTelegramConfig is OmitProperties<
   ConnectedTelegramConfigInput,
   "connectionId"
 >;
+model FirstSenderGenericConfig is OmitProperties<
+  SiteGenericConfigInput,
+  "connectionId"
+>;
 
-/** A sender whose Connection will be supplied by this submission. */
+/** A sender whose Connection is the one being created with it. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union KnownSenderConfigInput {
-  connectedSmtp: SetupSmtpSenderConfig,
-  connectedSes: SetupSesSenderConfig,
-  connectedSms: SetupSmsSenderConfig,
-  connectedTelegram: SetupTelegramSenderConfig,
+union FirstSenderConfigInput {
+  connectedSmtp: FirstSenderSmtpConfig,
+  connectedSes: FirstSenderSesConfig,
+  connectedSms: FirstSenderSmsConfig,
+  connectedTelegram: FirstSenderTelegramConfig,
+  generic: FirstSenderGenericConfig,
 }
 
-model KnownSenderSetupInput {
+/** The first sender of a new account: a sender whose Connection is the account the request creates. */
+model FirstSenderInput {
   ...OmitProperties<SiteCreateIntegrationInput, "config" | "inbound">;
-  config: KnownSenderConfigInput;
+  config: FirstSenderConfigInput;
 }
 
-model CreateKnownSenderSetupInput {
-  ...CreateAccountSetupInput;
-  sender: KnownSenderSetupInput;
-}
-
-@tag("Site Sending Setup")
-namespace SiteSendingSetup {
-  /** Save one account for a sender whose choices require authorization first. */
-  @route("/workspaces/{workspaceId}/sending-setup/account-submissions")
-  @post
-  @requiresPermissions(#[Permission.integrationsManage])
-  op createAccount(
-    @path workspaceId: EntityId,
-    @body body: CreateAccountSetupInput,
-  ): SendingSetupOutcome | Problem;
-
-  /** Save a sender on an existing Connection. */
-  @route("/workspaces/{workspaceId}/sending-setup/sender-submissions")
-  @post
-  @requiresPermissions(#[Permission.integrationsManage])
-  op createSender(
-    @path workspaceId: EntityId,
-    @body body: CreateSenderSetupInput,
-  ): SendingSetupOutcome | Problem;
-
-  /** Save one account and its known first sender. */
-  @route("/workspaces/{workspaceId}/sending-setup/known-sender-submissions")
-  @post
-  @requiresPermissions(#[Permission.integrationsManage])
-  op createKnownSender(
-    @path workspaceId: EntityId,
-    @body body: CreateKnownSenderSetupInput,
-  ): SendingSetupOutcome | Problem;
-
-  /** Recover the outcome of a sending setup submission made by the current caller. */
-  @route("/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}")
-  @get
-  @requiresPermissions(#[Permission.integrationsManage])
-  op outcome(
-    @path workspaceId: EntityId,
-    @path operation: SendingSetupOperation,
-    @path submissionId: SendingSetupSubmissionID,
-  ): SendingSetupOutcome | Problem;
-}
-
-model SendingSetupRepairStatus {
-  /** The Connection has an unresolved sender setup attempt. */
-  required: boolean;
-}
-
-namespace SiteSendingSetup {
-  /** Find an unresolved sender setup on the exact saved Connection. */
-  @route("/workspaces/{workspaceId}/connections/{id}/setup-repair")
-  @get
-  @requiresPermissions(#[Permission.integrationsManage])
-  op repairStatus(...ResourceParameters<ConnectionResource>):
-    | SendingSetupRepairStatus
-    | Problem;
-
-  /** Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender. */
-  @route("/workspaces/{workspaceId}/connections/{id}/setup-repair")
-  @post
-  @requiresPermissions(#[Permission.integrationsManage])
-  op repair(
-    ...ResourceParameters<ConnectionResource>,
-    @body body: SiteCreateIntegrationInput,
-  ): SendingSetupOutcome | Problem;
+/** Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender. */
+model SiteCreateConnectionInput {
+  ...CreateConnectionInput;
+  sender?: FirstSenderInput;
 }
 
 /** Observable activity and configuration across the current connections of one service. */

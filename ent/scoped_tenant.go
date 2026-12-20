@@ -86,7 +86,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -511,19 +510,6 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.SendingDomain.Query().Where(sendingdomain.IDIn(ids...), sendingdomain.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("sending_domains: SendingDomain: %w", ErrNotInWorkspace)
-			}
-		}
-	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.SendingSetupSubmissionsIDs()...)
-		}
-		slices.Sort(ids)
-		ids = slices.Compact(ids)
-		if len(ids) > 0 {
-			if n, countErr := s.c.SendingSetupSubmission.Query().Where(sendingsetupsubmission.IDIn(ids...), sendingsetupsubmission.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("sending_setup_submissions: SendingSetupSubmission: %w", ErrNotInWorkspace)
 			}
 		}
 	}

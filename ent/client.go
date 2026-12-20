@@ -113,7 +113,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
@@ -347,8 +346,6 @@ type Client struct {
 	SendingDomain *SendingDomainClient
 	// SendingDomainEnvelope is the client for interacting with the SendingDomainEnvelope builders.
 	SendingDomainEnvelope *SendingDomainEnvelopeClient
-	// SendingSetupSubmission is the client for interacting with the SendingSetupSubmission builders.
-	SendingSetupSubmission *SendingSetupSubmissionClient
 	// SendingWindow is the client for interacting with the SendingWindow builders.
 	SendingWindow *SendingWindowClient
 	// ServiceCredential is the client for interacting with the ServiceCredential builders.
@@ -514,7 +511,6 @@ func (c *Client) init() {
 	c.SendCapLimiter = NewSendCapLimiterClient(c.config)
 	c.SendingDomain = NewSendingDomainClient(c.config)
 	c.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(c.config)
-	c.SendingSetupSubmission = NewSendingSetupSubmissionClient(c.config)
 	c.SendingWindow = NewSendingWindowClient(c.config)
 	c.ServiceCredential = NewServiceCredentialClient(c.config)
 	c.SignUpSetting = NewSignUpSettingClient(c.config)
@@ -733,7 +729,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
-		SendingSetupSubmission:        NewSendingSetupSubmissionClient(cfg),
 		SendingWindow:                 NewSendingWindowClient(cfg),
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignUpSetting:                 NewSignUpSettingClient(cfg),
@@ -879,7 +874,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
-		SendingSetupSubmission:        NewSendingSetupSubmissionClient(cfg),
 		SendingWindow:                 NewSendingWindowClient(cfg),
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignUpSetting:                 NewSignUpSettingClient(cfg),
@@ -962,13 +956,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingSetupSubmission, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.Topic, c.TrackedLink,
-		c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe,
-		c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
+		c.StartToken, c.StoreOrderEvent, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1003,13 +997,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingSetupSubmission, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.Topic, c.TrackedLink,
-		c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe,
-		c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
+		c.StartToken, c.StoreOrderEvent, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1214,8 +1208,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SendingDomain.mutate(ctx, m)
 	case *SendingDomainEnvelopeMutation:
 		return c.SendingDomainEnvelope.mutate(ctx, m)
-	case *SendingSetupSubmissionMutation:
-		return c.SendingSetupSubmission.mutate(ctx, m)
 	case *SendingWindowMutation:
 		return c.SendingWindow.mutate(ctx, m)
 	case *ServiceCredentialMutation:
@@ -18253,155 +18245,6 @@ func (c *SendingDomainEnvelopeClient) mutate(ctx context.Context, m *SendingDoma
 	}
 }
 
-// SendingSetupSubmissionClient is a client for the SendingSetupSubmission schema.
-type SendingSetupSubmissionClient struct {
-	config
-}
-
-// NewSendingSetupSubmissionClient returns a client for the SendingSetupSubmission from the given config.
-func NewSendingSetupSubmissionClient(c config) *SendingSetupSubmissionClient {
-	return &SendingSetupSubmissionClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `sendingsetupsubmission.Hooks(f(g(h())))`.
-func (c *SendingSetupSubmissionClient) Use(hooks ...Hook) {
-	c.hooks.SendingSetupSubmission = append(c.hooks.SendingSetupSubmission, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `sendingsetupsubmission.Intercept(f(g(h())))`.
-func (c *SendingSetupSubmissionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.SendingSetupSubmission = append(c.inters.SendingSetupSubmission, interceptors...)
-}
-
-// Create returns a builder for creating a SendingSetupSubmission entity.
-func (c *SendingSetupSubmissionClient) Create() *SendingSetupSubmissionCreate {
-	mutation := newSendingSetupSubmissionMutation(c.config, OpCreate)
-	return &SendingSetupSubmissionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of SendingSetupSubmission entities.
-func (c *SendingSetupSubmissionClient) CreateBulk(builders ...*SendingSetupSubmissionCreate) *SendingSetupSubmissionCreateBulk {
-	return &SendingSetupSubmissionCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *SendingSetupSubmissionClient) MapCreateBulk(slice any, setFunc func(*SendingSetupSubmissionCreate, int)) *SendingSetupSubmissionCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &SendingSetupSubmissionCreateBulk{err: fmt.Errorf("calling to SendingSetupSubmissionClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*SendingSetupSubmissionCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &SendingSetupSubmissionCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for SendingSetupSubmission.
-func (c *SendingSetupSubmissionClient) Update() *SendingSetupSubmissionUpdate {
-	mutation := newSendingSetupSubmissionMutation(c.config, OpUpdate)
-	return &SendingSetupSubmissionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *SendingSetupSubmissionClient) UpdateOne(_m *SendingSetupSubmission) *SendingSetupSubmissionUpdateOne {
-	mutation := newSendingSetupSubmissionMutation(c.config, OpUpdateOne, withSendingSetupSubmission(_m))
-	return &SendingSetupSubmissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *SendingSetupSubmissionClient) UpdateOneID(id int64) *SendingSetupSubmissionUpdateOne {
-	mutation := newSendingSetupSubmissionMutation(c.config, OpUpdateOne, withSendingSetupSubmissionID(id))
-	return &SendingSetupSubmissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for SendingSetupSubmission.
-func (c *SendingSetupSubmissionClient) Delete() *SendingSetupSubmissionDelete {
-	mutation := newSendingSetupSubmissionMutation(c.config, OpDelete)
-	return &SendingSetupSubmissionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *SendingSetupSubmissionClient) DeleteOne(_m *SendingSetupSubmission) *SendingSetupSubmissionDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SendingSetupSubmissionClient) DeleteOneID(id int64) *SendingSetupSubmissionDeleteOne {
-	builder := c.Delete().Where(sendingsetupsubmission.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &SendingSetupSubmissionDeleteOne{builder}
-}
-
-// Query returns a query builder for SendingSetupSubmission.
-func (c *SendingSetupSubmissionClient) Query() *SendingSetupSubmissionQuery {
-	return &SendingSetupSubmissionQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeSendingSetupSubmission},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a SendingSetupSubmission entity by its id.
-func (c *SendingSetupSubmissionClient) Get(ctx context.Context, id int64) (*SendingSetupSubmission, error) {
-	return c.Query().Where(sendingsetupsubmission.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *SendingSetupSubmissionClient) GetX(ctx context.Context, id int64) *SendingSetupSubmission {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a SendingSetupSubmission.
-func (c *SendingSetupSubmissionClient) QueryWorkspace(_m *SendingSetupSubmission) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(sendingsetupsubmission.Table, sendingsetupsubmission.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, sendingsetupsubmission.WorkspaceTable, sendingsetupsubmission.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *SendingSetupSubmissionClient) Hooks() []Hook {
-	return c.hooks.SendingSetupSubmission
-}
-
-// Interceptors returns the client interceptors.
-func (c *SendingSetupSubmissionClient) Interceptors() []Interceptor {
-	return c.inters.SendingSetupSubmission
-}
-
-func (c *SendingSetupSubmissionClient) mutate(ctx context.Context, m *SendingSetupSubmissionMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&SendingSetupSubmissionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&SendingSetupSubmissionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&SendingSetupSubmissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&SendingSetupSubmissionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown SendingSetupSubmission mutation op: %q", m.Op())
-	}
-}
-
 // SendingWindowClient is a client for the SendingWindow schema.
 type SendingWindowClient struct {
 	config
@@ -23312,22 +23155,6 @@ func (c *WorkspaceClient) QuerySendingDomains(_m *Workspace) *SendingDomainQuery
 	return query
 }
 
-// QuerySendingSetupSubmissions queries the sending_setup_submissions edge of a Workspace.
-func (c *WorkspaceClient) QuerySendingSetupSubmissions(_m *Workspace) *SendingSetupSubmissionQuery {
-	query := (&SendingSetupSubmissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(sendingsetupsubmission.Table, sendingsetupsubmission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SendingSetupSubmissionsTable, workspace.SendingSetupSubmissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryJoinDomains queries the join_domains edge of a Workspace.
 func (c *WorkspaceClient) QueryJoinDomains(_m *Workspace) *JoinDomainQuery {
 	query := (&JoinDomainClient{config: c.config}).Query()
@@ -24583,8 +24410,8 @@ type (
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
 		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingSetupSubmission, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
 		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
 		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
 		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
@@ -24613,8 +24440,8 @@ type (
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
 		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingSetupSubmission, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
 		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
 		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
 		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,

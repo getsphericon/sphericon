@@ -58,7 +58,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), connection.Name)
 
-	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderId:    "vonage",
 		Name:          "Unavailable account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},

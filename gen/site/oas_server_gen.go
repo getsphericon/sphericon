@@ -602,12 +602,13 @@ type Handler interface {
 	SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
 	// SiteConnectionsCreate implements SiteConnections_create operation.
 	//
-	// Save an account's authorization. The credentials are checked with the Provider first: a rejection
-	// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
-	// credentials does not stop the save.
+	// Save an account's authorization, with its first sender when the request names one. The credentials
+	// are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`,
+	// and a check that cannot answer about the credentials does not stop the save. The account and its
+	// sender are saved together or not at all.
 	//
 	// POST /workspaces/{workspaceId}/connections
-	SiteConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
+	SiteConnectionsCreate(ctx context.Context, req *SiteCreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
 	// SiteConnectionsDelete implements SiteConnections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
@@ -656,6 +657,13 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
 	SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
+	//
+	// Read the sender choices the given access would offer, before any account is saved: nothing is
+	// stored.
+	//
+	// POST /workspaces/{workspaceId}/connection-previews/sender-options
+	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
 	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
 	//
 	// Requeue a store order delivery that exhausted its processing retries.
@@ -1833,42 +1841,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
-	// SiteSendingSetupCreateAccount implements SiteSendingSetup_createAccount operation.
-	//
-	// Save one account for a sender whose choices require authorization first.
-	//
-	// POST /workspaces/{workspaceId}/sending-setup/account-submissions
-	SiteSendingSetupCreateAccount(ctx context.Context, req *CreateAccountSetupInput, params SiteSendingSetupCreateAccountParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupCreateKnownSender implements SiteSendingSetup_createKnownSender operation.
-	//
-	// Save one account and its known first sender.
-	//
-	// POST /workspaces/{workspaceId}/sending-setup/known-sender-submissions
-	SiteSendingSetupCreateKnownSender(ctx context.Context, req *CreateKnownSenderSetupInput, params SiteSendingSetupCreateKnownSenderParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupCreateSender implements SiteSendingSetup_createSender operation.
-	//
-	// Save a sender on an existing Connection.
-	//
-	// POST /workspaces/{workspaceId}/sending-setup/sender-submissions
-	SiteSendingSetupCreateSender(ctx context.Context, req *CreateSenderSetupInput, params SiteSendingSetupCreateSenderParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupOutcome implements SiteSendingSetup_outcome operation.
-	//
-	// Recover the outcome of a sending setup submission made by the current caller.
-	//
-	// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
-	SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupRepair implements SiteSendingSetup_repair operation.
-	//
-	// Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/setup-repair
-	SiteSendingSetupRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupRepairStatus implements SiteSendingSetup_repairStatus operation.
-	//
-	// Find an unresolved sender setup on the exact saved Connection.
-	//
-	// GET /workspaces/{workspaceId}/connections/{id}/setup-repair
-	SiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (*SendingSetupRepairStatus, error)
 	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.

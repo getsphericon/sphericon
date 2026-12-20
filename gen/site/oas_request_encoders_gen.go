@@ -361,7 +361,7 @@ func encodeSiteConnectionsCompleteOAuthRequest(
 }
 
 func encodeSiteConnectionsCreateRequest(
-	req *CreateConnectionInput,
+	req *SiteCreateConnectionInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -376,6 +376,20 @@ func encodeSiteConnectionsCreateRequest(
 
 func encodeSiteConnectionsPreviewCustomerImportRequest(
 	req *CustomerImportPageInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsPreviewSenderOptionsRequest(
+	req *PreviewSenderOptionsInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1222,62 +1236,6 @@ func encodeSiteSendingDomainsCreateRequest(
 
 func encodeSiteSendingDomainsUpdateRequest(
 	req *UpdateSiteSendingDomainInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSendingSetupCreateAccountRequest(
-	req *CreateAccountSetupInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSendingSetupCreateKnownSenderRequest(
-	req *CreateKnownSenderSetupInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSendingSetupCreateSenderRequest(
-	req *CreateSenderSetupInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSendingSetupRepairRequest(
-	req *SiteCreateIntegrationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

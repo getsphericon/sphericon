@@ -25,7 +25,7 @@ import {
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
-import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
+import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { useChannelLabels } from './useChannelLabels.ts'
@@ -184,7 +184,7 @@ function ProvidersTable({
               {canManage && !group.builtIn && (
                 <MenuItemLink
                   leftSection={<IconPlus size={16} />}
-                  to={connectRoute.to}
+                  to={newAccountRoute.to}
                   params={{ workspaceId, providerId: group.providerId }}
                 >
                   {t(($) => $.settings.sendingProviders.addNoun, {

@@ -2,12 +2,9 @@ package site_test
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"sync"
 	"testing"
-	"time"
-	"uuid"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -52,12 +49,6 @@ type callbackSMSProvider struct {
 	urls map[string]string
 	// answers is what the write answers for a sender; a sender with none is registered.
 	answers map[string]*integrationv1.ConfigureSMSCallbackResponse
-	// lostReply is the senders whose next write is applied and answers an error.
-	lostReply map[string]bool
-	// failedReads is the senders whose next read answers an error.
-	failedReads map[string]bool
-	// heldElsewhere is the senders something else holds the route of.
-	heldElsewhere map[string]bool
 }
 
 func newCallbackSMSProvider(id string) *callbackSMSProvider {
@@ -65,7 +56,6 @@ func newCallbackSMSProvider(id string) *callbackSMSProvider {
 		plainSMSProvider: plainSMSProvider{id},
 		urls:             map[string]string{},
 		answers:          map[string]*integrationv1.ConfigureSMSCallbackResponse{},
-		lostReply:        map[string]bool{}, failedReads: map[string]bool{}, heldElsewhere: map[string]bool{},
 	}
 }
 
@@ -96,33 +86,15 @@ func (p *callbackSMSProvider) ConfigureSMSCallback(_ context.Context, req *integ
 		return reply, nil
 	}
 	p.urls[from] = req.GetUrl()
-	if p.lostReply[from] {
-		delete(p.lostReply, from)
-		return nil, errors.New("reply lost")
-	}
 	return &integrationv1.ConfigureSMSCallbackResponse{Registered: true}, nil
 }
 
+// ReadSMSCallback answers what the Provider holds for the sender: the interface asks every adapter
+// that sets a callback to read one.
 func (p *callbackSMSProvider) ReadSMSCallback(_ context.Context, req *integrationv1.ReadSMSCallbackRequest) (*integrationv1.ReadSMSCallbackResponse, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	from := req.GetSettings()["from"]
-	if p.failedReads[from] {
-		delete(p.failedReads, from)
-		return nil, errors.New("read failed")
-	}
-	return &integrationv1.ReadSMSCallbackResponse{Url: p.urls[from], HeldElsewhere: p.heldElsewhere[from]}, nil
-}
-
-// fault arms what goes wrong for the sender: its next write loses its reply, its next read fails,
-// something else holds its route, or another address is set.
-func (p *callbackSMSProvider) fault(from string, loseReply, failRead, held bool, url string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.lostReply[from], p.failedReads[from], p.heldElsewhere[from] = loseReply, failRead, held
-	if url != "" {
-		p.urls[from] = url
-	}
+	return &integrationv1.ReadSMSCallbackResponse{Url: p.urls[req.GetSettings()["from"]]}, nil
 }
 
 // The senders go on the fixture Connections of Acme: the capable fake Provider takes the place of
@@ -149,15 +121,6 @@ func (f callbackSetupFixture) sender(connection siteapi.EntityId, from string) (
 			siteapi.ConnectedSmsConfigInput{ConnectionId: connection, Settings: siteapi.SmsSenderSettings{"from": from}},
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: f.workspace})
-}
-
-// hookURL is the hook URL of the sender a connected setup outcome made.
-func (f callbackSetupFixture) hookURL(t *testing.T, outcome *siteapi.SendingSetupOutcome) string {
-	t.Helper()
-	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	row, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: f.workspace, ID: outcome.OneOf.SendingSetupConnected.SenderId})
-	require.NoError(t, err)
-	return row.HookUrl
 }
 
 func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.CallbackSetup {
@@ -274,89 +237,4 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	details = testhelper.FieldDetails(problem.Errors)
 	require.Contains(t, details, "/config")
 	assert.Equal(t, "Fixture SMS vonage refused the callback setup", details["/config"][0])
-}
-
-// test writes: sender setup and repair through the Site API on a Provider that declares Callback
-// setup, whose reply is lost.
-func TestSiteSMSCallbackSetupRecoversALostReplyByReading(t *testing.T) {
-	capable := newCallbackSMSProvider(capableProvider)
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(capable))
-	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	account := capableAccount
-	ctx := t.Context()
-	post := siteapi.SiteSendingSetupCreateSenderParams{WorkspaceId: f.workspace}
-	repair := siteapi.SiteSendingSetupRepairParams{WorkspaceId: f.workspace, ID: account}
-	input := func(from string) *siteapi.CreateSenderSetupInput {
-		return &siteapi.CreateSenderSetupInput{
-			SubmissionId: siteapi.SendingSetupSubmissionID(uuid.New()),
-			Sender: siteapi.SiteCreateIntegrationInput{Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account, Settings: siteapi.SmsSenderSettings{"from": from}},
-			)}},
-		}
-	}
-
-	// A lost reply whose read shows our address connects the sender in the same request.
-	capable.fault("OURS", true, false, false, "")
-	ours, err := f.owner.SiteSendingSetupCreateSender(ctx, input("OURS"), post)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, ours.OneOf.Type)
-	oursHook := f.hookURL(t, ours)
-	assert.Equal(t, oursHook, capable.held("OURS"))
-
-	// A lost reply whose read fails leaves the sender unconfirmed, and a retry reads, never writes.
-	capable.fault("FAILED", true, true, false, "")
-	failed := input("FAILED")
-	outcome, err := f.owner.SiteSendingSetupCreateSender(ctx, failed, post)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	capable.fault("FAILED", false, true, false, "")
-	clock.Advance(time.Hour)
-	outcome, err = f.owner.SiteSendingSetupCreateSender(ctx, failed, post)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	capable.fault("FAILED", false, false, false, "")
-	clock.Advance(time.Hour)
-	outcome, err = f.owner.SiteSendingSetupCreateSender(ctx, failed, post)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	failedHook := f.hookURL(t, outcome)
-	assert.Equal(t, failedHook, capable.held("FAILED"))
-
-	// Another address, or a route held elsewhere, is never taken, and the repair leaves it.
-	for from, fault := range map[string]func(){
-		"MOVED": func() { capable.fault("MOVED", false, false, false, "https://example.com/sms") },
-		"HELD":  func() { capable.fault("HELD", false, false, true, "") },
-	} {
-		capable.fault(from, true, true, false, "")
-		moved := input(from)
-		outcome, err = f.owner.SiteSendingSetupCreateSender(ctx, moved, post)
-		require.NoError(t, err)
-		require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type, from)
-		fault()
-		held := capable.held(from)
-		outcome, err = f.owner.SiteSendingSetupRepair(ctx, &moved.Sender, repair)
-		require.NoError(t, err)
-		assert.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type, from)
-		assert.Equal(t, held, capable.held(from), from)
-	}
-
-	// The repair applies the address on a free sender.
-	capable.fault("FREE", true, true, false, "")
-	free := input("FREE")
-	outcome, err = f.owner.SiteSendingSetupCreateSender(ctx, free, post)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	capable.fault("FREE", false, false, false, "")
-	capable.mu.Lock()
-	delete(capable.urls, "FREE")
-	capable.mu.Unlock()
-	outcome, err = f.owner.SiteSendingSetupRepair(ctx, &free.Sender, repair)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, outcome.OneOf.Type)
-	assert.NotEmpty(t, capable.held("FREE"))
-	freeHook := f.hookURL(t, outcome)
-	assert.Equal(t, freeHook, capable.held("FREE"))
 }

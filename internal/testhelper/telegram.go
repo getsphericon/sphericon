@@ -21,7 +21,7 @@ import (
 func LinkTelegramSender(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	// test writes: the sender uses newly authorized credentials.
-	connection, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+	connection, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Telegram bot", ProviderId: "telegram",
 		Authorization: siteapi.ConnectionSettings{"token": token},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

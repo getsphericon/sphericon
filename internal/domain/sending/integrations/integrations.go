@@ -224,10 +224,10 @@ type UpdateInput struct {
 
 // Create validates and stores an Integration, sealing its credentials, and answers its View.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (View, error) {
-	return m.create(ctx, s, in, nil, nil)
+	return m.create(ctx, s, in, nil)
 }
 
-func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage, setup *senderSetup) (View, error) {
+func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage) (View, error) {
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
@@ -273,13 +273,10 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		if err := m.authorizeEmailSender(ctx, ts, in.Config, inb); err != nil {
 			return err
 		}
-		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled, setup: setup}
+		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
 		if err != nil {
 			return err
-		}
-		if setup != nil && setup.marked && !setup.remoteAllowed {
-			return errSenderUnconfirmed
 		}
 		undo = release
 		isDefault, err := resolveDefault()
@@ -310,29 +307,18 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		if err != nil {
 			return err
 		}
-		if err := m.discoverQuota(ctx, q, row); err != nil {
-			return err
-		}
-		if setup != nil {
-			return m.accounts.FinishSenderSetup(ctx, ts, setup.attempt, connections.FinishSenderSetupInput{SenderID: &row.ID})
-		}
-		return nil
+		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
 		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil,
-		managed: managed, setup: setup,
+		managed: managed,
 	}, insert)
 	if err != nil {
-		if undo != nil && setup == nil {
+		if undo != nil {
 			// The provider was pointed at a hook that was never saved.
 			undo()
 		}
 		return View{}, err
-	}
-	if setup != nil {
-		setup.outcome.State = connections.SetupConnected
-		setup.outcome.SenderID = &row.ID
-		return View{}, nil
 	}
 	return m.viewOf(ctx, s, row)
 }
@@ -344,7 +330,6 @@ type senderWrite struct {
 	// builtIn is a sender of a Built-in provider: its Provider has no Connection to give it.
 	builtIn bool
 	managed *connections.PreparedManagedVonage
-	setup   *senderSetup
 }
 
 // writeSender holds the Workspace lock while choosing the default and committing the sender.
@@ -353,32 +338,18 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 	if plan.input.IsDefault || !plan.builtIn {
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
-		write := func() error {
-			return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-				if plan.managed != nil {
-					account, err := m.accounts.InsertManagedVonage(ctx, wl, plan.managed)
-					if err != nil {
-						return err
-					}
-					plan.input.Config.SMS.ConnectionID = account.ID
+		return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+			if plan.managed != nil {
+				account, err := m.accounts.InsertManagedVonage(ctx, wl, plan.managed)
+				if err != nil {
+					return err
 				}
-				err := insert(wl.Scope(), q, func() (bool, error) {
-					return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
-				})
-				if errors.Is(err, errSenderRemotePlanned) {
-					return nil
-				}
-				return err
+				plan.input.Config.SMS.ConnectionID = account.ID
+			}
+			return insert(wl.Scope(), q, func() (bool, error) {
+				return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
 			})
-		}
-		err := write()
-		if err == nil && plan.setup != nil && plan.setup.planned {
-			// The first transaction committed only the intent. Reacquire the Provider claim
-			// before applying it and committing the sender with its outcome.
-			plan.setup.marked = true
-			err = write()
-		}
-		return err
+		})
 	}
 	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		return insert(ts, q, func() (bool, error) { return false, nil })
@@ -1089,7 +1060,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if err != nil {
 		return nil, nil, err
 	}
-	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, c.key, c.setup)
+	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, *c.key)
 	return plaintext, nil, err
 }
 
@@ -1126,7 +1097,7 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 		if err != nil {
 			return err
 		}
-		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, &row.IngestKey, nil)
+		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, row.IngestKey)
 		if err != nil {
 			return err
 		}

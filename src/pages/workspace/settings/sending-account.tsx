@@ -1,11 +1,10 @@
-import { Alert, Badge, Stack, Text } from '@mantine/core'
-import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
+import { Badge, Stack, Text } from '@mantine/core'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
 import {
   ProviderAbout,
   SendingProviderLogo,
@@ -17,12 +16,10 @@ import {
   siteConnectionsCatalogOptions,
   siteConnectionsGetOptions,
   siteIntegrationsListOptions,
-  siteSendingSetupRepairStatusOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { accountSenders } from './accountSenders.ts'
@@ -170,15 +167,6 @@ function AccountSections({
       </StatusLine>
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
       <SendingAccountAccess {...section} access={access} refused={refused} />
-      {canManage && !connection.paused && (
-        <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.integrations.loadError)}>
-          <SenderRepairLink
-            workspaceId={workspace.id}
-            connectionId={connection.id}
-            provider={provider?.displayName ?? connection.providerId}
-          />
-        </QueryBoundary>
-      )}
       {bots.length > 0 ? (
         bots.map(({ sender }) => (
           <SingleSenderSettings
@@ -214,32 +202,5 @@ export function SendingAccountPage() {
     >
       <SendingAccount />
     </QueryBoundary>
-  )
-}
-
-function SenderRepairLink({
-  workspaceId,
-  connectionId,
-  provider,
-}: {
-  workspaceId: string
-  connectionId: string
-  provider: string
-}) {
-  const { t } = useTranslation()
-  const path = { workspaceId, id: connectionId }
-  const status = useQuery({
-    ...siteSendingSetupRepairStatusOptions({ path }),
-    throwOnError: true,
-  })
-  if (!status.data?.required) {
-    return null
-  }
-  return (
-    <Alert title={t(($) => $.settings.sendingProviders.senderSetupRepair.title)}>
-      <ButtonLink to={repairRoute.to} params={{ workspaceId, connectionId }}>
-        {t(($) => $.settings.sendingProviders.senderSetupRepair.action, { provider })}
-      </ButtonLink>
-    </Alert>
   )
 }

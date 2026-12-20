@@ -4,26 +4,18 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
-  handleSiteConnectionsCheck,
   handleSiteConnectionsList,
-  handleSiteConnectionsGet,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
-  handleSiteSetupChecklistGet,
-  handleSiteSendingSetupRepair,
-  handleSiteSendingSetupRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-  SiteSetupSenderStatus,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -46,8 +38,6 @@ import {
 } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
-import { RepairSendingAccountSenderPage } from './new-sending-account-sender.tsx'
-import { SendingAccountPage } from './sending-account.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
 import { SendingSenderPage } from './sending-sender.tsx'
 
@@ -90,27 +80,6 @@ const catalog = handleSiteConnectionsCatalog({
     }),
   ],
 })
-
-function checklist(
-  senders: SiteIntegrationResource[],
-  status: Exclude<SiteSetupSenderStatus, 'unavailable'>,
-) {
-  return {
-    dismissed: false,
-    completedAt: null,
-    senders: senders.map(({ id, name, channel, isDefault }) => ({
-      id,
-      name,
-      channel,
-      status,
-      transactionalReady: isDefault && status !== 'pendingDns',
-      routeReady: status !== 'pendingDns',
-      routeHold: status === 'pendingDns' ? ('unverified_domain' as const) : null,
-      needsPostalAddress: status === 'missingBusinessDetails',
-      needsConsent: status === 'missingBusinessDetails',
-    })),
-  }
-}
 
 const manager = workspacePayload({ permissions: ['integrations:manage'] })
 const reader = workspacePayload({ permissions: [] })
@@ -232,7 +201,7 @@ test('the catalog groups providers by Channel and marks the ones in use', async 
   const bot = dialog.getByRole('link', { name: /^Fixture Bot/ })
   await expect.element(bot.getByText('Connected')).not.toBeInTheDocument()
   expect(linkTarget(bot.element()).path).toBe(
-    `/workspaces/${manager.id}/settings/sending-providers/connect/fixture-bot`,
+    `/workspaces/${manager.id}/settings/sending-providers/fixture-bot/accounts/new`,
   )
   // A Built-in provider has no account to add: it opens its page.
   expect(linkTarget(dialog.getByRole('link', { name: /^Fixture Inbox/ }).element()).path).toBe(
@@ -283,67 +252,6 @@ test('opens settings for a bot that has no account yet', async () => {
       'href',
       `/workspaces/${workspace.id}/settings/sending-providers/senders/${bot.id}/edit`,
     )
-})
-
-test('opens and submits a Telegram repair from the affected account', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const bot = { ...account, providerId: 'telegram', name: 'Study club' }
-  const repairPaths: Array<{ workspaceId: string; id: string }> = []
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsGet({ body: bot }),
-    handleSiteConnectionsCheck({
-      body: { access: 'available', permissions: [], features: [], warnings: [] },
-    }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSetupChecklistGet(() => HttpResponse.json(checklist([], 'pendingDns'))),
-    handleSiteSendingSetupRepairStatus(({ params }) => {
-      expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
-      return HttpResponse.json({ required: true })
-    }),
-    handleSiteSendingSetupRepair(({ params }) => {
-      expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
-      repairPaths.push({ workspaceId: params.workspaceId, id: params.id })
-      return HttpResponse.json({ state: 'unconfirmed', connectionId: bot.id })
-    }),
-    handleSiteConnectionsCatalog({
-      body: [
-        siteProvider({
-          providerId: 'telegram',
-          displayName: 'Telegram',
-          description: '',
-          documentationUrl: '',
-          categories: ['chat'],
-          capabilities: ['telegramBot'],
-          setup: 'telegram',
-          senderSetupMode: 'known',
-          accountSchema: JSON.stringify({
-            type: 'object',
-            required: ['token'],
-            properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
-          }),
-          smsSendSchema: '',
-          logoHash: '',
-        }),
-      ],
-    }),
-  )
-  const params = { workspaceId: workspace.id, connectionId: bot.id }
-  const { screen } = await renderWithRouter(<SendingAccountPage />, {
-    ...routeMount(accountRoute, params),
-    destinations: [{ route: repairRoute, ui: <RepairSendingAccountSenderPage /> }],
-  })
-
-  const repair = screen.getByRole('link', { name: 'Repair Telegram sender setup' })
-  await repair.click()
-  await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
-  await expect.element(screen.getByText(/checks the sender at Telegram/)).toBeVisible()
-  expect(repairPaths).toEqual([])
-  await screen.getByRole('button', { name: 'Repair Telegram sender setup' }).click()
-  await expect
-    .element(screen.getByText(/Telegram could not confirm a usable callback for this sender/))
-    .toBeVisible()
-  expect(repairPaths).toEqual([{ workspaceId: workspace.id, id: bot.id }])
 })
 
 test('opens delivery notifications directly with read-only access', async () => {

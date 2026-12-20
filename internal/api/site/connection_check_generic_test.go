@@ -19,7 +19,7 @@ func TestSiteConnectionCheckReportsAMadeUpProvidersWarningAsACodeAndProperty(t *
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: an account of the made-up Provider with a key the check warns of, and one without.
 	create := func(name, key string) siteapi.EntityId {
-		created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			ProviderId: testhelper.FixtureSendingProviderID, Name: siteapi.Name(name),
 			Authorization: siteapi.ConnectionSettings{"apiKey": key},
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

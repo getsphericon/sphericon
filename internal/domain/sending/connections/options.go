@@ -104,3 +104,33 @@ func (m *Module) senderOptions(ctx context.Context, account SMSAccount, dependen
 		Dependencies: dependencies, Search: search, PageToken: token, SelectedValue: selected,
 	})
 }
+
+// PreviewSenderOptionsInput is the access of an account that is not saved, and the lookup to make with it.
+type PreviewSenderOptionsInput struct {
+	Provider      providers.ID
+	Authorization map[string]string
+	Dependencies  map[string]string
+	Search        string
+	PageToken     string
+}
+
+// PreviewSenderOptions lists the sender choices an account's access would offer before the account
+// exists (Add account's second step). Nothing is stored; the access is checked against the Provider's
+// account schema first, as a save would.
+func (m *Module) PreviewSenderOptions(ctx context.Context, in PreviewSenderOptionsInput) (providercatalog.OptionsPage, error) {
+	setup, err := m.catalog.SMSSetup(ctx, in.Provider)
+	if err != nil {
+		return providercatalog.OptionsPage{}, err
+	}
+	if err := setup.ValidateAccount(in.Authorization); err != nil {
+		return providercatalog.OptionsPage{}, err
+	}
+	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: in.Authorization}
+	if err := setup.SMS.ValidateDependencies(in.Dependencies, providers.SMSSenderSetting); err != nil {
+		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return providercatalog.OptionsPage{}, form.Under(fieldname.Dependencies)
+		}
+		return providercatalog.OptionsPage{}, err
+	}
+	return m.senderOptions(ctx, account, in.Dependencies, in.Search, in.PageToken, "")
+}

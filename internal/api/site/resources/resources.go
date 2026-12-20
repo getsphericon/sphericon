@@ -896,9 +896,6 @@ type Converter interface {
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
 
-	// goverter:map . OneOf | sendingSetupOutcome
-	SendingSetupOutcomeToResource(source connections.SetupOutcome) (*siteapi.SendingSetupOutcome, error)
-
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
@@ -2203,36 +2200,6 @@ func optStepID(v *automationstep.ID) siteapi.OptStepId {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilStepId {
 	return siteapi.NewNilStepIdFromPtr((*siteapi.StepId)(v))
-}
-
-func sendingSetupOutcome(source connections.SetupOutcome) (siteapi.SendingSetupOutcomeSum, error) {
-	connectionID := optEntityID(source.ConnectionID)
-	switch source.State {
-	case connections.SetupMissing:
-		return siteapi.NewSendingSetupMissingSendingSetupOutcomeSum(siteapi.SendingSetupMissing{State: siteapi.SendingSetupMissingStateMissing}), nil
-	case connections.SetupPending:
-		return siteapi.NewSendingSetupPendingSendingSetupOutcomeSum(siteapi.SendingSetupPending{State: siteapi.SendingSetupPendingStatePending, ConnectionId: connectionID}), nil
-	case connections.SetupRetryable:
-		return siteapi.NewSendingSetupRetryableSendingSetupOutcomeSum(siteapi.SendingSetupRetryable{State: siteapi.SendingSetupRetryableStateRetryable, ConnectionId: connectionID}), nil
-	case connections.SetupSaved:
-		return siteapi.NewSendingSetupSavedSendingSetupOutcomeSum(siteapi.SendingSetupSaved{State: siteapi.SendingSetupSavedStateSaved, ConnectionId: connectionID.Value}), nil
-	case connections.SetupRejected:
-		return siteapi.NewSendingSetupRejectedSendingSetupOutcomeSum(siteapi.SendingSetupRejected{State: siteapi.SendingSetupRejectedStateRejected}), nil
-	case connections.SetupExpired:
-		return siteapi.NewSendingSetupExpiredSendingSetupOutcomeSum(siteapi.SendingSetupExpired{State: siteapi.SendingSetupExpiredStateExpired}), nil
-	case connections.SetupConnected:
-		return siteapi.NewSendingSetupConnectedSendingSetupOutcomeSum(siteapi.SendingSetupConnected{
-			State: siteapi.SendingSetupConnectedStateConnected, ConnectionId: connectionID.Value, SenderId: optEntityID(source.SenderID).Value,
-		}), nil
-	case connections.SetupSenderRequired:
-		return siteapi.NewSendingSetupSenderRequiredSendingSetupOutcomeSum(siteapi.SendingSetupSenderRequired{
-			State: siteapi.SendingSetupSenderRequiredStateSenderRequired, ConnectionId: connectionID.Value, Errors: source.Errors,
-		}), nil
-	case connections.SetupUnconfirmed:
-		return siteapi.NewSendingSetupUnconfirmedSendingSetupOutcomeSum(siteapi.SendingSetupUnconfirmed{State: siteapi.SendingSetupUnconfirmedStateUnconfirmed, ConnectionId: connectionID.Value}), nil
-	default:
-		return siteapi.SendingSetupOutcomeSum{}, fmt.Errorf("unknown sender setup outcome %q", source.State)
-	}
 }
 
 // optEntityID is an id absent when there is none.

@@ -157,9 +157,6 @@ type Mutation struct {
 	sending_domains                          map[int64]struct{}
 	removedsending_domains                   map[int64]struct{}
 	clearedsending_domains                   bool
-	sending_setup_submissions                map[int64]struct{}
-	removedsending_setup_submissions         map[int64]struct{}
-	clearedsending_setup_submissions         bool
 	join_domains                             map[int64]struct{}
 	removedjoin_domains                      map[int64]struct{}
 	clearedjoin_domains                      bool
@@ -3247,60 +3244,6 @@ func (m *Mutation) ResetSendingDomains() {
 	m.sending_domains = nil
 	m.clearedsending_domains = false
 	m.removedsending_domains = nil
-}
-
-// AddSendingSetupSubmissionIDs adds the "sending_setup_submissions" edge to the SendingSetupSubmission entity by ids.
-func (m *Mutation) AddSendingSetupSubmissionIDs(ids ...int64) {
-	if m.sending_setup_submissions == nil {
-		m.sending_setup_submissions = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.sending_setup_submissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearSendingSetupSubmissions clears the "sending_setup_submissions" edge to the SendingSetupSubmission entity.
-func (m *Mutation) ClearSendingSetupSubmissions() {
-	m.clearedsending_setup_submissions = true
-}
-
-// SendingSetupSubmissionsCleared reports if the "sending_setup_submissions" edge to the SendingSetupSubmission entity was cleared.
-func (m *Mutation) SendingSetupSubmissionsCleared() bool {
-	return m.clearedsending_setup_submissions
-}
-
-// RemoveSendingSetupSubmissionIDs removes the "sending_setup_submissions" edge to the SendingSetupSubmission entity by IDs.
-func (m *Mutation) RemoveSendingSetupSubmissionIDs(ids ...int64) {
-	if m.removedsending_setup_submissions == nil {
-		m.removedsending_setup_submissions = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.sending_setup_submissions, ids[i])
-		m.removedsending_setup_submissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedSendingSetupSubmissions returns the removed IDs of the "sending_setup_submissions" edge to the SendingSetupSubmission entity.
-func (m *Mutation) RemovedSendingSetupSubmissionsIDs() (ids []int64) {
-	for id := range m.removedsending_setup_submissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// SendingSetupSubmissionsIDs returns the "sending_setup_submissions" edge IDs in the mutation.
-func (m *Mutation) SendingSetupSubmissionsIDs() (ids []int64) {
-	for id := range m.sending_setup_submissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetSendingSetupSubmissions resets all changes to the "sending_setup_submissions" edge.
-func (m *Mutation) ResetSendingSetupSubmissions() {
-	m.sending_setup_submissions = nil
-	m.clearedsending_setup_submissions = false
-	m.removedsending_setup_submissions = nil
 }
 
 // AddJoinDomainIDs adds the "join_domains" edge to the JoinDomain entity by ids.
@@ -7789,7 +7732,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 96)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7879,9 +7822,6 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.sending_domains != nil {
 		edges = append(edges, EdgeSendingDomains)
-	}
-	if m.sending_setup_submissions != nil {
-		edges = append(edges, EdgeSendingSetupSubmissions)
 	}
 	if m.join_domains != nil {
 		edges = append(edges, EdgeJoinDomains)
@@ -8265,12 +8205,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeSendingDomains:
 		ids := make([]ent.Value, 0, len(m.sending_domains))
 		for id := range m.sending_domains {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeSendingSetupSubmissions:
-		ids := make([]ent.Value, 0, len(m.sending_setup_submissions))
-		for id := range m.sending_setup_submissions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8672,7 +8606,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 96)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8762,9 +8696,6 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedsending_domains != nil {
 		edges = append(edges, EdgeSendingDomains)
-	}
-	if m.removedsending_setup_submissions != nil {
-		edges = append(edges, EdgeSendingSetupSubmissions)
 	}
 	if m.removedjoin_domains != nil {
 		edges = append(edges, EdgeJoinDomains)
@@ -9142,12 +9073,6 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeSendingDomains:
 		ids := make([]ent.Value, 0, len(m.removedsending_domains))
 		for id := range m.removedsending_domains {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeSendingSetupSubmissions:
-		ids := make([]ent.Value, 0, len(m.removedsending_setup_submissions))
-		for id := range m.removedsending_setup_submissions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9541,7 +9466,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 97)
+	edges := make([]string, 0, 96)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9631,9 +9556,6 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedsending_domains {
 		edges = append(edges, EdgeSendingDomains)
-	}
-	if m.clearedsending_setup_submissions {
-		edges = append(edges, EdgeSendingSetupSubmissions)
 	}
 	if m.clearedjoin_domains {
 		edges = append(edges, EdgeJoinDomains)
@@ -9900,8 +9822,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtest_send_receipts
 	case EdgeSendingDomains:
 		return m.clearedsending_domains
-	case EdgeSendingSetupSubmissions:
-		return m.clearedsending_setup_submissions
 	case EdgeJoinDomains:
 		return m.clearedjoin_domains
 	case EdgeTrackingDomains:
@@ -10145,9 +10065,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeSendingDomains:
 		m.ResetSendingDomains()
-		return nil
-	case EdgeSendingSetupSubmissions:
-		m.ResetSendingSetupSubmissions()
 		return nil
 	case EdgeJoinDomains:
 		m.ResetJoinDomains()
