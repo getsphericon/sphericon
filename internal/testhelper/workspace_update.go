@@ -23,5 +23,6 @@ func SetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, 
 	t.Helper()
 	body := WorkspaceAsRead(t, c, workspaceID)
 	body.Timezone = siteapi.NewOptTimeZoneName(siteapi.TimeZoneName(zone))
+	// test writes: the time zone update is the operation under test: every caller asserts the zone it sets or its refusal
 	return c.SiteWorkspacesUpdate(t.Context(), &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: workspaceID})
 }
