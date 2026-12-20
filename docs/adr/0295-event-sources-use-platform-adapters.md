@@ -6,6 +6,10 @@ terms: [Event source]
 
 # Event sources use platform adapters
 
+> **Amended by [[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]:** a
+> Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
+> is kept 30 days, and an Automation's Publish refuses an archived Segment it would pin anew.
+
 Amends ADRs 0236, 0293 and 0294. Adding a customer data platform should require no app release
 when an operator can install its adapter independently. Keep the Event source as the Workspace's
 entry point for CDP messages. Direct business callbacks and imports still use a Connection.

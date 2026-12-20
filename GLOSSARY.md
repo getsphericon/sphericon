@@ -965,12 +965,13 @@ cap as a sent message does, and is never counted as accepted.
 _Avoid_: Unknown, lost, pending (a pending message has not been handed over)
 
 **Provider limit**:
-How fast an Integration may send, mirroring what the customer's own provider account allows: a
-maximum messages per second and a maximum messages per rolling 24 hours. The provider reports
-its own where it can (SES, WhatsApp), a known fixed limit is filled in when the Integration is
-connected (30 a second for a Telegram bot), and a user may set one; the lower of the two applies (the user's on a
-tie), and with neither the Integration is unlimited. It protects the customer's provider account,
-not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
+How fast a Connection may send, mirroring what the customer's own provider account allows: a
+maximum messages per second and a maximum messages per rolling 24 hours, shared by every Sending
+integration through the Connection (ADR 0323). The provider reports its own where it can (SES,
+WhatsApp), a known fixed limit is filled in when the Connection is authorized (30 a second for a
+Telegram bot), and a user may set one on the Connection; the lower of the two applies (the user's
+on a tie), and with neither the Connection is unlimited. An Integration of a Built-in provider has
+none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
 delayed or deferred by it but still count against the 24-hour total.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
@@ -1000,7 +1001,7 @@ Transactional sends and messages the person asked for do not; a message to sever
 counts once for each. Over it a Broadcast Recipient is
 Skipped and an Automation send is deferred, for one period at most, then Skipped. A **Personal
 frequency cap** on the Destination holds beside it, the stricter of the two winning. Distinct from the Send cap (per Workspace) and the
-Provider limit (per Integration).
+Provider limit (per Connection).
 _Avoid_: Fatigue limit, rate limit, throttle, quota
 
 **Personal frequency cap**:
@@ -1450,7 +1451,9 @@ A catalog grouping that helps a Member find a Provider. Membership alone grants 
 
 **Connection**:
 One Workspace's named authorization to use a Provider account. A Workspace may have several
-Connections to a Provider. A Connection may have no active Capabilities.
+Connections to a Provider. A Connection may have no active Capabilities. What the provider says
+about the account (that it stopped it, or refuses its credentials) is the Connection's, and holds
+every Sending integration through it (ADR 0323).
 _Avoid_: Integration (for an account)
 
 **Managed Connection**:
@@ -2062,7 +2065,8 @@ an Owner or an Admin changes. It happens at the moment an address becomes a Prov
 an address proven before the switch was turned on joins nobody, and turning it on adds and invites
 no one. It ignores a suspended Workspace or one in its deletion window, and a Deactivated member.
 The joiner is not mailed; the member who last turned the switch on gets a Notice of each join, if
-they ticked it then (ADR 0317). It is audited as `membership.domain_join`
+they ticked it then (ADR 0317). Saving the switch while it is on changes neither who is told nor
+whether (ADR 0325). It is audited as `membership.domain_join`
 with the system as the actor.
 _Avoid_: Auto-join, domain capture, domain-based signup
 
@@ -2070,7 +2074,7 @@ _Avoid_: Auto-join, domain capture, domain-based signup
 One shared link of a Workspace that admits anyone who follows it as a `member` (ADR 0317), unlike
 an Invitation, which names one address. A Workspace has none until a member who manages the team
 creates it, and at most one at a time; it ends 30 days after it is created, or sooner when it is
-revoked or replaced. A person joins once their address is a Verified email, and the Membership's
+revoked or replaced, or when its creator is Deactivated or removed (ADR 0325). A person joins once their address is a Verified email, and the Membership's
 source is `link`; its creator gets a Notice of each join, if they ticked it when creating it. It
 admits no Deactivated member, opens a closed sign-up behind the bot check, and proves no address.
 _Avoid_: Invite link, invitation link (the link of one Invitation), share link, team link

@@ -6,6 +6,10 @@ terms: [Sending integration, Managed Connection]
 
 # A Connection can serve several Sending integrations
 
+> **Amended by [[0323-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
+> Provider limit and what the provider says about the account are the Connection's, shared by
+> every Sending integration through it.
+
 One account may send SMS from two numbers, send on another Channel and supply customer data.
 Authorizing each use separately duplicates secrets and makes rotating them error-prone. A shared
 authorization also means a single revocation can affect several uses, so the console shows them together.

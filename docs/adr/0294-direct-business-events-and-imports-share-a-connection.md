@@ -10,6 +10,10 @@ terms: [Data sync, Business event]
 
 # Direct business events and imports share a Connection
 
+> **Amended by [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]]:** a store's
+> settled order delivery is a receipt that ends after 30 days, a paused Connection keeps what
+> arrives, and a member discards a failed delivery or acknowledges a Conflict.
+
 A store can send new purchases while a Workspace imports older orders. A historical purchase should
 not launch the same Automation as a live one. Keep Data sync and Business events independently
 activatable. Use Shopify as the first full exercise of authorization, import, mapping and callbacks.

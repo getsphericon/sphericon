@@ -4,6 +4,10 @@ status: accepted
 
 # The Send cap is the platform's limit, the Provider limit is the customer's
 
+> **Amended by [[0323-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
+> Provider limit and what the provider says about the account are the Connection's, shared by
+> every Sending integration through it.
+
 > **Amended by [[0137-a-frequency-cap-limits-marketing-messages-per-destination]]:**
 > a frequency cap per Destination joins the Send cap and the Provider limit as a third limit; it
 > protects the person, not capacity, and Transactional sends do not count against it.

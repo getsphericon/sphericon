@@ -4,6 +4,10 @@ status: accepted
 
 # Send rate limit: a per-Integration ceiling, with Deferral as a third Outcome
 
+> **Amended by [[0323-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
+> Provider limit and what the provider says about the account are the Connection's, shared by
+> every Sending integration through it.
+
 > **Amended by [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]]:** the
 > Send rate limit is now the **Provider limit**. On a `saas` Instance the Workspace's **Send cap**
 > joins the minimum, and a spent one is a Deferral too. An SES-compatible Integration needs both

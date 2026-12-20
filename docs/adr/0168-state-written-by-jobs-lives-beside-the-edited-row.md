@@ -4,6 +4,10 @@ status: accepted
 
 # State written by jobs lives beside the edited row, not in it
 
+> **Amended by [[0323-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
+> Provider limit and what the provider says about the account are the Connection's, shared by
+> every Sending integration through it.
+
 > Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the bookkeeping exemption goes).
 
 ## Context

@@ -1,0 +1,40 @@
+---
+status: accepted
+build: none
+---
+
+# A Connection owns its account's standing and its Provider limit
+
+Amends [[0023-send-rate-limit-per-integration]], [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]],
+[[0168-state-written-by-jobs-lives-beside-the-edited-row]] and
+[[0292-a-connection-can-serve-several-sending-integrations]] (where the limits and the provider's
+readings live).
+
+## Context
+
+ADR 0023 put the Provider limit on the Integration "because the provider account is what actually
+limits". When ADR 0292 let one Connection serve several Sending integrations, the account and the
+Integration stopped being the same thing, but the limit, the quota the provider reports and what it says
+about the account (that it stopped it, that it is in its sandbox, that it refuses its credentials) stayed
+on each Integration. Two email Integrations through one SES account each read the account's standing on
+their own: when one read finds the account shut down, the other keeps sending into it until its own read
+runs. Every send works out the account's quota again as the lowest of its Integrations' readings. A
+provider that reports no quota (an SMS account, a Telegram bot) has no account limit at all, so two
+Integrations at 10 a second send 20 a second through one account. SES reports its quota per account and
+Region, never per sender.
+
+## Decisions
+
+- **The Provider limit is the Connection's**: the lower of the quota the provider reports for the account
+  and the one a user sets on the Connection, the user's on a tie, shared by every Sending integration
+  through it. An Integration has no limit of its own; a cap on one route under its account's waits for a
+  need. An Integration of a Built-in provider has none: there is no account to protect.
+- **What the provider says about the account is the Connection's**: its enforcement, its sandbox, the
+  quota it reports, when that was read and when a read failed, and a refusal of its credentials. One read
+  per Connection writes it, beside the Connection's row (ADR 0168), and a save of new credentials clears
+  it. The time of the last Delivery notice stays the Integration's: it is about the route.
+- **A stopped or refusing account holds every Integration through it.** The Connection shows why, in the
+  Connections list and as one Needs attention item; each of its Integrations shows that its Connection
+  holds it and links there, with no item of its own.
+- **A Built-in provider is a fact about the Provider**, from its manifest, never read from an
+  Integration having no Connection: an Integration of any other Provider without one is a fault.

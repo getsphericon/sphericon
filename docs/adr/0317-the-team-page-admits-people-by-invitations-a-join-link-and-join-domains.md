@@ -5,6 +5,11 @@ build: [3312]
 
 # The Team page admits people by Invitations, a Join link and Join domains
 
+> **Amended by
+> [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]:**
+> a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move
+> only when the switch is turned on.
+
 Amends [[0051-a-workspace-admits-users-by-a-verified-join-domain]],
 [[0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup]] and
 [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]].

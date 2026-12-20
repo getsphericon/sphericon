@@ -5,6 +5,10 @@ build: [2247, 2248, 2249, 2250, 2251, 2252, 2253, 2254, 2255]
 
 # Facts are never deleted by age
 
+> **Amended by [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]]:** a store's
+> settled order delivery is a receipt that ends after 30 days, a paused Connection keeps what
+> arrives, and a member discards a failed delivery or acknowledges a Conflict.
+
 > **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:**
 > inactive Contacts are removed by an Erasure of a Segment, by hand.
 

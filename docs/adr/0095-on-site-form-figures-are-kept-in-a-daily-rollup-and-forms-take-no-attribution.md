@@ -5,6 +5,10 @@ build: [3058, 3069, 3070, 3071, 3072]
 
 # On-site form figures are kept in a daily rollup, and a form takes no attribution
 
+> **Amended by [[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]:** a
+> Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
+> is kept 30 days, and an Automation's Publish refuses an archived Segment it would pin anew.
+
 > **Amended by [[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]]:** a `reached` observation gives the step funnel. **Amended by [[0315-a-form-submit-that-fails-a-bot-check-is-answered-with-success-and-recorded-as-spam]]:** the rollup counts `spam`.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events no longer expire; the daily rollup stands on read speed.

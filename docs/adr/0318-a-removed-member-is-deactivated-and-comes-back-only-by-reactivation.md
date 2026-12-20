@@ -5,6 +5,11 @@ build: [3312]
 
 # A removed member is deactivated and comes back only by Reactivation
 
+> **Amended by
+> [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]:**
+> a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move
+> only when the switch is turned on.
+
 Amends [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] and
 [[0051-a-workspace-admits-users-by-a-verified-join-domain]].
 
