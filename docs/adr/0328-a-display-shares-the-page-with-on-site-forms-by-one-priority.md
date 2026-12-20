@@ -46,7 +46,7 @@ click outside by default. WCAG 2.2 bans no interstitial, but 2.4.11 (focus not o
   with their host (a Workspace's sites share one Inbox, ADR 0320), and the device. They are checked
   when the Display would show, and again for the waiting ones on each navigation, a single-page one
   included. They have no audience, schedule, new or returning Visitor, UTM or referrer: the sender
-  chose the person, and the Display until is the schedule. They touch neither the send, nor
+  chose the person, and the Expiry is the schedule. They touch neither the send, nor
   Send-eligibility, nor the Inbox item: a person who never opens a matching page still has the
   message in the Inbox. An On-site form's Display rules hold the same Page rules.
 - **When on a page.** A `popup` or a `slide-in` Display takes an On-site form's triggers (ADR 0314),

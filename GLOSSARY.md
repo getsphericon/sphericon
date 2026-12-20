@@ -551,8 +551,8 @@ _Avoid_: Copy, format, placement (a **Placement** is an element the site names)
 
 **Display** (of a Site message):
 The Presentation of a Site message on a page of the customer's site, inline or over the page. It
-returns on every visit, on any device, until the person closes it or clicks the message, its
-Display until passes or the message has **Ended**; closing it leaves the message's Inbox item
+returns on every visit, on any device, until the person closes it or clicks the message, or the
+message has **Ended**; closing it leaves the message's Inbox item
 (ADR 0322). It has an On-site form's Formats, shows where its **Page rules** match and shares the
 page with On-site forms by one **On-site priority**; once on screen it stays until it is closed
 (ADR 0328).
@@ -566,7 +566,7 @@ _Avoid_: Card, feed item, notification; seen, archived, dismissed
 
 **Expiry** (of a Site message):
 When a Site message ends by time, an absolute moment or a period from its send, which every Site
-message has (30 days until set, a year at most). A Display until may end its Display earlier.
+message has (30 days until set, a year at most). It ends both Presentations at once.
 _Avoid_: TTL, retention (a row's), deadline
 
 **End event**:
@@ -576,7 +576,7 @@ _Avoid_: Exit event (an Automation version's), recall, withdrawal trigger
 
 **Ended** (Site message):
 A Site message that shows nowhere any longer, on any device: its Expiry passed, an End event
-matched, the person removed its Inbox item, a newer one from the same send Step replaced it, or an
+matched, the person removed its Inbox item, or an
 opt-out or a Suppression came to cover it.
 It never comes back, and the person sees no history of ended ones.
 _Avoid_: Expired, recalled, archived, deleted

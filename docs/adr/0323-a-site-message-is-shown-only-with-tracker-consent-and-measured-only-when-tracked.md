@@ -68,7 +68,7 @@ in-app event without consent.
   ends nothing.
 - **The Frequency cap applies, with no default.** `site` has its own cap like every Channel, none
   until the Workspace sets one, counted by Contact. A Site message counts once whatever its
-  Presentations, and a replacing send (ADR 0322) counts as a send. How often a Display returns on
+  Presentations. How often a Display returns on
   a page is the page rules'.
 - **Measurement needs Engagement tracking consent of (`site`, Contact).** It works as on email
   (ADR 0120): the Workspace's Engagement tracking default decides where none is recorded, the send
