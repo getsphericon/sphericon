@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -79,6 +80,37 @@ func TestProgressHasNoEstimateWhileTheRouteCannotSend(t *testing.T) {
 	// Relay's Broadcast through the stopped Integration, which is limited to 2 per second.
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayOffID)
 	d.recipient(fixtures.ContactBcRelayAliceID)
+
+	detail, err := d.detail()
+
+	require.NoError(t, err)
+	require.NotNil(t, detail.Progress)
+	assert.Nil(t, detail.Progress.EstimatedCompletion)
+}
+
+// An Integration whose configuration builds no sender (messaging.ErrUnusableConfig) holds the route
+// like one that cannot send: the pace holds the Broadcast with the reason recorded, never fails
+// and retries the job.
+func TestPaceHoldsABroadcastWhoseIntegrationConfigBuildsNoSender(t *testing.T) {
+	d := newRelayDelivery(t, time.Now)
+	d.res.err = messaging.ErrUnusableConfig
+
+	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 3))
+
+	var held *broadcasts.HeldError
+	require.ErrorAs(t, err, &held)
+	assert.Nil(t, times)
+	assert.Equal(t, holdreason.NoIntegration, held.Reason)
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).HoldReason
+	require.NotNil(t, hold)
+	assert.Equal(t, holdreason.NoIntegration, *hold)
+}
+
+// The progress read of a sending Broadcast whose Integration config builds no sender returns, with
+// no estimate, instead of failing.
+func TestProgressReadsWhileTheIntegrationConfigBuildsNoSender(t *testing.T) {
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcPacerID, fixtures.BroadcastBcPacerSendingID) // a route that sends: the estimate exists unless the config is unusable
+	d.res.err = messaging.ErrUnusableConfig
 
 	detail, err := d.detail()
 

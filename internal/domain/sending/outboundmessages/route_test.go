@@ -1,14 +1,17 @@
 package outboundmessages_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -166,4 +169,26 @@ func TestASendInAWorkspaceWithNoDefaultIntegrationIsHeld(t *testing.T) {
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.NoIntegration, res.Hold)
 	assert.Empty(t, env.CustomerMail.Messages())
+}
+
+// An Integration whose stored configuration builds no sender (messaging.ErrUnusableConfig) holds
+// the route like one that cannot send, and the setup check shows that hold.
+func TestTheRouteOfAnIntegrationWhoseConfigBuildsNoSenderIsHeld(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := withSenders(env, senders{err: fmt.Errorf("%w: the configuration does not decrypt", messaging.ErrUnusableConfig)})
+
+	route, err := m.Route(t.Context(), acme(env), channels.Email, nil)
+
+	require.NoError(t, err)
+	assert.Equal(t, holdreason.NoIntegration, route.Hold)
+	require.ErrorIs(t, route.Armable(), outboundmessages.ErrRouteHeld)
+
+	setup, err := m.SetupSenders(t.Context(), acme(env))
+	require.NoError(t, err)
+	email := lo.Filter(setup, func(sender outboundmessages.SetupSender, _ int) bool { return sender.Channel == channels.Email })
+	require.NotEmpty(t, email)
+	holds := lo.Map(email, func(sender outboundmessages.SetupSender, _ int) holdreason.Reason {
+		return lo.FromPtr(sender.RouteHold)
+	})
+	assert.Equal(t, []holdreason.Reason{holdreason.NoIntegration}, lo.Uniq(holds), "every email sender shows the hold")
 }

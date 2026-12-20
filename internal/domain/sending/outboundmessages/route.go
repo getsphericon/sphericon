@@ -68,7 +68,8 @@ func (r Route) Armable() error {
 // default. A named Integration that is disabled, archived, of another Workspace or of another
 // Channel holds the route (holdreason.NoIntegration) and never falls back to the default; so does a
 // Channel with no default, or an Integration the provider adapter cannot be built for
-// (messaging.ErrNoProvider). An Integration whose provider has stopped its account holds it too
+// (messaging.ErrNoProvider) or one whose stored configuration builds no sender
+// (messaging.ErrUnusableConfig). An Integration whose provider has stopped its account holds it too
 // (holdreason.ProviderStopped), and so does one whose credentials the provider refused at send time
 // (holdreason.ProviderRefused). It says nothing of the Workspace freeze or the Channel's own check (the
 // From's Sending domain on email): those are the send's own checks (gate).
@@ -103,7 +104,7 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 		return r, nil
 	}
 	adapter, err := part.adapter(ctx, s, integ)
-	if errors.Is(err, messaging.ErrNoProvider) {
+	if errors.Is(err, messaging.ErrNoProvider) || errors.Is(err, messaging.ErrUnusableConfig) {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
 	if err != nil {
