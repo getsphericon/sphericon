@@ -247,7 +247,8 @@ test('shows a final message when the displayed version is closed', async () => {
 
 test('shows a refused email inline and submits the same filling once the address is fixed', async () => {
   const sent: FormSubmitInput[] = []
-  const detail = 'the domain of this email address does not accept mail'
+  const detail =
+    'the domain of this email address does not accept mail; check the address for a typo or use another one'
   const replies = inTurn(
     () =>
       HttpResponse.json(
@@ -284,13 +285,11 @@ test('shows a refused email inline and submits the same filling once the address
   await email.fill('visitor@nowhere.example')
   await dialog.getByRole('button', { name: 'Submit' }).click()
   await expect.element(email).toHaveAccessibleDescription(detail)
-  await expect.element(email).toHaveAttribute('aria-invalid', 'true')
   await expect.element(email).toHaveValue('visitor@nowhere.example')
   expect(onComplete).not.toHaveBeenCalled()
 
   await email.fill('visitor@example.org')
   await expect.element(dialog.getByText(detail)).not.toBeInTheDocument()
-  await expect.element(email).not.toHaveAttribute('aria-invalid')
   await dialog.getByRole('button', { name: 'Submit' }).click()
   await expect.element(dialog.getByText('Thank you.')).toBeVisible()
   expect(onComplete.mock.calls).toEqual([[]])

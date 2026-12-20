@@ -38,6 +38,16 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 			func(event *orchestrationevents.OnsiteFormSubmitted, _ int) string { return event.Email })
 	}
 
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	report := func() siteapi.OnsiteFormFigures {
+		t.Helper()
+		got, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: id})
+		require.NoError(t, err)
+		return got.Totals
+	}
+	before := report()
+
 	res := send("corrected", "new@nowhere.example")
 	require.Equal(t, http.StatusBadRequest, res.Code, res.Body.String())
 	type fieldProblem struct {
@@ -50,13 +60,14 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	}
 	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &problem))
 	assert.Equal(t, []fieldProblem{{
-		Pointer: "/email", Code: "invalid_value", Detail: "the domain of this email address does not accept mail",
+		Pointer: "/email", Code: "invalid_value", Detail: "the domain of this email address does not accept mail; check the address for a typo or use another one",
 	}}, problem.Errors)
 	refused := submitted()
 	assert.Empty(t, refused)
-	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	after := report()
+	assert.Equal(t, before, after, "a refused submit counts in no figure")
 	found, err := owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID),
+		WorkspaceId: workspace,
 		Search:      siteapi.NewOptString("new@nowhere.example"),
 	})
 	require.NoError(t, err)
@@ -69,13 +80,17 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	require.Equal(t, http.StatusOK, res.Code, "the typo suggestion answers first: %s", res.Body.String())
 
 	for filling, email := range map[string]string{
-		"corrected": "new@example.org",
-		"held":      fixtures.ContactSqConfirmerAliceEmail,
-		"unjudged":  "unjudged@flaky.example",
+		"corrected":  "new@example.org",
+		"held":       fixtures.ContactSqConfirmerAliceEmail,
+		"unjudged":   "unjudged@flaky.example",
+		"role":       "info@example.net",
+		"disposable": "visitor@mailinator.com",
 	} {
 		res := send(filling, email)
 		require.Equal(t, http.StatusNoContent, res.Code, "%s: %s", email, res.Body.String())
 	}
 	accepted := submitted()
-	assert.ElementsMatch(t, []string{"new@example.org", fixtures.ContactSqConfirmerAliceEmail, "unjudged@flaky.example"}, accepted)
+	assert.ElementsMatch(t, []string{
+		"new@example.org", fixtures.ContactSqConfirmerAliceEmail, "unjudged@flaky.example", "info@example.net", "visitor@mailinator.com",
+	}, accepted)
 }
