@@ -4,8 +4,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.ts';
-import { type Options, staffActivationConfirm, staffActivationInspect, staffActivationStart, staffAuthLogin, staffAuthLogout, staffAuthReconfirmTotp, staffAuthSecondFactor, staffInstanceAcknowledgeNotice, staffInstanceClearActivityDestination, staffInstanceClearDefaultSendCap, staffInstanceGetActivityDestination, staffInstanceGetEmailFigures, staffInstanceGetLicense, staffInstanceGetState, staffInstanceGetWriteOptions, staffInstanceListActivityWorkspaces, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetActivityDestination, staffInstanceSetDefaultSendCap, staffInstanceSetSignUp, staffInstanceSetTelemetry, staffInvitationsCancel, staffInvitationsCreate, staffInvitationsList, staffInvitationsReissue, staffJobsCancel, staffJobsDelete, staffJobsGet, staffJobsList, staffJobsListQueues, staffJobsPauseQueue, staffJobsResumeQueue, staffJobsRetry, staffMeChangePassword, staffMeGet, staffMembersDisable, staffMembersGrant, staffMembersList, staffMembersRevoke, staffMeReplaceAuthenticator, staffMeStartAuthenticatorReplacement, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsReorder, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
-import type { StaffActivationConfirmData, StaffActivationConfirmError, StaffActivationConfirmResponse, StaffActivationInspectData, StaffActivationInspectError, StaffActivationInspectResponse, StaffActivationStartData, StaffActivationStartError, StaffActivationStartResponse, StaffAuthLoginData, StaffAuthLoginError, StaffAuthLoginResponse, StaffAuthLogoutData, StaffAuthLogoutError, StaffAuthLogoutResponse, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpError, StaffAuthReconfirmTotpResponse, StaffAuthSecondFactorData, StaffAuthSecondFactorError, StaffAuthSecondFactorResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationError, StaffInstanceClearActivityDestinationResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetActivityDestinationData, StaffInstanceGetActivityDestinationError, StaffInstanceGetActivityDestinationResponse, StaffInstanceGetEmailFiguresData, StaffInstanceGetEmailFiguresError, StaffInstanceGetEmailFiguresResponse, StaffInstanceGetLicenseData, StaffInstanceGetLicenseError, StaffInstanceGetLicenseResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceGetWriteOptionsData, StaffInstanceGetWriteOptionsError, StaffInstanceGetWriteOptionsResponse, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationError, StaffInstanceSetActivityDestinationResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetSignUpData, StaffInstanceSetSignUpError, StaffInstanceSetSignUpResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffInvitationsCancelData, StaffInvitationsCancelError, StaffInvitationsCancelResponse, StaffInvitationsCreateData, StaffInvitationsCreateError, StaffInvitationsCreateResponse, StaffInvitationsListData, StaffInvitationsListError, StaffInvitationsListResponse, StaffInvitationsReissueData, StaffInvitationsReissueError, StaffInvitationsReissueResponse, StaffJobsCancelData, StaffJobsCancelError, StaffJobsCancelResponse, StaffJobsDeleteData, StaffJobsDeleteError, StaffJobsDeleteResponse, StaffJobsGetData, StaffJobsGetError, StaffJobsGetResponse, StaffJobsListData, StaffJobsListError, StaffJobsListQueuesData, StaffJobsListQueuesError, StaffJobsListQueuesResponse, StaffJobsListResponse, StaffJobsPauseQueueData, StaffJobsPauseQueueError, StaffJobsPauseQueueResponse, StaffJobsResumeQueueData, StaffJobsResumeQueueError, StaffJobsResumeQueueResponse, StaffJobsRetryData, StaffJobsRetryError, StaffJobsRetryResponse, StaffMeChangePasswordData, StaffMeChangePasswordError, StaffMeChangePasswordResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffMembersDisableData, StaffMembersDisableError, StaffMembersDisableResponse, StaffMembersGrantData, StaffMembersGrantError, StaffMembersGrantResponse, StaffMembersListData, StaffMembersListError, StaffMembersListResponse, StaffMembersRevokeData, StaffMembersRevokeError, StaffMembersRevokeResponse, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorError, StaffMeReplaceAuthenticatorResponse, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementError, StaffMeStartAuthenticatorReplacementResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsReorderData, StaffSignupItemsReorderError, StaffSignupItemsReorderResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
+import { type Options, staffActivationConfirmationCreate, staffActivationCreate, staffActivationLookupCreate, staffInstanceAcknowledgeNotice, staffInstanceClearActivityDestination, staffInstanceClearDefaultSendCap, staffInstanceGetActivityDestination, staffInstanceGetEmailFigures, staffInstanceGetLicense, staffInstanceGetSignUp, staffInstanceGetState, staffInstanceGetTelemetry, staffInstanceGetWriteOptions, staffInstanceListActivityWorkspaces, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetActivityDestination, staffInstanceSetDefaultSendCap, staffInstanceSetSignUp, staffInstanceSetTelemetry, staffInvitationsCancel, staffInvitationsCreate, staffInvitationsList, staffInvitationsReissue, staffJobsCancel, staffJobsDelete, staffJobsGet, staffJobsList, staffJobsListQueues, staffJobsPauseQueue, staffJobsResumeQueue, staffJobsRetry, staffMeChangePassword, staffMeGet, staffMembersDisable, staffMembersGrant, staffMembersList, staffMembersRevoke, staffMeReplaceAuthenticator, staffMeStartAuthenticatorReplacement, staffSessionCreate, staffSessionDelete, staffSessionSecondFactorCreate, staffSessionTotpConfirmationCreate, staffSignupItemOrderingReplace, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
+import type { StaffActivationConfirmationCreateData, StaffActivationConfirmationCreateError, StaffActivationConfirmationCreateResponse, StaffActivationCreateData, StaffActivationCreateError, StaffActivationCreateResponse, StaffActivationLookupCreateData, StaffActivationLookupCreateError, StaffActivationLookupCreateResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationError, StaffInstanceClearActivityDestinationResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetActivityDestinationData, StaffInstanceGetActivityDestinationError, StaffInstanceGetActivityDestinationResponse, StaffInstanceGetEmailFiguresData, StaffInstanceGetEmailFiguresError, StaffInstanceGetEmailFiguresResponse, StaffInstanceGetLicenseData, StaffInstanceGetLicenseError, StaffInstanceGetLicenseResponse, StaffInstanceGetSignUpData, StaffInstanceGetSignUpError, StaffInstanceGetSignUpResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceGetTelemetryData, StaffInstanceGetTelemetryError, StaffInstanceGetTelemetryResponse, StaffInstanceGetWriteOptionsData, StaffInstanceGetWriteOptionsError, StaffInstanceGetWriteOptionsResponse, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationError, StaffInstanceSetActivityDestinationResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetSignUpData, StaffInstanceSetSignUpError, StaffInstanceSetSignUpResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffInvitationsCancelData, StaffInvitationsCancelError, StaffInvitationsCancelResponse, StaffInvitationsCreateData, StaffInvitationsCreateError, StaffInvitationsCreateResponse, StaffInvitationsListData, StaffInvitationsListError, StaffInvitationsListResponse, StaffInvitationsReissueData, StaffInvitationsReissueError, StaffInvitationsReissueResponse, StaffJobsCancelData, StaffJobsCancelError, StaffJobsCancelResponse, StaffJobsDeleteData, StaffJobsDeleteError, StaffJobsDeleteResponse, StaffJobsGetData, StaffJobsGetError, StaffJobsGetResponse, StaffJobsListData, StaffJobsListError, StaffJobsListQueuesData, StaffJobsListQueuesError, StaffJobsListQueuesResponse, StaffJobsListResponse, StaffJobsPauseQueueData, StaffJobsPauseQueueError, StaffJobsPauseQueueResponse, StaffJobsResumeQueueData, StaffJobsResumeQueueError, StaffJobsResumeQueueResponse, StaffJobsRetryData, StaffJobsRetryError, StaffJobsRetryResponse, StaffMeChangePasswordData, StaffMeChangePasswordError, StaffMeChangePasswordResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffMembersDisableData, StaffMembersDisableError, StaffMembersDisableResponse, StaffMembersGrantData, StaffMembersGrantError, StaffMembersGrantResponse, StaffMembersListData, StaffMembersListError, StaffMembersListResponse, StaffMembersRevokeData, StaffMembersRevokeError, StaffMembersRevokeResponse, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorError, StaffMeReplaceAuthenticatorResponse, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementError, StaffMeStartAuthenticatorReplacementResponse, StaffSessionCreateData, StaffSessionCreateError, StaffSessionCreateResponse, StaffSessionDeleteData, StaffSessionDeleteError, StaffSessionDeleteResponse, StaffSessionSecondFactorCreateData, StaffSessionSecondFactorCreateError, StaffSessionSecondFactorCreateResponse, StaffSessionTotpConfirmationCreateData, StaffSessionTotpConfirmationCreateError, StaffSessionTotpConfirmationCreateResponse, StaffSignupItemOrderingReplaceData, StaffSignupItemOrderingReplaceError, StaffSignupItemOrderingReplaceResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
 
 export type MutationKey<TOptions extends Partial<Options>> = [
   Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -36,22 +36,62 @@ const createMutationKey = <TOptions extends Partial<Options>>(id: string, option
   return [params];
 };
 
-export const staffActivationConfirmMutationKey = (options?: Partial<Options<StaffActivationConfirmData>>) => createMutationKey('staffActivationConfirm', options, ['StaffMember Auth']);
+export const staffActivationConfirmationCreateMutationKey = (options?: Partial<Options<StaffActivationConfirmationCreateData>>) => createMutationKey('staffActivationConfirmationCreate', options, ['StaffMember Auth']);
 
 /**
  * Confirm a current authenticator code and start a Staff session.
  */
-export const staffActivationConfirmMutation = (options?: Partial<Options<StaffActivationConfirmData>>): UseMutationOptions<StaffActivationConfirmResponse, StaffActivationConfirmError, Options<StaffActivationConfirmData>> => {
-  const mutationOptions: UseMutationOptions<StaffActivationConfirmResponse, StaffActivationConfirmError, Options<StaffActivationConfirmData>> = {
+export const staffActivationConfirmationCreateMutation = (options?: Partial<Options<StaffActivationConfirmationCreateData>>): UseMutationOptions<StaffActivationConfirmationCreateResponse, StaffActivationConfirmationCreateError, Options<StaffActivationConfirmationCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffActivationConfirmationCreateResponse, StaffActivationConfirmationCreateError, Options<StaffActivationConfirmationCreateData>> = {
     mutationFn: async (fnOptions) => {
-      const { data } = await staffActivationConfirm({
+      const { data } = await staffActivationConfirmationCreate({
         ...options,
         ...fnOptions,
         throwOnError: true
       });
       return data;
     },
-    mutationKey: staffActivationConfirmMutationKey(options)
+    mutationKey: staffActivationConfirmationCreateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffActivationLookupCreateMutationKey = (options?: Partial<Options<StaffActivationLookupCreateData>>) => createMutationKey('staffActivationLookupCreate', options, ['StaffMember Auth']);
+
+/**
+ * Identify the fixed recipient of a valid invitation link.
+ */
+export const staffActivationLookupCreateMutation = (options?: Partial<Options<StaffActivationLookupCreateData>>): UseMutationOptions<StaffActivationLookupCreateResponse, StaffActivationLookupCreateError, Options<StaffActivationLookupCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffActivationLookupCreateResponse, StaffActivationLookupCreateError, Options<StaffActivationLookupCreateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffActivationLookupCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffActivationLookupCreateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffActivationCreateMutationKey = (options?: Partial<Options<StaffActivationCreateData>>) => createMutationKey('staffActivationCreate', options, ['StaffMember Auth']);
+
+/**
+ * Choose a password and receive the authenticator key to confirm.
+ */
+export const staffActivationCreateMutation = (options?: Partial<Options<StaffActivationCreateData>>): UseMutationOptions<StaffActivationCreateResponse, StaffActivationCreateError, Options<StaffActivationCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffActivationCreateResponse, StaffActivationCreateError, Options<StaffActivationCreateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffActivationCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffActivationCreateMutationKey(options)
   };
   return mutationOptions;
 };
@@ -87,150 +127,6 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
     params.query = options.query;
   }
   return [params];
-};
-
-export const staffActivationInspectQueryKey = (options: Options<StaffActivationInspectData>) => createQueryKey('staffActivationInspect', options, false, ['StaffMember Auth']);
-
-/**
- * Identify the fixed recipient of a valid invitation link.
- */
-export const staffActivationInspectOptions = (options: Options<StaffActivationInspectData>) => queryOptions<StaffActivationInspectResponse, StaffActivationInspectError, StaffActivationInspectResponse, ReturnType<typeof staffActivationInspectQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await staffActivationInspect({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: staffActivationInspectQueryKey(options)
-});
-
-export const staffActivationInspectMutationKey = (options?: Partial<Options<StaffActivationInspectData>>) => createMutationKey('staffActivationInspect', options, ['StaffMember Auth']);
-
-/**
- * Identify the fixed recipient of a valid invitation link.
- */
-export const staffActivationInspectMutation = (options?: Partial<Options<StaffActivationInspectData>>): UseMutationOptions<StaffActivationInspectResponse, StaffActivationInspectError, Options<StaffActivationInspectData>> => {
-  const mutationOptions: UseMutationOptions<StaffActivationInspectResponse, StaffActivationInspectError, Options<StaffActivationInspectData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffActivationInspect({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffActivationInspectMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffActivationStartMutationKey = (options?: Partial<Options<StaffActivationStartData>>) => createMutationKey('staffActivationStart', options, ['StaffMember Auth']);
-
-/**
- * Choose a password and receive the authenticator key to confirm.
- */
-export const staffActivationStartMutation = (options?: Partial<Options<StaffActivationStartData>>): UseMutationOptions<StaffActivationStartResponse, StaffActivationStartError, Options<StaffActivationStartData>> => {
-  const mutationOptions: UseMutationOptions<StaffActivationStartResponse, StaffActivationStartError, Options<StaffActivationStartData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffActivationStart({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffActivationStartMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffAuthLoginMutationKey = (options?: Partial<Options<StaffAuthLoginData>>) => createMutationKey('staffAuthLogin', options, ['StaffMember Auth']);
-
-/**
- * Check the password. Answers a challenge (or, at first login, a TOTP enrolment)
- * and never a session. Unknown email and wrong password answer the same 401.
- */
-export const staffAuthLoginMutation = (options?: Partial<Options<StaffAuthLoginData>>): UseMutationOptions<StaffAuthLoginResponse, StaffAuthLoginError, Options<StaffAuthLoginData>> => {
-  const mutationOptions: UseMutationOptions<StaffAuthLoginResponse, StaffAuthLoginError, Options<StaffAuthLoginData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffAuthLogin({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffAuthLoginMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffAuthLogoutMutationKey = (options?: Partial<Options<StaffAuthLogoutData>>) => createMutationKey('staffAuthLogout', options, ['StaffMember Auth']);
-
-/**
- * End the session: bumps the Staff member's session epoch, so every session token of
- * the Staff member (a copied one too) stops verifying, and clears the session cookie.
- */
-export const staffAuthLogoutMutation = (options?: Partial<Options<StaffAuthLogoutData>>): UseMutationOptions<StaffAuthLogoutResponse, StaffAuthLogoutError, Options<StaffAuthLogoutData>> => {
-  const mutationOptions: UseMutationOptions<StaffAuthLogoutResponse, StaffAuthLogoutError, Options<StaffAuthLogoutData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffAuthLogout({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffAuthLogoutMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffAuthReconfirmTotpMutationKey = (options?: Partial<Options<StaffAuthReconfirmTotpData>>) => createMutationKey('staffAuthReconfirmTotp', options, ['StaffMember Auth']);
-
-/**
- * Confirm the current session with a fresh TOTP code. A successful confirmation lasts five
- * minutes and keeps the session's original expiry. Invalid and replayed codes are refused.
- */
-export const staffAuthReconfirmTotpMutation = (options?: Partial<Options<StaffAuthReconfirmTotpData>>): UseMutationOptions<StaffAuthReconfirmTotpResponse, StaffAuthReconfirmTotpError, Options<StaffAuthReconfirmTotpData>> => {
-  const mutationOptions: UseMutationOptions<StaffAuthReconfirmTotpResponse, StaffAuthReconfirmTotpError, Options<StaffAuthReconfirmTotpData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffAuthReconfirmTotp({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffAuthReconfirmTotpMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffAuthSecondFactorMutationKey = (options?: Partial<Options<StaffAuthSecondFactorData>>) => createMutationKey('staffAuthSecondFactor', options, ['StaffMember Auth']);
-
-/**
- * The second login step: verify the challenge and a TOTP code, then start the
- * session (the cookie is set here). At first login the code also confirms the
- * enrolment. An expired, reused or forged challenge and a wrong code answer the
- * same 401.
- */
-export const staffAuthSecondFactorMutation = (options?: Partial<Options<StaffAuthSecondFactorData>>): UseMutationOptions<StaffAuthSecondFactorResponse, StaffAuthSecondFactorError, Options<StaffAuthSecondFactorData>> => {
-  const mutationOptions: UseMutationOptions<StaffAuthSecondFactorResponse, StaffAuthSecondFactorError, Options<StaffAuthSecondFactorData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffAuthSecondFactor({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffAuthSecondFactorMutationKey(options)
-  };
-  return mutationOptions;
 };
 
 export const staffInstanceGetStateQueryKey = (options?: Options<StaffInstanceGetStateData>) => createQueryKey('staffInstanceGetState', options, false, ['StaffMember Instance']);
@@ -511,6 +407,24 @@ export const staffInstanceAcknowledgeNoticeMutation = (options?: Partial<Options
   return mutationOptions;
 };
 
+export const staffInstanceGetSignUpQueryKey = (options?: Options<StaffInstanceGetSignUpData>) => createQueryKey('staffInstanceGetSignUp', options, false, ['StaffMember Instance']);
+
+/**
+ * Whether sign-up is open for the whole Instance now (ADR 0237).
+ */
+export const staffInstanceGetSignUpOptions = (options?: Options<StaffInstanceGetSignUpData>) => queryOptions<StaffInstanceGetSignUpResponse, StaffInstanceGetSignUpError, StaffInstanceGetSignUpResponse, ReturnType<typeof staffInstanceGetSignUpQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await staffInstanceGetSignUp({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: staffInstanceGetSignUpQueryKey(options)
+});
+
 export const staffInstanceSetSignUpMutationKey = (options?: Partial<Options<StaffInstanceSetSignUpData>>) => createMutationKey('staffInstanceSetSignUp', options, ['StaffMember Instance']);
 
 /**
@@ -532,6 +446,24 @@ export const staffInstanceSetSignUpMutation = (options?: Partial<Options<StaffIn
   };
   return mutationOptions;
 };
+
+export const staffInstanceGetTelemetryQueryKey = (options?: Options<StaffInstanceGetTelemetryData>) => createQueryKey('staffInstanceGetTelemetry', options, false, ['StaffMember Instance']);
+
+/**
+ * The Telemetry report setting as it applies right now.
+ */
+export const staffInstanceGetTelemetryOptions = (options?: Options<StaffInstanceGetTelemetryData>) => queryOptions<StaffInstanceGetTelemetryResponse, StaffInstanceGetTelemetryError, StaffInstanceGetTelemetryResponse, ReturnType<typeof staffInstanceGetTelemetryQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await staffInstanceGetTelemetry({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: staffInstanceGetTelemetryQueryKey(options)
+});
 
 export const staffInstanceSetTelemetryMutationKey = (options?: Partial<Options<StaffInstanceSetTelemetryData>>) => createMutationKey('staffInstanceSetTelemetry', options, ['StaffMember Instance']);
 
@@ -988,6 +920,113 @@ export const staffMembersGrantMutation = (options?: Partial<Options<StaffMembers
   return mutationOptions;
 };
 
+export const staffSessionDeleteMutationKey = (options?: Partial<Options<StaffSessionDeleteData>>) => createMutationKey('staffSessionDelete', options, ['StaffMember Auth']);
+
+/**
+ * End the session: bumps the Staff member's session epoch, so every session token of
+ * the Staff member (a copied one too) stops verifying, and clears the session cookie.
+ */
+export const staffSessionDeleteMutation = (options?: Partial<Options<StaffSessionDeleteData>>): UseMutationOptions<StaffSessionDeleteResponse, StaffSessionDeleteError, Options<StaffSessionDeleteData>> => {
+  const mutationOptions: UseMutationOptions<StaffSessionDeleteResponse, StaffSessionDeleteError, Options<StaffSessionDeleteData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffSessionDelete({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffSessionDeleteMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffSessionCreateMutationKey = (options?: Partial<Options<StaffSessionCreateData>>) => createMutationKey('staffSessionCreate', options, ['StaffMember Auth']);
+
+/**
+ * Check the password. Answers a challenge (or, at first login, a TOTP enrolment)
+ * and never a session. Unknown email and wrong password answer the same 401.
+ */
+export const staffSessionCreateMutation = (options?: Partial<Options<StaffSessionCreateData>>): UseMutationOptions<StaffSessionCreateResponse, StaffSessionCreateError, Options<StaffSessionCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffSessionCreateResponse, StaffSessionCreateError, Options<StaffSessionCreateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffSessionCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffSessionCreateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffSessionSecondFactorCreateMutationKey = (options?: Partial<Options<StaffSessionSecondFactorCreateData>>) => createMutationKey('staffSessionSecondFactorCreate', options, ['StaffMember Auth']);
+
+/**
+ * The second login step: verify the challenge and a TOTP code, then start the
+ * session (the cookie is set here). At first login the code also confirms the
+ * enrolment. An expired, reused or forged challenge and a wrong code answer the
+ * same 401.
+ */
+export const staffSessionSecondFactorCreateMutation = (options?: Partial<Options<StaffSessionSecondFactorCreateData>>): UseMutationOptions<StaffSessionSecondFactorCreateResponse, StaffSessionSecondFactorCreateError, Options<StaffSessionSecondFactorCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffSessionSecondFactorCreateResponse, StaffSessionSecondFactorCreateError, Options<StaffSessionSecondFactorCreateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffSessionSecondFactorCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffSessionSecondFactorCreateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffSessionTotpConfirmationCreateMutationKey = (options?: Partial<Options<StaffSessionTotpConfirmationCreateData>>) => createMutationKey('staffSessionTotpConfirmationCreate', options, ['StaffMember Auth']);
+
+/**
+ * Confirm the current session with a fresh TOTP code. A successful confirmation lasts five
+ * minutes and keeps the session's original expiry. Invalid and replayed codes are refused.
+ */
+export const staffSessionTotpConfirmationCreateMutation = (options?: Partial<Options<StaffSessionTotpConfirmationCreateData>>): UseMutationOptions<StaffSessionTotpConfirmationCreateResponse, StaffSessionTotpConfirmationCreateError, Options<StaffSessionTotpConfirmationCreateData>> => {
+  const mutationOptions: UseMutationOptions<StaffSessionTotpConfirmationCreateResponse, StaffSessionTotpConfirmationCreateError, Options<StaffSessionTotpConfirmationCreateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffSessionTotpConfirmationCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffSessionTotpConfirmationCreateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffSignupItemOrderingReplaceMutationKey = (options?: Partial<Options<StaffSignupItemOrderingReplaceData>>) => createMutationKey('staffSignupItemOrderingReplace', options, ['StaffMember Signup Items']);
+
+/**
+ * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
+ * is not the id of every item that is not deleted, exactly once, is refused (400).
+ */
+export const staffSignupItemOrderingReplaceMutation = (options?: Partial<Options<StaffSignupItemOrderingReplaceData>>): UseMutationOptions<StaffSignupItemOrderingReplaceResponse, StaffSignupItemOrderingReplaceError, Options<StaffSignupItemOrderingReplaceData>> => {
+  const mutationOptions: UseMutationOptions<StaffSignupItemOrderingReplaceResponse, StaffSignupItemOrderingReplaceError, Options<StaffSignupItemOrderingReplaceData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffSignupItemOrderingReplace({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffSignupItemOrderingReplaceMutationKey(options)
+  };
+  return mutationOptions;
+};
+
 export const staffSignupItemsListQueryKey = (options?: Options<StaffSignupItemsListData>) => createQueryKey('staffSignupItemsList', options, false, ['StaffMember Signup Items']);
 
 /**
@@ -1023,27 +1062,6 @@ export const staffSignupItemsCreateMutation = (options?: Partial<Options<StaffSi
       return data;
     },
     mutationKey: staffSignupItemsCreateMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const staffSignupItemsReorderMutationKey = (options?: Partial<Options<StaffSignupItemsReorderData>>) => createMutationKey('staffSignupItemsReorder', options, ['StaffMember Signup Items']);
-
-/**
- * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
- * is not the id of every item that is not deleted, exactly once, is refused (400).
- */
-export const staffSignupItemsReorderMutation = (options?: Partial<Options<StaffSignupItemsReorderData>>): UseMutationOptions<StaffSignupItemsReorderResponse, StaffSignupItemsReorderError, Options<StaffSignupItemsReorderData>> => {
-  const mutationOptions: UseMutationOptions<StaffSignupItemsReorderResponse, StaffSignupItemsReorderError, Options<StaffSignupItemsReorderData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await staffSignupItemsReorder({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: staffSignupItemsReorderMutationKey(options)
   };
   return mutationOptions;
 };
