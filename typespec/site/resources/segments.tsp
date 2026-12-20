@@ -165,16 +165,20 @@ model SiteStartSegmentErasureInput {
   confirmedCount: uint32;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/erasure")
+@route("/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview")
 @tag("Site Segments")
-namespace SiteSegmentErasureOperations {
-  /** Read the full count and the Segment Erasure's progress. */
+namespace SiteSegmentErasurePreviews {
+  /** Read the full count to confirm and the progress of the Segment's latest Erasure. */
   @get
   @requiresPermissions(#[Permission.contactsErase])
   op get(@path workspaceId: EntityId, @path segmentId: EntityId):
     | SiteSegmentErasure
     | Problem;
+}
 
+@route("/workspaces/{workspaceId}/segments/{segmentId}/erasures")
+@tag("Site Segments")
+namespace SiteSegmentErasures {
   /**
    * Start an Erasure when the confirmed count is current and positive. A response without a job
    * means nothing started. A different count requires confirmation again.
@@ -186,15 +190,25 @@ namespace SiteSegmentErasureOperations {
     @path segmentId: EntityId,
     @body body: SiteStartSegmentErasureInput,
   ): SiteSegmentErasure | Problem;
+}
+
+@route("/workspaces/{workspaceId}/segment-erasures/{erasureId}")
+@tag("Site Segments")
+namespace SiteSegmentErasureJobs {
+  /** Read a Segment Erasure's progress. */
+  @get
+  @requiresPermissions(#[Permission.contactsErase])
+  op get(@path workspaceId: EntityId, @path erasureId: EntityId):
+    | SiteSegmentErasureJob
+    | Problem;
+
   /** Stop this Erasure after its admitted batch. Repeated requests return the same job outcome. */
   @post
-  @route("/{erasureId}/stop")
+  @route("/stop")
   @requiresPermissions(#[Permission.contactsErase])
-  op stop(
-    @path workspaceId: EntityId,
-    @path segmentId: EntityId,
-    @path erasureId: EntityId,
-  ): SiteSegmentErasureJob | Problem;
+  op stop(@path workspaceId: EntityId, @path erasureId: EntityId):
+    | SiteSegmentErasureJob
+    | Problem;
 }
 
 @route("/workspaces/{workspaceId}/segments/{segmentId}/versions")

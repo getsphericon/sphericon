@@ -68,7 +68,8 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(async ({ request }) => {
-      asked.push((await request.json()).address)
+      const { address } = await request.json()
+      asked.push(address)
       return Response.json(held)
     }),
   )
@@ -126,7 +127,8 @@ test('a blank address is required, and nothing is looked up', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(async ({ request }) => {
-      asked.push((await request.json()).address)
+      const { address } = await request.json()
+      asked.push(address)
       return Response.json(held)
     }),
   )
@@ -180,7 +182,8 @@ test('a found Contact can be exported by the looked-up address', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate({ body: held }),
     handleSitePrivacyDataExportsCreate(async ({ request }) => {
-      asked.push((await request.json()).email)
+      const { email } = await request.json()
+      asked.push(email)
       return HttpResponse.json(
         { id: testId(9) },
         { headers: { 'Content-Disposition': 'attachment; filename="alice.json"' } },
@@ -236,7 +239,8 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(() => Response.json(current)),
     handleSitePrivacyErasuresCreate(async ({ request }) => {
-      erased.push((await request.json()).email)
+      const { email } = await request.json()
+      erased.push(email)
       current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
       return new Response(null, { status: 204 })
     }),
@@ -292,9 +296,10 @@ test('Erase is enabled for delivery records alone and disabled when only opt-out
   ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSitePrivacyLookupsCreate(async ({ request }) =>
-      Response.json(answerOf(lookups, (await request.json()).address)),
-    ),
+    handleSitePrivacyLookupsCreate(async ({ request }) => {
+      const { address } = await request.json()
+      return Response.json(answerOf(lookups, address))
+    }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -422,7 +427,8 @@ test('a phone number shows its refusals without the counts and actions of an add
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(async ({ request }) => {
-      asked.push((await request.json()).address)
+      const { address } = await request.json()
+      asked.push(address)
       return Response.json(
         holdings({
           addressKind: 'phone_number',

@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from .events.events_request_builder import EventsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
+    from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
     from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
     from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
@@ -229,6 +230,15 @@ class ApiClient(BaseRequestBuilder):
         from .messages.messages_request_builder import MessagesRequestBuilder
 
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def order_events(self) -> OrderEventsRequestBuilder:
+        """
+        The orderEvents property
+        """
+        from .order_events.order_events_request_builder import OrderEventsRequestBuilder
+
+        return OrderEventsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def preference_links(self) -> PreferenceLinksRequestBuilder:

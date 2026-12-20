@@ -225,8 +225,6 @@ type Inputs interface {
 
 	// goverter:map Authorization.Value Authorization
 	ConnectionUpdate(input *siteapi.UpdateConnectionInput) connections.UpdateInput
-	// goverter:ignore Origin
-	OrderSubscription(source *siteapi.SetOrderSubscriptionInput) connections.OrderSubscriptionInput
 
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.

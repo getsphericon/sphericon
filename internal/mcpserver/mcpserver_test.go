@@ -77,7 +77,7 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
-		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_preview_customer_import", "connections_sender_options",
+		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_order_import", "connections_get_order_subscription", "connections_list", "connections_list_store_order_events", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
 		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
@@ -94,20 +94,22 @@ var (
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
-		"connections_revoke_oauth", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import", "connections_set_customer_import", "connections_set_order_subscription", "connections_set_pause",
+		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
-		"automations_update", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
+		"automations_update", "broadcasts_update", "connections_update", "connections_update_customer_import", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
 	}
-	removeTools = []string{
-		"captured_messages_delete", "connections_delete", "contacts_delete", "integrations_delete", "rules_delete",
+	// A PUT replaces and repeats: idempotent as HTTP defines it.
+	changeViaPut = []string{"connections_put_order_subscription"}
+	removeTools  = []string{
+		"captured_messages_delete", "connections_delete", "connections_delete_authorization", "connections_delete_order_subscription", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
-	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools, []string{"connections_update"})
+	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
@@ -349,7 +351,7 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 		{createTools, mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}},
 		{changeViaPost, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
 		{changeViaPatch, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
-		{append(slices.Clone(removeTools), "connections_update"), mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
+		{slices.Concat(changeViaPut, removeTools), mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
 		{sendTools, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(true)}},
 	} {
 		for _, name := range group.names {

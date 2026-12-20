@@ -55962,6 +55962,22 @@ func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
+// Where a Connection's live paid order subscription stands.
+// Ref: #/components/schemas/OrderSubscription
+type OrderSubscription struct {
+	State OrderSubscriptionState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *OrderSubscription) GetState() OrderSubscriptionState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *OrderSubscription) SetState(val OrderSubscriptionState) {
+	s.State = val
+}
+
 // Ref: #/components/schemas/OrderSubscriptionState
 type OrderSubscriptionState string
 
@@ -65916,22 +65932,6 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// Change whether the Connection permits attached uses to run.
-// Ref: #/components/schemas/SetConnectionPauseInput
-type SetConnectionPauseInput struct {
-	Paused bool `json:"paused"`
-}
-
-// GetPaused returns the value of Paused.
-func (s *SetConnectionPauseInput) GetPaused() bool {
-	return s.Paused
-}
-
-// SetPaused sets the value of Paused.
-func (s *SetConnectionPauseInput) SetPaused(val bool) {
-	s.Paused = val
-}
-
 // Ref: #/components/schemas/SetCustomerImportInput
 type SetCustomerImportInput struct {
 	Mode   CustomerImportMode `json:"mode"`
@@ -66793,22 +66793,6 @@ func (s *SetFieldValueKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Register or release live paid order delivery.
-// Ref: #/components/schemas/SetOrderSubscriptionInput
-type SetOrderSubscriptionInput struct {
-	Active bool `json:"active"`
-}
-
-// GetActive returns the value of Active.
-func (s *SetOrderSubscriptionInput) GetActive() bool {
-	return s.Active
-}
-
-// SetActive sets the value of Active.
-func (s *SetOrderSubscriptionInput) SetActive(val bool) {
-	s.Active = val
 }
 
 // Set the Workspace's Tracking domain.
@@ -72911,8 +72895,14 @@ func (s *SiteConnectionOAuthRedirect) SetAuthorizationUrl(val string) {
 	s.AuthorizationUrl = val
 }
 
+// SiteConnectionsDeleteAuthorizationNoContent is response for SiteConnectionsDeleteAuthorization operation.
+type SiteConnectionsDeleteAuthorizationNoContent struct{}
+
 // SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
 type SiteConnectionsDeleteNoContent struct{}
+
+// SiteConnectionsDeleteOrderSubscriptionNoContent is response for SiteConnectionsDeleteOrderSubscription operation.
+type SiteConnectionsDeleteOrderSubscriptionNoContent struct{}
 
 // SiteConnectionsLogoNotModified is response for SiteConnectionsLogo operation.
 type SiteConnectionsLogoNotModified struct {
@@ -72997,12 +72987,6 @@ func (*SiteConnectionsLogoOKHeaders) siteConnectionsLogoRes() {}
 
 // SiteConnectionsRetryStoreOrderEventNoContent is response for SiteConnectionsRetryStoreOrderEvent operation.
 type SiteConnectionsRetryStoreOrderEventNoContent struct{}
-
-// SiteConnectionsRevokeOAuthNoContent is response for SiteConnectionsRevokeOAuth operation.
-type SiteConnectionsRevokeOAuthNoContent struct{}
-
-// SiteConnectionsSetCustomerImportNoContent is response for SiteConnectionsSetCustomerImport operation.
-type SiteConnectionsSetCustomerImportNoContent struct{}
 
 // A Consent statement (ADR 0268): when it was stated and by whom.
 // Ref: #/components/schemas/SiteConsentStatement

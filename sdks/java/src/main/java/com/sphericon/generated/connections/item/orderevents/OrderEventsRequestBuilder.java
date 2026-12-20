@@ -9,7 +9,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.connections.item.orderevents.item.WithOrderEventItemRequestBuilder;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.StoreOrderEventHistory;
 import java.util.Collection;
@@ -21,18 +20,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class OrderEventsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * Gets an item from the com.sphericon.generated.connections.item.orderEvents.item collection
-     * @param orderEventId The failed order delivery ID.
-     * @return a {@link WithOrderEventItemRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public WithOrderEventItemRequestBuilder byOrderEventId(@jakarta.annotation.Nonnull final String orderEventId) {
-        Objects.requireNonNull(orderEventId);
-        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("orderEventId", orderEventId);
-        return new WithOrderEventItemRequestBuilder(urlTplParams, requestAdapter);
-    }
     /**
      * Instantiates a new {@link OrderEventsRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request

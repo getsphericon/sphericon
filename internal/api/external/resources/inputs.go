@@ -151,8 +151,6 @@ type Inputs interface {
 
 	// goverter:map Authorization.Value Authorization
 	ConnectionUpdate(input *externalapi.UpdateConnectionInput) connections.UpdateInput
-	// goverter:ignore Origin
-	OrderSubscription(source *externalapi.SetOrderSubscriptionInput) connections.OrderSubscriptionInput
 
 	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:map Channel | consentChannelIn
