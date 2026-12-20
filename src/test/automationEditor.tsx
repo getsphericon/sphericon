@@ -6,7 +6,7 @@ import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
   handleSiteAutomationsReview,
-  handleSiteAutomationsUnknownPath,
+  handleSiteAutomationsCheckUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteContactsList,
   handleSiteCustomFieldsList,
@@ -83,7 +83,7 @@ export function draftAutomation(
 function emptyReads() {
   return [
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteAutomationsUnknownPath({ body: { needed: false } }),
+    handleSiteAutomationsCheckUnknownPath({ body: { needed: false } }),
     handleSiteEventsActions({ body: eventActions() }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteCustomFieldsList({ body: pageOf([]) }),

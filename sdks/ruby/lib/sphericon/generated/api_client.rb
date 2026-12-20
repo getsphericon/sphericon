@@ -17,9 +17,14 @@ require_relative "./connections/connections_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
 require_relative "./destinations/destinations_request_builder"
+require_relative "./email_lint_reports/email_lint_reports_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
+require_relative "./engagement_tracking_grants/engagement_tracking_grants_request_builder"
+require_relative "./engagement_tracking_refusals/engagement_tracking_refusals_request_builder"
+require_relative "./enrollments/enrollments_request_builder"
 require_relative "./events/events_request_builder"
+require_relative "./http_step_previews/http_step_previews_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./order_events/order_events_request_builder"
@@ -102,6 +107,11 @@ module Sphericon
         Sphericon::Generated::Destinations::DestinationsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The emailLintReports property
+      def email_lint_reports
+        Sphericon::Generated::EmailLintReports::EmailLintReportsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The emails property
       def emails
         Sphericon::Generated::Emails::EmailsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -112,9 +122,29 @@ module Sphericon
         Sphericon::Generated::EngagementTrackingConsents::EngagementTrackingConsentsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The engagementTrackingGrants property
+      def engagement_tracking_grants
+        Sphericon::Generated::EngagementTrackingGrants::EngagementTrackingGrantsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The engagementTrackingRefusals property
+      def engagement_tracking_refusals
+        Sphericon::Generated::EngagementTrackingRefusals::EngagementTrackingRefusalsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The enrollments property
+      def enrollments
+        Sphericon::Generated::Enrollments::EnrollmentsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The events property
       def events
         Sphericon::Generated::Events::EventsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The httpStepPreviews property
+      def http_step_previews
+        Sphericon::Generated::HttpStepPreviews::HttpStepPreviewsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The integrations property

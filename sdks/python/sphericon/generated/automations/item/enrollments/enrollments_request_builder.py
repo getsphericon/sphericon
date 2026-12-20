@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from ....models.enrollment_list import EnrollmentList
     from ....models.enrollment_progress_state import EnrollmentProgressState
     from ....models.problem_details import ProblemDetails
-    from .item.with_enrollment_item_request_builder import WithEnrollmentItemRequestBuilder
 
 class EnrollmentsRequestBuilder(BaseRequestBuilder):
     """
@@ -31,20 +30,6 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         Returns: None
         """
         super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", path_parameters)
-    
-    def by_enrollment_id(self,enrollment_id: str) -> WithEnrollmentItemRequestBuilder:
-        """
-        Gets an item from the sphericon.generated.automations.item.enrollments.item collection
-        param enrollment_id: The id of the Enrollment to read
-        Returns: WithEnrollmentItemRequestBuilder
-        """
-        if enrollment_id is None:
-            raise TypeError("enrollment_id cannot be null.")
-        from .item.with_enrollment_item_request_builder import WithEnrollmentItemRequestBuilder
-
-        url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["enrollmentId"] = enrollment_id
-        return WithEnrollmentItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentList]:
         """

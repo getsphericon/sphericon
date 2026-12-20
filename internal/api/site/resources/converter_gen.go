@@ -1899,17 +1899,17 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 	}
 	return siteapiConfirmationProvenance
 }
-func (c *ConverterImpl) ConfirmationRequestStatusToResource(source confirmationrequests.Status) site.ConfirmationRequestStatus {
-	var siteapiConfirmationRequestStatus site.ConfirmationRequestStatus
+func (c *ConverterImpl) ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) site.ConfirmationRequestOutcome {
+	var siteapiConfirmationRequestOutcome site.ConfirmationRequestOutcome
 	switch source {
 	case confirmationrequests.Accepted:
-		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusAccepted
+		siteapiConfirmationRequestOutcome = site.ConfirmationRequestOutcomeSent
 	case confirmationrequests.Confirmed:
-		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusConfirmed
+		siteapiConfirmationRequestOutcome = site.ConfirmationRequestOutcomeAlreadyConfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiConfirmationRequestStatus
+	return siteapiConfirmationRequestOutcome
 }
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.ContactExportConfirmation {
 	var siteapiContactExportConfirmation site.ContactExportConfirmation

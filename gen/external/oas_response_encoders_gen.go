@@ -261,19 +261,6 @@ func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w ht
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Etag")
@@ -305,6 +292,19 @@ func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.Resp
 }
 
 func encodeAutomationsListResponse(response *AutomationList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeAutomationsPreviewHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -876,35 +876,17 @@ func encodeCapturedMessagesListResponse(response *CapturedMessageList, w http.Re
 	return nil
 }
 
-func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreateRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *ConfirmationRequestsCreateOK:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
+func encodeConfirmationRequestsCreateResponse(response *ConfirmationRequestResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *ConfirmationRequestsCreateAccepted:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(202)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
 	}
+
+	return nil
 }
 
 func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
@@ -1609,7 +1591,20 @@ func encodeEmailsSendResponse(response *MessageResource, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTrackingConsentHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeEngagementTrackingGrantsCreateResponse(response *RecordedEngagementTrackingConsentHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
@@ -1639,7 +1634,7 @@ func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTracking
 	return nil
 }
 
-func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResource, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1652,12 +1647,29 @@ func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentReso
 	return nil
 }
 
-func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingRefusalsCreateResponse(response *RecordedEngagementTrackingConsentHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Location" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Location",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.Location))
+			}); err != nil {
+				return errors.Wrap(err, "encode Location header")
+			}
+		}
+	}
+	w.WriteHeader(201)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1998,19 +2010,6 @@ func encodeRulesDeleteResponse(response *RulesDeleteNoContent, w http.ResponseWr
 	return nil
 }
 
-func encodeRulesDryRunResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Etag")
@@ -2042,6 +2041,19 @@ func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, 
 }
 
 func encodeRulesListResponse(response *RuleList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeRulesPreviewFiringResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

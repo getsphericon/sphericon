@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "./item/with_enrollment_item_request_builder"
 
 module Sphericon
   module Generated
@@ -11,17 +10,6 @@ module Sphericon
         module Enrollments
           # Builds and executes requests for operations under #automations#{automationId}#enrollments
           class EnrollmentsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-            # Gets an item from the Sphericon::Generated.automations.item.enrollments.item collection
-            # @param enrollment_id The id of the Enrollment to read
-            # @return a with_enrollment_item_request_builder
-            def by_enrollment_id(enrollment_id)
-              raise StandardError, "enrollment_id cannot be null" if enrollment_id.nil?
-
-              url_tpl_params = @path_parameters.clone
-              url_tpl_params["enrollmentId"] = enrollment_id
-              Sphericon::Generated::Automations::Item::Enrollments::Item::WithEnrollmentItemRequestBuilder.new(url_tpl_params, @request_adapter)
-            end
-
             # Instantiates a new EnrollmentsRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.

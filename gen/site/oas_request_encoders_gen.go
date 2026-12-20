@@ -206,6 +206,20 @@ func encodeSiteAutomationPathPreviewsPreviewRequest(
 	return nil
 }
 
+func encodeSiteAutomationsCheckUnknownPathRequest(
+	req *BranchUnknownPathInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteAutomationsCreateRequest(
 	req *CreateAutomationInput,
 	r *http.Request,
@@ -220,7 +234,7 @@ func encodeSiteAutomationsCreateRequest(
 	return nil
 }
 
-func encodeSiteAutomationsDryRunHttpStepRequest(
+func encodeSiteAutomationsPreviewHttpStepRequest(
 	req *DryRunHttpStepInput,
 	r *http.Request,
 ) error {
@@ -236,20 +250,6 @@ func encodeSiteAutomationsDryRunHttpStepRequest(
 
 func encodeSiteAutomationsPublishRequest(
 	req *RevisionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAutomationsUnknownPathRequest(
-	req *BranchUnknownPathInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -636,7 +636,21 @@ func encodeSiteEmailPreviewRenderRequest(
 	return nil
 }
 
-func encodeSiteEngagementTrackingCreateRequest(
+func encodeSiteEngagementTrackingGrantsCreateRequest(
+	req *SiteRecordEngagementTrackingInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEngagementTrackingRefusalsCreateRequest(
 	req *SiteRecordEngagementTrackingInput,
 	r *http.Request,
 ) error {
@@ -1038,7 +1052,7 @@ func encodeSiteRulesCreateRequest(
 	return nil
 }
 
-func encodeSiteRulesDryRunRequest(
+func encodeSiteRulesPreviewFiringRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {

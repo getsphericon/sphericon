@@ -37,14 +37,16 @@ func readTracking(ctx context.Context, c *siteapi.Client, params siteapi.SiteCon
 	})}, nil
 }
 
-func trackingRecordParams(contactID int64) siteapi.SiteEngagementTrackingCreateParams {
-	return siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
+// recordTracking is a member's observation of one Destination of a Contact of the Acme Workspace,
+// recorded through the grant or the refusal its state names.
+func recordTracking(ctx context.Context, c *siteapi.Client, state siteapi.EngagementTrackingState, in *siteapi.SiteRecordEngagementTrackingInput, contactID int64) (*siteapi.EngagementTrackingObservationResult, error) {
+	return testhelper.RecordSiteTracking(ctx, c, state, in, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](contactID))
 }
 
 // trackingOfEmail is a member's observation of an email address's Engagement tracking consent.
-func trackingOfEmail(address string, state siteapi.EngagementTrackingState) *siteapi.SiteRecordEngagementTrackingInput {
+func trackingOfEmail(address string) *siteapi.SiteRecordEngagementTrackingInput {
 	return &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelEmail, Destination: address, State: state,
+		Channel: siteapi.EngagementTrackingChannelEmail, Destination: address,
 	}
 }
 
@@ -58,7 +60,7 @@ func TestAMemberRecordsARefusalOfTrackingOnTheContactCard(t *testing.T) {
 
 	before, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
-	recorded, err := member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
+	recorded, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
 	require.NoError(t, err)
 	after, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
@@ -85,11 +87,11 @@ func TestAMembersGrantAppliesWhereNothingStandsAndIsAConflictOverARefusal(t *tes
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 
-	granted, err := member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactBobEmail, siteapi.EngagementTrackingStateGranted), trackingRecordParams(fixtures.ContactBobID))
+	granted, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, trackingOfEmail(fixtures.ContactBobEmail), fixtures.ContactBobID)
 	require.NoError(t, err)
-	_, err = member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
+	_, err = recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
 	require.NoError(t, err)
-	_, regrant := member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateGranted), trackingRecordParams(fixtures.ContactAliceID))
+	_, regrant := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
 	read, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
@@ -110,9 +112,9 @@ func TestTrackingConsentOnTheCardIsTheContactsOwnAndNotFoundInAnotherWorkspace(t
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, notHers := owner.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactBobEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
+	_, notHers := recordTracking(ctx, owner, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactBobEmail), fixtures.ContactAliceID)
 	_, foreignRead := readTracking(ctx, owner, trackingParams(fixtures.TyrellMatrixConfirmedID))
-	_, foreignWrite := owner.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.TyrellMatrixConfirmedID))
+	_, foreignWrite := recordTracking(ctx, owner, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.TyrellMatrixConfirmedID)
 	bob, err := readTracking(ctx, owner, trackingParams(fixtures.ContactBobID))
 	require.NoError(t, err)
 
@@ -147,18 +149,18 @@ func TestTheCardListsThePhoneAndEachChatAndRecordsTheirConsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	onChat := func(state siteapi.EngagementTrackingState) *siteapi.SiteRecordEngagementTrackingInput {
-		return &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelTelegram, Destination: fixtures.BindingLiamDestination, State: state}
+	onChat := func() *siteapi.SiteRecordEngagementTrackingInput {
+		return &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelTelegram, Destination: fixtures.BindingLiamDestination}
 	}
 
 	texter := destinationsOnCard(t, member, fixtures.ContactTexterID)
 	liam := destinationsOnCard(t, member, fixtures.ContactLiamID)
-	refused, err := member.SiteEngagementTrackingCreate(ctx, onChat(siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactLiamID))
+	refused, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, onChat(), fixtures.ContactLiamID)
 	require.NoError(t, err)
-	_, regrant := member.SiteEngagementTrackingCreate(ctx, onChat(siteapi.EngagementTrackingStateGranted), trackingRecordParams(fixtures.ContactLiamID))
-	_, notHis := member.SiteEngagementTrackingCreate(ctx, &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelSMS, Destination: fixtures.ContactTexterPhone, State: siteapi.EngagementTrackingStateDenied,
-	}, trackingRecordParams(fixtures.ContactLiamID))
+	_, regrant := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, onChat(), fixtures.ContactLiamID)
+	_, notHis := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, &siteapi.SiteRecordEngagementTrackingInput{
+		Channel: siteapi.EngagementTrackingChannelSMS, Destination: fixtures.ContactTexterPhone,
+	}, fixtures.ContactLiamID)
 
 	assert.Equal(t, map[siteapi.EngagementTrackingChannel]string{
 		siteapi.EngagementTrackingChannelEmail: fixtures.ContactTexterEmail, siteapi.EngagementTrackingChannelSMS: fixtures.ContactTexterPhone,

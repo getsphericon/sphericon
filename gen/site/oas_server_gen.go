@@ -338,6 +338,13 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 	SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (*SiteAutomationResource, error)
+	// SiteAutomationsCheckUnknownPath implements SiteAutomations_checkUnknownPath operation.
+	//
+	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+	// it of the version being edited.
+	//
+	// POST /workspaces/{workspaceId}/unknown-path-checks
+	SiteAutomationsCheckUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsCreate implements SiteAutomations_create operation.
 	//
 	// Create a resource from the site UI.
@@ -352,12 +359,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 	SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error)
-	// SiteAutomationsDryRunHttpStep implements SiteAutomations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /workspaces/{workspaceId}/automations/dry-run-http-step
-	SiteAutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsDryRunHttpStepParams) (*DryRunHttpStepResult, error)
 	// SiteAutomationsGet implements SiteAutomations_get operation.
 	//
 	// Get a resource by ID for the site UI.
@@ -370,6 +371,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations
 	SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams) (*SiteAutomationsListOK, error)
+	// SiteAutomationsPreviewHttpStep implements SiteAutomations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /workspaces/{workspaceId}/http-step-previews
+	SiteAutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsPreviewHttpStepParams) (*DryRunHttpStepResult, error)
 	// SiteAutomationsPublish implements SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
@@ -409,13 +416,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 	SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (*SiteAutomationResource, error)
-	// SiteAutomationsUnknownPath implements SiteAutomations_unknownPath operation.
-	//
-	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-	// it of the version being edited.
-	//
-	// POST /workspaces/{workspaceId}/automations/unknown-path
-	SiteAutomationsUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsUnknownPathParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsUpdate implements SiteAutomations_update operation.
 	//
 	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
@@ -580,12 +580,12 @@ type Handler interface {
 	// SiteConfirmationRequestsCreate implements SiteConfirmationRequests_create operation.
 	//
 	// Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation request of
-	// a contact does: `confirmed` (200) when the address already holds a Confirmation, 409
-	// `confirmation_email_required` while the confirmation email is not set up, 409 naming an opt-out of
-	// everything or a Suppression, 429 past 3 emails to the address in 24 hours.
+	// a contact does: the outcome `alreadyConfirmed` when the address already holds a Confirmation (a 200
+	// like `sent`), 409 `confirmation_email_required` while the confirmation email is not set up, 409
+	// naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24 hours.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
-	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (SiteConfirmationRequestsCreateRes, error)
+	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
 	// SiteConnectionsCatalog implements SiteConnections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance.
@@ -1001,22 +1001,29 @@ type Handler interface {
 	// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
 	// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/email-preview
+	// POST /workspaces/{workspaceId}/email-previews
 	SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error)
-	// SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
+	// SiteEngagementTrackingGrantsCreate implements SiteEngagementTrackingGrants_create operation.
 	//
-	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
-	// contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
-	// `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-	// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
+	// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
+	// Destinations, as `manual`, now. It is refused with a conflict over a standing `denied`: only the
+	// person can lift a refusal. 400 when the Destination is not the contact's.
 	//
-	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-	SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants
+	SiteEngagementTrackingGrantsCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingGrantsCreateParams) (*EngagementTrackingObservationResult, error)
+	// SiteEngagementTrackingRefusalsCreate implements SiteEngagementTrackingRefusals_create operation.
+	//
+	// Record a refusal of tracking the person made to you (by phone, by reply) for one of the contact's
+	// Destinations, as `manual`, now. It always applies and is kept in the immutable
+	// `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals
+	SiteEngagementTrackingRefusalsCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingRefusalsCreateParams) (*EngagementTrackingObservationResult, error)
 	// SiteEnrollmentsGet implements SiteEnrollments_get operation.
 	//
-	// Get one Enrollment of an Automation.
+	// Get one Enrollment.
 	//
-	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}
+	// GET /workspaces/{workspaceId}/enrollments/{enrollmentId}
 	SiteEnrollmentsGet(ctx context.Context, params SiteEnrollmentsGetParams) (*EnrollmentResource, error)
 	// SiteEnrollmentsList implements SiteEnrollments_list operation.
 	//
@@ -1670,7 +1677,7 @@ type Handler interface {
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.
 	//
-	// POST /preferences/{token}/tracking-grants
+	// POST /preferences/{token}/engagement-tracking-grants
 	SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (*SitePreferenceResult, error)
 	// SitePublicPreferencesOptOut implements SitePublicPreferences_optOut operation.
 	//
@@ -1688,7 +1695,7 @@ type Handler interface {
 	//
 	// Refuse Engagement tracking for the Destination from a link of any age.
 	//
-	// POST /preferences/{token}/tracking-refusals
+	// POST /preferences/{token}/engagement-tracking-refusals
 	SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (*SitePreferenceResult, error)
 	// SitePublicPreferencesRequestConfirmation implements SitePublicPreferences_requestConfirmation operation.
 	//
@@ -1732,13 +1739,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesDelete(ctx context.Context, params SiteRulesDeleteParams) error
-	// SiteRulesDryRun implements SiteRules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing.
-	//
-	// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
-	SiteRulesDryRun(ctx context.Context, req *DryRunRuleInput, params SiteRulesDryRunParams) (*RuleDryRunResource, error)
 	// SiteRulesGet implements SiteRules_get operation.
 	//
 	// Get a resource by ID for the site UI.
@@ -1751,6 +1751,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/rules
 	SiteRulesList(ctx context.Context, params SiteRulesListParams) (*SiteRulesListOK, error)
+	// SiteRulesPreviewFiring implements SiteRules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+	SiteRulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params SiteRulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// SiteRulesPublish implements SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
@@ -2038,7 +2045,7 @@ type Handler interface {
 	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
 	// Member who may edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/sms-preview
+	// POST /workspaces/{workspaceId}/sms-previews
 	SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
@@ -2127,7 +2134,7 @@ type Handler interface {
 	// text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
 	// edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/telegram-preview
+	// POST /workspaces/{workspaceId}/telegram-previews
 	SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate implements SiteTemplates_create operation.
 	//

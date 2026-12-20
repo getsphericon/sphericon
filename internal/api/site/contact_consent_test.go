@@ -119,8 +119,7 @@ func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *tes
 }
 
 // The consent read replaces the page's SMS consent read and Engagement tracking read: neither
-// answers any more. The Engagement tracking path still takes the POST that records a consent, so a
-// GET of it is refused as a method the path does not take.
+// answers any more.
 func TestThePageReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	status := func(read string) int {
@@ -129,6 +128,6 @@ func TestThePageReadsTheConsentReadReplacesAreGone(t *testing.T) {
 		return code
 	}
 
-	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusMethodNotAllowed, "consent": http.StatusOK},
+	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusNotFound, "consent": http.StatusOK},
 		map[string]int{"sms-consent": status("sms-consent"), "engagement-tracking": status("engagement-tracking"), "consent": status("consent")})
 }

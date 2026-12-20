@@ -1,10 +1,10 @@
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
-import { siteAutomationsUnknownPathOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAutomationsCheckUnknownPathOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BranchConditionInput,
-  SiteAutomationsUnknownPathResponse,
+  SiteAutomationsCheckUnknownPathResponse,
 } from '../../generated/site/types.gen.ts'
 import { allSteps, branchConditionOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
@@ -41,12 +41,12 @@ export function useUnknownPaths({
   const asked = branches.map((branch) => conditionsOf(branch))
   const answers = useQueries({
     queries: asked.map((conditions) => ({
-      ...siteAutomationsUnknownPathOptions({
+      ...siteAutomationsCheckUnknownPathOptions({
         path: { workspaceId },
         body: { conditions: conditions ?? [] },
       }),
       enabled: conditions !== null,
-      select: (data: SiteAutomationsUnknownPathResponse) => data.needed,
+      select: (data: SiteAutomationsCheckUnknownPathResponse) => data.needed,
       staleTime: Number.POSITIVE_INFINITY,
     })),
   })

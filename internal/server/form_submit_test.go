@@ -404,9 +404,9 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
 	require.NotEmpty(t, version)
 	// test writes: the refusal immediately preceding the unverified form grant must stand.
-	_, err = owner.SiteEngagementTrackingCreate(t.Context(), &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail, State: siteapi.EngagementTrackingStateDenied,
-	}, siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
+	_, err = testhelper.RecordSiteTracking(t.Context(), owner, siteapi.EngagementTrackingStateDenied, &siteapi.SiteRecordEngagementTrackingInput{
+		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail,
+	}, workspace, testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	const newAddress = "popup-permission@example.com"

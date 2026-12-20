@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 
 import {
-  handleSiteAutomationsDryRunHttpStep,
+  handleSiteAutomationsPreviewHttpStep,
   handleSiteContactsList,
 } from '../../generated/site/msw.gen.ts'
 import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
@@ -121,7 +121,7 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   const asked: unknown[] = []
   worker.use(
     contacts,
-    handleSiteAutomationsDryRunHttpStep(
+    handleSiteAutomationsPreviewHttpStep(
       recording(asked, { body: '{"email":"alice@example.com"}' }),
     ),
   )
@@ -158,7 +158,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
         totalPages: 1,
       },
     }),
-    handleSiteAutomationsDryRunHttpStep({
+    handleSiteAutomationsPreviewHttpStep({
       body: { errorKind: 'invalid_body', detail: 'the body is not valid JSON' },
     }),
   )
@@ -174,7 +174,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
   await expect.element(screen.getByText('The body is not valid')).toBeInTheDocument()
   await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
 
-  worker.use(handleSiteAutomationsDryRunHttpStep(() => problem(500, { detail: 'renderer down' })))
+  worker.use(handleSiteAutomationsPreviewHttpStep(() => problem(500, { detail: 'renderer down' })))
   await screen.getByRole('button', { name: 'Dry run' }).click()
 
   await expect.element(screen.getByText('Dry run failed')).toBeInTheDocument()
@@ -186,7 +186,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
 test('a dry run with no contact chosen says one is needed, and a refusal of it shows under it', async () => {
   const asked: unknown[] = []
   worker.use(
-    handleSiteAutomationsDryRunHttpStep(async ({ request }) => {
+    handleSiteAutomationsPreviewHttpStep(async ({ request }) => {
       asked.push(await request.json())
       return problem(400, { errors: { contactId: ['the contact is no longer stored'] } })
     }),

@@ -162,7 +162,7 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 
 			handEvent(t, env, contactID, action, at)
 
-			ended, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, runID)
+			ended, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID)
 			require.NoError(t, err)
 			records := ended.Edges.StepRecords
 			recordedSteps := lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })

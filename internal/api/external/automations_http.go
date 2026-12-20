@@ -9,9 +9,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
-// AutomationsDryRunHttpStep renders an HTTP step's body for a Contact and validates
+// AutomationsPreviewHttpStep renders an HTTP step's body for a Contact and validates
 // it; nothing is called. It reads a Contact, so it needs both scopes.
-func (h *Handlers) AutomationsDryRunHttpStep(ctx context.Context, req *externalapi.DryRunHttpStepInput) (*externalapi.DryRunHttpStepResult, error) {
+func (h *Handlers) AutomationsPreviewHttpStep(ctx context.Context, req *externalapi.DryRunHttpStepInput) (*externalapi.DryRunHttpStepResult, error) {
 	res, err := h.Automations.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(req.ContactId), req.Body)
 	if err != nil {
 		return nil, err

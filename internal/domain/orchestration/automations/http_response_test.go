@@ -222,7 +222,7 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 func TestAnEnrollmentReturnsItsKeptResponses(t *testing.T) {
 	env := testhelper.Setup(t) // the fixture Enrollment stands on its wait, its HTTP step having kept the answer 202 {"code":"X1"}
 
-	run, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), fixtures.AutomationRespondedWaitID, fixtures.AutomationRunRespondedKeptID)
+	run, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), fixtures.AutomationRunRespondedKeptID)
 	require.NoError(t, err)
 	kept := automations.KeptResponses(run)
 

@@ -246,14 +246,14 @@ namespace SitePublicPreferences {
   /** Refuse Engagement tracking for the Destination from a link of any age. */
   @useAuth(NoAuth)
   @post
-  @route("/{token}/tracking-refusals")
+  @route("/{token}/engagement-tracking-refusals")
   @rateLimited("human")
   op refuseTracking(@path token: string): SitePreferenceResult | Problem;
 
   /** Grant Engagement tracking for the Destination with fresh proof. */
   @useAuth(NoAuth)
   @post
-  @route("/{token}/tracking-grants")
+  @route("/{token}/engagement-tracking-grants")
   @rateLimited("human")
   op grantTracking(@path token: string): SitePreferenceResult | Problem;
 }

@@ -14024,47 +14024,30 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 	}
 }
 
-// The answer to a Confirmation request.
-// Ref: #/components/schemas/ConfirmationRequestResult
-type ConfirmationRequestResult struct {
-	// Whether a confirmation email is on its way or the address is confirmed already.
-	Status ConfirmationRequestStatus `json:"status"`
-}
-
-// GetStatus returns the value of Status.
-func (s *ConfirmationRequestResult) GetStatus() ConfirmationRequestStatus {
-	return s.Status
-}
-
-// SetStatus sets the value of Status.
-func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
-	s.Status = val
-}
-
-// What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
-// address already holds a Confirmation and gets none (`confirmed`).
-// Ref: #/components/schemas/ConfirmationRequestStatus
-type ConfirmationRequestStatus string
+// What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
+// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// Ref: #/components/schemas/ConfirmationRequestOutcome
+type ConfirmationRequestOutcome string
 
 const (
-	ConfirmationRequestStatusAccepted  ConfirmationRequestStatus = "accepted"
-	ConfirmationRequestStatusConfirmed ConfirmationRequestStatus = "confirmed"
+	ConfirmationRequestOutcomeSent             ConfirmationRequestOutcome = "sent"
+	ConfirmationRequestOutcomeAlreadyConfirmed ConfirmationRequestOutcome = "alreadyConfirmed"
 )
 
-// AllValues returns all ConfirmationRequestStatus values.
-func (ConfirmationRequestStatus) AllValues() []ConfirmationRequestStatus {
-	return []ConfirmationRequestStatus{
-		ConfirmationRequestStatusAccepted,
-		ConfirmationRequestStatusConfirmed,
+// AllValues returns all ConfirmationRequestOutcome values.
+func (ConfirmationRequestOutcome) AllValues() []ConfirmationRequestOutcome {
+	return []ConfirmationRequestOutcome{
+		ConfirmationRequestOutcomeSent,
+		ConfirmationRequestOutcomeAlreadyConfirmed,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
+func (s ConfirmationRequestOutcome) MarshalText() ([]byte, error) {
 	switch s {
-	case ConfirmationRequestStatusAccepted:
+	case ConfirmationRequestOutcomeSent:
 		return []byte(s), nil
-	case ConfirmationRequestStatusConfirmed:
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -14072,17 +14055,34 @@ func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
-	switch ConfirmationRequestStatus(data) {
-	case ConfirmationRequestStatusAccepted:
-		*s = ConfirmationRequestStatusAccepted
+func (s *ConfirmationRequestOutcome) UnmarshalText(data []byte) error {
+	switch ConfirmationRequestOutcome(data) {
+	case ConfirmationRequestOutcomeSent:
+		*s = ConfirmationRequestOutcomeSent
 		return nil
-	case ConfirmationRequestStatusConfirmed:
-		*s = ConfirmationRequestStatusConfirmed
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		*s = ConfirmationRequestOutcomeAlreadyConfirmed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The answer to a Confirmation request.
+// Ref: #/components/schemas/ConfirmationRequestResult
+type ConfirmationRequestResult struct {
+	// Whether a confirmation email is on its way or the address is confirmed already.
+	Outcome ConfirmationRequestOutcome `json:"outcome"`
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *ConfirmationRequestResult) GetOutcome() ConfirmationRequestOutcome {
+	return s.Outcome
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *ConfirmationRequestResult) SetOutcome(val ConfirmationRequestOutcome) {
+	s.Outcome = val
 }
 
 // Ref: #/components/schemas/ConnectionAccountBalance
@@ -72897,14 +72897,6 @@ func (s *SiteConfirmationPage) SetBrand(val SitePublicBrand) {
 	s.Brand = val
 }
 
-type SiteConfirmationRequestsCreateAccepted ConfirmationRequestResult
-
-func (*SiteConfirmationRequestsCreateAccepted) siteConfirmationRequestsCreateRes() {}
-
-type SiteConfirmationRequestsCreateOK ConfirmationRequestResult
-
-func (*SiteConfirmationRequestsCreateOK) siteConfirmationRequestsCreateRes() {}
-
 // Ref: #/components/schemas/SiteConnectionDependencies
 type SiteConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
@@ -85171,8 +85163,8 @@ func (s *SiteRecentActivityItem) SetOccurredAt(val Timestamp) {
 	s.OccurredAt = val
 }
 
-// An Engagement tracking consent a member records on the Contact card for one of the contact's
-// Destinations (ADR 0120), as `manual`.
+// An Engagement tracking grant or refusal a member records on the Contact card for one of the
+// contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to.
 // Ref: #/components/schemas/SiteRecordEngagementTrackingInput
 type SiteRecordEngagementTrackingInput struct {
 	// The Channel the consent is for.
@@ -85180,8 +85172,6 @@ type SiteRecordEngagementTrackingInput struct {
 	// The contact's Destination that consented or refused: its email address on `email`, its phone on
 	// `sms`, the Telegram user id of one of its chats on `telegram`.
 	Destination string `json:"destination"`
-	// Whether the person agreed to have their opens and clicks tracked, or refused.
-	State EngagementTrackingState `json:"state"`
 }
 
 // GetChannel returns the value of Channel.
@@ -85194,11 +85184,6 @@ func (s *SiteRecordEngagementTrackingInput) GetDestination() string {
 	return s.Destination
 }
 
-// GetState returns the value of State.
-func (s *SiteRecordEngagementTrackingInput) GetState() EngagementTrackingState {
-	return s.State
-}
-
 // SetChannel sets the value of Channel.
 func (s *SiteRecordEngagementTrackingInput) SetChannel(val EngagementTrackingChannel) {
 	s.Channel = val
@@ -85207,11 +85192,6 @@ func (s *SiteRecordEngagementTrackingInput) SetChannel(val EngagementTrackingCha
 // SetDestination sets the value of Destination.
 func (s *SiteRecordEngagementTrackingInput) SetDestination(val string) {
 	s.Destination = val
-}
-
-// SetState sets the value of State.
-func (s *SiteRecordEngagementTrackingInput) SetState(val EngagementTrackingState) {
-	s.State = val
 }
 
 // A fresh set of Recovery codes. They are shown only in this response.

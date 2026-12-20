@@ -268,7 +268,7 @@ export function broadcastReviewExample() {
 
 export function confirmationRequestResultExample() {
   return {
-    status: 'accepted'
+    outcome: 'sent'
   };
 }
 

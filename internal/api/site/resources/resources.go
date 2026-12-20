@@ -457,9 +457,11 @@ type Converter interface {
 	// added on either side alone fails generation, here or in ChannelStateIn.
 	// goverter:enum:transform value
 	ChannelStateToResource(source eligibility.State) siteapi.ChannelState
-	// A Confirmation request's status as the contract words it.
-	// goverter:enum:transform value
-	ConfirmationRequestStatusToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestStatus
+	// A Confirmation request's status as the contract words its outcome: the contract's constants
+	// carry the enum's name, so each value is named.
+	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
+	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
+	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestOutcome
 	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic

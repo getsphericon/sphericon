@@ -78,7 +78,7 @@ model LintEmailResult {
   warnings: LintFinding[];
 }
 
-@route("/emails/lint")
+@route("/email-lint-reports")
 @tag("Emails")
 namespace EmailLint {
   /**
